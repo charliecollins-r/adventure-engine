@@ -207,3 +207,18 @@ class PaintedFacts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDayCounter(unittest.TestCase):
+    def test_counter_starts_at_one_and_counts_each_wake(self):
+        d = DayLoop(slots=("day", "night"), schedule=("a", "b"), counter="day_n")
+        self.assertEqual(d.flags()["day_n"], "1")
+        self.assertIn({"type": "set_flag", "flag": "day_n", "add": 1}, d.sleep())
+        self.assertNotIn("add", str(d.to("night")))
+        self.assertEqual(d.counter_text(), "Day {flag:day_n}")
+
+    def test_no_counter_by_default(self):
+        d = DayLoop(slots=("day", "night"), schedule=("a",))
+        self.assertNotIn("add", str(d.sleep()))
+        with self.assertRaises(ValueError):
+            d.counter_text()

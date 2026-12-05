@@ -1,4 +1,5 @@
 {
+  "I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I put it back.": "audio/voice/armchair_rod.mp3",
   "Left to right, just like reading! Grandpa's going to be so proud.": "audio/voice/door_proud.mp3",
   "Wait! There was a drawing in the chest lid. I should look at it!": "audio/voice/drawing_missed.mp3",
   "I'll take it with me.": "audio/voice/drawing_take_along.mp3",
@@ -9,10 +10,16 @@
   "I click my fishing rod, then the crack. Time to go fishing!": "audio/voice/hint_fish.mp3",
   "Something is sparkling down in that crack in the floor... I should look!": "audio/voice/hint_sparkle.mp3",
   "Ooh! What if I tie my magnet to my yo-yo?": "audio/voice/idea_tie.mp3",
+  "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back...": "audio/voice/light_drawing.mp3",
+  "Lights don't have keyholes. And that's way too high up, anyway!": "audio/voice/light_key.mp3",
+  "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.": "audio/voice/light_yoyo.mp3",
   "Guessing is tricky. The toy chest is open now... maybe there's something inside!": "audio/voice/lock_guess_open.mp3",
   "Guessing is tricky. The star chest is locked... maybe the shiny thing in the crack is its key!": "audio/voice/lock_guess_shut.mp3",
   "Let me look at Grandpa's drawing again. The balloons go from left to right!": "audio/voice/lock_look_again.mp3",
   "Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!": "audio/voice/lock_no_clue.mp3",
   "Hmm... I'll go one balloon at a time, starting on the left!": "audio/voice/lock_one_at_a_time.mp3",
-  "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.": "audio/voice/win_cocoa.mp3"
+  "I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!": "audio/voice/shelf_drawing.mp3",
+  "The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!": "audio/voice/shelf_key.mp3",
+  "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.": "audio/voice/win_cocoa.mp3",
+  "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!": "audio/voice/window_rod.mp3"
 }

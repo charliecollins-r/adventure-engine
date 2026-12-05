@@ -255,7 +255,11 @@ if (process.argv.includes('--check')) {
     for (const o of s.objects) for (const it of o.interactions || []) ats(it.then, o.id);
     for (const v of s.views) { ats(v.on_enter, v.id); for (const ev of v.events || []) ats(ev.then, v.id); }
     for (const ev of s.events || []) ats(ev.then || ev.effects, ev.id || 'event');
-    for (const [what, x, y] of need) if (!onFloor(x, y)) { checkProblems.push(`${what} (${x}, ${y}) is off the floor`); g.strokeStyle = '#ff2d55'; g.strokeRect(x - 6, y * SY - 6, 12, 12); }
+    // as the engine's isOnFloor (walkable.ts): a spot on the floor's outline counts (arrival-spots.mjs puts a door's
+    // arrival there: the nearest floor point to the door), a spot on a blocked outline does not
+    const segDist = (x, y, [x0, y0], [x1, y1]) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / ((dx * dx + dy * dy) || 1))); return Math.hypot(x - x0 - t * dx, y - y0 - t * dy); };
+    const onEdge = (x, y) => fl.some((p, i) => segDist(x, y, p, fl[(i + 1) % fl.length]) <= 1) && !(wa.blocked || []).some((b) => inside(x, y, b));
+    for (const [what, x, y] of need) if (!onFloor(x, y) && !onEdge(x, y)) { checkProblems.push(`${what} (${x}, ${y}) is off the floor`); g.strokeStyle = '#ff2d55'; g.strokeRect(x - 6, y * SY - 6, 12, 12); }
     const leads = (es) => (es || []).some((e) => e.type === 'set_view' || leads(e.then) || leads(e.else) || leads(e.effects) || (e.beats || []).some((b) => leads(b.effects)));
     for (const id of view.objects) {
       const o = objs[id]; if (!o || o.pass_through || o.initially_visible === false || o.layer === 'floor') continue;

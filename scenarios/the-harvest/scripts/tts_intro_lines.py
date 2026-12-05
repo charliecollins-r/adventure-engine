@@ -4,16 +4,16 @@
     python3 scripts/tts_intro_lines.py s05 p3 --voice <voice_id>                   # just these lines
     python3 scripts/tts_intro_lines.py --install <dir>                              # takes made elsewhere (the ElevenLabs
                                                                                     # connector), named <line id>.mp3
-    python3 scripts/build_intro_v2.py                                               # then re-time the opening
+    python3 scripts/build_first_floor.py                                            # then wire the new clips in
 
-Needs ELEVENLABS_API_KEY in the environment (never in a file in the repo). The texts come from build_intro_v2.py, so
+Needs ELEVENLABS_API_KEY in the environment (never in a file in the repo). The texts come from first_floor/opening.py, so
 a rewritten line is regenerated as written: P0-P6 (spoken to Relay, and in the cutscene) and LINES s01-s25 (his
 thoughts), w01 (waking up) and t01-t10 (the tips). Relay Control (r*, c*) is a different voice and is not touched.
 Originals go to intro/audio/v2/source/ and intro/audio/v2/voice/source/; the game's copies are mastered to -16 LUFS.
 The default voice is "Brian - Deep, Resonant and Comforting" (a free-plan voice; library voices such as Silas need a
 paid plan through the API). The Silas takes are kept in intro/audio/source/retired_silas/.
 """
-import importlib.util, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
 BRIAN = 'nPczCjzI2devNBz1zQrb'
 args = sys.argv[1:]
@@ -24,8 +24,8 @@ voice = BRIAN
 if '--voice' in args:
     i = args.index('--voice'); voice = args[i + 1]; del args[i:i + 2]
 
-spec = importlib.util.spec_from_file_location('intro', 'scripts/build_intro_v2.py')
-intro = importlib.util.module_from_spec(spec); spec.loader.exec_module(intro)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from first_floor import opening as intro   # noqa: E402
 A = 'intro/audio/v2/'
 lines = {k.lower(): (getattr(intro, k), A + 'source/', A) for k in ('P0', 'P1', 'P3', 'P4', 'P5', 'P6')}
 lines.update({k: (t, A + 'voice/source/', A + 'voice/') for k, t in intro.LINES.items()})

@@ -11,7 +11,7 @@ moments: `wiring.py`, wearable anchors: `anchors.py`); these scripts call them.
 
 ```bash
 python3 scenarios/the-harvest/scripts/make.py scenario      # every step that writes scenario.json, in the right order
-python3 scenarios/the-harvest/scripts/make.py check         # the validator
+python3 scenarios/the-harvest/scripts/make.py check         # the validator, and the showcase bar on Act 1 without the v6 maze (fails on its errors)
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
 python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze zone by zone, three first-floor legs)
 python3 scenarios/the-harvest/scripts/make.py play          # every browser suite (dev server on :5173)
@@ -19,8 +19,8 @@ python3 scenarios/the-harvest/scripts/make.py first_floor   # scripts/first_floo
 python3 scenarios/the-harvest/scripts/make.py all           # art, audio, first_floor, opening, maze, check, prove
 ```
 
-Steps: `art`, `audio`, `first_floor`, `opening` (build_intro_v2), `maze` (build_vent_maze_v6 → arrival-spots),
-`scenario` (first_floor → opening → maze), `check`, `idempotence`, `prove`, `play`. `idempotence` copies the whole folder to a temp dir, never touches the real file, and also lists
+Steps: `art`, `audio`, `first_floor` (with the opening), `maze` (build_vent_maze_v6 → arrival-spots),
+`scenario` (first_floor → maze), `check`, `idempotence`, `prove`, `play`. `idempotence` copies the whole folder to a temp dir, never touches the real file, and also lists
 **drift**: values in the committed scenario.json that a rebuild would change (a hand edit the scripts will undo).
 Needs Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright for `play`.
 
@@ -31,9 +31,8 @@ Needs Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright f
 | `build_tag_code.py` | `ui/glyph_*.png`, the specimen tag icon | `closeups/tag_code.webp` (the code scratched on the tag) and `ui/code_reference.webp` (the keypad's reference) |
 | `build_cover.py` | `intro/backgrounds/intro_orbit.webp`, `backgrounds/act1_stasis_hold.webp`, `backgrounds/act1_specimen_archive.webp`, `sprites/character_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | `build_cage_scratches.py` | nothing | `sprites/cage_scratches.png`: the Keth-Vari's scratched route on its cage floor (shown when the override opens the cage) |
-| `build_first_floor.py` (+ `first_floor/`, imported) | `first_floor/<room>.py` (each room's views and objects) `first_floor/shared.py` (the first floor's items, the grappling-line combination, its events, the hunter and alarm patrols, the lab keypad) and `first_floor/game.py` (the whole-game parts: setting's room sound, music, clock, wake, fallbacks, first-floor sound names, the sighting cutscene and dev skips; the character; the declared flags; the phases), all on `tools/advkit` | **writes scenario.json**: each declared entry replaces the one with the same id where it sits (new ones are added at the end); game.py's setting keys are merged in place, the character keeps the opening's eva sprite sets, and retired ids and keys (`RETIRED`, `intro_text`, the killer stub, empty lists) are removed; `--check` exits 1 if scenario.json differs (a hand edit). Edit the first floor here, never in scenario.json |
-| `build_intro_v2.py` | its own line table, `intro/audio/**` clip lengths (ffprobe), `intro/sprites/eva_rail_v3.json` and sprite sizes | **writes scenario.json**: the opening (views `intro_*`, `setting.prologue`, `setting.cutscenes`, tutorial, wake timing) |
-| `build_vent_maze_v6.py` (+ `vent_story_v6.py`, imported) | `vent_maze_v6_grid.json`, maze backgrounds, `audio/deaths/` (which death clips exist) | **writes scenario.json** (path as argument; run from the repo root): every `act1_v6_*` view, `v6_*` object, the maze's patrols, cycles, meters, pursuers, events and items, and the seven maze-era rooms' lines; each death's own sound once its clip exists (`DEATH_SOUNDS`, `advkit.wiring`) and soft steps on the Gut's 98 screens (`GUT_STEPS`); also mirrored maze frames and `sprites/core_grate*.png`, `maze_back_sealed_*.png`. Its words are final: edit them here |
+| `build_first_floor.py` (+ `first_floor/`, imported) | `floors.json` (every room's walk_area, through `FLOOR()` in `first_floor/_kit.py`), `first_floor/opening.py` (the opening: views `intro_spacewalk` and `intro_panel_closeup` with their `sw_*`/`pn_*` objects, the abduction cutscene, `setting.prologue`, tutorial, `wake`, `narration`, `intro_title`, the eva sprite sets, the wake-up line and `sw_panel_open`; it reads `intro/sprites/eva_rail_v3.json`, sprite sizes and which `intro/audio/v2/` clips exist, never scenario.json), `first_floor/<room>.py` (each room's views and objects) `first_floor/shared.py` (the first floor's items, the grappling-line combination, its events, the hunter and alarm patrols, the lab keypad) and `first_floor/game.py` (the whole-game parts: setting's room sound, music, clock, fallbacks, first-floor sound names, the sighting cutscene and dev skips; the character; the declared flags; the phases), all on `tools/advkit` | **writes scenario.json**: each declared entry replaces the one with the same id where it sits (new ones are added at the end); game.py's and opening.py's setting keys are merged in place, the character gets the opening's eva sprite sets, and retired ids and keys (`RETIRED`, `intro_text`, the killer stub, empty lists) are removed; `--check` exits 1 if scenario.json differs (a hand edit). Edit the first floor and the opening here, never in scenario.json; `metadata`'s words (description, difficulty, cover) are hand-owned |
+| `build_vent_maze_v6.py` (+ `vent_story_v6.py`, imported) | `vent_maze_v6_grid.json`, `floors.json` (the six maze-era walking rooms' floors), maze backgrounds, `audio/deaths/` (which death clips exist) | **writes scenario.json** (path as argument; run from the repo root): every `act1_v6_*` view, `v6_*` object, the maze's patrols, cycles, meters, pursuers, events and items, and the seven maze-era rooms' lines; each death's own sound once its clip exists (`DEATH_SOUNDS`, `advkit.wiring`) and soft steps on the Gut's 98 screens (`GUT_STEPS`); also mirrored maze frames and `sprites/core_grate*.png`, `maze_back_sealed_*.png`. Its words are final: edit them here |
 | `tools/arrival-spots.mjs` (repo tool) | scenario.json | **writes scenario.json**: `set_view.at` for every door into a walking view |
 
 Run once before `build_vent_maze_v6.py`, only after a new layout: `design_vent_maze_v6.py` (seeded layout search →
@@ -72,6 +71,7 @@ scripts' old copies (every output compared byte for byte, Dec 2026).
 | `build_cat_run.py` | `sprites/raw/black_cat_run_raw.png` (the owner's six gallop frames on blue) | a thin caller of `advkit.sprites.run_sheet`: `sprites/black_cat_run.png` (one row, stretch, land, bunch twice; matched to the sitting cat's head, drawn at its scale 0.19; noses at one x, feet on one row) and `scripts/black_cat_run.json` (its frame size, read by `first_floor/containment_corridor.py`): the corridor cat running off when petted (`move_object`) |
 | `build_vent_sprites_v6.py` | the vents runbook's raw pictures (`sprites/raw/`, `items/raw/`) | the maze's sprite sheets and item icons |
 | `draw_player_map_v6.py` | `vent_maze_v6_grid.json` | `closeups/vent_map_v6.webp` and its four layers |
+| `build_floor_masks.py` | the walking rooms' paintings (`backgrounds/*.webp`, `backgrounds/maze/maze_gas_chamber.webp`, `maze_purge_heart.webp`) and its own table of seeds, `bounds` (the floor's outline where it meets wall, pit, rail or furniture base) and `exclude` cuts per room | `backgrounds/floor_masks/<view>.png` (the painting with its open floor magenta; the packer leaves the folder out) and `scripts/floors.json` (each Act 1 walking room outside the v6 grid, its walk_area traced 18/16 units inside the mask with `advkit.floors`, plus the Stasis Hold's far-ledge variant). Run it before `make.py scenario`; `--check` (in `make.py check`, with `preview-hotspots --check --mask` per room) fails if a mask or floor is stale or a spot he is put on is off its floor; `--compare` against scenario.json |
 
 By hand (they take arguments or a manual step, so `make.py art` leaves them out):
 
@@ -89,18 +89,18 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | `make_placeholder_assets.py` | nothing | stand-in music, sounds and two icons where no real file exists (`--force` overwrites) |
 | `make_intro_placeholders.py` | nothing | the opening's stand-in effects (`intro/audio/*`) where no real clip exists |
 | `make_radio_rock.py` | `intro/audio/source/radio_rock.mp3`, `fm_tuning.wav` | `intro/audio/radio_rock.mp3`, `radio_rock_out.mp3` |
-| `make_vent_audio_v6.py` | nothing (imports `make_placeholder_assets.py`) | `audio/vents/*.mp3` stand-ins (never overwrites; `--force`) |
+| `make_vent_audio_v6.py` | nothing (imports `make_placeholder_assets.py`) | `audio/vents/*.mp3` and the maze music stand-ins (never overwrites; `--force`); then masters in place any clip off the loudness table (effects -19 LUFS, music -20; a clip already on it is left as is) |
 | `make_crt_power_on.py` | nothing (`tools/sfx.py`) | `audio/crt_power_on.mp3`: the hub's monitors warming up (stand-in; never overwrites; `--force`) |
-| `make_room_beds.py` | `audio/source/` (originals, copied there once) | the first floor's room beds (ship drone, Feeding Station, Stasis Hold, morgue, archive, the lab's 90 s loop) and levels (door, alarm, Stasis music, Curator steps, score, death sting) |
-| `master_intro_audio.py` | the untouched originals in `**/source/` | every mastered clip: intro, voices (-16 LUFS), deaths, menu beds |
+| `make_room_beds.py` | `audio/source/` (originals, copied there once) | the first floor's room beds (ship drone, Feeding Station, Stasis Hold, morgue, archive, the lab's 90 s loop) and levels (door, alarm, Stasis music, Curator steps, score, death sting, hunt alarm, clang, pickup), each measured again until it lands (`advkit.audio`) |
+| `master_intro_audio.py` | the untouched originals in `**/source/` | every mastered clip, through `advkit.audio.master` (measured again until it lands): intro, voices (-16 LUFS), deaths, menu beds; leaves `make_radio_rock.py`'s song, outro and squelch alone |
 | `install_voice_takes.py name=take.mp3 ...` | new raw takes | `audio/voice/<name>.mp3` (old take backed up, silence trimmed, mastered) |
-| `tts_intro_lines.py` | `build_intro_v2.py`'s texts, `voice_cues_intro.json`, `ELEVENLABS_API_KEY` | the opening's pilot lines (or `--install <dir>` for takes made elsewhere) |
+| `tts_intro_lines.py` | `first_floor/opening.py`'s texts, `voice_cues_intro.json`, `ELEVENLABS_API_KEY` | the opening's pilot lines (or `--install <dir>` for takes made elsewhere) |
 
 ## Data files
 
 `vent_maze_v6_grid.json` (the maze layout; read by the maze build, the map and the footsteps), `vent_maze_grid.json`
 (the retired v3 layout; still read by `build_walkthrough_images.py`), `voice_guide.md` (how the pilot talks: length, tone, what to keep), `voice_cues_intro.json`,
-`voice_cues_upstairs.json` (ElevenLabs acting cues), `hub_screens.json`, `hub_override_cap.json`, `grappling_line.json`, `helmet_wearable.json`.
+`voice_cues_upstairs.json` (ElevenLabs acting cues), `hub_screens.json`, `hub_override_cap.json`, `grappling_line.json`, `helmet_wearable.json`, `floors.json` (the walking floors traced from `backgrounds/floor_masks/` by `build_floor_masks.py`).
 
 ## Experiments and tests
 

@@ -1,4 +1,4 @@
-import { BuildMatrix } from './BuildMatrix';
+import { BuildMatrix, TOOLBOX } from './BuildMatrix';
 import { FitBox } from './FitBox';
 import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
@@ -29,7 +29,16 @@ const BUILD_STEPS = [
 const ART = {
   community: { file: '/menu/community.webp', fallback: 'radial-gradient(ellipse at 30% 30%, #3a5a6a 0%, #1c2a33 45%, #0b0f12 100%)' },
   build: { file: '/menu/build.webp', fallback: 'radial-gradient(ellipse at 60% 40%, #6a5230 0%, #2e2416 45%, #0d0a06 100%)' },
+  // the splash's own 16:9 painting (the owner's; source in client/public/menu/source/): a gallery of adventure paintings
+  splash: { file: '/menu/splash.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
 };
+
+/** The menu's title theme (the owner's "Invitation to Adventure"), mastered by tools/make-menu-music.py to -20 LUFS
+ *  and played at MENU_MUSIC_VOLUME: heard about -31 LUFS, under the UI sounds (-24 to -26). It fades out and has a
+ *  short silence at its end, so <audio loop> restarts it cleanly. A showcase's metadata.menu_audio is the fallback
+ *  if the theme can't load. */
+export const MENU_MUSIC = '/menu/music/invitation_to_adventure.mp3';
+export const MENU_MUSIC_VOLUME = 0.28;   // keep in step with VOLUME in tools/make-menu-music.py
 
 interface ScenarioMeta extends AdventureInfo {
   description: string;
@@ -75,7 +84,7 @@ const GENRES = [
 
 /** The Build page's tabs: one screen each, never scrolled. */
 const BUILD_TABS = [
-  { id: 'ways', label: 'Two ways to build', color: '#b48cff', glyph: '❦' },
+  { id: 'ways', label: 'Two ways to build', color: '#b48cff', glyph: '❦', start: true },
   { id: 'make', label: 'What you can make', color: '#4fd1c5', glyph: '✦' },
   { id: 'guides', label: 'Guides and tools', color: '#7fd67f', glyph: '❀' },
 ];
@@ -134,14 +143,14 @@ const HAND_TOOLS = [
   'A preview tool that draws every hotspot on your painting',
 ];
 
-/** The Build page's headline numbers: everything in them is plain JSON. */
-// Only what works today: 43 effects and 23 conditions are specified, but trigger_event (a no-op) and
-// killer_is (always false) are not implemented yet (BuildMatrix draws those two dashed).
-// Counted as SCENARIO_SCHEMA's table rows (equip/unequip_item and meter_below/above are one row each).
-const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
-  { n: '42', label: 'working effects', short: 'effects' },
-  { n: '22', label: 'working conditions', short: 'conditions' },
-  { n: '30', label: 'puzzle patterns', short: 'patterns' },
+/** The Build page's headline numbers: everything in them is plain JSON. Counted from the capability map's own lists
+ *  (TOOLBOX in BuildMatrix.tsx), so the door, the header and the map always agree: only what works today (the
+ *  specified-but-not-working ones, drawn dashed in the map, are left out). tools/check-docs.mjs checks those lists
+ *  against tools/schema-keys.json, so a new effect or condition can't be left off. */
+export const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
+  { n: String(TOOLBOX.effects.working), label: 'working effects', short: 'effects' },
+  { n: String(TOOLBOX.conditions.working), label: 'working conditions', short: 'conditions' },
+  { n: String(TOOLBOX.patterns), label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },
 ];
 
@@ -166,9 +175,9 @@ const HUMAN_GUIDES = [
   { title: 'Placing hotspots', text: 'From painting pixels to clickable boxes.', path: 'docs/HOTSPOT_POSITIONING_GUIDE.md', doc: 'hotspots' },
 ];
 const AI_GUIDES = [
-  { title: 'Scenario-builder skill', text: 'Hand it to an AI agent with a theme ("a haunted lighthouse in 1890s Maine") and it writes the whole package: story, rooms, puzzles, JSON, art and audio prompts.', path: '.claude/skills/scenario-builder/SKILL.md' },
-  { title: 'Scenario reference', text: 'The full schema an agent writes against.', path: 'docs/SCENARIO_SCHEMA.md' },
-  { title: 'Validator and soft-lock search', text: 'The checks an agent runs before it calls a scenario done.', path: 'tools/validate-scenario.mjs' },
+  { title: 'Scenario-builder skill', text: 'Hand it to an AI agent with a theme ("a haunted lighthouse in 1890s Maine") and it writes the whole package: story, rooms, puzzles, JSON, art and audio prompts.', path: '.claude/skills/scenario-builder/SKILL.md', doc: 'agent' },
+  { title: 'Scenario reference', text: 'The full schema an agent writes against.', path: 'docs/SCENARIO_SCHEMA.md', doc: 'schema' },
+  { title: 'Validator and soft-lock search', text: 'The checks an agent runs before it calls a scenario done.', path: 'tools/README.md', doc: 'tools' },
 ];
 
 /**
@@ -176,14 +185,19 @@ const AI_GUIDES = [
  * painting comes in through a coarse block dissolve while its colours step up like a palette fade, the box's gold
  * double border draws itself round, the title is unveiled left to right behind a glint, the rules grow out and the
  * gems sparkle, the line under it types out, and "Click anywhere to begin" fades in last. Faint scanlines fade away
- * over it (the modern touch). About 3.6 s; a click or key finishes it at once (the next one begins). Silent: no
+ * over it (the modern touch). The title is readable within the first second (the panel review: the first second
+ * and a half used to be near black); about 3 s in all; a click or key finishes it at once (the next one begins). Silent: no
  * sound may play before the first gesture. prefers-reduced-motion: no reveal at all.
  */
-export const REVEAL_MS = 3600;
-const TYPE_START_MS = 2350, TYPE_MS_PER_CHAR = 12;
+/** The reveal is strictly in order: the box and title, then the typed line, and only once the line has finished typing
+ *  (its own completion, not a timer) "Click anywhere to begin" fades in from nothing over GO_FADE_MS; the reveal ends
+ *  when that fade has. REVEAL_MS is only a safety net in case typing never reports back. */
+export const REVEAL_MS = 6000;
+export const GO_FADE_MS = 900;
+const TYPE_START_MS = 1250, TYPE_MS_PER_CHAR = 12;
 const SPLASH_CSS = `
 @property --kq-wipe { syntax: '<percentage>'; inherits: false; initial-value: 104%; }
-@keyframes kq-vga-in { 0% { filter: brightness(0) saturate(0) blur(2px); } 45% { filter: brightness(0.22) saturate(0.3) blur(2px); } 100% { filter: brightness(0.45) saturate(0.9) blur(2px); } }
+@keyframes kq-vga-in { 0% { filter: brightness(0) saturate(0); } 45% { filter: brightness(0.38) saturate(0.3); } 100% { filter: brightness(0.78) saturate(0.95); } }
 @keyframes kq-step-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes kq-go-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes kq-step-out { from { opacity: 1; } to { opacity: 0; } }
@@ -203,21 +217,23 @@ const SPLASH_CSS = `
 [data-splash-draw], [data-splash-glint], [data-splash-scan], [data-splash-dissolve] { display: none; }
 [data-reveal="playing"] [data-splash-draw], [data-reveal="playing"] [data-splash-glint], [data-reveal="playing"] [data-splash-scan], [data-reveal="playing"] [data-splash-dissolve] { display: block; }
 [data-reveal="playing"] [data-splash-art] { animation: kq-vga-in 1.5s steps(8, end) both, kq-door-breathe 16s ease-in-out infinite !important; }
-[data-reveal="playing"] [data-splash-box] { animation: kq-step-in 0.3s steps(4, end) 0.75s both, kq-border-on 0.15s steps(3, end) 1.7s both; }
+[data-reveal="playing"] [data-splash-box] { animation: kq-step-in 0.25s steps(4, end) 0.25s both, kq-border-on 0.15s steps(3, end) 1.15s both; }
 [data-splash-draw] { position: absolute; pointer-events: none; border: 0 double #e0bc52; filter: drop-shadow(0 0 3px rgba(240,210,122,0.6)); }
-[data-splash-draw="t"] { top: -3px; left: -3px; right: -3px; height: 0; border-top-width: 3px; transform-origin: left; animation: kq-draw-x 0.2s steps(10, end) 0.95s both, kq-step-out 0.15s 1.8s both; }
-[data-splash-draw="r"] { top: -3px; right: -3px; bottom: -3px; width: 0; border-right-width: 3px; transform-origin: top; animation: kq-draw-y 0.14s steps(6, end) 1.15s both, kq-step-out 0.15s 1.8s both; }
-[data-splash-draw="b"] { bottom: -3px; left: -3px; right: -3px; height: 0; border-bottom-width: 3px; transform-origin: right; animation: kq-draw-x 0.2s steps(10, end) 1.29s both, kq-step-out 0.15s 1.8s both; }
-[data-splash-draw="l"] { top: -3px; left: -3px; bottom: -3px; width: 0; border-left-width: 3px; transform-origin: bottom; animation: kq-draw-y 0.14s steps(6, end) 1.49s both, kq-step-out 0.15s 1.8s both; }
-[data-reveal="playing"] [data-title-name] { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); animation: kq-wipe 0.8s steps(16, end) 1.65s both, kq-title-sweep 8s ease-in-out infinite !important; }
-[data-splash-glint] { position: absolute; top: -12%; bottom: -12%; width: 3px; margin-left: -1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,250,220,0), #fffbe6 50%, rgba(255,250,220,0)); box-shadow: 0 0 12px 3px rgba(255,236,170,0.7); mix-blend-mode: screen; animation: kq-glint 0.8s steps(16, end) 1.65s both; }
-[data-reveal="playing"] [data-rule="l"] { transform-origin: right; animation: kq-rule-l 0.3s steps(6, end) 2.2s both; }
-[data-reveal="playing"] [data-rule="r"] { transform-origin: center; animation: kq-rule-r 0.3s steps(6, end) 2.2s both; }
-[data-reveal="playing"] [data-gem] { display: inline-block; animation: kq-gem-spark 0.5s ease-out 2.35s both; }
-/* the prompt keeps one clock from the splash's first frame (so the reveal ending never restarts it); a click that
-   finishes the reveal early fades it in at once */
-[data-splash-go] { animation: kq-go-in 1s ease-out 2.6s both, kq-splash-blink 2.4s ease-in-out 5s infinite; }
-[data-skipped] [data-splash-go] { animation: kq-go-in 0.4s ease-out both, kq-splash-blink 2.4s ease-in-out 1.6s infinite; }
+[data-splash-draw="t"] { top: -3px; left: -3px; right: -3px; height: 0; border-top-width: 3px; transform-origin: left; animation: kq-draw-x 0.2s steps(10, end) 0.45s both, kq-step-out 0.15s 1.25s both; }
+[data-splash-draw="r"] { top: -3px; right: -3px; bottom: -3px; width: 0; border-right-width: 3px; transform-origin: top; animation: kq-draw-y 0.14s steps(6, end) 0.65s both, kq-step-out 0.15s 1.25s both; }
+[data-splash-draw="b"] { bottom: -3px; left: -3px; right: -3px; height: 0; border-bottom-width: 3px; transform-origin: right; animation: kq-draw-x 0.2s steps(10, end) 0.79s both, kq-step-out 0.15s 1.25s both; }
+[data-splash-draw="l"] { top: -3px; left: -3px; bottom: -3px; width: 0; border-left-width: 3px; transform-origin: bottom; animation: kq-draw-y 0.14s steps(6, end) 0.99s both, kq-step-out 0.15s 1.25s both; }
+[data-reveal="playing"] [data-title-name] { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); animation: kq-wipe 0.6s steps(12, end) 0.4s both, kq-title-sweep 8s ease-in-out infinite !important; }
+[data-splash-glint] { position: absolute; top: -12%; bottom: -12%; width: 3px; margin-left: -1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,250,220,0), #fffbe6 50%, rgba(255,250,220,0)); box-shadow: 0 0 12px 3px rgba(255,236,170,0.7); mix-blend-mode: screen; animation: kq-glint 0.6s steps(12, end) 0.4s both; }
+[data-reveal="playing"] [data-rule="l"] { transform-origin: right; animation: kq-rule-l 0.3s steps(6, end) 1.05s both; }
+[data-reveal="playing"] [data-rule="r"] { transform-origin: center; animation: kq-rule-r 0.3s steps(6, end) 1.05s both; }
+[data-reveal="playing"] [data-gem] { display: inline-block; animation: kq-gem-spark 0.5s ease-out 1.2s both; }
+/* the prompt is invisible until the typed line has finished (data-go, set from the typing itself), then fades in from
+   nothing and starts its pulse; a click that finishes the reveal early shows it with a quick fade. data-go is set once
+   and stays, so the reveal ending never restarts the fade. */
+[data-splash-go] { opacity: 0; }
+[data-go] [data-splash-go] { opacity: 1; animation: kq-go-in 0.9s ease-out both, kq-splash-blink 2.4s ease-in-out 2.9s infinite; }
+[data-go][data-skipped] [data-splash-go] { animation: kq-go-in 0.3s ease-out both, kq-splash-blink 2.4s ease-in-out 1.6s infinite; }
 [data-splash-scan] { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0 1px, rgba(0,0,0,0) 1px 3px); box-shadow: inset 0 0 160px rgba(0,0,0,0.6); animation: kq-scan-out 3s ease-out both; }
 [data-splash-dissolve] { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 [data-splash-cursor] { color: #f0d27a; font-style: normal; animation: kq-splash-blink 0.5s steps(2, end) infinite; }
@@ -228,7 +244,7 @@ const SPLASH_CSS = `
 `;
 
 /** The block dissolve: the painting is covered by coarse black blocks that clear in a random order. */
-function SplashDissolve({ ms = 1300, delay = 100, block = 22 }: { ms?: number; delay?: number; block?: number }) {
+function SplashDissolve({ ms = 1100, delay = 60, block = 22 }: { ms?: number; delay?: number; block?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
@@ -256,7 +272,7 @@ function SplashDissolve({ ms = 1300, delay = 100, block = 22 }: { ms?: number; d
 }
 
 /** The splash (see SPLASH_CSS). `reveal` "playing" runs the reveal; "done" shows it finished. */
-function Splash({ reveal, skipped, leaving, art, onClick }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; onClick: () => void }) {
+function Splash({ reveal, skipped, leaving, art, onClick, onTyped }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; onClick: () => void; onTyped: () => void }) {
   // the tagline types out, a character at a time, with a block cursor; its layout never moves (the rest is hidden)
   const [typed, setTyped] = useState(reveal === 'done' ? MENU_SUBTITLE.length : 0);
   useEffect(() => {
@@ -269,9 +285,14 @@ function Splash({ reveal, skipped, leaving, art, onClick }: { reveal: 'playing' 
     return () => { clearTimeout(start); clearInterval(iv); };
   }, [reveal]);
   const typing = reveal === 'playing' && typed < MENU_SUBTITLE.length;
+  const typedDone = typed >= MENU_SUBTITLE.length;
+  const typedRef = useRef(onTyped);
+  typedRef.current = onTyped;
+  useEffect(() => { if (typedDone) typedRef.current(); }, [typedDone]);
   return (
-    <div data-splash={leaving ? 'leaving' : ''} data-reveal={reveal} data-skipped={skipped ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
+    <div data-splash={leaving ? 'leaving' : ''} data-reveal={reveal} data-skipped={skipped ? '' : undefined} data-go={typedDone ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
       <div data-splash-art style={{ ...styles.splashArt, backgroundImage: art }} />
+      <div data-splash-vignette aria-hidden="true" style={styles.splashVignette} />
       {reveal === 'playing' && <SplashDissolve />}
       <div data-splash-box style={styles.splashBox}>
         <span data-splash-draw="t" /><span data-splash-draw="r" /><span data-splash-draw="b" /><span data-splash-draw="l" />
@@ -329,8 +350,11 @@ const styles: Record<string, CSSProperties> = {
   sideRow: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: '12px' },
   doorArt: { position: 'absolute', inset: '-3%', backgroundSize: 'cover', backgroundPosition: 'center', transition: 'transform 1.2s ease, filter 0.6s ease', filter: 'brightness(0.78) saturate(0.95)' },
   doorShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(5,5,4,0.95) 0%, rgba(5,5,4,0.78) 32%, rgba(5,5,4,0.4) 52%, rgba(5,5,4,0) 72%)' },
-  doorText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 'clamp(16px, 2.6vw, 30px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '8px' },
-  doorKicker: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#b8a472', textTransform: 'uppercase' },
+  // the words sit on their own soft dark backing (bottom up, fading out above the kicker), above the
+  // hover motes (which are masked off the lower door too), so the kicker and lines read over any painting
+  doorText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 'clamp(40px, 6vh, 80px) clamp(16px, 2.6vw, 30px) clamp(16px, 2.6vw, 30px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '8px',
+    background: 'linear-gradient(0deg, rgba(5,5,4,0.82) 0%, rgba(5,5,4,0.66) 62%, rgba(5,5,4,0) 100%)' },
+  doorKicker: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#d8c48e', textTransform: 'uppercase', textShadow: '0 1px 3px #000, 0 0 10px rgba(0,0,0,0.9)' },
   doorName: { fontSize: 'clamp(24px, 2.6vw, 38px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a', textShadow: '0 2px 16px rgba(0,0,0,0.8)' },
   doorLine: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.45, maxWidth: '38ch', textShadow: '0 1px 3px #000' },
   doorGo: { justifySelf: 'start', marginTop: '6px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', color: '#120e06', background: '#d9b54a', padding: '7px 14px', borderRadius: '3px', textTransform: 'uppercase' },
@@ -340,7 +364,11 @@ const styles: Record<string, CSSProperties> = {
   exit: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'rgba(5,5,4,0.6)', border: '1px solid rgba(120,100,60,0.55)', borderRadius: '4px', padding: '6px 14px', cursor: 'pointer' },
   // the splash: a King's Quest-style box over the community painting, until the first click or key
   splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', padding: '16px', overflow: 'hidden', boxSizing: 'border-box' },
-  splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9) blur(2px)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
+  // the splash painting fills the screen (cover), sharp; a phone's tall crop is centred a little right of the middle,
+  // on the panelled wall, the arched painting and the telescope
+  splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: '55% 50%', filter: 'brightness(0.78) saturate(0.95)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
+  // a soft darkening behind the title box (and at the edges), so the box reads over the painting's bright lamps
+  splashVignette: { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(5,5,4,0.5) 0%, rgba(5,5,4,0.3) 55%, rgba(5,5,4,0) 80%), radial-gradient(ellipse at 50% 50%, rgba(5,5,4,0) 55%, rgba(5,5,4,0.55) 100%)' },
   splashBox: {
     position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(10px, 2vh, 22px)', textAlign: 'center', width: 'min(1100px, 100%)', boxSizing: 'border-box', containerType: 'inline-size',
     padding: 'clamp(22px, 5vh, 56px) clamp(16px, 4vw, 56px)', background: 'rgba(8,7,5,0.72)', border: '3px double rgba(217,181,74,0.75)', borderRadius: '10px',
@@ -360,6 +388,7 @@ const styles: Record<string, CSSProperties> = {
   headNumberN: { fontSize: 'clamp(24px, 2.4vw, 34px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 14px rgba(240,210,122,0.35)' },
   tabs: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px', borderBottom: '1px solid rgba(217,181,74,0.35)' },
   tab: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'transparent', border: '1px solid transparent', borderBottom: 'none', borderRadius: '6px 6px 0 0', padding: '9px 16px', cursor: 'pointer', marginBottom: '-1px' },
+  startHere: { marginLeft: '10px', fontSize: '10px', letterSpacing: '1.5px', color: '#1a1408', background: '#f0d27a', borderRadius: '999px', padding: '2px 8px', verticalAlign: '1px' },
   tabOn: { color: '#f0d27a', background: 'rgba(10,9,7,0.85)', borderColor: 'rgba(217,181,74,0.55)', borderBottomColor: 'rgba(10,9,7,0.85)' },
   threeCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '16px', alignItems: 'start' },
   pageArt: { position: 'fixed', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9)' },
@@ -384,7 +413,13 @@ const styles: Record<string, CSSProperties> = {
   genreChip: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '0.5px', color: '#f0e2b8', background: 'rgba(10,9,7,0.62)', border: '1px solid rgba(217,181,74,0.42)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap' },
   genres: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(210px, 100%), 1fr))', gap: '10px' },
   genre: { background: 'rgba(10,9,7,0.78)', border: '1px solid rgba(217,181,74,0.35)', borderRadius: '8px', padding: '12px 14px', display: 'grid', gap: '4px', alignContent: 'start' },
-  copyBtn: { position: 'absolute', top: '8px', right: '14px', fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', padding: '6px 10px', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '4px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.5)' },
+  promptBox: { display: 'grid', gap: '10px', padding: '12px 14px', background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(180,140,255,0.35)', borderRadius: '6px' },
+  promptPreview: { display: 'block', width: '100%', padding: 0, margin: 0, background: 'none', border: 'none', textAlign: 'left', cursor: 'zoom-in', color: 'inherit', WebkitMaskImage: 'linear-gradient(180deg, #000 45%, transparent 100%)', maskImage: 'linear-gradient(180deg, #000 45%, transparent 100%)' },
+  promptPreviewText: { margin: 0, fontFamily: MONO, fontSize: '12px', lineHeight: 1.5, color: '#e8dcc0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '10.5em', overflow: 'hidden' },
+  promptActions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px' },
+  copyBig: { fontFamily: MONO, fontSize: '13px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '9px 18px', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '4px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.5)', minWidth: '10.5em', transition: 'background 0.25s ease' },
+  showPrompt: { fontFamily: MONO, fontSize: '12px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '8px 14px', background: 'rgba(180,140,255,0.1)', color: '#cdb6ff', border: '1px solid rgba(180,140,255,0.55)', borderRadius: '4px', cursor: 'pointer' },
+  promptMeta: { fontFamily: MONO, fontSize: '11px', color: '#7d7058', marginLeft: 'auto' },
   doorNumbers: { display: 'flex', flexWrap: 'wrap', gap: '6px 13px', margin: '2px 0' },
   doorNumber: { display: 'grid', gap: '2px' },
   doorNumberN: { fontSize: 'clamp(22px, 2vw, 30px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.4), 0 1px 3px #000' },
@@ -400,7 +435,7 @@ const styles: Record<string, CSSProperties> = {
   twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px' },
   panelHead: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#b8a472', textTransform: 'uppercase' },
   guide: { display: 'grid', gap: '2px' },
-  panel: { background: 'rgba(10,9,7,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '20px 22px', display: 'grid', gap: '14px', backdropFilter: 'blur(4px)' },
+  panel: { background: 'rgba(10,9,7,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '20px 22px', display: 'grid', gap: '14px', alignContent: 'start', backdropFilter: 'blur(4px)' },
   step: { display: 'grid', gridTemplateColumns: '28px 1fr', gap: '10px', alignItems: 'start' },
   stepN: { width: '26px', height: '26px', borderRadius: '50%', border: '1px solid #d9b54a', color: '#d9b54a', display: 'grid', placeItems: 'center', fontFamily: MONO, fontSize: '13px' },
   stepTitle: { color: '#e8dcc0', fontSize: '16px' },
@@ -432,6 +467,87 @@ const sideStyles: Record<string, CSSProperties> = {
   tag: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', whiteSpace: 'nowrap' },
 };
 
+/** Copies text: the Clipboard API where the page may use it (https, localhost), else a hidden textarea and
+ *  execCommand (a game served over plain http on a LAN). Resolves true when the text reached the clipboard. */
+async function copyText(text: string): Promise<boolean> {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch { /* fall through */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch { return false; }
+}
+
+/** The window's width, kept current: phones scroll the Build page at full size instead of shrinking it. */
+function useViewportWidth(): number {
+  const [w, setW] = useState(() => (typeof window === 'undefined' ? 1280 : window.innerWidth));
+  useEffect(() => { const on = () => setW(window.innerWidth); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  return w;
+}
+
+/** The agent prompt's first lines, shown on the Build page; the whole prompt opens in PromptDialog. */
+const PROMPT_PREVIEW = AGENT_PROMPT.split('\n').slice(0, 6).join('\n');
+const PROMPT_LINES = AGENT_PROMPT.split('\n').filter((l) => l.trim()).length;
+const PROMPT_WORDS = AGENT_PROMPT.split(/\s+/).filter(Boolean).length;
+
+/**
+ * The whole agent prompt on one screen: a full-window dialog whose text is set in columns and scaled (FitBox) until it
+ * fits, so it reads without scrolling on a desktop (a phone scrolls it at full size). Its own Copy button; Esc, the
+ * close button or a click outside closes it, and focus goes back to the button that opened it. Tab stays inside.
+ */
+function PromptDialog({ onClose, copied, onCopy, narrow }: { onClose: () => void; copied: boolean; onCopy: () => void; narrow: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    box.current?.querySelector<HTMLElement>('[data-prompt-copy]')?.focus();
+    return () => { opener?.focus?.(); };
+  }, []);
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab' || !box.current) return;
+    const f = Array.from(box.current.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])'));
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  return (
+    <div data-prompt-backdrop style={promptStyles.backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) { playUiSound('back'); onClose(); } }}>
+      <div ref={box} data-prompt-dialog role="dialog" aria-modal="true" aria-labelledby="kq-prompt-title" style={promptStyles.dialog} onKeyDown={onKey}>
+        <div style={promptStyles.head}>
+          <div style={{ display: 'grid', gap: '4px', flex: '1 1 260px' }}>
+            <div style={{ ...promptStyles.kicker }}>❦ Generate it with your AI agent</div>
+            <div id="kq-prompt-title" style={promptStyles.title}>The agent prompt</div>
+          </div>
+          <div style={promptStyles.meta}>{PROMPT_WORDS.toLocaleString('en')} words · paste it whole into your agent</div>
+          <button data-prompt-copy style={{ ...promptStyles.copy, ...(copied ? promptStyles.copyDone : null) }} onClick={onCopy}>{copied ? 'Copied ✓' : 'Copy prompt'}</button>
+          <button data-prompt-close aria-label="Close the prompt" title="Close (Esc)" style={promptStyles.close} onClick={onClose}>✕</button>
+        </div>
+        <span aria-live="polite" style={promptStyles.sr}>{copied ? 'Prompt copied to the clipboard' : ''}</span>
+        <FitBox min={narrow ? 1 : 0.5} max={2}>
+          <pre data-prompt-full tabIndex={0} aria-label="The full agent prompt" style={{ ...promptStyles.text, columnWidth: narrow ? 'auto' : '58ch' }}>{AGENT_PROMPT}</pre>
+        </FitBox>
+      </div>
+    </div>
+  );
+}
+
+const promptStyles: Record<string, CSSProperties> = {
+  backdrop: { position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(5,5,4,0.78)', backdropFilter: 'blur(3px)', display: 'flex', padding: 'clamp(8px, 2.2vh, 28px) max(8px, 2vw)', boxSizing: 'border-box' },
+  dialog: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.6vh, 18px)', boxSizing: 'border-box', padding: 'clamp(14px, 2.2vh, 26px) clamp(14px, 1.8vw, 30px)', borderRadius: '10px', border: '1px solid #b48cff55', borderTop: '2px solid #b48cff', background: 'linear-gradient(180deg, #b48cff1f 0%, rgba(10,9,7,0.97) 140px, rgba(10,9,7,0.97) 100%)', boxShadow: '0 20px 60px rgba(0,0,0,0.7), 0 0 30px #b48cff1a', color: '#e8dcc0' },
+  head: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 18px' },
+  kicker: { fontFamily: MONO, fontSize: 'clamp(11px, 0.7vw, 15px)', letterSpacing: '3px', color: '#b48cff', textTransform: 'uppercase' },
+  title: { fontFamily: SERIF, fontSize: 'clamp(20px, 1.8vw, 34px)', color: '#f0d27a', letterSpacing: '1px' },
+  meta: { fontFamily: MONO, fontSize: 'clamp(11px, 0.75vw, 15px)', color: '#9a8c6c' },
+  copy: { fontFamily: MONO, fontSize: 'clamp(13px, 0.9vw, 18px)', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '0.7em 1.3em', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '5px', cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.5)', minWidth: '11em' },
+  copyDone: { background: '#7fd67f' },
+  close: { fontFamily: MONO, fontSize: 'clamp(15px, 1vw, 20px)', width: '2.4em', height: '2.4em', display: 'grid', placeItems: 'center', background: 'rgba(10,9,7,0.6)', color: '#f0d27a', border: '1px solid rgba(217,181,74,0.5)', borderRadius: '5px', cursor: 'pointer' },
+  text: { margin: 0, fontFamily: MONO, fontSize: '13px', lineHeight: 1.55, color: '#e8dcc0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', columnGap: '36px', columnRule: '1px solid rgba(180,140,255,0.22)', outline: 'none' },
+  sr: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
+};
+
 /** The menu doors' words grow with the window: 1x up to ~1050x620, about 2x on a 2000-wide screen (owner: at 100%
  *  zoom on a big monitor the door text was much too small). CSS zoom keeps the layout honest (it lays out at that size). */
 function useDoorZoom(): number {
@@ -454,6 +570,18 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
   const [copied, setCopied] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
+  const vw = useViewportWidth();
+  const narrow = vw < 700;   // a phone: the Build page scrolls at full size rather than shrinking to fit
+  const copyTimer = useRef<number | undefined>(undefined);
+  const copyPrompt = () => {
+    void copyText(AGENT_PROMPT).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2200);
+    });
+  };
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [buildTab, setBuildTab] = useState('ways');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
@@ -582,14 +710,20 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const others = metas.filter((m) => m !== featured);
   // every adventure as an equal card, the showcase first (it only gets a badge)
   const ordered = featured ? [featured, ...others] : metas;
-  // metadata.menu_audio: a looping bed under the title screen, faded in; browsers that block autoplay start it on the
-  // first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes away.
-  const menuAudioUrl = featured?.menuAudio ? `/scenarios/${featured.id}/${featured.menuAudio}` : null;
-  const menuVolume = featured?.menuVolume ?? 0.7;
+  // The title theme (MENU_MUSIC), looping under the splash and the menu, faded in; browsers that block autoplay start
+  // it on the first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes
+  // away. If it can't load, the showcase's metadata.menu_audio plays instead (at its menu_audio_volume).
+  const fallbackAudio = useRef<{ url: string; volume: number } | null>(null);
+  fallbackAudio.current = featured?.menuAudio ? { url: `/scenarios/${featured.id}/${featured.menuAudio}`, volume: featured.menuVolume ?? 0.7 } : null;
   useEffect(() => {
-    if (!menuAudioUrl) return;
-    const a = new Audio(menuAudioUrl);
+    let menuVolume = MENU_MUSIC_VOLUME, live = true;
+    const a = new Audio(MENU_MUSIC);
     a.loop = true; a.volume = 0; a.dataset.menuAudio = '1';
+    a.addEventListener('error', () => {
+      const fb = fallbackAudio.current;
+      if (!live || !fb || a.src.endsWith(fb.url)) return;
+      menuVolume = fb.volume; a.src = fb.url; start();
+    });
     let fade = 0;
     const fadeTo = (target: number, ms: number) => {
       clearInterval(fade);
@@ -604,8 +738,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     const remove = () => { window.removeEventListener('pointerdown', start); window.removeEventListener('keydown', start); };
     window.addEventListener('pointerdown', start); window.addEventListener('keydown', start);
     start();
-    return () => { remove(); clearInterval(fade); a.pause(); a.src = ''; };
-  }, [menuAudioUrl, menuVolume]);
+    return () => { live = false; remove(); clearInterval(fade); a.pause(); a.removeAttribute('src'); a.load(); };
+  }, []);
   const play = (id: string) => { setNotice(null); enterFullscreen(); handleCardClick(id); };
   // an adventure still being built says so before it starts (direct ?play= links and opened files skip this)
   const start = (id: string) => {
@@ -621,7 +755,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   };
   const openGuide = (id: string) => window.open(`/?docs=${id}`, '_blank', 'noopener');
   // the splash shows once per load (coming back from a game goes straight to the doors); a click or key dismisses it
-  const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(splashSeen ? 'gone' : 'on');
+  // ?menu (the guide reader's way back) skips it too: the reader is only reached from the menu
+  const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(() => (splashSeen || new URLSearchParams(window.location.search).has('menu') ? 'gone' : 'on'));
   // the reveal plays each time the splash shows (the first load, and after Exit); a click or key during it finishes
   // it at once, and the next one begins (so a click never lands on a half-drawn screen)
   const [reveal, setReveal] = useState<'playing' | 'done'>(() => (reducedMotion() ? 'done' : 'playing'));
@@ -633,8 +768,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     setReveal('playing');
     setSkipped(false);
     const t = window.setTimeout(() => setReveal('done'), REVEAL_MS);
-    return () => clearTimeout(t);
+    return () => { clearTimeout(t); clearTimeout(goTimer.current); };
   }, [splash]);
+  // the typed line has finished: the prompt is fading in; the reveal is over when it has
+  const goTimer = useRef<number | undefined>(undefined);
+  const onTyped = () => { clearTimeout(goTimer.current); goTimer.current = window.setTimeout(() => setReveal('done'), GO_FADE_MS); };
   const leaveSplash = () => {
     if (splash !== 'on') return;
     // a browser goes full screen only on a click or key, so the splash's first one takes it (not under ?dev or ?framed)
@@ -660,17 +798,45 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (notice) return;   // the under-construction notice has the keys
+      if (promptOpen) { if (e.key === 'Escape') { e.preventDefault(); playUiSound('back'); setPromptOpen(false); } return; }   // the prompt dialog has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
       if (e.key === 'Escape' && section) { playUiSound('back'); setSection(null); return; }
       if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'BUTTON') return;
       // Enter opens the adventures; on that page, Enter plays the showcase
       e.preventDefault();
-      if (!section) { playUiSound('open'); setSection('community'); }
+      if (!section) { playUiSound('open'); openSection('community'); }
       else if (section === 'community' && featured && !featured.loading && !featured.error && !loadingId) { playUiSound('select'); start(featured.id); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+
+  // Keyboard focus follows what is on screen: the doors and the foot are inert while the splash, a page or a notice
+  // covers them (Tab never walks through hidden doors); the splash's end focuses the Play door; a page opening focuses
+  // its first control (the showcase's Play, or the open Build tab), and closing it focuses the door it came from. The
+  // hover tick is held for a moment, so a focus the menu moves itself doesn't tick over the open/back sound.
+  const lastDoor = useRef<'community' | 'build'>('community');
+  const openSection = (sec: 'community' | 'build') => { lastDoor.current = sec; setSection(sec); };
+  const prevFocusState = useRef<{ section: typeof section; splash: typeof splash } | null>(null);
+  useEffect(() => {
+    const prev = prevFocusState.current;
+    prevFocusState.current = { section, splash };
+    if (splash !== 'gone' || notice) return;
+    const focus = (sel: string[]) => requestAnimationFrame(() => {
+      for (const q of sel) {
+        const el = document.querySelector<HTMLElement>(q);
+        if (el && !(el as HTMLButtonElement).disabled) { holdUiHover(400); el.focus({ preventScroll: true }); return; }
+      }
+    });
+    if (section && section !== prev?.section) {
+      focus(section === 'community'
+        ? ['[data-menu-page="community"] [data-play-community]:not(:disabled)', '[data-menu-page="community"] [data-menu-back]']
+        : ['[data-menu-page="build"] [role="tab"][aria-selected="true"]', '[data-menu-page="build"] [data-menu-back]']);
+    } else if (!section && (prev === null || prev.section || prev.splash !== 'gone')) {
+      focus([`[data-door="${prev?.section ?? lastDoor.current}"]`, '[data-door="community"]']);
+    }
+  }, [section, splash, notice]);
+  const menuCovered = !!section || splash !== 'gone' || !!notice;
 
   // UI sounds (uiSound.ts): a tick on hovering or keyboard-focusing a control, a sound on choosing one. Delegated from
   // here, so every button, door, card, tab and link in the menu gets them without wiring each one.
@@ -700,10 +866,17 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     },
   };
 
+  // the Build page's three panels: side by side on a desktop (so scaling to fit never folds them into a column), equal
+  // heights filling the page; stacked on a narrow window
+  // the Build page's header grows with a big screen too (CSS zoom lays it out at that size): 1x to 1500 wide, 1.6x at 2400
+  const headZoom = Math.max(1, Math.min(1.6, vw / 1500));
+  const buildCols: CSSProperties = vw >= 900
+    ? { ...styles.threeCol, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', alignItems: 'stretch', flex: 1 }
+    : { ...styles.threeCol, alignItems: 'stretch' };
   const bg = (art: { file: string; fallback: string }) => `url(${art.file}), ${art.fallback}`;
   return (
     <div style={styles.screen} data-title-screen {...uiHandlers}>
-      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-title-name] { font-size: clamp(18px, 7cqi, 40px) !important; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
+      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 52%); mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 52%); } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-title-name] { font-size: clamp(18px, 7cqi, 40px) !important; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
       <style>{ADVENTURE_CARD_CSS}</style>
       <style>{SPLASH_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
@@ -718,8 +891,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       )}
 
       {/* Three ways in. Each opens onto as much as it needs. */}
-      <div data-doors data-palette-in={doorsIn ? 'late' : undefined} style={styles.doors}>
-        <button data-door="community" style={styles.door} onClick={() => setSection('community')}>
+      <div data-doors data-palette-in={doorsIn ? 'late' : undefined} style={styles.doors} inert={menuCovered} aria-hidden={menuCovered || undefined}>
+        <button data-door="community" style={styles.door} onClick={() => openSection('community')}>
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.community) }} />
           <div style={styles.doorShade} />
           <DoorLife />
@@ -731,11 +904,10 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               {featured && <div data-door-showcase><AdventureChip a={featured} /></div>}
               {others.slice(0, 2).map((o) => <AdventureChip key={o.id} a={o} />)}
             </div>
-            <div style={{ ...styles.doorLine, fontSize: '13px', color: '#a89a78' }}>Steam Workshop coming soon.</div>
             <span data-door-go style={styles.doorGo}>Choose an adventure</span>
           </div>
         </button>
-        <button data-door="build" style={styles.door} onClick={() => setSection('build')}>
+        <button data-door="build" style={styles.door} onClick={() => openSection('build')}>
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.build) }} />
           <div style={styles.doorShade} />
           <DoorLife />
@@ -757,12 +929,12 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           </div>
         </button>
       </div>
-      <div data-menu-foot data-palette-in={doorsIn ? 'late' : undefined} style={styles.foot}>
+      <div data-menu-foot data-palette-in={doorsIn ? 'late' : undefined} style={styles.foot} inert={menuCovered} aria-hidden={menuCovered || undefined}>
         <button data-menu-exit style={styles.exit} onClick={exitApp} title="Leave Adventure Engine">⏻ Exit</button>
         {featured?.credits && <div data-credits style={styles.credits}>{featured.title}: {featured.credits}</div>}
       </div>
 
-      {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(ART.community)} onClick={leaveSplash} />}
+      {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(ART.splash)} onClick={leaveSplash} onTyped={onTyped} />}
 
       {section === 'community' && (
         <div data-menu-page="community" data-palette-in style={styles.page} {...dropHandlers}>
@@ -771,7 +943,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <div style={styles.frameHead}>
               <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
               <div style={styles.frameTitle}>Play an adventure</div>
-              <div style={styles.frameLead}>Every adventure made with Adventure Engine, starting with the showcase. Steam Workshop subscriptions are coming; for now, play what is here or load an adventure file someone sent you.</div>
+              <div style={styles.frameLead}>Every adventure made with Adventure Engine, starting with the showcase. Play one here, or load an adventure file someone sent you.</div>
             </div>
             {/* phones lay the cards out readable and scroll; a desktop window still fits it all on one screen */}
             {/* the cards fill the page: laid out at a width, then scaled (up on a big screen, down on a small one) until
@@ -807,7 +979,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
         <div data-menu-page="build" data-palette-in style={styles.page}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.build) }} /><div style={styles.pageShade} />
           <div style={styles.frame}>
-            <div style={styles.frameHead}>
+            <div style={{ ...styles.frameHead, zoom: headZoom }}>
               <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
               <div style={styles.frameTitle}>Build your own</div>
               <div data-build-formula style={styles.headFormula} aria-label="scenario.json plus images plus audio equals a whole adventure. That's it.">
@@ -817,11 +989,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 <span style={{ color: '#f0d27a' }}>a whole adventure. That's it.</span>
               </div>
             </div>
-            <div data-build-tabs style={styles.tabs} role="tablist">
+            <div data-build-tabs style={{ ...styles.tabs, zoom: headZoom }} role="tablist">
               {BUILD_TABS.map((t) => (
                 <button key={t.id} role="tab" aria-selected={buildTab === t.id} data-build-tab={t.id} onClick={() => setBuildTab(t.id)}
                   style={{ ...styles.tab, borderColor: 'transparent', borderTop: '2px solid transparent', background: 'transparent', textShadow: 'none', ...(buildTab === t.id ? { ...styles.tabOn, color: t.color, borderColor: `${t.color}88`, borderTop: `2px solid ${t.color}`, textShadow: `0 0 12px ${t.color}55` } : null) }}>
-                  <span style={{ color: t.color, marginRight: '8px', opacity: buildTab === t.id ? 1 : 0.6 }}>{t.glyph}</span>{t.label}</button>
+                  <span style={{ color: t.color, marginRight: '8px', opacity: buildTab === t.id ? 1 : 0.6 }}>{t.glyph}</span>{t.label}{'start' in t && t.start && <span data-start-here style={styles.startHere}>Start here</span>}</button>
               ))}
               <div data-build-numbers style={styles.headNumbers}>
                 {BUILD_NUMBERS.map((x, k) => (
@@ -829,19 +1001,28 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 ))}
               </div>
             </div>
-            <FitBox key={buildTab}>
+            {/* each tab fills the screen: laid out, then scaled up (or down) until it fills the height; a phone scrolls */}
+            <FitBox key={buildTab} max={narrow ? 1 : 2.4} min={narrow ? 1 : 0.55}>
               {buildTab === 'make' && <BuildMatrix />}
               {buildTab === 'ways' && (
-                <div data-build-routes style={styles.threeCol}>
+                <div data-build-routes style={buildCols}>
                   <div data-route="agent" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Generate it with your AI agent</div>
                     <div style={styles.routeTitle}>An adventure in minutes</div>
                     <div style={styles.stepText}>Copy the prompt below into your AI agent. It asks you a few questions, then designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes.</div>
-                    <div style={{ position: 'relative' }}>
-                      <pre data-agent-prompt style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '430px', overflowY: 'auto', margin: 0, paddingTop: '36px', fontSize: '11.5px', lineHeight: 1.5 }}>{AGENT_PROMPT}</pre>
-                      <button data-copy-prompt style={styles.copyBtn} onClick={() => { void navigator.clipboard?.writeText(AGENT_PROMPT).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }).catch(() => {}); }}>{copied ? 'Copied ✓' : 'Copy prompt'}</button>
+                    {/* the prompt, collapsed: its first lines (a click opens it whole) and a big Copy button */}
+                    <div data-agent-prompt-box style={styles.promptBox}>
+                      <button data-agent-prompt data-show-prompt-preview aria-label="Show the full prompt" title="Show the full prompt" style={styles.promptPreview} onClick={() => setPromptOpen(true)}>
+                        <pre style={styles.promptPreviewText}>{PROMPT_PREVIEW}</pre>
+                      </button>
+                      <div style={styles.promptActions}>
+                        <button data-copy-prompt style={{ ...styles.copyBig, ...(copied ? { background: ACCENT.green } : null) }} onClick={copyPrompt}>{copied ? 'Copied ✓' : 'Copy prompt'}</button>
+                        <button data-show-prompt style={styles.showPrompt} aria-haspopup="dialog" onClick={() => setPromptOpen(true)}>Show full prompt ⤢</button>
+                        <span style={styles.promptMeta}>{PROMPT_LINES} lines · {PROMPT_WORDS.toLocaleString('en')} words</span>
+                        <span aria-live="polite" style={promptStyles.sr}>{copied && !promptOpen ? 'Prompt copied to the clipboard' : ''}</span>
+                      </div>
                     </div>
-                    <div style={{ ...styles.stepText, fontSize: '12.5px' }}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then walks you through the art and the voices one step at a time.</div>
+                    <div style={styles.stepText}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then walks you through the art and the voices one step at a time.</div>
                     <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
                   </div>
                   <div data-route="hand" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
@@ -859,21 +1040,22 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: ACCENT.teal }}>✦</span> {t}</div>)}
                     <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
                   </div>
-                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.gold), gap: '10px', alignContent: 'start' }}>
+                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.gold), gap: '10px', containerType: 'inline-size' }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.gold) }}>✧ The whole idea, in one interaction</div>
-                    <pre data-build-example style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON_EXAMPLE}</pre>
+                    {/* sized to the panel so the JSON keeps its shape (wrapped JSON reads badly) */}
+                    <pre data-build-example style={{ ...styles.code, fontSize: 'clamp(9px, 2.45cqi, 13px)' }}>{JSON_EXAMPLE}</pre>
                     <div style={styles.stepText}>Use the rope on something, if you have it: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.</div>
                   </div>
                 </div>
               )}
               {buildTab === 'guides' && (
-                <div style={styles.threeCol}>
+                <div data-build-guides style={buildCols}>
                   <div data-guides="human" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Guides for people</div>
                     {HUMAN_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
                         <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
-                        <div style={styles.stepText}>{g.text} <button data-doc-link style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
+                        <div style={styles.stepText}>{g.text} <button data-doc-link data-read-here={g.doc} style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
                       </div>
                     ))}
                   </div>
@@ -882,11 +1064,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     {AI_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
                         <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
-                        <div style={styles.stepText}>{g.text}</div>
+                        <div style={styles.stepText}>{g.text} <button data-doc-link data-read-here={g.doc} style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
                       </div>
                     ))}
                   </div>
-                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.green), alignContent: 'start' }}>
+                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.green) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.green) }}>❀ Tools</div>
                     <div style={{ display: 'grid', gap: '10px' }}>
                       <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
@@ -898,6 +1080,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               )}
             </FitBox>
           </div>
+          {promptOpen && <PromptDialog narrow={narrow} copied={copied} onCopy={copyPrompt} onClose={() => setPromptOpen(false)} />}
         </div>
       )}
     </div>

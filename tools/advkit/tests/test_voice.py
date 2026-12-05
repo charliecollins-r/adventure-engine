@@ -90,8 +90,48 @@ class Talk(unittest.TestCase):
         self.assertTrue(beats[1]["after_voice"] and beats[2]["after_voice"])
         self.assertEqual(beats[1]["effects"][0]["text"], "Two.")
         self.assertEqual(beats[1]["effects"][1]["then"], [{"type": "message", "text": "Four."}])
-        self.assertTrue(a["lock_input"] and b["lock_input"])
-        self.assertNotIn("lock_input", c)
+        # ordinary talk is skippable: nothing locks unless asked
+        self.assertFalse(any("lock_input" in m for m in (a, b, c)))
+
+    def test_lock_is_for_staged_moments(self):
+        a, b = M("One.", voice="audio/voice/a.mp3"), M("Two.", voice="audio/voice/b.mp3")
+        voice.talk(a, b, lock=True)
+        self.assertTrue(a["lock_input"])
+        self.assertNotIn("lock_input", b)
+
+    def test_beat_and_held_pose(self):
+        a = M("Psst.", voice="audio/voice/a.mp3")
+        b = voice.beat(M("Who?", voice="audio/voice/b.mp3"), 1.5, "cough")
+        c = voice.beat(M("Me.", voice="audio/voice/c.mp3"), 0.6)
+        up = {"type": "delay_then", "seconds": 3, "effects": [{"type": "stop_hiding"}]}
+        seq = voice.talk(a, up, b, c, gap=0.5, hold_pose_until_end=True)[0]
+        beats = seq["beats"]
+        self.assertNotIn("in_view", seq)                              # the pose must end wherever he is
+        self.assertEqual(beats[1], {"after_voice": True, "wait": 0.5, "effects": [{"type": "play_sound", "sound": "cough"}]})
+        self.assertEqual(beats[2]["wait"], 1.5)
+        self.assertNotIn("after_voice", beats[2])
+        self.assertEqual(beats[3]["wait"], 1.1)
+        self.assertEqual(beats[-1], {"after_voice": True, "effects": [{"type": "stop_hiding"}]})
+        self.assertFalse(any(k.startswith("_beat") for m in (a, b, c) for k in m))
+
+
+class StampSpeakers(unittest.TestCase):
+    def test_names_from_the_cues(self):
+        cues = {"lines": {
+            "k1": {"file": "audio/voice/k1.mp3", "parts": [{"voice": "kroll"}]},
+            "g1": {"file": "audio/voice/g1.mp3", "parts": [{"voice": "gus"}]},
+            "mix": {"file": "audio/voice/mix.mp3", "parts": [{"voice": "gus"}, {"voice": "kroll"}]}}}
+        k, g, mix = (M("x", voice="audio/voice/k1.mp3"), M("y", voice="audio/voice/g1.mp3"),
+                     M("z", voice="audio/voice/mix.mp3"))
+        own = M("w", voice="audio/voice/k1.mp3", speaker="CO")
+        tree = {"objects": [{"interactions": [{"then": [k, g, mix, own, M("unvoiced")]}]}]}
+        self.assertEqual(voice.stamp_speakers(tree, cues, {"kroll": "Kroll", "gus": None}), 1)
+        self.assertEqual(k["speaker"], "Kroll")
+        self.assertNotIn("speaker", g)
+        self.assertEqual(mix.get("lip_sync"), False)
+        self.assertEqual(own["speaker"], "CO")
+        with self.assertRaises(KeyError):
+            voice.stamp_speakers({"m": [M("x", voice="audio/voice/k1.mp3")]}, cues, {"gus": None})
 
     def test_one_voiced_line_is_left_alone(self):
         effs = [M("One.", voice="audio/voice/a.mp3"), M("Two.")]
@@ -126,6 +166,33 @@ class Report(unittest.TestCase):
         self.assertEqual([x["text"] for x in r["reworded"]], ["New words."])
         self.assertEqual([x["text"] for x in r["could_attach"]], ["Bye.", "Bye."])
         self.assertEqual(r["unused"], ["audio/voice/bye.mp3", "audio/voice/spare.mp3"])
+
+    def test_scoped_coverage_without_a_voices_map(self):
+        # The Harvest attaches clips in its generators (VO()) and keeps no voices.json: the report reads the lines'
+        # own voice fields, per in-scope view (--views/--exclude, a comma list), events said in a view included
+        look = lambda *ms: {"interactions": [{"verb": "look", "then": list(ms)}]}
+        scn = {"objects": [{"id": "a", **look(M("One.", voice="audio/voice/one.mp3"), M("Two."))},
+                           {"id": "b", **look(M("Three."))}, {"id": "c", **look(M("Four.", voice="audio/voice/four.mp3"))}],
+               "views": [{"id": "act1_hold", "objects": ["a"]}, {"id": "act1_v6_duct", "objects": ["b"]},
+                         {"id": "act1_x_maze", "objects": ["c"]}],
+               "events": [{"id": "e", "trigger": {"type": "all_of", "conditions": [{"type": "view_is", "view": "act1_hold"}]},
+                           "effects": [M("Five.")]}]}
+        self.assertEqual(voice.coverage(scn, "act1", "act1_v6,act1_x"), [("act1_hold", 1, 3)])
+        part = voice.scoped(scn, "act1", "act1_v6")
+        self.assertEqual(sorted(o["id"] for o in part["objects"]), ["a", "c"])
+        r = voice.report(part, voice.map_from_scenario(scn))
+        self.assertEqual((r["voiced"], r["unvoiced"]), (2, 2))
+        self.assertIs(voice.scoped(scn), scn)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "scenario.json")
+            with open(path, "w") as f:
+                json.dump(scn, f)
+            here = os.path.dirname(os.path.abspath(__file__))
+            out = subprocess.run(["python3", os.path.join(here, "..", "voice.py"), "--report", path, "--views", "act1",
+                                  "--exclude", "act1_v6,act1_x"], capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("act1_hold: 1/3", out.stdout)
+            self.assertNotIn("act1_x_maze", out.stdout)
 
 
 if __name__ == "__main__":

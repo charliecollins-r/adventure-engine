@@ -7,7 +7,7 @@
                                                                                  # committed files come out the same?
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py scenario         # scenario.json from build_scenario.py
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py check            # the validator (0 errors, 0 warnings) and
-                                                                                 # every sound on the loudness table
+                                                                                 # every sound on the loudness table, the floor against its mask
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py check --strict   # validator, the attic prompt against the
                                                                                  # lock (painted facts), then rebuild
                                                                                  # scenario.json in a temp dir: exit 1 if
@@ -39,10 +39,10 @@ def run(cmd, cwd=ROOT):
     print(f'  done in {time.time() - t:.0f} s', flush=True)
 
 # The order matters: each script reads what the ones before it write (README.md has the table).
-ART = ['build_paint_edits.py', 'build_chest_lift.py', 'build_door_rim.py', 'build_lid_lining.py',
+ART = ['build_paint_edits.py', 'build_floor.py', 'build_chest_lift.py', 'build_door_rim.py', 'build_lid_lining.py',
        'build_drawing_item.py', 'build_sprites.py', 'build_walkout_poses.py', 'draw_window_rain.py',
        'build_win_cocoa.py', 'build_cover.py']
-AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py', 'make_win_applause.py']
+AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py', 'make_music.py']
 
 def art(where=SCN):
     for f in ART:
@@ -83,6 +83,12 @@ def check():
     run(['node', 'tools/validate-scenario.mjs', JSON])
     # every sound against the loudness table, as heard (tools/advkit/audio.py TARGETS): exit 1 if one is off
     run([sys.executable, 'tools/advkit/audio.py', '--check', JSON])
+    # the floor against its mask (rule 16): every edge inside the painted floor, every stand spot on it
+    run(['node', 'tools/preview-hotspots.mjs', JSON, 'attic', '--check', '--mask',
+         f'{REL}/backgrounds/floor_masks/attic.png', '--clean', '--ghosts', '--out',
+         os.path.join(tempfile.gettempdir(), 'tilly-attic-floor.png')])
+    # every icon, pose, painting and speaker still on a stand-in has a runbook step (tools/advkit/runbook.py)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), '--coverage', 'scripts/runbook.json'], cwd=SCN)
 
 def readme_lists_every_script():
     """scripts/README.md's table must name every script in this folder (playthrough/ too) and every
@@ -151,6 +157,8 @@ def play(out=None):
     pt = f'{REL}/scripts/playthrough'
     run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), f'{pt}/route.json'])
     run(['node', f'{pt}/tour.cjs', os.path.join(out, 'tour')])
+    # every footstep against the walk frame on screen: exit 1 if one lands off a plant frame (0 or columns/2)
+    run(['node', 'tools/playthrough/footsteps.cjs', ID, 'attic', os.path.join(out, 'footsteps')])
     run([sys.executable, 'tools/playthrough/audio_facts.py', ID, os.path.join(out, 'audio.md')])
     run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     print(f'\n  playthrough written to {out}')

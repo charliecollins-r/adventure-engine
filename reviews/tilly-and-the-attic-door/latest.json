@@ -1,11 +1,11 @@
 {
   "scenario": "tilly-and-the-attic-door",
   "title": "Tilly and the Attic Door",
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "commit": "7168638",
   "round": 11,
   "status": "red",
-  "why": "Round 11 (six fresh sub-agents) scored it 7.78, up from 7.68. Critic 7.8, Veteran 8.1, Casual 8.3 and Builder 7.9 say ready; Art and Sound (7.8) and the AI Agent (6.8) do not, and the Critic is under 8. Agent work: magnet lines for the metal things, a pointer to the drawing's back, a shorter lock, a Biscuit beat, fewer chest repeats, a keypad that matches the painted panel, one more hint rung, a tour that fails on missing beats, reusable art helpers in advkit. Owner work: Grandpa's voice and the note, the shelf-reach and petting poses.",
+  "why": "Round 11, with the AI Agent re-reviewed on 2026-12-05 (6.8 to 7.8, now ready): average 7.95 (was 7.78). Critic, Veteran, Casual, Builder and the AI Agent say ready; Art and Sound (7.8) does not, and the Critic (7.8) is under 8. Round 11's agent fixes and all five of the AI Agent's follow-ups (puzzle-craft rules, runbook coverage, walk-slide lint, item coverage 100%, --voice) are in, awaiting the panel's re-review. Owner work: Grandpa's voice and the note, the shelf-reach and petting poses.",
   "personas": [
     {
       "persona": "critic",
@@ -380,93 +380,133 @@
     },
     {
       "persona": "agent",
-      "score": 6.8,
-      "potential": 8.1,
-      "ready": false,
-      "verdict": "Not yet: a fresh agent would get a validated, provably winnable, voiced attic in an hour, but reaching 8 still takes Tilly's ~8 owner rounds, because the charm (poses, mouths, painted facts, win card) lives in Tilly-specific scripts and a long prose recipe, and the review tools can't confirm what the agent can't see.",
+      "score": 7.8,
+      "potential": 8.5,
+      "ready": true,
+      "verdict": "A big step: `new-scenario --template showcase` now gives a fresh agent a hero that walks, idles and talks, a floor from a mask, a voiced opening, chimes, a walk-out, a cover and a runbook with hero, walk-guide, pose, icon and voice steps. It passes 16 of 17 showcase rows on day one (only the cover video, which needs the dev server), proves winnable, and Tilly now passes its own bar (18 pass, 0 fail, tour 22/22 stops). What still keeps a first try under 8 is craft, not mechanics. Nothing teaches the puzzle 'aha' or says the story's heart character must be heard, and those are the Critic's two standing reasons on Tilly. Also, the runbook is a static file that stops tracking the generator once the agent grows the room.",
       "improvements": [
         {
-          "title": "Make the tour fail when a stop doesn't show what it claims",
-          "detail": "tour/21-raisin-line and tour/22-raisin-gag both log the raisin line in tour/index.md, but both screenshots show Tilly standing idle with no subtitle and no kneel pose. With a 2500 ms wait after a 20 s settle, the shot misses the moment. The harness reports 0 step errors, so an agent that can't see trusts a stop that proves nothing. tour/20-win also reads '2 of 20 stars' because the tour jumps to the end. Fix in tools/playthrough/tour.cjs: add an optional per-stop `expect` ({line: substring, pose: object id, visible: [ids]}), checked against the DOM and engine state at capture time, and `capture: \"on_line\"` to shoot as soon as the expected line starts (poll every 100 ms up to `wait`). A stop that misses its expect counts as a step error, and the run exits 1. Allow `score` in a stop's state so win-card stops show a real total.",
+          "title": "Teach puzzle craft: every step is an idea, not a copy, and the story's heart is heard",
+          "detail": "Tilly's Critic sits at 7.8 for two reasons that are both design craft. First, the last puzzle is a copy job: the drawing is pinned over the keys and the prompt reads 'Copy Grandpa's balloons!'. Second, Grandpa, the whole emotional reason for the game, is never heard. The guide has scattered round notes ('Let the aha be the player's' is about not giving the code away in an event), but no section on what makes a step satisfying. The Fast path's design step asks only for 'an item, a combination, a code you read somewhere'. The scaffold's chain (open the drawer, use the key on the door) has no idea in it at all, and its runbook has voice steps only for the hero. A fresh agent will copy the template's shape and get the same Critic note.\n\nFix:\n1. Add a short 'Puzzle craft' section to SKILL.md (near Writing the Words). It says: every step on the chain names the thought the player must have, in design.md's chain table ('a magnet picks up metal, the key is metal, the crack is too narrow for a hand'). A code must take one transformation (order from the story, a count, a mapping), never copying a picture that is on screen. For young players, keep the transformation gentle and the reference kind, but don't spell out the rule.\n2. A rule: 'the character the story is about is heard at least twice (an early line, and the payoff)'.\n3. The template's runbook gets a voice step per `setting.speakers` entry, with a cue.\n4. Two by-eye rows in the showcase checklist: 'each step on the chain is an idea (design.md says which)' and 'every speaker on the winning route is voiced'.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The tools now get the mechanics right first try, but nothing teaches what makes a puzzle feel clever or that the character the story is about must be heard, which is exactly where Tilly's Critic stops short of 8.",
+          "where": ".claude/skills/scenario-builder/SKILL.md (new 'Puzzle craft' near Writing the Words; Fast path step 1); tools/new-scenario.mjs (design.md chain table, runbook voice step per speaker); tools/lint/showcase-checklist.mjs",
+          "fix": "- A Puzzle craft section: each step names the player's thought; a code takes one transformation, never a copy.\n- A rule: the story's heart character is heard early and at the payoff.\n- The template writes a chain table into design.md, plus a runbook voice step per speaker.\n- Two by-eye checklist rows: each step is an idea, and every speaker on the win route is voiced.",
+          "status": "fixed",
+          "status_note": "Done (d7fcf87): the agent guide says each puzzle step is an idea, not a copy, and that the character the story is about is heard; new-scenario writes a puzzle chain table and --speaker voice steps; the checklist asks that every line on the winning route is voiced."
+        },
+        {
+          "title": "Keep the runbook in step with the generator",
+          "detail": "The scaffold's scripts/runbook.json is written once. Its hero_voice step is checked against lines.py (check_runbook_lines), but nothing else is. The template room has one item, one pose and one room. When the agent writes its real room (5 to 8 objects, 4 to 5 items, 3 to 6 poses like Tilly), every new icon, pose, talking character and second painting needs a runbook step written by hand. A new item silently keeps the built-in icon, and a new play_pose keeps the stand-in. The room_painting prompt also stays the template's door/desk/window room until the agent rewrites it. The first owner round then asks for less than the game needs, which is the round-trip the runbook was built to avoid.\n\nFix: a `runbook.coverage(spec, scenario)` check in tools/advkit/runbook.py, run by build_scenario.py next to check_runbook_lines and by `make.py check`. It fails when any of these has no open runbook step:\n- an item with a built-in or stand-in icon;\n- a play_pose or hiding-pose sprite still drawn by standin_hero;\n- a view on a backgrounds/standin painting;\n- a speaker with unvoiced lines on the route.\nIt also fails when the room_painting prompt doesn't name every object in `check_painted_hotspots`' painted list.",
           "gain": 0.2,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Two tour stops for the raisin gag show nothing (no line, no pose), and the win stop shows 2 of 20 stars, yet the tour reports no errors.",
-          "where": "tools/playthrough/tour.cjs; scenarios/tilly-and-the-attic-door/scripts/playthrough/tour.json (stops 21-raisin-line, 22-raisin-gag, 20-win)",
-          "fix": "- Add a per-stop `expect` (line substring, pose object, visible ids), asserted at capture time; a miss counts as a step error and the run exits 1.\n- Add `capture: \"on_line\"` to take the shot as soon as the expected line starts.\n- Let a stop set `score` so the win card shows a real total.\n- Give Tilly's raisin and win stops an `expect`.",
-          "status": "fixed"
+          "summary": "Once the agent grows the template room, new items, poses and paintings get no runbook steps unless it remembers to write them, so the owner's first art round misses things.",
+          "where": "tools/advkit/runbook.py (new coverage check); tools/new-scenario.mjs (build_scenario.py and make.py check templates)",
+          "fix": "- Add runbook.coverage(spec, scenario): every stand-in icon, pose sprite, painting and unvoiced speaker has an open step.\n- Check that the room prompt names the painted list.\n- Run it from build_scenario.py and make.py check.",
+          "status": "fixed",
+          "status_note": "Done (d7fcf87): advkit.runbook.coverage / --coverage lists stand-in icons, poses, paintings and silent speakers with no owner step; it runs in Tilly's and the template's make.py check."
         },
         {
-          "title": "Write painted facts back into the prompts (and check them)",
-          "detail": "design.md section 1 still asks for 'six round colored buttons (red, orange, yellow, green, blue, purple)', but the painting and the lock have eight buttons in six colours (twin yellows and blues). The Showcase Recipe's trap 'reconcile painted facts with the script' covers the script but not the prompt, so the design doc, the next agent's template, no longer describes the game. Add to SKILL.md (Showcase Recipe, Traps) and ART_GUIDE (Painted Facts): 'after a painting is approved, rewrite its prompt in design.md to describe what was painted'. Add a check to make.py check --strict (or tools/check-docs.mjs as a scenario hook): the keypad's key count and colours in puzzle_widgets must appear in the design.md prompt for the view that paints the panel. Fix Tilly's section 1 to eight buttons in four rows.",
+          "title": "Lint the walk numbers, and run footsteps.cjs in Tilly's make.py play",
+          "detail": "Partly done since round 1:\n- advkit.walk.measure/footfall/numbers exist.\n- The checklist row fails an odd-column walk.\n- The scaffold's make.py play runs tools/playthrough/footsteps.cjs.\n\nStill open:\n- Nothing compares the drawn footfall with `walk_speed*(columns/2)/frame_rate`. A walk whose planted boot slides 60% passes every check (the pilot's 107 at 6.7 fps slides about 9 units a step, and nothing warns).\n- Tilly's own make.py play (scripts/make.py line 151) still runs play, tour, audio_facts and script_dump, but not footsteps.cjs. The reference game doesn't prove its feet the way the scaffold does.\n\nFix:\n1. The stand-in or sprite sidecar records the drawn footfall (standin_hero already knows it; the keying script writes it from walk.footfall).\n2. The validator warns when slide exceeds about 40%, or steps a second exceed MAX_STEPS_PER_SECOND, and names the numbers walk.numbers() gives.\n3. Add footsteps.cjs to Tilly's make.py play.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The design doc's attic prompt asks for six buttons, but the game's lock has eight, so the doc no longer describes the game a next agent would copy.",
-          "where": "scenarios/tilly-and-the-attic-door/design.md section 1; .claude/skills/scenario-builder/SKILL.md (Traps that cost the most time on Tilly); docs/ART_GUIDE.md (Painted Facts)",
-          "fix": "- Rewrite the attic prompt to eight buttons in four rows (red, orange; yellow, yellow; green, blue; blue, purple).\n- Add the rule 'rewrite the prompt to what was painted' to the agent guide and the art guide.\n- Have make.py check --strict compare the keypad's keys with the panel prompt.",
+          "summary": "A walk can still slide or run too fast with no warning, and Tilly's own play step doesn't check its footsteps the way the new template does.",
+          "where": "tools/lint/ (walk numbers); tools/advkit/walk.py; scenarios/tilly-and-the-attic-door/scripts/make.py play",
+          "fix": "- Record the drawn footfall in the sprite sidecar.\n- Warn on slide over about 40% or too many steps a second, suggesting walk.numbers().\n- Add footsteps.cjs to Tilly's make.py play.",
           "status": "fixed",
-          "status_note": "Done: design.md's attic prompt paints eight buttons in four rows; the rule is in SKILL.md (Traps) and ART_GUIDE (Painted Facts); make.py check --strict runs advkit.scenario.check_painted_keypad (8 keys, every colour)."
+          "status_note": "Done (d7fcf87): lint/walk-slide.mjs compares footfall with the drawn stride and names the frame_rate that fits; Tilly's make.py play runs footsteps.cjs."
         },
         {
-          "title": "Move mouth blending into advkit",
-          "detail": "The Talking section of SKILL.md tells the next agent to copy 'the talking-frames section of Tilly's build_sprites.py' (lines ~102-137: a cv2.matchTemplate face template of the top 45% without the mouth, then mouths blended onto idle frame 0, columns reordered by openness). That is the hardest, least documented step of every voiced painterly hero, and it is still local code. advkit.sprites has talk_overlay() but no blending step. Add `advkit.sprites.blend_mouths(base, talk_frames, face_frac=0.45, mouth_box=None, order=None) -> list[Image]` with a test in tools/advkit/tests, use it in Tilly's build_sprites.py (and for the ride and sit sheets), and point the SKILL.md Talking section and tools/advkit/README.md at it.",
-          "gain": 0.2,
-          "effort": "M",
+          "title": "Item coverage: count only pairs the player can actually try",
+          "detail": "Tilly reports 44 of 56 pairs (79%). The 12 'uncovered' pairs are the magnet, yo-yo, little key and rod on the teddy, boat and drawing in the chest close-up. By the time the chest opens, those items are spent, as the commit message says, so the real coverage is about 100%. A fresh agent reading '79%, magnet: fallback only on teddy_bear' will either write dead lines or learn to ignore the number. That weakens the lint that finally catches the panel's most repeated finding.\n\nFix: compute when each item is held from its grant and removal (or reuse the soft-lock search's reachable states with --summary-json), skip pairs that can never co-occur, and print them apart as 'unreachable'. The 70% warning should then mean something.",
+          "gain": 0.05,
+          "effort": "S",
           "needs_owner": false,
-          "summary": "Making a hero's mouth move means copying a block of Tilly's private sprite script, because the kit has no tool for it.",
-          "where": "scenarios/tilly-and-the-attic-door/scripts/build_sprites.py (talking frames); tools/advkit/sprites.py; SKILL.md 'Talking'",
-          "fix": "- Add `blend_mouths(base, talk_frames, face_frac=0.45, mouth_box=None, order=None)` to advkit.sprites, with a test.\n- Replace Tilly's local blending with it (standing, ride, sit).\n- Point the guide's Talking paragraph at the helper, not at Tilly's file.",
+          "summary": "The new item-coverage check counts pairs no player can ever try, so its percentage reads worse than the game is and invites wasted lines.",
+          "where": "tools/lint/item-coverage.mjs",
+          "fix": "- Skip item × object pairs where the item is never held while the object is reachable; list them as unreachable.\n- Keep the warning on the reachable pairs only.",
           "status": "fixed",
-          "status_note": "Done: advkit.sprites.blend_mouths and mouths_onto (tested); Tilly's build_sprites.py calls them (no local copy), and the agent guide's Talking paragraph and advkit/README point at the helper."
+          "status_note": "Done (d7fcf87): item-coverage leaves out pairs no player can try (spentBefore()); Tilly 79% to 100%, --all-rooms keeps them."
         },
         {
-          "title": "Turn the Showcase Recipe into a checklist the validator runs",
-          "detail": "The Showcase Recipe in SKILL.md is ~70 lines of dense prose plus round-tagged traps, inside a 1,921-line guide. Each line exists because a first try got it wrong (rounds 4 to 10 in git log: hints, the opening, mouths, poses, win card, levels, footsteps). A cold agent will skim it. Most items can be checked mechanically: `validate-scenario.mjs --showcase` should print a checklist (pass / fail / manual) covering every hand on furniture or a creature having a play_pose or a sound, a talk sheet or talk_overlay when lip_sync is set, setting.wake plus an opening sequence with after_voice, a cover file and cover_video, credits present when CC BY files are used, footstep surface matching the floor tag, a keypad reference.when on its clue item, the combination idea not given away by an event shorter than 20 s, max_score about 20, and every winning-route line voiced. The manual items (contact in screenshots, the win card describing its painting) become the tour's `expect` checklist. Then cut the recipe's prose to one line per item that points at its check.",
-          "gain": 0.3,
-          "effort": "M",
+          "title": "Let --hero shape the hero's voice too",
+          "detail": "`--hero \"a seven-year-old boy in a yellow raincoat\"` goes into every art prompt, but the runbook's voice step says 'a bright, curious child of about eight' (from --audience young), or 'a young adult, warm and curious' for any other audience. An old sea captain or a grandmother hero gets a young-adult voice brief. Fix: add a `--voice` flag (default: derived from --hero and the audience) and write it into hero_voice and other_lines.",
+          "gain": 0.05,
+          "effort": "S",
           "needs_owner": false,
-          "summary": "What makes Tilly charming is spread across a long prose recipe a new agent will skim; most of it could be a checklist the validator prints.",
-          "where": "tools/validate-scenario.mjs (--showcase), tools/lint/; .claude/skills/scenario-builder/SKILL.md 'The Showcase Recipe'",
-          "fix": "- Add a showcase checklist lint that prints pass, fail or manual for each recipe item.\n- Shorten the recipe to one line per item with its check.\n- Move the round-tagged traps under the item they belong to.",
+          "summary": "The scaffold's voice brief ignores who the hero is, so a non-child, non-young-adult hero gets the wrong voice asked for.",
+          "where": "tools/new-scenario.mjs (heroVoice, about line 78)",
+          "fix": "- Add --voice, defaulting to a brief built from --hero and the audience.\n- Use it in the runbook's voice steps.",
           "status": "fixed",
-          "status_note": "Done: validate-scenario --showcase prints tools/lint/showcase-checklist.mjs (pass, fail, by eye with how); the recipe now opens by pointing at it."
-        },
-        {
-          "title": "Scaffold a showcase generator, not just a JSON",
-          "detail": "`new-scenario.mjs --generated` writes a bare build_scenario.py. Tilly's 825-line generator carries conventions every voiced one-room game needs, but they are local: SAY (a line by clip name), THEN/OPEN_LOCK_AFTER, pocket(), a max_score == points check, every object in a view. Its make.py (scenario/check --strict/prove/play/pack/repro) and the scripts README table that check --strict enforces are also local. Add `--template showcase` that writes a make.py wired to advkit, a scripts/README.md table, a build_scenario.py skeleton using those helpers (moved into advkit.scenario: `say(clip)`, `then(line, *effects)`, `pocket(id, name, icon)`, `assert_score(scenario)`), playthrough/route.json and tour.json stubs, voice_takes.json and pack.json. The next showcase then starts where Tilly ended rather than from scratch.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "A new showcase starts from a blank generator and has to rediscover Tilly's helpers, make steps and checks.",
-          "where": "tools/new-scenario.mjs; tools/advkit/scenario.py; scenarios/tilly-and-the-attic-door/scripts/build_scenario.py, make.py",
-          "fix": "- Move SAY, THEN, pocket and the score check into advkit.scenario, with tests.\n- Add `new-scenario.mjs --template showcase`: make.py, scripts README, generator skeleton, route and tour stubs, takes and pack files.\n- Rebase Tilly's generator on the moved helpers.",
-          "status": "fixed",
-          "status_note": "Done: LINE, THEN, pocket, check_score and check_views live in advkit.scenario (tested) and Tilly's generator is rebased on them (byte-identical, make.py check --strict); node tools/new-scenario.mjs <id> --template showcase (or --generated) writes make.py, the scripts README, a generator skeleton, route and tour stubs with expects, voice_takes.json, runbook.json and pack.json, and the result validates with 0 errors."
-        },
-        {
-          "title": "Generate the owner's art and voice runbook from one declaration",
-          "detail": "Tilly took 24 Gemini pictures and about 8 rounds. Several were redone because the first ask lacked a true-size reference or a mask; those came later as build_references.py and build_edit_masks.py, both 'by hand, not in make.py'. 53 lines are still unvoiced and Grandpa's voice is undecided, so the owner gets asked again. Add a `make.py runbook` step built on a small advkit helper (`advkit.runbook.build(spec) -> markdown/html`): from one list of asks (prompt, masks via merge-edit boxes, true-size refs via advkit.refs, expected file and what the agent does with it) it makes every mask and reference, embeds them in order, and writes one copy-ready prompt per step. A voice section lists every unvoiced line from `voice.py --report`, with cues, as one takes batch. The owner's first round would then be complete, as User Preferences require.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The owner's picture and voice asks still arrive in rounds, because masks, true-size references and the unvoiced-line list are made by hand, after the fact.",
-          "where": "scenarios/tilly-and-the-attic-door/scripts/build_references.py, build_edit_masks.py, make.py; tools/advkit (new runbook.py); tools/advkit/voice.py --report",
-          "fix": "- Add advkit.runbook: one declaration of asks makes every mask and reference and writes the inline runbook.\n- Add `make.py runbook` and run it from `make.py all`.\n- Fold voice.py --report into it as one batch of takes with cues.",
-          "status": "fixed",
-          "status_note": "Done: advkit.runbook builds every mask and true-size reference from scripts/runbook.json (make.py runbook writes RUNBOOK.md, an HTML page and dashboard cards); its unvoiced step now also takes the lines voice.py --report calls reworded (voice.stale), so the owner gets one batch of takes with cues."
+          "status_note": "Done (d7fcf87): new-scenario --voice (default from --hero and --audience) and --speaker; SPEAKERS in lines.py feed the runbook's voice steps."
         }
-      ]
+      ],
+      "previous": [
+        {
+          "title": "Scaffold the hero too: make --template showcase pass every mechanical checklist row",
+          "status": "fixed",
+          "note": "Scaffolded rainy-shed in the scratchpad: the validator gives 0 errors and --showcase 16 pass / 1 fail (only the cover video, filmed later with the dev server). standin_hero, wake, a voiced opening, sounds, footsteps, a walk-out, a floor from a mask, credits and the cover are all there. make.py check prove: 0 soft-locked, a 3-action win. There is a new checklist row for the hero."
+        },
+        {
+          "title": "Put the hero's art in the scaffold's runbook, with the walk guide made by code",
+          "status": "fixed",
+          "note": "runbook.json has room_painting, hero_idle, hero_walk (walk_guide.png + model + true size), hero_talk, a pose step with true-size ref, an icon step and voice steps, each with a complete prompt, result and done_when. advkit.refs.walk_guide exists. Remaining: the runbook doesn't grow with the generator (new item)."
+        },
+        {
+          "title": "Check that every obvious item try gets its own answer",
+          "status": "fixed",
+          "note": "tools/lint/item-coverage.mjs runs under --showcase with metadata.lint.item_affinity, and advkit.scenario.check_painted_hotspots is tested. Tilly went from 61% to 79%. It over-counts pairs that can't co-occur (new item)."
+        },
+        {
+          "title": "Make Tilly pass its own showcase bar (opening, floor mask, cover video)",
+          "status": "fixed",
+          "note": "The opening is one after_voice sequence. backgrounds/floor_masks/attic.png comes from build_floor.py, and make.py check --strict proves the floor (--check --mask ok, no drift). metadata.cover_video is set. --showcase: 18 pass, 0 fail. tour.cjs --strict: 22 stops, 0 errors."
+        },
+        {
+          "title": "Measure a walk sheet in code, and lint the walk numbers",
+          "status": "partly",
+          "note": "advkit.walk.measure/footfall/numbers, the checklist's even-columns row, and footsteps.cjs in the scaffold's make.py play. There is no footfall-vs-speed slide lint, and Tilly's make.py play doesn't run footsteps.cjs."
+        },
+        {
+          "title": "Make look ranges part of the showcase bar, not an owner request",
+          "status": "fixed",
+          "note": "There is a checklist row ('Small details make the hero walk closer to look'), and the template sets it; it passes on the scaffold."
+        },
+        {
+          "title": "Write down the owner's last corrections: where the hero stands, and the bed under music",
+          "status": "fixed",
+          "note": "SKILL.md line 226 has the stand-spot rule (commit 30b6608 cited) and Ground Rule 20. Line 1421 has the A/B rule for a bed under music, with Tilly's history. The stand-spot lint (d4d7c74) also checks it by machine."
+        },
+        {
+          "title": "Retire or update the Fast path's reference example",
+          "status": "fixed",
+          "note": "Fast path step 2 now starts from the showcase template. snowbound-observatory is labelled 'the minimal no-hero JSON' and explains its intro_text."
+        }
+      ],
+      "round": 11,
+      "reviewed": "2026-12-05"
     }
   ],
   "next": [
-    "Voice the last few lines on the winning path (casual, +0.3, agent)",
-    "Turn the Showcase Recipe into a checklist the validator runs (agent, +0.3, agent)",
-    "Scaffold a showcase generator, not just a JSON (agent, +0.3, agent)"
+    "Panel: re-review round 11's fixes (the Critic needs 8 for green)",
+    "Grandpa's voice and the note, so the story's heart is heard (owner)",
+    "The shelf-reach and petting poses, true-size references attached (owner)"
   ],
   "owner_asks": [
     "Let us hear Grandpa (critic).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4, a warm, gentle grandfather in his seventies with a soft chuckle, one take per line, slightly muffled as if calling up a staircase from the kitchen below. Line 1: \"[calling up the stairs, playful] Every good puzzle has a treasure chest, Tilly!\" Line 2: \"[delighted, a little chuckle, calling up] That's my puzzle-solver! The cocoa's on the stove!\"\nThen: Drop the two takes into this chat (or name the ElevenLabs flow); the agent adds them to scripts/voice_takes.json, runs make.py audio and wires the second line into the solve sequence.",
     "A reach pose for the magnet on the high shelf (art_sound). Attach, in order: 1) The attic painting (style) [backgrounds/attic.webp]; 2) Tilly standing on the toy chest under the shelf, at her true size [sprites/raw/ref_shelf_reach.png]; 3) Tilly's model sheet [sprites/raw/tilly_idle_raw.webp].\nPrompt (Gemini): Draw the girl from the third attached picture (the first girl on that sheet) as the exact model: same 7-year-old girl, curly auburn hair in two puffy pigtails with yellow ribbons, freckles, red knitted cardigan over a yellow dress, red-and-white striped socks, brown shoes, same painted style and outline. Make her exactly as tall as the girl standing on top of the toy chest in the second attached picture, and stand her the same way. She is standing ON TOP of the closed, domed blue toy chest under a high wall shelf, reaching up to take a small red horseshoe magnet off the shelf, seen from the front and a little to her right side. Draw ONLY the girl and the magnet: no chest, no shelf, no wall. Her shoes rest on the same flat line in every frame (the chest lid). Frame 1: standing flat-footed, looking up, both hands at her sides. Frame 2: up on her tiptoes, the arm on the right of the picture (nearest the magnet) stretched straight up above her head, fingers open. Frame 3: still on tiptoe, her raised hand closed around the small red horseshoe magnet with silver tips. Frame 4: flat-footed again, holding the magnet to her chest with both hands, a big proud grin. Use the first attached picture (the attic painting) ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the girl. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them; the girl is the same size and in the same place in every frame (only the described part changes). 16:9. No text, no numbers or labels.\nThen: Drop the sheet into this chat as sprites/raw/tilly_reach_shelf_raw.webp. The agent keys it, sizes it, places it on the chest under the shelf and wires it into the toy shelf's hand.",
     "A kneel-and-pet pose for Biscuit (art_sound). Attach, in order: 1) The attic painting (style) [backgrounds/attic.webp]; 2) Tilly's true size beside Biscuit's pouf [sprites/raw/ref_pet_biscuit.png]; 3) Tilly's model sheet [sprites/raw/tilly_idle_raw.webp].\nPrompt (Gemini): Draw the girl from the third attached picture (the first girl on that sheet) as the exact model: same 7-year-old girl, curly auburn hair in two puffy pigtails with yellow ribbons, freckles, red knitted cardigan over a yellow dress, red-and-white striped socks, brown shoes, same painted style and outline. Make her exactly the size of the girl in the second attached picture, where she stands beside the round floor cushion with the orange cat on it. She is kneeling on the floor at the left edge of that cushion, turned three-quarters to the right toward the cat, and scratching the cat behind the ears. Draw ONLY the girl: no cat, no cushion, no floor. Her knees and shoes rest on the same flat line in every frame, and her reaching hand ends at the same spot, at the height of the cat's head on the cushion in the second picture. Frame 1: kneeling, right arm reaching out to the right, fingers open. Frame 2: same, fingers curled as if scratching, a soft smile. Frame 3: same hand, her eyes closed in a happy smile. Frame 4: same hand, head tilted, giggling. Use the first attached picture (the attic painting) ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the girl. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them; the girl is the same size and in the same place in every frame (only the described part changes). 16:9. No text, no numbers or labels.\nThen: Drop the sheet into this chat as sprites/raw/tilly_pet_raw.webp. The agent keys it, places it at the pouf and wires it into Biscuit's hand."
-  ]
+  ],
+  "agent_rereview": {
+    "date": "2026-12-05",
+    "score_before": 6.8,
+    "score": 7.8,
+    "average_before": 7.78,
+    "average": 7.95
+  }
 }

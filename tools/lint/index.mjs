@@ -17,8 +17,10 @@ import * as standSpot from './stand-spot.mjs';
 import * as wordsPicture from './words-picture.mjs';
 import * as vanish from './vanish.mjs';
 import * as choiceVoice from './choice-voice.mjs';
+import * as delayAfterPose from './delay-after-pose.mjs';
+import * as walkSlide from './walk-slide.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'delay-after-pose': delayAfterPose, 'walk-slide': walkSlide };
 
 export function lint(s, ctx = {}) {
   const out = [];

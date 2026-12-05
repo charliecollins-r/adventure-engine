@@ -45,17 +45,15 @@ act1_morgue = {
     }],
     "hints": [
         H("A grim place where the crew dispose of failed specimens. Search it: there may be something useful.",
-          nudge="Nobody wants to search a morgue. Which is why there might be something left in it."),
+          nudge="Nobody wants to search a morgue. Which is why there might be something left in it.", nudge_voice=VO("mo_nudge_search")),
         H("You've found what's useful here.", when=[ANY(F("carcass_hook_taken"), F("gap_crossed"))]),
         H("A barbed carcass hook hangs on the rail over the drawers. It's made to catch and hold: handy where there's a gap to cross.", when=[NF("carcass_hook_taken"), NF("gap_crossed")],
-          nudge="Things here hang from that rail on something that bites. Something that bites would catch a railing."),
+          nudge="Things here hang from that rail on something that bites. Something that bites would catch a railing.", nudge_voice=VO("mo_nudge_bites")),
     ],
     "character": {"x": 726, "y": 604, "facing": "right", "sprite_set": "idle"},
     "ambient_lighting": MORGUE_LIGHTS,
     "ambient_audio": "audio/ambient_morgue.mp3",
-    "walk_area": {
-        "floor": [[836, 601], [759, 574], [759, 419], [696, 419], [696, 575], [474, 578], [474, 720], [836, 720]],
-    },
+    "walk_area": FLOOR("act1_morgue"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(MORGUE_LIGHTS, alarm=False),
 }
 
@@ -63,9 +61,9 @@ act1_morgue = {
 
 morgue_drawers = obj("morgue_drawers", "Specimen Drawers",
     "Walls of drawers holding failed specimens. Most are sealed. One is partly open.",
-    187, 153, 139, 176, color="#2a2a2a", label="Drawers", hiding_spot=True,
+    187, 153, 139, 176, walk_to=(492, 613, "left"), color="#2a2a2a", label="Drawers", hiding_spot=True,
     interactions=[
-        I("look", M("Drawers floor to ceiling, each big enough for a body. Most are sealed and frosted. One hangs open, and I'm trying not to look at who's in it.")),
+        I("look", M("Drawers floor to ceiling, each big enough for a body. Most are sealed and frosted. One hangs open, and I'm trying not to look at who's in it.", voice=VO("mo_drawers_look"))),
         I("hand", M("The sealed ones are cold. Through one frosted window, something scaled and grey-green, built much like me. Different species. Same drawer.")),
         I("talk", M("\"How many have they processed?\" The drawers just go on and on.")),
         I("move", M("Drawers are for opening, not carrying off. Even on an alien ship, I'm fairly sure of that.")),
@@ -96,7 +94,7 @@ recycling_vats = obj("recycling_vats", "Recycling Vats",
 
 morgue_chemical_cabinet = obj("morgue_chemical_cabinet", "Chemical Storage Cabinet",
     "A wall cabinet with bio-organic seals and alien hazard symbols.",
-    482, 182, 38, 150, state="sealed", color="#2a3a2a", label="Cabinet",
+    482, 182, 38, 150, walk_to=(500, 613, "right"), state="sealed", color="#2a3a2a", label="Cabinet",
     interactions=[
         I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Whatever's inside bites.")),
         I("hand", M("The seals are made for broad Choir appendages, not fingers. I'd need something sharp and thin to pry them open."), when=[ST("morgue_chemical_cabinet", "sealed")]),
@@ -121,7 +119,7 @@ human_body = obj("human_body", "Open Drawer",
     150, 495, 262, 225, visual={"color": "#2a2a3a", "label": "Open Drawer", "animation": "glimmer"},
     interactions=[
         I("look", [
-            M("A human, like me, not long dead. His eyes are open; neat surgical marks cross his chest. I wasn't the first specimen to wake up."),
+            M("A human, like me, not long dead. His eyes are open; neat surgical marks cross his chest. I wasn't the first specimen to wake up.", voice=VO("mo_body_look")),
             SOUND("discovery"),
             SF("body_seen"),
             SCORE("body_seen", 1),
@@ -131,13 +129,13 @@ human_body = obj("human_body", "Open Drawer",
         I("look", M("The dead man lies still. The marks on his chest are neat and unhurried, which is the worst part. His left hand is curled shut around something."), when=[F("body_seen"), NF("ring_taken")]),
         I("look", M("The dead man lies still. The marks on his chest are neat and unhurried, which is the worst part. It won't happen to me."), when=[F("body_seen")]),
         I("hand", [
-            M("A human, like me. I close his eyes. Cold but not stiff: not dead long. I wasn't the first to wake up, and the first didn't make it."),
+            M("A human, like me. I close his eyes. Cold but not stiff: not dead long. I wasn't the first to wake up, and the first didn't make it.", voice=VO("mo_body_hand")),
             SOUND("discovery"),
             SF("body_seen"),
             SCORE("body_seen", 1),
         ], when=[NF("body_seen")]),
         I("hand", [
-            M("His left hand is curled shut. I open it gently: a plain gold ring. I take it. Someone should carry it home."),
+            M("His left hand is curled shut. I open it gently: a plain gold ring. I take it. Someone should carry it home.", voice=VO("mo_ring_take")),
             ADD("wedding_ring"),
             SF("ring_taken"),
             SCORE("ring_taken", 2),
@@ -148,12 +146,12 @@ human_body = obj("human_body", "Open Drawer",
 
 morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     "A barbed bio-metal hook hanging from a rail over the drawers.",
-    373, 237, 33, 60, visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
+    373, 237, 33, 60, walk_to=(480, 615, "left"), visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
     sprite=sprite_file("sprites/carcass_hook.png", scale=0.08, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
     interactions=[
-        I("look", M("A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.")),
+        I("look", M("A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.", voice=VO("mo_hook_look"))),
         I("hand", [
-            M("I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. It's been in better men than me. One of them is right there in the drawer. Sorry, friend."),
+            M("I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. It's been in better men than me. One of them is right there in the drawer. Sorry, friend.", voice=VO("mo_hook_take")),
             ADD("carcass_hook"),
             SF("carcass_hook_taken"),
             SCORE("carcass_hook_taken", 1),
@@ -169,7 +167,7 @@ nav_act1_morgue_to_act1_feeding_station = obj("nav_act1_morgue_to_act1_feeding_s
     interactions=[
         I("look", M("Back to the feeding station. I can hear the energy barriers humming.")),
         I("move", [
-            VIEW("act1_feeding_station", at={"x": 134, "y": 640, "facing": "right"}),
+            VIEW("act1_feeding_station", at={"x": 139, "y": 642, "facing": "right"}),
             SF("feeding_station_visited"),
             M("I head back to the feeding station."),
         ]),

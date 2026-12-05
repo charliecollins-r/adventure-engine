@@ -20,6 +20,10 @@
     "rooms": 1,
     "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. Everything else, including the build scripts, was written by agents. Her voice used under 10,000 ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
     "cover": "covers/cover.webp",
+    "cover_video": [
+      "covers/cover_live.webm",
+      "covers/cover_live.mp4"
+    ],
     "made_stats": [
       {
         "n": "1",
@@ -43,12 +47,12 @@
       },
       {
         "n": "0",
-        "label": "of ~2,400 build-script lines written by a person"
+        "label": "of ~2,600 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_scenario.py",
     "lint": {
@@ -58,6 +62,8 @@
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
+        "tilly_reach_shelf": "stands on the closed toy chest under the shelf: her feet on the lid, above her walk_to on the floor in front of it, at her size there (true-size reference)",
+        "tilly_pet": "kneels against the pouf's front (shorter than standing); the floor stops at the pouf's left side, so she kneels a step right of her walk_to, where her hand reaches Biscuit's ear",
         "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
         "tilly_climb_down": "the climb in reverse, on the armchair"
       }
@@ -141,7 +147,7 @@
     "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
     "subtitle_scale": 1.2,
     "subtitle_style": "soft",
-    "music": "audio/music_nursery_rhyme.mp3",
+    "music": "audio/music_attic.mp3",
     "music_volume": 0.2,
     "music_when": [
       {
@@ -156,6 +162,11 @@
             "flag": "chest_visited"
           }
         ]
+      },
+      {
+        "type": "flag_not",
+        "flag": "walking_out",
+        "value": "true"
       }
     ],
     "wake": {
@@ -201,7 +212,9 @@
         "door_rim_front",
         "lantern",
         "wall_lamp",
-        "biscuit_peek"
+        "biscuit_peek",
+        "tilly_pet",
+        "tilly_reach_shelf"
       ],
       "hints": [
         {
@@ -491,19 +504,38 @@
       },
       "walk_area": {
         "floor": [
-          [22, 610],
-          [255, 578],
-          [264, 524],
-          [518, 520],
-          [525, 550],
-          [739, 550],
-          [746, 584],
-          [739, 712],
-          [462, 712],
-          [462, 552],
-          [318, 552],
-          [318, 712],
-          [22, 712]
+          [24, 700],
+          [316, 700],
+          [324, 640],
+          [346, 563],
+          [354, 544],
+          [370, 536],
+          [460, 536],
+          [468, 538],
+          [478, 548],
+          [481, 564],
+          [475, 574],
+          [469, 604],
+          [456, 700],
+          [734, 700],
+          [731, 651],
+          [743, 606],
+          [751, 595],
+          [776, 578],
+          [736, 576],
+          [726, 565],
+          [725, 548],
+          [507, 547],
+          [495, 535],
+          [494, 515],
+          [276, 515],
+          [276, 573],
+          [272, 581],
+          [263, 588],
+          [142, 592],
+          [38, 584],
+          [27, 573],
+          [24, 574]
         ],
         "depth_scale": {
           "far_y": 440,
@@ -1369,6 +1401,21 @@
               "voice": "audio/voice/toy_shelf_1.mp3"
             },
             {
+              "type": "play_pose",
+              "object": "tilly_reach_shelf",
+              "seconds": 4.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.0,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "magnet_on_shelf"
+                }
+              ]
+            },
+            {
               "type": "add_item",
               "item": "magnet"
             },
@@ -1381,10 +1428,6 @@
               "type": "set_animation",
               "object": "toy_shelf",
               "value": ""
-            },
-            {
-              "type": "hide_object",
-              "object": "magnet_on_shelf"
             },
             {
               "type": "add_score",
@@ -1456,12 +1499,35 @@
               "text": "I dangle my fishing rod at the soldiers. One leans over to look. At ease, soldiers!"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!",
+              "voice": "audio/voice/shelf_key.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!",
+              "voice": "audio/voice/shelf_drawing.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
-        "x": 285,
-        "y": 530,
-        "facing": "left"
+        "x": 190,
+        "y": 600
       },
       "look_range": 160
     },
@@ -2275,7 +2341,7 @@
         }
       ],
       "walk_to": {
-        "x": 275,
+        "x": 282,
         "y": 566
       },
       "look_range": 100
@@ -2323,6 +2389,11 @@
                       "type": "message",
                       "text": "I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
                       "voice": "audio/voice/biscuit_cat_2.mp3"
+                    },
+                    {
+                      "type": "play_pose",
+                      "object": "tilly_pet",
+                      "seconds": 6.0
                     }
                   ]
                 },
@@ -2408,8 +2479,8 @@
         }
       ],
       "walk_to": {
-        "x": 738,
-        "y": 652
+        "x": 730,
+        "y": 690
       }
     },
     {
@@ -2503,6 +2574,18 @@
             {
               "type": "message",
               "text": "Rainy-day balloons! If I opened the window they'd float right away."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!",
+              "voice": "audio/voice/window_rod.mp3"
             }
           ]
         }
@@ -2639,6 +2722,28 @@
               "text": "Grandpa will want to see this! But first, his door."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I put it back.",
+              "voice": "audio/voice/armchair_rod.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.6,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/cushion.mp3"
+                }
+              ]
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -2717,6 +2822,42 @@
               "text": "I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Lights don't have keyholes. And that's way too high up, anyway!",
+              "voice": "audio/voice/light_key.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.",
+              "voice": "audio/voice/light_yoyo.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back...",
+              "voice": "audio/voice/light_drawing.mp3"
+            }
+          ]
         }
       ]
     },
@@ -2788,6 +2929,42 @@
             {
               "type": "message",
               "text": "I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Lights don't have keyholes. And that's way too high up, anyway!",
+              "voice": "audio/voice/light_key.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.",
+              "voice": "audio/voice/light_yoyo.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back...",
+              "voice": "audio/voice/light_drawing.mp3"
             }
           ]
         }
@@ -3582,6 +3759,66 @@
       "initially_visible": false
     },
     {
+      "id": "tilly_reach_shelf",
+      "name": "Tilly on the toy chest, reaching up to the shelf",
+      "description": "Tilly on the toy chest, reaching up to the shelf.",
+      "position": {
+        "x": 185.4,
+        "y": 404.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_reach_shelf.png",
+        "frame_width": 297,
+        "frame_height": 607,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.2364,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_pet",
+      "name": "Tilly scratching Biscuit behind the ears",
+      "description": "Tilly scratching Biscuit behind the ears.",
+      "position": {
+        "x": 796.4,
+        "y": 698.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_pet.png",
+        "frame_width": 267,
+        "frame_height": 330,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.3216,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "tilly_sit",
       "name": "Tilly sitting in the armchair",
       "description": "Tilly sitting in the armchair.",
@@ -4268,39 +4505,44 @@
       "name": "In the attic",
       "on_enter": [
         {
-          "type": "delay_then",
-          "seconds": 3.0,
-          "effects": [
+          "type": "sequence",
+          "beats": [
             {
-              "type": "message",
-              "text": "I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.",
-              "voice": "audio/voice/intro_1.mp3",
-              "lock_input": true
+              "wait": 3.0,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.",
+                  "voice": "audio/voice/intro_1.mp3",
+                  "lock_input": true
+                }
+              ]
             },
             {
-              "type": "delay_then",
-              "seconds": 0.5,
+              "wait": 0.35,
+              "after_voice": true,
               "effects": [
                 {
                   "type": "message",
                   "text": "Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
                   "voice": "audio/voice/intro_2.mp3",
                   "lock_input": true
-                },
+                }
+              ]
+            },
+            {
+              "wait": 0.35,
+              "after_voice": true,
+              "effects": [
                 {
-                  "type": "delay_then",
-                  "seconds": 0.5,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "He hid clues all over the attic. Okay, Tilly. Think!",
-                      "voice": "audio/voice/intro_3.mp3"
-                    }
-                  ]
+                  "type": "message",
+                  "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+                  "voice": "audio/voice/intro_3.mp3"
                 }
               ]
             }
-          ]
+          ],
+          "in_view": true
         }
       ]
     }

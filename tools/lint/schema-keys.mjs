@@ -39,7 +39,7 @@ export const TOOL_KEYS = {
   metadata: ['audience', 'generated_by', 'rooms', 'lint'],
   scenario: ['$schema', '_comment'],
   sprite: ['edge_ok', 'frames'],       // tools/check-pixel-art.py
-  sprite_set: ['edge_ok', 'frames'],
+  sprite_set: ['edge_ok', 'frames', 'walk_stride'],   // walk_stride: tools/lint/walk-slide.mjs
 };
 
 /** Declared keys that are for people and listings, or read only by the validator: never reported as unread. */

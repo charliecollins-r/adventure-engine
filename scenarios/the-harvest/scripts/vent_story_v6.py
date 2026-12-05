@@ -3,7 +3,7 @@
 Imported by build_vent_maze_v6.py, which passes in its helpers. Every text here follows the "Vent Maze v6: The Colony"
 doc. Room geometry (exits, floors, people's hotspots) was read off the paintings on the 960x720 grid.
 """
-import copy, json
+import copy, json, os
 
 def tele(text):
     """The Keth-Vari speaks into his head: a telepathic line (violet italic, the voice doubled with a long echo)."""
@@ -557,6 +557,7 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
     O['vent_fan']['size'] = {'width': 360, 'height': 500}
     O['fan_mechanism']['position'] = {'x': 830, 'y': 220}
     O['fan_mechanism']['size'] = {'width': 120, 'height': 200}
+    O['fan_mechanism']['walk_to'] = {'x': 561, 'y': 619, 'facing': 'right'}   # the duct floor's right edge, facing the drive
     for x in O['vent_fan']['interactions']:
         if x['verb'] == 'look' and x['when'] and x['when'][0].get('state') == 'spinning':
             x['then'] = [msg("The Purge Heart: a duct-sized fan, five blades spinning, Choir gas canisters strapped to its hub. It drives the purges and blows the gas. Its drive is on the right wall, where muscle meets axle.")]
@@ -585,6 +586,7 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
     # the collapsed section's way back
     coll = tuple(G['rooms']['collapsed'][0])
     V['act1_vent_collapsed']['map_xy'] = [coll[0], 14 - coll[1]]
+    O['collapse_scratches']['walk_to'] = {'x': 429, 'y': 627, 'facing': 'left'}   # the floor's left edge, facing the wall
     cn = O['nav_act1_vent_collapsed_to_act1_vent_junction']
     for x in cn['interactions']:
         for e in x.get('then', []):
@@ -660,4 +662,30 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
             {'image': 'closeups/vent_map_v6_false.png', 'when': [is_('keth_false_marks'), not_('keth_marks')]},
             {'image': 'closeups/vent_map_v6_tunnels.png', 'when': [is_('vesk_allied')]}]},
         msg("North at the top: the Outer Ducts along the bottom, the Gut in the middle (east half torn off), the Purge Core on top. Circles are cold folds, rings breathing ducts, skulls purge ducts, bars grates. Nothing marks where I am.")]}]
+
+    # ── 10. the maze-era rooms' floors: traced from their floor masks (build_floor_masks.py → floors.json; rule 16) ──
+    floors = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'floors.json')))
+    for v in MAZE_ERA_FLOORS:
+        V[v]['walk_area'] = {**{k: x for k, x in V[v].get('walk_area', {}).items() if k not in ('floor', 'blocked')},
+                             **floors[v]}
+    # their doors' arrival spots follow the floors: tools/arrival-spots.mjs (make.py maze, after this) puts each one where
+    # he would stand to use the door back, so a floor change never strands a hand-typed spot off the floor
+    def unpin(effects):
+        for e in effects or []:
+            if e.get('type') == 'set_view':
+                e.pop('at', None)
+            for k in ('then', 'else'):
+                unpin(e.get(k))
+    for v in MAZE_ERA_FLOORS:
+        for oid in V[v]['objects']:
+            for x in O.get(oid, {}).get('interactions', []):
+                if x.get('verb') == 'move':
+                    unpin(x.get('then'))
+    V['act1_vent_gas_chamber']['character'].update(x=491, y=564)   # in the gap beside the dead Vesk, on the floor
+    V['act1_airlock_bay']['character'].update(x=336, y=634)        # on the grating in front of the window
     return {}
+
+
+# the walking rooms this script owns outside the v6 grid (their floors are in floors.json)
+MAZE_ERA_FLOORS = ['act1_vent_junction', 'act1_vent_gas_chamber', 'act1_vent_fan_room', 'act1_vent_collapsed',
+                   'act1_vent_exit', 'act1_airlock_bay']

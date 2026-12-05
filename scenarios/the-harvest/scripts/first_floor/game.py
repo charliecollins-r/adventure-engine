@@ -2,19 +2,19 @@
 game-wide setting (room sound, music, clock, wake-up staging, catch-all lines), the first floor's sound names and
 the Curator sighting cutscene, the dev skips, the player character, the declared flags and the story phases.
 
-build_first_floor.py merges these into scenario.json. Other generators own the rest of setting and character:
-build_intro_v2.py the opening (tutorial, prologue, narration, the abduction cutscene, the eva sprite sets),
-build_vent_maze_v6.py / vent_story_v6.py the maze (actions, max_score, the audio/vents/ sound names).
+build_first_floor.py merges these into scenario.json, with the opening's own parts (opening.py: tutorial, prologue,
+narration, wake, the abduction cutscene, the eva sprite sets; its wake-up line and flag are used here). The maze's
+generators own the rest of setting (build_vent_maze_v6.py / vent_story_v6.py: actions, max_score, the audio/vents/
+sound names).
 """
 from ._kit import *  # noqa: F401,F403
+from . import opening
 
 SETTING = {
     "initial_view": "act1_stasis_hold",
     "ambient_text": "A subsonic hum vibrates through my bones. Amber fluid drains from my cracked pod, pooling on the organic-metallic floor. Bioluminescent veins pulse in the walls. Somewhere, something clicks. Precise, mechanical, patient.",
     "room_style": {"background_color": "#050a0f", "wall_color": "#0a1a15", "floor_color": "#0c0e12"},
     "ambient_audio": "audio/ambient_ship_drone.mp3",
-    # review round 5: the eyes open faster and he is up sooner (was fade 5.5, stand_by 9.4)
-    "wake": {"hold_seconds": 0.4, "fade_seconds": 4.2, "voice_delay": 0.5, "stand_by": 6.8, "blink": True, "stand_from": 2.5},
     "music": "audio/music_explore.mp3",
     "music_volume": 0.28,
     "clock": {"show": True, "hold_for_voice": True, "hold_in_closeups": True},
@@ -94,7 +94,6 @@ SOUNDS = {
     "combine": "audio/combine.mp3",   # two items made one (make_placeholder_assets.py)
     "win": "audio/sting_earth.mp3",   # the window over Earth
     "death": "audio/death_sting.mp3",
-    "intro_voice": "intro/audio/v2/voice/w01.mp3",
     "patrol": "audio/patrol_skitter.mp3",
     "patrol_far": "audio/patrol_skitter_far.mp3",
 }
@@ -187,7 +186,7 @@ DEV_SKIP = [
             {"type": "set_flag", "flag": "promised_freedom", "value": "true"},
             {"type": "hide_object", "object": "vent_cover"},
             {"type": "show_object", "object": "vent_cover_open"},
-            {"type": "set_view", "view": "act1_ventilation_shaft", "at": {"x": 494, "y": 720, "facing": "down"}},
+            {"type": "set_view", "view": "act1_ventilation_shaft", "at": {"x": 494, "y": 718, "facing": "down"}},
             {
                 "type": "message",
                 "text": "Skipped to the maze (testing only): you carry the Act 1 items, and the Keth-Vari was promised its freedom (its helmet waits at the junction).",
@@ -424,7 +423,7 @@ DEV_SKIP += [
     },
 ]
 
-# The pilot. build_intro_v2.py adds the eva sprite sets (the Gut's soft steps are per-floor, declared by the maze build).
+# The pilot. opening.py adds the eva sprite sets (the Gut's soft steps are per-floor, declared by the maze build).
 # The helmet (the Keth-Vari's gift in the vents) is a wearable on the item that follows his head: each set he wears it
 # in gives the head's point per frame (scripts/build_helmet_anchors.py → helmet_wearable.json).
 HEAD = sidecar("helmet_wearable.json")["anchors"]
@@ -519,6 +518,7 @@ FLAGS = {
     "lab_visited": "false",
     "lab_drag_marks_revealed": "false",
     "lab_growth_revealed": "false",
+    "growth_flinching": "false",
     "cat_petted": "false",
     "prisoner_spoken": "false",
     "prisoner_bond": "none",
@@ -540,7 +540,7 @@ FLAGS = {
     "orchid_spore": "false",
     "orchid_stirring": "false",
     "orchid_open": "false",
-    "sw_panel_open": "false",
+    **opening.FLAGS,
     "cctv_camera": "act1_containment_corridor",
 }
 
@@ -551,7 +551,7 @@ PHASES = [
         "act": 1,
         "act_title": "Specimen",
         "starts_when": [],
-        "on_enter": [{"type": "message", "text": "“Nnngh… wha…? …Why am I wet?”"}],
+        "on_enter": [opening.WAKE_LINE],
         "ambient_text": "The specimen hold hums with the heartbeat of a living ship. Pods glow faintly around me. Something clicks in a distant corridor.",
         "killer_overrides": {
             "check_interval_seconds": 90,
@@ -590,4 +590,23 @@ PHASES = [
 RETIRED_SETTING = ['intro_text']
 # the helmeted duplicate sheets: the helmet is the item's wearable now (it follows the head's anchors)
 RETIRED_SPRITE_SETS = ['idle_helmet', 'walk_helmet']
+# Hand/use stand spots that are right as they are, though the stand-spot lint (tools/lint/stand-spot.mjs) finds him more
+# than two figure widths from the thing: the floor (rule 16: open floor only) stops short of it, so he stands at the
+# nearest open floor beside it, facing it (each one's walk_to). Written to metadata.lint.stand_spot.
+STAND_SPOT = {
+    "instrument_rack": "the owner's place for the scalpel (714, 448) at the far end of the right-hand table; he takes it from the floor at the table's near end, the closest open floor (checked in the browser, Dec 4 2026)",
+    "cataloguer_robot": "across the gap: his Hand lines say he can't reach it from this side, so he speaks to it from the near ledge",
+    "morgue_drawers": "the drawers are in the left wall behind the human body's slab; the floor stops at the slab, so he reaches from its end",
+    "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
+    "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
+    "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
+}
+
 RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']
+
+# One character reads the same in every room (tools/lint/characters.mjs): the Keth-Vari is drawn with two arms
+# (sprites/caged_prisoner.png) and described upstairs by its "long hands" and "long limbs", so no line may give it four.
+# Its cage object is "Caged Creature", so it is named here; v6_keth names it by its id. Written to metadata.lint.characters.
+LINT_CHARACTERS = {
+    'keth': {'names': ['Keth-Vari'], 'objects': ['caged_prisoner'],
+             'forbid': ['four-armed', 'four arms', 'four hands', 'four-handed', 'of its four']}}

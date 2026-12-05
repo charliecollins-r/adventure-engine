@@ -500,7 +500,7 @@ test('words vs picture: a line that says the room changed, with nothing in the p
     { verb: 'look', when: [], then: [{ type: 'message', text: 'A lamp.' }] },
   ];
   assert.deepEqual(check(sc), []);   // only under --showcase
-  assert.ok(has(check(sc, { showcase: true }), /words vs picture: 1 line.*hall: lamp look on lights_off says "dark"/));
+  assert.ok(has(check(sc, { showcase: true }), /words vs picture: 1 line.*hall: lamp look on lights_off says "dark now"/));
   // the picture follows: hide the glow as the flag is set, or a lighting variant on it
   const sw = sc.objects.find((o) => o.id === 'switch');
   sw.interactions[0].then.push({ type: 'hide_object', object: 'glow' });
@@ -513,12 +513,41 @@ test('words vs picture: a line that says the room changed, with nothing in the p
   sw.interactions[0].verb = 'look';
   assert.deepEqual(check(sc, { showcase: true }), []);
   sw.interactions[0].verb = 'hand';
-  sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].text = 'A dark lamp.';
+  sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].text = 'A lamp, dark now as ever.';
   assert.deepEqual(check(sc, { showcase: true }), []);
   sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].text = 'A lamp.';
   sc.metadata.lint = { change_words: ['blazing'] };
   assert.deepEqual(check(sc, { showcase: true }), []);
   sc.metadata.lint = { words_picture: { lights_off: 'the narrator means the bulb' } };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+});
+
+test('words vs picture: change phrases, not bare words; a reaction that says the thing changes must draw it', async () => {
+  const { check } = await import('../lint/words-picture.mjs');
+  const sc = clone(BASE);
+  sc.views[0].objects.push('switch', 'growth');
+  sc.objects.push(obj('switch', [{ verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'seen_it', value: 'true' }] }]));
+  // descriptions that only share a word with a change: not flagged (the old bare-word check caught all five)
+  sc.objects.find((o) => o.id === 'lamp').interactions = [
+    { verb: 'look', when: [{ type: 'flag_is', flag: 'seen_it' }], then: [{ type: 'message', text: 'The specimens are dead. One has curled shut, an open hand, dark hair, a book open at the first page.' }] },
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'A lamp.' }] }];
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].text = 'The lamp has gone out. The bulb is now dark.';
+  assert.ok(has(check(sc, { showcase: true }), /lamp look on seen_it says "has gone out"/), check(sc, { showcase: true }).join('\n'));
+  sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].text = 'A lamp.';
+  // a reaction: The Harvest's corridor growth glows brighter at a touch, and nothing is drawn
+  const touch = [{ type: 'message', text: 'Warm and damp. It flinches at my touch, glows brighter, then settles.' }];
+  sc.objects.push(obj('growth', [{ verb: 'hand', when: [], then: touch },
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'It lights up the wall.' }] }]));     // a Look describes
+  assert.ok(has(check(sc, { showcase: true }), /words vs picture: 1 line.*hall: growth hand says "glows brighter" and draws nothing/), check(sc, { showcase: true }).join('\n'));
+  touch.push({ type: 'play_animation', object: 'growth' });                       // drawn: a pulse on its sprite
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  touch.pop();
+  sc.metadata.lint = { words_picture: { growth: 'the glow is the painting\'s own' } };   // or accepted by id
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  sc.metadata.lint = {};
+  // wishes and imperatives are not changes: "I don't want to go out", "then start flashing things"
+  touch[0].text = "I don't want to go out in the rain. Read it first, then start flashing things at trees.";
   assert.deepEqual(check(sc, { showcase: true }), []);
 });
 
@@ -541,5 +570,27 @@ test('vanish: an animated sprite a click hides pops out of existence unless some
   assert.deepEqual(check(sc), []);
   sc.objects.find((o) => o.id === 'cat').sprite.columns = 4;
   sc.metadata.lint = { vanish: { cat: 'it is a ghost' } };
+  assert.deepEqual(check(sc), []);
+});
+
+test('delay after a pose: a delay_then as long as a traverse or play_pose beside it belongs in the pose\'s then', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  const gate = sc.objects.find((o) => o.id === 'gate');
+  // Isolation's escape: a 1.3 s traverse, then a delay_then of 1.3 s to hide him
+  gate.interactions = [{ verb: 'move', when: [], then: [
+    { type: 'traverse', path: [[330, 606], [342, 578]], seconds: 1.3 },
+    { type: 'delay_then', seconds: 1.3, effects: [{ type: 'set_flag', flag: 'out', value: 'true' }] },
+    { type: 'delay_then', seconds: 2.4, effects: [{ type: 'message', text: 'Free.' }] }] }];
+  assert.ok(has(check(sc), /delay after a pose: 1 delay_then.*gate move: delay_then 1.3 s beside a traverse of 1.3 s/), check(sc).join('\n'));
+  assert.deepEqual(check(sc, { prefix: 'hall' }), []);                              // out of scope
+  // a pose of steps counts them together; nested in a branch too
+  gate.interactions[0].then = [{ type: 'conditional_effect', when: [], then: [
+    { type: 'play_pose', steps: [{ object: 'p1', seconds: 0.5 }, { object: 'p2', seconds: 1 }] },
+    { type: 'delay_then', seconds: 1.5, effects: [] }] }];
+  assert.ok(has(check(sc), /delay_then 1.5 s beside a play_pose of 1.5 s/));
+  // the fix: the pose's own then
+  gate.interactions[0].then = [{ type: 'traverse', path: [[330, 606]], seconds: 1.3, then: [{ type: 'set_flag', flag: 'out', value: 'true' }] },
+    { type: 'delay_then', seconds: 2.4, effects: [] }];
   assert.deepEqual(check(sc), []);
 });

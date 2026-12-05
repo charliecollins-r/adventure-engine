@@ -58,10 +58,7 @@ act1_feeding_station = {
     "ambient_lighting": FEEDING_STATION_LIGHTS,
     "walk_area": {
         "footsteps": SOFT_STEPS,   # the organic floor: soft, wet steps (metal elsewhere)
-        "floor": [
-            [134, 720], [703, 720], [703, 666], [675, 666], [675, 647], [453, 647], [453, 584], [279, 584],
-            [279, 474], [134, 486],
-        ],
+        **FLOOR("act1_feeding_station"),   # traced from its floor mask (scripts/build_floor_masks.py)
     },
     "lighting_variants": deck_lighting(FEEDING_STATION_LIGHTS),
     "ambient_audio": "audio/ambient_feeding.mp3",
@@ -234,11 +231,11 @@ nav_act1_feeding_station_to_act1_morgue = obj("nav_act1_feeding_station_to_act1_
         ], when=[F("alarm_hunters_out"), NF("door_warned_morgue")]),
         I("look", M("A passage at the far end. A faint chemical smell drifts out.")),
         I("move", [
-            VIEW("act1_morgue", at={"x": 743, "y": 720, "facing": "down"}),
+            VIEW("act1_morgue", at={"x": 743, "y": 719, "facing": "down"}),
             SF("morgue_visited"),
             M("I duck through the low passage. Colder air, stronger chemicals."),
         ]),
-        I("hand", M("The membrane door peels apart reluctantly, like wet tissue.")),
+        I("hand", M("The membrane door quivers under my palm like wet tissue. It would part if I just walked through.")),
         I("talk", M("Cold, sterile air rolls out of the doorway. Chemicals, and something older under them.")),
     ])
 
@@ -250,7 +247,7 @@ nav_act1_feeding_station_to_act1_containment_corridor = obj("nav_act1_feeding_st
         I("move", [
             IF([F("corridor_visited"), NF("cat_petted")], [SHOW("black_cat"), SF("cat_seen")]),
             SF("corridor_visited"),
-            VIEW("act1_containment_corridor", at={"x": 583, "y": 417, "facing": "down"}),
+            VIEW("act1_containment_corridor", at={"x": 583, "y": 421, "facing": "down"}),
             M("I head back toward the containment corridor."),
         ]),
         I("hand", M("I duck under an arch of fused bone and chitin, back toward the main corridor.")),
@@ -268,7 +265,7 @@ nav_act1_feeding_station_to_act1_specimen_archive = obj("nav_act1_feeding_statio
         ], when=[F("alarm_hunters_out"), NF("door_warned_archive")]),
         I("look", M("A heavy door on the right wall. Through its viewport: rows of specimen containers and data crystals.")),
         I("move", [
-            VIEW("act1_specimen_archive", at={"x": 434, "y": 603, "facing": "left"}),
+            VIEW("act1_specimen_archive", at={"x": 434, "y": 593, "facing": "left"}),
             M("I push through into cold, dry air and a soft crystal hum."),
         ]),
         I("hand", M("The door slides smoothly, the only well-maintained thing I've seen aboard.")),

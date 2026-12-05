@@ -131,6 +131,15 @@ const PATTERNS: [number, string, string][] = [
   [27, 'Point of no return', 'A door that closes behind you.'], [28, 'Camouflage', 'Hide by blending in.'],
   [29, 'The echo', 'What you do here changes something there.'], [30, 'Decay clock', 'The world gets worse while you wait.'],
 ];
+/** The toolbox's counts, the one source for every number the menu shows (the Build door and page header read it):
+ *  rows as SCENARIO_SCHEMA's tables list them (equip/unequip_item and meter_below/above are one row each; the
+ *  composites all_of/any_of are not counted), and how many of those work today. tools/check-docs.mjs checks EFFECTS,
+ *  CONDITIONS and PLANNED against tools/schema-keys.json. */
+export const TOOLBOX = {
+  effects: { listed: EFFECTS.length, working: EFFECTS.filter(([e]) => !PLANNED.has(e)).length },
+  conditions: { listed: CONDITIONS.length, working: CONDITIONS.filter(([c]) => !PLANNED.has(c)).length },
+  patterns: PATTERNS.length,
+};
 const PATTERN_GROUPS: [string, number, number][] = [['Structure', 1, 5], ['Items and knowledge', 6, 10], ['Risk and reward', 11, 17], ['Solution design', 18, 24], ['Story and choice', 25, 27], ['Environment', 28, 30]];
 
 type Tip = { title: string; text: string; color: string; x: number; y: number; right: boolean };
@@ -186,7 +195,7 @@ export function BuildMatrix() {
     <div ref={rootRef} data-build-matrix style={st.outer}>
       <style>{CSS}</style>
       <div data-genres-head style={st.genresHead}>
-        <span style={st.genresStep}>Start here</span>
+        <span style={st.genresStep}>Explore</span>
         <span style={st.genresTitle}>Pick a kind of game</span>
         <span style={st.genresSub}>Each one lights up the building blocks it's made of. Try one, then make it yours.</span>
       </div>
@@ -269,11 +278,11 @@ export function BuildMatrix() {
           </div>
           <div style={st.toolRow}>
             <div style={st.box}>
-              <div style={st.boxHead}><span style={st.boxN}>{EFFECTS.length}</span> effects <span style={st.boxSub}>what happens</span></div>
+              <div style={st.boxHead}><span style={st.boxN}>{TOOLBOX.effects.working}</span> working effects <span style={st.boxSub}>what happens{TOOLBOX.effects.listed > TOOLBOX.effects.working ? ` · ${TOOLBOX.effects.listed - TOOLBOX.effects.working} more planned` : ''}</span></div>
               <div style={st.chips}>{EFFECTS.map(([e, d]) => <code key={e} data-chip={e} {...tipProps(e, d, litE.get(e))} style={chipStyle(litE.get(e), PLANNED.has(e))}>{e}</code>)}</div>
             </div>
             <div style={st.box}>
-              <div style={st.boxHead}><span style={st.boxN}>{CONDITIONS.length}</span> conditions <span style={st.boxSub}>when it happens</span></div>
+              <div style={st.boxHead}><span style={st.boxN}>{TOOLBOX.conditions.working}</span> working conditions <span style={st.boxSub}>when it happens{TOOLBOX.conditions.listed > TOOLBOX.conditions.working ? ` · ${TOOLBOX.conditions.listed - TOOLBOX.conditions.working} more planned` : ''}</span></div>
               <div style={st.chips}>{CONDITIONS.map(([c, d]) => <code key={c} data-chip={c} {...tipProps(c, d, litC.get(c))} style={chipStyle(litC.get(c), PLANNED.has(c))}>{c}</code>)}</div>
             </div>
           </div>

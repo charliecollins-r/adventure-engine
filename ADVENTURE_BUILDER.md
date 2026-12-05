@@ -628,6 +628,7 @@ Objects are everything the player can see and interact with — furniture, doors
 | `visual.animation` | string | No | `"glimmer"` for a subtle shimmer, `"pulse"` for gentle opacity pulsing. |
 | `initial_state` | string | Yes | Starting state (e.g., `"locked"`, `"closed"`, `"default"`). |
 | `initially_visible` | boolean | Yes | Whether visible at game start. Hidden objects can be revealed with `show_object` effects. |
+| `visible_with`, `visible_when` | string, Condition[] | No | A part that goes with another: shown exactly while that object is shown (and `visible_when` holds), never by show/hide of its own. Isolation's open slot follows the tray; Shoes's body follows his face while breakfast is in the slot. |
 | `hiding_spot` | boolean | No | If `true`, the player can hide here (used with killer AI). Default `false`. |
 | `interactions` | array | Yes | What happens when the player interacts. See [Interactions](#interactions). |
 
@@ -811,7 +812,7 @@ Effects change the game world. They execute in order within a `then` array.
 |------|--------|-------------|
 | `message` | `text`; `voice`?, `style`?, `static`?, `lock_input`?, `journal`?, `portrait`?, `position`?, `spoken`? | Show a line. `voice` plays a clip with it; `style` is `"radio"`, `"comms"` or `"telepathic"` (`static`, 0 to 1, degrades a radio line); `lock_input: true` ignores clicks while a must-hear line plays; `journal: true` pins it in the player's journal; `portrait` frames the speaker's face beside it; `position: "top"` puts the subtitle at the top of the picture. See [Words on Screen](#words-on-screen) |
 | `random_message` | `messages` (string[]) | Show one random message from the array |
-| `set_flag` | `flag`, `value` | Set a global flag |
+| `set_flag` | `flag`, `value` (or `add`) | Set a global flag; `add: 1` counts instead (a day number shown with `{flag:day}` in `setting.status_line`; never read a counter in a condition) |
 | `set_state` | `object`, `state` | Change an object's state |
 | `add_item` | `item` | Add item to inventory |
 | `remove_item` | `item` | Remove item from inventory |
@@ -824,7 +825,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `move_object` | `object`, `path`, `seconds` or `speed`, `facing`?, `hide_at_end`?, `fade_out`?, `then`? | Run a sprite object (a cat, a guard; not the hero) along a path of feet points (960x720, from where it stands; off the canvas is fine), facing `left` or `right`, gone at the end with `hide_at_end`, `then` when it arrives: a pet running off instead of vanishing. The state jumps to the end at once; the player draws the run |
 | `add_noise` | `amount` | Increase noise level (clamped 0-100) |
 | `set_noise` | `amount` | Set noise to exact value |
-| `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`?, `sound`?, `voice`?, `image`?, `image_fit`?, `celebrate`? | End the game. A win shows a bright cream-and-gold card over the still-bright room, with a big score line and a burst of confetti (`celebrate: false` turns the confetti off; `true` gives a joke death one). `image` (a picture in your package, e.g. `closeups/cocoa_kitchen.webp`) is the reward: on a win it is framed at the top of the card (`image_fit: "cover"`, the default, crops it to 16:9; `"contain"` keeps its shape); on a death it fills the screen behind the text instead of the dimmed room. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. |
+| `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`?, `sound`?, `voice`?, `image`?, `image_fit`?, `celebrate`?, `epilogue`? | End the game. `epilogue` (`[{when?, text}]`) adds parts after `reason` where their conditions hold: an ending that remembers what the player did (Danny's letter, Shoes's radio) in one effect. A win shows a bright cream-and-gold card over the still-bright room, with a big score line and a burst of confetti (`celebrate: false` turns the confetti off; `true` gives a joke death one). `image` (a picture in your package, e.g. `closeups/cocoa_kitchen.webp`) is the reward: on a win it is framed at the top of the card (`image_fit: "cover"`, the default, crops it to 16:9; `"contain"` keeps its shape); on a death it fills the screen behind the text instead of the dimmed room. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. |
 | `advance_phase` | `phase` | Jump to a named game phase |
 | `start_hiding` | `object`, `at` (optional) | Player enters hiding; `object` is a pose shown in his place until he gets up (the pose object's `exit_steps` show him getting up before a walk), `at` where he gets up |
 | `stop_hiding` | — | Player leaves hiding |
@@ -837,7 +838,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` stops glimmer/pulse effects. Use to suppress attention-drawing animations after an object has been fully interacted with. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
 | `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. A `facing` alone turns him where he stands until his next walk (`{"type": "set_character", "facing": "down"}`: he turns to the camera). To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
-| `show_dialogue` | `prompt`, `choices`, `portrait`? | Open a branching dialogue (`portrait` frames the speaker's talking head beside the box). See [Dialogue Choices](#dialogue-choices). |
+| `show_dialogue` | `prompt`, `choices`, `portrait`?, `speaker`? | Open a branching dialogue (`portrait` frames the speaker's talking head beside the box; `speaker` alone gets their `setting.speakers` face). See [Dialogue Choices](#dialogue-choices). |
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads-implemented). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
 
@@ -1423,6 +1424,8 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Check it**: `node tools/preview-hotspots.mjs scenario.json <view> --grid` draws the floor on the painting, and `--clean --ghosts` draws his sprite at sample spots across it (every figure must look like it stands on the floor); `node tools/validate-scenario.mjs` checks outlines, start spots and that every object can be reached.
 - **Where he stands for an object** is automatic (the floor point nearest the bottom of its hotspot or sprite). Override with `"walk_to": { "x": 525, "y": 640, "facing": "down" }`, or `"walk_to": false` to use it from anywhere.
 - **Look range** (off by default): small print, a label, a code or a face behind glass can't be made out from across the room. Give such a thing `"look_range": 140` (game units, from his feet to where he'd stand for it) and a Look from farther away walks him toward it until he's in range, then the look runs; he stops as soon as he's close enough, not at `walk_to`. `setting.look_range` or a view's `look_range` sets a default for every object; `"look_range": false` keeps a window, the sky or a whole machine lookable from anywhere. Exits, close-ups, `walk_to: false` objects and a hero in hiding never walk for a look, and `depth_scale` is taken into account so the back of a deep room isn't penalised. About 100–160 for small details; the validator warns on a small detail with no range (once you use it) and on a big thing that inherits one. Full rule: SCENARIO_SCHEMA → Look range.
+- **Talk range** (off by default): people are talked to face to face. Give a person `"talk_range": 60` (or set `setting.talk_range`) and a Talk from farther away walks him up to them first, exactly like a look range; `false` keeps a voice through a wall talkable from anywhere. Full rule: SCENARIO_SCHEMA → Talk range.
+- **Answered where he lies** (`"in_place": true` on an interaction): while he is hiding or lying in a pose, a click that matches runs without walking him or getting him up (Isolation's bunk at night gives its prompt from the bed). Full rule: SCENARIO_SCHEMA → Interactions.
 - **Arriving by the right door**: `set_view` takes `"at": { "x": 120, "y": 640, "facing": "right" }`. `node tools/arrival-spots.mjs scenario.json --write` fills these in for every door automatically (it puts him by the exit that leads back).
 - **Draw order**: he's drawn in front of or behind sprite objects by where his feet are. Set `"draw_order": "front"` on the `character` block to always draw him on top, or give a flat object (a floor grate) `"layer": "floor"` and a foreground object `"layer": "front"`.
 - **Footsteps**: `"footsteps": { "sounds": ["audio/steps/step_1.mp3", "audio/steps/step_2.mp3"], "volume": 0.45 }` on the `character` block plays a step in time with the walk cycle; give a carpeted room `"walk_area": { ..., "footsteps": { "sounds": [...] } }` or `"footsteps": false`.
@@ -1460,7 +1463,7 @@ Every line the player reads or hears is a `message` effect. A few fields shape h
 - **`style`**: `"radio"` (a transmission, with a radio filter on the voice), `"comms"` (the hero on his suit mic) or `"telepathic"` (a voice inside his head: violet text, a shimmering doubled voice). The Harvest uses all three.
 - **`lock_input: true`**: a line the player must hear. Clicks in the picture are ignored while it plays. Keep it for story beats.
 - **`journal: true`**: pins a key line (a plan, a code) in the player's journal (☰ → Journal, or J), so it can be read again after the subtitle fades. Every line is logged there anyway; `setting.journal: false` turns the journal off.
-- **`portrait`**: a framed talking head beside the subtitle, Sierra style. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Isolation's guards and Preacher). `show_dialogue` takes it too.
+- **`portrait`**: a framed talking head beside the subtitle, Sierra style. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Isolation's guards and Preacher). `show_dialogue` takes it too. Easier: name the line's **`speaker`** and give each speaker their face once in `setting.speakers` (`{"Kroll": {"portrait": "portraits/kroll.png", "variants": [{"when": [night], "portrait": "portraits/kroll_night.png"}]}}`): every line of theirs is framed with it.
 - **`position: "top"`**: the subtitle sits at the top of the picture, for a moment whose action is in the bottom third (Tilly kneeling at the crack).
 
 Settings for the subtitles, all in `setting`:
@@ -1521,7 +1524,7 @@ Other staging tools:
 | sprite `hit_min` | A bigger click pad for a tiny pickup | The Harvest's specimen tag |
 | `character.tether` | A safety line from a fixed point to the hero | The Harvest's spacewalk |
 
-**Talking mouths.** Only lines the hero says out loud move his mouth (a quotation mark in the text, or `"spoken": true`); `character.lip_sync: "always"` moves it for every voiced line (Tilly narrates out loud). The mouth comes from one of three places, cheapest first: `mouth` points on a sprite set (a dark oval opens there, no art), a `talk_overlay` (small mouth patches drawn over the current frame; Tilly's chair and ride use them), or a `talk` sprite set (a whole sheet per mouth shape). Poses talk too: give the pose's `sprite` a `talk_overlay`. `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet. Full fields: [SCENARIO_SCHEMA.md → Character Sprite](docs/SCENARIO_SCHEMA.md#character-sprite).
+**Talking mouths.** Only lines the hero says out loud move his mouth (a quotation mark in the text, or `"spoken": true`); `character.lip_sync: "always"` moves it for every voiced line (Tilly narrates out loud). The mouth comes from one of three places, cheapest first: `mouth` points on a sprite set (a dark oval opens there, no art), a `talk_overlay` (small mouth patches drawn over the current frame; Tilly's chair and ride use them), or a `talk` sprite set (a whole sheet per mouth shape). Poses talk too: give the pose's `sprite` a `talk_overlay`. `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet. **Never his back to us while he talks.** `character.talk_facing: "side"` (or `"camera"`) turns him side-on (or to face us) when he says his own line standing with his back to the player after walking up to something; a pose or a `set_character` facing in the same click still wins. Full fields: [SCENARIO_SCHEMA.md → Character Sprite](docs/SCENARIO_SCHEMA.md#character-sprite).
 
 ### Endings
 
@@ -2231,9 +2234,9 @@ builder, who can then rebuild every file with `make.py all`. Isolation is 4.6 MB
 ### A second example: The Harvest
 
 The Harvest started as hand-written JSON and grew scripts piece by piece, so it shows the other road.
-[`scripts/make.py`](scenarios/the-harvest/scripts/make.py) has the steps `art`, `audio`, `opening`, `maze`,
-`scenario`, `check`, `idempotence`, `prove` and `play`. Its `scenario.json` is generated in three parts that each
-patch it in place, by id: the first floor (`scripts/first_floor/`), the opening (`build_intro_v2.py`) and the 180-screen
+[`scripts/make.py`](scenarios/the-harvest/scripts/make.py) has the steps `art`, `audio`, `first_floor`, `maze`,
+`scenario`, `check`, `idempotence`, `prove` and `play`. Its `scenario.json` is generated in two parts that each
+patch it in place, by id: the first floor with the opening (`scripts/first_floor/`, the opening in `opening.py`) and the 180-screen
 vent maze (`build_vent_maze_v6.py`). Each generator writes its lines in their final words and declares its death sounds
 and footsteps (`advkit.wiring`). It once had passes that patched the built file afterwards (a 1,000-line search-and-replace
 "voice pass", death sounds, footsteps); they were folded into the generators, and a scenario should never need one.

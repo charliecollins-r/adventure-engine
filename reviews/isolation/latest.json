@@ -1,12 +1,12 @@
 {
   "scenario": "isolation",
   "title": "Isolation",
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "commit": "caa4f7b",
   "round": 8,
   "status": "red",
-  "why": "Independent round 8: average 7.58, only the Veteran (8.1) says ready; the Critic gives 7.8. What holds it back is mostly agent work: a double hero at the night pipe talk, a two-click climax at the gate, an end card about points, walls of text and an unexplained day schedule, a tour that passes stops that missed their state, a 41.8 MB package and a bounded (not proved) start. The owner's part: voices outside the cell, Ruiz's portrait and size, a crisp marsh.",
-  "average": 7.58,
+  "why": "Independent round 8, with the AI Agent re-reviewed on 2026-12-05 (6.8 to 7.7): average 7.73 (was 7.58). Only the Veteran (8.1) says ready; the Critic gives 7.8. The round 8 agent fixes (one hero at a time, the pipe-chase climax, the win card, the book-code puzzle, idle life, a 21 MB package, the start proved exhaustive) await the panel's re-review. The AI Agent still wants the hero's 34 choices voiced, the new proof tools used on Isolation itself, the cover hover loop and Hand on people, and _chain retired. The owner's part: voices outside the cell, Ruiz's portrait and size, a crisp marsh.",
+  "average": 7.73,
   "personas": [
     {
       "persona": "critic",
@@ -567,128 +567,148 @@
     },
     {
       "persona": "agent",
-      "score": 6.8,
-      "potential": 8.0,
+      "score": 7.7,
+      "potential": 8.4,
       "ready": false,
-      "verdict": "A fresh agent could build Isolation's skeleton from the guide and advkit, but not at this quality first try: the day loop can't be proved, the tour passes stops that never reached their state, and art, loudness and pose-overlap faults all ship past checks that report green.",
+      "verdict": "The biggest closures of any game this round. setting.speakers + stamp_speakers replaced about 400 lines of speaker guessing. visible_with/visible_when replaced _slot_body, game_over.epilogue replaced the 8-leaf win tree, and talk_facing keeps his back from us. The Big-Game Recipe is in the guide, and the proof now has --cache, --time-budget, --profile/--compare and --emit-skip/--emit-route. check --strict shows no drift, and all suites pass (vitest 323, node 100, advkit 172). A fresh agent would still miss an 8 first try. Isolation doesn't use the new proof tools yet: dev_skip and the 839-line route.json are still written by hand, the cache file isn't committed, and the cold proof is still about 2.5 hours. The hero's 34 dialogue choices are silent while others answer aloud, the exact thing the owner called weird in The Harvest. The voice _chain post-pass is still there. The cover hover loop, agent work flagged twice, is still missing. And the new words-vs-picture lint's six hits here are all false or not about the picture.",
+      "previous": [
+        {
+          "title": "A proof that fits an agent's run",
+          "status": "partly",
+          "note": "The tool has --cache (logic fingerprint), --time-budget, --profile, --compare, and 204 lines of tests. make.py prove passes --cache, but scripts/proof-cache.json doesn't exist yet (a cached run is in progress now), and prove has no --time-budget. The 1.8 M → 5.7 M growth was never named with --profile."
+        },
+        {
+          "title": "Let the search write the milestones and the winning route",
+          "status": "partly",
+          "note": "--emit-skip and --emit-route exist and are documented. Isolation's dev_skip (build_scenario.py l.1752) and route.json (839 lines, last touched in round 8) are still written by hand."
+        },
+        {
+          "title": "Declare speakers, portraits and voice chains",
+          "status": "partly",
+          "note": "Speakers and portraits are declared (setting.speakers with a night variant, stamp_speakers), and voice.talk defaults to lock=False. _chain/_chain_all (about 50 lines, l.1988) still re-implement advkit.voice.talk as a tree-walking post-pass, and so do _one_hero and _no_beats."
+        },
+        {
+          "title": "Never his back to us; check where each click walks him",
+          "status": "fixed",
+          "note": "character.talk_facing 'side' is set. stand-spot lint and preview --stands are in. Three open hits: toothpaste_tube and toilet on grille_hole (cell_night), ruiz on chow_guard."
+        },
+        {
+          "title": "A one-page recipe for a multi-room, day-loop, pixel-art game",
+          "status": "fixed",
+          "note": "SKILL.md l.278 has The Big-Game Recipe, linked from step 0. Two small staleness gaps: the portraits row says message.portrait where l.536 says setting.speakers, and the proof row doesn't name --cache/--time-budget/--emit-skip."
+        },
+        {
+          "title": "Endings from parts: game_over.epilogue",
+          "status": "fixed",
+          "note": "win_card() is one game_over with epilogue parts. The proposed lint for delay_then = traverse seconds wasn't built, and ESCAPE still has DELAY(1.3) beside a 1.3 s traverse (l.1220)."
+        },
+        {
+          "title": "The showcase checklist fits the genre, and Isolation passes its own",
+          "status": "partly",
+          "note": "The checklist now accepts a sound or pose for people and a set_view walk-out (that row passes), and made_stats counts rounds. Still failing: Hand on people (shoes_face, preacher_yard, tank, ruiz, chow_shoes, drone_flyin) and cover_video (agent work, not done)."
+        },
+        {
+          "title": "Reject a picture on the wrong pixel grid when it arrives",
+          "status": "fixed",
+          "note": "advkit.pixgrid.same_grid is used by build_backgrounds.py, and runbook.py states the grid. The marsh is still the one showcase ERROR, waiting on the owner's repaint."
+        },
+        {
+          "title": "Objects that come and go together: object.visible_with",
+          "status": "fixed",
+          "note": "tray_slot and shoes_body use visible_with/visible_when, and _slot_body is gone."
+        }
+      ],
       "improvements": [
         {
-          "title": "Soft-lock search: stop multiplying free day-loop branches",
-          "detail": "tools/softlock-search.mjs explores every interleaving of independent free actions (pickups, one-way flags) times every hour of every day. That is why 4 of 6 Isolation milestones hit the 15M cap and are only 'bounded, not proved'. SKILL.md 'A day loop needs more than shortcuts' (line ~1636) works around it by restructuring the game (gating makings, forced clock turns), so a first-try agent with a day-loop game would ship without a proof. Two exact reductions would fix it. (1) Partial-order reduction: two actions that touch disjoint state variables and enable each other in both orders commute, so keep one order (persistent/sleep sets over the engine's read/write sets per interaction). (2) Clock quotient: when a state differs from one already seen only in the day counter and nothing reads it, merge the two.",
-          "gain": 0.3,
-          "effort": "L",
-          "needs_owner": false,
-          "summary": "Make the soft-lock search skip reordered free actions and repeated days, so day-loop games can be proved in full.",
-          "where": "tools/softlock-search.mjs; tools/test/; SKILL.md 'Validate and Prove Solvable'",
-          "fix": "- Record each interaction's read/write variable sets during the engine dry-run\n- Sleep-set partial-order reduction: skip an action already explored from a sibling when it commutes\n- Merge states that differ only in a day counter no condition reads\n- Cross-check with --no-por on Tilly and the Harvest milestones (same verdicts)\n- Re-run Isolation's make.py prove and aim for 6/6 segments exhaustive\n- Update SKILL.md: shortcuts become an optimisation, not the only way to a proof",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "",
-          "status": "fixed",
-          "status_note": "Done (Dec 5 2026): tools/softlock-search.mjs has an exact partial-order reduction, on by default. Each move's reads and writes are recorded as the engine runs it. In a state first reached by move b, a move that commutes with b is not run again: its result is read off the sibling. Only the running is skipped, never an edge, so the output is the plain search's line for line. tools/test/softlock-search-por.test.mjs checks this, and --check-por re-ran all 524,748 skipped moves on drop day → win, every one landing where its sibling said. On the current scenario.json it skips 52-57% of moves in every segment. Same load: plan sent → shower-day night took 2,719 s against 3,471 s with --no-por (-22%); drop day → win took 30.7 s against 47.5 s (-35%). The answers matched --no-por and the original tool exactly: 2,534,944 and 56,385 states, 0 soft-locked, 14- and 20-step wins. Sleep sets keep every state, so state counts don't drop. The clock quotient can't be done exactly (bisimulation, Dec 4). The scenario has grown since Dec 4, and the first three segments now pass the 3 M cap. That is not caused by the tool. Re-proved later on Dec 5 2026 with an 8 M cap and a 6 GB heap: all exhaustive, 0 soft-locked (5.67 M, 5.68 M, 5.75 M states; make.py prove updated). Found and fixed along the way: events used to share one fired-record across the whole search, so a one_shot event fired in the first branch only. Events are now part of the state."
-        },
-        {
-          "title": "A tour stop that misses its state must fail",
-          "detail": "tour-console reports 0 step errors, yet death-lights-camera-lockdown shows a refusal line instead of the death, death-bed-check shows a warning instead of the game over, and pose-mirror/pose-hook show a stale arrival line. An agent can't see the screenshots well, so it trusts the exit code, and here the exit code is wrong. tour.cjs has `expect` (added in Tilly round 11), but Isolation's tour.json doesn't use it on these stops. Also, a stale line left over from an earlier stop should never count as a match.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Make every death and pose stop in the tour prove it reached that state, or fail.",
-          "where": "tools/playthrough/tour.cjs; scenarios/isolation/scripts/playthrough/tour.json; SKILL.md tour section",
-          "fix": "- tour.cjs: stops named death-*/pose-*/win-* must carry an expect (game_over reason, pose id, view), or the tour exits 1\n- Clear the subtitle before each stop, so a line from an earlier stop can't match\n- Add the expects to Isolation's tour.json and fix the four stops (lockdown, bed check, mirror, hook)\n- End screens reached by a state jump: show the score as 'n/a (jumped)', not 0 of 34",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "",
-          "status": "fixed"
-        },
-        {
-          "title": "Shared day-loop helper (or schema) in place of a 2,000-line hand generator",
-          "detail": "scenarios/isolation/scripts/build_scenario.py is 2031 lines. It imports advkit.scenario, but the day loop itself (the time/sched flags, the bunk that moves the clock, room gates per hour, guard rounds, the HUD text) is hand-wired. That is the part a first-try agent would most likely get wrong, and SKILL.md only describes it in prose (line ~1645). A declarative helper would make the pattern reusable and testable.",
-          "gain": 0.25,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "Turn Isolation's hand-built day loop into one tested advkit helper the next scenario can call.",
-          "where": "tools/advkit/scenario.py (+ tests); scenarios/isolation/scripts/build_scenario.py; SKILL.md 'A day loop keeps a multi-room game soft-lock free'",
-          "fix": "- advkit: day_loop(slots=['morning','yard','chow','night'], schedule={'yard':[1,3],'showers':[2]}, advance_object='bunk', hud=...) returns flags, the bunk interactions, per-room gate conditions and per-slot HUD lines\n- Port Isolation onto it; make.py check --strict must show no drift in behaviour\n- Pytest: every room and pickup comes round again within one cycle (the soft-lock property)\n- Document it in SKILL.md with a 20-line example",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "",
-          "status": "fixed",
-          "status_note": "Done: advkit.scenario.day_loop() returns the flags, the bunk's clock-moving interactions, per-room gates and the status chip (DayLoop.bunk/gates/status_entries, tested); Isolation's generator declares its loop with DayLoop and scenario.json is byte-identical. Its bunk stays its own (a dialogue, the forced shower, the dummy)."
-        },
-        {
-          "title": "Showcase gate: art grid and loudness must block, and voices are mastered on install",
-          "detail": "Round 8 ships backgrounds/ending_marsh.webp off the pixel grid (64.1% flat blocks) and 4 sounds off the loudness table (cough_pipe heard at -30; c_toilet_17b, c_toilet_24 and kite_look about -18.2, just under the floor). Both checks exist, but they are separate commands, so a green validate --showcase hides them. Voices just under the floor mean install_voice.py masters to a target with no headroom margin.",
+          "title": "The hero says his 34 choices aloud",
+          "summary": "In a voiced game (60% of lines), 34 dialogue choices stay silent while Dunleavy, Kroll and the rest answer aloud. The owner called this exact thing weird in The Harvest.",
+          "where": "scenarios/isolation/scripts/build_scenario.py (the DLG choices: cell_door, Dunleavy, Shoes, Preacher, Ruiz); voice_cues.json; advkit.scenario.CH",
+          "detail": "choice-voice lint: 'cell_door › \"Yard. Yes. Fresh air.\" (Dunleavy answers); \"Not today.\" (Dunleavy answers) ... 28 more'. The text side is agent work. The takes need the owner's go (voices are on hold until the trailer).",
+          "fix": "- Wrap each choice in CH(label, then, say='gus_choice_<id>', words=first-person text for action labels). The line plays unvoiced until its take lands, and the answer waits with after_voice.\n- Add the 34 cues to voice_cues.json in one batch with acting cues, and put one owner ask on the dashboard (about 1.2 k credits).",
           "gain": 0.15,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "Make the showcase check fail when a picture is off the pixel grid or a sound is off the loudness table, and master voices so they land on target.",
-          "where": "tools/validate-scenario.mjs --showcase; scenarios/isolation/scripts/make.py check; tools/advkit/voice.py; scenarios/isolation/scripts/install_voice.py",
-          "fix": "- --showcase runs check-pixel-art.py (when setting.pixel_art is set) and audio.py --check, and counts their failures as errors\n- voice.py/install_voice.py: master to the target, then re-measure and re-gain until within +-0.5 LU\n- Re-master the 3 voices and cough_pipe; re-read the marsh painting on its own grid with pixgrid (or re-prompt it if it has no grid)",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "",
-          "status": "fixed",
-          "status_note": "Done: --showcase runs check-pixel-art.py and audio.py --check as errors; advkit.voice.level masters, re-measures and re-gains to within 0.5 LU (install_voice.py uses it); the voices and cough_pipe are on the table. The marsh painting stays an owner re-prompt (it fails the gate, as it should)."
+          "needs_owner": true,
+          "status": "open"
         },
         {
-          "title": "Show one hero at a time, enforced by the engine and checked in play",
-          "detail": "play/shots/069.png shows the hero lying on the bunk and kneeling at the bowl at the same time during the night pipe talk. A pose's then/also chain or a dialogue opening over a pose left the previous pose sprite visible. The docs can't stop this. An engine invariant (one hero visual at a time) plus a play.cjs check would catch it without anyone looking at the shot.",
+          "title": "Use the new proof tools on Isolation itself",
+          "summary": "The tools exist, but the showcase still proves cold, by hand: dev_skip and route.json are hand-written, there's no committed cache, and no time budget. A fresh agent copying make.py gets a 2.5 hour proof again.",
+          "where": "scenarios/isolation/scripts/make.py prove(); build_scenario.py l.1752 dev_skip; scripts/playthrough/route.json",
+          "detail": "proof-cache.json is absent (the run going now will write it). The Dec 4 → 5 growth (1.8 M → 5.7 M) is still unexplained in HISTORY.",
+          "fix": "- Commit proof-cache.json once the running proof ends exhaustive. Add --time-budget 3000 --profile --summary-json to prove, and record the --profile answer for the growth in HISTORY.\n- Regenerate each dev_skip with --emit-skip and diff it against the hand list (anything left out is a route-neutrality bug in waiting). Keep the emitted ones in the generator.\n- Seed route.json from --emit-route per segment, keeping the hand route's waits and expects as overlays.",
           "gain": 0.15,
           "effort": "M",
           "needs_owner": false,
-          "summary": "Make sure the hero never shows in two poses at once, and have the playthrough fail if he does.",
-          "where": "client/src/engine/ScenarioEngine.ts (play_pose / hide_player); client/src/components/GameView.tsx; tools/playthrough/play.cjs",
-          "fix": "- Engine: starting a pose or dialogue ends any pose sprite still showing for the hero (one hero visual at a time)\n- Vitest: pose -> show_dialogue -> pose leaves exactly one visible hero element\n- play.cjs: after each step, count visible hero elements (data-hero attribute); more than one is a route error\n- Re-run Isolation's play route",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "",
-          "status": "fixed"
+          "status": "open",
+          "status_note": "Still open: scripts/proof-cache.json is not committed, dev_skip and route.json are still hand-written."
         },
         {
-          "title": "Lint the readability of characters who speak",
-          "detail": "The guard faces at the door slit (face_dunleavy, face_kroll) are a few pixels wide and can't be told apart at full-screen size, and Ruiz talks with no portrait while Preacher, Kroll and Dunleavy have one. An agent can't judge legibility from a screenshot, so it needs a rule and a number. ART_GUIDE has no minimum on-screen size for an identifying face.",
+          "title": "Make the cover hover loop and Hand on people (the checklist's agent-fixable fails)",
+          "summary": "Two of the three checklist fails don't need the owner: metadata.cover_video (tools/cover-video.mjs), and a sound or gesture when Gus puts a hand on a person.",
+          "where": "metadata.cover_video; shoes_face, preacher_yard, tank, ruiz, chow_shoes, drone_flyin hand interactions",
+          "detail": "Flagged last round and unchanged. Tilly got its hover loop this round (8202c3b).",
+          "fix": "- node tools/cover-video.mjs scenarios/isolation; set cover_video in the generator.\n- For each person, add play_sound (a knuckle tap, a shoulder shove, a shuffle) or a short play_pose. For drone_flyin, a whirr.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Warn when a speaking character has no portrait or their face is too small on screen to recognise.",
-          "where": "tools/lint/ (new module); docs/ART_GUIDE.md; SKILL.md 'Writing the Words'",
-          "fix": "- Lint: a show_dialogue/message speaker with portraits on some lines but not others -> warning (Ruiz)\n- Lint: a sprite used as a character's face whose screen height is under about 24 px at 960x720 -> warning, 'add a portrait or a close-up'\n- ART_GUIDE: a minimum legible face size, and the rule that every speaking NPC gets a portrait",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "",
-          "status": "fixed",
-          "status_note": "Done: speaker-portraits.mjs (portraits on some lines only: Ruiz, CO, Tank warn), face-size.mjs (a face under about 24 units warns unless every line of its character has a portrait), and the ART_GUIDE rule."
+          "status": "open"
         },
         {
-          "title": "A helper for idle life in still rooms",
-          "detail": "The validator warns that cell (1), cell_night (0), chase (0) and chase_dark (0) have fewer than 2 moving things. The fix is mechanical (drips, flicker, steam puffs, a moth at the light), but each scenario hand-builds those sheets in build_props.py. An advkit generator that makes pixel-art idle loops at the painting's own grid would make this one call.",
-          "gain": 0.05,
+          "title": "Retire _chain: one talk() in advkit",
+          "summary": "The last big post-pass (_chain/_chain_all, plus _one_hero and _no_beats) re-implements advkit.voice.talk with BEAT silences, the pose that ends after the last line, and the deed guard. The next big game would copy it.",
+          "where": "build_scenario.py l.1988-2050, l.150 _one_hero; tools/advkit/voice.py talk() (now has hold_pose_until_end)",
+          "detail": "advkit.voice.talk gained hold_pose_until_end, but Isolation doesn't call it. It walks the tree after building.",
+          "fix": "- Add to talk(): beat(silence, sound) and a check that refuses a deed that changes what a later line's branch reads. Write the talks in the source as talk(...), and delete _chain.\n- _one_hero becomes a play_pose/start_hiding default in the engine (a new hiding pose puts away the last), with a test.",
+          "gain": 0.1,
           "effort": "M",
           "needs_owner": false,
-          "summary": "Give agents a one-call way to add small moving details to rooms that feel frozen.",
-          "where": "tools/advkit/sprites.py; scenarios/isolation/scripts/build_props.py",
-          "fix": "- advkit.sprites.idle_loop(kind='drip'|'steam'|'flicker'|'moth', grid=pixgrid_cell, palette=from_painting, box=...) -> sheet + sprite block\n- Use it for the cell, cell_night and both chase views; the validator warning goes away",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "",
+          "status": "open",
+          "status_note": "Still open: _chain/_chain_all are still in build_scenario.py."
+        },
+        {
+          "title": "Words-vs-picture precision (shared with The Harvest)",
+          "summary": "All six hits here are false or about sound: 'open at the first page' twice, 'my ears open' twice, 'dark hair', and 'roaring where I opened' (a sound, no picture promised).",
+          "where": "tools/lint/words-picture.mjs",
+          "detail": "Same fix as The Harvest's item: match change phrases, not bare adjectives, with today's hits as negative tests.",
+          "fix": "- Phrase patterns plus a subject in the view; negative tests from both games.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
           "status": "fixed",
-          "status_note": "Done: advkit.sprites.idle_loop(kind, ...) (drip, motes/dust, orbit/moth, steam, glow, passing_shadow, pulse, flicker; tested); scripts/build_idle_life.py only places them and all six sheets rebuild byte-identical."
+          "status_note": "Done (539360f): words-picture matches change phrases; Isolation's six false hits are gone (showcases: 12 hits to 4, all in The Harvest)."
+        },
+        {
+          "title": "Small closures: DELAY beside traverse, the recipe rows, the showcase in make.py check",
+          "summary": "ESCAPE times DELAY(1.3) to a 1.3 s traverse instead of its then. The Big-Game Recipe's rows lag l.536 and the proof section. Isolation's make.py check doesn't run --showcase, while The Harvest's does.",
+          "where": "build_scenario.py l.1220; SKILL.md l.283-292; scripts/make.py check()",
+          "detail": "Each is minutes of work, and each is something a fresh agent would copy.",
+          "fix": "- traverse then: [START_HIDING, SF('escaped'), DELAY(1.1, ...)]. Add a lint: a delay_then whose seconds equal a sibling traverse/play_pose's.\n- Recipe: 'setting.speakers + message.speaker', and the proof row names --cache, --time-budget, --emit-skip.\n- make.py check: the --showcase run (errors fail, with the marsh listed as a known owner ask).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "status": "open",
+          "status_note": "Partly done (539360f): lint/delay-after-pose.mjs flags the DELAY beside the traverse (ESCAPE not changed yet), and the Big-Game Recipe names setting.speakers + stamp_speakers. Still open: the ESCAPE fix and the showcase run in make.py check."
+        },
+        {
+          "title": "Owner: the marsh at the rooms' pixel size, Ruiz's portrait, the yard to tunnel voices",
+          "summary": "What still needs the owner: the one showcase ERROR (ending_marsh.webp is on a 5x grid), portraits for Ruiz, Tank and the CO, and voices past the cell.",
+          "where": "backgrounds/ending_marsh.webp; scripts/runbooks/; dashboard owner asks",
+          "detail": "check-pixel-art: 64.1% of 4x4 blocks are flat. The portrait lint names CO (6 lines), Tank (2) and Ruiz (9). 20 payoff lines are unvoiced.",
+          "fix": "- runbook.py steps with the grid stated and a room crop at true size attached (same_grid refuses a wrong one on install).\n- Or list CO and Tank in metadata.lint.no_portrait if unseen by design.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": true,
+          "status": "open"
         }
-      ]
+      ],
+      "round": 8,
+      "reviewed": "2026-12-05"
     }
   ],
   "next": [
-    "Make the Pipe Chase a climax, not a corridor (critic, +0.3, agent): - Add a 'chase_cover' flag set by hand chase_pipes (valve roar, play an existing steam/hiss sound)\n- left_gate use_item wrapped_blade without chase_cover: first time a warning line, second time a death with the hint\n- With cover: the existing shackle line plus the Kroll 'Sleep tight' callback\n- Add a hint rung pointing at the valve; re-run softlock-search on the last milestone",
-    "The hero goes silent as soon as he leaves the cell (casual, +0.3, needs the owner): - Owner: give the go to install the 6 takes already recorded (scripts/install_voice.py)\n- Owner: record Gus (ElevenLabs 'Jerry B.', Eleven v4) for the room-entry lines, the shower eavesdrop beats, Ruiz/Tank replies and the win line, in that order\n- Agent: install with tools/advkit/voice.py, check with --report, rerun the validator",
-    "Move the generator's post-pass tree rewrites into advkit (or the engine) (builder, +0.3, agent): - Use advkit.voice.attach() instead of the local _voice() (add the game_over _say case there)\n- Move _chain/_split/_reads/_writes into advkit as chain_voiced_talks(scenario) with pytest cases (two voiced lines, a BEAT() cough, a pose held for the talk, the clash assert)\n- Better: make the engine queue voiced lines from one click itself (Timed lines already wait their turn), so builders never need the pass\n- Move _speaker() into advkit as infer_speakers(scenario, voices_json, overrides) or replace it with explicit speaker= on M()\n- Document the pass in the agent guide's Sound and Voices section"
+    "Panel: re-review round 8's agent fixes (commit 7125f92 onward)",
+    "The hero says his 34 dialogue choices aloud: wire CH(say=) and one batch of cues (agent), then the takes (owner)",
+    "Use the new proof tools on Isolation itself: commit proof-cache.json, dev_skip from --emit-skip, route.json from --emit-route (agent)"
   ],
   "owner_asks": [
     "Voice the marsh: the ending is silent (critic). Prompt (ElevenLabs): Voice: Jerry B. (UZvBfqEdvCFLqsBOo9Zr), Eleven v4. Gus Mulvaney, late 30s, Boston, tired, low, dry wit, never shouts. He has just crawled out of a sewer outfall into a cold marsh at dawn after escaping prison; breathless at first, then quietly moved, then a small private smile. One take per line, a short pause between lines.\n1. [cold, catching his breath] I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.\n2. [softly, holding something up, a little choked] I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.\n3. [warm, almost a laugh] Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.\n4. [quiet, determined] First thing out here, after a cheeseburger: find my brother and tell him we're even.\n5. [distant siren behind him, dry satisfaction] Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall. Attach, in order: Gus's tone to match (an existing take) (audio/voice/r_item_king_1.mp3) Then: Save the five takes as audio/voice/source/marsh_1..5.mp3 (in the order above), then run python3 scenarios/isolation/scripts/install_voice.py and make.py scenario.",
@@ -699,5 +719,12 @@
     "The ending painting is off the pixel grid (art_sound). Prompt (Gemini): Repaint the attached marsh picture as genuine 1990 VGA pixel art, matching the attached room painting's style exactly: a 480x270 pixel image shown at 4x, every pixel a hard-edged flat square of one colour, a limited 256-colour palette, clean dark outlines on the near objects, ordered dithering for the sky gradient and the water, no anti-aliasing, no blur, no soft gradients anywhere, the far distance as crisp and blocky as the foreground. Keep the composition identical: a rusty outfall pipe in tall reeds on the left with a trickle of water, a flat calm marsh at dawn with an orange and pink sky, a grey prison wall with a razor-wire top and a guard tower with a searchlight beam on the right horizon, their reflection in the still water, open water in the middle-right foreground where a man could stand wading. No people, no living creatures, no drone, no text, no numbers or labels. Attach, in order: The current marsh painting (the composition to keep) (backgrounds/raw/ending_marsh_raw.webp); The yard painting (the pixel style to match) (backgrounds/yard.webp) Then: Save it as backgrounds/raw/ending_marsh_raw.webp (keep the old one as ending_marsh_raw_v1.webp), run python3 scenarios/isolation/scripts/make.py art, then check-pixel-art.py must pass and the hero's wading spot must still sit in open water.",
     "Ruiz is half the size of Tank, and Tank never stands (art_sound). Prompt (Gemini): VGA pixel art sprite sheet in the exact style of the attached characters, 1990 Sierra/LucasArts quality, hard-edged flat pixels, limited palette, dark outlines, no anti-aliasing, lit softly from above by fluorescent ceiling light. Pure #0000FF blue background, no blue anywhere in the figures, no cast shadow, no floor. Two figures side by side with a wide gap between them, both drawn at the same pixel scale as the big bearded man in the attached sheet. Left: RUIZ, a neat, slim Latino man of about fifty in an orange prison jumpsuit, short grey hair combed back, wire-rimmed reading glasses, seated and seen from the waist up, hunched over writing in a small notebook with a pencil, his head as large as the bearded man's head. Right: TANK, the same huge bald bearded man in an orange jumpsuit from the attached sheet, now standing at full height from head to the tops of his knees, fists at his sides, glaring straight ahead, his face and beard identical to the attached seated version. No text, no numbers or labels. Attach, in order: The chow hall characters sheet (the style and Tank's face) (sprites/raw/chow_people_raw.webp); The chow hall painting (the light and palette) (backgrounds/chow_hall.webp) Then: Save it as sprites/raw/chow_people_v2_raw.webp; the agent keys and splits it, installs Ruiz at Tank's scale and wires Tank's standing frame to the near-miss line, then screenshots the hall next to the hero."
   ],
-  "panel_note": "Independent panel: six separate reviewer agents, each given only the captured material (play log and shots, tour, script dump, audio facts, validator output) at caa4f7b."
+  "panel_note": "Independent panel: six separate reviewer agents, each given only the captured material (play log and shots, tour, script dump, audio facts, validator output) at caa4f7b.",
+  "agent_rereview": {
+    "date": "2026-12-05",
+    "score_before": 6.8,
+    "score": 7.7,
+    "average_before": 7.58,
+    "average": 7.73
+  }
 }

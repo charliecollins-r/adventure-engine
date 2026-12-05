@@ -15,18 +15,18 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
-| The game starts playable in space, no menu cinematic; **Skip intro** in the corner | `setting.prologue` (`{"view": "intro_spacewalk"}`) | Cutscenes and a playable prologue → A playable prologue | `build_intro_v2.py` |
-| Black, then a 12 s fade up close on his helmet, easing out to the whole picture | view `intro_spacewalk` → `enter_camera` (`focus`, `zoom`, `seconds`, `fade_in`, `hold`) | Setting & Views → Views (`enter_camera`) | `build_intro_v2.py` |
-| The picture never sits quite still | view `intro_spacewalk` → `camera_drift` | Setting & Views → Views (`camera_drift`) | `build_intro_v2.py` |
-| He floats anywhere and shrinks toward the satellite (depth along a line, not up the screen) | view `intro_spacewalk` → `walk_area.depth_scale` (`far_at`/`near_at`), `walk_area.motion` | Walkable Areas | `build_intro_v2.py` |
-| A safety tether from LUMEN-7 to his belt | view `intro_spacewalk` → `character.tether`; sprite `tether` on `pn_pilot_open` | Character Sprite | `build_intro_v2.py` |
-| Relay Control on the radio (filtered), him answering on his helmet mic | view `intro_spacewalk` → `on_enter` messages with `style: "radio"` / `"comms"`; objects `sw_lumen_body`, `pn_boards` | Effects → Effect Types (`message`) | `build_intro_v2.py` |
-| Clicks wait until the briefing is heard | `lock_input: true` on those messages (e.g. in `pn_boards`) | Effects → Effect Types (`message`) | `build_intro_v2.py` |
-| The right-click badge teaching the verbs (no tip boxes) | `setting.tutorial.style: "nudge"` | Setting & Views (`tutorial`, `verb_nudge`) | `build_intro_v2.py` |
-| His mouth moves while he talks | sprite sets `eva`, `eva_drift`, `eva_tune` → `mouth`; objects `pn_pilot_open`, `pn_pilot_turn` → `sprite.mouth` | Character Sprite (`mouth`, `lip_sync`) | `build_intro_v2.py` (points in `MOUTH_*`) |
-| Hand on LUMEN-7 opens the panel; the boards are gone | view `intro_panel_closeup`, objects `pn_door_swing`, `pn_boards` | Objects, Object Sprites | `build_intro_v2.py`; art `build_intro_v2_sprites.py`, `gut_panel.py` |
-| The stars go out, the harvester, the beam, the pods (full-screen cutscene) | `play_cutscene` in `pn_boards` → `setting.cutscenes.abduction` (with `wake: true`) | Cutscenes and a playable prologue | `build_intro_v2.py`; sound `make_radio_rock.py`, `make_intro_placeholders.py` |
-| Eyes open with a blink in the Stasis Hold, the wake line, he stands | `setting.wake` (`hold_seconds`, `fade_seconds`, `blink`, `stand_from`, `stand_by`), sprite set `standup` | Setting & Views (`wake`) | `build_intro_v2.py` |
+| The game starts playable in space, no menu cinematic; **Skip intro** in the corner | `setting.prologue` (`{"view": "intro_spacewalk"}`) | Cutscenes and a playable prologue → A playable prologue | `first_floor/opening.py` |
+| Black, then a 12 s fade up close on his helmet, easing out to the whole picture | view `intro_spacewalk` → `enter_camera` (`focus`, `zoom`, `seconds`, `fade_in`, `hold`) | Setting & Views → Views (`enter_camera`) | `first_floor/opening.py` |
+| The picture never sits quite still | view `intro_spacewalk` → `camera_drift` | Setting & Views → Views (`camera_drift`) | `first_floor/opening.py` |
+| He floats anywhere and shrinks toward the satellite (depth along a line, not up the screen) | view `intro_spacewalk` → `walk_area.depth_scale` (`far_at`/`near_at`), `walk_area.motion` | Walkable Areas | `first_floor/opening.py` |
+| A safety tether from LUMEN-7 to his belt | view `intro_spacewalk` → `character.tether`; sprite `tether` on `pn_pilot_open` | Character Sprite | `first_floor/opening.py` |
+| Relay Control on the radio (filtered), him answering on his helmet mic | view `intro_spacewalk` → `on_enter` messages with `style: "radio"` / `"comms"`; objects `sw_lumen_body`, `pn_boards` | Effects → Effect Types (`message`) | `first_floor/opening.py` |
+| Clicks wait until the briefing is heard | `lock_input: true` on those messages (e.g. in `pn_boards`) | Effects → Effect Types (`message`) | `first_floor/opening.py` |
+| The right-click badge teaching the verbs (no tip boxes) | `setting.tutorial.style: "nudge"` | Setting & Views (`tutorial`, `verb_nudge`) | `first_floor/opening.py` |
+| His mouth moves while he talks | sprite sets `eva`, `eva_drift`, `eva_tune` → `mouth`; objects `pn_pilot_open`, `pn_pilot_turn` → `sprite.mouth` | Character Sprite (`mouth`, `lip_sync`) | `first_floor/opening.py` (points in `MOUTH_*`) |
+| Hand on LUMEN-7 opens the panel; the boards are gone | view `intro_panel_closeup`, objects `pn_door_swing`, `pn_boards` | Objects, Object Sprites | `first_floor/opening.py`; art `build_intro_v2_sprites.py`, `gut_panel.py` |
+| The stars go out, the harvester, the beam, the pods (full-screen cutscene) | `play_cutscene` in `pn_boards` → `setting.cutscenes.abduction` (with `wake: true`) | Cutscenes and a playable prologue | `first_floor/opening.py`; sound `make_radio_rock.py`, `make_intro_placeholders.py` |
+| Eyes open with a blink in the Stasis Hold, the wake line, he stands | `setting.wake` (`hold_seconds`, `fade_seconds`, `blink`, `stand_from`, `stand_by`), sprite set `standup` | Setting & Views (`wake`) | `first_floor/opening.py` |
 
 ## 2. The Stasis Hold
 
@@ -81,7 +81,7 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
 | His mouth follows his voice on the first floor | sprite set `idle` → `"talk": "talk"` (sheet `sprites/character_talk.png`) | Character Sprite | `build_talk_sheet.py` |
-| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | written in their final words by the generator that owns the line (`first_floor/`, `build_intro_v2.py`, `vent_story_v6.py`; tone: `scripts/voice_guide.md`); clips `install_voice_takes.py`, attached by `VO(clip)` once installed |
+| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | written in their final words by the generator that owns the line (`first_floor/`, `first_floor/opening.py`, `vent_story_v6.py`; tone: `scripts/voice_guide.md`); clips `install_voice_takes.py`, attached by `VO(clip)` once installed |
 | Each death has its own sound | `game_over.sound` | Win & Lose Conditions | declared at the death: `DIE(..., sound=)` on the first floor, `DEATH_SOUNDS` in `build_vent_maze_v6.py` (`advkit.wiring.with_death_sound`: only a recorded clip, else the generic sting) |
 | Soft steps on living floors (the Gut, the Stasis Hold, the Feeding Station), metal ones elsewhere | `walk_area.footsteps`; `character.footsteps` | Walkable Areas (footsteps) | `GUT_STEPS` in `build_vent_maze_v6.py` (`advkit.wiring.set_footsteps`), `SOFT_STEPS` in `first_floor/_kit.py` |
 | Every line kept in a journal (☰ → Journal, J) | `setting.journal` (default on) | Journal | engine |

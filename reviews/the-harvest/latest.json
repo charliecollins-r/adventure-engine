@@ -1,11 +1,11 @@
 {
   "scenario": "the-harvest",
   "title": "The Harvest",
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "commit": "a6c72c5",
   "round": 8,
   "status": "red",
-  "why": "Round 8 (average 7.82): Veteran 8.3 and Casual 7.9 say ready and the Critic reaches 8.0; Builder 7.9, Art and Sound 7.7 and AI Agent 7.1 hold out. What's left is mostly the owner's: voices for the first floor after the Stasis Hold, the open-vent painting and the leap-and-fall sheet. The agent's remaining items are the baked-art engine features and the wake-up proof leg.",
+  "why": "Round 8, with the AI Agent re-reviewed on 2026-12-05 (7.1 to 7.6): average 7.90 (was 7.82). Veteran 8.3 and Casual 7.9 say ready and the Critic reaches 8.0; Builder 7.9, Art and Sound 7.7 and AI Agent 7.6 hold out. What's left is mostly the owner's: voices for the first floor after the Stasis Hold, the open-vent painting and the leap-and-fall sheet. Since the re-review the agent closed three of the AI Agent's six items (floors from masks, a precise words-vs-picture lint, the opening as a module) and two in part (scoped checks, scoped voice report); the in-scope lint hits are still open.",
   "personas": [
     {
       "persona": "critic",
@@ -198,57 +198,144 @@
     },
     {
       "persona": "agent",
-      "score": 7.1,
-      "potential": 7.9,
+      "score": 7.6,
+      "potential": 8.2,
       "ready": false,
-      "verdict": "Closer: a decal helper, the one-module-per-room layout written down, and a harness with talkChoose and waitLine. A fresh agent would still hand-tune waits in every browser test (there's no 'wait until the game is idle'), couldn't prove its own first ten minutes, and nothing checks that a character reads the same in every room.",
-      "improvements": [
+      "verdict": "Real closures this round: the showcase bar on Act 1 without the maze went from 34 errors to 0 and make.py check now fails on an error; the agent guide states the pace that stuck (9 s across, advkit/walk.py with tests); the hero says his dialogue choices aloud (CH(say=), choice-voice lint: clean on The Harvest); move_object, power_on and talk_facing are taught; stand spots have a lint and preview --stands; every first-floor sheet reads its size with sprite_file. A fresh agent would still miss an 8 first try. The flagship has no floor masks for any of its 14 walking rooms, so the example the guide points to breaks Rule 16. The opening (build_intro_v2.py, 617 lines) still loads scenario.json and overwrites keys others own (G2 is open). The new words-vs-picture lint is mostly noise: about 1 real hit in 12 across both games. The checklist marks the cat as failing even though the cat now runs off. Inside a scoped run, items granted in the excluded maze show up as never granted. voice.py --report can't be scoped and has no voices.json for this game, so it lists 180 maze screens at 0%.",
+      "previous": [
         {
-          "title": "Give the harness 'wait until idle'",
-          "detail": "An engine isBusy() (input locked, a sequence running, lines queued or being said, a cutscene) and a harness L.idle(g, maxMs) that polls it; use it after every action.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "Seven Harvest suites broke on one engine change (timed lines wait their turn) because each test waits fixed milliseconds; the fixes added more fixed waits.",
-          "where": "client/src/engine/ScenarioEngine.ts; tools/playthrough/common.cjs; scenarios/the-harvest/scripts/playthrough/lib.cjs",
-          "fix": "An engine isBusy() (input locked, a sequence running, lines queued or being said, a cutscene) and a harness L.idle(g, maxMs) that polls it; use it after every action.",
-          "status": "fixed"
+          "title": "Make the showcase bar a gate you can trust",
+          "status": "fixed",
+          "note": "validate --views act1 --exclude act1_v6 --showcase: 0 errors, 16 warnings (was 34 errors). comms counts as the hero's voice, short clips are looped, --exclude scopes the lints and the loudness pass, and make.py check fails on an error. Two scope leaks remain (see the new items)."
         },
         {
-          "title": "Prove the wake-up to the scalpel",
-          "detail": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove.",
+          "title": "Write down the pace that stuck, and give walking numbers a helper",
+          "status": "fixed",
+          "note": "SKILL.md l.820: about 9 s across, 10% at a time. tools/advkit/walk.py has numbers/measure/footfall, carries the owner's verdicts in its docstring and has test_walk.py."
+        },
+        {
+          "title": "The hero says his dialogue choices aloud",
+          "status": "fixed",
+          "note": "SKILL.md l.1201 teaches advkit.scenario.CH(label, then, say=clip). The choice-voice lint is clean on The Harvest and finds 34 silent choices in Isolation."
+        },
+        {
+          "title": "Check where he stands to use a thing",
+          "status": "fixed",
+          "note": "lint/stand-spot.mjs and preview-hotspots --stands are in, and walk_to was added for six first-floor things. Five hits are still open in Act 1 (caged_prisoner and scratches at (244,477), restraint_straps, carcass_hook, gas_source)."
+        },
+        {
+          "title": "Catch words that promise a change the picture doesn't show",
+          "status": "partly",
+          "note": "lint/words-picture.mjs is built, but it matches bare words. Its six Act 1 hits are 'specimens are dead', 'curled shut', 'an open hand', 'Empty-handed', 'goes dark' and 'Before the dark': about one is real. It also misses the real case on Hand: the growth 'glows brighter' with nothing drawn."
+        },
+        {
+          "title": "Teach the newest staging features in the agent guide",
+          "status": "fixed",
+          "note": "SKILL.md l.1333 says living things leave (move_object), l.1341 covers screens that warm up (power_on), and l.536 covers talk_facing."
+        },
+        {
+          "title": "Stop hand-copying sheet sizes; lift the run-sheet recipe into advkit",
+          "status": "fixed",
+          "note": "advkit sprite_file (29 first-floor calls, byte-identical rebuild) and sprites.run_sheet/nose_xy. The maze's SPR and the painted anchors (T7/E4) are still copied by hand."
+        },
+        {
+          "title": "Fold the opening into the first-floor generator (G2)",
+          "status": "open",
+          "note": "build_intro_v2.py is still 617 lines. It still json.loads scenario.json, sets metadata.description/difficulty/lint and uses later(1.2,...). ENGINE_PURITY_PLAN lists G2 as open."
+        }
+      ],
+      "improvements": [
+        {
+          "title": "Floors from masks in the flagship (Rule 16)",
+          "summary": "Every walking room in The Harvest's first floor has a hand-drawn floor and no mask. The showcase checklist now fails it, and an agent copying first_floor/ learns the method Rule 16 forbids.",
+          "where": "scenarios/the-harvest/backgrounds/floor_masks/ (missing); scripts/first_floor/*.py walk_area; tools/advkit/floors.py",
+          "detail": "Checklist: '[FAIL] Every walking view has a floor mask: 14 walking view(s) without one: act1_stasis_hold, act1_processing_lab, act1_containment_corridor, act1_morgue, act1_feeding_station, act1_ventilation_shaft, ... 8 more'. Isolation and now Tilly (scripts/build_floor.py, attic.png) trace their floors from masks. The guide calls first_floor/ the model for a multi-room generator.",
+          "fix": "- For each first-floor room: advkit.floors.floor_mask_from_painting(seeds from today's walk_area centroid, exclude boxes for pods/tables/cages), save backgrounds/floor_masks/<view>.png, and have the room module call walk_area_from_mask.\n- Prove each with preview-hotspots --check --mask --clean --ghosts. Re-run arrival-spots and the three first-floor proofs (floors don't change logic, so a --cache run should skip them).\n- Where the mask disagrees with today's hand floor, read both screenshots: the mask is right unless the painting lies.",
           "gain": 0.15,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The first leg every player plays (dev_skip 3 to 6) still doesn't finish: 4.6M states at layer 18 after 42 minutes; the two legs after it are exhaustive.",
-          "where": "tools/softlock-search.mjs; scenarios/the-harvest/scripts/make.py MILESTONES",
-          "fix": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove.",
           "status": "fixed",
-          "status_note": "Fixed Dec 5 2026: proven under the corrected event model (events part of the state). The search now keeps only the event bit the engine reads ('fired' for a one_shot event, 'trigger held' for a repeatable one; exact, cross-checked with --keep-event-bits: the gap → override leg 181,610 states against 93,322 with the same answers). dev_skip 3 → skip:4 (the wake-up to across the gap, past the scalpel) is one exhaustive leg in make.py prove: 1,675,016 states, 0 soft-locked, a 15-action win, 2,452 s. The gap → override (93,322) and override → shaft (36) legs are exhaustive too, 0 soft-locked."
+          "status_note": "Done (68da60e): scripts/build_floor_masks.py makes backgrounds/floor_masks/ for the 14 walking rooms outside the v6 grid with advkit.floors and traces scripts/floors.json; first_floor reads them via FLOOR(); make.py check proves each with preview-hotspots --check --mask."
         },
         {
-          "title": "Lint a character's description across rooms",
-          "detail": "Opt-in metadata.lint.characters: {keth: {forbid: ['four-armed', 'four hands']}}: warn on any line that names the character with a forbidden phrase.",
+          "title": "Make words-vs-picture precise enough to trust",
+          "summary": "About 1 of the 12 hits across both games is real ('specimens are dead', 'dark hair', 'ears open'), so a fresh agent will learn to ignore the lint. It also misses Hand lines that promise a visible change.",
+          "where": "tools/lint/words-picture.mjs; tools/test/lint.test.mjs",
+          "detail": "The Harvest: 'dead' in 'Not all the specimens are dead', 'shut' in 'curled shut around something', 'open' in 'an open hand', 'Empty' in 'Empty-handed'. Isolation: 'open at the first page', 'dark hair' (the drain), 'my ears open'. Missed: corridor_organic_growth Hand 'glows brighter, then settles' with no sprite change.",
+          "fix": "- Match change phrases, not words: '(goes|went|is now|are now|now) (dark|lit|open|shut|on|off)', '(lights?|screens?|monitors?) (come|came|go|went) (on|off|out)', '(opens|closes|opened|closed) (the|its)' with the subject in the same view. Drop bare adjectives.\n- Also read Hand/use lines that change nothing visual ('glows brighter', 'flinches').\n- Add each of today's false hits as a negative test case, and the growth line as a positive one.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The Keth-Vari is long-handed upstairs and four-armed in the Warren; no check notices a character's words drifting between rooms.",
-          "where": "tools/lint/ (new module)",
-          "fix": "Opt-in metadata.lint.characters: {keth: {forbid: ['four-armed', 'four hands']}}: warn on any line that names the character with a forbidden phrase.",
           "status": "fixed",
-          "status_note": "Done (Dec 5 2026): tools/lint/characters.mjs with opt-in metadata.lint.characters; The Harvest declares the Keth-Vari's in build_intro_v2.py and the validator now flags the three Warren lines in vent_story_v6.py (v6_keth's description, Talk and Hand)."
+          "status_note": "Done (539360f): words-picture matches change phrases, not bare words, plus actions whose line says a thing changes while nothing is drawn; negative tests from both games. Showcases went from 12 hits (about 1 real) to 4; ba5233d fixed those in The Harvest (the growth glows when touched, two lines reworded)."
+        },
+        {
+          "title": "Scoped checks see the whole game; the checklist counts move_object",
+          "summary": "Under --exclude act1_v6, the maze's multitool and camp map read as never granted or set. The checklist fails the cat, which runs off with move_object. In a scope with no win, it fails the win and walk-out rows.",
+          "where": "tools/validate-scenario.mjs (required-but-never-granted, read-but-never-set); tools/lint/showcase-checklist.mjs l.38-60, l.98",
+          "detail": "Warnings: 'item choir_multitool is required somewhere but nothing grants it' (granted in v6_multitool) and 'flag camp_map_piece is read but never set' (set in v6_camp_map). '[FAIL] A Hand on an animated sprite: black_cat'. The cat's Hand shows security_black_cat and runs it off in a sequence, which the scan doesn't count.",
+          "fix": "- Scope reporting, not knowledge: grants and sets are collected from the whole file, and only problems inside the scope are reported.\n- Count move_object, show_object of a sprite, set_animation and sequence beats (deep) as visible responses.\n- When the scope has no winning game_over, print the win and walk-out rows as 'out of scope'.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "status": "open",
+          "status_note": "Partly done (539360f): grants and flag sets are read from the whole file, so --exclude no longer reports maze items as never granted; move_object counts as a Hand reaction. Still open: win and walk-out rows print as failing, not \"out of scope\", when the scope has no win."
+        },
+        {
+          "title": "Finish G2: the opening as a module",
+          "summary": "The opening is the last generator that loads and patches scenario.json. A fresh agent who reads make.py sees three generators in a fixed order and one that overwrites another's keys.",
+          "where": "scenarios/the-harvest/scripts/build_intro_v2.py (l.123 later(), l.565-580 metadata), ENGINE_PURITY_PLAN.md G2",
+          "detail": "Unchanged since last round. idempotence passes, so the move can be checked byte for byte.",
+          "fix": "- first_floor/opening.py returns the intro views, objects, cutscene, prologue, wake and the phase-0 line; the metadata goes in game.py.\n- Replace later(1.2) with a sequence wait.\n- make.py scenario runs first floor + opening, then the maze. Mark G2 done.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "status": "fixed",
+          "status_note": "Done (aa11a0c): the opening is scripts/first_floor/opening.py, assembled by build_first_floor.py; it never reads scenario.json, metadata words are hand-owned, later(1.2) is a sequence beat, make.py scenario = first floor then maze. ENGINE_PURITY_PLAN marks G2 done."
+        },
+        {
+          "title": "Voice coverage you can read per scope",
+          "summary": "voice.py --report on The Harvest has no voices.json and no --views/--exclude. It lists 180 maze screens at 0/N, so the first floor's real gap (corridor 0/83, lab 2/66, hub 3/66, morgue 3/47, archive 1/41) is buried.",
+          "where": "tools/advkit/voice.py main() (l.482); scenarios/the-harvest/scripts/make.py check()",
+          "detail": "make.py check runs it unscoped. Scored lines, deaths and the opening are what the panel hears first; the report can't single them out.",
+          "fix": "- --views/--exclude as in validate.\n- --write-map for The Harvest (voices.json), so lines attach by exact text as in Isolation.\n- A '--payoff' section that lists unvoiced lines that score, kill or open a phase. That is the batch to hand the owner, with cues from voice_cues_upstairs.json.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "status": "open",
+          "status_note": "Partly done (539360f, ba5233d): voice.py --report takes --views/--exclude and make.py check runs it on act1 without the maze. Still open: a --payoff section and a voices.json map for The Harvest."
+        },
+        {
+          "title": "Close the in-scope lint hits an agent can fix alone",
+          "summary": "In scope: the hero is lit warm in the cool morgue and archive, two shaft sprites are 85-115% brighter than the wall, five stand spots are off, there are unknown view keys (background, background_color, room_animation), and 65 files are unreferenced.",
+          "where": "scripts/first_floor/morgue.py, specimen_archive.py, ventilation_shaft (sprite_filter); vent_story_v6.py maze-era views; validate warnings",
+          "detail": "Each is a warning on today's run. Together they are most of what keeps the gate from being quiet.",
+          "fix": "- sprite_filter per view.\n- walk_to for caged_prisoner, restraint_straps, carcass_hook (or metadata.lint.stand_spot with why).\n- Delete the dead keys in the maze-era views.\n- Make the keep-or-delete call on the 65 files (pack --report --list).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "status": "open"
         }
-      ]
+      ],
+      "round": 8,
+      "reviewed": "2026-12-05"
     }
   ],
   "next": [
     "The owner's go for the first floor's voices (the biggest gain for three personas)",
     "Paint the open corridor vent (owner)",
-    "Engine features for the baked tricks (glow, line, foreground mask, wearable)"
+    "Close the in-scope lint hits an agent can fix alone: sprite_filter per room, walk_to for caged_prisoner, restraint_straps and carcass_hook, dead keys in the maze-era views, the keep-or-delete call (agent)"
   ],
   "owner_asks": [
     "Paint the open corridor vent into the floor (Art and Sound): see its card for the pictures and prompt",
     "Stage the gap death with a real leap and fall (Art and Sound): see its card",
     "Voice the first floor's main path (owner's go: ElevenLabs credits)"
-  ]
+  ],
+  "agent_rereview": {
+    "date": "2026-12-05",
+    "score_before": 7.1,
+    "score": 7.6,
+    "average_before": 7.82,
+    "average": 7.9
+  }
 }

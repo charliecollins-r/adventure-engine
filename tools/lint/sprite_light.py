@@ -3,7 +3,7 @@
 opposite colour cast (a warm figure in a blue moonlit cell). The image half of the validator's sprite-light lint
 (tools/lint/sprite-light.mjs runs it; the validator prints its lines as warnings).
 
-    python3 tools/lint/sprite_light.py scenarios/<id>/scenario.json [--views PREFIX] [--json]
+    python3 tools/lint/sprite_light.py scenarios/<id>/scenario.json [--views PREFIX] [--exclude PREFIX[,PREFIX]] [--json]
 
 For every view, every object sprite in it (frame 0, through its `sprite.filter`, else the view's `sprite_filter`) is
 compared with the painting around its box (the box and half its size again on each side), and the hero (frame 0 of
@@ -104,6 +104,7 @@ def judge(label, spr, bg, out, area, file=""):
 def main(argv):
     path = argv[0]
     prefix = argv[argv.index("--views") + 1] if "--views" in argv else ""
+    exclude = [e for e in (argv[argv.index("--exclude") + 1] if "--exclude" in argv else "").split(",") if e]
     root = os.path.dirname(os.path.abspath(path))
     with open(path, encoding="utf-8") as f:
         s = json.load(f)
@@ -113,7 +114,7 @@ def main(argv):
     idle = sets.get("idle") or next(iter(sets.values()), None)
     findings = []
     for v in s.get("views", []):
-        if prefix and not v["id"].startswith(prefix):
+        if (prefix and not v["id"].startswith(prefix)) or any(v["id"].startswith(e) for e in exclude):
             continue
         bgf = v.get("background_file")
         if not bgf or not os.path.exists(os.path.join(root, bgf)):

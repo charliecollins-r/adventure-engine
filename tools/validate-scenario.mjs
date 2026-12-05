@@ -45,7 +45,9 @@
  * or to check by eye, for every recipe item.
  *
  * --views limits object/interaction checks to views whose id starts with the prefix
- * (useful while later acts are still stubs).
+ * (useful while later acts are still stubs); --exclude PREFIX[,PREFIX] leaves views starting with any of them out
+ * of every scoped check (the lints, the showcase bar, the loudness check), e.g. The Harvest's
+ * --views act1 --exclude act1_v6 for the opening and first floor without the vent maze.
  */
 import { readFileSync, existsSync } from 'fs';
 import { dirname, join } from 'path';
@@ -56,9 +58,12 @@ import { checklist as showcaseChecklist, format as formatChecklist } from './lin
 
 const args = process.argv.slice(2);
 const file = args[0];
-if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--showcase [--no-media]]'); process.exit(1); }
+if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--exclude prefix[,prefix]] [--showcase [--no-media]]'); process.exit(1); }
 const vi = args.indexOf('--views');
 const prefix = vi >= 0 ? args[vi + 1] : '';
+const xi = args.indexOf('--exclude');
+const excludes = xi >= 0 ? String(args[xi + 1] || '').split(',').filter(Boolean) : [];
+const excluded = (id) => excludes.some((e) => String(id).startsWith(e));
 const showcase = args.includes('--showcase');
 const dir = dirname(file);
 const raw = readFileSync(file, 'utf8');
@@ -101,7 +106,15 @@ const meterIds = new Set((s.meters || []).map(m => m.id));
 const cycleIds = new Set((s.cycles || []).map(c => c.id));
 const pursuerIds = new Set((s.pursuers || []).map(p => p.id));
 const patrolIds = new Set((s.patrols || []).map(p => p.id));
-const scopeViews = s.views.filter(v => v.id.startsWith(prefix));
+const scopeViews = s.views.filter(v => v.id.startsWith(prefix) && !excluded(v.id));
+// the scenario as the scoped checks see it (--exclude): the excluded views are left out, everything else stays
+// and so are the objects that show only in them
+const sScoped = (() => {
+  if (!excludes.length) return s;
+  const kept = s.views.filter((v) => !excluded(v.id)), keptObjs = new Set(kept.flatMap((v) => v.objects || []));
+  const onlyOut = new Set(s.views.filter((v) => excluded(v.id)).flatMap((v) => v.objects || []).filter((o) => !keptObjs.has(o)));
+  return { ...s, views: kept, objects: s.objects.filter((o) => !onlyOut.has(o.id)) };
+})();
 const scopeObjs = new Set(scopeViews.flatMap(v => v.objects));
 const openedWidgets = new Set();
 const granted = new Set(), required = new Set(), flagsSet = new Set(Object.keys(s.flags || {})), flagsRead = new Map();
@@ -308,6 +321,16 @@ if (s.setting?.prologue) {
   if (st.prologue && !['only', 'if_skipped'].includes(st.prologue)) errors.push(`tutorial tip #${i + 1}: prologue must be "only" or "if_skipped"`);
   if (st.prologue && !s.setting?.prologue) warnings.push(`tutorial tip #${i + 1}: marked prologue "${st.prologue}" but the scenario has no setting.prologue`);
 });
+// object.visible_with / visible_when: derived visibility follows a real object, and show/hide on it does nothing
+for (const o of s.objects) {
+  if (o.visible_with !== undefined && !objIds.has(o.visible_with)) errors.push(`object ${o.id}: visible_with unknown object "${o.visible_with}"`);
+  if (o.visible_when) conds(o.visible_when, `object ${o.id} visible_when`);
+}
+// setting.speakers: each portrait's picture, and each variant's conditions
+for (const [who, d] of Object.entries(s.setting?.speakers || {})) {
+  for (const p of [d?.portrait, ...(d?.variants || []).map((x) => x.portrait)]) if (p) asset(typeof p === 'string' ? p : p.image, `setting.speakers.${who}`);
+  (d?.variants || []).forEach((x, i) => conds(x.when, `setting.speakers.${who} variant #${i + 1}`));
+}
 for (const v of scopeViews) {
   for (const o of v.objects) if (!objIds.has(o)) errors.push(`view ${v.id}: lists unknown object "${o}"`);
   asset(v.background_file, `view ${v.id}`);
@@ -390,6 +413,19 @@ if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets ||
   checkTalkOverlay(ss.talk_overlay, { columns: ss.columns, rows: ss.rows, frame_width: ss.frame_width ?? s.character.frame_width, frame_height: ss.frame_height ?? s.character.frame_height }, `character.sprite_sets.${k}`);
 }
 
+// Grants and sets are read from the WHOLE scenario, whatever the scope: an item granted or a flag set only in a view
+// --views/--exclude leaves out still exists for the views in scope (only the reports are scoped).
+{
+  const walkAll = (x) => {
+    if (Array.isArray(x)) { x.forEach(walkAll); return; }
+    if (!x || typeof x !== 'object') return;
+    if (x.type === 'add_item' && typeof x.item === 'string') granted.add(x.item);
+    if (x.type === 'transform_item' && typeof x.into === 'string') granted.add(x.into);
+    if (x.type === 'set_flag' && typeof x.flag === 'string') flagsSet.add(x.flag);
+    Object.values(x).forEach(walkAll);
+  };
+  walkAll(s);
+}
 const scopedItemRefs = new Set();
 for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) if (it.item) scopedItemRefs.add(it.item);
 for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings.push(`item "${i}" is required somewhere but nothing grants it`);
@@ -503,9 +539,10 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
     const norm = (t) => String(t).replace(/[“”"]/g, '"').replace(/\s+/g, ' ').trim();
     const reworded = [], attachable = [];
     // a game_over card may say more than its voice: the clip reads the card's opening words, the rest is read on screen
-    const line = (text, clip, ctx, head = false) => {
+    // (an epilogue card: the clip may read the reason and one of its parts)
+    const line = (text, clip, ctx, head = false, alts = []) => {
       if (typeof text !== 'string') return;
-      const same = (t) => norm(t) === norm(text) || (head && norm(text).startsWith(norm(t) + ' '));
+      const same = (t) => [text, ...alts].some((x) => norm(t) === norm(x) || (head && norm(x).startsWith(norm(t) + ' ')));
       if (clip && byClip.has(clip) && !byClip.get(clip).some(same)) reworded.push(`${ctx}: "${text.slice(0, 60)}" plays ${clip}, recorded as "${byClip.get(clip)[0].slice(0, 50)}"`);
       if (!clip && vmap[text]) attachable.push(text);
     };
@@ -514,7 +551,7 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       if (!x || typeof x !== 'object') return;
       const c = x.id ? `${ctx ? ctx + ' › ' : ''}${x.id}` : ctx;
       if (x.type === 'message') line(x.text, x.voice, c);
-      else if (x.type === 'game_over') line(x.reason, x.voice, c, true);
+      else if (x.type === 'game_over') line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
       else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x)) { line(x.text, x.voice, `${c} hint`); line(x.nudge, x.nudge_voice, `${c} hint nudge`); }
       for (const v of Object.values(x)) walk(v, c);
     })(s, '');
@@ -604,7 +641,7 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
 // (e) the lint checks, one module each in tools/lint/ (tests: tools/test/lint.test.mjs): unknown keys and types,
 // exits that answer different verbs, a fair hunt, names the hero can't know yet (metadata.lint.reveals), poses that
 // don't fit where they play, look ranges (small details without one, big things with one)
-for (const w of lint(s, { prefix, file, showcase })) warnings.push(w);
+for (const w of lint(sScoped, { prefix, file, exclude: excludes, showcase })) warnings.push(w);
 // (f) metadata.audience "young": no deaths, one smart click, hints that nudge first (SKILL → Ground Rules 14-15)
 if (s.metadata?.audience != null && !['young', 'all'].includes(s.metadata.audience)) errors.push(`metadata.audience "${s.metadata.audience}" must be "young" or "all"`);
 if (s.metadata?.audience === 'young') {
@@ -639,7 +676,7 @@ if (showcase) {
   const fb = st.fallbacks || {};
   const fbMissing = ['hand', 'talk', 'move', 'use_item', 'empty', 'self'].filter((k) => !fb[k]);
   if (fbMissing.length) warnings.push(`showcase: setting.fallbacks has no ${fbMissing.join(', ')}: write them in the hero's voice (Ground Rule 6; SKILL → The Showcase Recipe → Words)`);
-  { const ic = await import('./lint/item-coverage.mjs'); console.log(ic.format(ic.coverage(s, { prefix }))); warnings.push(...ic.check(s, { prefix })); }   // items answered only by the fallback (tools/lint/item-coverage.mjs)
+  { const ic = await import('./lint/item-coverage.mjs'); console.log(ic.format(ic.coverage(sScoped, { prefix }))); warnings.push(...ic.check(sScoped, { prefix })); }   // items answered only by the fallback (tools/lint/item-coverage.mjs)
   const sMissing = ['item_pickup', 'combine', 'score', 'win'].filter((k) => !snd[k]);
   if (sMissing.length) warnings.push(`showcase: setting.sounds has no ${sMissing.join(', ')} (Ground Rule 13)`);
   if (!st.music && !s.views.some((v) => v.music)) warnings.push('showcase: no music (setting.music); stand-in music from tools/chiptune.py is fine until a real track exists');
@@ -687,7 +724,7 @@ if (showcase) {
       if (r.status === null || r.error || (r.status !== 0 && !/FAIL/.test(r.stdout || ''))) warnings.push(`showcase: could not run tools/check-pixel-art.py (${(r.stderr || String(r.error || '')).trim().split('\n').pop()})`);
       else for (const l of (r.stdout || '').split('\n')) if (l.startsWith('FAIL')) errors.push(`showcase: pixel art not crisp: ${l.slice(4).trim()} (re-read it on its own grid with tools/advkit/pixgrid.py, or re-prompt it; python3 tools/check-pixel-art.py ${file})`);
     }
-    const r = py('advkit/audio.py', '--check', file);
+    const r = py('advkit/audio.py', '--check', file, ...(prefix ? ['--views', prefix] : []), ...(excludes.length ? ['--exclude', excludes.join(',')] : []));
     if (r.status === null || r.error || (r.status !== 0 && !/off the loudness table/.test(r.stdout || ''))) warnings.push(`showcase: could not run tools/advkit/audio.py --check (${(r.stderr || String(r.error || '')).trim().split('\n').pop()})`);
     else for (const l of (r.stdout || '').split('\n')) if (l.startsWith('!!')) errors.push(`showcase: sound off the loudness table: ${l.slice(2).trim().replace(/\s+/g, ' ')} (master it with advkit.audio.master; python3 tools/advkit/audio.py --check ${file})`);
   }
@@ -788,12 +825,12 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
 
 // the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
 if (showcase) {
-  const rows = showcaseChecklist(s, { dir, prefix });
+  const rows = showcaseChecklist(sScoped, { dir, prefix });
   console.log(formatChecklist(rows).join('\n') + '\n');
   const fails = rows.filter((r) => r.status === 'fail');
   if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);
 }
 for (const e of errors) console.log('ERROR   ', e);
 for (const w of warnings) console.log('warning ', w);
-console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)${prefix ? ` (objects scoped to views "${prefix}*")` : ''}`);
+console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)${prefix || excludes.length ? ` (objects scoped to views "${prefix}*"${excludes.length ? `, without ${excludes.map((e) => `"${e}*"`).join(', ')}` : ''})` : ''}`);
 process.exit(errors.length ? 1 : 0);

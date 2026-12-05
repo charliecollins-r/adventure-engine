@@ -4,7 +4,7 @@
 // { status: 'pass' | 'fail' | 'manual', item, detail }. Tests: node --test tools/test/lint.test.mjs
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { deep, list } from './util.mjs';
+import { deep, list, condsDeep } from './util.mjs';
 import { SMALL, boxOf } from './look-range.mjs';
 
 const SAYS = new Set(['message', 'random_message']);
@@ -47,13 +47,15 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
     // pose (a nudge, a shove, a handshake: play_sound, play_pose, traverse) or a conversation; a creature or a thing
     // that moves needs anything besides words (an animation, a sound, a pose)
     const person = deep((o.interactions || []).flatMap((it) => it.then || [])).some((e) => e.type === 'message' && (e.speaker || e.portrait));
-    for (const it of o.interactions || []) {
-      if (it.verb !== 'hand') continue;
-      const d = deep(it.then || []);
-      if (!d.length) continue;
-      if (person ? !d.some((e) => ['play_sound', 'play_pose', 'traverse', 'show_dialogue', 'set_character'].includes(e.type) || (e.type === 'message' && e.sfx))
-        : d.every((e) => SAYS.has(e.type))) { (person ? people : flat).push(o.id); break; }
-    }
+    // a move_object (the cat runs off) is a reaction for both; a Hand gated on a flag another Hand of the same thing
+    // sets as it reacts is the afterwards line ("The cat is gone."), not the reaction
+    const hands = (o.interactions || []).filter((it) => it.verb === 'hand' && deep(it.then || []).length);
+    const reacts = (it) => { const d = deep(it.then || []);
+      return person ? d.some((e) => ['play_sound', 'play_pose', 'traverse', 'show_dialogue', 'set_character', 'move_object'].includes(e.type) || (e.type === 'message' && e.sfx))
+        : !d.every((e) => SAYS.has(e.type)); };
+    const after = new Set(hands.filter(reacts).flatMap((it) => deep(it.then).filter((e) => e.type === 'set_flag' && e.flag).map((e) => e.flag)));
+    const gate = (it) => condsDeep(it.when || []).some((c) => c.type === 'flag_is' && after.has(c.flag));
+    if (hands.some((it) => !reacts(it) && !gate(it))) (person ? people : flat).push(o.id);
   }
   const handFix = [flat.length && `give these a play_pose, a play_sound or a play_animation: ${list(flat, 6)}`,
     people.length && `people: a line plus a play_sound or a pose (a nudge, a handshake), or a conversation: ${list(people, 6)}`].filter(Boolean).join('; ');

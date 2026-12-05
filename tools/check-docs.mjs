@@ -14,6 +14,12 @@
  * every field a SCENARIO_SCHEMA row names is named in the builder's guide row too (or that row says "see
  * SCENARIO_SCHEMA"); every effect field is named in some SCENARIO_SCHEMA row; and every view, object and sprite key
  * appears in SCENARIO_SCHEMA. So a new field can't land in types.ts and one guide and miss the other.
+ *
+ * And the Build page's numbers (buildNumbersDrift): the capability map's EFFECTS and CONDITIONS lists
+ * (client/src/components/BuildMatrix.tsx) name every effect and condition type in tools/schema-keys.json (as
+ * SCENARIO_SCHEMA's rows: equip/unequip_item and meter_below/above one each, the composites all_of/any_of left out),
+ * its PLANNED set names only listed types, the menu's BUILD_NUMBERS count from TOOLBOX (no number typed in), and
+ * CLAUDE.md's "N rows ...; M work" lines match.
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { join, relative, dirname } from 'path';
@@ -102,11 +108,56 @@ export function schemaDrift({ keys, schema, builder } = {}) {
   return out;
 }
 
+/** Types the capability map shows as one row with another (as SCENARIO_SCHEMA's tables do), and the composites it
+ *  leaves out. */
+export const MAP_MERGED = { unequip_item: 'equip_item', meter_above: 'meter_below' };
+export const MAP_LEFT_OUT = ['all_of', 'any_of'];
+
+/** The names in one of BuildMatrix's lists: `const NAME: [string, string][] = [ ['x', '...'], ... ];`. */
+export function mapList(src, name) {
+  const at = src.indexOf(`const ${name}`);
+  if (at < 0) return null;
+  const end = src.indexOf('\n];', at);
+  return [...src.slice(at, end).matchAll(/\[\s*'([a-z_]+)'\s*,/g)].map((m) => m[1]);
+}
+
+/** Where the Build page's numbers could drift from the schema (empty: in step). */
+export function buildNumbersDrift({ keys, matrix, loader, claude } = {}) {
+  keys ??= JSON.parse(readFileSync(join(ROOT, 'tools/schema-keys.json'), 'utf8')).kinds;
+  matrix ??= readFileSync(join(ROOT, 'client/src/components/BuildMatrix.tsx'), 'utf8');
+  loader ??= readFileSync(join(ROOT, 'client/src/components/ScenarioLoader.tsx'), 'utf8');
+  claude ??= readFileSync(join(ROOT, 'CLAUDE.md'), 'utf8');
+  const out = [];
+  const planned = [...(matrix.match(/const PLANNED = new Set\(\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+  const counts = {};
+  for (const [kind, list] of [['effect', 'EFFECTS'], ['condition', 'CONDITIONS']]) {
+    const names = mapList(matrix, list);
+    if (!names) { out.push(`BuildMatrix.tsx: no ${list} list`); continue; }
+    const want = new Set(keys[kind].types.filter((t) => !MAP_LEFT_OUT.includes(t)).map((t) => MAP_MERGED[t] ?? t));
+    const have = new Set(names);
+    const missing = [...want].filter((t) => !have.has(t)), extra = [...have].filter((t) => !want.has(t));
+    if (missing.length) out.push(`BuildMatrix.tsx ${list}: missing the ${kind} type(s) ${missing.map((t) => `\`${t}\``).join(', ')} (tools/schema-keys.json has them)`);
+    if (extra.length) out.push(`BuildMatrix.tsx ${list}: ${extra.map((t) => `\`${t}\``).join(', ')} is not a ${kind} type in tools/schema-keys.json`);
+    if (names.length !== have.size) out.push(`BuildMatrix.tsx ${list}: a type is listed twice`);
+    counts[kind] = { rows: names.length, working: names.filter((t) => !planned.includes(t)).length };
+  }
+  const listed = new Set([...(mapList(matrix, 'EFFECTS') ?? []), ...(mapList(matrix, 'CONDITIONS') ?? [])]);
+  for (const t of planned) if (!listed.has(t)) out.push(`BuildMatrix.tsx PLANNED: \`${t}\` is not in EFFECTS or CONDITIONS`);
+  const nums = loader.match(/BUILD_NUMBERS[^=]*=\s*\[([\s\S]*?)\n\];/)?.[1] ?? '';
+  if (!/TOOLBOX\.effects\.working/.test(nums) || !/TOOLBOX\.conditions\.working/.test(nums)) out.push('ScenarioLoader.tsx BUILD_NUMBERS: count the effects and conditions from TOOLBOX (BuildMatrix.tsx), never typed in');
+  const eff = claude.match(/Effect Types has (\d+) rows[^;]*; (\d+) work/), cond = claude.match(/Conditions has (\d+) table rows[^;]*; (\d+) of them work/);
+  if (counts.effect && eff && (+eff[1] !== counts.effect.rows || +eff[2] !== counts.effect.working)) out.push(`CLAUDE.md: "Effect Types has ${eff[1]} rows; ${eff[2]} work", the map lists ${counts.effect.rows}, ${counts.effect.working} working`);
+  if (counts.condition && cond && (+cond[1] !== counts.condition.rows || +cond[2] !== counts.condition.working)) out.push(`CLAUDE.md: "Conditions has ${cond[1]} table rows; ${cond[2]} of them work", the map lists ${counts.condition.rows}, ${counts.condition.working} working`);
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const hits = findRetired(), drift = schemaDrift();
+  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift();
   for (const h of hits) console.log(h);
   for (const d of drift) console.log(d);
+  for (const d of nums) console.log(d);
   console.log(hits.length ? `\n${hits.length} retired fact(s) in the docs` : 'docs: no retired facts');
   console.log(drift.length ? `${drift.length} place(s) where the schema docs and types.ts disagree` : 'schema docs: in step with types.ts');
-  process.exit(hits.length || drift.length ? 1 : 0);
+  console.log(nums.length ? `${nums.length} place(s) where the Build page's numbers could drift` : "Build page numbers: counted from the capability map, in step with types.ts");
+  process.exit(hits.length || drift.length || nums.length ? 1 : 0);
 }

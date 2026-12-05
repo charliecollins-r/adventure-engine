@@ -804,6 +804,7 @@ class DayLoop:
                       labels={"morning": "Morning", "evening": "Evening", "night": "Night"},
                       day_labels={"yard": "Yard day", "showers": "Shower day"})
         scenario["setting"]["flags"] = {**day.flags(), ...}              # the first day: morning, yard
+        # counter="day": a day number for the chip (day.counter_text() -> "Day {flag:day}"), +1 at every wake
         I("hand", day.to("evening", SF("went_out")), day.when("morning", "yard"))   # the door, on yard days
         I("hand", day.sleep(M("Lights out.")), day.when("night"))                   # the bunk: on to tomorrow
         scenario["setting"]["status_line"] = day.status_line(extra=[([F("went_out", "false")], "knock to go out")])
@@ -813,7 +814,7 @@ class DayLoop:
 
     def __init__(self, slots=("morning", "evening", "night"), schedule=("odd", "even"), time_flag="time",
                  sched_flag="sched", daily=None, on_enter=None, on_wake=(), labels=None, day_labels=None,
-                 wake_order=("daily", "rotate", "time")):
+                 wake_order=("daily", "rotate", "time"), counter=None):
         if len(set(slots)) != len(slots) or not slots:
             raise ValueError("DayLoop: slots must be distinct and not empty")
         if len(set(schedule)) != len(schedule) or not schedule:
@@ -831,6 +832,9 @@ class DayLoop:
         if sorted(wake_order) != ["daily", "rotate", "time"]:
             raise ValueError("DayLoop: wake_order is an order of 'daily', 'rotate' and 'time'")
         self.wake_order = tuple(wake_order)
+        # `counter`: a flag that counts the days (1 on the first, +1 at every wake: set_flag `add`), shown with
+        # counter_text() in a status line. Never read it in a condition: then the soft-lock proof never sees it.
+        self.counter = counter
 
     # conditions
     def when(self, slot=None, day=None):
@@ -849,7 +853,14 @@ class DayLoop:
     # effects
     def flags(self, slot=None, day=None):
         """The initial flags: the first slot of the first day (or the ones named), and the daily flags' values."""
-        return {self.time_flag: slot or self.slots[0], self.sched_flag: day or self.schedule[0], **self.daily}
+        return {self.time_flag: slot or self.slots[0], self.sched_flag: day or self.schedule[0], **self.daily,
+                **({self.counter: "1"} if self.counter else {})}
+
+    def counter_text(self, label="Day"):
+        """The day number for a status line: "Day {flag:day}" (the engine fills it in)."""
+        if not self.counter:
+            raise ValueError("DayLoop.counter_text: no counter flag (DayLoop(counter=...))")
+        return f"{label} {{flag:{self.counter}}}"
 
     def to(self, slot, *extra):
         """Effects: move the clock to `slot` today (its on_enter effects follow), then `extra`. To go past the last
@@ -880,7 +891,8 @@ class DayLoop:
     def _wake(self):
         parts = {"daily": [SF(k, v) for k, v in self.daily.items()], "rotate": self._rotate(),
                  "time": self.to(self.slots[0])[:1]}
-        return [*[e for k in self.wake_order for e in parts[k]], *self.on_wake, *self.on_enter.get(self.slots[0], [])]
+        count = [{"type": "set_flag", "flag": self.counter, "add": 1}] if self.counter else []
+        return [*[e for k in self.wake_order for e in parts[k]], *count, *self.on_wake, *self.on_enter.get(self.slots[0], [])]
 
     def sleep(self, *extra):
         """Effects: the night is over: the daily flags are put back, the schedule turns to the next day, the clock

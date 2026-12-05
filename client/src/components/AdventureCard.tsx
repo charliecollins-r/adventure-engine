@@ -286,8 +286,9 @@ export function AdventureChip({ a }: { a: AdventureInfo }) {
     <div data-adventure-chip={a.id} style={s.chip}>
       <div style={{ ...s.chipArt, backgroundImage: img ? `url("${img}")` : undefined }} />
       <div style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-          <span style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase} />
+        {/* the badges wrap under the title when the row is narrow (a phone), so the title is never squeezed */}
+        <div data-chip-row style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', minWidth: 0 }}>
+          <span data-chip-title style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase} />
           {underConstruction(a) && <span data-chip-construction title={statusNote(a)} style={s.chipTag}>Under construction</span>}
         </div>
         <span style={s.chipBy}>{makerLine(a)}</span>
@@ -423,6 +424,6 @@ const s: Record<string, CSSProperties> = {
   },
   chip: { display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 },
   chipArt: { width: '64px', aspectRatio: '16 / 9', flexShrink: 0, borderRadius: '4px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b', border: '1px solid rgba(240,210,122,0.45)', boxShadow: '0 2px 8px rgba(0,0,0,0.6)' },
-  chipTitle: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#f0e2bc', textShadow: '0 1px 3px #000', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  chipTitle: { maxWidth: '100%', fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#f0e2bc', textShadow: '0 1px 3px #000', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   chipBy: { fontSize: '13px', color: '#b3a582', fontStyle: 'italic', textShadow: '0 1px 3px #000' },
 };

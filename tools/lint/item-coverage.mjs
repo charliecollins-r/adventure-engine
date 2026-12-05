@@ -8,6 +8,12 @@
 // where all its parts are held; an event = the rooms its view_is names, or anywhere). An over-estimate: an item
 // spent on the way still counts as held after.
 //
+// Pairs no player can try are left out: an item spent (remove_item, transform_item, a consuming combination) before a
+// room can open is never held there (Tilly's chest close-up opens only with the key, which the opening uses up, and the
+// key exists only once the fishing rod is spent). spentBefore() proves it conservatively from what each place that runs
+// effects requires (a held item, an object state, a flag, the state an earlier first-match interaction rules out) and
+// only for an item every grant of which can happen once; anything it can't prove stays counted.
+//
 // The things: every object shown in such a room that answers at least one verb, minus exits (a Move that changes the
 // room) and the object the item came from. A pair is covered when the object has a use_item interaction for that item
 // (any condition: a "not now" line counts; it was written for this pair).
@@ -16,7 +22,8 @@
 // metadata.lint.item_affinity ({"magnet": ["lantern", "tin_soldiers"]}: an item → objects a player will surely try it
 // on) that has no answer. Everything else is information: coverage() and format() (the validator prints it under
 // --showcase), and the CLI:
-//   node tools/lint/item-coverage.mjs <scenario.json> [--views prefix] [--exclude prefix] [--json] [--all]
+//   node tools/lint/item-coverage.mjs <scenario.json> [--views prefix] [--exclude prefix] [--json] [--all] [--all-rooms]
+// (--all-rooms keeps the pairs in rooms that open only after the item is spent.)
 import { deep, list } from './util.mjs';
 
 export const COVERAGE_MIN = 0.7;
@@ -76,30 +83,138 @@ export function coverage(s, opts = {}) {
       if (r.size !== held.get(i).size) { held.set(i, r); changed = true; }
     }
   }
-  // the pairs
+  // the pairs (rooms opened only after the item is spent are left out: no player can try it there)
+  const spent = opts.allRooms ? new Map() : spentBefore(s, opts);
   const answers = (o, item) => (o.interactions || []).some((i) => i.verb === 'use_item' && i.item === item);
   const things = new Map(views.map((v) => [v.id, (v.objects || []).map((id) => objs.get(id)).filter((o) => o && (o.interactions || []).length && !isExit(o))]));
   const rows = [];
   for (const item of items) {
-    const where = [...(held.get(item) || [])];
+    const gone = spent.get(item) || new Set();
+    const where = [...(held.get(item) || [])].filter((v) => !gone.has(v));
     const seen = new Map();
     for (const vid of where) for (const o of things.get(vid) || []) {
       if (seen.has(o.id) || from.get(item)?.sources.has(o.id)) continue;
       seen.set(o.id, { object: o.id, view: vid, covered: answers(o, item) });
     }
-    rows.push({ item, views: where, pairs: [...seen.values()] });
+    let untryable = 0;
+    for (const vid of [...(held.get(item) || [])].filter((v) => gone.has(v))) for (const o of things.get(vid) || []) if (!seen.has(o.id) && !from.get(item)?.sources.has(o.id)) untryable++;
+    rows.push({ item, views: where, pairs: [...seen.values()], spentBefore: [...gone], untryable });
   }
   const pairs = rows.flatMap((r) => r.pairs);
   const covered = pairs.filter((p) => p.covered).length;
   const rooms = views.filter((v) => !v.back_label).length;
-  return { items: rows, pairs: pairs.length, covered, ratio: pairs.length ? covered / pairs.length : 1, oneRoom: rooms <= 1, views: views.length };
+  return { items: rows, pairs: pairs.length, covered, untryable: rows.reduce((n, r) => n + r.untryable, 0), ratio: pairs.length ? covered / pairs.length : 1, oneRoom: rooms <= 1, views: views.length };
+}
+
+const TRUE = (v) => v === undefined || v === true || v === 'true';
+/** A condition list's must-hold atoms (a top-level conjunction; all_of opened, any_of ignored). */
+function atoms(cs, out = []) {
+  for (const c of Array.isArray(cs) ? cs : cs ? [cs] : []) {
+    if (!c) continue;
+    if (c.type === 'all_of') atoms(c.conditions, out);
+    else if (c.type === 'has_item' && c.item) out.push({ k: 'item', id: c.item });
+    else if (c.type === 'object_state' && c.object) out.push({ k: 'state', obj: c.object, state: c.state });
+    else if (c.type === 'flag_is' && c.flag && TRUE(c.value)) out.push({ k: 'flag', flag: c.flag });
+    else if (c.type === 'flag_not' && c.flag) out.push({ k: 'noflag', flag: c.flag });
+  }
+  return out;
+}
+
+/** Every place effects run: { req: atoms, views: Set | null (anywhere), all: every effect, top, spends, grants, oneShot }. */
+function sites(s, views) {
+  const out = [];
+  const inView = new Map();
+  for (const v of views) for (const id of v.objects || []) (inView.get(id) || inView.set(id, new Set()).get(id)).add(v.id);
+  // effects that surely run: the list itself and a sequence's beats (only its first beat when in_view may stop the rest)
+  const sure = (es) => (es || []).flatMap((e) => (e?.type === 'sequence' ? [e, ...sure((e.in_view ? (e.beats || []).slice(0, 1) : e.beats || []).flatMap((b) => b.effects || []))] : [e]));
+  const spendsOf = (top) => sure(top).flatMap((e) => ((e?.type === 'remove_item' || e?.type === 'transform_item') && e.item ? [e.item] : []));
+  const add = (x) => { const all = deep(x.top); out.push({ ...x, all, spends: new Set([...(x.spends || []), ...spendsOf(x.top)]), grants: [...(x.grants || []), ...all.flatMap((e) => (e.type === 'add_item' ? [e.item] : e.type === 'transform_item' ? [e.into] : [])).filter(Boolean)] }); };
+  for (const o of s.objects || []) {
+    const where = inView.get(o.id);
+    if (!where) continue;
+    (o.interactions || []).forEach((i, k) => {
+      const req = atoms(i.when);
+      if (i.verb === 'use_item' && i.item) req.push({ k: 'item', id: i.item });
+      // first match: an earlier interaction for the same verb (and item) with one object_state condition rules that state out
+      for (const j of (o.interactions || []).slice(0, k)) {
+        if (j.verb !== i.verb || (i.verb === 'use_item' && j.item !== i.item)) continue;
+        const a = atoms(j.when);
+        if ((j.when || []).length === 1 && a.length === 1 && a[0].k === 'state') req.push({ k: 'notstate', obj: a[0].obj, state: a[0].state });
+      }
+      add({ req, views: where, top: i.then || [] });
+    });
+  }
+  for (const v of views) if ((v.on_enter || []).length) add({ req: [], views: new Set([v.id]), top: v.on_enter });
+  for (const def of s.items || []) for (const ex of [...(def.examine || []), ...(def.interactions || [])]) add({ req: [{ k: 'item', id: def.id }, ...atoms(ex.when)], views: null, top: ex.then || [] });
+  for (const c of s.combinations || []) add({ req: (c.items || []).map((id) => ({ k: 'item', id })), views: null, top: c.then || [], spends: c.consumes ? c.items || [] : [], grants: c.result ? [c.result] : [], combo: c });
+  for (const ev of s.events || []) add({ req: atoms(ev.trigger || ev.conditions || ev.when), views: null, top: [...(ev.effects || []), ...(ev.then || [])], oneShot: ev.one_shot === true });
+  return out;
+}
+
+/**
+ * The views each item can never be held in: rooms that open only after it is spent. Conservative (a proof, not a
+ * guess): a place is "after" the item when it spends it, needs something that exists only after (a held item all of
+ * whose grants are after, an object state or flag only set after, a state an earlier first-match interaction catches
+ * that only an after place leaves), or stands only in after rooms; a room is after when every way into it is. The
+ * item must also be one you get once (each grant guarded by a state or flag it ends for good, or a one_shot event, or
+ * a consuming combination of once-only parts), and no grant may come after.
+ */
+export function spentBefore(s, opts = {}) {
+  const views = (s.views || []).filter((v) => inScope(v.id, opts));
+  const objs = new Map((s.objects || []).map((o) => [o.id, o]));
+  const S = sites(s, views);
+  const initial = (id) => objs.get(id)?.initial_state;
+  const startItems = new Set((s.setting?.initial_inventory || s.setting?.initial_items || []).map((x) => (typeof x === 'string' ? x : x.id)));
+  const where = (pred) => S.map((x, n) => (x.all.some(pred) ? n : -1)).filter((n) => n >= 0);
+  const memo = new Map();
+  const m = (key, f) => (memo.has(key) ? memo.get(key) : (memo.set(key, f()), memo.get(key)));
+  const grantSites = (id) => m(`g:${id}`, () => S.map((x, n) => (x.grants.includes(id) ? n : -1)).filter((n) => n >= 0));
+  const setters = (obj, st) => m(`s:${obj}=${st}`, () => where((e) => e.type === 'set_state' && e.object === obj && e.state === st));
+  const leavers = (obj, st) => m(`l:${obj}=${st}`, () => where((e) => e.type === 'set_state' && e.object === obj && e.state !== st));
+  const flagOn = (f) => m(`f:${f}`, () => where((e) => e.type === 'set_flag' && e.flag === f && TRUE(e.value)));
+  const flagOff = (f) => m(`F:${f}`, () => where((e) => e.type === 'set_flag' && e.flag === f && !TRUE(e.value)));
+  const entries = new Map(views.map((v) => [v.id, where((e) => e.type === 'set_view' && e.view === v.id)]));
+  // once-only grants
+  const once = (id, seen = new Set()) => {
+    if (seen.has(id) || startItems.has(id)) return false;
+    seen.add(id);
+    const gs = grantSites(id);
+    return gs.length > 0 && gs.every((n) => {
+      const x = S[n];
+      if (x.oneShot) return true;
+      if (x.combo && x.combo.consumes && (x.combo.items || []).length && x.combo.items.every((p) => once(p, new Set(seen)))) return true;
+      return x.req.some((a) => (a.k === 'state' && x.all.some((e) => e.type === 'set_state' && e.object === a.obj && e.state !== a.state) && setters(a.obj, a.state).length === 0 && initial(a.obj) === a.state)
+        || (a.k === 'noflag' && x.all.some((e) => e.type === 'set_flag' && e.flag === a.flag && TRUE(e.value)) && flagOff(a.flag).length === 0));
+    });
+  };
+  const out = new Map();
+  for (const item of (s.items || []).map((i) => i.id)) {
+    if (!once(item)) continue;
+    const A = new Set();
+    const vAfter = new Set();
+    const all = (ns) => ns.length > 0 && ns.every((n) => A.has(n));
+    const after = (a) => (a.k === 'item' ? a.id !== item && !startItems.has(a.id) && all(grantSites(a.id))
+      : a.k === 'state' ? initial(a.obj) !== a.state && all(setters(a.obj, a.state))
+      : a.k === 'notstate' ? initial(a.obj) === a.state && all(leavers(a.obj, a.state))
+      : a.k === 'flag' ? all(flagOn(a.flag)) : false);
+    for (let changed = true; changed;) {
+      changed = false;
+      S.forEach((x, n) => {
+        if (A.has(n)) return;
+        if (x.spends.has(item) || x.req.some(after) || (x.views && [...x.views].every((v) => vAfter.has(v)))) { A.add(n); changed = true; }
+      });
+      for (const v of views) if (!vAfter.has(v.id) && v.id !== s.setting?.initial_view && all(entries.get(v.id))) { vAfter.add(v.id); changed = true; }
+    }
+    if (vAfter.size && !grantSites(item).some((n) => A.has(n))) out.set(item, vAfter);
+  }
+  return out;
 }
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 /** A few lines for a terminal: the total, the items least covered, and their uncovered things (not a flood). */
 export function format(cv, { all = false, n = 6 } = {}) {
-  const out = [`item coverage: ${cv.covered} of ${cv.pairs} item × thing pairs answer use_item (${pct(cv.ratio)}), ${cv.items.length} item(s) across ${cv.views} view(s)${cv.oneRoom ? ', one room' : ''}`];
+  const out = [`item coverage: ${cv.covered} of ${cv.pairs} item × thing pairs answer use_item (${pct(cv.ratio)}), ${cv.items.length} item(s) across ${cv.views} view(s)${cv.oneRoom ? ', one room' : ''}${cv.untryable ? `; ${cv.untryable} pair(s) no player can try left out (the item is spent before the room opens)` : ''}`];
   const rows = cv.items.filter((r) => r.pairs.length).map((r) => ({ ...r, c: r.pairs.filter((p) => p.covered).length }))
     .sort((a, b) => a.c / a.pairs.length - b.c / b.pairs.length || b.pairs.length - a.pairs.length);
   for (const r of all ? rows : rows.slice(0, n)) {
@@ -136,7 +251,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!a[0]) { console.log('Usage: node tools/lint/item-coverage.mjs <scenario.json> [--views prefix] [--exclude prefix] [--json] [--all]'); process.exit(1); }
   const opt = (k) => (a.indexOf(k) >= 0 ? a[a.indexOf(k) + 1] : '');
   const s = JSON.parse(readFileSync(a[0], 'utf8'));
-  const ctx = { prefix: opt('--views'), exclude: opt('--exclude') };
+  const ctx = { prefix: opt('--views'), exclude: opt('--exclude'), allRooms: a.includes('--all-rooms') };
   const cv = coverage(s, ctx);
   if (a.includes('--json')) console.log(JSON.stringify(cv, null, 2));
   else {

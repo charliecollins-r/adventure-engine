@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Write The Harvest's first floor (Act 1 upstairs) into scenario.json from its declarations in scripts/first_floor/.
+"""Write The Harvest's first floor (Act 1 upstairs, with the opening) into scenario.json from scripts/first_floor/.
 
     cd scenarios/the-harvest && python3 scripts/build_first_floor.py            # or: python3 scripts/make.py first_floor
     python3 scripts/build_first_floor.py --check                                # exit 1 if scenario.json differs from the declarations
 
-scripts/first_floor/<room>.py declares each room's views and objects; shared.py the first floor's items, the
+scripts/first_floor/<room>.py declares each room's views and objects; opening.py the spacewalk, the panel, the abduction
+cutscene, the tutorial and the wake-up; shared.py the first floor's items, the
 grappling-line combination, its events (the atmosphere beats, the Curator sighting, the alarm escape), its two patrols
 and the lab keypad. They are plain dicts built with tools/advkit's helpers (M, I, F, SF, ...), so every field is the
 schema's (docs/SCENARIO_SCHEMA.md).
 
 Each declared entry replaces the entry with the same id where it already sits in scenario.json (a new one is added at
-the end of its list), so the rest of the file never moves: the opening is build_intro_v2.py's, the vent maze is
-build_vent_maze_v6.py's, and everything else is hand-owned. Run it first: make.py's `scenario` step runs it before the
-opening and the maze, and `idempotence` proves the whole chain changes nothing on a second run.
+the end of its list), so the rest of the file never moves: the vent maze is build_vent_maze_v6.py's, and everything
+else (metadata's words, the drafts of later acts) is hand-owned. Run it first: make.py's `scenario` step runs it
+before the maze, and `idempotence` proves the whole chain changes nothing on a second run.
 """
 import json, os, sys
 
@@ -42,28 +43,37 @@ def place(lst, entries, key='id'):
 
 
 def game(s):
-    """The whole-game parts (first_floor/game.py): setting keys, sounds and the sighting cutscene merged in place;
-    character (keeping the opening's eva sprite sets), flags and phases replaced; retired keys removed."""
-    G = FF.game
+    """The whole-game parts (first_floor/game.py) and the opening's (first_floor/opening.py): setting keys, sounds and
+    cutscenes merged in place; character (the opening's eva sprite sets added), flags and phases replaced; retired
+    keys removed."""
+    G, O = FF.game, FF.opening
     st = s['setting']
-    for k in G.RETIRED_SETTING:
+    for k in G.RETIRED_SETTING + O.RETIRED_SETTING:
         st.pop(k, None)
     for k in G.RETIRED_TOP:
         s.pop(k, None)
     st.update(G.SETTING)
+    st.update(O.SETTING)
     st.setdefault('sounds', {}).update(G.SOUNDS)
+    st['sounds'].update(O.SOUNDS)
     st.setdefault('cutscenes', {}).update(G.CUTSCENES)
+    st['cutscenes'].update(O.CUTSCENES)
     st['dev_skip'] = G.DEV_SKIP
-    eva = {k: v for k, v in s.get('character', {}).get('sprite_sets', {}).items()
-           if k not in G.CHARACTER['sprite_sets'] and k not in getattr(G, 'RETIRED_SPRITE_SETS', ())}
-    s['character'] = {**G.CHARACTER, 'sprite_sets': {**G.CHARACTER['sprite_sets'], **eva}}
+    sets = {**G.CHARACTER['sprite_sets'], **O.SPRITE_SETS}
+    # a sprite set nobody declares stays (none today); retired ones go
+    others = {k: v for k, v in s.get('character', {}).get('sprite_sets', {}).items()
+              if k not in sets and k not in getattr(G, 'RETIRED_SPRITE_SETS', ())}
+    s['character'] = {**G.CHARACTER, 'sprite_sets': {**sets, **others}}
     s['flags'] = G.FLAGS
     s['phases'] = G.PHASES
+    lint = s.setdefault('metadata', {}).setdefault('lint', {})
+    lint['characters'] = G.LINT_CHARACTERS
+    lint['stand_spot'] = G.STAND_SPOT
     # the old "goblin_self" placeholder the hand-owned maze views still named (no such object exists)
     for v in s['views']:
         if (v.get('character') or {}).get('object_id') == 'goblin_self':
             del v['character']['object_id']
-    return len(G.SETTING) + 3, 0
+    return len(G.SETTING) + len(O.SETTING) + 3, 0
 
 
 def build(s):

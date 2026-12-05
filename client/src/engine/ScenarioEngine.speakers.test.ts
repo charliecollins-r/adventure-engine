@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import { ScenarioEngine } from './ScenarioEngine';
+import type { Scenario } from './types';
+
+/** setting.speakers (a speaker's portrait, by condition), game_over.epilogue, object.visible_with and
+ *  character.talk_facing: four schema features that replaced Isolation's build-time passes (Dec 2026). */
+const obj = (id: string, extra: Record<string, unknown> = {}, then: unknown[] = []) => ({
+  id, name: id, description: '', position: { x: 100, y: 100 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' },
+  initial_state: 'default', initially_visible: true, interactions: [{ verb: 'hand', when: [], then }], ...extra,
+});
+const make = (character: Record<string, unknown> = {}) => new ScenarioEngine({
+  schema_version: '1.0', metadata: { id: 'sp', title: 'SP' },
+  setting: {
+    initial_view: 'cell',
+    speakers: {
+      Kroll: { portrait: { image: 'portraits/kroll.png', name: 'Sgt. Kroll' },
+        variants: [{ when: [{ type: 'flag_is', flag: 'time', value: 'night' }], portrait: { image: 'portraits/kroll_night.png', name: 'Sgt. Kroll' } }] },
+      Shoes: { portrait: 'portraits/shoes.png' },
+    },
+  },
+  character: { name: 'Gus', sprite_sets: {}, ...character },
+  flags: { time: 'day', abel: 'false' }, items: [],
+  views: [{ id: 'cell', name: 'Cell', background_key: 'cell', objects: ['door', 'face', 'body', 'tray', 'slot', 'end'], character: { x: 400, y: 600, facing: 'up', sprite_set: 'idle' } }],
+  objects: [
+    obj('door', {}, [{ type: 'message', text: '"Lights out."', speaker: 'Kroll' }]),
+    obj('face', { initially_visible: false }, [{ type: 'message', text: '"Morning!"', speaker: 'Shoes' },
+      { type: 'show_dialogue', prompt: 'What you need?', speaker: 'Shoes', choices: [{ label: 'Bye', then: [] }] }]),
+    obj('body', { visible_with: 'face', visible_when: [{ type: 'object_state', object: 'tray', state: 'full' }] }),
+    obj('tray', { initial_state: 'full' }),
+    obj('slot', { visible_with: 'tray' }),
+    obj('end', {}, [{ type: 'game_over', result: 'win', reason: 'I walked out.', epilogue: [
+      { when: [{ type: 'flag_is', flag: 'abel' }], text: 'Abel Tate won.' }, { text: 'Shoes played on.' }] }]),
+  ],
+} as unknown as Scenario);
+const ids = (e: ScenarioEngine) => e.getVisibleObjects().map((o) => o.id);
+
+describe('setting.speakers', () => {
+  it("frames a speaker's line with their portrait, the first variant whose condition holds", () => {
+    const e = make();
+    e.interact('door', 'hand');
+    expect(e.getPortrait('"Lights out."')?.image).toBe('portraits/kroll.png');
+    expect(e.getSpeaker('"Lights out."')).toBe('Sgt. Kroll');   // named by the frame, so the box doesn't repeat it
+    e.runEffects([{ type: 'set_flag', flag: 'time', value: 'night' }]);
+    e.interact('door', 'hand');
+    expect(e.getPortrait('"Lights out."')?.image).toBe('portraits/kroll_night.png');
+  });
+  it("a line's own portrait wins; a dialogue with a speaker gets theirs; the name defaults to the key", () => {
+    const e = make();
+    e.runEffects([{ type: 'message', text: '"Hm."', speaker: 'Kroll', portrait: 'portraits/other.png' }]);
+    expect(e.getPortrait('"Hm."')?.image).toBe('portraits/other.png');
+    e.runEffects([{ type: 'show_object', object: 'face' }]);
+    e.interact('face', 'hand');
+    expect(e.getPortrait('"Morning!"')).toMatchObject({ image: 'portraits/shoes.png', name: 'Shoes' });
+    expect(e.getDialogue()?.portrait?.image).toBe('portraits/shoes.png');
+  });
+});
+
+describe('object.visible_with', () => {
+  it('follows its leader and its own conditions; show/hide on it do nothing', () => {
+    const e = make();
+    expect(ids(e)).not.toContain('body');
+    expect(ids(e)).toContain('slot');
+    e.runEffects([{ type: 'show_object', object: 'face' }]);
+    expect(ids(e)).toContain('body');
+    e.runEffects([{ type: 'set_state', object: 'tray', state: 'eaten' }]);
+    expect(ids(e)).not.toContain('body');
+    e.runEffects([{ type: 'set_state', object: 'tray', state: 'full' }, { type: 'hide_object', object: 'body' }]);
+    expect(ids(e)).toContain('body');
+    e.runEffects([{ type: 'hide_object', object: 'tray' }]);
+    expect(ids(e)).not.toContain('slot');
+    expect(e.isObjectShown('slot')).toBe(false);
+  });
+});
+
+describe('game_over.epilogue', () => {
+  it('adds the parts whose conditions hold after the reason', () => {
+    let e = make();
+    e.interact('end', 'hand');
+    expect(e.getGameOverResult()?.text).toBe('I walked out. Shoes played on.');
+    e = make();
+    e.runEffects([{ type: 'set_flag', flag: 'abel', value: 'true' }]);
+    e.interact('end', 'hand');
+    expect(e.getGameOverResult()?.text).toBe('I walked out. Abel Tate won. Shoes played on.');
+  });
+});
+
+describe('character.talk_facing', () => {
+  const say = (e: ScenarioEngine, m: Record<string, unknown>) => e.runEffects([{ type: 'message', ...m }]);
+  it('turns him side-on (toward the middle) or to the camera for his own line when his back is to us', () => {
+    let e = make({ talk_facing: 'side' });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });
+    say(e, { text: 'A shelf.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('right');
+    e = make({ talk_facing: 'camera' });
+    e.setCharacterPosition({ x: 700, y: 600, facing: 'up' });
+    say(e, { text: 'A shelf.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('down');
+  });
+  it("leaves him be for someone else's line, a side facing, or with no talk_facing", () => {
+    let e = make({ talk_facing: 'side' });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });
+    say(e, { text: '"Lights out."', speaker: 'Kroll' });
+    expect(e.getCharacterPlacement()?.facing).toBe('up');
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'left' });
+    say(e, { text: 'Mine.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('left');
+    e = make();
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });
+    say(e, { text: 'Mine.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('up');
+  });
+});

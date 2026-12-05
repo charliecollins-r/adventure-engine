@@ -82,9 +82,6 @@ EFFECTS = {   # file: (recipe, loudness)
     'cuffs':        (lambda: cuffs(), -19),           # cuffs on at the slot before the walk to the yard
     'lighter':      (lambda: lighter(), -20),         # Dunleavy lights his cigarette at the yard gate
     'paper_tear':   (lambda: paper_tear(), -20),      # Ruiz tears the marker out of his notebook
-    'bunk_sit':     (lambda: bunk_sit(), -21),        # sitting down on the bunk: a body on a two-inch mattress, the shelf creaks
-    'bunk_creak':   (lambda: bunk_creak(), -22),      # the bunk taking his weight as he lies back or sits up
-    'bunk_rise':    (lambda: bunk_rise(), -22),       # pushing up off the bunk: the shelf lets go, the sandals find the floor
 }
 
 def radio_sax():
@@ -117,48 +114,6 @@ def paper_tear():
     secs = 0.7
     rip = sfx.noise(secs, 900, 7000) * (0.4 + 0.6 * sfx.np.abs(sfx.noise(secs, None, 40)))
     return rip * sfx.np.clip(sfx.t(secs) / 0.05, 0, 1) * sfx.np.clip((secs - sfx.t(secs)) / 0.15, 0, 1)
-
-def creak(secs, rate0, rate1, seed=0, res=(780, 1450, 2350)):
-    """A steel shelf on its bolts under a shifting weight: stick-slip friction, a train of little slips whose rate
-    glides from rate0 to rate1 per second, each one ringing the steel's resonances briefly."""
-    r = sfx.np.random.default_rng(seed); n = int(secs * sfx.SR); out = sfx.np.zeros(n)
-    kern = sfx.tone(list(res), 0.03, [0.006, 0.004, 0.003], [1.0, 0.6, 0.35])
-    pos = 0.0
-    while True:
-        u = pos / secs
-        pos += 1 / (rate0 + (rate1 - rate0) * u) * r.uniform(0.8, 1.25)
-        if pos >= secs: break
-        k = int(pos * sfx.SR); amp = sfx.np.sin(sfx.np.pi * pos / secs) ** 0.7 * r.uniform(0.4, 1.0)
-        seg = kern[:n - k] * amp; out[k:k + len(seg)] += seg
-    return out
-
-def bunk_sit():
-    """Sitting down hard on a thin mattress over steel: a soft thump, the mattress breathing out, then the shelf
-    creaking twice as the weight settles."""
-    n = int(1.1 * sfx.SR); out = sfx.np.zeros(n)
-    thump = sfx.band(sfx.noise(0.25, None, 260, 'brown'), 40, 260) * sfx.decay(0.25, 0.05)
-    puff = sfx.noise(0.35, 250, 1800) * sfx.decay(0.35, 0.09) * 0.25
-    out[:len(thump)] += thump; out[:len(puff)] += puff
-    for at, secs, a, b, g in ((0.12, 0.32, 55, 120, 0.5), (0.55, 0.28, 90, 50, 0.3)):
-        c = creak(secs, a, b, seed=int(at * 100)); k = int(at * sfx.SR); out[k:k + len(c)] += g * c
-    return out
-
-def bunk_creak():
-    """The weight shifting on the bunk (lying back, or sitting up): one long slow creak, a short one after."""
-    n = int(0.95 * sfx.SR); out = sfx.np.zeros(n)
-    for at, secs, a, b, g, seed in ((0.0, 0.55, 40, 110, 0.8, 3), (0.6, 0.3, 120, 70, 0.4, 4)):
-        c = creak(secs, a, b, seed=seed); k = int(at * sfx.SR); out[k:k + len(c)] += g * c
-    rustle = sfx.noise(0.6, 400, 3000) * sfx.np.sin(sfx.np.pi * sfx.t(0.6) / 0.6) * 0.06   # the blanket under him
-    out[:len(rustle)] += rustle
-    return out
-
-def bunk_rise():
-    """Getting up off the bunk: a creak that rises as the weight comes off, the shelf's little ring, a sandal down."""
-    n = int(0.9 * sfx.SR); out = sfx.np.zeros(n)
-    c = creak(0.4, 60, 160, seed=9); out[:len(c)] += 0.7 * c
-    ring = sfx.tone([620, 1310], 0.4, [0.08, 0.05], [0.25, 0.12]); k = int(0.38 * sfx.SR); out[k:k + len(ring)] += ring
-    step = sfx.footstep('concrete', 2, weight=1.0); k = int(0.5 * sfx.SR); out[k:k + len(step)] += 0.5 * step[:n - k]
-    return out
 
 def effects():
     for name, (make, lufs) in EFFECTS.items():

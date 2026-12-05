@@ -36,11 +36,11 @@ act1_specimen_archive = {
     "sprite_filter": "brightness(0.82) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
         H("The archive holds the Choir's records of every species they've collected. The data crystals and reading device are worth a look.",
-          nudge="A library, if libraries kept people instead of books."),
+          nudge="A library, if libraries kept people instead of books.", nudge_voice=VO("sa_nudge_library")),
         H("When the drone comes, drop behind the stone benches.", when=[F("curator_glimpsed"), NF("alarm_hunters_out")],
           nudge="If the drone comes through here, those benches look solid."),
         H("One data crystal is out of place, a personal log perhaps. Take it and use it on the reading device.", when=[NHAS("data_crystal_personal_log")],
-          nudge="One of those crystals isn't filed like the rest."),
+          nudge="One of those crystals isn't filed like the rest.", nudge_voice=VO("sa_nudge_crystal")),
         H("You have the data crystal. Insert it into the reading device to decrypt it.", when=[HAS("data_crystal_personal_log"), NF("archive_accessed")],
           nudge="A crystal, and a machine with a slot the right size."),
         H("The holographic display shows the Convergence's path of destruction. Examine it to see what you're up against.", when=[F("archive_accessed"), NF("convergence_history_known")],
@@ -48,10 +48,10 @@ act1_specimen_archive = {
         H("You've uncovered the Choir's records and the Convergence's history. It will matter deeper in.", when=[F("archive_accessed"), F("convergence_history_known")]),
         H("The drone is coming! Drop behind the stone benches (Hand on them), now.", when=[NEAR("hunter_patrol")]),
     ],
-    "character": {"x": 432, "y": 601, "facing": "left", "sprite_set": "idle"},
+    "character": {"x": 430, "y": 590, "facing": "left", "sprite_set": "idle"},
     "ambient_lighting": SPECIMEN_ARCHIVE_LIGHTS,
     "ambient_audio": "audio/ambient_archive.mp3",
-    "walk_area": {"floor": [[58, 639], [299, 603], [434, 603], [434, 559], [314, 559], [314, 488], [72, 556]]},
+    "walk_area": FLOOR("act1_specimen_archive"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(SPECIMEN_ARCHIVE_LIGHTS, alarm=False),
 }
 
@@ -61,7 +61,7 @@ crystal_rack = obj("crystal_rack", "Data Crystal Archive",
     "Floor-to-ceiling racks of glowing data crystals, each one a species' complete record.",
     0, 0, 318, 503, color="#3a4a5a", label="Crystals",
     interactions=[
-        I("look", M("Thousands of crystals, some ancient and faded, some bright and new. Each one an entire species, catalogued and filed.")),
+        I("look", M("Thousands of crystals, some ancient and faded, some bright and new. Each one an entire species, catalogued and filed.", voice=VO("sa_rack_look"))),
         I("hand", M("I slot a random crystal into the reader. A six-legged, furry, clever-eyed species, a lush green world, and the red symbol: consumed. I put it back.")),
         I("talk", M("\"A library of the dead,\" I whisper.")),
         I("move", M("It's fused to the wall. Taking a whole library home is frowned on everywhere, apparently.")),
@@ -72,9 +72,9 @@ personal_log_crystal = obj("personal_log_crystal", "Misplaced Data Crystal",
     103, 346, 26, 68, visual={"color": "#5a6a7a", "label": "Crystal", "animation": "glimmer"},
     sprite=sprite_file("sprites/personal_log_crystal.png", columns=4, frame_rate=2, scale=0.8, filter=LIT_BY_ITSELF),
     interactions=[
-        I("look", M("Smaller than the rest, a different hue, misfiled among the specimens. Its pulse is more complex. Personal data: a Choir officer's private log, maybe.")),
+        I("look", M("Smaller than the rest, a different hue, misfiled among the specimens. Its pulse is more complex. Personal data: a Choir officer's private log, maybe.", voice=VO("sa_log_look"))),
         I("hand", [
-            M("I pocket it. Alien script and maths I can't read yet, but it looks like part of a translation key. Find more fragments and I might read Choir writing."),
+            M("I pocket it. Alien script and maths I can't read yet, but it looks like part of a translation key. Find more fragments and I might read Choir writing.", voice=VO("sa_log_take")),
             ADD("data_crystal_personal_log"),
             HIDE("personal_log_crystal"),
             SF("data_crystal_taken"),
@@ -91,11 +91,11 @@ reading_device = obj("reading_device", "Crystal Reading Device",
     interactions=[
         I("look", M("A crystal reader on an ornate pedestal. Slot a crystal in and it projects the contents above. Efficient and deeply impersonal.")),
         I("use_item", [
-            M("I slot in the personal log. Dense alien text fills the air, threaded with star maps and sketches. Buried in it, partial translation keys. I'd need more fragments to finish the cipher, but it's a start."),
+            M("I slot in the personal log. Dense alien text fills the air, threaded with star maps and sketches. Buried in it, partial translation keys. I'd need more fragments to finish the cipher, but it's a start.", voice=VO("sa_reader_log")),
             SF("archive_accessed"),
             SCORE("archive_accessed", 2),
         ], when=[HAS("data_crystal_personal_log")], item="data_crystal_personal_log"),
-        I("hand", M("It flickers alien text at my touch and goes dark. It needs a crystal.")),
+        I("hand", M("Alien text stirs under my palm, a line or two, then nothing. It needs a crystal.")),
         I("talk", M("\"Find a crystal that fits and I might learn something.\" The empty slot seems to agree.")),
         I("move", M("It's plumbed in with cables thicker than my arm. It stays.")),
         I("use_item", M("The reader's reservoir already sloshes with something clearer. I'm keeping the sleep-water: the Keth-Vari said I'd need it deeper in."), when=[F("purge_warned")], item="stasis_fluid_vial"),
@@ -114,7 +114,7 @@ holographic_display = obj("holographic_display", "Holographic Planet Display",
     sprite=sprite_file("sprites/holographic_planets.png", columns=4, frame_rate=2, scale=0.4, filter=LIT_BY_ITSELF),
     interactions=[
         I("look", [
-            M("Planets drift overhead: lush worlds, ice worlds, gas giants with inhabited moons. Nearly all marked with the red consumption symbol. Not dozens. Thousands, going back billions of years."),
+            M("Planets drift overhead: lush worlds, ice worlds, gas giants with inhabited moons. Nearly all marked with the red consumption symbol. Not dozens. Thousands, going back billions of years.", voice=VO("sa_holo_look")),
             SOUND("discovery"),
             SF("convergence_history_known"),
             SCORE("convergence_history_known", 1),
@@ -140,7 +140,7 @@ right_crystal_wall = obj("right_crystal_wall", "Dark Crystal Rack",
 
 archive_benches = obj("archive_benches", "Stone Benches",
     "Two worn benches flanking the central pedestal.",
-    650, 496, 68, 97, color="#3a3a4a", label="Benches", hiding_spot=True,
+    650, 496, 68, 97, walk_to=(420, 585, "right"), color="#3a3a4a", label="Benches", hiding_spot=True,
     interactions=[
         I("hand", [M("I drop flat behind the benches, cheek to the cold floor. Don't breathe."), START_HIDING], when=[
             NEAR("hunter_patrol"),
@@ -155,7 +155,7 @@ nav_act1_specimen_archive_to_act1_feeding_station = obj("nav_act1_specimen_archi
     interactions=[
         I("look", M("The heavy door back to the feeding station.")),
         I("move", [
-            VIEW("act1_feeding_station", at={"x": 675, "y": 647, "facing": "left"}),
+            VIEW("act1_feeding_station", at={"x": 712, "y": 669, "facing": "left"}),
             SF("feeding_station_visited"),
             M("I push back through into the warm, humid feeding station."),
         ]),

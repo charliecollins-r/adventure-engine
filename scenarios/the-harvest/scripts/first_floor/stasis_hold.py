@@ -74,11 +74,7 @@ act1_stasis_hold = {
     "ambient_audio": "audio/ambient_stasis_hold.mp3",
     "walk_area": {
         "footsteps": SOFT_STEPS,   # the organic floor: soft, wet steps (metal elsewhere)
-        "floor": [
-            [133, 683], [141, 669], [201, 658], [247, 627], [223, 505], [222, 482], [231, 451], [239, 530],
-            [282, 557], [320, 593], [350, 622], [364, 637], [395, 649], [461, 713], [557, 719], [475, 719],
-            [161, 715],
-        ],
+        **FLOOR("act1_stasis_hold"),   # traced from its floor mask (scripts/build_floor_masks.py)
         "depth_scale": {"far_y": 470, "far": 0.62, "near_y": 627, "near": 1},
     },
     "music": "audio/music_stasis.mp3",
@@ -87,7 +83,7 @@ act1_stasis_hold = {
             "when": [F("on_far_ledge")],
             "walk_area": {
                 "footsteps": SOFT_STEPS,
-                "floor": [[728, 476], [760, 470], [790, 477], [788, 494], [752, 498], [729, 492]],
+                **FLOOR("act1_stasis_hold", "on_far_ledge"),
                 "depth_scale": {"far_y": 470, "far": 0.62, "near_y": 627, "near": 1},
             },
         },
@@ -241,7 +237,7 @@ gap_grappling_line = obj("gap_grappling_line", "Your Grappling Line",
 
 cataloguer_robot = obj("cataloguer_robot", "Cataloguer Robot",
     "A spider-legged machine among the pods, cataloguing specimens.",
-    795, 480, 68, 150, state="scanning", visual={"color": "#4a6a3a", "label": "Cataloguer", "animation": "glimmer"},
+    795, 480, 68, 150, state="scanning", walk_to=(436, 704, "right"), visual={"color": "#4a6a3a", "label": "Cataloguer", "animation": "glimmer"},
     shadow={"offset_x": 0, "offset_y": 4, "opacity": 1, "width": 86, "height": 23},
     sprite=sprite_file("sprites/cataloguer_robot.png", columns=4, frame_rate=2, scale=0.2, filter="saturate(0.6) sepia(0.3) hue-rotate(25deg) brightness(0.88) contrast(1.05)"),
     interactions=[
@@ -309,7 +305,7 @@ nav_act1_stasis_hold_to_act1_containment_corridor = obj("nav_act1_stasis_hold_to
         I("move", [
             IF([F("corridor_visited"), NF("cat_petted")], [SHOW("black_cat"), SF("cat_seen")]),
             SF("corridor_visited"),
-            VIEW("act1_containment_corridor", at={"x": 467, "y": 594, "facing": "down"}),
+            VIEW("act1_containment_corridor", at={"x": 467, "y": 585, "facing": "down"}),
             IF([NF("choir_named")], [
                 M("I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. Whoever runs this place, that's what I'm calling them. The Choir.", voice="audio/voice/door_first.mp3"),
                 SF("choir_named"),

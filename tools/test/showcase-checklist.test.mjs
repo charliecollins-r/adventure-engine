@@ -70,6 +70,19 @@ test('a person answers a Hand with a line plus a sound or a pose, a creature wit
   assert.equal(status(s, /Hand on an animated sprite/).status, 'fail');   // a person: an animation alone is a creature's answer
 });
 
+test('a creature that runs off (move_object) reacts; its afterwards line ("The cat is gone.") is not a Hand of its own', () => {
+  const s = room();
+  s.views[0].objects.push('cat');
+  s.objects.push({ id: 'cat', sprite: { file: 'cat.png', columns: 4 }, interactions: [
+    { verb: 'hand', when: [{ type: 'flag_not', flag: 'petted' }], then: [{ type: 'message', text: 'Purr.' }, { type: 'set_flag', flag: 'petted', value: 'true' },
+      { type: 'move_object', object: 'cat', path: [[900, 600]], seconds: 1, hide_at_end: true }] },
+    { verb: 'hand', when: [{ type: 'flag_is', flag: 'petted' }], then: [{ type: 'message', text: 'The cat is gone.' }] }] });
+  s.objects[2].interactions[1].then.push({ type: 'move_object', object: 'man', path: [[100, 600]], seconds: 2 });   // a person who walks off reacts too
+  assert.equal(status(s, /Hand on an animated sprite/).status, 'pass');
+  s.objects[3].interactions[0].then = [{ type: 'message', text: 'Purr.' }];          // only words: the cat fails
+  assert.match(status(s, /Hand on an animated sprite/).detail, /cat/);
+});
+
 test('the walk-out: a traverse that leaves, then the win (hide_at_end, or a set_view to the ending)', () => {
   const s = room();
   assert.equal(status(s, /walks out at the end/).status, 'pass');

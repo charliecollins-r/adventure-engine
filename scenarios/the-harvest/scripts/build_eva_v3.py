@@ -100,5 +100,5 @@ info['eva_rail_v3'] = {**cell, 'frames': len(rail)}
 info['eva_turn_v3'] = {**cell, 'frames': len(turn)}
 cut = figures(f'{RAW}/eva_cutscene.webp')   # drilling, alarm (looking up), taken (arms flung up), limp
 info['eva_cutscene_v3'] = sheet(cut, [f['centre'] for f in cut], 'eva_cutscene_v3')
-json.dump(info['eva_rail_v3'], open(f'{OUT}/eva_rail_v3.json', 'w'), default=int)   # build_intro_v2.py places the pilot from this
+json.dump(info['eva_rail_v3'], open(f'{OUT}/eva_rail_v3.json', 'w'), default=int)   # first_floor/opening.py places the pilot from this
 print(json.dumps(info, indent=1, default=int))

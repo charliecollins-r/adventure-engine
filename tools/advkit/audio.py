@@ -8,21 +8,29 @@ measures, applies the gain, limits the peaks, and measures again until the file 
     audio.master_array(samples, 44100, "audio/pickup.mp3", lufs=-20)         # NumPy float samples (-1..1), mono
 
 Loudness targets (the table in the agent guide, Sound and Voices): voices -16 LUFS, effects about -18, room beds
-about -20 alone (about -30 under music), footsteps about -24. A clip under about 0.4 s is measured looped
-(`lufs(short=True)` does it automatically), so a 0.2 s footstep gets its level while it plays, not -inf.
+about -20 alone (about -30 under music), footsteps about -24. A clip under SHORT_SECS (1.2 s) is also measured looped
+(`lufs(short=True)` does it automatically) and the louder reading counts, so a 0.2 s footstep or a 0.4 s squelch
+gets its level while it plays, not -inf or -70 (EBU R128 gates on 400 ms blocks, so a clip barely longer than one
+block measures as near silence).
 
 CLI: python3 tools/advkit/audio.py <file>...                prints each file's loudness (LUFS) and true peak (dBTP)
-     python3 tools/advkit/audio.py --check <scenario.json>   measures every sound the scenario plays against the
-                                                             loudness table (TARGETS), as heard; exit 1 if any is off
+     python3 tools/advkit/audio.py --check <scenario.json> [--views PREFIX] [--exclude PREFIX[,PREFIX]]
+                                                             measures every sound the scenario plays against the
+                                                             loudness table (TARGETS), as heard; exit 1 if any is off.
+                                                             --views/--exclude keep it to the sounds the rooms in
+                                                             scope play (the validator passes its own scope on)
 Needs ffmpeg (and NumPy for master_array).
 
 The loudness table (the one every doc points to: the agent guide, Sound and Voices). "Heard" is the file's loudness
 plus the gain the player plays it at, 20 x log10(volume): voices at 0.9, effects at 0.5, room beds at 0.35, music at
-setting.music_volume (default 0.3), footsteps at their `volume` (default 0.4).
+setting.music_volume (default 0.3), footsteps at their `volume` (default 0.4). Roles: a line in style "radio" is a
+radio line (a voice over a speaker); "comms" is the hero on his own helmet radio, so it is a voice, unless its
+`speaker` is someone else. Cutscene lines (lines[] with a voice) are read the same way, by their style.
 
     role        master the file to           plays at         heard (checked)
     voice       -16 LUFS                     0.9              -18 to -15.5
-    radio line  -25.5 (style radio/comms)    0.9              -28 to -24
+    radio line  -25.5 (style radio, or comms  0.9              -28 to -24
+                 said by someone not the hero)
     effect      about -18 (-23 to -15)       0.5              -29 to -21
     room bed    -20 alone, -30 under music   0.35             -40 to -28
     music       -20 to -26                   music_volume     -38 to -28 (Tilly -34 at 0.2, Isolation about -33)
@@ -34,12 +42,16 @@ import subprocess
 import sys
 import tempfile
 
-__all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "sounds_by_role", "check"]
+__all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "SHORT_SECS", "sounds_by_role", "check"]
 
 # heard loudness (file LUFS + 20 log10(playback volume)) each role must land in, and the player's playback volume
 TARGETS = {"voice": (-18.0, -15.5), "radio": (-28.0, -24.0), "effect": (-29.0, -21.0), "bed": (-40.0, -28.0),
            "music": (-38.0, -28.0), "footsteps": (-42.0, -27.0)}
 GAIN = {"voice": 0.9, "radio": 0.9, "effect": 0.5, "bed": 0.35}
+# clips shorter than this are measured looped (R128 integrates over 400 ms blocks: a 0.42 s clip read -70 LUFS)
+SHORT_SECS = 1.2
+# the names the player itself plays from setting.sounds (always in scope)
+ENGINE_SOUNDS = ("room_transition", "item_pickup", "discovery", "score", "combine", "noise", "death", "win", "intro_voice")
 
 
 def _probe(path):
@@ -56,17 +68,20 @@ def _seconds(path):
     return float(out or 0)
 
 
-def lufs(path, short=None, min_secs=1.2):
-    """Integrated loudness in LUFS. A clip shorter than 0.4 s (or with short=True) is looped to `min_secs` first."""
+def lufs(path, short=None, min_secs=2.4):
+    """Integrated loudness in LUFS. A clip shorter than SHORT_SECS (or with short=True) is also measured looped to
+    `min_secs`, and the louder reading counts: R128's 400 ms gating reads a 0.42 s squelch as -70 (looped: -21), while
+    looping a 0.84 s line adds its padding and reads about 1 dB low (straight: right)."""
     if short is None:
-        short = _seconds(path) < 0.4
+        short = _seconds(path) < SHORT_SECS
+    straight = _probe(path)[0]
     if not short:
-        return _probe(path)[0]
+        return straight
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "loop.wav")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", path, "-t", str(min_secs),
                         wav], check=True)
-        return _probe(wav)[0]
+        return max(straight, _probe(wav)[0])
 
 
 def peak(path):
@@ -78,7 +93,7 @@ def master(src, dst, lufs_target=-18.0, limit=0.84, channels=1, bitrate="128k", 
     """Level `src` to `lufs_target` LUFS under a limiter (`limit` is linear: 0.84 is about -1.5 dBTP), written to `dst`
     (format by extension; 44.1 kHz, `channels`). Measures, gains, limits and measures again (the limiter shaves a
     little) until within `tol`. Returns the measured loudness of `dst`."""
-    is_short = short if short is not None else _seconds(src) < 0.4
+    is_short = short if short is not None else _seconds(src) < SHORT_SECS
     gain = lufs_target - lufs(src, is_short)
     got = None
     for _ in range(tries):
@@ -105,42 +120,123 @@ def master_array(samples, sr, dst, lufs_target=-18.0, **kw):
         return master(wav, dst, lufs_target, **kw)
 
 
-def sounds_by_role(scn):
-    """{path: (role, playback volume)} for every sound a scenario plays (a path in two roles keeps the first)."""
+def _in_scope(views, exclude):
+    """A test for view ids: starts with one of `views` (a prefix or list; empty: every view), none of `exclude`."""
+    inc = [views] if isinstance(views, str) else list(views or [])
+    exc = [exclude] if isinstance(exclude, str) else list(exclude or [])
+    return lambda vid: (not inc or any(str(vid).startswith(p) for p in inc if p)) and not any(
+        str(vid).startswith(e) for e in exc if e)
+
+
+def _view_ids(x, out):
+    """Every view id a condition tree names (view_is / not_in_view)."""
+    if isinstance(x, list):
+        for v in x:
+            _view_ids(v, out)
+    elif isinstance(x, dict):
+        if x.get("type") in ("view_is", "not_in_view") and isinstance(x.get("view"), str):
+            out.add(x["view"])
+        for v in x.values():
+            _view_ids(v, out)
+    return out
+
+
+def _scoped(scn, views=None, exclude=None):
+    """The scenario cut to the rooms in scope: views, the objects in them, the patrols that sweep them, the events
+    not tied to rooms out of scope. Everything else (setting, cutscenes, phases, items) stays."""
+    ok = _in_scope(views, exclude)
+    vs = [v for v in scn.get("views", []) if ok(v.get("id", ""))]
+    keep = {o for v in vs for o in v.get("objects") or []}
+    out = dict(scn)
+    out["views"] = vs
+    out["objects"] = [o for o in scn.get("objects", []) if o.get("id") in keep]
+    out["patrols"] = [p for p in scn.get("patrols", []) or []
+                      if any(ok(r) for st in p.get("stops") or p.get("route") or [] if isinstance(st, dict)
+                             for r in (st.get("views") or [st.get("view")]) if r)]
+    out["events"] = [e for e in scn.get("events", []) or []
+                     if not (ids := _view_ids(e.get("trigger"), set())) or any(ok(v) for v in ids)]
+    st = dict(scn.get("setting") or {})
+    st.pop("dev_skip", None)                                    # ?dev shortcuts: the player never hears them
+    out["setting"] = st
+    # systems kept only when the rooms in scope name them (a meter, cycle, widget or pursuer of the vent maze is out)
+    named = set()
+    _strings({k: v for k, v in out.items() if k not in _SYSTEMS}, named)
+    for k in _SYSTEMS:
+        if isinstance(scn.get(k), list):
+            out[k] = [x for x in scn[k] if not isinstance(x, dict) or x.get("id") in named]
+    return out
+
+
+_SYSTEMS = ("puzzle_widgets", "meters", "cycles", "pursuers")
+
+
+def _strings(x, out):
+    if isinstance(x, str):
+        out.add(x)
+    elif isinstance(x, list):
+        for v in x:
+            _strings(v, out)
+    elif isinstance(x, dict):
+        for v in x.values():
+            _strings(v, out)
+    return out
+
+
+def sounds_by_role(scn, views=None, exclude=None):
+    """{path: (role, playback volume)} for every sound a scenario plays (a path in two roles keeps the first).
+    `views`/`exclude` (view id prefixes) keep it to the rooms in scope; setting.sounds then counts only the names
+    the player itself plays (ENGINE_SOUNDS) and those the rooms in scope name."""
+    scoped = views or exclude
+    if scoped:
+        scn = _scoped(scn, views, exclude)
     out = {}
     st = scn.get("setting") or {}
+    named = st.get("sounds") or {}
+    said = set()
 
     def add(path, role, vol=None):
         for p in ([path] if isinstance(path, str) else path or []):
             if isinstance(p, str) and p and p not in out:
                 out[p] = (role, GAIN.get(role, 1.0) if vol is None else vol)
 
+    def role_of(x):
+        style = x.get("style")
+        if style == "radio":
+            return "radio"
+        hero = (scn.get("character") or {}).get("name")
+        if style == "comms" and x.get("speaker") and x.get("speaker") != hero:
+            return "radio"                                     # someone else on the hero's comms
+        return "voice"                                         # comms: the hero on his own helmet radio
+
     def walk(x):
         if isinstance(x, list):
             for v in x:
                 walk(v)
             return
+        if isinstance(x, str):
+            if x in named:
+                said.add(x)
+            return
         if not isinstance(x, dict):
             return
         t = x.get("type")
         if t == "message" and x.get("voice"):
-            add(x["voice"], "radio" if x.get("style") in ("radio", "comms") else "voice")
+            add(x["voice"], role_of(x))
         elif t == "game_over":
             add(x.get("voice"), "voice"); add(x.get("sound"), "effect")
         elif t == "play_sound":
             add(x.get("sound"), "effect")
-        elif not t and isinstance(x.get("text"), str):            # a hint
-            add(x.get("voice"), "voice"); add(x.get("nudge_voice"), "voice")
+        elif not t and isinstance(x.get("text"), str):            # a hint, a cutscene line, a tutorial step
+            add(x.get("voice"), role_of(x)); add(x.get("nudge_voice"), "voice")
         if isinstance(x.get("items"), list) and x.get("voice"):  # a combination
             add(x["voice"], "voice")
         for k in ("sound", "fail_sound", "enter_sound"):
             if t is None and isinstance(x.get(k), str) and x.get(k).startswith("audio/"):
                 add(x[k], "effect")
-        for v in x.values():
-            walk(v)
+        for k, v in x.items():
+            if k != "sounds" or x is not st:
+                walk(v)
 
-    for v in (st.get("sounds") or {}).values():
-        add(v, "effect")
     if st.get("music"):
         add(st["music"], "music", st.get("music_volume", 0.3))
     add(st.get("ambient_audio"), "bed")
@@ -155,18 +251,22 @@ def sounds_by_role(scn):
         if isinstance(wfs, dict):
             add(wfs.get("sounds"), "footsteps", wfs.get("volume", 0.4))
     walk(scn)
+    for name, v in named.items():
+        if not scoped or name in ENGINE_SOUNDS or name in said:
+            add(v, "voice" if name == "intro_voice" else "effect")
     return out
 
 
-def check(scenario_path, log=print):
-    """Measure every sound the scenario plays against TARGETS, as heard. Returns the list of problems (empty: all in)."""
+def check(scenario_path, log=print, views=None, exclude=None):
+    """Measure every sound the scenario plays (in the rooms in scope: `views`/`exclude`, view id prefixes) against
+    TARGETS, as heard. Returns the list of problems (empty: all in)."""
     import json
     import math
     root = os.path.dirname(os.path.abspath(scenario_path))
     with open(scenario_path, encoding="utf-8") as f:
         scn = json.load(f)
     bad = []
-    rows = sorted(sounds_by_role(scn).items(), key=lambda kv: (kv[1][0], kv[0]))
+    rows = sorted(sounds_by_role(scn, views, exclude).items(), key=lambda kv: (kv[1][0], kv[0]))
     for path, (role, vol) in rows:
         full = os.path.join(root, path)
         if not os.path.exists(full):
@@ -183,7 +283,9 @@ def check(scenario_path, log=print):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--check"]:
-        problems = check(sys.argv[2])
+        a = sys.argv[3:]
+        opt = lambda k: [p for i, x in enumerate(a[:-1]) if x == k for p in a[i + 1].split(",") if p]
+        problems = check(sys.argv[2], views=opt("--views"), exclude=opt("--exclude"))
         print(f"\n{len(problems)} sound(s) off the loudness table" + ("" if not problems else ":\n  " + "\n  ".join(problems)))
         sys.exit(1 if problems else 0)
     for f in sys.argv[1:]:

@@ -61,6 +61,18 @@ export interface Metadata {
     /** A character → phrases its lines must never use (tools/lint/characters.mjs): a line is about it when it names
      *  it (the key or one of `names`), sits on one of its `objects`, or is spoken by it. */
     characters?: Record<string, { names?: string[]; objects?: string[]; forbid: string[] }>;
+    /** An object id → why its Hand/use stand spot is right as it is (tools/lint/stand-spot.mjs skips it). */
+    stand_spot?: Record<string, string>;
+    /** An animated sprite object id → why a click may hide it with nothing to carry it off (tools/lint/vanish.mjs). */
+    vanish?: Record<string, string>;
+    /** The words the --showcase words-vs-picture check looks for in Look and entry lines gated on a flag ("dark",
+     *  "open", "gone"…), replacing its default list; false turns the check off (tools/lint/words-picture.mjs). */
+    change_words?: string[] | false;
+    /** A flag → why such a line may name it with nothing in the room's picture reading it (tools/lint/words-picture.mjs). */
+    words_picture?: Record<string, string>;
+    /** An item id → the object ids it should answer with its own use_item, not the generic fallback
+     *  (tools/lint/item-coverage.mjs warns on a pair with none), e.g. {"magnet": ["lantern"]}. */
+    item_affinity?: Record<string, string[]>;
   };
 }
 
@@ -197,6 +209,10 @@ export interface Setting {
    *  box) or "box" (a Sierra-style talk box: a translucent dark panel with a thin double border, sized to the words,
    *  the speaker's name at its top left). */
   subtitle_style?: 'band' | 'soft' | 'box';
+  /** Who speaks, by name (message.speaker, show_dialogue.speaker) → their portrait. A line with a `speaker` and no
+   *  `portrait` of its own is framed with its speaker's portrait: the first `variants` entry whose `when` holds, else
+   *  `portrait`. The box names the speaker by the portrait's `name` (default: the key). See SCENARIO_SCHEMA → Portraits. */
+  speakers?: Record<string, SpeakerDef>;
   /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
    *  early (the journal keeps every line). Default: no limit. */
   subtitle_max_lines?: number;
@@ -248,6 +264,10 @@ export interface Setting {
    *  Absent or false = off (look from anywhere). A view's `look_range` and an object's own win over it. Exits,
    *  `walk_to: false` objects, non-walking views and a hero in hiding are exempt. See SCENARIO_SCHEMA → Look range. */
   look_range?: number | false;
+  /** Walking views: the default talk range (game units), found and measured like look_range: a Talk on a thing
+   *  farther than this walks him up to it first, then the talk runs. Absent or false = off (talk from anywhere).
+   *  A view's and an object's own `talk_range` win over it. See SCENARIO_SCHEMA → Talk range. */
+  talk_range?: number | false;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
    *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps
@@ -584,6 +604,8 @@ export interface View {
   fallbacks?: Fallbacks;
   /** This view's default look range (game units), over setting.look_range; false = look from anywhere here. */
   look_range?: number | false;
+  /** This view's default talk range (game units), over setting.talk_range; false = talk from anywhere here. */
+  talk_range?: number | false;
   /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
@@ -734,6 +756,13 @@ export interface Condition {
 }
 
 /** A talking head (Sierra style) beside a line or a conversation: a picture of who is speaking. */
+/** setting.speakers: one character's talking head. */
+export interface SpeakerDef {
+  portrait?: string | Portrait;
+  /** Other faces for this speaker, by condition (a night face): the first whose `when` holds wins. */
+  variants?: { when?: Condition[]; portrait: string | Portrait }[];
+}
+
 export interface Portrait {
   /** The picture (relative to the scenario folder). */
   image: string;
@@ -768,6 +797,9 @@ export interface Effect {
   text?: string;
   flag?: string;
   value?: string;
+  /** set_flag: a number added to the flag's numeric value (absent or not a number counts as 0) instead of `value`:
+   *  a counter (the day number in a status line). See SCENARIO_SCHEMA → Effect Types. */
+  add?: number;
   /** show_object/hide_object/...: the object. start_hiding: a hidden pass_through sprite object to show in his place
    *  while he hides (lying in a bunk); it is put away by itself whenever hiding ends (walking, a physical action, stop_hiding). */
   object?: string;
@@ -781,6 +813,9 @@ export interface Effect {
   reason?: string;
   /** game_over: heading for the end screen. */
   title?: string;
+  /** game_over: parts added after `reason` on the end card, each where its `when` holds (in order, joined with a space):
+   *  an ending that remembers what the player did, in one effect instead of a tree of endings. `voice` stays on `reason`. */
+  epilogue?: { when?: Condition[]; text: string }[];
   seconds?: number;
   effects?: Effect[];
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
@@ -896,7 +931,8 @@ export interface Effect {
    *  cutting off the line being said: an urgent warning. Lines the player's click brings always say at once.
    *  See SCENARIO_SCHEMA → Timed lines wait their turn. */
   interrupt?: boolean;
-  /** message: who says the line. The "box" subtitle style names them at the top left of the talk box (a portrait's
+  /** message and show_dialogue: who says the line (or asks the question). With no `portrait` of its own, the line is
+   *  framed with the speaker's `setting.speakers` portrait. The "box" subtitle style names them at the top left of the talk box (a portrait's
    *  `name` is used when this is unset). A line with a `speaker` (or a `portrait`) other than `character.name` is
    *  someone else's: the player's mouth stays still on it. */
   speaker?: string;
@@ -924,6 +960,9 @@ export interface Interaction {
   then: Effect[];
   response?: string;
   noise?: number;
+  /** Done where he is: while he hides (lying in a bunk), this interaction neither stands him up nor walks him to the
+   *  thing; he stays in his pose (a choice that should get him up says so with its own effects). */
+  in_place?: boolean;
 }
 
 /** A safety tether: a loose line from a fixed point (960x720) to the figure, following it as it moves and floats. */
@@ -1095,6 +1134,13 @@ export interface ScenarioObject {
   initial_state: string;
   initially_visible: boolean;
   hiding_spot?: boolean;
+  /** Derived visibility: the object is shown exactly while the object with this id is shown (and `visible_when`
+   *  holds). show_object/hide_object on it do nothing; it follows its leader (a body that goes with a face, the open
+   *  slot that goes with the tray). */
+  visible_with?: string;
+  /** With `visible_with`: shown only while these conditions hold too. Without it: shown while the object itself is
+   *  shown (show_object/hide_object) and these hold. */
+  visible_when?: Condition[];
   sprite?: ObjectSprite;
   shadow?: CharacterShadow;
   interactions: Interaction[];
@@ -1104,6 +1150,10 @@ export interface ScenarioObject {
    *  it; farther away, a Look walks him into range first. false = lookable from anywhere (a window, the sky). Wins
    *  over view.look_range and setting.look_range. See SCENARIO_SCHEMA → Look range. */
   look_range?: number | false;
+  /** Walking views: how close the hero must be to Talk to it (like look_range); farther away, a Talk walks him up
+   *  first. false = talk from anywhere (a voice through a wall, a radio). Wins over view.talk_range and
+   *  setting.talk_range. See SCENARIO_SCHEMA → Talk range. */
+  talk_range?: number | false;
   /** Walking views, sprite objects: "floor" = always under the character (rugs, grates), "front" = always over him, default sorted by base. */
   layer?: 'floor' | 'sorted' | 'front';
   /** A live camera picture of another room, drawn inside this object's hotspot box (a monitor painted on the wall). */
@@ -1430,6 +1480,10 @@ export interface CharacterConfig {
    *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. Either way a
    *  line someone else says (a `speaker` or `portrait` that isn't `name`) never moves it; `message.lip_sync` overrides. */
   lip_sync?: 'spoken' | 'always';
+  /** Which way he turns to say his own line while he stands with his back to us (facing up, after walking to a
+   *  thing): "side" (toward the middle of the room), "camera" (down), or "as_is" (default: he stays as he stands).
+   *  A pose, hiding or a set_character facing in the same click win. */
+  talk_facing?: 'side' | 'camera' | 'as_is';
 }
 
 export interface Footsteps {
