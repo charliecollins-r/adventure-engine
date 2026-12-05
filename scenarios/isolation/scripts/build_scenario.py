@@ -399,16 +399,21 @@ add(obj("food_slot", "Food Slot", "A steel flap at waist height.", 807, 339, 51,
     I("use_item", M("Shoes is the man to give that to, and he only comes by with breakfast."), item="fixed_radio"),
 ], walk_to=AT_DOOR))
 
-add(obj("tray", "Breakfast Tray", "A grey plastic tray on the open slot.", 796, 464, 152, 115, [
+# The open slot's picture (build_props.py food_slot_open) takes no clicks: the tray's own hotspot is only the painted tray
+# at the bottom of the opening, so a click on it walks him to the door, side-on to the slot (owner: never his back to
+# us, never up by the toilet). Shown and hidden with the tray by the post-pass below.
+add(obj("tray_slot", "Food Slot", "The food slot, open.", 796, 464, 152, 115, [],
+        color=ITEMC, sprite=sp("food_slot_open", 304, 228, scale=0.5, filter="none", pass_through=True)))
+add(obj("tray", "Breakfast Tray", "A grey plastic tray on the open slot.", 730, 384, 140, 64, [
     I("look", M("Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil."), [ST("tray", "full")]),
-    # he eats at the slot side-on, then turns to face us as he talks (owner: end facing us, not the door)
+    # he eats at the slot side-on, facing it, then turns to face us as he talks (owner: never his back to us)
     I("hand", [SEQ(BEAT_([M("I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."),
                           ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"), HIDE("tray")]),
                    BEAT_(FACE_US, wait=1.0))], [NF("tray_kept")]),
     I("hand", [SEQ(BEAT_([M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_clank"), SS("tray", "eaten"), HIDE("tray")]),
                    BEAT_(FACE_US, wait=1.0))]),
     I("talk", M("\"Thank you, oatmeal.\" Manners cost nothing in here. Nothing does.")),
-], state="full", color=ITEMC, sprite=sp("food_slot_open", 304, 228, scale=0.5, filter="none")))
+], state="full", color=ITEMC, walk_to=AT_DOOR))
 # Shoes himself through the open slot (build_props.py shoes_in_slot): his shirt tail, belt and trousers fill the opening
 # while his face is at the window. Shown and hidden with his face by the post-pass below.
 add(obj("shoes_body", "Shoes", "Shoes's belt buckle, through the food slot.", 832, 466.7, 36, 70, [
@@ -801,7 +806,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", None, START,
-    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["tray", "shoes_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["tray_slot", "tray", "shoes_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
@@ -1898,6 +1903,8 @@ def _slot_body(lst):
                 lst.insert(i + 1, IF([ST("tray", "full")], [SHOW("shoes_body")])); i += 1
             elif t == "hide_object" and o in ("shoes_face", "tray"):
                 lst.insert(i + 1, HIDE("shoes_body")); i += 1
+            if t in ("show_object", "hide_object") and o == "tray":     # the open slot's picture goes with the tray
+                lst.insert(i + 1, (SHOW if t == "show_object" else HIDE)("tray_slot")); i += 1
             for v in e.values():
                 if isinstance(v, list): _slot_body(v)
                 elif isinstance(v, dict): _slot_body([v])

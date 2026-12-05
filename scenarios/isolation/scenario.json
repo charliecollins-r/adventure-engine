@@ -366,6 +366,10 @@
           },
           {
             "type": "hide_object",
+            "object": "tray_slot"
+          },
+          {
+            "type": "hide_object",
             "object": "toilet_paper_roll"
           },
           {
@@ -475,6 +479,10 @@
             "object": "shoes_body"
           },
           {
+            "type": "hide_object",
+            "object": "tray_slot"
+          },
+          {
             "type": "set_view",
             "view": "cell"
           }
@@ -541,6 +549,10 @@
           {
             "type": "hide_object",
             "object": "shoes_body"
+          },
+          {
+            "type": "hide_object",
+            "object": "tray_slot"
           },
           {
             "type": "set_view",
@@ -696,6 +708,10 @@
           {
             "type": "hide_object",
             "object": "shoes_body"
+          },
+          {
+            "type": "hide_object",
+            "object": "tray_slot"
           },
           {
             "type": "hide_object",
@@ -2930,6 +2946,7 @@
         "cell_door",
         "door_window",
         "food_slot",
+        "tray_slot",
         "tray",
         "shoes_body",
         "shoes_face",
@@ -6618,6 +6635,10 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
                       "type": "set_state",
                       "object": "tray",
                       "state": "eaten"
@@ -6769,6 +6790,10 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
                       "type": "set_state",
                       "object": "tray",
                       "state": "eaten"
@@ -6918,6 +6943,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "set_state",
@@ -7012,6 +7041,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -7072,6 +7105,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "hide_object",
@@ -7172,6 +7209,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -7232,6 +7273,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "hide_object",
@@ -7332,6 +7377,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -7392,6 +7441,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "hide_object",
@@ -9396,6 +9449,10 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
                       "type": "set_state",
                       "object": "tray",
                       "state": "eaten"
@@ -9488,6 +9545,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -9548,6 +9609,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "hide_object",
@@ -9842,9 +9907,9 @@
       }
     },
     {
-      "id": "tray",
-      "name": "Breakfast Tray",
-      "description": "A grey plastic tray on the open slot.",
+      "id": "tray_slot",
+      "name": "Food Slot",
+      "description": "The food slot, open.",
       "position": {
         "x": 796,
         "y": 464
@@ -9852,6 +9917,41 @@
       "size": {
         "width": 152,
         "height": 115
+      },
+      "visual": {
+        "color": "rgba(240,220,120,0.50)",
+        "label": "Food Slot"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/food_slot_open.png",
+        "frame_width": 304,
+        "frame_height": 228,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5,
+        "filter": "none",
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "right"
+        ]
+      }
+    },
+    {
+      "id": "tray",
+      "name": "Breakfast Tray",
+      "description": "A grey plastic tray on the open slot.",
+      "position": {
+        "x": 730,
+        "y": 384
+      },
+      "size": {
+        "width": 140,
+        "height": 64
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -9926,6 +10026,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     }
                   ]
                 },
@@ -9973,6 +10077,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     }
                   ]
                 },
@@ -10002,19 +10110,10 @@
           ]
         }
       ],
-      "sprite": {
-        "file": "sprites/food_slot_open.png",
-        "frame_width": 304,
-        "frame_height": 228,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.5,
-        "filter": "none",
-        "edge_ok": [
-          "top",
-          "right"
-        ]
+      "walk_to": {
+        "x": 750,
+        "y": 645,
+        "facing": "right"
       },
       "look_range": 190
     },
@@ -11005,6 +11104,10 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
                       "type": "set_state",
                       "object": "tray",
                       "state": "eaten"
@@ -11140,6 +11243,10 @@
                                 {
                                   "type": "hide_object",
                                   "object": "shoes_body"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "tray_slot"
                                 },
                                 {
                                   "type": "hide_object",
@@ -11562,6 +11669,10 @@
                         {
                           "type": "show_object",
                           "object": "tray"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "tray_slot"
                         },
                         {
                           "type": "play_sound",
@@ -12410,6 +12521,10 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
                       "type": "set_state",
                       "object": "tray",
                       "state": "eaten"
@@ -12545,6 +12660,10 @@
                                 {
                                   "type": "hide_object",
                                   "object": "shoes_body"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "tray_slot"
                                 },
                                 {
                                   "type": "hide_object",
@@ -12967,6 +13086,10 @@
                         {
                           "type": "show_object",
                           "object": "tray"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "tray_slot"
                         },
                         {
                           "type": "play_sound",
@@ -17994,6 +18117,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -18097,6 +18224,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -18197,6 +18328,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "hide_object",
@@ -19752,6 +19887,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -19832,6 +19971,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -19909,6 +20052,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "hide_object",
@@ -23971,6 +24118,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -24074,6 +24225,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -24174,6 +24329,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "hide_object",
@@ -25290,6 +25449,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -25370,6 +25533,10 @@
                     },
                     {
                       "type": "hide_object",
+                      "object": "tray_slot"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "shoes_face"
                     },
                     {
@@ -25447,6 +25614,10 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray_slot"
                     },
                     {
                       "type": "hide_object",
@@ -25590,6 +25761,10 @@
             {
               "type": "hide_object",
               "object": "shoes_body"
+            },
+            {
+              "type": "hide_object",
+              "object": "tray_slot"
             },
             {
               "type": "play_sound",
