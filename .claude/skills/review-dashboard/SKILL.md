@@ -1,6 +1,6 @@
 ---
 name: review-dashboard
-description: Run the six-persona review panel on every showcase scenario (The Harvest, Tilly and the Attic Door, Isolation), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per scenario, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across scenarios, or "where are we".
+description: Run the six-persona review panel on every game component (the showcase scenarios The Harvest, Tilly and the Attic Door, Isolation, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across scenarios, or "where are we".
 ---
 
 # Review dashboard
@@ -12,9 +12,16 @@ next. This skill runs the review panel on each scenario, saves the results as da
 least 8 out of 10. Yellow: playable, but held back by something only the owner can supply (a picture, a recording).
 Red: anything else.
 
-## 1. Which scenarios
+## 1. Which game components
 
-The showcase set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `isolation`. **The Harvest's scope is the playable opening and the first floor only** (the owner's call): its reviews and fixes stop at the vent; the maze and beyond are out of scope until the owner says otherwise. A scenario whose
+The dashboard calls each reviewed thing a **game component** (the owner's name; the data collections keep their old
+`scenarios` names, so nothing breaks). The set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `isolation`,
+then `menu` ("Menu and splash screen", `kind: "component"`, order 4): the splash, the main menu's two doors and Exit
+with their UI sounds, the Play an adventure grid (`AdventureCard`, `cover_video` on hover), the Build page
+(`BuildMatrix`, guides, `DocsViewer`) and the under-construction notice; code in `client/src/components/ScenarioLoader.tsx`,
+`AdventureCard.tsx`, `BuildMatrix.tsx`, `DocsViewer.tsx`, `FitBox.tsx`, `client/src/uiSound.ts` and `client/public/menu/`.
+It has no rooms, no win and no `act`; its reviews live in `reviews/menu/` like a scenario's, reviewed in addition to
+the scenarios, never instead of them. Its "last commit" is the last commit touching those paths. **The Harvest's scope is the playable opening and the first floor only** (the owner's call): its reviews and fixes stop at the vent; the maze and beyond are out of scope until the owner says otherwise. A scenario whose
 `reviews/<id>/latest.json` is newer than its last commit under `scenarios/<id>/` doesn't need a new run (nothing
 changed since); say so and reuse it, unless the owner asked for a fresh run.
 
@@ -30,6 +37,16 @@ The panel reviews what a player sees, never the agent's opinion. For each scenar
 - **A tour**: every room in every state, every person and pose, every death and the win.
 - **The script dump**: every line with its location and conditions, and the scenario's `design.md`.
 - **The audio facts**: every file, where it plays, length, measured loudness.
+
+**The menu component** has no playthrough. Its material is Playwright screenshots (deviceScaleFactor 1) at 1920x1080
+and a phone width (390x844): the splash at several moments of its reveal (0.3, 0.9, 1.5, 2.1, 2.8, 4 s), just after the
+first click (and whether it went full screen), the doors and each door hovered, the adventure grid with each card
+hovered (does its `cover_video` play?), each Build tab and two guides in the reader; a reduced-motion pass; the
+keyboard order (Tab, Enter, Escape) on the doors and on each page; console errors and horizontal overflow; and the UI
+sounds' and the menu music's loudness as heard (file LUFS + 20 log10 of the volume they play at). The personas read it as
+a front door: the Veteran asks whether it feels like a Sierra-era front end and gets you into a game fast, the Builder
+whether the Build page sells and explains the platform, the AI Agent whether an agent could find what it needs from
+it, and Art and Sound is extra strict on overlap, legibility, proportions, crispness and loudness.
 
 ## 3. Run the panel
 
@@ -141,7 +158,7 @@ The dashboard is the Data artifact **Adventure Progress**, https://claude.ai/art
 reads four collections of saved rows, written with the `ArtifactData` tool (`url` above), so the owner sees work as it
 happens:
 
-- `data/progress/scenarios/<id>`: `{order, title, light: green|yellow|red|none, state: processing|done|queued,
+- `data/progress/scenarios/<id>` (one per game component; the page heads them "Game components"): `{order, title, kind?, light: green|yellow|red|none, state: processing|done|queued,
   step: 0-5 (Built, Script audit, Round 1, Round 2, Round 3, Report), stage, why, next}`. Set `state: processing` and
   the `stage` the moment a scenario's run starts, and update it at every step.
 - `data/progress/scores/<id>-<round>-<persona>`: `{scenario, round, persona, score, potential, ready, verdict}`.

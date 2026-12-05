@@ -1,0 +1,522 @@
+{
+  "scenario": "menu",
+  "title": "Menu and splash screen",
+  "kind": "component",
+  "date": "2026-12-05",
+  "commit": "39fd22c",
+  "round": 1,
+  "status": "red",
+  "average": 7.5,
+  "panel_note": "Round 1 was run by one reviewer agent playing the six personas in turn from the same material (no sub-agent tool in that session); a later round should use six independent reviewers.",
+  "being_reworked": "The Build page's layout (filling the screen, an agent prompt that collapses and expands) is being reworked by another agent at the owner's request; the panel saw the page before that rework and does not count those two issues here.",
+  "material": "Playwright screenshots at 1920x1080 and 390x844 (splash at 0.3/0.9/1.5/2.1/2.8/4 s, after the click, doors and hovers, the grid and each card hovered, the three Build tabs, two guides), reduced motion, keyboard order, UI sound loudness (ffmpeg ebur128), the code (ScenarioLoader, AdventureCard, BuildMatrix, DocsViewer, FitBox, uiSound).",
+  "why": "Round 1: average 7.50. Critic 7.6 (under the bar of 8), Veteran 8.1 and Casual 7.8 say ready; Builder 7.4, Art and Sound 7.2 and AI Agent 6.9 do not. Agent work: The Harvest's name cut to 'T' on phones, the door words over the paintings, keyboard focus behind open pages, the Build page's 42 vs 43, the guide reader on phones, the agent guide in the app, a menu browser suite. Owner: a wide splash painting and a title theme of the platform's own.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.6,
+      "potential": 8.5,
+      "ready": true,
+      "verdict": "Yes, I'd show it to anyone: a confident, handsome front door whose title reveal and two painted doors feel like a real game's; it misses an 8 because the very first picture is a stretched blur, the music is borrowed from one game, and the phone menu loses the showcase's name.",
+      "improvements": [
+        {
+          "title": "Paint the splash its own wide picture",
+          "detail": "The splash shows the 895x1200 portrait gallery painting (the Play door's art) stretched to 1920x1080 under a 2 px blur and 45% brightness: about 2.1x upscaled, so it reads as a soft smear behind the title box rather than a painting. A 16:9 painting made for it, calm in the centre where the box sits, would make the first second of the platform look as crafted as the games.",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The first screen's painting is a stretched, blurred portrait picture.",
+          "where": "Splash: ART.community in ScenarioLoader.tsx (styles.splashArt)",
+          "fix": "- The owner paints one 1920x1080 picture from the prompt below.\n- The agent installs it as client/public/menu/splash.webp, points the splash at it and lowers the blur.",
+          "prompt": "A wide 16:9 painting, 1920x1080, in the exact style of the attached picture: 2D gouache in the manner of 1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit wood and gold, saturated colour with blue and purple in the shadows. The same place as the attached picture, seen wider: a long carved-wood gallery of an adventurer's museum, its walls hung with framed paintings that are each a window onto a different adventure world (a storm-lit lighthouse, a sailing ship at sunset, a floating island, a jungle temple, an underwater city, a snowy clock-tower town, an Egyptian tomb), a brass telescope on a stand in the right foreground. Keep the centre third of the frame calm and darker (plain panelled wall and soft shadow from about 35% to 65% across and 35% to 65% down), because a title box sits there. Even lighting across the width, no single bright spot in the centre. No people, no living creatures. No text, no numbers or labels, no frames around the whole picture.",
+          "attach": [
+            {
+              "label": "The gallery painting the splash uses now (style reference)",
+              "path": "client/public/menu/community.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the splash at 1920x1080 (the portrait gallery painting stretched and blurred)",
+              "path": "screenshots/1920_01_splash_4000ms.webp",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture into this chat; the agent saves it as client/public/menu/splash.webp, wires the splash to it and checks the title box over it at 1920 and phone widths.",
+          "prompt_label": "Prompt (Gemini)"
+        },
+        {
+          "title": "A title theme of the platform's own",
+          "detail": "The menu's music is The Harvest's menu_stargazer (metadata.menu_audio of the showcase): a sci-fi horror bed under a front door that also sells a kids' attic escape and a prison break. It is mixed well (heard about -31 LUFS under the UI sounds), but it belongs to one game. A gentle, wonder-first theme would fit all three and the Build door.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The front door plays one game's music, The Harvest's.",
+          "where": "ScenarioLoader.tsx menuAudioUrl (featured.menuAudio); a new client/public/menu/title_theme.mp3",
+          "fix": "- The owner makes the loop from the prompt (or picks a licensed track).\n- The agent masters it with advkit.audio.master to the music target and makes it the menu's own, with the showcase's menu_audio only as a fallback.",
+          "prompt": "A 75-second seamless loop for the title screen of a free point-and-click adventure game platform, in the spirit of early-90s Sierra and LucasArts title themes played on warm live instruments: a gentle harp and celesta melody over soft strings and a low woodwind, wonder and invitation rather than danger, around 80 bpm, D major turning to B minor in the middle, no drums, no vocals, quiet enough to sit under menu sounds, ending so it loops back to its start without a gap.",
+          "attach": [],
+          "result": "Drop the file into this chat; the agent trims the loop point, masters it and wires it as the menu's own theme.",
+          "prompt_label": "Prompt (music generator)"
+        },
+        {
+          "title": "Let the splash say something in its first second",
+          "detail": "For the first ~1.5 s of the 3.6 s reveal the screen is a near-black dissolve (the 900 ms frame is almost all black squares). It is stylish once, but the first impression of the platform is darkness; the title should be readable within a second, with the border and typed line finishing after.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first second and a half of the splash is almost black.",
+          "where": "Splash reveal timings (SPLASH_CSS in ScenarioLoader.tsx)",
+          "fix": "- Start the title wipe at about 0.6 s instead of 1.65 s and keep the dissolve under it; total stays about 3 s.\n- A click still finishes it at once.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Don't cut The Harvest's name to one letter on a phone",
+          "detail": "At 390 px the Play door's picks list shows 'T' for The Harvest: the SHOWCASE and UNDER CONSTRUCTION chips sit on the same flex row as the title and squeeze it to one character. The first adventure a phone player is told to start with has no name.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "On a phone, the showcase's name on the Play door shows as a single letter.",
+          "where": "Main menu, Play door picks (ScenarioLoader.tsx, AdventureChip in AdventureCard.tsx)",
+          "fix": "- Let the chip row wrap: title on its own line (min-width: 0 and no shrink on the title, flex-wrap on the row), badges under it at narrow widths.\n- Check at 390 and 360 px with the menu screenshot script.",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: the menu at phone width (The Harvest's title cut to \"T\")",
+              "path": "screenshots/phone_03_menu.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.1,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "Ready: it feels like a Sierra-era front end (a gold title box, then a choice) and it is fast, two key presses from the splash to playing the showcase; I'd like a Continue on the front and the keyboard kept on the page I can see.",
+      "improvements": [
+        {
+          "title": "A Continue on the front door",
+          "detail": "Every Sierra title screen offered Restore. Here a returning player has to pick the adventure and then find its own load; the menu doesn't know which game they were in. A small 'Continue: Tilly and the Attic Door' line under the doors (from the last save the engine already keeps) would make coming back one click.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "A returning player can't pick up where they left off from the menu.",
+          "where": "Main menu foot (ScenarioLoader.tsx); the engine's saves/checkpoints",
+          "fix": "- Remember the last adventure played and whether it has a save (localStorage is enough).\n- Show 'Continue: <title>' beside Exit; Enter on the menu continues when there is one.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Keep the keyboard on the page you are looking at",
+          "detail": "With Play an adventure open, Tab first visits the Build door and Exit hidden behind the page (focus disappears for two presses), then Back. After the splash, focus stays on the body, so the first Tab does nothing visible. Escape and Enter work well.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Tab walks through invisible doors behind the open page, and after the splash nothing has focus.",
+          "where": "ScenarioLoader.tsx: data-doors and data-menu-foot while a section is open; leaveSplash",
+          "fix": "- Set inert (and aria-hidden) on the doors and the foot while a section is open.\n- Focus Back (or the first card's Play) when a page opens, and the door you came from when it closes.\n- After the splash, focus the Play door.",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: keyboard focus on the adventure grid",
+              "path": "screenshots/kb_grid_focus.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        },
+        {
+          "title": "Say 'Steam Workshop: coming soon' once",
+          "detail": "It appears on the Play door ('Steam Workshop coming soon.'), in the grid's intro line and again as a whole dashed card. Three mentions of a thing that doesn't exist make the front door feel like a brochure.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "'Steam Workshop coming soon' is said three times.",
+          "where": "Play door picks, Play an adventure header line and the Steam Workshop card (ScenarioLoader.tsx)",
+          "fix": "- Keep the card, drop the line on the door and shorten the header to 'Every adventure made with Adventure Engine.'",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 7.8,
+      "potential": 8.6,
+      "ready": true,
+      "verdict": "Ready: I knew what to click at every step and the cards tell me how long and how hard each game is; a few small things felt off (one card name gone on my phone, a backwards About arrow, a dark start).",
+      "improvements": [
+        {
+          "title": "Don't cut The Harvest's name to one letter on a phone",
+          "detail": "At 390 px the Play door's picks list shows 'T' for The Harvest: the SHOWCASE and UNDER CONSTRUCTION chips sit on the same flex row as the title and squeeze it to one character. The first adventure a phone player is told to start with has no name.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "On a phone, the showcase's name on the Play door shows as a single letter.",
+          "where": "Main menu, Play door picks (ScenarioLoader.tsx, AdventureChip in AdventureCard.tsx)",
+          "fix": "- Let the chip row wrap: title on its own line (min-width: 0 and no shrink on the title, flex-wrap on the row), badges under it at narrow widths.\n- Check at 390 and 360 px with the menu screenshot script.",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: the menu at phone width (The Harvest's title cut to \"T\")",
+              "path": "screenshots/phone_03_menu.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        },
+        {
+          "title": "Tidy the card's small print",
+          "detail": "On every card 'About ▴' points up while the panel is closed; 'POINTS TO EARN' wraps to two lines, so the three stat columns don't line up across cards (Tilly's row sits 5 px higher).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The About arrow points the wrong way and the stat labels wrap unevenly.",
+          "where": "AdventureCard.tsx (data-made-toggle, the stats row)",
+          "fix": "- ▾ when closed, ▴ when open.\n- Label 'Points' (or keep labels to one line with white-space: nowrap) so the rows align.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Tell me what the difficulty and the stars mean",
+          "detail": "Each card shows '8/10' and a row of ten stars for difficulty. Stars usually mean rating, so a casual player reads The Harvest as 'rated 8' and Tilly as 'rated 2'. A word next to it ('Hard', 'Easy, for kids') reads at a glance.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Difficulty stars read as a review score.",
+          "where": "AdventureCard.tsx difficulty stat",
+          "fix": "- Replace the ten stars with a short word (Easy / Medium / Hard) and a 1-5 pip bar, or label the stars 'harder →'.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Keep the keyboard on the page you are looking at",
+          "detail": "With Play an adventure open, Tab first visits the Build door and Exit hidden behind the page (focus disappears for two presses), then Back. After the splash, focus stays on the body, so the first Tab does nothing visible. Escape and Enter work well.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Tab walks through invisible doors behind the open page, and after the splash nothing has focus.",
+          "where": "ScenarioLoader.tsx: data-doors and data-menu-foot while a section is open; leaveSplash",
+          "fix": "- Set inert (and aria-hidden) on the doors and the foot while a section is open.\n- Focus Back (or the first card's Play) when a page opens, and the door you came from when it closes.\n- After the splash, focus the Play door.",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: keyboard focus on the adventure grid",
+              "path": "screenshots/kb_grid_focus.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.4,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Not yet: the Build page sells the idea well ('JSON + images + audio, that's it', the agent prompt, the capability map), but it contradicts its own numbers, starts me on the wrong tab, and its guides send me off to GitHub or into a reader with no way back on a phone. (Its layout, filling the screen and a collapsible agent prompt, is being reworked already at the owner's request.)",
+      "improvements": [
+        {
+          "title": "Say the same numbers twice",
+          "detail": "The Build page header says 42 working effects and 22 working conditions; the panel right below says 43 effects and 23 conditions. Both are true (one counts the schema rows, one the working ones) but a reader sees the page contradict itself.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Build page says 42 effects at the top and 43 just below.",
+          "where": "Build page: BUILD_NUMBERS (ScenarioLoader.tsx) and the effects/conditions headings in BuildMatrix.tsx",
+          "fix": "- Show the working count in both places, with the specified-not-working ones as a note ('43 in the schema, 42 working').\n- Better: derive both from tools/schema-keys.json so they can't drift (see the AI Agent's card).",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: Build page, What you can make (42/22 at the top, 43/23 below)",
+              "path": "screenshots/1920_09_build_make.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        },
+        {
+          "title": "Put START HERE where people start",
+          "detail": "The Build page opens on 'Two ways to build', but the START HERE badge is on the second tab, 'What you can make'. A builder doesn't know which to read first.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The START HERE badge is on the second tab, not the one that opens first.",
+          "where": "Build page tabs (BUILD_TABS, buildTab default in ScenarioLoader.tsx; BuildMatrix.tsx header)",
+          "fix": "- Either open on What you can make, or move the badge (and its words) to the tab that opens first.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Let the guide reader find its way home on a phone",
+          "detail": "DocsViewer hides its whole nav under 760 px (display: none), so on a phone a guide has no way to another guide or back to the menu. On a desktop the brand link reloads the page and replays the splash. Guides also open in a new tab.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "On a phone a guide is a dead end: no list of guides, no way back.",
+          "where": "client/src/components/DocsViewer.tsx (nav, media query at 760 px)",
+          "fix": "- Under 760 px show a compact top bar instead: '‹ Menu' and a select of the guides.\n- Make the menu link skip the splash (it has been seen).",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: a guide at phone width (no way to another guide or back)",
+              "path": "screenshots/phone_10_guide_builder.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        },
+        {
+          "title": "Make the capability map readable",
+          "detail": "BuildMatrix's genre grid is 11-12 px text with greyed-out rows ('Keypads and rhythm locks', 'Running out', 'Patrols and cameras') at about 2:1 contrast, and 'Cutscenes and a playable prolo…' is cut off. It is the page's most persuasive part and the hardest to read at 1920.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The capability map's small, dim text is hard to read.",
+          "where": "client/src/components/BuildMatrix.tsx",
+          "fix": "- Raise the row labels to 13-14 px and the dimmed rows to at least 3:1 (they mean 'not in this genre', not 'disabled').\n- Let the first column wrap instead of truncating.",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: Build page, What you can make (42/22 at the top, 43/23 below)",
+              "path": "screenshots/1920_09_build_make.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        },
+        {
+          "title": "Show one adventure's JSON beside its card",
+          "detail": "The 'whole idea in one interaction' snippet is great; the next question is 'what does a whole room look like?'. A 'See how Tilly is built' link that opens Tilly's scenario.json (or its generator) in the reader would prove the pitch with a real, finished game.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Nothing on the Build page shows a whole real adventure's file.",
+          "where": "Build page, Two ways to build (ScenarioLoader.tsx); DocsViewer",
+          "fix": "- Add 'See how Tilly is built' under the example: open scenarios/tilly-and-the-attic-door/scenario.json (pretty-printed, the first room) in the reader.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.2,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Not yet: the doors are lovely and the UI sounds are well judged, but the first picture is a stretched blur, the door words fight the paintings, the phone menu loses a title and only one card moves.",
+      "improvements": [
+        {
+          "title": "Paint the splash its own wide picture",
+          "detail": "The splash shows the 895x1200 portrait gallery painting (the Play door's art) stretched to 1920x1080 under a 2 px blur and 45% brightness: about 2.1x upscaled, so it reads as a soft smear behind the title box rather than a painting. A 16:9 painting made for it, calm in the centre where the box sits, would make the first second of the platform look as crafted as the games.",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The first screen's painting is a stretched, blurred portrait picture.",
+          "where": "Splash: ART.community in ScenarioLoader.tsx (styles.splashArt)",
+          "fix": "- The owner paints one 1920x1080 picture from the prompt below.\n- The agent installs it as client/public/menu/splash.webp, points the splash at it and lowers the blur.",
+          "prompt": "A wide 16:9 painting, 1920x1080, in the exact style of the attached picture: 2D gouache in the manner of 1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit wood and gold, saturated colour with blue and purple in the shadows. The same place as the attached picture, seen wider: a long carved-wood gallery of an adventurer's museum, its walls hung with framed paintings that are each a window onto a different adventure world (a storm-lit lighthouse, a sailing ship at sunset, a floating island, a jungle temple, an underwater city, a snowy clock-tower town, an Egyptian tomb), a brass telescope on a stand in the right foreground. Keep the centre third of the frame calm and darker (plain panelled wall and soft shadow from about 35% to 65% across and 35% to 65% down), because a title box sits there. Even lighting across the width, no single bright spot in the centre. No people, no living creatures. No text, no numbers or labels, no frames around the whole picture.",
+          "attach": [
+            {
+              "label": "The gallery painting the splash uses now (style reference)",
+              "path": "client/public/menu/community.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the splash at 1920x1080 (the portrait gallery painting stretched and blurred)",
+              "path": "screenshots/1920_01_splash_4000ms.webp",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture into this chat; the agent saves it as client/public/menu/splash.webp, wires the splash to it and checks the title box over it at 1920 and phone widths.",
+          "prompt_label": "Prompt (Gemini)"
+        },
+        {
+          "title": "Give the door words a calm place to sit",
+          "detail": "'I'M HERE TO PLAY', 'I'M HERE TO MAKE ONE' and 'BUILD YOUR OWN' are drawn straight over the busiest, brightest parts of the door paintings (the lantern and candle on the Build door, the telescope and frames on the Play door). The letter-spaced grey eyebrow is the hardest to read; on hover the drifting motes cross the text too.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The eyebrow lines and the Build title sit on the lantern and frames and are hard to read.",
+          "where": "Main menu doors: data-door-text over data-door-art (ScenarioLoader.tsx styles.doorText)",
+          "fix": "- Add a soft dark gradient behind the door text block (left to right and bottom up), strong enough for 4.5:1 on the eyebrow.\n- Brighten the eyebrow colour a step.\n- Keep the motes out of the text box (mask the motes layer behind data-door-text).",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: the doors, Build hovered (eyebrow and title over the lantern)",
+              "path": "screenshots/1920_05_hover_build.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        },
+        {
+          "title": "Give every card its hover loop",
+          "detail": "Only Tilly's card comes alive on hover (metadata.cover_video); The Harvest and Blackmarsh Supermax stay still, so the 'one card, everywhere' grid behaves differently card to card. tools/cover-video.mjs films a cover's panels live in the game.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Only one of the three cards plays its live cover on hover.",
+          "where": "Play an adventure grid; metadata.cover_video in each scenario (made with tools/cover-video.mjs)",
+          "fix": "- Run tools/cover-video.mjs for The Harvest and Isolation once the agents working in scenarios/ are done, and add metadata.cover_video in their generators.",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: the Play an adventure grid",
+              "path": "screenshots/1920_07_adventure_grid.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        },
+        {
+          "title": "Don't cut The Harvest's name to one letter on a phone",
+          "detail": "At 390 px the Play door's picks list shows 'T' for The Harvest: the SHOWCASE and UNDER CONSTRUCTION chips sit on the same flex row as the title and squeeze it to one character. The first adventure a phone player is told to start with has no name.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "On a phone, the showcase's name on the Play door shows as a single letter.",
+          "where": "Main menu, Play door picks (ScenarioLoader.tsx, AdventureChip in AdventureCard.tsx)",
+          "fix": "- Let the chip row wrap: title on its own line (min-width: 0 and no shrink on the title, flex-wrap on the row), badges under it at narrow widths.\n- Check at 390 and 360 px with the menu screenshot script.",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: the menu at phone width (The Harvest's title cut to \"T\")",
+              "path": "screenshots/phone_03_menu.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        },
+        {
+          "title": "A title theme of the platform's own",
+          "detail": "The menu's music is The Harvest's menu_stargazer (metadata.menu_audio of the showcase): a sci-fi horror bed under a front door that also sells a kids' attic escape and a prison break. It is mixed well (heard about -31 LUFS under the UI sounds), but it belongs to one game. A gentle, wonder-first theme would fit all three and the Build door.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The front door plays one game's music, The Harvest's.",
+          "where": "ScenarioLoader.tsx menuAudioUrl (featured.menuAudio); a new client/public/menu/title_theme.mp3",
+          "fix": "- The owner makes the loop from the prompt (or picks a licensed track).\n- The agent masters it with advkit.audio.master to the music target and makes it the menu's own, with the showcase's menu_audio only as a fallback.",
+          "prompt": "A 75-second seamless loop for the title screen of a free point-and-click adventure game platform, in the spirit of early-90s Sierra and LucasArts title themes played on warm live instruments: a gentle harp and celesta melody over soft strings and a low woodwind, wonder and invitation rather than danger, around 80 bpm, D major turning to B minor in the middle, no drums, no vocals, quiet enough to sit under menu sounds, ending so it loops back to its start without a gap.",
+          "attach": [],
+          "result": "Drop the file into this chat; the agent trims the loop point, masters it and wires it as the menu's own theme.",
+          "prompt_label": "Prompt (music generator)"
+        },
+        {
+          "title": "Lift the hover tick a little",
+          "detail": "The UI sounds sit in the effects band as heard (played at 0.5): select -25.6, open -23.9, back -23.8, begin -23.9 LUFS; the hover tick is a 0.13 s click at about -30 LUFS (looped) as heard, just under the effects floor (-29), and under the title music (-30.9) it disappears on laptop speakers. Every file peaks at -5 dBFS or lower, so there is headroom.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The hover tick is a touch too quiet to hear under the title music.",
+          "where": "client/public/menu/sfx/hover.mp3 (tools/make-menu-sfx.py)",
+          "fix": "- Re-make hover.mp3 about 3 dB louder in tools/make-menu-sfx.py (heard about -27 LUFS) and run advkit/audio.py's check on the menu sounds.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 6.9,
+      "potential": 8.4,
+      "ready": false,
+      "verdict": "Not yet: an agent sent to the Build page finds a superb copy-ready prompt, but the agent guides are only GitHub links the reader can't open, the headline numbers are typed by hand and already disagree, the clone URL differs from this repo's remote, and nothing tests the menu.",
+      "improvements": [
+        {
+          "title": "Read the agent guide in the app",
+          "detail": "The 'Guides for AI agents' column links only to GitHub; DocsViewer knows four guides (builder, schema, art, hotspots) and not the scenario-builder skill, the tools README or the validator. An agent (or a builder helping one) inside the app can't read the one document the prompt tells it to read.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The agent guides can't be opened in the app.",
+          "where": "client/src/components/DocsViewer.tsx GUIDES; client/public/guide/ symlinks; AI_GUIDES in ScenarioLoader.tsx",
+          "fix": "- Add 'agent' (.claude/skills/scenario-builder/SKILL.md) and 'tools' (tools/README.md) to the reader with guide/ symlinks, and 'Read it here' on the AI column.\n- Serve them as plain text too (/guide/agent.md) so an agent can fetch the raw file.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Count the Build page's numbers from the schema",
+          "detail": "BUILD_NUMBERS ('42 working effects', '22 working conditions') are typed in ScenarioLoader.tsx while BuildMatrix counts 43/23 from its own lists; CLAUDE.md asks agents to keep them in step by hand. That rule is how they drifted apart. tools/schema-keys.json (built from types.ts) already knows every effect and condition.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The headline numbers are hand-typed and already disagree with the map below.",
+          "where": "ScenarioLoader.tsx BUILD_NUMBERS; BuildMatrix.tsx; tools/check-docs.mjs",
+          "fix": "- Import the counts from one module (effects/conditions and their working flags) used by both components.\n- Add a check-docs rule that fails when those counts differ from tools/schema-keys.json and SCENARIO_SCHEMA's tables.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Check that the agent prompt's clone URL is this repository",
+          "detail": "The Build page's prompt and every guide link use github.com/charliecollins-r/adventure-engine, but this checkout's remote is charliecollins-r/kings-quest-multiplayer. If the rename redirect is not in place, the first step of 'generate it with your AI agent' fails. The reviewer could not reach GitHub to confirm.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The agent prompt clones a repository name that differs from this checkout's remote.",
+          "where": "ScenarioLoader.tsx REPO and AGENT_PROMPT",
+          "fix": "- Confirm the URL resolves (or rename the repo / update REPO).\n- Add a test that REPO matches package.json's repository field.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Give the menu its own browser suite",
+          "detail": "The menu's only browser checks live inside The Harvest's playthrough (lib.cjs, regression.cjs). Nothing checks the splash, the doors at phone width, keyboard order or the cards' hover loops, so the 'T' title and the focus-behind-the-page bugs shipped unnoticed.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "No test looks at the menu on its own, so layout and keyboard bugs ship unseen.",
+          "where": "New tools/playthrough/menu.cjs (from scratchpad menu_review_cap.cjs); client/src/uiSound.test.ts",
+          "fix": "- A Playwright suite: splash reveal and click, doors at 1920/1280/390, every card's title visible (not clipped), keyboard Tab order stays on the visible page, Escape back, cover_video plays on hover, no console errors, no horizontal scroll.\n- Run it in CI beside the engine tests.",
+          "prompt": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Say the same numbers twice",
+          "detail": "The Build page header says 42 working effects and 22 working conditions; the panel right below says 43 effects and 23 conditions. Both are true (one counts the schema rows, one the working ones) but a reader sees the page contradict itself.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Build page says 42 effects at the top and 43 just below.",
+          "where": "Build page: BUILD_NUMBERS (ScenarioLoader.tsx) and the effects/conditions headings in BuildMatrix.tsx",
+          "fix": "- Show the working count in both places, with the specified-not-working ones as a note ('43 in the schema, 42 working').\n- Better: derive both from tools/schema-keys.json so they can't drift (see the AI Agent's card).",
+          "prompt": "",
+          "attach": [
+            {
+              "label": "Now: Build page, What you can make (42/22 at the top, 43/23 below)",
+              "path": "screenshots/1920_09_build_make.webp",
+              "role": "now"
+            }
+          ],
+          "result": ""
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Fix the phone and keyboard bugs (The Harvest's name cut to 'T', focus behind open pages) and add a menu browser suite so they stay fixed (agent)",
+    "Make the Build page agree with itself and readable: one source for the numbers, START HERE on the first tab, a legible capability map, the agent guide in the reader (agent)",
+    "A 16:9 splash painting made for the title box (owner)"
+  ],
+  "owner_asks": [
+    "Paint the splash its own wide picture: A wide 16:9 painting, 1920x1080, in the exact style of the attached picture: 2D gouache in the manner of 1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit wood and gold, saturated colour with blue and purple in the shadows. The same place as the attached picture, seen wider: a long carved-wood gallery of an adventurer's museum, its walls hung with framed paintings that are each a window onto a different adventure world (a storm-lit lighthouse, a sailing ship at sunset, a floating island, a jungle temple, an underwater city, a snowy clock-tower town, an Egyptian tomb), a brass telescope on a stand in the right foreground. Keep the centre third of the frame calm and darker (plain panelled wall and soft shadow from about 35% to 65% across and 35% to 65% down), because a title box sits there. Even lighting across the width, no single bright spot in the centre. No people, no living creatures. No text, no numbers or labels, no frames around the whole picture.",
+    "A title theme of the platform's own: A 75-second seamless loop for the title screen of a free point-and-click adventure game platform, in the spirit of early-90s Sierra and LucasArts title themes played on warm live instruments: a gentle harp and celesta melody over soft strings and a low woodwind, wonder and invitation rather than danger, around 80 bpm, D major turning to B minor in the middle, no drums, no vocals, quiet enough to sit under menu sounds, ending so it loops back to its start without a gap."
+  ]
+}

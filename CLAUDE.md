@@ -109,7 +109,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
 │   ├── process-chromakey-sprite.mjs, splice-sprites.mjs ← Sprite keying and splicing
 │   └── generate-voiceover.mjs, generate-intro-speech.mjs ← ElevenLabs TTS batch tools (API key)
-├── reviews/                      ← Review panel results per scenario (round-N.json, latest.json) for the dashboard
+├── reviews/                      ← Review panel results per game component (the three scenarios and `menu`; round-N.json, latest.json) for the dashboard
 ├── .claude/skills/
 │   ├── scenario-builder/SKILL.md ← The agent guide to building a scenario (+ examples/snowbound-observatory/)
 │   └── review-dashboard/SKILL.md ← Runs the six-persona panel and refreshes the dashboard
@@ -360,6 +360,11 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Post-passes into the schema (Dec 5 2026):** speakers and portraits (`setting.speakers`, `stamp_speakers`), Shoes's body and the open slot (`visible_with`), the win card (`epilogue`), his back to us (`talk_facing: "side"`); what is left of the generator's passes is `_chain` (talk sequences; `advkit.voice.talk` now has its `beat`/`hold_pose_until_end`), `_one_hero`, the nudges table and the status line.
 - **Open work:** agent: the generator's last post-passes (`_chain` → `voice.queue_lines`); owner: Gus saying his dialogue choices aloud (the choice-voice lint: 25 choices answered aloud while his question is silent; "Here's your radio. Fixed." is already a spoken choice, cue `c_shoes_face_radio`), four in-between poses for getting in and out of the bunk (`scripts/runbooks/bed_poses.md`; the bunk sequence `BED_UP`/`BED_DOWN` takes each as it lands), voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), Ruiz's portrait and size, the marsh repainted at the rooms' pixel size (it is crisp on its own coarser 5x grid, so `check-pixel-art.py` fails it), the shower guards and Dunleavy from behind.
 
+**Menu and splash screen** (game component `menu`, reviewed in addition to the scenarios; `reviews/menu/`): the splash, the two doors and Exit, the adventure grid, the Build page and the guide reader.
+- **Panel round 1 (Dec 5 2026, one reviewer playing the six personas):** red, average 7.50 (Critic 7.6, Veteran 8.1 ready, Casual 7.8 ready, Builder 7.4, Art and Sound 7.2, AI Agent 6.9).
+- **Agent work:** The Harvest's name cut to "T" on the phone menu, the door words over the paintings, keyboard focus behind open pages, the Build page's 42 vs 43 numbers and START HERE tab, the guide reader on phones, the agent guide in the reader, cover loops for The Harvest and Isolation, a menu browser suite. The Build page layout (fill the screen, a collapsible agent prompt) is being reworked at the owner's request.
+- **Owner:** a 16:9 splash painting (the splash stretches the portrait gallery painting) and a title theme of the platform's own (the menu plays The Harvest's).
+
 ### Waiting on the owner's go (Dec 2026)
 - **10 recorded voice takes not yet installed** (credits already spent; the downloads were blocked at the time, they work now). The Harvest: 4 takes in ElevenLabs flow `GJ71TfreIanOtAvEUos7` (glimpse_pod, curator_hold_whisper → `install_voice_takes.py`; its five Keth-Vari takes were installed Dec 5 2026; the two Dana lines s03b and s12b → `intro/audio/v2/voice/source/`). Isolation: 6 takes (the win line and five payoff lines) in flows `vKzXIpKfwz6z9xk6G5X1`, `iPYigErYcV1zvl7CdaBK`, `JcIUEs7zNV9JQrrppzhX`, `kyBpBmimRjWLfQTMqzhP`, `qcU00O19Cx3dSldU2ztw`, `egO0EYSx9JrR96F3P6ld` → `scripts/install_voice.py`. The owner said: hold until the trailer is done, then ask.
 
@@ -447,7 +452,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 
 ## Links
 
-- **Adventure Progress dashboard** (live; the single source of truth for asks and ideas): https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR
+- **Adventure Progress dashboard** (live; the single source of truth for asks and ideas; one tile per **game component**: the three scenarios and the menu and splash screen): https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR
 - Agent guide: `.claude/skills/scenario-builder/SKILL.md`; review panel: `.claude/skills/review-dashboard/SKILL.md`.
 - The Harvest:
   - Demo Review and Road to Steam: https://claude.ai/artifact/82KynswwCry6H9nfqSfLPa
