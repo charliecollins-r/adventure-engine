@@ -21,6 +21,8 @@ The pipeline, in the order a build script uses it:
                   motes(), orbit() (a moth at a lamp), steam(), glow(), passing_shadow() (boots past a lit
                   door gap), all drawn a pixel at a time; idle_loop(kind, ...) picks one by name; idle_sheet():
                   sheet, sprite block and position in one call
+   12. runs       run_sheet(): a generated run or gallop sheet → keyed, cut, sized to the still sprite of the same
+                  creature (by head size or height), aligned on the nose (or feet), feet on one row, saved + sidecar
 
 Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
 soft_key. Every function is pure (returns a new array) unless its docstring says otherwise.
@@ -47,7 +49,7 @@ __all__ = [
     "upscale", "behind", "lattice", "merge_edit", "changed_only", "align_edit", "feather_box", "state_sprite",
     "talk_overlay", "blend_mouths", "mouths_onto", "mouth_mask", "face_box", "room_colour", "shade_to",
     "pulse", "flicker", "FLICKER", "drip", "motes", "orbit", "steam", "glow", "passing_shadow", "idle_loop",
-    "IDLE_KINDS", "idle_sheet",
+    "IDLE_KINDS", "idle_sheet", "nose_xy", "run_sheet",
 ]
 
 # ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1078,3 +1080,82 @@ def decal(flat, quad, nearest=True):
     out = img.transform((int(right - left), int(bottom - top)), Image.PERSPECTIVE, tuple(coeffs),
                         Image.NEAREST if nearest else Image.BICUBIC)
     return np.asarray(out), (int(left), int(top))
+
+
+# ── 12. run sheets ───────────────────────────────────────────────────────────────────────────────────────────────
+def nose_xy(img, top=0.4, facing="right"):
+    """(x, y) of a running animal's nose: the frontmost opaque column in the top `top` of the figure (the stretched
+    frames' paws reach further, but lower down) and the row under its lowest pixel (the ground). head_x() is no use
+    for a run: in the stretched frames the tail tip is as high as the ears, so the top rows' centre falls between."""
+    al = img[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    band = al[ys[0]: ys[0] + max(1, int((ys[-1] - ys[0] + 1) * top))]
+    xs = np.nonzero(band.any(0))[0]
+    x = xs.max() + 1 if facing == "right" else xs.min()
+    return float(x), float(ys[-1] + 1)
+
+
+def run_sheet(raw, like, measure="head", order=None, anchor="nose", out=None, sidecar=None, file=None, count=None,
+              min_px=3000, row_height=None, frame_rate=12, pad=2, trim=True, facing="right", key=None):
+    """A creature running, from one generated sheet (figures on pure blue) to a game sheet that matches its still sprite.
+
+    raw      the raw sheet: a path or an (h, w, 3) array. Figures are keyed (advkit.keying.screen_key, or key(rgb) ->
+             (rgb, alpha 0..1)), cut out in reading order (frames(); count= checks how many, row_height= groups rows).
+    like     how big: the still sprite of the same creature, so the run is drawn at the same sprite scale.
+               measure="head": like = (still_px, raw_px), the head (ear tip to chin) measured on the still sheet and on
+                 the raw run. A runner is lower and longer than a sitter, so match the head, not the height.
+               measure="h": like = the still's height in pixels, or the still sprite's path (its content height); the
+                 raw side is the median figure height.
+               measure="k": like = the shrink factor itself.
+    order    the loop: indices into the raw frames in reading order (default: as drawn). Alternate the gallop's shapes
+             so no two neighbouring frames are alike.
+    anchor   "nose" (nose_xy: the head at one x, the feet on one row, so the body doesn't lurch as it loops), "feet"
+             (feet_xy), or a function frame -> (x, y).
+    trim     drop the columns no frame uses (align() sizes the cell for the farthest reach either side of the anchor),
+             so the sprite's bottom-centre is the middle of the runner.
+    out, sidecar  where to write the sheet (one row, a column per frame) and its JSON: {file, frame_width,
+             frame_height, columns, frame_rate, order}; file= is the sheet's path in the scenario ("sprites/x.png",
+             default "sprites/<out's name>"). A generator reads the sidecar instead of copying the size by hand.
+
+    Returns {"cells": [...], "frame_width", "frame_height", "columns", "frame_rate", "order", "scale", "sheet"}."""
+    from . import keying
+    rgb = np.asarray(Image.open(raw).convert("RGB")) if isinstance(raw, (str, bytes)) or hasattr(raw, "__fspath__") \
+        else np.asarray(raw)
+    rgb, alpha = (key or keying.screen_key)(rgb)
+    figs = frames(rgb, alpha > 0.5, min_px=min_px, row_height=row_height)
+    if count is not None and len(figs) != count:
+        raise ValueError(f"run_sheet: expected {count} figures on the sheet, found {len(figs)}")
+    if measure == "head":
+        still_px, raw_px = like
+        k = still_px / raw_px
+    elif measure == "h":
+        if isinstance(like, (int, float)):
+            target = float(like)
+        else:
+            target = float(crop_to_content(load_rgba(like)).shape[0])
+        k = target / float(np.median([crop_to_content(f).shape[0] for f in figs]))
+    elif measure == "k":
+        k = float(like)
+    else:
+        raise ValueError(f"run_sheet: measure must be 'head', 'h' or 'k', not {measure!r}")
+    small = [shrink(f, k) for f in figs]
+    order = list(range(len(small))) if order is None else list(order)
+    ordered = [crop_to_content(small[i]) for i in order]
+    pick = {"nose": lambda f: nose_xy(f, facing=facing), "feet": feet_xy}.get(anchor, anchor)
+    if not callable(pick):
+        raise ValueError(f"run_sheet: anchor must be 'nose', 'feet' or a function, not {anchor!r}")
+    placed, W, H, _ = align(ordered, [pick(f) for f in ordered], pad=pad)
+    if trim:
+        used = np.nonzero(np.any([c[..., 3].any(0) for c in placed], axis=0))[0]
+        x0, x1 = max(0, int(used.min()) - pad), min(W, int(used.max()) + 1 + pad)
+        placed, W = [c[:, x0:x1] for c in placed], x1 - x0
+    sheet = loop(placed, list(range(len(placed))))
+    meta = {"frame_width": W, "frame_height": H, "columns": len(placed), "frame_rate": frame_rate, "order": order}
+    if out:
+        save(sheet, out)
+        if sidecar:
+            import json, os
+            with open(sidecar, "w") as fh:
+                json.dump({"file": file or f"sprites/{os.path.basename(out)}", **meta}, fh, indent=2)
+                fh.write("\n")
+    return {"cells": placed, **meta, "scale": k, "sheet": sheet}

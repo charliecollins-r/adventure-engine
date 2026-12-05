@@ -46,6 +46,11 @@ true) is left out: the runbook is always what's LEFT. An attachment with `mask` 
 before rendering; one with neither must already exist (render() raises, naming it, so a runbook never ships a
 missing picture). `role: "now"` marks a picture shown for context (the game as it is), not attached.
 
+Pixel-art games (`setting.pixel_art` in the scenario, or "pixel_art": {"width", "height"} in the declaration): every
+picture step's prompt ends by stating the grid, "<W> x <H> game pixels, each a clean square block; match the attached
+room's pixel size exactly" (a picture painted on another pixel size is refused at install: advkit.pixgrid.same_grid).
+A step can opt out with "pixel_grid": false.
+
 Python: build(spec_path) -> (spec, steps); render_md / render_html / cards(steps). Needs Pillow (masks, refs).
 """
 import base64
@@ -56,7 +61,7 @@ import os
 import re
 import sys
 
-__all__ = ["load", "make_assets", "open_steps", "unvoiced_lines", "voice_lines", "render_md", "render_html", "cards",
+__all__ = ["load", "make_assets", "open_steps", "pixel_grid", "step_prompt", "unvoiced_lines", "voice_lines", "render_md", "render_html", "cards",
            "build", "magenta_mask"]
 
 MAGENTA = (255, 0, 255)
@@ -127,6 +132,37 @@ def open_steps(spec):
             continue
         out.append(st)
     return out
+
+
+# ── pixel-art games: every picture states the grid ──────────────────────────────────────────────────────────────
+GRID_LINE = "{w} x {h} game pixels, each a clean square block; match the attached room's pixel size exactly."
+
+
+def pixel_grid(spec):
+    """(width, height) of a pixel-art game's grid: the declaration's "pixel_art", else the scenario's
+    setting.pixel_art (the declaration's "scenario", default scenario.json in the root); None for a painted game."""
+    pa = spec.get("pixel_art")
+    if pa is None:
+        path = _p(spec, spec.get("scenario", "scenario.json"))
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                pa = (json.load(f).get("setting") or {}).get("pixel_art")
+    if not pa:
+        return None
+    return int(pa["width"]), int(pa["height"])
+
+
+def step_prompt(spec, st):
+    """A picture step's prompt as the owner copies it: in a pixel-art game it ends with the grid (GRID_LINE), unless the
+    prompt already says it or the step has "pixel_grid": false."""
+    prompt = st["prompt"]
+    grid = pixel_grid(spec) if st.get("pixel_grid", True) else None
+    if not grid:
+        return prompt
+    line = GRID_LINE.format(w=grid[0], h=grid[1])
+    if f"{grid[0]} x {grid[1]} game pixels" in prompt:
+        return prompt
+    return prompt.rstrip() + ("\n\n" if "\n" in prompt else " ") + "Pixel grid: " + line
 
 
 # ── voice ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -231,7 +267,7 @@ def render_md(spec, steps, out_dir=None):
                 md += [f"**Attach, in this order ({st.get('tool', 'Gemini')}):**", ""]
                 for k, a in enumerate(att, 1):
                     md += [f"{k}. {a['label']} (`{a['path']}`)", "", f"   ![{a['label']}]({rel(a['path'])})", ""]
-            md += [f"**Prompt ({st.get('tool', 'Gemini')}):**", "", "```text", st["prompt"], "```", ""]
+            md += [f"**Prompt ({st.get('tool', 'Gemini')}):**", "", "```text", step_prompt(spec, st), "```", ""]
         else:
             lines = voice_lines(spec, st)
             md += [f"**{len(lines)} line{'s' if len(lines) != 1 else ''}, one take each. Prompt:**", "", "```text",
@@ -303,7 +339,7 @@ def render_html(spec, steps):
                                  f"src='{_data_uri(_p(spec, a['path']))}'><figcaption>{e(a['path'])}</figcaption>"
                                  "</figure></li>")
                 parts.append("</ol>")
-            parts.append(f"<h3>Prompt ({e(st.get('tool', 'Gemini'))})</h3>{prompt_block(st['prompt'])}")
+            parts.append(f"<h3>Prompt ({e(st.get('tool', 'Gemini'))})</h3>{prompt_block(step_prompt(spec, st))}")
         else:
             lines = voice_lines(spec, st)
             parts.append(f"<h3>Prompt: {len(lines)} line{'s' if len(lines) != 1 else ''}, one take each</h3>"
@@ -326,7 +362,7 @@ def cards(spec, steps):
     for st in steps:
         kind = st.get("kind", "picture")
         if kind == "picture":
-            prompt, label = st["prompt"], f"Prompt ({st.get('tool', 'Gemini')})"
+            prompt, label = step_prompt(spec, st), f"Prompt ({st.get('tool', 'Gemini')})"
         else:
             prompt, label = _voice_prompt(st, voice_lines(spec, st)), "Prompt (ElevenLabs)"
         out.append({"title": st["title"], "summary": st.get("why", ""), "needs_owner": True, "prompt": prompt,

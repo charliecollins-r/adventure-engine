@@ -26,7 +26,7 @@ __all__ = [
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "light", "depth_at",
+    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "design_prompt", "check_painted_keypad", "check_painted_hotspots",
@@ -265,8 +265,35 @@ def DLG(prompt, choices, **kw):
     d.update(kw)
     return d
 
-def CH(label, then, when=None):
-    """One dialogue choice. when= hides it until the conditions hold."""
+# Effects that belong in the answer beat of a spoken choice (words, sounds, staging); everything else is state.
+_ANSWER_TYPES = frozenset({"message", "random_message", "show_dialogue", "play_sound", "sequence", "visual_cue",
+                           "camera_zoom", "play_animation", "set_animation", "show_closeup", "delay_then"})
+
+def CH(label, then, when=None, say=None, words=None):
+    """One dialogue choice. when= hides it until the conditions hold.
+
+    A choice is something the hero says. Give say= (his recorded clip, or a voice tag) or words= (what he says, first
+    person, when the label isn't it: "[Just nod]" -> "I just nod.") and the choice's `then` becomes a SEQ:
+      beat 1: the hero says `words` (else the label, without its quotes) with voice=say, plus every state effect in
+              `then` (flags, items, score, views...), so leaving the room never undoes the deed;
+      beat 2 (after_voice): the rest of `then` (the other character's answer, sounds, staging), once his line ends.
+    say=None with words= is a spoken line whose clip is not recorded yet (it picks up its voice when it is).
+
+        CH("Is there a way out?", [SF("asked_way"), M("Down, where the walls are scratched.", style="telepathic",
+           voice="audio/voice/keth_way.mp3")], say="audio/voice/pilot_way_out.mp3")
+    """
+    if say is not None or words is not None:
+        if words is None:
+            if label.lstrip().startswith("["):
+                raise ValueError(f"CH: {label!r} is an action, not words: give words= (first person: 'I just nod.')")
+            words = label.strip().strip('"\u201c\u201d')
+        effects = list(then) if isinstance(then, (list, tuple)) else [then]
+        state = [e for e in effects if e.get("type") not in _ANSWER_TYPES]
+        answer = [e for e in effects if e.get("type") in _ANSWER_TYPES]
+        beats = [BEAT(M(words, voice=say), *state)]
+        if answer:
+            beats.append(BEAT(*answer, after_voice=True))
+        then = [SEQ(*beats)]
     d = {"label": label, "then": list(then) if isinstance(then, (list, tuple)) else [then]}
     if when:
         d["when"] = list(when)
@@ -471,6 +498,23 @@ def sprite(file, frame_width, frame_height, columns=1, rows=1, frame_rate=0, sca
          "frame_rate": frame_rate, "scale": scale}
     d.update(kw)
     return d
+
+def sprite_file(path, columns=1, rows=1, frame_rate=0, scale=1.0, root=None, **kw):
+    """sprite() with the frame size read from the picture: frame_width = image width // columns, frame_height = image
+    height // rows (floor, as the engine cuts a sheet whose width isn't a whole multiple). path is relative to the
+    scenario folder ("sprites/hunter_drone.png"); root is that folder (default: the current directory). So a sheet that
+    is re-keyed or re-cut never leaves stale, hand-copied sizes in the generator. Same output shape as sprite()."""
+    from PIL import Image
+    full = path if os.path.isabs(path) else os.path.join(root or os.getcwd(), path)
+    if not os.path.exists(full):
+        raise FileNotFoundError(f"sprite_file: {full} not found (pass root= the scenario folder)")
+    if columns < 1 or rows < 1:
+        raise ValueError(f"sprite_file: columns and rows must be >= 1 ({path}: {columns}x{rows})")
+    with Image.open(full) as im:
+        w, h = im.size
+    if w < columns or h < rows:
+        raise ValueError(f"sprite_file: {path} is {w}x{h}, too small for {columns}x{rows} frames")
+    return sprite(path, w // columns, h // rows, columns=columns, rows=rows, frame_rate=frame_rate, scale=scale, **kw)
 
 def depth_at(area, y, x=0.0):
     """The engine's depthScaleAt(): how big the hero is drawn (x his sprite scale) with his feet at (x, y) on a view's

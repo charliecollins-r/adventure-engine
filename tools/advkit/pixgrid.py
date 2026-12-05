@@ -19,6 +19,10 @@ read each cell at its centre. No palette cut either: the picture already has its
 
     P.flat_share(P.load("backgrounds/cell.png"), 4)        # crispness: share of 4x4 blocks that are one colour
 
+`same_grid(raw, reference_raw)` is the install gate: a new picture must be painted at the same pixel size as the room it
+joins (an attached reference picture), or it gets a re-prompt, never a grid override (a coarser picture can't fill the
+game grid, and drawn bigger it no longer matches the rooms' pixels).
+
 `grid_of(rgb, step=)` takes a known cell size when the picture is too flat to measure (a plain wall); the phase is
 still fitted. Isolation's scenarios/isolation/scripts/pixgrid.py is the original; the functions here have the same
 names and signatures, so `from pixgrid import ...` becomes `from advkit.pixgrid import ...`.
@@ -26,7 +30,7 @@ names and signatures, so `from pixgrid import ...` becomes `from advkit.pixgrid 
 import numpy as np
 from PIL import Image
 
-__all__ = ["period", "phase", "sample", "grid_of", "cells", "read", "fit", "upscale", "flat_share", "soft_alpha",
+__all__ = ["period", "phase", "sample", "grid_of", "same_grid", "cells", "read", "fit", "upscale", "flat_share", "soft_alpha",
            "load", "load_rgba", "save"]
 
 
@@ -96,6 +100,21 @@ def grid_of(rgb, step=None, lo=2.0, hi=8.0):
     sx = step or period(gray, 1, lo, hi)
     sy = step or period(gray, 0, lo, hi)
     return sx, sy, phase(gray, 1, sx), phase(gray, 0, sy)
+
+
+def same_grid(raw, reference_raw, tol=0.03, lo=2.0, hi=8.0, axes=(0, 1)):
+    """Is `raw` painted on the same pixel size as `reference_raw` (a room of the game, read raw)? Each is a path or an
+    (h, w, 3) array; their cell sizes are measured with period() (between lo and hi raw pixels, on each of `axes`:
+    0 = down, 1 = across, averaged) and must agree within `tol` (a fraction: 0.03 = 3%).
+    Returns (ok, period, ref_period). Pass axes=(0,) for a picture whose rows mislead the detector across (a wide
+    flat wall), and lo/hi when it reads twice the true size (period() takes the strongest, which can be a harmonic).
+    When ok is False, re-prompt: "the attached room's pixel size exactly", never resample or override the grid."""
+    def cell(img):
+        a = load(img) if isinstance(img, (str, bytes)) or hasattr(img, "__fspath__") else np.asarray(img)
+        gray = a[..., :3].astype(float).mean(2) if a.ndim == 3 else a.astype(float)
+        return float(np.mean([period(gray, ax, lo, hi) for ax in axes]))
+    p, ref = cell(raw), cell(reference_raw)
+    return abs(p - ref) <= tol * ref, p, ref
 
 
 def cells(rgba, grid, off=(0, 0)):
