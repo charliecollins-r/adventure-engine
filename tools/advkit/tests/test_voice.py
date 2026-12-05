@@ -42,7 +42,7 @@ class Install(unittest.TestCase):
                                 voice_dir=vd, log=lambda *_: None)
             self.assertEqual(list(got), ["A tone."])
             clip = os.path.join(vd, "tone.mp3")
-            self.assertAlmostEqual(voice.lufs(clip), -16.0, delta=0.6)
+            self.assertAlmostEqual(voice.lufs(clip), -16.0, delta=0.5)
             dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
                                         "csv=p=0", clip], capture_output=True, text=True).stdout)
             self.assertLess(dur, 1.4)                          # the silence was trimmed
@@ -146,3 +146,55 @@ class Marks(unittest.TestCase):
             open(os.path.join(d, "catch.mp3"), "wb").close()
             with self.assertRaises(ValueError):
                 mark("catch", "CLINK")
+
+
+class Level(unittest.TestCase):
+    """level(): measure the result and re-gain until within ±0.5 LU (a fake ffmpeg whose limiter shaves loudness)."""
+
+    def fake(self, src_lufs, shave):
+        """`shave(gain)`: the LU the limiter and encoder take off at that gain."""
+        state = {"passes": 0, "gain": None}
+
+        def ff(*args):
+            af = args[args.index("-af") + 1]
+            state["gain"] = float(af.split("volume=")[1].split("dB")[0])
+            state["passes"] += 1
+
+        def meas(path):
+            return src_lufs if path == "src" else src_lufs + state["gain"] - shave(state["gain"])
+        return state, ff, meas
+
+    def run_level(self, src_lufs, shave, **kw):
+        state, ff, meas = self.fake(src_lufs, shave)
+        old = voice._ff, voice.lufs
+        voice._ff, voice.lufs = ff, meas
+        msgs = []
+        try:
+            got = voice.level("src", "dst.mp3", -16.0, log=msgs.append, **kw)
+        finally:
+            voice._ff, voice.lufs = old
+        return got, state["passes"], msgs
+
+    def test_one_pass_when_nothing_shaves(self):
+        got, passes, msgs = self.run_level(-30.0, lambda g: 0.0)
+        self.assertEqual((round(got, 2), passes, msgs), (-16.0, 1, []))
+
+    def test_re_gains_until_within_half_a_unit(self):
+        # a peaky take: the limiter takes off a fifth of every dB of gain over 10
+        got, passes, msgs = self.run_level(-30.0, lambda g: max(0.0, g - 10) * 0.2)
+        self.assertLessEqual(abs(got + 16.0), 0.5)
+        self.assertGreater(passes, 1)
+        self.assertEqual(msgs, [])
+
+    def test_the_old_one_pass_miss_is_caught(self):
+        # 2.2 LU shaved at any gain: one pass would ship -18.2 (Isolation's c_toilet clips, round 8)
+        got, passes, _ = self.run_level(-25.0, lambda g: 2.2)
+        self.assertLessEqual(abs(got + 16.0), 0.5)
+        self.assertEqual(passes, 2)
+
+    def test_says_so_when_the_limiter_wins(self):
+        got, passes, msgs = self.run_level(-30.0, lambda g: max(0.0, g - 5), tries=4)   # nothing gets past 5 dB
+        self.assertEqual(passes, 4)
+        self.assertAlmostEqual(got, -25.0)
+        self.assertEqual(len(msgs), 1)
+        self.assertIn("not within 0.5", msgs[0])
