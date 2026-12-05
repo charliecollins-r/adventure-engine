@@ -1,0 +1,15 @@
+{
+  "file": "sprites/black_cat_run.png",
+  "frame_width": 285,
+  "frame_height": 175,
+  "columns": 6,
+  "frame_rate": 12,
+  "order": [
+    1,
+    0,
+    4,
+    3,
+    2,
+    5
+  ]
+}

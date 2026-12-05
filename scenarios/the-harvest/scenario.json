@@ -2522,18 +2522,18 @@
               [170.2, 127]
             ],
             [
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125]
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125]
             ]
           ]
         },
@@ -2553,18 +2553,18 @@
             [
               [169.5, 130],
               [171.5, 130],
-              [170, 131],
+              [170.0, 131],
               [171.5, 130]
             ],
             [
               [159.5, 126],
-              [159, 125],
+              [159.0, 125],
               [158.8, 126],
               [158.2, 127]
             ],
             [
-              [158, 125],
-              [159, 126],
+              [158.0, 125],
+              [159.0, 126],
               [158.2, 125],
               [158.2, 125]
             ]
@@ -2610,10 +2610,10 @@
               [170.5, 129]
             ],
             [
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125]
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125]
             ]
           ]
         },
@@ -3736,6 +3736,7 @@
         "breach_panel_override",
         "corridor_emergency_panel",
         "black_cat",
+        "black_cat_run",
         "nav_act1_containment_corridor_to_act1_stasis_hold",
         "nav_act1_containment_corridor_to_act1_processing_lab",
         "nav_act1_containment_corridor_to_act1_feeding_station",
@@ -4242,7 +4243,7 @@
             [368.4, 178.1],
             [365.6, 177.2],
             [362.8, 177.2],
-            [360, 176.2],
+            [360.0, 176.2],
             [357.2, 176.2],
             [354.4, 176.2]
           ],
@@ -21348,7 +21349,7 @@
           "sprite_file": "sprites/helmet_worn_back.png",
           "frame_width": 88,
           "frame_height": 77,
-          "pivot": [44, 4.3]
+          "pivot": [44.0, 4.3]
         }
       }
     },
@@ -21762,26 +21763,57 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The cat pushes into my palm and leans on my shin, purring like a small engine. Then it trots off, tail up, and looks back once, as if to make sure I'll remember it."
-            },
-            {
-              "type": "set_flag",
-              "flag": "cat_petted",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "cat_petted",
-              "points": 1
-            },
-            {
-              "type": "hide_object",
-              "object": "black_cat"
-            },
-            {
-              "type": "show_object",
-              "object": "security_black_cat"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "The cat pushes into my palm and leans on my shin, purring like a small engine. Then it trots off, tail up, and looks back once, as if to make sure I'll remember it."
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "cat_petted",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "cat_petted",
+                      "points": 1
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "security_black_cat"
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.6,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "black_cat"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "black_cat_run"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "black_cat_run",
+                      "path": [
+                        [745, 566],
+                        [792, 547]
+                      ],
+                      "seconds": 1.1,
+                      "facing": "right",
+                      "hide_at_end": true,
+                      "fade_out": 0.35
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -21823,6 +21855,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 668,
+        "y": 584,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/black-cat.png",
         "frame_width": 119,
@@ -24159,7 +24196,7 @@
             30
           ],
           "radius": 16,
-          "period": 1,
+          "period": 1.0,
           "brightness": 1.8,
           "low": 0.3,
           "when": [
@@ -32593,7 +32630,7 @@
       "name": "Your Grappling Line",
       "description": "My grappling line, hooked onto the far railing and spanning the gap.",
       "position": {
-        "x": 664,
+        "x": 664.0,
         "y": 592
       },
       "size": {
@@ -32763,7 +32800,7 @@
       },
       "line": {
         "from": [553, 550.7],
-        "to": [755, 486],
+        "to": [755.0, 486.0],
         "sag": 13.3,
         "width": 2,
         "color": [
@@ -34782,6 +34819,42 @@
         }
       ],
       "look_range": 175
+    },
+    {
+      "id": "black_cat_run",
+      "name": "Shadow Cat",
+      "description": "The black cat, running off.",
+      "position": {
+        "x": 692,
+        "y": 578
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/black_cat_run.png",
+        "frame_width": 285,
+        "frame_height": 175,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 12,
+        "scale": 0.19,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "shadow": {
+        "offset_x": 0,
+        "offset_y": -2,
+        "opacity": 0.85,
+        "width": 44,
+        "height": 7
+      }
     },
     {
       "id": "sw_space",

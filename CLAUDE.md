@@ -234,11 +234,11 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 | `message`, `set_flag`, `set_state`, `add_item`, `remove_item`, `show_object`, `hide_object`, `set_view`, `add_score`, `conditional_effect`, `delay_then`, `play_sound`, `start_hiding`, `traverse`, `game_over` | Yes | H T I |
 | `set_animation`, `show_closeup`, `open_widget` | Yes | H T |
 | `visual_cue`, `show_dialogue`, `camera_zoom` | Yes | H I |
-| `set_character`, `transform_item`, `play_animation`, `play_cutscene`, meters (`meter_add/set/transfer`), checkpoints (`set/clear_checkpoint`), `pursuer_divert`, `pursuer_reset`, `sense` | Yes | H |
+| `set_character`, `transform_item`, `play_animation`, `play_cutscene`, meters (`meter_add/set/transfer`), checkpoints (`set/clear_checkpoint`), `pursuer_divert`, `pursuer_reset`, `sense`, `move_object` (the corridor cat runs off) | Yes | H |
 | `play_pose` | Yes | T |
 | `sequence` | Yes | H |
 | `stop_hiding`, `random_message` | Yes | I |
-| `add_noise`, `set_noise` (noise was cut from The Harvest), `advance_phase`, `equip_item`, `unequip_item`, `move_object` (new Dec 2026, for The Harvest's black cat) | Yes | none |
+| `add_noise`, `set_noise` (noise was cut from The Harvest), `advance_phase`, `equip_item`, `unequip_item` | Yes | none |
 | `trigger_event` | No-op | none |
 
 ### Not built yet

@@ -31,6 +31,7 @@ act1_containment_corridor = {
         "breach_panel_override",
         "corridor_emergency_panel",
         "black_cat",
+        "black_cat_run",
         "nav_act1_containment_corridor_to_act1_stasis_hold",
         "nav_act1_containment_corridor_to_act1_processing_lab",
         "nav_act1_containment_corridor_to_act1_feeding_station",
@@ -163,21 +164,39 @@ corridor_emergency_panel = obj("corridor_emergency_panel", "Emergency Status Pan
         I("use_item", M("No slot. The panel only tells me things. It doesn't take things."), item="containment_key_card"),
     ], look_range=160)
 
+# The cat running off when petted: the owner's gallop sheet (scripts/build_cat_run.py), at the sitting cat's feet and
+# scale, along the floor into the foot of the Security Hub door (nav box x 720-829, its threshold at about y 548), where
+# it fades as if it slipped through. move_object puts it there hidden at once (undo and the soft-lock search see that).
+_RUN = sidecar("black_cat_run.json")
+black_cat_run = prop("black_cat_run", "Shadow Cat", 692, 578,
+    sprite(_RUN["file"], _RUN["frame_width"], _RUN["frame_height"], columns=_RUN["columns"],
+           frame_rate=_RUN["frame_rate"], scale=0.19, pass_through=True),
+    visible=False, desc="The black cat, running off.",
+    shadow={"offset_x": 0, "offset_y": -2, "opacity": 0.85, "width": 44, "height": 7})
+CAT_PURRS = 2.6       # seconds of petting before it runs
+CAT_RUNS_OFF = [
+    HIDE("black_cat"),
+    SHOW("black_cat_run"),
+    MOVE_OBJ("black_cat_run", [(745, 566), (792, 547)], 1.1, facing="right", hide_at_end=True, fade_out=0.35),
+]
+
 black_cat = obj("black_cat", "Shadow Cat",
     "A small black cat with glowing purple-amber eyes. Nothing like it belongs on an alien harvester.",
     692, 578, 27, 46, visible=False, color="transparent", label="Cat",
     shadow={"offset_x": 0, "offset_y": -2, "opacity": 1, "width": 60, "height": 8},
     sprite=sprite("sprites/black-cat.png", 119, 184, columns=10, frame_rate=2, scale=0.19),
+    walk_to=(668, 584, "right"),   # beside it, not on it: the cat stays in sight under his hand, then runs off past him
     interactions=[
         I("look", M("A black cat watches me with purple-amber eyes, its fur faintly shimmering like starlight. How did it get here?")),
         I("talk", M("I whisper to the cat. It blinks slowly, twice, deciding whether I'm worth its time.")),
-        I("hand", [
-            M("The cat pushes into my palm and leans on my shin, purring like a small engine. Then it trots off, tail up, and looks back once, as if to make sure I'll remember it."),
-            SF("cat_petted"),
-            SCORE("cat_petted", 1),
-            HIDE("black_cat"),
-            SHOW("security_black_cat"),
-        ], when=[NF("cat_petted")]),
+        I("hand", [SEQ(
+            BEAT(M("The cat pushes into my palm and leans on my shin, purring like a small engine. Then it trots off, tail up, and looks back once, as if to make sure I'll remember it."),
+                 SF("cat_petted"),
+                 SCORE("cat_petted", 1),
+                 SHOW("security_black_cat")),
+            # a few seconds of purring under his hand, then it bolts for the Security Hub door (on "Then it trots off")
+            BEAT(CAT_RUNS_OFF, wait=CAT_PURRS),
+            in_view=False)], when=[NF("cat_petted")]),   # the run is a state change: it must finish wherever he is
         I("hand", M("The cat is gone. Cats are like that."), when=[F("cat_petted")]),
         I("move", M("I grab for the cat. Better men have tried. It's gone before my hand arrives.")),
         I("use_item", M("It sniffs the paste and gives me a look of pure contempt. Fair."), item="nutrient_paste_tube"),
@@ -318,6 +337,7 @@ OBJECTS = [
     breach_panel_override,
     corridor_emergency_panel,
     black_cat,
+    black_cat_run,
     nav_act1_containment_corridor_to_act1_stasis_hold,
     nav_act1_containment_corridor_to_act1_processing_lab,
     nav_act1_containment_corridor_to_act1_feeding_station,

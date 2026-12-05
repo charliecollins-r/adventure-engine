@@ -57,7 +57,7 @@ ART = [
     # the first floor: glyph keys before the panel that uses them; the hub screens, then the cover, then the glow
     'extract_glyphs.py', 'build_breach_panel.py', 'build_vent_open.py',
     'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'draw_line_ends.py',
-    'build_hunter_drone.py', 'build_curator_sheet.py',
+    'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',
     # the vents: the runbook's sprites and icons, the escapee's map
     'build_vent_sprites_v6.py', 'draw_player_map_v6.py',
     # the Community card's cover: three paintings side by side

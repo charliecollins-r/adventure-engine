@@ -22,7 +22,7 @@ __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
     "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose",
-    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
+    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
@@ -41,7 +41,7 @@ message random_message set_flag set_state add_item remove_item set_view open_wid
 hide_object set_animation show_closeup show_dialogue game_over advance_phase start_hiding stop_hiding play_pose transform_item
 trigger_event visual_cue play_sound delay_then conditional_effect set_character equip_item unequip_item add_score
 play_animation play_cutscene camera_zoom traverse meter_add meter_set meter_transfer set_checkpoint clear_checkpoint
-pursuer_divert pursuer_reset sense sequence
+pursuer_divert pursuer_reset sense sequence move_object
 """.split())
 CONDITION_TYPES = frozenset("""
 flag_is flag_not object_state has_item not_has_item view_is not_in_view noise_above noise_below phase_is time_after
@@ -181,6 +181,27 @@ def TRAVERSE_ALONG(line_obj, seconds=None, sprite_set=None, grip=None, get_on=No
     if get_off:
         d["get_off"] = [list(p) for p in get_off]
     d.update(kw)
+    return d
+
+def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=False, fade_out=None, then=()):
+    """move_object: run a sprite object (an animal, a guard; not the hero) from where it stands along `path`
+    ([(x, y), ...] its bottom-centre feet, 960x720) in `seconds` (or at `speed` units a second). facing "left"/"right";
+    hide_at_end=True: gone when it arrives, fading over `fade_out` seconds. A cat running off through a doorway:
+    [HIDE("cat_sitting"), SHOW("cat_running"), MOVE_OBJ("cat_running", [(740, 610), (775, 585)], 1.2, facing="right",
+    hide_at_end=True, fade_out=0.3)]."""
+    d = {"type": "move_object", "object": obj_id, "path": [list(p) for p in path]}
+    if seconds is not None:
+        d["seconds"] = seconds
+    if speed is not None:
+        d["speed"] = speed
+    if facing:
+        d["facing"] = facing
+    if hide_at_end:
+        d["hide_at_end"] = True
+    if fade_out is not None:
+        d["fade_out"] = fade_out
+    if then:
+        d["then"] = list(then)
     return d
 
 def PLAY_ANIM(obj_id):

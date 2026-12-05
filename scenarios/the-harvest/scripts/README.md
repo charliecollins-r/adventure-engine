@@ -69,6 +69,7 @@ scripts' old copies (every output compared byte for byte, Dec 2026).
 | `draw_line_ends.py` | `sprites/source/carcass_hook.png`, the Stasis Hold painting | `sprites/grappling_line_ends.png` (the knot and the hook), `scripts/grappling_line.json` (the line's ends, sag and colours); the engine draws the line |
 | `build_hunter_drone.py` | `sprites/raw/hunter_drone_strip.webp` | `sprites/hunter_drone.png` |
 | `build_curator_sheet.py` | `sprites/raw/curator_*.webp` | `sprites/curator.png` |
+| `build_cat_run.py` | `sprites/raw/black_cat_run_raw.png` (the owner's six gallop frames on blue) | `sprites/black_cat_run.png` (one row, stretch, land, bunch twice; matched to the sitting cat's head, drawn at its scale 0.19; noses at one x, feet on one row) and `scripts/black_cat_run.json` (its frame size, read by `first_floor/containment_corridor.py`): the corridor cat running off when petted (`move_object`) |
 | `build_vent_sprites_v6.py` | the vents runbook's raw pictures (`sprites/raw/`, `items/raw/`) | the maze's sprite sheets and item icons |
 | `draw_player_map_v6.py` | `vent_maze_v6_grid.json` | `closeups/vent_map_v6.webp` and its four layers |
 
