@@ -40,7 +40,8 @@ declaration's parent's parent: scripts/runbook.json -> the scenario):
 
 Step kinds: "picture" (attach + prompt), "voice" (a list of lines, rendered as one prompt with a cue per line and a
 takes block to paste into scripts/voice_takes.json), "unvoiced" (the same, with the lines found in the scenario:
-every unique spoken text with no recording, from advkit.voice). A step whose `done_when` file exists (or "done":
+every unique spoken text with no recording, plus the lines advkit.voice --report calls reworded, whose clip says
+old words; "reworded": false leaves those out). A step whose `done_when` file exists (or "done":
 true) is left out: the runbook is always what's LEFT. An attachment with `mask` or `ref` is (re)made at `path`
 before rendering; one with neither must already exist (render() raises, naming it, so a runbook never ships a
 missing picture). `role: "now"` marks a picture shown for context (the game as it is), not attached.
@@ -134,11 +135,13 @@ def _slug(text, words=4):
     return "_".join(w) or "line"
 
 
-def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None):
+def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None, reworded=True):
     """Every unique spoken text in `scenario` (a dict or a path) with no recording: no `voice` of its own and not in
-    `voices` (voices.json: text -> clip; read beside the scenario when None). In the order the scenario has them.
+    `voices` (voices.json: text -> clip; read beside the scenario when None). With `reworded` (the default), also
+    every line whose `voice` was recorded for other words (advkit.voice.report's "reworded": it says the old words,
+    so it needs a new take too). In the order the scenario has them.
     Returns [{"clip", "cue", "text"}] with a clip name made from the first words (made unique)."""
-    from advkit.voice import _lines
+    from advkit.voice import _lines, stale
     root = None
     if isinstance(scenario, str):
         root = os.path.dirname(os.path.abspath(scenario))
@@ -150,12 +153,14 @@ def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None):
     cues, skip = cues or {}, set(skip)
     voiced, seen, out, clips = set(), set(), [], set()
     found = _lines(scenario, [])
+    redo = set(stale(scenario, voices)) if reworded else set()
     for tk, vk, n in found:
-        if n.get(vk) and isinstance(n.get(tk), str):
+        if n.get(vk) and isinstance(n.get(tk), str) and n[tk] not in redo:
             voiced.add(n[tk])
     for tk, vk, n in found:
         t = n.get(tk)
-        if not isinstance(t, str) or not t.strip() or t in seen or t in skip or t in voiced or t in voices:
+        if (not isinstance(t, str) or not t.strip() or t in seen or t in skip or t in voiced
+                or (t in voices and t not in redo)):
             continue
         seen.add(t)
         clip = base = _slug(t)
@@ -171,7 +176,8 @@ def voice_lines(spec, st):
     """A voice step's lines: its own `lines`, or (kind "unvoiced") the scenario's unvoiced lines."""
     if st.get("kind") == "unvoiced":
         return unvoiced_lines(_p(spec, st.get("scenario", spec.get("scenario", "scenario.json"))),
-                              skip=st.get("skip", ()), cues=st.get("cues"), default_cue=st.get("default_cue"))
+                              skip=st.get("skip", ()), cues=st.get("cues"), default_cue=st.get("default_cue"),
+                              reworded=st.get("reworded", True))
     return st.get("lines", [])
 
 

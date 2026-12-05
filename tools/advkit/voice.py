@@ -302,10 +302,20 @@ def _lines(node, out):
     return out
 
 
+def _head_of(text, recorded):
+    """The clip says the line's first words exactly (a win card's first sentence voiced, the rest read): not reworded."""
+    return isinstance(text, str) and any(text.startswith(r.rstrip()) and len(r.strip()) >= 12 for r in recorded)
+
+
+def stale(scenario, voices):
+    """The texts of lines whose `voice` is a clip recorded for other words (report()'s "reworded"): they need a new take."""
+    return [r["text"] for r in report(scenario, voices)["reworded"]]
+
+
 def report(scenario, voices):
     """What is voiced. `voices` is the text -> clip map (audio/voice/voices.json). Returns a dict:
     voiced / unvoiced (line counts), reworded (lines whose `voice` is a clip recorded for other words: they say the
-    old words), could_attach (lines with a recorded take but no `voice`) and unused (clips in the map no line uses).
+    old words; a clip that says the line's first words exactly is a voiced head, not reworded), could_attach (lines with a recorded take but no `voice`) and unused (clips in the map no line uses).
     Missing files are the validator's job."""
     by_clip = {}
     for text, clip in voices.items():
@@ -317,7 +327,7 @@ def report(scenario, voices):
         if clip:
             voiced += 1
             used.add(clip)
-            if clip in by_clip and text not in by_clip[clip]:
+            if clip in by_clip and text not in by_clip[clip] and not _head_of(text, by_clip[clip]):
                 reworded.append({"text": text, "voice": clip, "recorded": by_clip[clip][0]})
         else:
             unvoiced += 1
