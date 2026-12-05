@@ -26,7 +26,7 @@ setting.music_volume (default 0.3), footsteps at their `volume` (default 0.4).
     effect      about -18 (-23 to -15)       0.5              -29 to -21
     room bed    -20 alone, -30 under music   0.35             -40 to -28
     music       -20 to -26                   music_volume     -38 to -28 (Tilly -34 at 0.2, Isolation about -33)
-    footsteps   -24 (sfx.save_short)         volume 0.35-0.5  -36 to -27
+    footsteps   -24 (sfx.save_short)         volume 0.35-0.5  -42 to -27 (the owner halved The Harvest's, Dec 2026)
 """
 import os
 import re
@@ -38,7 +38,7 @@ __all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "sounds_
 
 # heard loudness (file LUFS + 20 log10(playback volume)) each role must land in, and the player's playback volume
 TARGETS = {"voice": (-18.0, -15.5), "radio": (-28.0, -24.0), "effect": (-29.0, -21.0), "bed": (-40.0, -28.0),
-           "music": (-38.0, -28.0), "footsteps": (-36.0, -27.0)}
+           "music": (-38.0, -28.0), "footsteps": (-42.0, -27.0)}
 GAIN = {"voice": 0.9, "radio": 0.9, "effect": 0.5, "bed": 0.35}
 
 

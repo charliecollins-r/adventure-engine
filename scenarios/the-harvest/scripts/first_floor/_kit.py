@@ -24,7 +24,7 @@ PAINTED = round(960 / 1376, 4)      # a sprite cut from a 1376-wide room paintin
 LIT_BY_ITSELF = "none"              # sprite.filter for cut-outs and things that give off light: never darkened by the room
 
 
-SOFT_STEPS = {"sounds": [f"audio/steps/soft_step_{i}.mp3" for i in range(1, 7)], "volume": 0.45}   # organic floors
+SOFT_STEPS = {"sounds": [f"audio/steps/soft_step_{i}.mp3" for i in range(1, 7)], "volume": 0.225}   # organic floors
 
 
 # ── the deck's lighting: one place for "the whole deck goes red" ───────────────────────────────────────────────

@@ -2501,7 +2501,7 @@
     "subtitle_avoid": false
   },
   "character": {
-    "walk_speed": 145,
+    "walk_speed": 97,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -2572,7 +2572,7 @@
         },
         "columns": 4,
         "rows": 3,
-        "frame_rate": 10,
+        "frame_rate": 6.7,
         "directions": [
           "right",
           "down",
@@ -2714,7 +2714,7 @@
         "audio/steps/metal_step_3.mp3",
         "audio/steps/metal_step_4.mp3"
       ],
-      "volume": 0.45
+      "volume": 0.225
     },
     "walk_in": true
   },
@@ -3061,7 +3061,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.45
+          "volume": 0.225
         },
         "floor": [
           [133, 683],
@@ -3109,7 +3109,7 @@
                 "audio/steps/soft_step_5.mp3",
                 "audio/steps/soft_step_6.mp3"
               ],
-              "volume": 0.45
+              "volume": 0.225
             },
             "floor": [
               [728, 476],
@@ -4654,7 +4654,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.45
+          "volume": 0.225
         },
         "floor": [
           [134, 720],
@@ -5194,7 +5194,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -5270,7 +5270,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -5347,7 +5347,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -5424,7 +5424,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -5501,7 +5501,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -6086,7 +6086,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -6164,7 +6164,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -6248,7 +6248,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -6325,7 +6325,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -6403,7 +6403,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -6486,7 +6486,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7056,7 +7056,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7134,7 +7134,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7211,7 +7211,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7288,7 +7288,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7377,7 +7377,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7454,7 +7454,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7532,7 +7532,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7609,7 +7609,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -7989,7 +7989,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -8067,7 +8067,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -8144,7 +8144,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -8222,7 +8222,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -8299,7 +8299,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -8383,7 +8383,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -8924,7 +8924,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9002,7 +9002,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9078,7 +9078,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9154,7 +9154,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9231,7 +9231,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9314,7 +9314,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9696,7 +9696,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9773,7 +9773,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9856,7 +9856,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -9945,7 +9945,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -10029,7 +10029,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -10127,7 +10127,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -10216,7 +10216,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -10299,7 +10299,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -10840,7 +10840,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -10917,7 +10917,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -11000,7 +11000,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -11288,7 +11288,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -11371,7 +11371,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -11454,7 +11454,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -11544,7 +11544,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -11621,7 +11621,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -12085,7 +12085,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -12175,7 +12175,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -12265,7 +12265,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -12342,7 +12342,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -12425,7 +12425,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -12513,7 +12513,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13008,7 +13008,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13085,7 +13085,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13167,7 +13167,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13249,7 +13249,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13327,7 +13327,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13745,7 +13745,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13823,7 +13823,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13900,7 +13900,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -13983,7 +13983,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -14060,7 +14060,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -14136,7 +14136,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -14468,7 +14468,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -14547,7 +14547,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -14635,7 +14635,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -14719,7 +14719,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -14795,7 +14795,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -15283,7 +15283,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -15360,7 +15360,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -15437,7 +15437,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -15534,7 +15534,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -15611,7 +15611,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -15693,7 +15693,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -16265,7 +16265,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -16343,7 +16343,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -16420,7 +16420,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -16497,7 +16497,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -16802,7 +16802,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -16879,7 +16879,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -16955,7 +16955,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -17031,7 +17031,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -17108,7 +17108,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -17191,7 +17191,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -17279,7 +17279,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -17352,7 +17352,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "ambient_lighting": {
@@ -17495,7 +17495,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "on_enter": [
@@ -17670,7 +17670,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "on_enter": [
@@ -17857,7 +17857,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "character": {
@@ -17929,7 +17929,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "on_enter": [
@@ -18097,7 +18097,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "on_enter": [
@@ -18389,7 +18389,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "character": {
@@ -18538,7 +18538,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "character": {
@@ -18626,7 +18626,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "character": {
@@ -18703,7 +18703,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "character": {
@@ -18793,7 +18793,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "character": {
@@ -18942,7 +18942,7 @@
             "audio/steps/soft_step_5.mp3",
             "audio/steps/soft_step_6.mp3"
           ],
-          "volume": 0.5
+          "volume": 0.25
         }
       },
       "character": {

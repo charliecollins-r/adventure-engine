@@ -1377,7 +1377,7 @@ as heard: Tilly's rain bed was mastered "right" at -30 and nobody could hear it 
 | Effect (`play_sound`, `setting.sounds`, keypad keys) | about -18 (-23 to -15) | 0.5 | -29 to -21 |
 | Room bed | about -20 alone, about -30 under music | 0.35 | -40 to -28 |
 | Music | -20 to -26 | `music_volume` (default 0.3; about 0.2 to 0.35) | -38 to -28 |
-| Footsteps | -24 (`sfx.save_short`) | their `volume` (0.35 to 0.5) | -36 to -27 |
+| Footsteps | -24 (`sfx.save_short`) | their `volume` (0.2 to 0.5) | -42 to -27 (keep steps under everything; the owner halved The Harvest's as too loud) |
 
 Check it: `python3 tools/advkit/audio.py --check scenario.json` measures every sound the game plays and exits 1 when
 one is off the table (put it in `make.py check`, as Tilly does).
