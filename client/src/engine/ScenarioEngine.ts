@@ -2355,7 +2355,9 @@ export class ScenarioEngine {
 
         case 'set_flag':
           if (e.flag) {
-            this.flags[e.flag] = e.value ?? 'true';
+            // `add`: a counter (the day number): the flag's number plus `add`, written back as a string
+            if (typeof e.add === 'number') this.flags[e.flag] = String((Number(this.flags[e.flag]) || 0) + e.add);
+            else this.flags[e.flag] = e.value ?? 'true';
           }
           break;
 

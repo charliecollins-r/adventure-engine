@@ -9,6 +9,9 @@ at scale 2.0), so nothing is resampled and nothing new has to be painted.
   sprites/cell_moth.png    a moth circling the caged ceiling light (day only: at night the bulb is off). 12 frames.
   sprites/door_gap.png     the yellow line under the door at night, read from cell_night.webp: steady, then a pair
                            of boots walks past outside and darkens it from left to right (the count). 24 frames.
+  sprites/door_waiting.png the same line lit by day with a guard's boots standing in it, shown only while a knock
+                           on the door gets an answer (the owner's ask, Dec 5 2026: "some kind of indication of when the
+                           door is knockable"): still, then one boot shifts its weight. 8 frames.
   sprites/chase_steam.png  puffs of steam rising and thinning in the right-hand arch (chase; chase_dark dimmed). 12 frames.
   sprites/chase_drip.png   a drop swelling on the overhead pipe joint, falling, and splashing on the floor. 16 frames.
   sprites/chase_glow.png   the boiler's orange glow breathing on the arch floor, so the dark tunnel shows the way
@@ -71,6 +74,28 @@ def door_gap():
     save(frames, 'door_gap', int(x0), int(y0))
 
 
+def door_waiting():
+    """By day: the corridor's light under the door (the night picture's own lit line, its colours) with two boots
+    standing in it, someone waiting outside for a knock. Still, then the right boot shifts a pixel and back."""
+    a = room('cell_night')
+    lit = (a[..., 0] > 120) & (a[..., 0] - a[..., 2] > 40)
+    ys, xs = np.nonzero(lit)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    base = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    m = lit[y0:y1, x0:x1]
+    base[m, :3] = a[y0:y1, x0:x1][m]
+    base[m, 3] = 255
+    boot = np.array([34, 32, 26], np.uint8)            # the boots' shadow: the line's darkest outline colour, warmed
+    w = x1 - x0
+    def frame(shift):
+        f = base.copy()
+        for bx in (int(w * 0.38), int(w * 0.56) + shift):
+            cols = slice(bx, bx + 5)
+            f[:, cols][m[:, cols], :3] = boot
+        return f
+    save([frame(0)] * 6 + [frame(1)] * 2, 'door_waiting', int(x0), int(y0))
+
+
 # ── the pipe chase ──
 def steam():
     # inside the right-hand arch (game x about 262-388, floor at about y 228)
@@ -95,6 +120,7 @@ if __name__ == '__main__':
     dust()
     moth()
     door_gap()
+    door_waiting()
     steam()
     drip()
     glow()

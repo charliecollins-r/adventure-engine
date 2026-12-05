@@ -72,7 +72,8 @@ ITEMC = "rgba(240,220,120,0.50)"
 # The went_out and cover flags are put back each morning; the rest of the wake is WAKE's own (below).
 DAY = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"),
               daily={"went_out": "false", "cover": "false"}, wake_order=("time", "daily", "rotate"),
-              day_labels={"yard": "Yard day", "showers": "Shower day"})
+              day_labels={"yard": "Yard day", "showers": "Shower day"},
+              counter="day")   # the day number on the chip (owner, Dec 5 2026); only shown, never read: the proof never sees it
 MORNING, EVENING, NIGHT = (DAY.when(s)[0] for s in DAY.slots)
 YARD_DAY, SHOWER_DAY = (DAY.when(day=d)[0] for d in DAY.schedule)
 NOT_OUT = NF("went_out")
@@ -202,6 +203,9 @@ LIGHTS_OUT = [
     IF([F("mirror_taken"), NF("shakedown_done")], [
         M("Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.")]),
 ]
+
+# A night slept through from the bunk: the evening is over as at lights out, but no night room, no lines; WAKE follows
+NIGHT_PASSES = [*DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false")]
 
 # Going to sleep: he lies down with his eyes open, shuts them a second later, the picture fades to black, the next
 # part of the day happens in the dark, and the picture comes back with him still lying there; his eyes open after.
@@ -543,11 +547,18 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     # day
     I("hand", forced_shower((BED_SPOT["x"], BED_SPOT["y"])), [MORNING, SHOWER_DAY, NOT_OUT]),   # the bunk's walk_to
     I("hand", DLG("The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.", [
-        CH("Sleep till lights out.", [RANDOM(
+        CH("Sleep, and wake up in the night.", [RANDOM(
             "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",
             "I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.",
             "I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.",
             "I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway."), *fall_asleep(LIGHTS_OUT)]),
+        # skip the night (owner, Dec 5 2026: "an option of skipping the night or waking up in the middle of the night"):
+        # nothing at night is once-only, every night comes round again; but not with the mirror on him before the
+        # shakedown, when the night's whispered warning is what saves him
+        CH("Sleep right through to morning.", [RANDOM(
+            "I lie down and I'm gone before the lights are. No count, no keys, no dreams. Then breakfast.",
+            "I lie down, shut my eyes and let the whole night go by without me. In here that's a holiday."),
+            *fall_asleep([*NIGHT_PASSES, *WAKE])], [ANY(NF("mirror_taken"), F("shakedown_done"), NHAS("steel_mirror"))]),
         CH("Not yet.", [M("Not yet. There's still day left in this day, such as it is.")]),
     ]), [INV("cell")]),
     # night
@@ -888,7 +899,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", None, START,
-    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["tray_slot", "tray", "shoes_body", "kroll_body", "dunleavy_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "tray", "shoes_body", "kroll_body", "dunleavy_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
@@ -1651,6 +1662,13 @@ for oid, name, sheet, x, y, w, h, cols, fps, extra in [
                 sprite=sp(sheet, w, h, cols, fps, pass_through=True, **extra)))
     if oid == "door_gap_light":
         o["layer"] = "floor"
+# The door is knockable (someone outside answers a knock: the yard or showers hour, step-down chow): light under the
+# door with a guard's boots standing in it (build_idle_life.py door_waiting; the owner's ask, Dec 5 2026). The same
+# conditions as the door's own answers, so the picture is always in step with it.
+KNOCKABLE = [ANY(ALL(MORNING, NOT_OUT), ALL(EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")))]
+o = add(obj("door_waiting", "Light Under the Door", "", 832, 674.7, 92, 85, [], color=PERSON,
+            sprite=sp("door_waiting", 46, 32, 8, 2, pass_through=True), visible_when=KNOCKABLE))
+o["layer"] = "floor"
 add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_like("serving_line"), color=PERSON,
         sprite=sp("chow_shoes", 56, 46, 13, 1.5)))
 # The sneeze guard's top rail (game rows 112-117) in front of Shoes, cut from the painting: with the pans hiding him
@@ -2226,6 +2244,9 @@ GOALS = [
 ]
 times = scenario["setting"]["status_line"]
 scenario["setting"]["status_line"] = [{"when": goal + t["when"], "text": f"{t['text']} · {text}"} for goal, text in GOALS for t in times] + times
+# "Day 3 · Evening · ...": the day count first (DAY's counter, +1 at every wake; the owner's ask, Dec 5 2026)
+for _t in scenario["setting"]["status_line"]:
+    _t["text"] = f"{DAY.counter_text()} · {_t['text']}"
 scenario["setting"]["status_line"].insert(0, {"when": [F("escaped")], "text": "Dawn · Free"})   # out in the marsh, not "Night"
 
 def _scores(node, out):

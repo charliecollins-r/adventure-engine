@@ -267,7 +267,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
-| `set_flag` | `flag`, `value` | Set a progress flag (defaults to `"true"`) | Implemented |
+| `set_flag` | `flag`, `value` or `add` | Set a progress flag (defaults to `"true"`); `add` adds a number to the flag's numeric value (a counter; the soft-lock search stops if a condition it needs reads one) | Implemented |
 | `set_state` | `object`, `state` | Change an object's state string | Implemented |
 | `add_item` | `item` | Add item to inventory (no duplicates) | Implemented |
 | `remove_item` | `item` | Remove item from inventory | Implemented |

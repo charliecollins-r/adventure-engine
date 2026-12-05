@@ -797,6 +797,9 @@ export interface Effect {
   text?: string;
   flag?: string;
   value?: string;
+  /** set_flag: a number added to the flag's numeric value (absent or not a number counts as 0) instead of `value`:
+   *  a counter (the day number in a status line). See SCENARIO_SCHEMA → Effect Types. */
+  add?: number;
   /** show_object/hide_object/...: the object. start_hiding: a hidden pass_through sprite object to show in his place
    *  while he hides (lying in a bunk); it is put away by itself whenever hiding ends (walking, a physical action, stop_hiding). */
   object?: string;

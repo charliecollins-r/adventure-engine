@@ -812,7 +812,7 @@ Effects change the game world. They execute in order within a `then` array.
 |------|--------|-------------|
 | `message` | `text`; `voice`?, `style`?, `static`?, `lock_input`?, `journal`?, `portrait`?, `position`?, `spoken`? | Show a line. `voice` plays a clip with it; `style` is `"radio"`, `"comms"` or `"telepathic"` (`static`, 0 to 1, degrades a radio line); `lock_input: true` ignores clicks while a must-hear line plays; `journal: true` pins it in the player's journal; `portrait` frames the speaker's face beside it; `position: "top"` puts the subtitle at the top of the picture. See [Words on Screen](#words-on-screen) |
 | `random_message` | `messages` (string[]) | Show one random message from the array |
-| `set_flag` | `flag`, `value` | Set a global flag |
+| `set_flag` | `flag`, `value` (or `add`) | Set a global flag; `add: 1` counts instead (a day number shown with `{flag:day}` in `setting.status_line`; never read a counter in a condition) |
 | `set_state` | `object`, `state` | Change an object's state |
 | `add_item` | `item` | Add item to inventory |
 | `remove_item` | `item` | Remove item from inventory |

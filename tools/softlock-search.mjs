@@ -505,6 +505,11 @@ while (grew) {
   }
 }
 let coneFlags = [...cone].filter(x => x.startsWith('flag:')).map(x => x.slice(5));
+// A counter (set_flag with `add`, e.g. the day number) has no fixed value to fold, retire or replay: it may only be
+// shown (a status line), never read by a condition, so it never enters the state. Stop if one is read.
+{ const counters = new Set(); const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x.type === 'set_flag' && typeof x.add === 'number' && x.flag) counters.add(x.flag); Object.values(x).forEach(walk); } };
+  walk(scenario); const read = [...counters].filter((f) => cone.has('flag:' + f));
+  if (read.length) { console.error(`counter flag(s) read by a condition the search needs: ${read.join(', ')} (set_flag with "add" may only be shown, e.g. in a status line)`); process.exit(2); } }
 const coneStates = [...cone].filter(x => x.startsWith('state:')).map(x => x.slice(6));
 const coneItems = new Set([...cone].filter(x => x.startsWith('item:')).map(x => x.slice(5)));
 // only visibilities something can change are state (the rest are constant)

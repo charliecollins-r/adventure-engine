@@ -797,7 +797,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Yard day: knock to go out · Out through the wall, tonight"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Out through the wall, tonight"
       },
       {
         "when": [
@@ -822,7 +822,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Shower day: knock to go out · Out through the wall, tonight"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Out through the wall, tonight"
       },
       {
         "when": [
@@ -842,7 +842,7 @@
             "value": "yard"
           }
         ],
-        "text": "Morning · Yard day · Out through the wall, tonight"
+        "text": "Day {flag:day} · Morning · Yard day · Out through the wall, tonight"
       },
       {
         "when": [
@@ -862,7 +862,7 @@
             "value": "showers"
           }
         ],
-        "text": "Morning · Shower day · Out through the wall, tonight"
+        "text": "Day {flag:day} · Morning · Shower day · Out through the wall, tonight"
       },
       {
         "when": [
@@ -892,7 +892,7 @@
             "value": "true"
           }
         ],
-        "text": "Evening · Chow: knock, {flag:chow_left} left · Out through the wall, tonight"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Out through the wall, tonight"
       },
       {
         "when": [
@@ -917,7 +917,7 @@
             "value": "0"
           }
         ],
-        "text": "Evening · Chow: {flag:chow_left} left · Out through the wall, tonight"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Out through the wall, tonight"
       },
       {
         "when": [
@@ -937,7 +937,7 @@
             "value": "yard"
           }
         ],
-        "text": "Evening · Tomorrow: showers · Out through the wall, tonight"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Out through the wall, tonight"
       },
       {
         "when": [
@@ -957,7 +957,7 @@
             "value": "showers"
           }
         ],
-        "text": "Evening · Tomorrow: yard · Out through the wall, tonight"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Out through the wall, tonight"
       },
       {
         "when": [
@@ -977,7 +977,7 @@
             "value": "yard"
           }
         ],
-        "text": "Night · Tomorrow: showers · Out through the wall, tonight"
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Out through the wall, tonight"
       },
       {
         "when": [
@@ -997,7 +997,7 @@
             "value": "showers"
           }
         ],
-        "text": "Night · Tomorrow: yard · Out through the wall, tonight"
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Out through the wall, tonight"
       },
       {
         "when": [
@@ -1012,7 +1012,7 @@
             "value": "evening"
           }
         ],
-        "text": "Evening · Out through the wall, tonight"
+        "text": "Day {flag:day} · Evening · Out through the wall, tonight"
       },
       {
         "when": [
@@ -1027,7 +1027,7 @@
             "value": "night"
           }
         ],
-        "text": "Night · Out through the wall, tonight"
+        "text": "Day {flag:day} · Night · Out through the wall, tonight"
       },
       {
         "when": [
@@ -1052,7 +1052,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Yard day: knock to go out · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1077,7 +1077,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Shower day: knock to go out · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1097,7 +1097,7 @@
             "value": "yard"
           }
         ],
-        "text": "Morning · Yard day · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Morning · Yard day · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1117,7 +1117,7 @@
             "value": "showers"
           }
         ],
-        "text": "Morning · Shower day · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Morning · Shower day · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1147,7 +1147,7 @@
             "value": "true"
           }
         ],
-        "text": "Evening · Chow: knock, {flag:chow_left} left · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1172,7 +1172,7 @@
             "value": "0"
           }
         ],
-        "text": "Evening · Chow: {flag:chow_left} left · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1192,7 +1192,7 @@
             "value": "yard"
           }
         ],
-        "text": "Evening · Tomorrow: showers · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1212,7 +1212,7 @@
             "value": "showers"
           }
         ],
-        "text": "Evening · Tomorrow: yard · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1232,7 +1232,7 @@
             "value": "yard"
           }
         ],
-        "text": "Night · Tomorrow: showers · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1252,7 +1252,7 @@
             "value": "showers"
           }
         ],
-        "text": "Night · Tomorrow: yard · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1267,7 +1267,7 @@
             "value": "evening"
           }
         ],
-        "text": "Evening · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Evening · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1282,7 +1282,7 @@
             "value": "night"
           }
         ],
-        "text": "Night · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Night · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1307,7 +1307,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Yard day: knock to go out · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1332,7 +1332,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Shower day: knock to go out · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1352,7 +1352,7 @@
             "value": "yard"
           }
         ],
-        "text": "Morning · Yard day · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Yard day · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1372,7 +1372,7 @@
             "value": "showers"
           }
         ],
-        "text": "Morning · Shower day · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Shower day · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1402,7 +1402,7 @@
             "value": "true"
           }
         ],
-        "text": "Evening · Chow: knock, {flag:chow_left} left · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1427,7 +1427,7 @@
             "value": "0"
           }
         ],
-        "text": "Evening · Chow: {flag:chow_left} left · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1447,7 +1447,7 @@
             "value": "yard"
           }
         ],
-        "text": "Evening · Tomorrow: showers · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1467,7 +1467,7 @@
             "value": "showers"
           }
         ],
-        "text": "Evening · Tomorrow: yard · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1487,7 +1487,7 @@
             "value": "yard"
           }
         ],
-        "text": "Night · Tomorrow: showers · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Night · Tomorrow: showers · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1507,7 +1507,7 @@
             "value": "showers"
           }
         ],
-        "text": "Night · Tomorrow: yard · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Night · Tomorrow: yard · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1522,7 +1522,7 @@
             "value": "evening"
           }
         ],
-        "text": "Evening · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1537,7 +1537,7 @@
             "value": "night"
           }
         ],
-        "text": "Night · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Night · A mirror, and Dunleavy looking away"
       },
       {
         "when": [
@@ -1562,7 +1562,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Yard day: knock to go out · Read Preacher's answer"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Read Preacher's answer"
       },
       {
         "when": [
@@ -1587,7 +1587,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Shower day: knock to go out · Read Preacher's answer"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Read Preacher's answer"
       },
       {
         "when": [
@@ -1607,7 +1607,7 @@
             "value": "yard"
           }
         ],
-        "text": "Morning · Yard day · Read Preacher's answer"
+        "text": "Day {flag:day} · Morning · Yard day · Read Preacher's answer"
       },
       {
         "when": [
@@ -1627,7 +1627,7 @@
             "value": "showers"
           }
         ],
-        "text": "Morning · Shower day · Read Preacher's answer"
+        "text": "Day {flag:day} · Morning · Shower day · Read Preacher's answer"
       },
       {
         "when": [
@@ -1657,7 +1657,7 @@
             "value": "true"
           }
         ],
-        "text": "Evening · Chow: knock, {flag:chow_left} left · Read Preacher's answer"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Read Preacher's answer"
       },
       {
         "when": [
@@ -1682,7 +1682,7 @@
             "value": "0"
           }
         ],
-        "text": "Evening · Chow: {flag:chow_left} left · Read Preacher's answer"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Read Preacher's answer"
       },
       {
         "when": [
@@ -1702,7 +1702,7 @@
             "value": "yard"
           }
         ],
-        "text": "Evening · Tomorrow: showers · Read Preacher's answer"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Read Preacher's answer"
       },
       {
         "when": [
@@ -1722,7 +1722,7 @@
             "value": "showers"
           }
         ],
-        "text": "Evening · Tomorrow: yard · Read Preacher's answer"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Read Preacher's answer"
       },
       {
         "when": [
@@ -1742,7 +1742,7 @@
             "value": "yard"
           }
         ],
-        "text": "Night · Tomorrow: showers · Read Preacher's answer"
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Read Preacher's answer"
       },
       {
         "when": [
@@ -1762,7 +1762,7 @@
             "value": "showers"
           }
         ],
-        "text": "Night · Tomorrow: yard · Read Preacher's answer"
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Read Preacher's answer"
       },
       {
         "when": [
@@ -1777,7 +1777,7 @@
             "value": "evening"
           }
         ],
-        "text": "Evening · Read Preacher's answer"
+        "text": "Day {flag:day} · Evening · Read Preacher's answer"
       },
       {
         "when": [
@@ -1792,7 +1792,7 @@
             "value": "night"
           }
         ],
-        "text": "Night · Read Preacher's answer"
+        "text": "Day {flag:day} · Night · Read Preacher's answer"
       },
       {
         "when": [
@@ -1817,7 +1817,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Yard day: knock to go out · Write what you need"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Write what you need"
       },
       {
         "when": [
@@ -1842,7 +1842,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Shower day: knock to go out · Write what you need"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Write what you need"
       },
       {
         "when": [
@@ -1862,7 +1862,7 @@
             "value": "yard"
           }
         ],
-        "text": "Morning · Yard day · Write what you need"
+        "text": "Day {flag:day} · Morning · Yard day · Write what you need"
       },
       {
         "when": [
@@ -1882,7 +1882,7 @@
             "value": "showers"
           }
         ],
-        "text": "Morning · Shower day · Write what you need"
+        "text": "Day {flag:day} · Morning · Shower day · Write what you need"
       },
       {
         "when": [
@@ -1912,7 +1912,7 @@
             "value": "true"
           }
         ],
-        "text": "Evening · Chow: knock, {flag:chow_left} left · Write what you need"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Write what you need"
       },
       {
         "when": [
@@ -1937,7 +1937,7 @@
             "value": "0"
           }
         ],
-        "text": "Evening · Chow: {flag:chow_left} left · Write what you need"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Write what you need"
       },
       {
         "when": [
@@ -1957,7 +1957,7 @@
             "value": "yard"
           }
         ],
-        "text": "Evening · Tomorrow: showers · Write what you need"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Write what you need"
       },
       {
         "when": [
@@ -1977,7 +1977,7 @@
             "value": "showers"
           }
         ],
-        "text": "Evening · Tomorrow: yard · Write what you need"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Write what you need"
       },
       {
         "when": [
@@ -1997,7 +1997,7 @@
             "value": "yard"
           }
         ],
-        "text": "Night · Tomorrow: showers · Write what you need"
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Write what you need"
       },
       {
         "when": [
@@ -2017,7 +2017,7 @@
             "value": "showers"
           }
         ],
-        "text": "Night · Tomorrow: yard · Write what you need"
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Write what you need"
       },
       {
         "when": [
@@ -2032,7 +2032,7 @@
             "value": "evening"
           }
         ],
-        "text": "Evening · Write what you need"
+        "text": "Day {flag:day} · Evening · Write what you need"
       },
       {
         "when": [
@@ -2047,7 +2047,7 @@
             "value": "night"
           }
         ],
-        "text": "Night · Write what you need"
+        "text": "Day {flag:day} · Night · Write what you need"
       },
       {
         "when": [
@@ -2072,7 +2072,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Yard day: knock to go out · Read Preacher's kite"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Read Preacher's kite"
       },
       {
         "when": [
@@ -2097,7 +2097,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Shower day: knock to go out · Read Preacher's kite"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Read Preacher's kite"
       },
       {
         "when": [
@@ -2117,7 +2117,7 @@
             "value": "yard"
           }
         ],
-        "text": "Morning · Yard day · Read Preacher's kite"
+        "text": "Day {flag:day} · Morning · Yard day · Read Preacher's kite"
       },
       {
         "when": [
@@ -2137,7 +2137,7 @@
             "value": "showers"
           }
         ],
-        "text": "Morning · Shower day · Read Preacher's kite"
+        "text": "Day {flag:day} · Morning · Shower day · Read Preacher's kite"
       },
       {
         "when": [
@@ -2167,7 +2167,7 @@
             "value": "true"
           }
         ],
-        "text": "Evening · Chow: knock, {flag:chow_left} left · Read Preacher's kite"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Read Preacher's kite"
       },
       {
         "when": [
@@ -2192,7 +2192,7 @@
             "value": "0"
           }
         ],
-        "text": "Evening · Chow: {flag:chow_left} left · Read Preacher's kite"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Read Preacher's kite"
       },
       {
         "when": [
@@ -2212,7 +2212,7 @@
             "value": "yard"
           }
         ],
-        "text": "Evening · Tomorrow: showers · Read Preacher's kite"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Read Preacher's kite"
       },
       {
         "when": [
@@ -2232,7 +2232,7 @@
             "value": "showers"
           }
         ],
-        "text": "Evening · Tomorrow: yard · Read Preacher's kite"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Read Preacher's kite"
       },
       {
         "when": [
@@ -2252,7 +2252,7 @@
             "value": "yard"
           }
         ],
-        "text": "Night · Tomorrow: showers · Read Preacher's kite"
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Read Preacher's kite"
       },
       {
         "when": [
@@ -2272,7 +2272,7 @@
             "value": "showers"
           }
         ],
-        "text": "Night · Tomorrow: yard · Read Preacher's kite"
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Read Preacher's kite"
       },
       {
         "when": [
@@ -2287,7 +2287,7 @@
             "value": "evening"
           }
         ],
-        "text": "Evening · Read Preacher's kite"
+        "text": "Day {flag:day} · Evening · Read Preacher's kite"
       },
       {
         "when": [
@@ -2302,7 +2302,7 @@
             "value": "night"
           }
         ],
-        "text": "Night · Read Preacher's kite"
+        "text": "Day {flag:day} · Night · Read Preacher's kite"
       },
       {
         "when": [
@@ -2327,7 +2327,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Yard day: knock to go out · A line under the door"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · A line under the door"
       },
       {
         "when": [
@@ -2352,7 +2352,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Shower day: knock to go out · A line under the door"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · A line under the door"
       },
       {
         "when": [
@@ -2372,7 +2372,7 @@
             "value": "yard"
           }
         ],
-        "text": "Morning · Yard day · A line under the door"
+        "text": "Day {flag:day} · Morning · Yard day · A line under the door"
       },
       {
         "when": [
@@ -2392,7 +2392,7 @@
             "value": "showers"
           }
         ],
-        "text": "Morning · Shower day · A line under the door"
+        "text": "Day {flag:day} · Morning · Shower day · A line under the door"
       },
       {
         "when": [
@@ -2422,7 +2422,7 @@
             "value": "true"
           }
         ],
-        "text": "Evening · Chow: knock, {flag:chow_left} left · A line under the door"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · A line under the door"
       },
       {
         "when": [
@@ -2447,7 +2447,7 @@
             "value": "0"
           }
         ],
-        "text": "Evening · Chow: {flag:chow_left} left · A line under the door"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · A line under the door"
       },
       {
         "when": [
@@ -2467,7 +2467,7 @@
             "value": "yard"
           }
         ],
-        "text": "Evening · Tomorrow: showers · A line under the door"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · A line under the door"
       },
       {
         "when": [
@@ -2487,7 +2487,7 @@
             "value": "showers"
           }
         ],
-        "text": "Evening · Tomorrow: yard · A line under the door"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · A line under the door"
       },
       {
         "when": [
@@ -2507,7 +2507,7 @@
             "value": "yard"
           }
         ],
-        "text": "Night · Tomorrow: showers · A line under the door"
+        "text": "Day {flag:day} · Night · Tomorrow: showers · A line under the door"
       },
       {
         "when": [
@@ -2527,7 +2527,7 @@
             "value": "showers"
           }
         ],
-        "text": "Night · Tomorrow: yard · A line under the door"
+        "text": "Day {flag:day} · Night · Tomorrow: yard · A line under the door"
       },
       {
         "when": [
@@ -2542,7 +2542,7 @@
             "value": "evening"
           }
         ],
-        "text": "Evening · A line under the door"
+        "text": "Day {flag:day} · Evening · A line under the door"
       },
       {
         "when": [
@@ -2557,7 +2557,7 @@
             "value": "night"
           }
         ],
-        "text": "Night · A line under the door"
+        "text": "Day {flag:day} · Night · A line under the door"
       },
       {
         "when": [
@@ -2577,7 +2577,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Yard day: knock to go out"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out"
       },
       {
         "when": [
@@ -2597,7 +2597,7 @@
             "value": "true"
           }
         ],
-        "text": "Morning · Shower day: knock to go out"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out"
       },
       {
         "when": [
@@ -2612,7 +2612,7 @@
             "value": "yard"
           }
         ],
-        "text": "Morning · Yard day"
+        "text": "Day {flag:day} · Morning · Yard day"
       },
       {
         "when": [
@@ -2627,7 +2627,7 @@
             "value": "showers"
           }
         ],
-        "text": "Morning · Shower day"
+        "text": "Day {flag:day} · Morning · Shower day"
       },
       {
         "when": [
@@ -2652,7 +2652,7 @@
             "value": "true"
           }
         ],
-        "text": "Evening · Chow: knock, {flag:chow_left} left"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left"
       },
       {
         "when": [
@@ -2672,7 +2672,7 @@
             "value": "0"
           }
         ],
-        "text": "Evening · Chow: {flag:chow_left} left"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left"
       },
       {
         "when": [
@@ -2687,7 +2687,7 @@
             "value": "yard"
           }
         ],
-        "text": "Evening · Tomorrow: showers"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers"
       },
       {
         "when": [
@@ -2702,7 +2702,7 @@
             "value": "showers"
           }
         ],
-        "text": "Evening · Tomorrow: yard"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard"
       },
       {
         "when": [
@@ -2717,7 +2717,7 @@
             "value": "yard"
           }
         ],
-        "text": "Night · Tomorrow: showers"
+        "text": "Day {flag:day} · Night · Tomorrow: showers"
       },
       {
         "when": [
@@ -2732,7 +2732,7 @@
             "value": "showers"
           }
         ],
-        "text": "Night · Tomorrow: yard"
+        "text": "Day {flag:day} · Night · Tomorrow: yard"
       },
       {
         "when": [
@@ -2742,7 +2742,7 @@
             "value": "evening"
           }
         ],
-        "text": "Evening"
+        "text": "Day {flag:day} · Evening"
       },
       {
         "when": [
@@ -2752,7 +2752,7 @@
             "value": "night"
           }
         ],
-        "text": "Night"
+        "text": "Day {flag:day} · Night"
       }
     ],
     "music": "audio/music_cell.mp3",
@@ -2962,6 +2962,7 @@
         "gus_bunk_swing",
         "gus_bunk_push",
         "gus_bunk_rise",
+        "door_waiting",
         "tray_slot",
         "tray",
         "shoes_body",
@@ -5315,6 +5316,7 @@
     "chase_lit": "false",
     "time": "morning",
     "sched": "yard",
+    "day": "1",
     "yard_met": "false",
     "crawl_warned": "false",
     "tank_warned": "false",
@@ -10759,6 +10761,11 @@
                           ]
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "day",
+                          "add": 1
+                        },
+                        {
                           "type": "conditional_effect",
                           "when": [
                             {
@@ -11566,7 +11573,7 @@
               "prompt": "The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.",
               "choices": [
                 {
-                  "label": "Sleep till lights out.",
+                  "label": "Sleep, and wake up in the night.",
                   "then": [
                     {
                       "type": "random_message",
@@ -11852,6 +11859,643 @@
                             }
                           ],
                           "in_view": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Sleep right through to morning.",
+                  "then": [
+                    {
+                      "type": "random_message",
+                      "messages": [
+                        "I lie down and I'm gone before the lights are. No count, no keys, no dreams. Then breakfast.",
+                        "I lie down, shut my eyes and let the whole night go by without me. In here that's a holiday."
+                      ]
+                    },
+                    {
+                      "type": "start_hiding",
+                      "object": "gus_bunk_rise",
+                      "at": {
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
+                      }
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.3,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_bunk_push",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 3.9000000000000004,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "eyes_shut",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 4.7,
+                      "effects": [
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.5,
+                          "hold": 1.0,
+                          "fade_back": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 6.300000000000001,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "time",
+                          "value": "night"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "went_out",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "tray"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "tray",
+                          "state": "eaten"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "slip_day",
+                          "value": "old"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "time",
+                          "value": "morning"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "went_out",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "cover",
+                          "value": "false"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "showers"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "day",
+                          "add": 1
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "open"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_state",
+                              "object": "vent_grille",
+                              "state": "cut"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "grille_hole"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "tray",
+                          "state": "full"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "tray"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "mirror_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "shakedown_done",
+                              "value": "true"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "steel_mirror"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me.",
+                              "voice": "audio/voice/c_bunk_14.mp3"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Shakedown",
+                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "mirror_taken",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "shakedown_done",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "shakedown_done",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "add_score",
+                                          "id": "shakedown",
+                                          "points": 1
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl.",
+                                          "voice": "audio/voice/c_bunk_19.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
+                                          "voice": "audio/voice/c_bunk_20.mp3",
+                                          "speaker": "Kroll"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "He never looks behind the bowl. Nobody does.",
+                                          "voice": "audio/voice/c_bunk_20b.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Showers today, D-Block. That's not a question.\"",
+                                                      "speaker": "Kroll",
+                                                      "voice": "audio/voice/c_bunk_16.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "He'll come for me when I knock.",
+                                                      "voice": "audio/voice/c_bunk_16b.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "old"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
+                                              "voice": "audio/voice/c_bunk_15.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [],
+                                          "else": [
+                                            {
+                                              "type": "message",
+                                              "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
+                                              "voice": "audio/voice/c_bunk_17.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 350,
+                            "y": 660,
+                            "facing": "down"
+                          }
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "false"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "any_of",
+                      "conditions": [
+                        {
+                          "type": "flag_not",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_is",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        },
+                        {
+                          "type": "not_has_item",
+                          "item": "steel_mirror"
                         }
                       ]
                     }
@@ -12350,6 +12994,11 @@
                               "value": "yard"
                             }
                           ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "day",
+                          "add": 1
                         },
                         {
                           "type": "conditional_effect",
@@ -13080,6 +13729,11 @@
                           ]
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "day",
+                          "add": 1
+                        },
+                        {
                           "type": "conditional_effect",
                           "when": [
                             {
@@ -13645,6 +14299,11 @@
                               "value": "yard"
                             }
                           ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "day",
+                          "add": 1
                         },
                         {
                           "type": "conditional_effect",
@@ -14389,7 +15048,7 @@
               "prompt": "The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.",
               "choices": [
                 {
-                  "label": "Sleep till lights out.",
+                  "label": "Sleep, and wake up in the night.",
                   "then": [
                     {
                       "type": "random_message",
@@ -14675,6 +15334,643 @@
                             }
                           ],
                           "in_view": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Sleep right through to morning.",
+                  "then": [
+                    {
+                      "type": "random_message",
+                      "messages": [
+                        "I lie down and I'm gone before the lights are. No count, no keys, no dreams. Then breakfast.",
+                        "I lie down, shut my eyes and let the whole night go by without me. In here that's a holiday."
+                      ]
+                    },
+                    {
+                      "type": "start_hiding",
+                      "object": "gus_bunk_rise",
+                      "at": {
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
+                      }
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.3,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_bunk_push",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 3.9000000000000004,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "eyes_shut",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 4.7,
+                      "effects": [
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.5,
+                          "hold": 1.0,
+                          "fade_back": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 6.300000000000001,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "time",
+                          "value": "night"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "went_out",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "tray"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "tray",
+                          "state": "eaten"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "slip_day",
+                          "value": "old"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "time",
+                          "value": "morning"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "went_out",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "cover",
+                          "value": "false"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "showers"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "day",
+                          "add": 1
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "open"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_state",
+                              "object": "vent_grille",
+                              "state": "cut"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "grille_hole"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "tray",
+                          "state": "full"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "tray"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "mirror_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "shakedown_done",
+                              "value": "true"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "steel_mirror"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me.",
+                              "voice": "audio/voice/c_bunk_14.mp3"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Shakedown",
+                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "mirror_taken",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "shakedown_done",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "shakedown_done",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "add_score",
+                                          "id": "shakedown",
+                                          "points": 1
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl.",
+                                          "voice": "audio/voice/c_bunk_19.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
+                                          "voice": "audio/voice/c_bunk_20.mp3",
+                                          "speaker": "Kroll"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "He never looks behind the bowl. Nobody does.",
+                                          "voice": "audio/voice/c_bunk_20b.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Showers today, D-Block. That's not a question.\"",
+                                                      "speaker": "Kroll",
+                                                      "voice": "audio/voice/c_bunk_16.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "He'll come for me when I knock.",
+                                                      "voice": "audio/voice/c_bunk_16b.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "old"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
+                                              "voice": "audio/voice/c_bunk_15.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [],
+                                          "else": [
+                                            {
+                                              "type": "message",
+                                              "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
+                                              "voice": "audio/voice/c_bunk_17.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 350,
+                            "y": 660,
+                            "facing": "down"
+                          }
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "false"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "any_of",
+                      "conditions": [
+                        {
+                          "type": "flag_not",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_is",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        },
+                        {
+                          "type": "not_has_item",
+                          "item": "steel_mirror"
                         }
                       ]
                     }
@@ -15173,6 +16469,11 @@
                               "value": "yard"
                             }
                           ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "day",
+                          "add": 1
                         },
                         {
                           "type": "conditional_effect",
@@ -27986,6 +29287,84 @@
         "pass_through": true,
         "filter": "none"
       }
+    },
+    {
+      "id": "door_waiting",
+      "name": "Light Under the Door",
+      "description": "",
+      "position": {
+        "x": 832,
+        "y": 674.7
+      },
+      "size": {
+        "width": 92,
+        "height": 85
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Light Under the Door"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/door_waiting.png",
+        "frame_width": 46,
+        "frame_height": 32,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "visible_when": [
+        {
+          "type": "any_of",
+          "conditions": [
+            {
+              "type": "all_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "time",
+                  "value": "morning"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "went_out",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "all_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "time",
+                  "value": "evening"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "chow_left",
+                  "value": "0"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "ate_chow",
+                  "value": "true"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "layer": "floor"
     },
     {
       "id": "chow_shoes",
