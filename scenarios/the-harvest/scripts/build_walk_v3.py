@@ -13,8 +13,18 @@ references from build_walk_refs_v3.py): each two rows of three figures on pure b
   side_try5.png    the owner's edit of side_try2 redrawing frames 2 and 5 as reaches (Dec 2026), not used yet: frame 2 is right
                    (on the near leg, the far boot swinging forward low), frame 5 is not (on the near leg again, the far leg
                    lifting behind), so the half cycle after the far-leg stride still has no frame standing on the far leg.
+  side_try6.png    the owner's one-figure edits asking for far-leg (darker) stances (Dec 2026), aligned to side_try5 with
+  side_try7.png    advkit.edits.align on cells 0, 1, 3; not used. side_try6 changed cells 4 and 5 (and redrew 2 a little) but
+                   both still stand on the lighter near leg with the darker far boot forward off the floor (17 and 20 cell
+                   px): two more far-leg reaches, the first half's pose. side_try7 changed nothing (cells 4 and 5 within 2-4
+                   levels of side_try5). Five asks have now drawn the near leg as the standing one; the next ask copies the
+                   good top-right reach and only swaps which trouser leg is which (the report's prompt).
   front_try2.png   walking toward the camera ("down"); frames 2 and 5 came back with darker trousers: tone_like().
-  back_try1.png    walking away ("up").
+                   By the lower (planted or nearer) boot: 0 and 1 on screen-left, 2, 3 and 5 on screen-right, 4 on
+                   screen-left again, so the stopgap's [0, 1, 3, 4] stands left, left, right, left; [0, 1, 2, 5] would
+                   alternate (to take with the side sheet's next change).
+  back_try1.png    walking away ("up"). Frames 0, 1, 4 and 5 stand on screen-right (the left sole tipping up), only 3 on
+                   screen-left (2 crosses, unclear), so no four of them alternate cleanly.
 Writes sprites/source/character_walk.png: 4 columns x 3 rows (right, down, up; left is the mirrored right) of 300x410
 cells, which clean_player_sprites.py turns into sprites/character_walk.png.
 
