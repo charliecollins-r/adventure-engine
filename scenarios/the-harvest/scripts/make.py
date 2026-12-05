@@ -97,7 +97,8 @@ def scenario():
     first_floor_json(SCN)
     maze_json(SCN)
 
-PACK_BUDGET_MB = 41   # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks
+PACK_BUDGET_MB = 46   # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks.
+# 41 -> 46 (Dec 5 2026): the first floor's main-path voices (71 clips, about 10 minutes) and 4 held takes add about 5 MB
 
 def floors_check():
     """The floors still match their masks, and every floor is proved against its mask (CLAUDE.md rule 16)."""

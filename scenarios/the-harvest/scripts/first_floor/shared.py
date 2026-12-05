@@ -152,7 +152,7 @@ ITEMS = [
 # ── combinations ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 COMBINATIONS = [
-    {"items": ["restraint_strap", "carcass_hook"], "result": "grappling_line", "consumes": True, "message": "I thread the strap through the hook's eyelet, cinch it and haul with all my weight. It holds: a grappling line."},
+    {"items": ["restraint_strap", "carcass_hook"], "result": "grappling_line", "consumes": True, "message": "I thread the strap through the hook's eyelet, cinch it and haul with all my weight. It holds: a grappling line.", **({"voice": VO("combo_grappling_line")} if VO("combo_grappling_line") else {})},
 ]
 
 # ── events ──────────────────────────────────────────────────────────────────────────────────────────────────────────────

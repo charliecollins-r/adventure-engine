@@ -25,9 +25,9 @@ act1_ventilation_shaft = {
     "sprite_filter": "brightness(0.8) sepia(0.2)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
         H("The ventilation shaft branches ahead. Someone escaped this way before you.",
-          nudge="Someone came through here before me. In a hurry."),
+          nudge="Someone came through here before me. In a hurry.", nudge_voice=VO("vs_nudge_before")),
         H("HAND on the scratch marks to copy the map they draw: the way through the ducts, and the skulls that mark the ducts that breathe fire.", when=[NHAS("ventilation_map")],
-          nudge="Those marks on the wall aren't random."),
+          nudge="Those marks on the wall aren't random.", nudge_voice=VO("vs_nudge_marks")),
         H("LOOK at your map in your inventory. From the junction it's EAST, then the long way round to the north-west. The left tunnel is a dead end.", when=[HAS("ventilation_map")],
           nudge="I've got a map. I should probably look at it."),
     ],
@@ -52,9 +52,9 @@ wall_scratches = obj("wall_scratches", "Scratch Marks",
     "Deep scratches gouged into the shaft walls. Someone escaped this way before.",
     128, 281, 169, 292, visual={"color": "#4a3a2a", "label": "Scratches", "animation": "glimmer"},
     interactions=[
-        I("look", M("Gouges in the walls: arrows and a crude map of the ducts. A junction ahead splits left and right. The right way is marked with arrows; the left ends in a deep, angry X.")),
+        I("look", M("Gouges in the walls: arrows and a crude map of the ducts. A junction ahead splits left and right. The right way is marked with arrows; the left ends in a deep, angry X.", voice=VO("vs_scratches_look"))),
         I("hand", [
-            M("I memorize the scratch-map, drawn north-up: from the junction an arrow runs EAST to a little lever, then all the way back WEST past here to a skull (bad air) and on, deeper. Little skulls mark ducts that breathe fire."),
+            M("I memorize the scratch-map, drawn north-up: from the junction an arrow runs EAST to a little lever, then all the way back WEST past here to a skull (bad air) and on, deeper. Little skulls mark ducts that breathe fire.", voice=VO("vs_scratches_hand")),
             ADD("ventilation_map"),
             ANIM("wall_scratches"),
             SOUND("discovery"),
