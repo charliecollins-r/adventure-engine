@@ -334,17 +334,16 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
 - **Walking (Dec 2026):** on Gus's method: a six-frame cycle from four raw frames, feet planting on frames 0 and 3, `walk_speed` 130, `frame_rate` 7.5 (52 units a step, her art's own stride); `tools/playthrough/footsteps.cjs`: 48 of 48 steps on a plant frame.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Panel round 11 (Dec 2026):** red, average 7.78 (Critic 7.8, Veteran 8.1, Casual 8.3, Builder 7.9, Art and Sound 7.8, AI Agent 6.8).
-- **Round 11 agent fixes (awaiting the panel's re-review):**
-  - The magnet and the fishing rod answer on the lantern, lamp and tin soldiers; the key on the crack and the drawing on the teddy, boat and lid answer too; the shelf Look no longer says "magnets pick up metal".
-  - The lock: keys in the painted layout, prompt "Copy Grandpa's balloons!", a three-rung miss ladder (a word, the first balloon, look again) that the ? climbs too.
-  - Biscuit lifts her head at the CLINK with her mrrp (`biscuit_peek`), and again with her verdict after the raisin gag (the line says she opens one eye), graded toward the pouf's shade (`advkit.sprites.shade_to`), with a firmer shadow; the fishing magnet hangs into the gap.
-  - No close-up repeats (short take and thanks cut from existing takes); the drawing item points to the writing on its back.
-  - Shared: `tools/playthrough/tour.cjs` stops can `expect` a line, pose or object (a miss fails the tour; Tilly's 26 stops all expect what they show, `--strict` 0 step errors, the win at 20 of 20 stars); `advkit.refs.true_size(scale_at=)`.
+- **Panel round 11 (Dec 2026):** red, average 7.78 (Critic 7.8, Veteran 8.1, Casual 8.3, Builder 7.9, Art and Sound 7.8, AI Agent 6.8); its fixes are in docs/HISTORY.md.
+- **Panel round 12 (Dec 2026):** its agent fixes are in (Dec 5 2026, awaiting the re-review):
+  - Art and sound: Biscuit's peek is the loaf's own sheet (same scale, eyes open), the loaf keeps her eyes shut with one slow half-blink; `tilly_pet` kneels at the pouf's foot, graded to its shade, with a shadow, and the room name hides while a pose stands in its corner (`cornerCovers`); a kettle whistles downstairs once, a minute in (`make_sfx.py`, a stand-in); the lock's prompt says "Any yellow, any blue." (the decoy keys copy the painted panel) and the lock with its reference fits 1280x720 and 1366x657 (reference beside the keys, scaled to fit).
+  - Engine: an `open_widget` in a hushed chain is dropped, so a Look at the door the player has clicked past no longer opens the lock.
+  - Story: Grandpa answers (the CLINK, the door's clue, the win: subtitles until his voice is recorded, `metadata.lint.voice_pending`); the yo-yo on the shelf takes the magnet; six secret giggles (bonus stars, `max_score` 26, counted on the win card).
+  - Tools: `make.py check --strict` fails when RUNBOOK.md drifts (`advkit.runbook --check`); the validator errors on a sprite sheet whose size isn't its frames; `scripts/README.md` maps each moment to its code.
 - **The owner's poses and music (Dec 5 2026):** she stands on the toy chest and takes the magnet off the shelf (no climb-up frame yet: she appears on it) (`tilly_reach_shelf`), kneels against the pouf to scratch Biscuit's ear (`tilly_pet`), both from his sheets via `build_walkout_poses.py`; the attic theme "Attic Door Adventure" (a seamless loop) and the win music "The Secret Round Door" (40 s with the applause, under the end card; the attic theme fades as she walks out) via `scripts/make_music.py`.
 - **Voices (Dec 5 2026):** Aspyn (Eleven v4); 92 of 169 lines voiced, 59 of 131 unique (attic 42/107, close-up 17/24): the seven item answers on the soldiers, the light, the window and the armchair (flow `4Kte05dtqETafiiaTNY7`) are in.
 - **Dec 5 2026:** the owner's empty-lid repaint is in (`backgrounds/edit_raw/chest_closeup_empty_lid.webp`, merged into `sprites/lid_lining.png` by `build_lid_lining.py`); the attic music plays from the very start (owner), fading as she walks out.
-- **With the owner:** Grandpa's voice, the note and the remaining silent lines (credits), a half-open lid, real foley. All but the foley are one declared runbook: `scripts/runbook.json` → `make.py runbook` (`RUNBOOK.md`, masks and true-size references made fresh).
+- **With the owner:** Grandpa's voice (three lines), the note and the remaining silent lines (credits), a half-open lid, real foley. All but the foley are one declared runbook: `scripts/runbook.json` → `make.py runbook` (`RUNBOOK.md`, masks and true-size references made fresh).
 
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.

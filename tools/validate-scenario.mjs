@@ -209,6 +209,19 @@ function effs(es, ctx) {
 const asset = (p, ctx) => { if (p && !existsSync(join(dir, p))) errors.push(`${ctx}: missing file ${p}`); };
 // talk_overlay (sprite sets and object sprites): the file, its shapes and size, one anchor per frame/column, patches inside the frame
 const pngSize = (p) => { try { const b = readFileSync(join(dir, p)); return b.toString('ascii', 12, 16) === 'IHDR' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; } catch { return null; } };
+// A sprite sheet's picture against its declared frames (frame_width x columns, frame_height x rows): a sheet rebuilt
+// with a frame more or less than the JSON says plays sliced frames, and nothing else would notice. An error when a
+// frame cut from the picture (its width / columns, its height / rows) is more than a pixel off the declared frame.
+function checkSheet(sp, ctx, fallback = {}) {
+  if (!sp?.file || !/\.png$/i.test(sp.file)) return;
+  const fw = sp.frame_width ?? fallback.frame_width, fh = sp.frame_height ?? fallback.frame_height;
+  if (!(fw > 0 && fh > 0)) return;
+  const size = pngSize(sp.file);
+  if (!size) return;
+  const cols = sp.columns || 1, rows = sp.rows || 1;
+  if (Math.abs(size[0] / cols - fw) > 1 || Math.abs(size[1] / rows - fh) > 1)
+    errors.push(`${ctx}: ${sp.file} is ${size[0]}x${size[1]}, but ${cols} column(s) x ${rows} row(s) of ${fw}x${fh} frames is ${fw * cols}x${fh * rows}: every frame plays sliced (set frame_width/frame_height, columns and rows from the sheet the art script wrote)`);
+}
 function checkTalkOverlay(t, base, ctx) {
   if (!t) return;
   ctx = `${ctx}.talk_overlay`;
@@ -359,6 +372,7 @@ for (const o of s.objects) {
   const { x, y } = o.position || {}; const { width: w, height: h } = o.size || {};
   if (o.sprite) {
     asset(o.sprite.file, `object ${o.id} sprite`);
+    checkSheet(o.sprite, `object ${o.id} sprite`);
     checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
@@ -410,6 +424,7 @@ for (const [k, p] of Object.entries(s.setting?.sounds || {})) asset(p, `setting.
 const ambient = s.setting?.ambient_audio; (Array.isArray(ambient) ? ambient : ambient ? [ambient] : []).forEach(p => asset(p, 'setting.ambient_audio'));
 if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) {
   asset(ss.file, `character.sprite_sets.${k}`);
+  checkSheet(ss, `character.sprite_sets.${k}`, s.character);
   checkTalkOverlay(ss.talk_overlay, { columns: ss.columns, rows: ss.rows, frame_width: ss.frame_width ?? s.character.frame_width, frame_height: ss.frame_height ?? s.character.frame_height }, `character.sprite_sets.${k}`);
 }
 

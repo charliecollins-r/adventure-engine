@@ -64,6 +64,7 @@ title or voice gives. Done steps count (the asset arrived; wiring it in is the a
 `speaker`; an "unvoiced" step with a `speaker` gathers only that speaker's lines (the hero: no `speaker`).
 
     python3 tools/advkit/runbook.py --coverage scripts/runbook.json [scenario.json] [--strict]   # exit 1 under --strict
+    python3 tools/advkit/runbook.py scripts/runbook.json --check RUNBOOK.md   # exit 1 if RUNBOOK.md has drifted
 """
 import base64
 import html
@@ -73,7 +74,7 @@ import os
 import re
 import sys
 
-__all__ = ["load", "make_assets", "open_steps", "pixel_grid", "step_prompt", "unvoiced_lines", "voice_lines", "render_md", "render_html", "cards",
+__all__ = ["load", "check_md", "make_assets", "open_steps", "pixel_grid", "step_prompt", "unvoiced_lines", "voice_lines", "render_md", "render_html", "cards",
            "build", "magenta_mask", "coverage", "format_coverage"]
 
 MAGENTA = (255, 0, 255)
@@ -504,6 +505,20 @@ def format_coverage(gaps):
     return "\n".join(out)
 
 
+def check_md(spec_path, md):
+    """Is the committed RUNBOOK.md what the declaration makes now? Returns the unified diff lines ([] when it is):
+    a declaration edited without `make.py runbook`, or a step whose result arrived, leaves the doc stale.
+    Writes nothing (no masks or references are made: the ones the doc shows must already exist)."""
+    import difflib
+    spec = load(spec_path)
+    want = render_md(spec, open_steps(spec), os.path.dirname(os.path.abspath(md)))
+    have = open(md, encoding="utf-8").read() if os.path.exists(md) else ""
+    if have == want:
+        return []
+    return list(difflib.unified_diff(have.splitlines(), want.splitlines(), f"{md} (committed)", f"{md} (rebuilt)",
+                                     n=0, lineterm=""))
+
+
 def build(spec_path, md=None, html_out=None, cards_out=None, log=print):
     """Load the declaration, make its masks and references, and write what was asked. Returns (spec, open steps)."""
     spec = load(spec_path)
@@ -540,6 +555,17 @@ def main(argv):
         gaps = coverage(scn, spec)
         print(format_coverage(gaps))
         return 1 if gaps and "--strict" in argv else 0
+    if "--check" in argv:
+        md = opt("--check")
+        diff = check_md(argv[1], md)
+        if diff:
+            print(f"{md}: DRIFT, {sum(1 for l in diff[2:] if l[:1] in '+-')} lines differ from {argv[1]} "
+                  "(rebuild it: make.py runbook)")
+            for l in diff[2:16]:
+                print("    " + l[:150])
+            return 1
+        print(f"{md}: up to date (matches {argv[1]})")
+        return 0
     build(argv[1], md=opt("--md"), html_out=opt("--html"), cards_out=opt("--cards"))
     return 0
 
