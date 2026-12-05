@@ -413,6 +413,19 @@ if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets ||
   checkTalkOverlay(ss.talk_overlay, { columns: ss.columns, rows: ss.rows, frame_width: ss.frame_width ?? s.character.frame_width, frame_height: ss.frame_height ?? s.character.frame_height }, `character.sprite_sets.${k}`);
 }
 
+// Grants and sets are read from the WHOLE scenario, whatever the scope: an item granted or a flag set only in a view
+// --views/--exclude leaves out still exists for the views in scope (only the reports are scoped).
+{
+  const walkAll = (x) => {
+    if (Array.isArray(x)) { x.forEach(walkAll); return; }
+    if (!x || typeof x !== 'object') return;
+    if (x.type === 'add_item' && typeof x.item === 'string') granted.add(x.item);
+    if (x.type === 'transform_item' && typeof x.into === 'string') granted.add(x.into);
+    if (x.type === 'set_flag' && typeof x.flag === 'string') flagsSet.add(x.flag);
+    Object.values(x).forEach(walkAll);
+  };
+  walkAll(s);
+}
 const scopedItemRefs = new Set();
 for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) if (it.item) scopedItemRefs.add(it.item);
 for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings.push(`item "${i}" is required somewhere but nothing grants it`);

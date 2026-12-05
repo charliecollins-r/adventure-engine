@@ -167,6 +167,33 @@ class Report(unittest.TestCase):
         self.assertEqual([x["text"] for x in r["could_attach"]], ["Bye.", "Bye."])
         self.assertEqual(r["unused"], ["audio/voice/bye.mp3", "audio/voice/spare.mp3"])
 
+    def test_scoped_coverage_without_a_voices_map(self):
+        # The Harvest attaches clips in its generators (VO()) and keeps no voices.json: the report reads the lines'
+        # own voice fields, per in-scope view (--views/--exclude, a comma list), events said in a view included
+        look = lambda *ms: {"interactions": [{"verb": "look", "then": list(ms)}]}
+        scn = {"objects": [{"id": "a", **look(M("One.", voice="audio/voice/one.mp3"), M("Two."))},
+                           {"id": "b", **look(M("Three."))}, {"id": "c", **look(M("Four.", voice="audio/voice/four.mp3"))}],
+               "views": [{"id": "act1_hold", "objects": ["a"]}, {"id": "act1_v6_duct", "objects": ["b"]},
+                         {"id": "act1_x_maze", "objects": ["c"]}],
+               "events": [{"id": "e", "trigger": {"type": "all_of", "conditions": [{"type": "view_is", "view": "act1_hold"}]},
+                           "effects": [M("Five.")]}]}
+        self.assertEqual(voice.coverage(scn, "act1", "act1_v6,act1_x"), [("act1_hold", 1, 3)])
+        part = voice.scoped(scn, "act1", "act1_v6")
+        self.assertEqual(sorted(o["id"] for o in part["objects"]), ["a", "c"])
+        r = voice.report(part, voice.map_from_scenario(scn))
+        self.assertEqual((r["voiced"], r["unvoiced"]), (2, 2))
+        self.assertIs(voice.scoped(scn), scn)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "scenario.json")
+            with open(path, "w") as f:
+                json.dump(scn, f)
+            here = os.path.dirname(os.path.abspath(__file__))
+            out = subprocess.run(["python3", os.path.join(here, "..", "voice.py"), "--report", path, "--views", "act1",
+                                  "--exclude", "act1_v6,act1_x"], capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("act1_hold: 1/3", out.stdout)
+            self.assertNotIn("act1_x_maze", out.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

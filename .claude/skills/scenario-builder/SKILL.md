@@ -286,7 +286,7 @@ A showcase room grows into a big game (Isolation: four rooms, a day loop, 34 ite
 | One rule for leaving a room, everywhere (Ground Rule 16) | `same_as(I("hand", DLG(...)), "talk", "move")` | the validator's exit-verbs lint |
 | Pixel art end to end | `setting.pixel_art`, `advkit.pixgrid` (read every picture on its own grid) | `python3 tools/check-pixel-art.py scenario.json` |
 | Floors from masks | `advkit.floors.floor_mask_from_painting`, `walk_area_from_mask` | `preview-hotspots --check --mask --clean --ghosts` per walking room |
-| Portraits for people seen through slits and hatches | `message.portrait`, `speaker` | the face-size and speaker-portraits lints |
+| Portraits for people seen through slits and hatches | `setting.speakers` (each speaker's face, with `variants` by condition; a line names its `speaker`), stamped from the recordings with `advkit.voice.stamp_speakers` | the face-size and speaker-portraits lints |
 | Proved per segment, from `setting.dev_skip` milestones | `make.py prove` | 10. Validate and Prove Solvable (the milestones command and the shortcut rules) |
 | A tour that expects every death and every pose | `tools/playthrough/tour.cjs` stops with `expect` | `tour.cjs` exits 0, `play.cjs` wins |
 | Talk is skippable; `lock_input` only for staged moments (the wake, a pose, a catch) | `advkit.voice.talk()` | a playthrough that clicks through every conversation |

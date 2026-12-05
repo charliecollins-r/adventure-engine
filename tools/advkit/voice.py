@@ -35,7 +35,7 @@ Checks (`report`): which lines are voiced, which are not, which `voice` now poin
 (a reworded line), and which clips no line uses. A scenario's `make.py check` prints it.
 
 CLI (from a scenario folder):  python3 <path to tools>/advkit/voice.py scripts/voice_takes.json [--force]
-                               python3 <path to tools>/advkit/voice.py --report scenario.json [--views p] [--exclude p]
+                               python3 <path to tools>/advkit/voice.py --report scenario.json [--views p] [--exclude p[,p]]
                                python3 <path to tools>/advkit/voice.py --write-map scenario.json   (voices.json from
                                the lines' own voice fields, for a scenario that never kept one)
 Needs ffmpeg (install, master, seconds).
@@ -446,22 +446,55 @@ def map_from_scenario(scenario):
     return out
 
 
+def _excludes(exclude):
+    """--exclude takes one prefix, a comma list or a list."""
+    if not exclude:
+        return []
+    return [e for e in (exclude.split(",") if isinstance(exclude, str) else exclude) if e]
+
+
+def _in_scope(vid, prefix="", exclude=None):
+    return vid.startswith(prefix) and not any(vid.startswith(e) for e in _excludes(exclude))
+
+
 def _objects_by_view(scenario, prefix="", exclude=None):
     objs = {o.get("id"): o for o in scenario.get("objects", [])}
     for v in scenario.get("views", []):
-        vid = v.get("id", "")
-        if not vid.startswith(prefix) or (exclude and vid.startswith(exclude)):
+        if not _in_scope(v.get("id", ""), prefix, exclude):
             continue
         yield v, [objs[i] for i in v.get("objects", []) if i in objs]
 
 
+def _view_events(scenario, vid):
+    """Events whose trigger names this view (view_is, however deep): their lines are said in it."""
+    def names(c):
+        if isinstance(c, dict):
+            return (c.get("type") == "view_is" and c.get("view") == vid) or any(names(x) for x in c.get("conditions", []))
+        return isinstance(c, list) and any(names(x) for x in c)
+    return [e for e in scenario.get("events", []) if names(e.get("trigger"))]
+
+
+def scoped(scenario, prefix="", exclude=None):
+    """The scenario as a scoped report sees it: the views in scope, the objects they list, the events said in them.
+    Unscoped (no prefix, no exclude) it is the scenario itself."""
+    if not prefix and not _excludes(exclude):
+        return scenario
+    views, objs, evs = [], {}, {}
+    for v, os_ in _objects_by_view(scenario, prefix, exclude):
+        views.append(v)
+        objs.update({o["id"]: o for o in os_})
+        evs.update({id(e): e for e in _view_events(scenario, v["id"])})
+    return {"views": views, "objects": list(objs.values()), "events": list(evs.values())}
+
+
 def coverage(scenario, prefix="", exclude=None):
-    """Voice coverage by room: for each view (id starting with `prefix`, not with `exclude`), the unique spoken
-    texts in its objects' interactions and its hints, and how many are voiced. Returns [(view id, voiced, total)]."""
+    """Voice coverage by room: for each view (id starting with `prefix`, not with any `exclude` prefix), the unique
+    spoken texts in its objects' interactions, its hints, its on_enter and the events that fire in it, and how many
+    are voiced. Works from the lines' own `voice` fields (no voices.json needed). Returns [(view id, voiced, total)]."""
     rows = []
     for v, objs in _objects_by_view(scenario, prefix, exclude):
         seen = {}
-        for tk, vk, n in _lines([objs, v.get("hints", []), v.get("on_enter", [])], []):
+        for tk, vk, n in _lines([objs, v.get("hints", []), v.get("on_enter", []), _view_events(scenario, v["id"])], []):
             t = n.get(tk)
             if isinstance(t, str) and t.strip():
                 seen[t] = seen.get(t) or bool(n.get(vk))
@@ -508,9 +541,12 @@ def main(argv):
         else:
             voices = map_from_scenario(scn)
             print(f"note: no {os.path.relpath(vmap)}; using the scenario's own voice fields (start one with --write-map)")
-        r = report(scn, voices)
-        print_report(r)
         prefix, exclude = opt("--views") or "", opt("--exclude")
+        r = report(scoped(scn, prefix, exclude), voices)
+        if prefix or exclude:
+            r["unused"] = report(scn, voices)["unused"]   # a clip is unused only if no line anywhere plays it
+            print(f"scope: views {prefix or ''}*{f', not {exclude}*' if exclude else ''} (their objects, hints, entry lines and events)")
+        print_report(r)
         rows = coverage(scn, prefix, exclude)
         if rows:
             tv, tt = sum(x[1] for x in rows), sum(x[2] for x in rows)
