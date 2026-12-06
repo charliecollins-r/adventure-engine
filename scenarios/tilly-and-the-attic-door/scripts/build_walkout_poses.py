@@ -7,8 +7,8 @@
                         shadow; the route is cut into three sheets shown one after another (one sheet would be
                         tens of thousands of pixels wide). Timings and places go to scripts/biscuit_trot.json, which
                         build_scenario.py reads.
-  biscuit_peek.png      Biscuit lifting her head off the loaf and settling again (8 steps at 4 fps), placed on the pouf
-                        like the trot's first frames: her mid-game peek at the key's CLINK.
+  (biscuit_peek.png, her peek at the key's CLINK, is made by build_sprites.py from the loaf's frames: its numbers go
+                        under `peek` here.)
   Every Biscuit frame is graded toward the pouf's shade (advkit.sprites.shade_to), easing off as she trots away.
   tilly_raisin.png      Tilly kneeling at the crack: reaching in, pinching the raisin, sitting back holding it up in
                         disgust (3 frames, facing left), placed where tilly_fish kneels (her knees and back line up).
@@ -99,8 +99,10 @@ print('tilly_raisin', len(order), 'steps', W, 'x', H, 'scale', RS, 'size k', rou
       'position', round(pos[0], 1), round(pos[1], 1))
 
 # ── Biscuit wakes and trots to the door ──────────────────────────────────────────────────────────────────────────
-LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.19, (858, 660)        # biscuit_loaf's frame, scale and place
-loaf0 = np.asarray(Image.open('sprites/biscuit_loaf.png'))[:, 3 * LOAF_W:4 * LOAF_W]   # her rest frame
+LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.19, (850, 660)        # biscuit_loaf's frame, scale and place (round 12
+# re-review: 8 units left of 858, so Tilly's petting hand reaches her ear with her knees still on the boards)
+# her eyes-open loaf frame (the trot's size and centre are measured on it): biscuit_peek's 4th step (build_sprites.py)
+loaf0 = np.asarray(Image.open('sprites/biscuit_peek.png'))[:, 3 * LOAF_W:4 * LOAF_W]
 def width(f):
     xs = np.nonzero((f[..., 3] > 128).any(0))[0]; return xs.max() - xs.min() + 1
 cats = figures('biscuit_trot_raw', row_height=300)                  # loaf, loaf (head up), stretch, 5 trot frames
@@ -186,18 +188,12 @@ for name, (a, b) in zip('abc', SEGMENTS):
     t0 += (b - a) / FPS
 out['seconds'] = round(t0, 3)
 
-# Biscuit's mid-game peek (round 11): at the CLINK of the key she lifts her head off the loaf, looks, and settles
-# again (the trot's first two frames, on the pouf), with her "mrrp". 4 fps: loaf, head up (held), loaf.
-PEEK = [0, 1, 1, 1, 1, 1, 0, 0]
-frs, anc, tgt = [], [], []
-for fr in PEEK:
-    f, cx, fy = cat_frame(fr, start[1], 0, 1, start[0])
-    frs.append(f); anc.append((cx, fy)); tgt.append((start[0], start[1] * 0.75))
-sheet, W, H, pos = S.place_at(frs, anc, tgt, SHEET_S)
-S.save(sheet, 'sprites/biscuit_peek.png')
-out['peek'] = {'file': 'sprites/biscuit_peek.png', 'frame_width': W, 'frame_height': H, 'columns': len(PEEK),
-               'fps': 4, 'position': [round(pos[0], 1), round(pos[1], 1)]}
-print('biscuit_peek', len(PEEK), 'steps', W, 'x', H, 'position', round(pos[0], 1), round(pos[1], 1))
+# Biscuit's mid-game peek: build_sprites.py makes it from the loaf's own frames (round 12), so it takes the loaf's
+# frame, size and place; only its timing is written here, for build_scenario.py
+_peek = Image.open('sprites/biscuit_peek.png')
+out['peek'] = {'file': 'sprites/biscuit_peek.png', 'frame_width': LOAF_W, 'frame_height': LOAF_H,
+               'columns': _peek.width // LOAF_W, 'fps': 4, 'scale': LOAF_S, 'position': list(LOAF_AT)}
+assert _peek.width % LOAF_W == 0 and _peek.height == LOAF_H, 'biscuit_peek is no longer in the loaf frame size'
 
 # ── Tilly pets Biscuit ───────────────────────────────────────────────────────────────────────────────────────────
 # tilly_pet_raw (the owner's sheet, Dec 5 2026): kneeling, turned to the right, one hand up scratching; a smile, a
@@ -214,11 +210,17 @@ def fingers(f):
 def knees(f):
     """The bottom centre of her body (knees and shoes on the floor): the point the pose stays put on."""
     ys, xs = np.nonzero(body(f)); return (xs.min() + xs.max()) / 2, ys.max() + 1
-PET_S = FISH_S * depth(700) / depth(FISH_AT[1])                     # tilly_fish's size, at the pouf's depth
+# round 12: she floated halfway up the pouf's side wall and was lit like the lantern. Now a little smaller and set
+# down and left, so her knees are on the boards at the pouf's foot and her hand on Biscuit's head, graded toward the
+# pouf's shade like Biscuit (her contact shadow is the prop's `shadow`, build_scenario.py). Round 12 re-review: her
+# fingertips hung short of the ear, so the nudge is now right and up of the ear point (with the loaf 8 units left)
+PET_K, PET_NUDGE = 0.94, (3, 5)                                     # size factor; knees moved, in 960x540 units
+PET_S = FISH_S * depth(700) / depth(FISH_AT[1]) * PET_K             # tilly_fish's size at the pouf's depth, a touch smaller
+pet = [S.shade_to(f, POUF_SHADE, 0.22, 0.08) for f in pet]
 EAR = (55, 75)                                                       # behind her left ear, in the loaf frame's pixels
 ear = (LOAF_AT[0] + (EAR[0] - LOAF_W / 2) * LOAF_S, LOAF_AT[1] * 0.75 - (LOAF_H - EAR[1]) * LOAF_S)
 fx_, fy_ = fingers(pet[0]); kx, ky = knees(pet[0])
-base = (ear[0] - (fx_ - kx) * PET_S, ear[1] + (ky - fy_) * PET_S)    # frame 0's knees, in the 960x540 picture
+base = (ear[0] - (fx_ - kx) * PET_S + PET_NUDGE[0], ear[1] + (ky - fy_) * PET_S + PET_NUDGE[1])   # frame 0's knees, 960x540
 sheet, W, H, pos = S.place_at(pet, [knees(f) for f in pet], [base] * len(pet), PET_S)
 # 2 fps over her line (5.7 s): reaching in with a smile, eyes shut as the purr starts (1.4 s in), laughing at the
 # "tiny motorboat", eyes shut again as she lets go

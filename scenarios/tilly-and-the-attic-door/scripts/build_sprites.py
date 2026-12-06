@@ -4,8 +4,10 @@
                    of hair; raw 5 dropped: a third stride in a row). Feet plant on frames 0 and 3, where the engine
                    plays a footstep (agent guide, "Walking: the standard method"): stride, settle, pass, stride,
                    settle, pass. The settle and pass frames are shared by both halves (in profile her legs match).
-  biscuit_loaf.png Biscuit lying in a loaf on the pouf: 7 Gemini frames (open, eyes shut, half-shut, a look, an ear
-                   flick, tail up), sizes matched, baked into a slow loop
+  biscuit_loaf.png Biscuit lying in a loaf on the pouf, napping: 7 Gemini frames (open, eyes shut, half-shut, a look, an ear
+                   flick, tail up), sizes matched, baked into a slow loop with her eyes shut but for one slow blink
+  biscuit_peek.png the loaf's own frames, eyes opening, looking, closing (12 steps at 4 fps): her peek at the key's
+                   CLINK and the raisin, in the loaf's place and size, so the swap is invisible
   tilly_tug.png    Tilly tugging at the locked chest (4 frames, mirrored to face it), a 12-step loop
   tilly_sit_talk.png the sitting frames with her talking mouths (4 rows; in sprites/source/, cut down to
                    tilly_sit_mouth.png, the mouth patches, at the end)
@@ -326,8 +328,14 @@ from advkit import sprites as S  # noqa: E402
 POUF_SHADE = S.room_colour('backgrounds/attic.webp', (900, 640, 940, 690))    # the pouf's top, right of her
 SHADE_K, SHADE_DARK = 0.18, 0.06
 cats = [Image.fromarray(S.shade_to(np.asarray(c), POUF_SHADE, SHADE_K, SHADE_DARK), 'RGBA') for c in cats]
-# reading order: open (drawn from another angle: unused), eyes shut, half-shut / open (her rest), eyes shut, ear flick, tail up
-loop_sheet(cats, [3, 3, 3, 3, 4, 4, 4, 3, 3, 2, 2, 3, 3, 5, 3, 3, 6, 6, 3, 3], 'biscuit_loaf')
+# reading order: open (drawn from another angle: unused), eyes shut, half-shut / open, eyes shut (her rest), ear flick
+# with half-shut eyes, tail up. She is napping (every line says so): round 12, eyes shut for 9 of the loop's 10 s,
+# with one slow half-blink and an ear flick (frame 5); open eyes are kept for biscuit_peek below
+loop_sheet(cats, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 4, 4, 4, 4], 'biscuit_loaf')
+# Biscuit's peek (round 12: it was cut from the trot sheet at a third of the loaf's pixels, soft and a different cat):
+# the loaf's own frames, in the same cells (every figure sets the cell size, so the swap lines up pixel for pixel):
+# eyes shut, half open, open (she looks at Tilly, held), half, shut. 4 fps, 3 s
+loop_sheet(cats, [4, 5, 5, 3, 3, 3, 3, 3, 3, 5, 5, 4], 'biscuit_peek')
 
 # Tilly tugging at the locked chest: drawn facing right, mirrored to face the chest on her left. The three gripping
 # frames line up on her hands (their leftmost point, on the lid's edge) and feet; the huff frame keeps her head where

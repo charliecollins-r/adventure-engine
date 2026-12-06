@@ -17,7 +17,11 @@ export function installAudioBus(): void {
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
     // the title screen's own ambience (data-menu-audio) plays while the gate is closed
-    if (!gateOpen && this.dataset.menuAudio !== '1') return Promise.resolve();
+    // and is never cut by stopAllAudio: a game's exit cut runs a tick after the menu has mounted and started its theme
+    // (it used to silence the theme on every return to the menu)
+    const menu = this.dataset.menuAudio === '1';
+    if (!gateOpen && !menu) return Promise.resolve();
+    if (menu) return play.call(this);
     playing.add(this);
     this.addEventListener('ended', () => playing.delete(this), { once: true });
     return play.call(this);

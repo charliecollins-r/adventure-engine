@@ -752,7 +752,7 @@
   ],
   "wait": 20000,
   "expect": {
-   "line": "Biscuit opens one eye",
+   "line": "Biscuit opens her eyes",
    "pose": "biscuit_peek"
   },
   "capture": "on_expect"

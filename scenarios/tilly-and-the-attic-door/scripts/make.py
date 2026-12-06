@@ -9,7 +9,8 @@
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py check            # the validator (0 errors, 0 warnings) and
                                                                                  # every sound on the loudness table, the floor against its mask
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py check --strict   # validator, the attic prompt against the
-                                                                                 # lock (painted facts), then rebuild
+                                                                                 # lock (painted facts), RUNBOOK.md against
+                                                                                 # runbook.json, then rebuild
                                                                                  # scenario.json in a temp dir: exit 1 if
                                                                                  # it drifted
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py prove            # soft-lock search (seconds)
@@ -124,6 +125,9 @@ def check_strict():
     readme_lists_every_script()
     painted_facts()
     check()
+    # RUNBOOK.md against scripts/runbook.json (round 12: a stale doc once asked for 73 flat takes): exit 1 on drift
+    run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--check',
+         'RUNBOOK.md'], cwd=SCN)
     read = lambda f: open(f, encoding='utf-8').read() if os.path.exists(f) else ''
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, 'scenario.json')
@@ -165,7 +169,7 @@ def play(out=None):
 
 # The package players download (packages/<id>.zip). Its options live in the scenario's pack.json, which
 # tools/pack-scenario.mjs reads on every pack, so `node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door`
-# by hand makes the same small package (about 9.6 MB, under the 10 MB budget: the figure lives in pack.json's note).
+# by hand makes the same small package (under the 10 MB budget: the figure lives in pack.json's note).
 def pack():
     run(['node', 'tools/pack-scenario.mjs', REL])
 

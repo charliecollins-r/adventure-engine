@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
-import { capLines, bandTopFraction, bandAvoids } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, cornerCovers } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Scenario, ScenarioObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
@@ -1447,13 +1447,18 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   /** Carry him along a traverse route (the engine has already put him at its end). */
   traverseRef.current = (route) => {
     const area = engine.getWalkArea();
-    if (!area || route.path.length < 2) return;
+    const len = pathLength(route.path);
+    // no route to speak of (the engine sends a still traverse as one point): no walk frames, he stands where it ends
+    if (!area || route.path.length < 2 || len < 1) {
+      if (walkRef.current?.locked) { cancelAnimationFrame(rafRef.current); walkRef.current = null; setPose(null); }
+      bump();
+      return;
+    }
     cancelAnimationFrame(rafRef.current);
     const placed = engine.getCharacterPlacement();
     const sets = scenario.character?.sprite_sets ?? {};
     const idle = placed?.sprite_set ?? 'idle';
     const walkSet = route.sprite_set ?? sets[idle]?.walk ?? (sets.walk ? 'walk' : idle);
-    const len = pathLength(route.path);
     const job: WalkJob = {
       path: route.path, travelled: 0, last: performance.now(), viewId: engine.getCurrentView().id, area, walkSet,
       pending: null, stepAt: 0, walkTime: 0, lastFrame: -1, shown: 0, locked: true, endAt: route.end,
@@ -2406,7 +2411,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             <div style={styles.hintCorner}>
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
-            {engine.getCurrentView().name && !cinematicUp && (
+            {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
+            {engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && (
               <span data-room-name style={styles.roomName}>{engine.getCurrentView().name}</span>
             )}
             <button
@@ -2503,8 +2509,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         {/* Messages or ambient text */}
         {cinematicUp || wakeQuiet ? null : shownLines.length > 0 ? (
           (() => { const portrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
-          // the box names who speaks, unless the portrait beside it already says so
-          const named = boxSubs ? shownLines.map((m) => engine.getSpeaker(m)).find(Boolean) ?? null : null;
+          // the box names who speaks, unless the portrait beside it already says so; the soft and band styles name
+          // only someone who isn't the hero (character.name), e.g. Grandpa calling up the stairs
+          const said = shownLines.map((m) => engine.getSpeaker(m)).find(Boolean) ?? null;
+          const named = boxSubs ? said : said && said !== scenario.character?.name ? said : null;
           const speaker = named && named !== portrait?.name ? named : null; const band = (
           <div data-subtitle-style={subStyle} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null),
             ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * (speaker ? 0.35 : 0.5))}px ${Math.round(fsLine * 0.8)}px ${Math.round(fsLine * 0.5)}px`,

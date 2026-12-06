@@ -4,8 +4,8 @@
   audio/sfx/clink.mp3          the key snapping onto the magnet at "CLINK!"
   audio/sfx/sparkle.mp3        a little rising sparkle (the key coming up, the chest lid lifting)
   audio/sfx/purr.mp3           Biscuit purring when Tilly scratches her ears
-  audio/sfx/boop_*.mp3         a soft wooden boop per colour button on the round door (red, orange, yellow, green,
-                               blue, purple: notes of a pentatonic scale), and boop_wrong.mp3 for a wrong code
+  audio/sfx/boop_*.mp3         a soft wooden boop per colour button on the round door (red, orange, yellow, pink,
+                               green, blue, teal, purple: notes of a C major scale), and boop_wrong.mp3 for a wrong code
   audio/sfx/cushion.mp3        the armchair's cushion squashing as she climbs in
   audio/sfx/chest_rattle.mp3   the locked lid rattling as she tugs it
   audio/sfx/top_spin.mp3       the spinning top whirring on the shelf
@@ -14,6 +14,7 @@
   audio/sfx/squeak.mp3         Mr. Buttons' squeaky tummy when Tilly hugs him (a toy squeaker: a reedy pitch bend)
   audio/sfx/paw_pats.mp3       Biscuit's soft paws trotting after Tilly on the walk-out
   audio/sfx/stair_creak.mp3    the old attic stairs creaking under Tilly as she goes up through the round door
+  audio/sfx/kettle.mp3         Grandpa's kettle whistling downstairs, once, about a minute in (the ambient text's promise)
   audio/steps/wood_step_1..6.mp3  her footsteps on the bare floorboards (about -24 LUFS while they play)
 Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
 import os, sys
@@ -127,3 +128,23 @@ os.makedirs('audio/steps', exist_ok=True)
 for i in range(1, 7):
     sfx.save_short(sfx.footstep('wood', variant=i, weight=0.72), f'audio/steps/wood_step_{i}.mp3', lufs=-24)
     print('wrote', f'steps/wood_step_{i}')
+
+# the kettle the ambient text promises ("Somewhere downstairs, a kettle whistles"), round 12: Grandpa's kettle coming
+# to the boil two floors down, once, about a minute in. A breathy whistle that swells and wavers up in pitch, through
+# the floorboards (sfx.distant, then duller still). Its own random draws, so every sound above keeps its bytes.
+def kettle(secs=2.6):
+    kr = np.random.default_rng(23)
+    tt = t(secs)
+    f = 1750 + 180 * np.clip(tt / secs, 0, 1) ** 1.5 + 14 * np.sin(2 * np.pi * 5.2 * tt)   # rising, a little vibrato
+    ph = np.cumsum(f) / SR
+    whistle = np.sin(2 * np.pi * ph) + 0.25 * np.sin(2 * np.pi * 2 * ph)
+    breath = band(kr.standard_normal(len(tt)), 1400, 2600)
+    env = np.clip(tt / 1.4, 0, 1) ** 2 * np.clip((secs - tt) / 0.35, 0, 1)                 # swells, then lifted off
+    return band(sfx.distant(band((whistle * 0.8 + breath * 0.5) * env, 900, 4000)), 500, 2400)
+out(kettle(), 'kettle', lufs=-22)   # heard about -28 at the effects' 0.5: far off, under her voice
+
+# the lock's pink and teal buttons (round 12 re-review: one button per colour), between yellow and green and between
+# blue and purple on the scale; made last, with their own seed, so every effect above keeps its exact noise
+rng = np.random.default_rng(12)
+for name, f in (('pink', 698.46), ('teal', 987.77)):
+    out(boop(f), f'boop_{name}', lufs=-19, short=True)

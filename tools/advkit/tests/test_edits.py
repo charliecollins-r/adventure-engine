@@ -113,3 +113,17 @@ class Steps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_recolour_dot_changes_only_the_dot():
+    from advkit.edits import recolour_dot
+    img = np.full((60, 60, 3), (190, 180, 160), np.uint8)               # a grey-beige panel
+    cv2.circle(img, (30, 30), 8, (240, 200, 40), -1)                     # a yellow button (RGB)
+    out, (x, y, n) = recolour_dot(img, (31, 29), (25, 50), 234)          # to pink
+    assert abs(x - 30) < 1 and abs(y - 30) < 1 and n > 100
+    r, g, b = out[30, 30].astype(int)
+    assert r > g and b > g                                               # pink: red and blue over green
+    assert (out[:, :15] == img[:, :15]).all() and (out[50:] == img[50:]).all()   # the panel is untouched
+    import pytest
+    with pytest.raises(ValueError):
+        recolour_dot(img, (10, 10), (25, 50), 234)                       # no dot there

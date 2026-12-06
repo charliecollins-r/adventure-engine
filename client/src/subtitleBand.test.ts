@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction, bandAvoids } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers } from './subtitleBand';
 
 describe('subtitle band', () => {
   it('keeps the newest lines up to the cap', () => {
@@ -26,5 +26,12 @@ describe('subtitle band', () => {
     expect(bandAvoids(true, top, [], hero)).toBe(true);
     expect(bandAvoids(true, top, [], null, patrol)).toBe(true);
     expect(bandAvoids(false, top, fish, hero, patrol)).toBe(false);
+  });
+
+  it('hides the room name while a pose kneels in the bottom-right corner', () => {
+    expect(cornerCovers([{ x: 787, y: 704 }])).toBe(true);    // Tilly petting Biscuit on the pouf
+    expect(cornerCovers([{ x: 423, y: 627 }])).toBe(false);   // fishing at the crack
+    expect(cornerCovers([{ x: 812, y: 510 }])).toBe(false);   // sitting up in the chair
+    expect(cornerCovers([])).toBe(false);
   });
 });

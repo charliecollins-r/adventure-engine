@@ -5,11 +5,11 @@
  "segments": [
   {
    "file": "sprites/biscuit_trot_a.png",
-   "frame_width": 370,
+   "frame_width": 354,
    "frame_height": 219,
    "columns": 11,
    "position": [
-    795.5,
+    791.5,
     687.3
    ],
    "start": 0.0
@@ -40,13 +40,14 @@
  "seconds": 3.75,
  "peek": {
   "file": "sprites/biscuit_peek.png",
-  "frame_width": 108,
-  "frame_height": 99,
-  "columns": 8,
+  "frame_width": 318,
+  "frame_height": 320,
+  "columns": 12,
   "fps": 4,
+  "scale": 0.19,
   "position": [
-   860.6,
-   663.3
+   850,
+   660
   ]
  },
  "pet": {
@@ -55,10 +56,10 @@
   "frame_height": 330,
   "columns": 12,
   "fps": 2,
-  "scale": 0.3216,
+  "scale": 0.3023,
   "position": [
-   796.4,
-   698.3
+   793.9,
+   698.9
   ]
  },
  "reach_shelf": {

@@ -594,3 +594,21 @@ test('delay after a pose: a delay_then as long as a traverse or play_pose beside
     { type: 'delay_then', seconds: 2.4, effects: [] }];
   assert.deepEqual(check(sc), []);
 });
+
+// A sprite sheet whose picture doesn't match its frames (frame_width x columns, frame_height x rows): the agent panel's
+// probe, tilly_tug's 6120x561 sheet (18 frames of 340) declared as 20 frames of 300, passed the validator 0/0
+test('validator: a sprite sheet that does not match its declared frames is an error', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sheet-'));
+  const png = (name, w, h) => spawnSync('python3', ['-c', `from PIL import Image; Image.new('RGBA', (${w}, ${h})).save('${join(d, name)}')`]);
+  png('tug.png', 6120, 561); png('ok.png', 600, 100); png('wide.png', 900, 100);
+  const sc = clone(BASE);
+  const spr = (id, file, fw, cols) => ({ ...obj(id, []), sprite: { file, frame_width: fw, frame_height: fw === 300 ? 561 : 100, columns: cols, rows: 1, frame_rate: 3, scale: 0.2 } });
+  sc.objects.push(spr('tug', 'tug.png', 300, 20), spr('fine', 'ok.png', 200, 3), spr('extra', 'wide.png', 200, 3));
+  sc.views[0].objects.push('tug', 'fine', 'extra');
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  assert.match(r.stdout, /ERROR\s+object tug sprite: tug\.png is 6120x561, but 20 column\(s\) x 1 row\(s\) of 300x561 frames is 6000x561/);
+  assert.match(r.stdout, /ERROR\s+object extra sprite: wide\.png is 900x100/);
+  assert.doesNotMatch(r.stdout, /object fine sprite/);
+  assert.equal(r.status, 1);
+});

@@ -31,8 +31,9 @@ const shot = async (page, name) => { if (out) await page.screenshot({ path: path
 // records every sound the page starts (src), so the theme can be checked without listening
 const RECORD_PLAYS = () => {
   window.__plays = [];
+  window.__media = new Set();
   const play = HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play = function () { window.__plays.push(this.currentSrc || this.src); return play.call(this); };
+  HTMLMediaElement.prototype.play = function () { window.__plays.push(this.currentSrc || this.src); window.__media.add(this); return play.call(this); };
 };
 
 async function newPage(browser, w, h, opts = {}) {
@@ -247,6 +248,56 @@ async function reducedMotion(browser) {
   await ctx.close();
 }
 
+// what is sounding now: the title theme (playing, at volume) and anything else still playing
+const sounding = (page) => page.evaluate(() => {
+  const all = [...(window.__media || [])].filter((a) => !a.paused);
+  const theme = all.find((a) => /invitation_to_adventure\.mp3$/.test(a.currentSrc || a.src));
+  return { theme: !!theme, volume: theme ? Math.round(theme.volume * 100) / 100 : 0,
+    others: all.filter((a) => a !== theme && a.dataset.menuAudio !== '1').map((a) => (a.currentSrc || a.src).split('/').pop()) };
+});
+
+/** Back from a game, the title theme plays again (it used to stay silent: the game's exit cut stopped it). */
+async function backFromGame(browser) {
+  console.log('\nBack from a game: the title theme plays again');
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  try {
+    const { ctx, page, errors } = await newPage(b, 1280, 800);
+    const id = 'tilly-and-the-attic-door';
+    const playTilly = async () => {
+      await page.waitForFunction(() => window.__engine, null, { timeout: 20000 });
+      await page.waitForTimeout(2500);
+      await page.mouse.click(640, 300);   // a gesture in the game (its music and room bed start)
+      await page.waitForTimeout(1500);
+    };
+    // 1. the ☰ menu's Menu button
+    await page.goto(`${base}/?play=${id}`);
+    await playTilly();
+    await page.click('[data-hud-menu]');
+    await page.waitForTimeout(300);
+    await page.locator('[data-hud-menu-panel] button', { hasText: /^Menu$/ }).click();
+    await page.waitForSelector('[data-doors]', { timeout: 10000 });
+    await page.waitForTimeout(1800);
+    let s = await sounding(page);
+    check(s.theme && s.volume > 0.2, 'after ☰ → Menu, the title theme plays (faded in)', JSON.stringify(s));
+    check(!s.others.length, "after ☰ → Menu, none of the game's sounds play on", s.others.join(', '));
+    // 2. an ending: the end screen's Main menu
+    await page.goto(`${base}/?play=${id}`);
+    await playTilly();
+    await page.evaluate(() => { window.__engine.runEffects([{ type: 'game_over', result: 'win', reason: 'Test ending.' }]); window.__bump && window.__bump(); });
+    const btn = page.locator('button', { hasText: /^Main menu$/ });
+    await btn.waitFor({ timeout: 15000 });
+    await page.waitForTimeout(1200);
+    await btn.click();
+    await page.waitForSelector('[data-doors]', { timeout: 10000 });
+    await page.waitForTimeout(1800);
+    s = await sounding(page);
+    check(s.theme && s.volume > 0.2, 'after an ending → Main menu, the title theme plays (faded in)', JSON.stringify(s));
+    check(!s.others.length, "after an ending → Main menu, none of the game's sounds play on", s.others.join(', '));
+    check(!errors.length, 'no console errors (back from a game)', errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  } finally { await b.close(); }
+}
+
 async function reader(browser) {
   console.log('\nThe guide reader: desktop list, phone top bar, the way back');
   for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -283,6 +334,7 @@ async function reader(browser) {
     for (const w of [390, 360]) await phone(browser, w);
     await reducedMotion(browser);
     await reader(browser);
+    await backFromGame(browser);
   } finally { await browser.close(); }
   console.log(`\n${passes} passed, ${fails.length} failed`);
   if (fails.length) { console.log(fails.map((f) => `  - ${f}`).join('\n')); process.exit(1); }

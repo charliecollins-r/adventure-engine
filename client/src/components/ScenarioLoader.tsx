@@ -1,5 +1,6 @@
 import { BuildMatrix, TOOLBOX } from './BuildMatrix';
 import { FitBox } from './FitBox';
+import { GalleryLife } from './GalleryLife';
 import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
@@ -271,6 +272,9 @@ function SplashDissolve({ ms = 1100, delay = 60, block = 22 }: { ms?: number; de
   return <canvas ref={ref} data-splash-dissolve aria-hidden="true" />;
 }
 
+/** Where the splash picture's cover crop sits (background-position), shared with its life layer (GalleryLife). */
+const SPLASH_ART_POSITION: [number, number] = [0.55, 0.5];
+
 /** The splash (see SPLASH_CSS). `reveal` "playing" runs the reveal; "done" shows it finished. */
 function Splash({ reveal, skipped, leaving, art, onClick, onTyped }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; onClick: () => void; onTyped: () => void }) {
   // the tagline types out, a character at a time, with a block cursor; its layout never moves (the rest is hidden)
@@ -291,7 +295,7 @@ function Splash({ reveal, skipped, leaving, art, onClick, onTyped }: { reveal: '
   useEffect(() => { if (typedDone) typedRef.current(); }, [typedDone]);
   return (
     <div data-splash={leaving ? 'leaving' : ''} data-reveal={reveal} data-skipped={skipped ? '' : undefined} data-go={typedDone ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
-      <div data-splash-art style={{ ...styles.splashArt, backgroundImage: art }} />
+      <div data-splash-art style={{ ...styles.splashArt, backgroundImage: art }}><GalleryLife src={ART.splash.file} position={SPLASH_ART_POSITION} /></div>
       <div data-splash-vignette aria-hidden="true" style={styles.splashVignette} />
       {reveal === 'playing' && <SplashDissolve />}
       <div data-splash-box style={styles.splashBox}>
@@ -366,7 +370,7 @@ const styles: Record<string, CSSProperties> = {
   splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', padding: '16px', overflow: 'hidden', boxSizing: 'border-box' },
   // the splash painting fills the screen (cover), sharp; a phone's tall crop is centred a little right of the middle,
   // on the panelled wall, the arched painting and the telescope
-  splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: '55% 50%', filter: 'brightness(0.78) saturate(0.95)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
+  splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: `${SPLASH_ART_POSITION[0] * 100}% ${SPLASH_ART_POSITION[1] * 100}%`, filter: 'brightness(0.78) saturate(0.95)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
   // a soft darkening behind the title box (and at the edges), so the box reads over the painting's bright lamps
   splashVignette: { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(5,5,4,0.5) 0%, rgba(5,5,4,0.3) 55%, rgba(5,5,4,0) 80%), radial-gradient(ellipse at 50% 50%, rgba(5,5,4,0) 55%, rgba(5,5,4,0.55) 100%)' },
   splashBox: {
@@ -734,7 +738,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
         if (k >= 1) clearInterval(fade);
       }, 50);
     };
-    const start = () => { a.play().then(() => { fadeTo(menuVolume, 2500); remove(); }).catch(() => {}); };
+    // back from a game (the splash already seen) the theme comes back in about a second; the first time, slower
+    const fadeMs = splashSeen ? 1000 : 2500;
+    const start = () => { a.play().then(() => { fadeTo(menuVolume, fadeMs); remove(); }).catch(() => {}); };
     const remove = () => { window.removeEventListener('pointerdown', start); window.removeEventListener('keydown', start); };
     window.addEventListener('pointerdown', start); window.addEventListener('keydown', start);
     start();

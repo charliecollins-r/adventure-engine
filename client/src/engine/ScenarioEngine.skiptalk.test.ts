@@ -18,7 +18,8 @@ function scenario(): Scenario {
   return {
     schema_version: '1.0', metadata: { id: 'skip-test', title: 'Skip' }, setting: { initial_view: 'cell' },
     flags: {}, items: [{ id: 'letter', name: 'Letter', description: 'A letter.' }],
-    views: [{ id: 'cell', background_key: 'cell', objects: ['window', 'staged', 'bunk', 'paced', 'chained', 'fall'] }],
+    views: [{ id: 'cell', background_key: 'cell', objects: ['window', 'staged', 'bunk', 'paced', 'chained', 'fall', 'door'] }],
+    puzzle_widgets: [{ id: 'lock', widget_type: 'keypad', config: { keys: ['1', '2'], solution: '12' }, on_solve: [] }],
     objects: [
       // a voiced look in three beats (each after the one before has been said), with state in the later beats
       look('window', [{ type: 'sequence', beats: [
@@ -33,6 +34,11 @@ function scenario(): Scenario {
         { wait: 0.5, after_voice: true, effects: [msg('This matters.', { voice: V2 }), flag('staged_done')] },
       ] }]),
       look('bunk', [msg('A bunk.')]),
+      // a look that opens the lock once its line has been said (Tilly's round door)
+      look('door', [{ type: 'sequence', beats: [
+        { effects: [msg('A puzzle lock.', { voice: V1 })] },
+        { wait: 0.4, after_voice: true, effects: [{ type: 'open_widget', widget: 'lock' }] },
+      ] }]),
       // unvoiced lines paced by plain pauses
       look('paced', [{ type: 'sequence', beats: [
         { effects: [msg('One.')] },
@@ -112,6 +118,25 @@ describe('skipping talk', () => {
     const j = e.getJournal();
     expect(j.recent.map((x) => x.text)).toContain('Best clock in the building.');
     expect(j.pinned.map((x) => x.text)).toContain('Best clock in the building.');
+  });
+
+  it('a puzzle the last action would open after its words is dropped when the player moves on', () => {
+    const e = new ScenarioEngine(scenario());
+    e.interact('door', 'look');
+    play(e, V1);
+    e.voiceStopped(V1);                                        // a click on something else while the line plays
+    e.cutTalk();
+    e.interact('bunk', 'look');
+    vi.advanceTimersByTime(5000);
+    expect(e.getActiveWidget()).toBeNull();                    // the lock never covers the room
+    expect(e.getMessages()).toEqual(['A bunk.']);
+    // heard to the end (or skipped), the same look opens it
+    const f = new ScenarioEngine(scenario());
+    f.interact('door', 'look');
+    play(f, V1);
+    f.skipLine(V1);
+    vi.advanceTimersByTime(400);
+    expect(f.getActiveWidget()?.id).toBe('lock');
   });
 
   it('cut lines leave the queue and never come in later', () => {

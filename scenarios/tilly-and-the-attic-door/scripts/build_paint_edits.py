@@ -1,5 +1,6 @@
 """Merge the owner's Gemini edits (backgrounds/edit_raw/) into the original attic painting, taking ONLY the edited areas:
-  backgrounds/attic.webp     the original with Pepper's yo-yo, the magnet and the key's glint painted out (the room)
+  backgrounds/attic.webp     the original with Pepper's yo-yo, the magnet and the key's glint painted out, and the
+                             lock panel's second yellow and blue recoloured pink and teal (the room)
   sprites/yoyo_on_horse.png  the yo-yo and its string, cut from the original: shown until Tilly takes it
   sprites/door_open.png      the open round door and its swung-out leaf, from the door edit: shown once the code is in
   sprites/magnet_on_shelf.png, key_glint.png   cut from the original: shown until she takes them
@@ -13,6 +14,7 @@ import cv2, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.sprites import load_rgb, align_edit, merge_edit, state_sprite
+from advkit.edits import recolour_dot
 
 orig = load_rgb('backgrounds/source/attic_original.webp').astype(np.uint8); H, W = orig.shape[:2]
 def box(r): x0, y0, x1, y1 = r; return int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)
@@ -39,6 +41,14 @@ CHEST = (0.045, 0.405, 0.270, 0.665)      # the chest's lid and the wall above i
 PEPPER = (0.530, 0.370, 0.785, 0.760)     # Pepper and her rockers
 mg = edit('attic_no_magnet_glint', MAGNET)   # one edit paints out both (lined up away from the magnet)
 bg2 = merge_edit(merge_edit(bg, mg, box(MAGNET), feather=4), mg, box(GLINT), feather=4)
+# the lock panel beside the door (round 12 re-review): it was painted with two yellows and two blues, so the keypad
+# had twins. One button per colour now: the right-hand yellow is pink and the bottom-left blue teal, the same on the
+# wall and on the keypad (build_scenario.py color_lock). Only the two dots change (advkit.edits.recolour_dot).
+PANEL_DOTS = [((712, 382), (20, 34), 234, 0.8, 1.0),     # second row, right: yellow -> pink
+              ((689, 426), (125, 180), 124, 1.0, 0.95)]  # fourth row, left: blue -> teal
+for at, hues, hue, sat, val in PANEL_DOTS:
+    bg2, found = recolour_dot(bg2, at, hues, hue, sat=sat, val=val)
+    print('panel dot', at, '-> hue', hue, 'found at', found)
 cv2.imwrite('backgrounds/attic.webp', cv2.cvtColor(bg2, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 96])
 sprite(bg, bg2, MAGNET, 'sprites/magnet_on_shelf.png')           # shown until Tilly takes the magnet
 sprite(bg, bg2, GLINT, 'sprites/key_glint.png', thresh=12)       # shown until the key is fished out

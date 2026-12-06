@@ -40,3 +40,10 @@ export function bandAvoids(
   if (bandCovers(poses, Math.min(bandTop, 0.75))) return true;
   return !!avoid && bandCovers(hero ? [hero, ...patrols] : patrols, bandTop);
 }
+
+/** Is a play_pose figure standing in the bottom-right corner, under the room's name beside the hint button? Points
+ *  are feet in the 960x720 space; the name hides while one stands there (Tilly kneeling at Biscuit's pouf), so the
+ *  HUD never sits over a pose. */
+export function cornerCovers(points: { x: number; y: number }[], xFrom = 0.66, yFrom = 0.85): boolean {
+  return points.some((p) => p.x / 960 >= xFrom && p.y / 720 >= yFrom);
+}

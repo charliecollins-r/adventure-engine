@@ -15,6 +15,10 @@ export type UiSound = 'hover' | 'select' | 'open' | 'back' | 'begin';
 const NAMES: UiSound[] = ['hover', 'select', 'open', 'back', 'begin'];
 /** The game's effect gain (tools/advkit/audio.py GAIN): the files are mastered for it. */
 const VOLUME = 0.5;
+/** Per-sound trims on VOLUME (owner, Dec 5 2026: the splash's harp run and the select pluck were "loud and jarring",
+ *  so both play at a third). */
+const TRIM: Partial<Record<UiSound, number>> = { begin: 1 / 3, select: 1 / 3 };
+const volumeOf = (name: UiSound) => VOLUME * (TRIM[name] ?? 1);
 /** Copies of each sound, so a quick second hover or click doesn't cut the first one off. */
 const POOL = 3;
 /** The least time between two hover ticks, in ms. */
@@ -52,7 +56,7 @@ export function preloadUiSounds(): void {
     for (let i = 0; i < POOL; i++) {
       const a = new Audio();
       a.preload = 'auto';
-      a.volume = VOLUME;
+      a.volume = volumeOf(name);
       a.dataset.menuAudio = '1';   // past the audio gate, like the title music
       a.dataset.uiSound = name;
       a.src = url(name);
@@ -80,7 +84,7 @@ export function playUiSound(name: UiSound): void {
   const a = list[k];
   try {
     a.currentTime = 0;
-    a.volume = VOLUME;
+    a.volume = volumeOf(name);
     void a.play()?.catch(() => {});
   } catch { /* no audio here */ }
 }

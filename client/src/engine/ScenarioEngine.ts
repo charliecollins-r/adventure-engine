@@ -2,6 +2,7 @@ import { depthScaleAt, facingFromDelta, findPath, lookDistance, lookStop, neares
 import { lineRoute } from './lines';
 import type {
   Facing,
+  PointXY,
   PoseStep,
   SequenceStep,
   StandPoint,
@@ -91,6 +92,9 @@ const MAX_VOICE_MS = 60000;
 export function lineReadingSeconds(text: string): number {
   return Math.min(14, 1.2 + text.length * 0.07);
 }
+
+/** traverse: a route shorter than this (960x720 units) is no walk: he stays put and turns (see the traverse case). */
+export const TRAVERSE_MIN_LENGTH = 4;
 
 export class ScenarioEngine {
   private scenario: Scenario;
@@ -2438,21 +2442,37 @@ export class ScenarioEngine {
           // State moves to the end at once; the UI animates the route from takeTraverse().
           // `along`: the route is a line object's curve (object.line), from its nearer end, sinking under him.
           const alongLine = e.along ? this.scenario.objects.find((o) => o.id === e.along)?.line : undefined;
-          const routePts = alongLine
+          let routePts = alongLine
             ? [...(e.get_on ?? []), ...lineRoute(alongLine, this.getCharacterPlacement() ?? null, e.grip ?? 0), ...(e.get_off ?? [])]
             : e.path;
+          // `from_here`: he walks there from wherever he stands, by the floor's own shortest path to the route's last
+          // point (at the walk speed unless `seconds` is given), so a scripted walk-out looks right from any spot
+          if (e.from_here && !alongLine && routePts?.length) {
+            const here = this.getCharacterPlacement();
+            const [tx, ty] = routePts[routePts.length - 1];
+            if (here) {
+              const area = this.getWalkArea();
+              const walked = area ? findPath(area, { x: here.x, y: here.y }, { x: tx, y: ty }) : [{ x: here.x, y: here.y }];
+              const pts: PointXY[] = [[here.x, here.y], ...walked.map((p) => [p.x, p.y] as PointXY), [tx, ty]];
+              routePts = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.5);
+            }
+          }
           if (routePts && routePts.length) {
-            const path = routePts.map(([x, y]) => ({ x, y }));
+            let path = routePts.map(([x, y]) => ({ x, y }));
             // `at` is where his feet end up when the route is drawn from another point (hands on a rope)
             const last = path[path.length - 1];
             const end = { x: e.at?.x ?? last.x, y: e.at?.y ?? last.y, ...((e.at?.facing ?? e.facing) ? { facing: e.at?.facing ?? e.facing } : {}) };
             this._characterPos = end;
+            // a route with (next to) no length is no walk at all: he turns to its facing where he stands, no walk
+            // frames, and its `then` comes at once (a walk to the spot he is already on never runs on in place)
+            const still = path.length < 2 || pathLength(path) < TRAVERSE_MIN_LENGTH;
+            if (still) path = [path[path.length - 1]];
             this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}) };
             // the route's own timing (it is drawn at a steady speed): `front` shows an occluder once his feet first
             // pass from_y, `hide_at_end` and `then` come when it ends
             const lens = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
             const total = lens.reduce((a, b) => a + b, 0);
-            const secs = e.seconds ?? total / (this.scenario.character?.walk_speed ?? 150);
+            const secs = still ? 0 : e.seconds ?? total / (this.scenario.character?.walk_speed ?? 150);
             if (alongLine) {
               const rider = e.along!;
               this._lineRider = rider;
@@ -2694,6 +2714,10 @@ export class ScenarioEngine {
           break;
 
         case 'open_widget':
+          // a puzzle the player's last action would open after its words, once he has moved on (a new action hushed
+          // that action's talk), is dropped with the words: it would cover the room and swallow his next click.
+          // Never state (SCENARIO_SCHEMA → Skipping talk)
+          if (this.isHushed()) break;
           if (e.widget && this.scenario.puzzle_widgets?.some(w => w.id === e.widget)) {
             this._activeWidgetId = e.widget;
           }

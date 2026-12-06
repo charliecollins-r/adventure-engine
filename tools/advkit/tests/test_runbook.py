@@ -91,6 +91,16 @@ class Runbook(unittest.TestCase):
         self.assertTrue(all(x["needs_owner"] for x in c))
         self.assertIn("a gruff old sailor", c[1]["prompt"])
 
+    def test_check_md_finds_drift(self):
+        out = os.path.join(self.root, "RUNBOOK.md")
+        R.build(self.decl, md=out, log=lambda *_: None)
+        self.assertEqual(R.check_md(self.decl, out), [])                            # just built: no drift
+        spec = json.load(open(self.decl)); spec["intro"] = "One picture now."
+        json.dump(spec, open(self.decl, "w"))
+        diff = R.check_md(self.decl, out)                                            # the declaration moved on
+        self.assertTrue(any(l.startswith("+One picture now.") for l in diff))
+        self.assertTrue(any(l.startswith("-Two pictures") for l in diff))
+
     def test_done_when_drops_a_step(self):
         os.makedirs(os.path.join(self.root, "backgrounds/edit_raw"))
         open(os.path.join(self.root, "backgrounds/edit_raw/door.webp"), "wb").close()

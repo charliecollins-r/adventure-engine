@@ -108,7 +108,13 @@ MOUTH_CUTSCENE = {'points': [[235, 153], [229, 132], [215, 170], [249, 157]], 'w
 DRIFT['mouth'] = MOUTH_FLOAT
 EVA['mouth'] = MOUTH_CUTSCENE
 EVA_K = 419 / EVA['frame_height']
-STARS_END = {'zoom': 1.14, 'x': PANEL_SPOT[0] - 480 + 40, 'y': 40}   # where the stars shot's push-in ends and the shadow shot starts
+# The ship's approach (the stars shot and the shadow shot) keeps the camera all but still (owner, Dec 5 2026: the old
+# push-in panned 115 units right at zoom 1.14, past the painting's edge, and showed a black band on the right halfway
+# through). Every camera here stays inside the picture: at zoom z a pan may reach 480*(1-1/z) across and 360*(1-1/z)
+# up or down (the player clamps any that don't, introTimeline.coverCamera).
+STARS_END = {'zoom': 1.04, 'x': 10, 'y': 8}   # where the stars shot's slow push ends and the shadow shot starts
+SHADOW_END = {'zoom': 1.055, 'x': 10, 'y': 8}   # the shadow shot barely creeps in; the beam shot starts on this exact frame
+BEAM_END = {'zoom': 1.14, 'x': 0, 'y': -40}   # the beam shot's push up the beam, where the title starts
 
 
 def msg(text, voice=None, style=None, static=None, lock=False):
@@ -254,7 +260,7 @@ ABDUCTION = [
                    {'file': 'intro/audio/rumble_deep.mp3', 'volume': 1.0, 'delay': 1.0}],
         # his radio song keeps going, then crackles out into static as the stars die
         'music': 'intro/audio/radio_rock_out.mp3', 'music_loop': False, 'music_volume': 0.3,
-        # a slow push in on him as the stars die (ends where the next shot starts, so the cut doesn't jump)
+        # a very slow, small push as the stars die (ends where the next shot starts, so the cut doesn't jump)
         'camera': {'from': {'zoom': 1}, 'to': STARS_END, 'seconds': 14},
         'sprites': [
             # the harvester's leading edge slides across the sky from the right, swallowing the stars as it comes
@@ -280,7 +286,7 @@ ABDUCTION = [
     {   # the harvester: revealed out of the dark, enormous and green; Control is cut off
         'background': 'intro/backgrounds/intro_shadow.webp',
         'loop': A + 'breath_loop.mp3',
-        'camera': {'from': STARS_END, 'to': {'zoom': 1, 'x': 0, 'y': -30}, 'seconds': 8},
+        'camera': {'from': STARS_END, 'to': SHADOW_END, 'seconds': 8},
         # the alarm pose where the stars shot left him: same spot, same height on screen (its feet sit 25 px higher in the cell)
         'sprites': [{**EVA, 'frames': [1], 'scale': PANEL_SCALE, 'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5], 'bob': {'amount': 4, 'period': 4}, 'rotate': 8}],
         'ambient_lighting': {'lights': [
@@ -302,11 +308,11 @@ ABDUCTION = [
         'background': 'intro/backgrounds/intro_taken.webp',
         'sound': A + 'harvest.mp3',
         'sounds': [{'file': 'intro/audio/rumble_hold.mp3', 'volume': 0.8}],
-        'camera': {'from': {'zoom': 1}, 'to': {'zoom': 1.14, 'y': -60}, 'seconds': 9},
-        # he starts exactly where the shadow shot left him (same pose, size, tilt and spot on screen: that shot's camera
-        # ends 30 px up, this one starts level), then the beam takes him: the "taken" pose, a slow tumble, up and away
+        'camera': {'from': SHADOW_END, 'to': BEAM_END, 'seconds': 9},
+        # he starts exactly where the shadow shot left him (same pose, size, tilt and spot on screen: this shot's camera
+        # starts on that shot's last frame), then the beam takes him: the "taken" pose, a slow tumble, up and away
         'sprites': [{**EVA, 'frame_rate': 0.5, 'frames': [1, 2, 2, 2, 2], 'loop': False, 'scale': PANEL_SCALE,
-                     'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5 + 30], 'rotate': 8, 'spin': 22,
+                     'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5], 'rotate': 8, 'spin': 22,
                      'move': {'to': [482, 110], 'scale': round(0.05 * EVA_K, 3), 'seconds': 8, 'delay': 0.6}}],
         'ambient_lighting': {'lights': [
             {'x': 0.5, 'y': 0.13, 'radius': 0.3, 'color': [230, 255, 170], 'alpha': 0.35, 'pulse_speed': 0.8, 'pulse_amount': 0.25, 'phase': 0},
@@ -321,7 +327,7 @@ ABDUCTION = [
         # game keeps the abduction under it), with the rumble dying away beneath
         'title_card': 'The Harvest',
         'background': 'intro/backgrounds/intro_taken.webp',
-        'camera': {'from': {'zoom': 1.14, 'y': -60}, 'to': {'zoom': 1.18, 'y': -66}, 'seconds': 6},
+        'camera': {'from': BEAM_END, 'to': {'zoom': 1.18, 'x': 0, 'y': -46}, 'seconds': 6},
         'effects': [{'type': 'shade', 'color': [0, 0, 0], 'from': 0.62, 'to': 0.86, 'seconds': 5, 'direction': 'none'}],
         'sound': 'intro/audio/title_hit.mp3',
         'sounds': [{'file': 'intro/audio/blast.mp3', 'volume': 1.0},   # a blast as the title lands (owner)
