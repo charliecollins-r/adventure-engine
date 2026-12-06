@@ -612,3 +612,59 @@ test('validator: a sprite sheet that does not match its declared frames is an er
   assert.doesNotMatch(r.stdout, /object fine sprite/);
   assert.equal(r.status, 1);
 });
+
+test('passwords: codes that can be typed and told apart, a state each, shown to the player (errors and warnings)', async () => {
+  const pw = await import('../lint/passwords.mjs');
+  const sc = clone(BASE);
+  // a shortcut but no passwords: a warning to give players codes
+  sc.setting.dev_skip = [{ label: 'Skip: yard', effects: [{ type: 'set_flag', flag: 'out', value: 'true' }, { type: 'message', text: 'Skipped (testing only)' }, ...go('yard')] }];
+  assert.ok(has(pw.check(sc), /1 setting.dev_skip milestone\(s\) but no setting.passwords/), pw.check(sc).join('\n'));
+  assert.deepEqual(pw.errors(sc), []);
+  // good passwords: no errors; one never shown and one with the shortcut's tester lines are warned about
+  sc.setting.passwords = [
+    { id: 'yard', title: 'Out in the yard', code: 'YARD-47', from_dev_skip: 0, reveal_when: [{ type: 'view_is', view: 'yard' }] },
+    { id: 'cellar', title: 'Down the cellar', code: 'cellar door', effects: go('cellar') },
+  ];
+  assert.deepEqual(pw.errors(sc), []);
+  const w = pw.check(sc);
+  assert.ok(has(w, /1 password\(s\) with no "reveal_when".*cellar/), w.join('\n'));
+  assert.ok(has(w, /tester lines are said to players: yard \(dev_skip 0\)/), w.join('\n'));
+  assert.ok(!has(w, /no setting.passwords/));
+  // errors: a duplicate code (case, spaces and hyphens don't count), a bad alphabet, a short code, a missing shortcut, no state
+  sc.setting.passwords.push(
+    { id: 'dup', title: 'Again', code: 'yard 47', effects: go('yard') },
+    { id: 'zero', title: 'Zero', code: 'CELL-D14', effects: go('yard') },
+    { id: 'short', title: 'Short', code: 'AB', effects: go('yard') },
+    { id: 'ghost', title: 'Ghost', code: 'GHOST', from_dev_skip: 3 },
+    { id: 'yard', code: 'EMPTY' },
+  );
+  const e = pw.errors(sc);
+  assert.ok(has(e, /"dup": code "yard 47" is the same as setting.passwords\[0\]/), e.join('\n'));
+  assert.ok(has(e, /"zero": code "CELL-D14" uses 0 or 1/), e.join('\n'));
+  assert.ok(has(e, /"short": code "AB" is 2 characters/), e.join('\n'));
+  assert.ok(has(e, /"ghost": from_dev_skip 3 names no setting.dev_skip entry/), e.join('\n'));
+  assert.ok(has(e, /"ghost": no state/), e.join('\n'));
+  assert.ok(has(e, /"yard": the id is used twice/), e.join('\n'));
+  assert.ok(has(e, /"yard": no "title"/), e.join('\n'));
+  // the lint pass runs the warnings
+  assert.ok(has(lint(sc), /passwords: /));
+});
+
+test('passwords: the validator checks their references and fails on a bad code', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pw-'));
+  const sc = clone(BASE);
+  sc.setting.passwords = [
+    { id: 'yard', title: 'Out in the yard', code: 'YARD-47', effects: [{ type: 'add_item', item: 'no_such_item' }, ...go('nowhere')],
+      reveal_when: [{ type: 'view_is', view: 'nowhere' }] },
+    { id: 'bad', title: 'Bad', code: 'B0B', effects: go('yard'), reveal_when: [{ type: 'view_is', view: 'yard' }] },
+  ];
+  const f = join(dir, 'scenario.json');
+  writeFileSync(f, JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), f, '--no-media'], { encoding: 'utf8' });
+  const out = r.stdout + r.stderr;
+  assert.match(out, /setting.passwords\[0\]: unknown item "no_such_item"/);
+  assert.match(out, /setting.passwords\[0\]: set_view to unknown view "nowhere"/);
+  assert.match(out, /setting.passwords\[0\] reveal_when: condition on unknown view "nowhere"/);
+  assert.match(out, /"bad": code "B0B"/);
+  assert.notEqual(r.status, 0);
+});

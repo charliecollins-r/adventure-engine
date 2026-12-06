@@ -54,6 +54,7 @@ import { dirname, join } from 'path';
 import { spawnSync } from 'child_process';
 import { unusedAssets } from './scenario-files.mjs';
 import { lint } from './lint/index.mjs';
+import * as passwordLint from './lint/passwords.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
 
 const args = process.argv.slice(2);
@@ -447,6 +448,12 @@ for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings
 // events: their effects set flags and show/hide objects; their triggers read flags
 for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
 [].concat(s.setting?.dev_skip ?? []).forEach((d, i) => effs(d.effects, `setting.dev_skip[${i}]`));
+// passwords (setting.passwords): their states and reveal conditions name real things; the codes can be typed and told
+// apart (tools/lint/passwords.mjs); the warnings are in the lint pass below
+(Array.isArray(s.setting?.passwords) ? s.setting.passwords : []).forEach((p, i) => {
+  effs(p?.effects, `setting.passwords[${i}]`); conds(p?.reveal_when, `setting.passwords[${i}] reveal_when`);
+});
+for (const e of passwordLint.errors(s)) errors.push(e);
 { const pa = s.setting?.pixel_art;   // pixel-art rendering: the picture's size in game pixels
   if (pa && !(pa.width > 0 && pa.height > 0)) errors.push('setting.pixel_art needs a positive "width" and "height" (the picture in game pixels, e.g. 480 x 270)');
   if (pa?.integer_scale && !['auto', 'always', 'never'].includes(pa.integer_scale)) errors.push(`setting.pixel_art.integer_scale "${pa.integer_scale}" must be "auto", "always" or "never"`); }

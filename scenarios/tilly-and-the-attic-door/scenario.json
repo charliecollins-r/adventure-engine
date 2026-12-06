@@ -164,7 +164,229 @@
       "fade_seconds": 3.5
     },
     "simple_verbs": true,
-    "verb_nudge": false
+    "verb_nudge": false,
+    "passwords": [
+      {
+        "id": "key",
+        "title": "I fished the little key out of the crack!",
+        "code": "PEPPER",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "idea_said",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toy_shelf",
+            "state": "empty"
+          },
+          {
+            "type": "set_state",
+            "object": "rocking_horse",
+            "state": "no_yoyo"
+          },
+          {
+            "type": "set_state",
+            "object": "floor_crack",
+            "state": "empty"
+          },
+          {
+            "type": "hide_object",
+            "object": "yoyo_on_horse"
+          },
+          {
+            "type": "hide_object",
+            "object": "magnet_on_shelf"
+          },
+          {
+            "type": "hide_object",
+            "object": "key_glint"
+          },
+          {
+            "type": "set_animation",
+            "object": "toy_shelf",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "rocking_horse",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "floor_crack",
+            "value": ""
+          },
+          {
+            "type": "add_score",
+            "id": "magnet",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "yoyo",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "rod",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "key",
+            "points": 3
+          },
+          {
+            "type": "add_item",
+            "item": "little_key"
+          },
+          {
+            "type": "set_view",
+            "view": "attic"
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "object_state",
+            "object": "floor_crack",
+            "state": "empty"
+          }
+        ]
+      },
+      {
+        "id": "drawing",
+        "title": "The chest is open, and Grandpa's drawing is in my pocket!",
+        "code": "BISCUIT",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "idea_said",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toy_shelf",
+            "state": "empty"
+          },
+          {
+            "type": "set_state",
+            "object": "rocking_horse",
+            "state": "no_yoyo"
+          },
+          {
+            "type": "set_state",
+            "object": "floor_crack",
+            "state": "empty"
+          },
+          {
+            "type": "hide_object",
+            "object": "yoyo_on_horse"
+          },
+          {
+            "type": "hide_object",
+            "object": "magnet_on_shelf"
+          },
+          {
+            "type": "hide_object",
+            "object": "key_glint"
+          },
+          {
+            "type": "set_animation",
+            "object": "toy_shelf",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "rocking_horse",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "floor_crack",
+            "value": ""
+          },
+          {
+            "type": "add_score",
+            "id": "magnet",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "yoyo",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "rod",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "key",
+            "points": 3
+          },
+          {
+            "type": "set_flag",
+            "flag": "drawing_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "chest_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toy_chest",
+            "state": "open"
+          },
+          {
+            "type": "show_object",
+            "object": "chest_open"
+          },
+          {
+            "type": "show_object",
+            "object": "lid_lining"
+          },
+          {
+            "type": "set_animation",
+            "object": "toy_chest",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "balloon_drawing",
+            "value": ""
+          },
+          {
+            "type": "add_score",
+            "id": "chest",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "drawing",
+            "points": 2
+          },
+          {
+            "type": "add_item",
+            "item": "grandpas_drawing"
+          },
+          {
+            "type": "set_view",
+            "view": "attic"
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "has_item",
+            "item": "grandpas_drawing"
+          }
+        ]
+      }
+    ]
   },
   "views": [
     {

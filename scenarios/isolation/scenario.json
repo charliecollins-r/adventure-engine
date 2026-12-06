@@ -708,6 +708,233 @@
         ]
       }
     ],
+    "passwords": [
+      {
+        "id": "met_preacher",
+        "title": "Day one: the voice in the pipe has a name",
+        "code": "TIN CUP",
+        "from_dev_skip": 4,
+        "effects": [
+          {
+            "type": "add_score",
+            "id": "bail",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_preacher",
+            "points": 1
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "met_preacher",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "kite_read",
+        "title": "Preacher's kite, read and understood",
+        "code": "PIPE TALK",
+        "from_dev_skip": 2,
+        "effects": [
+          {
+            "type": "add_score",
+            "id": "bail",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_preacher",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "line",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "kite_read",
+            "points": 2
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_read",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "plan_sent",
+        "title": "The plan has gone down the pipe",
+        "code": "LIGHTS OUT",
+        "from_dev_skip": 1,
+        "effects": [
+          {
+            "type": "add_score",
+            "id": "bail",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_preacher",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "line",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "kite_read",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "reply_read",
+            "points": 1
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "order_sent",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "shower_night",
+        "title": "Lights out after the showers: the dummy's made",
+        "code": "COLD SOAP",
+        "from_dev_skip": 5,
+        "effects": [
+          {
+            "type": "add_score",
+            "id": "bail",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_preacher",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "line",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "kite_read",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "reply_read",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "debt",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "mirror",
+            "points": 2
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "dummy_made",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ]
+      },
+      {
+        "id": "drop_day",
+        "title": "Drop day, and Dunleavy's been paid",
+        "code": "YARD BIRD",
+        "from_dev_skip": 0,
+        "effects": [
+          {
+            "type": "add_score",
+            "id": "bail",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_preacher",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "line",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "kite_read",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "reply_read",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "debt",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "mirror",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "bribe",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "shakedown",
+            "points": 1
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "shakedown_done",
+            "value": "true"
+          }
+        ]
+      }
+    ],
     "fallbacks": {
       "look": [
         "In here, even that's interesting. For about a minute."

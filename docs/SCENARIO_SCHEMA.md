@@ -229,6 +229,7 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `look_range` | number \| false | no | Walking views: the default [look range](#look-range) for every object, in game units at the hero's full size. A Look on a thing farther than this from his feet walks him toward it until he is in range, then the look runs. Absent or `false` = off (look from anywhere; existing scenarios are unchanged). A view's and an object's own `look_range` win over it. |
 | `talk_range` | number \| false | no | Walking views: the default [talk range](#talk-range): a Talk on a thing farther than this walks the hero up to it first, then the talk runs. Absent or `false` = off. A view's and an object's own `talk_range` win over it. |
 | `cutscenes` | object | no | Named cinematics, `{ "id": [IntroScene, ...] }` in the intro's format, played mid-game by the `play_cutscene` effect. See [Cutscenes and a playable prologue](#cutscenes-and-a-playable-prologue). |
+| `passwords` | array | no | Codes a player types to start a fresh game at a later milestone, each shown to him when he reaches it: `{ id, title, code, effects?, from_dev_skip?, reveal_when? }`. Shipped in packages. See [Passwords](#passwords-settingpasswords). |
 | `prologue` | object | no | `{ "view": "...", "skip_label"? }`: a playable opening. After the intro cinematic the game starts in `view` instead of `initial_view`, with no wake-up; a `play_cutscene` with `wake: true` ends it. See [Cutscenes and a playable prologue](#cutscenes-and-a-playable-prologue). |
 
 ### Views
@@ -1551,6 +1552,34 @@ The soft-lock search resets noise to 0 between states, so noise-based deaths nev
 ```
 
 Under `?dev` only (the framed developer layout), puts a button in the title bar that runs `effects` (any effect types) at once, so a tester can jump past earlier content with the items and flags it would have earned. Undo goes back to before it. It can also be a list of shortcuts, one button each (The Harvest has three: the maze, the Gut, the Purge Core, each ending with that zone's `set_checkpoint` so dying there restarts in place). `softlock-search.mjs --from-dev-skip --dev-skip N` searches from shortcut N (default 0). Players never see the buttons (full-screen play and `?framed` without `?dev` leave them out). A testing aid only, and it can stay in the repo: `pack-scenario.mjs` leaves it out of the packed `scenario.json`, so a published package never carries it (the repo's copy keeps it for `?dev` and the soft-lock search's milestones).
+
+### Passwords: `setting.passwords`
+
+Like the codes in an old console game: a short code the player types to start a **fresh game in a fully realized later state**, and that the game shows him when he gets there. Unlike `dev_skip`, passwords are for players: they show in the game, and `pack-scenario.mjs` ships them.
+
+```json
+"passwords": [
+  { "id": "kite_read", "title": "Preacher's kite, read and understood", "code": "PIPE TALK",
+    "from_dev_skip": 2, "effects": [ { "type": "add_score", "id": "kite_read", "points": 2 } ],
+    "reveal_when": [ { "type": "flag_is", "flag": "kite_read" } ] },
+  { "id": "key", "title": "I fished the little key out of the crack!", "code": "PEPPER",
+    "effects": [ { "type": "set_state", "object": "floor_crack", "state": "empty" }, { "type": "add_item", "item": "little_key" }, { "type": "set_view", "view": "attic" } ],
+    "reveal_when": [ { "type": "object_state", "object": "floor_crack", "state": "empty" } ] }
+]
+```
+
+| Field | Meaning |
+|-------|---------|
+| `id` | Unique. The reached list and `softlock-search.mjs --from-password <id>` use it. |
+| `title` | What the player sees, in the game's voice: where the code takes him. |
+| `code` | What he types: 4 to 12 letters (A-Z) and digits (2-9) once spaces and hyphens are dropped. No 0 or 1 (they read as O and I). Matched without case, spaces or hyphens: `kite 47`, `KITE-47` and `Kite47` are one code. Theme them (Isolation: `TIN CUP`, `YARD BIRD`; Tilly: `PEPPER`, `BISCUIT`; The Harvest: `KHAR 24`). |
+| `effects` | The state, built from a fresh game: the shape of a `dev_skip` entry's effects (items, flags, object states, shown and hidden objects, the points with their `add_score` ids so none is earned twice, a checkpoint, and a `set_view` last). |
+| `from_dev_skip` | Start from `setting.dev_skip` entry N's effects, then run `effects`. A milestone the soft-lock search proves becomes a code with one line. Packing copies the shortcut's effects in (the package has no `dev_skip`). |
+| `reveal_when` | Conditions (all must hold), checked after every move. The first time they hold, the game shows the code ("Password · PIPE TALK · write it down"), pins it in the journal, and adds it to the ☰ menu's **Codes**. Left out, the code is never shown (one the builder hands out). |
+
+**Entering a code.** Each adventure card on the Play page has a **Code** button, and the in-game ☰ menu has **Enter a code**: a password screen with big letter tiles (type, Enter, Esc; a tap brings up a phone's keyboard). A known code starts a new game in its state: the engine is made unbegun, the opening (the first phase's `on_enter`, the intro, a prologue and the wake-up) is skipped, and the effects run exactly as a `dev_skip` shortcut's do (`ScenarioEngine.startFromPassword`, then `runEffects`). Every code whose `reveal_when` already holds there counts as reached, without the banner. A wrong code says so kindly. The codes a player has reached are kept per adventure in the browser (a convenience: a private window forgets them).
+
+**Make one from each milestone.** A scenario proved in milestones has its states already: one password per `dev_skip` milestone, with `from_dev_skip`, or with the shortcut's effects copied in a generator when the shortcut says tester lines ("Skipped to … (testing only)") that players must not hear. Add the points earned by then. Prove each code's own state: `node tools/softlock-search.mjs scenario.json --from-password <id> --goal win` (a small game; a big one's milestone proof covers it when the code's effects are the shortcut's plus points). The validator checks every password (errors: a code outside the alphabet or length, two codes the same, an id used twice, a `from_dev_skip` that names no shortcut, no state, and unknown items, objects, views or flags in its effects and `reveal_when`; warnings: `dev_skip` milestones but no passwords, a password never shown, one that starts from a shortcut with tester lines, one with no `set_view`).
 
 ### Patrols and the game clock
 

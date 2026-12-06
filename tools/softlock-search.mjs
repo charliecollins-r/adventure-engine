@@ -21,6 +21,9 @@
  *   --from-dev-skip    Start from the state setting.dev_skip sets up (e.g. the top of the vent maze) instead of the
  *                      scenario's start: search one section on its own
  *   --dev-skip N       With --from-dev-skip, when setting.dev_skip is a list: which shortcut (default 0, the first)
+ *   --from-password <id> Start from the state setting.passwords entry <id> sets up, built as the player gets it
+ *                      (ScenarioEngine.startFromPassword: a fresh game past its opening, then the password's effects):
+ *                      prove a code's state reaches the goal. --then works with it too.
  *   --no-layers        Don't search layer by layer (see "Memory" below; same result, more memory)
  *   --progress <n>     Report progress on stderr every n expanded states (default 1,000,000)
  *   --goal skip:N      The state setting.dev_skip N sets up: its flags, object states and items, in its view (the goal
@@ -170,7 +173,8 @@ const excludePrefix = arg('--exclude', '');   // skip views with this prefix (e.
 const goalExpr = arg('--goal');
 const MAX = +arg('--max', 2000000);
 const verbose = args.includes('--verbose');
-const fromDevSkip = args.includes('--from-dev-skip');
+const fromPassword = arg('--from-password', '');
+const fromDevSkip = args.includes('--from-dev-skip') || !!fromPassword;
 const ignoreMeters = args.includes('--ignore-meters');
 const milestonesMode = args.includes('--milestones');
 const hintTrailAt = args.indexOf('--hint-trail');
@@ -225,7 +229,7 @@ const WRITABLE = (() => {
     if (x.type === 'set_state' && x.object) w.add(`state:${x.object}=${x.state}`);
     if (x.type === 'add_item' && x.item) w.add(`item:${x.item}`);
     if (x.type === 'transform_item' && x.into) w.add(`item:${x.into}`);
-    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') walk(y);
+    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && k !== 'passwords' && y && typeof y === 'object') walk(y);
   };
   walk(scenario);
   for (const c of scenario.combinations || []) w.add(`item:${c.result}`);
@@ -265,7 +269,7 @@ const LATER = (() => {
       }
       x.forEach(walk); return;
     }
-    if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') walk(y);
+    if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && k !== 'passwords' && y && typeof y === 'object') walk(y);
   };
   walk(scenario);
   const out = new Map();
@@ -331,7 +335,7 @@ function logicForm(x, words = false) {
 /** The scenario's logic fingerprint: setting.dev_skip left out (a segment adds its own two shortcuts), metadata but
  *  metadata.lint (the clue flags) left out. */
 function logicFingerprint(words = false) {
-  return sha(JSON.stringify(logicForm({ ...scenario, metadata: { lint: scenario.metadata?.lint ?? null }, setting: { ...scenario.setting, dev_skip: null } }, words)));
+  return sha(JSON.stringify(logicForm({ ...scenario, metadata: { lint: scenario.metadata?.lint ?? null }, setting: { ...scenario.setting, dev_skip: null, passwords: null } }, words)));
 }
 
 if (milestonesMode) {
@@ -578,7 +582,7 @@ if (!args.includes('--no-fold')) {
   const isNot = (c, f, v) => c && c.type === 'flag_not' && c.flag === f && (c.value ?? 'true') === v;
   // every write of each flag (dev_skip and --then included), and every condition that reads it, wherever it is
   // hints and lighting variants only change what is shown, never what can happen: their reads don't count
-  const SHOWN_ONLY = new Set(['hints', 'lighting_variants']);
+  const SHOWN_ONLY = new Set(['hints', 'lighting_variants', 'passwords']);   // a password's reveal_when only shows a code
   const writes = new Map(), reads = new Map();
   const note = (m, k, x) => { (m.get(k) || m.set(k, []).get(k)).push(x); };
   const scanAll = (x, inHints) => {
@@ -663,6 +667,18 @@ console.log(`cone of influence: ${coneFlags.length} flags, ${coneStates.length} 
 /** The start of the search: the scenario's start, or the state a setting.dev_skip shortcut (and --then) sets up. */
 function startEngine() {
   const e = newEngine();
+  if (fromPassword) {
+    // a password's state, built the way the player gets it (ScenarioEngine.startFromPassword: a fresh, unbegun engine)
+    const p = [].concat(scenario.setting?.passwords ?? []).find((x) => x.id === fromPassword);
+    if (!p) { console.error(`--from-password: the scenario has no setting.passwords entry "${fromPassword}" (ids: ${[].concat(scenario.setting?.passwords ?? []).map((x) => x.id).join(', ') || 'none'})`); process.exit(1); }
+    const pe = new ScenarioEngine(scenario, { begin: false });
+    pe.immediateDelays = true; pe.patrolsEnabled = false; pe.autoCutscenes = true;
+    pe.startFromPassword(p);
+    const then = arg('--then', '');
+    if (then) pe.runEffects(JSON.parse(then));
+    pe._closeupImage = null; pe._messages = [];
+    return pe;
+  }
   if (fromDevSkip) {
     const which = Number(arg('--dev-skip', '0'));
     if (!DEV_SKIPS[which]) { console.error(`--from-dev-skip: the scenario has no setting.dev_skip ${which}`); process.exit(1); }
@@ -675,7 +691,7 @@ function startEngine() {
 }
 const base = startEngine();
 for (const [f, v] of FOLDED) base.flags[f] = v;   // folded first-time flags: as if already said
-if (fromDevSkip) console.log(`starting from setting.dev_skip: ${base._currentViewId}`);
+if (fromDevSkip) console.log(fromPassword ? `starting from setting.passwords "${fromPassword}": ${base._currentViewId}` : `starting from setting.dev_skip: ${base._currentViewId}`);
 
 // ---- retired variables (--no-retire) ------------------------------------------------------------------------------
 // A tracked flag or object state x is "retired" in a state s when every condition anywhere in the game that reads x
@@ -698,7 +714,7 @@ if (RETIRE) {
     'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
     'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of']);
   // what only changes what is shown (and dev_skip, which sets up a start, not a move)
-  const SHOWN = new Set(['hints', 'lighting_variants', 'status_line', 'walk_area_variants', 'frame_when', 'layers', 'dev_skip']);
+  const SHOWN = new Set(['hints', 'lighting_variants', 'status_line', 'walk_area_variants', 'frame_when', 'layers', 'dev_skip', 'passwords']);
   const varOf = (c) => ((c.type === 'flag_is' || c.type === 'flag_not') && c.flag ? 'f:' + c.flag : c.type === 'object_state' && c.object ? 's:' + c.object
     : (c.type === 'has_item' || c.type === 'not_has_item' || c.type === 'item_count') && c.item ? 'i:' + c.item : null);
   const reads = new Map(), writes = [];
@@ -858,7 +874,7 @@ if (RETIRE) {
     if (x.type === 'transform_item' && x.item) { transformed.add(x.item); lost.add(x.item); gained.add(x.into); }
     if (x.type === 'add_item' && x.item) gained.add(x.item);
     if (x.type === 'remove_item' && x.item) lost.add(x.item);
-    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') scanItems(y);
+    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && k !== 'passwords' && y && typeof y === 'object') scanItems(y);
   })(scenario);
   for (const c of scenario.combinations || []) { gained.add(c.result); if (c.consumes) c.items.forEach((i) => lost.add(i)); }
   const usedBySearch = new Set();
@@ -1260,7 +1276,7 @@ function oneWayCandidates() {
       case 'remove_item': if (x.item) note(itemDir, x.item, 0); break;
       case 'transform_item': if (x.item) note(itemDir, x.item, 0); if (x.into) note(itemDir, x.into, 1); break;
     }
-    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') walk(y);
+    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && k !== 'passwords' && y && typeof y === 'object') walk(y);
   };
   walk(scenario);
   for (const c of scenario.combinations || []) { note(itemDir, c.result, 1); if (c.consumes) for (const i of c.items) note(itemDir, i, 0); }
@@ -1812,7 +1828,7 @@ if (emitRouteFile) {
   if (!winPath) console.log('\n--emit-route: no route reaches the goal, nothing written');
   else {
     const { steps, unknown } = routeSteps(winPath);
-    const head = [{ do: 'note', text: `The shortest route to ${goalExpr} (tools/softlock-search.mjs${fromDevSkip ? `, from setting.dev_skip ${arg('--dev-skip', '0')}` : ''})` }];
+    const head = [{ do: 'note', text: `The shortest route to ${goalExpr} (tools/softlock-search.mjs${fromPassword ? `, from setting.passwords ${fromPassword}` : fromDevSkip ? `, from setting.dev_skip ${arg('--dev-skip', '0')}` : ''})` }];
     writeFileSync(emitRouteFile, JSON.stringify([...head, ...steps], null, 2) + '\n');
     console.log(`\nroute: ${steps.length} steps → ${emitRouteFile}${unknown.length ? ` (${unknown.length} with no route step, left as notes: ${unknown.join('; ')})` : ''}` +
       `${fromDevSkip ? '\n  note: it starts from a setting.dev_skip state; play.cjs plays from the scenario\'s start' : ''}`);

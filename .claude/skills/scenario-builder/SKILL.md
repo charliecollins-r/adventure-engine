@@ -1774,6 +1774,7 @@ node tools/check-docs.mjs                                       # when you chang
 **Prove a big game in milestones, with one command,** when the whole search takes too long:
 1. **Pick milestones at one-way flags** that the rest of the game depends on: the kite read, the order sent, drop day.
 2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day, the room). It is also a testing shortcut in the game (only under `?dev`); `pack-scenario.mjs` leaves it out of the package, so it can stay. A shortcut with no effects stands for the start.
+   **Ship a player password at each milestone too** (`setting.passwords`, SCENARIO_SCHEMA → Passwords): the owner asked for SNES-style codes in every scenario, so a player can start again from any milestone he has reached. One entry per milestone: `id`, a `title` in the game's voice, a themed `code` (4-12 of A-Z and 2-9, no 0 or 1: Isolation `TIN CUP`, Tilly `PEPPER`, The Harvest `KHAR 24`), `from_dev_skip: N` (or the shortcut's effects copied without its "(testing only)" messages), the points earned by then as `add_score` with their ids, and a `reveal_when` (the flag that marks the milestone) so the game shows the code when he gets there. A one-room game with no shortcuts gets codes too: replay the shortest win in the engine and read the state back (flags, object states, shown and hidden objects, glints off, scores by id). Prove each code's state: `--from-password <id> --goal win` (or the milestone segment it copies), and put the cheap ones in `make.py prove`. The validator warns when a game has milestones but no passwords.
 3. **Run `--milestones`.** It puts the shortcuts in play order (a shortcut whose state already holds more of the others' flags comes later; say the order with `--order start,2,1,0` when the guess is wrong, as for The Harvest, whose shortcuts cover the first floor and the maze separately), then searches each segment on its own: from one shortcut to **the state of the next** (`--goal skip:N`: every flag, object state and item that shortcut sets, in its room), and from the last one to `--goal` (default `win`). It prints one table (states, soft-locked, exhaustive, shortest route, seconds, MB per million states) and exits 1 if any segment soft-locks or can't reach its goal, naming the goal facts no explored state ever reached. Each segment runs in its own process with the same heap and options (`--views`, `--exclude`, `--max`, `--ignore-meters`), `--jobs 2` runs two at once.
 
 ```bash
@@ -2074,6 +2075,7 @@ Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md secti
 | Security cameras | view `cctv` | Security feeds |
 | A score | `add_score`, `setting.max_score` | Effect Types |
 | Testing shortcuts while you build | `setting.dev_skip` (left out of packages) | Testing shortcut |
+| Codes a player types to start at a milestone (SNES-style passwords) | `setting.passwords` (shipped; `from_dev_skip`, `reveal_when`) | Passwords |
 
 ## References
 

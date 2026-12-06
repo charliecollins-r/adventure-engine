@@ -423,6 +423,26 @@ DEV_SKIP += [
     },
 ]
 
+# Passwords (SCENARIO_SCHEMA → Passwords): a code at each proven milestone, for players. Each state is its shortcut's
+# effects above without the tester's lines ("Skipped to … (testing only)"), so make.py prove's legs and maze zones
+# prove it; softlock-search --from-password <id> checks one on its own. Codes read like the ship's glyphs.
+def _state(i):
+    return [e for e in DEV_SKIP[i]["effects"] if e.get("type") != "message"]
+
+
+PASSWORDS = [
+    {"id": "across_gap", "title": "Across the gap in the Stasis Hold", "code": "KHAR 24", "effects": _state(4),
+     "reveal_when": [{"type": "flag_is", "flag": "gap_crossed", "value": "true"}]},
+    {"id": "override", "title": "The security locks are overridden", "code": "ZOTH 37", "effects": _state(5),
+     "reveal_when": [{"type": "flag_is", "flag": "security_locks_overridden", "value": "true"}]},
+    {"id": "vents", "title": "Into the vents: the Ventilation Shaft", "code": "OSSK 59", "effects": _state(0),
+     "reveal_when": [{"type": "view_is", "view": "act1_ventilation_shaft"}]},
+    {"id": "gut", "title": "The Gut: the Warren ledge, no helmet", "code": "THRAX 68", "effects": _state(1),
+     "reveal_when": [{"type": "checkpoint_is", "value": "gut"}]},
+    {"id": "core", "title": "The Purge Core, the Vesk at my side", "code": "VREN 93", "effects": _state(2),
+     "reveal_when": [{"type": "flag_is", "flag": "in_core", "value": "true"}]},
+]
+
 # The pilot. opening.py adds the eva sprite sets (the Gut's soft steps are per-floor, declared by the maze build).
 # The helmet (the Keth-Vari's gift in the vents) is a wearable on the item that follows his head: each set he wears it
 # in gives the head's point per frame (scripts/build_helmet_anchors.py → helmet_wearable.json).

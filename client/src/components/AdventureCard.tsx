@@ -36,6 +36,8 @@ export interface AdventureInfo {
   status?: string;
   /** metadata.status_note: what is playable so far */
   statusNote?: string;
+  /** setting.passwords: the codes that start it at a later point (the card offers "Code" when there are any) */
+  passwords?: { id: string; title: string; code: string }[];
   loading?: boolean;
   error?: string;
 }
@@ -166,9 +168,11 @@ function Badge({ showcase }: { showcase?: boolean }) {
   return showcase ? <span data-card-badge style={s.badge}>★ Showcase</span> : null;
 }
 
-export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
+export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode }: {
   a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
   onPlay: () => void; onTry?: () => void;
+  /** "Enter a code" (setting.passwords): shown when the adventure has codes */
+  onCode?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
@@ -221,11 +225,16 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
           ))}
         </section>
 
-        <div style={s.actions}>
+        <div style={onCode ? { ...s.actions, gridTemplateColumns: 'minmax(0, 1fr) auto auto' } : s.actions}>
           <button data-play-community={a.id} data-play={a.showcase ? '' : undefined} disabled={disabled} onClick={onPlay}
             style={{ ...s.play, ...(disabled ? { opacity: 0.6, cursor: 'default' } : null) }}>
             {loading ? 'Loading…' : a.error ? 'Unavailable' : a.loading ? '…' : '▶ Play'}
           </button>
+          {onCode && (
+            <button data-enter-code={a.id} disabled={disabled} onClick={onCode} style={s.more} title="Enter a code: start at a point you have reached">
+              Code
+            </button>
+          )}
           <button ref={toggleRef} data-made-toggle aria-expanded={open} onClick={() => setOpen(true)} style={s.more}>
             About ▴
           </button>
