@@ -337,7 +337,7 @@ CONTRIBUTING.md         how to run the checks, branches and pull requests, the c
 - [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
 - [ ] An antagonist AI (`killer_is` is specified but not built), or retiring it in favour of patrols and pursuers
 - [ ] Desktop build for Steam, and Steam Workshop publishing and subscribing
-- [ ] A tooling server (validation, editor API, save sync), planned
+- [ ] A tooling server (validation, editor API, save sync)
 
 ---
 
