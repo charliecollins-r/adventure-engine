@@ -238,7 +238,7 @@
         },
         {
           "title": "Drop local helpers that shadow advkit, and lift the useful ones into it",
-          "detail": "build_scenario.py redefines H() although advkit.scenario.H already takes voice= and nudge_voice= (tools/advkit/scenario.py:388), so the local one is dead weight that drifts. The local on/use/thing/prop/SAY/PTS/hold_pose/OPEN_LOCK_AFTER are exactly what any one-room generator needs (Isolation has its own variants); a builder copying Tilly copies them. Move thing()/prop()/on()/use() into advkit.scenario with tests, delete the local H, and keep only scenario-specific wrappers locally. Then 'new-scenario.mjs --generated' can scaffold with them.",
+          "detail": "build_scenario.py redefines H() although advkit.scenario.H already takes voice= and nudge_voice= (tools/advkit/scenario.py:388), so the local one is dead weight that drifts. The local on/use/thing/prop/SAY/PTS/hold_pose/OPEN_LOCK_AFTER are exactly what any one-room generator needs (Blackmarsh has its own variants); a builder copying Tilly copies them. Move thing()/prop()/on()/use() into advkit.scenario with tests, delete the local H, and keep only scenario-specific wrappers locally. Then 'new-scenario.mjs --generated' can scaffold with them.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,

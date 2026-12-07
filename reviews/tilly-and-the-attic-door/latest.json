@@ -260,7 +260,7 @@
           "needs_owner": false,
           "summary": "Regenerate RUNBOOK.md, and make check --strict fail when it drifts",
           "where": "scenarios/tilly-and-the-attic-door/RUNBOOK.md; scenarios/tilly-and-the-attic-door/scripts/make.py check_strict() (line 120); tools/advkit/runbook.py",
-          "fix": "Run make.py runbook and commit the result. In check_strict(), render runbook.py --md into a temp dir with relative paths, compare it with RUNBOOK.md and exit 1 with a diff, the same way it treats scenario.json. Add a --check flag to runbook.py so Isolation and The Harvest get the same gate.",
+          "fix": "Run make.py runbook and commit the result. In check_strict(), render runbook.py --md into a temp dir with relative paths, compare it with RUNBOOK.md and exit 1 with a diff, the same way it treats scenario.json. Add a --check flag to runbook.py so Blackmarsh and The Harvest get the same gate.",
           "prompt": "",
           "prompt_label": "",
           "attach": [],

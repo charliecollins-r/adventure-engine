@@ -18,7 +18,7 @@ npm install --no-save canvas@3.2.3               # once: node-canvas at the repo
 node --test tools/test/*.test.mjs                # soft-lock search, validator and docs lints
 python3 -m pytest tools/advkit -q                # the Python build kit
 node tools/check-docs.mjs                        # the docs haven't drifted from the schema
-node tools/validate-scenario.mjs scenarios/isolation/scenario.json
+node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json
 node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
 node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 cd client && npm run build
@@ -45,7 +45,7 @@ says what changed.
 
 - **Subject**: imperative mood ("add", "fix", not "added", "fixes"), lower case after the colon, no full stop, at most 72 characters.
 - **Types**: `feat` (a new capability), `fix` (a bug), `refactor`, `perf`, `test`, `docs`, `build` (dependencies, packaging), `ci`, `chore` (housekeeping).
-- **Scopes**: `engine`, `player`, `menu`, `editor`, `tools`, `advkit`, `validator`, `softlock`, `harvest`, `tilly`, `isolation`, `docs`, `repo`, `ci`. Leave the scope out when none fits.
+- **Scopes**: `engine`, `player`, `menu`, `editor`, `tools`, `advkit`, `validator`, `softlock`, `harvest`, `tilly`, `blackmarsh`, `docs`, `repo`, `ci`. Leave the scope out when none fits.
 - Breaking a scenario format or a tool's flags: add `!` after the scope (`feat(engine)!: …`) and a `BREAKING CHANGE:` line in the body.
 
 To get the template in your editor: `git config commit.template .gitmessage`.

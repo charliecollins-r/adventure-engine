@@ -1,6 +1,6 @@
 ---
 name: review-dashboard
-description: Run the six-persona review panel on every game component (the showcase scenarios The Harvest, Tilly and the Attic Door, Isolation, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across scenarios, or "where are we".
+description: Run the six-persona review panel on every game component (the showcase scenarios The Harvest, Tilly and the Attic Door, Blackmarsh, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across scenarios, or "where are we".
 ---
 
 # Review dashboard
@@ -15,7 +15,7 @@ Red: anything else.
 ## 1. Which game components
 
 The dashboard calls each reviewed thing a **game component** (the owner's name; the data collections keep their old
-`scenarios` names, so nothing breaks). The set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `isolation`,
+`scenarios` names, so nothing breaks). The set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`,
 then `menu` ("Menu and splash screen", `kind: "component"`, order 4): the splash, the main menu's two doors and Exit
 with their UI sounds, the Play an adventure grid (`AdventureCard`, `cover_video` on hover), the Build page
 (`BuildMatrix`, guides, `DocsViewer`) and the under-construction notice; code in `client/src/components/ScenarioLoader.tsx`,
@@ -31,8 +31,8 @@ The panel reviews what a player sees, never the agent's opinion. For each scenar
 (`cd client && npm run dev`):
 
 - **A playthrough log with screenshots** of the winning route: `scenarios/<id>/scripts/playthrough/play.cjs` if the
-  scenario has one (Isolation), else the scenario's own harness (The Harvest: `scripts/playthrough/run-all.cjs` and
-  `walkthrough.md`). A scenario with no harness gets one first: copy Isolation's `play.cjs`, `tour.cjs` and
+  scenario has one (Blackmarsh), else the scenario's own harness (The Harvest: `scripts/playthrough/run-all.cjs` and
+  `walkthrough.md`). A scenario with no harness gets one first: copy Blackmarsh's `play.cjs`, `tour.cjs` and
   `audio_facts.py` and write its `route.json` and `tour.json`.
 - **A tour**: every room in every state, every person and pose, every death and the win.
 - **The script dump**: every line with its location and conditions, and the scenario's `design.md`.
@@ -136,8 +136,8 @@ Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json
 
 ```json
 {
-  "scenario": "isolation",
-  "title": "Isolation",
+  "scenario": "blackmarsh",
+  "title": "Blackmarsh Supermax",
   "date": "2026-12-02",
   "commit": "<short hash reviewed>",
   "round": 1,

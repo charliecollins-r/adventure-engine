@@ -3,7 +3,7 @@
 A route file and a tour file are all a scenario needs to get a full record of itself: a playthrough log with a
 screenshot after every step, a picture of every room in every state, every sound with its measured loudness, and every
 line a player can read. The review panel judges a scenario from these, and `walkthrough.py` turns the route into a
-human walkthrough. Isolation and Tilly and the Attic Door use it; `tools/new-scenario.mjs --generated` sets it up for a
+human walkthrough. Blackmarsh and Tilly and the Attic Door use it; `tools/new-scenario.mjs --generated` sets it up for a
 new scenario.
 
 Needs the dev server (`cd client && npm run dev`, http://localhost:5173) and Playwright with Chromium
@@ -114,7 +114,7 @@ judges, and anything not on it goes unseen.
 ## A scenario's own copy
 
 Keep `route.json` and `tour.json` in `scenarios/<id>/scripts/playthrough/`. A scenario may keep thin wrappers there
-so `node scenarios/<id>/scripts/playthrough/play.cjs <out-dir>` keeps working (Isolation and Tilly do): a wrapper only
+so `node scenarios/<id>/scripts/playthrough/play.cjs <out-dir>` keeps working (Blackmarsh and Tilly do): a wrapper only
 names the scenario and its own settings, for example Tilly's tour waits out her spoken opening:
 
 ```js

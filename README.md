@@ -43,10 +43,10 @@ Three adventures ship with the engine, each showing a different side of what a b
       <b>Panel</b> 🟢 round 12, average 8.22</p>
     </td>
     <td width="33%" valign="top">
-      <a href="scenarios/isolation/"><img src="scenarios/isolation/covers/cover_collage.webp" alt="Blackmarsh Supermax cover" /></a>
+      <a href="scenarios/blackmarsh/"><img src="scenarios/blackmarsh/covers/cover_collage.webp" alt="Blackmarsh Supermax cover" /></a>
       <h3>Blackmarsh Supermax</h3>
       <em>A classic old-school prison break, with a few twists of its own.</em>
-      <p>A 1990 VGA pixel-art prison break (folder <code>isolation</code>), built by AI agents from one prompt: a cell, a yard, the showers and the chow hall, kites through the pipes, a guard with debts, a day loop and a drone in the pines. Crisp pixels at any window size; most of its 900-odd lines are voiced.</p>
+      <p>A 1990 VGA pixel-art prison break, built by AI agents from one prompt: a cell, a yard, the showers and the chow hall, kites through the pipes, a guard with debts, a day loop and a drone in the pines. Crisp pixels at any window size; most of its 900-odd lines are voiced.</p>
       <p><b>Difficulty</b> 6/10 · <b>Play time</b> 45–90 min · <b>Points</b> 34<br/>
       <b>Status</b> art in, the last voices and poses in progress.<br/>
       <b>Panel</b> 🔴 round 8, average 7.73</p>
@@ -57,7 +57,7 @@ Three adventures ship with the engine, each showing a different side of what a b
 <p align="center">
   <img src="docs/images/readme-play-the-harvest.webp" width="32%" alt="The Harvest in play: the pilot in the Stasis Hold" />
   <img src="docs/images/readme-play-tilly.webp" width="32%" alt="Tilly and the Attic Door in play: Tilly in Grandpa's attic" />
-  <img src="docs/images/readme-play-isolation.webp" width="32%" alt="Blackmarsh Supermax in play: Gus on his bunk in cell D-14" />
+  <img src="docs/images/readme-play-blackmarsh.webp" width="32%" alt="Blackmarsh Supermax in play: Gus on his bunk in cell D-14" />
 </p>
 
 Each scenario folder holds its design doc and the build scripts that generate its `scenario.json` (`scripts/make.py` rebuilds, checks and proves it in one command). The Harvest and Blackmarsh Supermax add a feature map for learners (`FEATURES.md`: each moment, the schema section and the script behind it); Blackmarsh Supermax also has a `walkthrough.md` generated from its winning route.
@@ -135,7 +135,7 @@ Each game shows you a **password** at its milestones. Type it under **Code** on 
 
 | Parameter | Does |
 |---|---|
-| `?play=<id>` | Start an adventure straight away (`the-harvest`, `tilly-and-the-attic-door`, `isolation`) |
+| `?play=<id>` | Start an adventure straight away (`the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`) |
 | `?view=<view-id>` | With `?play`, start in that view |
 | `?skipIntro` | Skip the intro cinematic |
 | `?dev` | Framed layout with the developer panel: jump to any view, inspect objects and sprites, run `setting.dev_skip` shortcuts |
@@ -280,7 +280,7 @@ node tools/check-docs.mjs            # the docs haven't drifted from the schema
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these, the validator on all three showcases and the production build on every push and pull request. To contribute, see [`CONTRIBUTING.md`](CONTRIBUTING.md): branches, pull requests into `main` and the commit format.
 
-Each showcase rebuilds, checks and proves itself with one command, for example `python3 scenarios/isolation/scripts/make.py all` (each `scripts/README.md` lists what every script reads and writes).
+Each showcase rebuilds, checks and proves itself with one command, for example `python3 scenarios/blackmarsh/scripts/make.py all` (each `scripts/README.md` lists what every script reads and writes).
 
 ---
 
@@ -312,7 +312,7 @@ client/                 the game: React + TypeScript (Vite)
 scenarios/              the playable adventures (listed in manifest.json)
   the-harvest/          the flagship
   tilly-and-the-attic-door/
-  isolation/            Blackmarsh Supermax
+  blackmarsh/           Blackmarsh Supermax
 tools/                  validator, soft-lock search, packager, preview, playthrough harness, advkit, sound tools
 docs/                   schema reference, art guide, hotspot and walking guides, architecture, build log
 .claude/skills/         the agent guide (scenario-builder) and the review-dashboard skill
@@ -351,7 +351,7 @@ Voices and several sound effects were generated with **[ElevenLabs](https://elev
 
 - **The Harvest**: narration in the voice "Silas – Weathered Villain", the pilot in "Brian – Deep, Resonant and Comforting", the Mission Control radio voice "Emily E. – Operator", the Keth-Vari in a voice designed for the game, and several intro and death sound effects. Some were made on ElevenLabs' free plan, which requires attribution and allows non-commercial use only; a paid plan is needed before any commercial release. The game shows "Voices and sound effects by ElevenLabs (elevenlabs.io)" on The Harvest's card (`metadata.credits`). File-by-file lists: `scenarios/the-harvest/intro/audio/CREDITS.md` and `scenarios/the-harvest/audio/CREDITS.md`.
 - **Tilly and the Attic Door**: Tilly's voice "Aspyn", recorded on a paid plan.
-- **Blackmarsh Supermax** (`isolation`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action" and Shoes in "Nate", recorded on a paid plan.
+- **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action" and Shoes in "Nate", recorded on a paid plan.
 
 ### Audio
 
@@ -367,8 +367,8 @@ Voices and several sound effects were generated with **[ElevenLabs](https://elev
 - **Stargazer ambient** (`ambient_vastness.wav`): Stargazer remix of Tim Kahn's freesound #702910 by Timbre — License: [Attribution NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/); also the intro's ambient bed (`intro/audio/bed_stargazer.mp3`, looped and level-matched)
 - **The win applause in Tilly and Blackmarsh Supermax** (`audio/win_applause.mp3` in each: under Blackmarsh's win sting by its `scripts/make_win_applause.py`, under Tilly's win music, the owner's "The Secret Round Door", by its `scripts/make_music.py`): [SW_DHBP_Applause_3](https://freesound.org/s/33564/) by jppi_Stu — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **The Harvest's footsteps in the Gut** (`scenarios/the-harvest/audio/steps/soft_step_1..6.mp3`): [Rug Doll Footsteps](https://freesound.org/s/757485/) by IENBA — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Blackmarsh Supermax's night coughs** (`scenarios/isolation/audio/ambient_cell_night.mp3`): [Cough (3)](https://freesound.org/s/151217/) by OwlStorm — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Blackmarsh Supermax's yard fence** (`scenarios/isolation/audio/ambient_yard.mp3`): [shaking chain link fence vibration](https://freesound.org/s/571421/) by FartMuffin — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Blackmarsh Supermax's night coughs** (`scenarios/blackmarsh/audio/ambient_cell_night.mp3`): [Cough (3)](https://freesound.org/s/151217/) by OwlStorm — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Blackmarsh Supermax's yard fence** (`scenarios/blackmarsh/audio/ambient_yard.mp3`): [shaking chain link fence vibration](https://freesound.org/s/571421/) by FartMuffin — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 Synthesised stand-ins (music from `tools/chiptune.py`, effects and beds from `tools/sfx.py` and the scenarios' own scripts) are made for this project. Each scenario's `audio/CREDITS.md` lists every file.
 

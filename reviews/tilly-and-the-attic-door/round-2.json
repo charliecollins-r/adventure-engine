@@ -226,7 +226,7 @@
         },
         {
           "title": "make.py all should rebuild the whole package",
-          "detail": "scripts/make.py has only scenario/check/prove/play. The art and sound scripts are listed in scripts/README.md, but each has to be run by hand in order from the scenario folder. Add 'art' and 'audio' steps, as Isolation has, that run build_paint_edits, build_chest_lift, build_drawing_item, build_sprites, draw_window_rain, make_ambience and make_sfx. Then add a 'repro' check: rebuild into a temp dir and compare image and audio hashes, so a builder can trust that raw material plus scripts equals the game.",
+          "detail": "scripts/make.py has only scenario/check/prove/play. The art and sound scripts are listed in scripts/README.md, but each has to be run by hand in order from the scenario folder. Add 'art' and 'audio' steps, as Blackmarsh has, that run build_paint_edits, build_chest_lift, build_drawing_item, build_sprites, draw_window_rain, make_ambience and make_sfx. Then add a 'repro' check: rebuild into a temp dir and compare image and audio hashes, so a builder can trust that raw material plus scripts equals the game.",
           "gain": 0.4,
           "effort": "M",
           "needs_owner": false

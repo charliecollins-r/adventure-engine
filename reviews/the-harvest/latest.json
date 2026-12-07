@@ -216,7 +216,7 @@
         {
           "title": "The hero says his dialogue choices aloud",
           "status": "fixed",
-          "note": "SKILL.md l.1201 teaches advkit.scenario.CH(label, then, say=clip). The choice-voice lint is clean on The Harvest and finds 34 silent choices in Isolation."
+          "note": "SKILL.md l.1201 teaches advkit.scenario.CH(label, then, say=clip). The choice-voice lint is clean on The Harvest and finds 34 silent choices in Blackmarsh."
         },
         {
           "title": "Check where he stands to use a thing",
@@ -249,7 +249,7 @@
           "title": "Floors from masks in the flagship (Rule 16)",
           "summary": "Every walking room in The Harvest's first floor has a hand-drawn floor and no mask. The showcase checklist now fails it, and an agent copying first_floor/ learns the method Rule 16 forbids.",
           "where": "scenarios/the-harvest/backgrounds/floor_masks/ (missing); scripts/first_floor/*.py walk_area; tools/advkit/floors.py",
-          "detail": "Checklist: '[FAIL] Every walking view has a floor mask: 14 walking view(s) without one: act1_stasis_hold, act1_processing_lab, act1_containment_corridor, act1_morgue, act1_feeding_station, act1_ventilation_shaft, ... 8 more'. Isolation and now Tilly (scripts/build_floor.py, attic.png) trace their floors from masks. The guide calls first_floor/ the model for a multi-room generator.",
+          "detail": "Checklist: '[FAIL] Every walking view has a floor mask: 14 walking view(s) without one: act1_stasis_hold, act1_processing_lab, act1_containment_corridor, act1_morgue, act1_feeding_station, act1_ventilation_shaft, ... 8 more'. Blackmarsh and now Tilly (scripts/build_floor.py, attic.png) trace their floors from masks. The guide calls first_floor/ the model for a multi-room generator.",
           "fix": "- For each first-floor room: advkit.floors.floor_mask_from_painting(seeds from today's walk_area centroid, exclude boxes for pods/tables/cages), save backgrounds/floor_masks/<view>.png, and have the room module call walk_area_from_mask.\n- Prove each with preview-hotspots --check --mask --clean --ghosts. Re-run arrival-spots and the three first-floor proofs (floors don't change logic, so a --cache run should skip them).\n- Where the mask disagrees with today's hand floor, read both screenshots: the mask is right unless the painting lies.",
           "gain": 0.15,
           "effort": "M",
@@ -261,7 +261,7 @@
           "title": "Make words-vs-picture precise enough to trust",
           "summary": "About 1 of the 12 hits across both games is real ('specimens are dead', 'dark hair', 'ears open'), so a fresh agent will learn to ignore the lint. It also misses Hand lines that promise a visible change.",
           "where": "tools/lint/words-picture.mjs; tools/test/lint.test.mjs",
-          "detail": "The Harvest: 'dead' in 'Not all the specimens are dead', 'shut' in 'curled shut around something', 'open' in 'an open hand', 'Empty' in 'Empty-handed'. Isolation: 'open at the first page', 'dark hair' (the drain), 'my ears open'. Missed: corridor_organic_growth Hand 'glows brighter, then settles' with no sprite change.",
+          "detail": "The Harvest: 'dead' in 'Not all the specimens are dead', 'shut' in 'curled shut around something', 'open' in 'an open hand', 'Empty' in 'Empty-handed'. Blackmarsh: 'open at the first page', 'dark hair' (the drain), 'my ears open'. Missed: corridor_organic_growth Hand 'glows brighter, then settles' with no sprite change.",
           "fix": "- Match change phrases, not words: '(goes|went|is now|are now|now) (dark|lit|open|shut|on|off)', '(lights?|screens?|monitors?) (come|came|go|went) (on|off|out)', '(opens|closes|opened|closed) (the|its)' with the subject in the same view. Drop bare adjectives.\n- Also read Hand/use lines that change nothing visual ('glows brighter', 'flinches').\n- Add each of today's false hits as a negative test case, and the growth line as a positive one.",
           "gain": 0.1,
           "effort": "S",
@@ -298,7 +298,7 @@
           "summary": "voice.py --report on The Harvest has no voices.json and no --views/--exclude. It lists 180 maze screens at 0/N, so the first floor's real gap (corridor 0/83, lab 2/66, hub 3/66, morgue 3/47, archive 1/41) is buried.",
           "where": "tools/advkit/voice.py main() (l.482); scenarios/the-harvest/scripts/make.py check()",
           "detail": "make.py check runs it unscoped. Scored lines, deaths and the opening are what the panel hears first; the report can't single them out.",
-          "fix": "- --views/--exclude as in validate.\n- --write-map for The Harvest (voices.json), so lines attach by exact text as in Isolation.\n- A '--payoff' section that lists unvoiced lines that score, kill or open a phase. That is the batch to hand the owner, with cues from voice_cues_upstairs.json.",
+          "fix": "- --views/--exclude as in validate.\n- --write-map for The Harvest (voices.json), so lines attach by exact text as in Blackmarsh.\n- A '--payoff' section that lists unvoiced lines that score, kill or open a phase. That is the batch to hand the owner, with cues from voice_cues_upstairs.json.",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false,

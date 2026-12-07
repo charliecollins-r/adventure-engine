@@ -85,15 +85,15 @@ See [docs/ART_GUIDE.md](../docs/ART_GUIDE.md) for prompts, sizing and placement.
 | `generate-voiceover.mjs` | The older route: batch text-to-speech through the ElevenLabs API with an API key (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`). Prefer the connector and `advkit.voice` | `node tools/generate-voiceover.mjs scenarios/<id> --dry-run` |
 | `generate-intro-speech.mjs` | Voices unvoiced `setting.intro_scenes` lines with ElevenLabs (API key) and writes the paths back | `node tools/generate-intro-speech.mjs scenarios/<id> --voice <voice_id> --dry-run` |
 
-The agent guide, `.claude/skills/scenario-builder/SKILL.md` → Sound and Voices, describes the method. Isolation's
+The agent guide, `.claude/skills/scenario-builder/SKILL.md` → Sound and Voices, describes the method. Blackmarsh's
 `scripts/install_voice.py` (multi-part lines and the pipe effect) and The Harvest's installers predate
-`advkit.voice`; Isolation's masters through `advkit.voice.level` (re-measured until within ±0.5 LU).
+`advkit.voice`; Blackmarsh's masters through `advkit.voice.level` (re-measured until within ±0.5 LU).
 
-## Isolation's day loop is on `advkit.scenario.DayLoop`
+## Blackmarsh's day loop is on `advkit.scenario.DayLoop`
 
-Isolation's generator declares its loop once (`DAY` in `scenarios/isolation/scripts/build_scenario.py`): the
+Blackmarsh's generator declares its loop once (`DAY` in `scenarios/blackmarsh/scripts/build_scenario.py`): the
 `MORNING`…`SHOWER_DAY` conditions are `DAY.when(...)`, `WAKE` is `DAY.sleep(...)` (`wake_order=("time", "daily",
 "rotate")` keeps its effect order), `TO_EVENING` and `LIGHTS_OUT` start with `DAY.to(...)`, the initial flags come from
 `DAY.flags()` and the status chip's day plan from `DAY.status_entries(...)`, and `scenario.json` is byte-identical
-(`make.py check --strict`). The bunk stays Isolation's own (a dialogue with a choice, the forced shower day, the
+(`make.py check --strict`). The bunk stays Blackmarsh's own (a dialogue with a choice, the forced shower day, the
 dummy); a simpler game takes `DayLoop.bunk()` or all of it from `day_loop()` (advkit/README.md → A day loop).

@@ -71,7 +71,7 @@ The engine discovers your scenario by its folder name and reads `scenario.json` 
 > **Two ways to work**
 >
 > - **Hand-edited JSON** (small scenarios: one to three rooms, a few dozen objects, little art to process). You edit `scenario.json` directly, as in the Quick Start below. Nothing to run but the validator and the soft-lock search.
-> - **Generated** (showcase scenarios such as Isolation and Tilly). `scripts/build_scenario.py` writes `scenario.json`, scripts make every sprite and sound from raw pictures and recordings, and `scripts/make.py` rebuilds and re-proves everything in one command. Here nobody edits the JSON: edit the script, run it, refresh. Start one with `node tools/new-scenario.mjs <id> --generated`.
+> - **Generated** (showcase scenarios such as Blackmarsh and Tilly). `scripts/build_scenario.py` writes `scenario.json`, scripts make every sprite and sound from raw pictures and recordings, and `scripts/make.py` rebuilds and re-proves everything in one command. Here nobody edits the JSON: edit the script, run it, refresh. Start one with `node tools/new-scenario.mjs <id> --generated`.
 >
 > Switch when you repeat yourself, when art comes from raw pictures that need keying and aligning, when the game has state you can't check by eye, or when several people or agents work on it. Switching costs little: a first `build_scenario.py` can load your hand-written JSON and write it back unchanged. See [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts).
 
@@ -341,7 +341,7 @@ Create `scenarios/my-first-escape/scenario.json`:
 | Adventure | What to learn from it | Start with |
 |---|---|---|
 | **Tilly and the Attic Door** (`scenarios/tilly-and-the-attic-door/`) | One room for young players: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_scenario.py` |
-| **Isolation** (`scenarios/isolation/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
+| **Blackmarsh Supermax** (`scenarios/blackmarsh/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
 | **The Harvest** (`scenarios/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a 180-screen vent maze with breath, rhythms and hunters | `FEATURES.md` |
 
 ---
@@ -628,7 +628,7 @@ Objects are everything the player can see and interact with — furniture, doors
 | `visual.animation` | string | No | `"glimmer"` for a subtle shimmer, `"pulse"` for gentle opacity pulsing. |
 | `initial_state` | string | Yes | Starting state (e.g., `"locked"`, `"closed"`, `"default"`). |
 | `initially_visible` | boolean | Yes | Whether visible at game start. Hidden objects can be revealed with `show_object` effects. |
-| `visible_with`, `visible_when` | string, Condition[] | No | A part that goes with another: shown exactly while that object is shown (and `visible_when` holds), never by show/hide of its own. Isolation's open slot follows the tray; Shoes's body follows his face while breakfast is in the slot. |
+| `visible_with`, `visible_when` | string, Condition[] | No | A part that goes with another: shown exactly while that object is shown (and `visible_when` holds), never by show/hide of its own. Blackmarsh's open slot follows the tray; Shoes's body follows his face while breakfast is in the slot. |
 | `hiding_spot` | boolean | No | If `true`, the player can hide here (used with killer AI). Default `false`. |
 | `interactions` | array | Yes | What happens when the player interacts. See [Interactions](#interactions). |
 
@@ -1425,7 +1425,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Where he stands for an object** is automatic (the floor point nearest the bottom of its hotspot or sprite). Override with `"walk_to": { "x": 525, "y": 640, "facing": "down" }`, or `"walk_to": false` to use it from anywhere.
 - **Look range** (off by default): small print, a label, a code or a face behind glass can't be made out from across the room. Give such a thing `"look_range": 140` (game units, from his feet to where he'd stand for it) and a Look from farther away walks him toward it until he's in range, then the look runs; he stops as soon as he's close enough, not at `walk_to`. `setting.look_range` or a view's `look_range` sets a default for every object; `"look_range": false` keeps a window, the sky or a whole machine lookable from anywhere. Exits, close-ups, `walk_to: false` objects and a hero in hiding never walk for a look, and `depth_scale` is taken into account so the back of a deep room isn't penalised. About 100–160 for small details; the validator warns on a small detail with no range (once you use it) and on a big thing that inherits one. Full rule: SCENARIO_SCHEMA → Look range.
 - **Talk range** (off by default): people are talked to face to face. Give a person `"talk_range": 60` (or set `setting.talk_range`) and a Talk from farther away walks him up to them first, exactly like a look range; `false` keeps a voice through a wall talkable from anywhere. Full rule: SCENARIO_SCHEMA → Talk range.
-- **Answered where he lies** (`"in_place": true` on an interaction): while he is hiding or lying in a pose, a click that matches runs without walking him or getting him up (Isolation's bunk at night gives its prompt from the bed). Full rule: SCENARIO_SCHEMA → Interactions.
+- **Answered where he lies** (`"in_place": true` on an interaction): while he is hiding or lying in a pose, a click that matches runs without walking him or getting him up (Blackmarsh's bunk at night gives its prompt from the bed). Full rule: SCENARIO_SCHEMA → Interactions.
 - **Arriving by the right door**: `set_view` takes `"at": { "x": 120, "y": 640, "facing": "right" }`. `node tools/arrival-spots.mjs scenario.json --write` fills these in for every door automatically (it puts him by the exit that leads back).
 - **Draw order**: he's drawn in front of or behind sprite objects by where his feet are. Set `"draw_order": "front"` on the `character` block to always draw him on top, or give a flat object (a floor grate) `"layer": "floor"` and a foreground object `"layer": "front"`.
 - **Footsteps**: `"footsteps": { "sounds": ["audio/steps/step_1.mp3", "audio/steps/step_2.mp3"], "volume": 0.45 }` on the `character` block plays a step in time with the walk cycle; give a carpeted room `"walk_area": { ..., "footsteps": { "sounds": [...] } }` or `"footsteps": false`.
@@ -1463,7 +1463,7 @@ Every line the player reads or hears is a `message` effect. A few fields shape h
 - **`style`**: `"radio"` (a transmission, with a radio filter on the voice), `"comms"` (the hero on his suit mic) or `"telepathic"` (a voice inside his head: violet text, a shimmering doubled voice). The Harvest uses all three.
 - **`lock_input: true`**: a line the player must hear. Clicks in the picture are ignored while it plays. Keep it for story beats.
 - **`journal: true`**: pins a key line (a plan, a code) in the player's journal (☰ → Journal, or J), so it can be read again after the subtitle fades. Every line is logged there anyway; `setting.journal: false` turns the journal off.
-- **`portrait`**: a framed talking head beside the subtitle, Sierra style. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Isolation's guards and Preacher). `show_dialogue` takes it too. Easier: name the line's **`speaker`** and give each speaker their face once in `setting.speakers` (`{"Kroll": {"portrait": "portraits/kroll.png", "variants": [{"when": [night], "portrait": "portraits/kroll_night.png"}]}}`): every line of theirs is framed with it.
+- **`portrait`**: a framed talking head beside the subtitle, Sierra style. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Blackmarsh's guards and Preacher). `show_dialogue` takes it too. Easier: name the line's **`speaker`** and give each speaker their face once in `setting.speakers` (`{"Kroll": {"portrait": "portraits/kroll.png", "variants": [{"when": [night], "portrait": "portraits/kroll_night.png"}]}}`): every line of theirs is framed with it.
 - **`position: "top"`**: the subtitle sits at the top of the picture, for a moment whose action is in the bottom third (Tilly kneeling at the crack).
 
 Settings for the subtitles, all in `setting`:
@@ -1474,7 +1474,7 @@ Settings for the subtitles, all in `setting`:
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
 | `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never |
-| `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Isolation's cell door) |
+| `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Blackmarsh's cell door) |
 | `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `false` turns it off |
 | `item_tab_pulse` | on | The Items tab glows on the first pickup; `"every"` pulses it with each new item's icon |
 
@@ -1512,12 +1512,12 @@ Other staging tools:
 
 | Tool | What it's for | Example |
 |---|---|---|
-| `start_hiding` with `object` and `at` | A pose that lasts until the player moves (lying in a bunk). Walking gets him up at `at` | Isolation: lights out finds Gus in his bunk |
+| `start_hiding` with `object` and `at` | A pose that lasts until the player moves (lying in a bunk). Walking gets him up at `at` | Blackmarsh: lights out finds Gus in his bunk |
 | `traverse` | Carry the hero along a fixed route, ignoring the floor: a rope, a leap, out through a door | The Harvest's rope across the gap; Tilly walking out |
 | `move_object` | Run a sprite object (an animal, a guard) along a path instead of popping it away; `hide_at_end` when it has gone out of the room | A cat that runs off through a doorway when petted |
 | `walk_area_variants` | A second floor in the same room, chosen by a flag (a ledge reached by that rope) | The Harvest's Stasis Hold |
 | `camera_zoom` | Push the camera in on a point before a reveal; `zoom: 1` eases back | The Harvest's Security Hub monitor |
-| `visual_cue` `"fade_to_black"` | Fade out, hold, fade back: going to sleep. Change the room in a `delay_then` timed inside the hold | Isolation: going to bed |
+| `visual_cue` `"fade_to_black"` | Fade out, hold, fade back: going to sleep. Change the room in a `delay_then` timed inside the hold | Blackmarsh: going to bed |
 | view `enter_camera` | An opening shot: start close on a point and ease out while the room is already playable | The Harvest's spacewalk |
 | view `camera_drift` | The picture never quite sits still (floating in orbit) | The Harvest's spacewalk |
 | sprite `fade_in` / `fade_out` | A door easing open; a figure slipping away | Tilly's door; The Harvest's Curator |
@@ -1544,7 +1544,7 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 
 - **`setting.simple_verbs: true`**: one smart click. The starting cursor does Hand where a thing answers to it, goes through exits, and otherwise Looks. Right-click still cycles the verbs. Tilly uses it.
 - **Colour keypads**: a key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button) and the panel `"look": "wood"`, so a keypad can match a painted panel. `config.reference` shows a picture above the keys while its conditions hold (Tilly's drawing).
-- **`setting.pixel_art: {"width": 480, "height": 270}`**: the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Isolation is built this way. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
+- **`setting.pixel_art: {"width": 480, "height": 270}`**: the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Blackmarsh is built this way. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
 - **`setting.status_line`**: a small chip naming the hour or the schedule, for a game that runs on a day loop (see [Status Line](#status-line)).
 
 ### Your Adventure's Card
@@ -1647,7 +1647,7 @@ A scenario that runs on a day loop or a schedule shows where the player is in it
 
 ### Hiding Spots
 
-A hiding spot is an object the player can get into. While he hides, patrols pass him by (`is_hiding`, `not_hiding`); any Hand, Move, item use or walking ends it. `start_hiding` can show a pose in his place (`"object": "gus_in_bunk"`) and stand him at a spot when he gets up (`"at": {"x": 640, "y": 600, "facing": "left"}`). Give the pose object `exit_steps` to show how he gets out of it when the player clicks to walk away, instead of popping from lying into a stride: `"exit_steps": [{"object": "gus_sit_edge", "seconds": 0.4, "sound": "bunk_creak"}, {"object": "gus_bunk_rise", "seconds": 0.3}]`, each a hidden `pass_through` pose sprite in the same room, shown in his place in turn before he walks to the click. Clicks meanwhile only change where he walks; the hiding itself ends at once (presentation only, like `traverse`), and reduced motion skips the steps. A scripted get-up whose in-between poses are hiding poses gives each of them the rest of the way. Full rule: SCENARIO_SCHEMA → Getting out of a hiding pose; Isolation's bunk (`BED_UP` in its generator).
+A hiding spot is an object the player can get into. While he hides, patrols pass him by (`is_hiding`, `not_hiding`); any Hand, Move, item use or walking ends it. `start_hiding` can show a pose in his place (`"object": "gus_in_bunk"`) and stand him at a spot when he gets up (`"at": {"x": 640, "y": 600, "facing": "left"}`). Give the pose object `exit_steps` to show how he gets out of it when the player clicks to walk away, instead of popping from lying into a stride: `"exit_steps": [{"object": "gus_sit_edge", "seconds": 0.4, "sound": "bunk_creak"}, {"object": "gus_bunk_rise", "seconds": 0.3}]`, each a hidden `pass_through` pose sprite in the same room, shown in his place in turn before he walks to the click. Clicks meanwhile only change where he walks; the hiding itself ends at once (presentation only, like `traverse`), and reduced motion skips the steps. A scripted get-up whose in-between poses are hiding poses gives each of them the rest of the way. Full rule: SCENARIO_SCHEMA → Getting out of a hiding pose; Blackmarsh's bunk (`BED_UP` in its generator).
 
 ```json
 {
@@ -1700,7 +1700,7 @@ node tools/softlock-search.mjs scenarios/my-scenario/scenario.json --goal "flag:
 #   more: --views <prefix>, --exclude <prefix>, --max <states>, --from-dev-skip --dev-skip <n>, --ignore-meters
 ```
 
-Run both before you share a scenario. The validator takes a second. The search takes seconds for a one-room scenario. A big game is proved in milestones, each one starting from a `setting.dev_skip` shortcut (see [Prove it in milestones](#prove-it-in-milestones)); Isolation's legs run to a few million states each.
+Run both before you share a scenario. The validator takes a second. The search takes seconds for a one-room scenario. A big game is proved in milestones, each one starting from a `setting.dev_skip` shortcut (see [Prove it in milestones](#prove-it-in-milestones)); Blackmarsh's legs run to a few million states each.
 
 Two more get a scenario started and reviewed:
 
@@ -1807,7 +1807,7 @@ python3 tools/chiptune.py scenarios/my-scenario/audio/songs/theme.json scenarios
 python3 tools/chiptune.py --voices
 ```
 
-`tools/sfx.py` is a Python library of effect and room-bed recipes (`clank`, `slam`, `knock`, `flush`, `buzz`, `drip`, `chime`, brass stings, `wind`, `hum`, `hiss`, ...) with `at()` to place a sound in a loop (`far=True` for "down the corridor"), `load()` for real recordings and `save()` to master at an exact loudness. Isolation's `scenarios/isolation/scripts/make_audio.py` builds its whole soundtrack this way; the agent guide (`.claude/skills/scenario-builder/SKILL.md`, "Music and Effects From Code") explains how to write a cue that works.
+`tools/sfx.py` is a Python library of effect and room-bed recipes (`clank`, `slam`, `knock`, `flush`, `buzz`, `drip`, `chime`, brass stings, `wind`, `hum`, `hiss`, ...) with `at()` to place a sound in a loop (`far=True` for "down the corridor"), `load()` for real recordings and `save()` to master at an exact loudness. Blackmarsh's `scenarios/blackmarsh/scripts/make_audio.py` builds its whole soundtrack this way; the agent guide (`.claude/skills/scenario-builder/SKILL.md`, "Music and Effects From Code") explains how to write a cue that works.
 
 ## Registration & Testing
 
@@ -1819,7 +1819,7 @@ Add your scenario's folder name to `scenarios/manifest.json`:
 [
   "the-harvest",
   "tilly-and-the-attic-door",
-  "isolation",
+  "blackmarsh",
   "my-first-escape"
 ]
 ```
@@ -1871,7 +1871,7 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
 - **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
 - **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing); `setting.passwords` ship, with any `from_dev_skip` copied into the password's effects.
-- **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Isolation: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
+- **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Blackmarsh: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
 - **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
 - **Keep your options with the scenario.** Put the flags your package needs in `<scenario>/pack.json`: `{"args": ["--compact-audio", "--lossy-match", "character_"]}`. They are added after the command line's own (which win), so every way of packing it (by hand, `make.py pack`, a CI job) packs it the same way. `pack.json` itself is never packed; `--no-pack-json` ignores it.
 
@@ -1893,9 +1893,9 @@ It loads the package through the Play an adventure page in a real browser (Playw
 
 You can write a one-room escape by hand. A scenario with eighty objects, a day loop, a dozen poses and a soundtrack is
 harder. A line gets fixed in one place and not in another. A renamed flag breaks a puzzle three rooms away. Nobody
-remembers how a sprite sheet was cut. Isolation (four rooms and a pipe chase, about 80 objects, 34 items, a four-day
+remembers how a sprite sheet was cut. Blackmarsh (four rooms and a pipe chase, about 80 objects, 34 items, a four-day
 prison break that is proven winnable) is built from scripts instead. Its
-[`scripts/README.md`](scenarios/isolation/scripts/README.md) is the model to copy. The Harvest is a second, messier
+[`scripts/README.md`](scenarios/blackmarsh/scripts/README.md) is the model to copy. The Harvest is a second, messier
 example (see [A second example: The Harvest](#a-second-example-the-harvest)).
 
 ### When to switch from hand-written JSON
@@ -1925,10 +1925,10 @@ exactly what a change did.
 Commit the generator from the first day, never only in a scratch folder. Say so at the top of the script:
 
 ```python
-"""Writes Isolation's scenario.json. This script is the source of truth: edit it, never the JSON by hand.
+"""Writes Blackmarsh's scenario.json. This script is the source of truth: edit it, never the JSON by hand.
 
-Run from the repo root:  python3 scenarios/isolation/scripts/build_scenario.py scenarios/isolation/scenario.json
-then:                    node tools/validate-scenario.mjs scenarios/isolation/scenario.json
+Run from the repo root:  python3 scenarios/blackmarsh/scripts/build_scenario.py scenarios/blackmarsh/scenario.json
+then:                    node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json
 """
 ```
 
@@ -1940,7 +1940,7 @@ the script (for a floor, into that view's `walk_area`).
 ### Declare each object once, with advkit
 
 **advkit** (`tools/advkit/`, documented in [its README](tools/advkit/README.md)) is the tested library these scripts
-are written with. It was lifted from Isolation's and Tilly's scripts.
+are written with. It was lifted from Blackmarsh's and Tilly's scripts.
 
 ```python
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../tools"))
@@ -1957,7 +1957,7 @@ from advkit import sprites as S        # the sprite pipeline
 - `advkit.sfx` and `advkit.chiptune` are `tools/sfx.py` and `tools/chiptune.py`: effects, room beds and music from code.
 
 **Declare each object once, in its room**, with everything about it: its lines, the item uses, its sprite, the spot
-where the player stands, its warnings. Here is Isolation's loose mirror in the showers:
+where the player stands, its warnings. Here is Blackmarsh's loose mirror in the showers:
 
 ```python
 add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one screw.", 701, 159, 59, 164, [
@@ -1982,14 +1982,14 @@ Some things to notice:
   `build_scenario.py` and are called wherever the moment happens.
 - **Order still matters.** The engine runs the *first* interaction whose conditions hold, so specific ones go first.
   Hints are the other way round: the *last* match wins.
-- **Thin local variants are fine.** Isolation wraps `obj()`, `item()` and a one-row `sp()` sprite helper for its own
+- **Thin local variants are fine.** Blackmarsh wraps `obj()`, `item()` and a one-row `sp()` sprite helper for its own
   defaults (scale 2.0, `items/<id>.png` icons). Keep such wrappers short, at the top of the script.
 
 When a later pass has to change interactions found by search, use `patch()`. It fails if the search matches nothing.
 Don't use plain search-and-replace, which fails silently when a line is reworded. Declaring things at the object is
 always better.
 
-The structure of Isolation's generator, as written in its docstring: (1) shared moments, (2) the rooms in play order,
+The structure of Blackmarsh's generator, as written in its docstring: (1) shared moments, (2) the rooms in play order,
 each room's objects then its view and hints, (3) items, combinations, flags, (4) art wiring, (5) the scenario's
 `setting`, character, cycles and patrols, (6) sound.
 
@@ -2002,7 +2002,7 @@ M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_cla
 ```
 
 Some sounds belong to a thing appearing rather than to a line. For those, write a short **cue table**. This is
-Isolation's, from the end of `build_scenario.py`:
+Blackmarsh's, from the end of `build_scenario.py`:
 
 ```python
 # Effects are sfx= tags on the lines that make them. These sounds belong to a thing appearing instead:
@@ -2027,7 +2027,7 @@ beds, effects and music with `tools/sfx.py` and `tools/chiptune.py` (see
 
 Every picture in the game is made by a script from a raw picture that is never edited. When a generated picture is
 wrong, write a new prompt and get a new picture. Don't fix it in code. Scripts are for keying, scaling, aligning and
-placing. Isolation's art scripts, in the order `make.py art` runs them:
+placing. Blackmarsh's art scripts, in the order `make.py art` runs them:
 
 | Script | Reads | Writes |
 | --- | --- | --- |
@@ -2066,7 +2066,7 @@ added with `+`, like `send_order()` here, run straight away, while the pose play
 effect instead, through `play_pose("gus_crouch", 3, then=[...])`: one effect, and `steps=[(obj, seconds), ...]` plays
 a climb, a sit and a climb down in turn. Tilly's `build_scenario.py` uses it for every pose.
 
-For a new scenario, write the art scripts with `advkit.sprites` instead of copying Isolation's local helpers. The
+For a new scenario, write the art scripts with `advkit.sprites` instead of copying Blackmarsh's local helpers. The
 [advkit README](tools/advkit/README.md) walks through the eight steps: key the blue, clean the mask, split into frames,
 scale, line up, make sheets, set the colours, and make the sprite belong in the room. **In a pixel-art game, every
 picture is read on its own pixel grid with `advkit.pixgrid`** (never averaged, never resampled by a fraction, no
@@ -2094,21 +2094,21 @@ one. `--force` writes into an existing folder, overwriting its files.
 | `scripts/playthrough/route.json`, `tour.json` | the winning route and the picture tour, for the shared harness |
 | `scripts/README.md`, `requirements.txt` | what each script does; the Python packages |
 
-Keep `scripts/README.md` up to date as the game grows: one table row per script, with what it reads and writes. Isolation's
+Keep `scripts/README.md` up to date as the game grows: one table row per script, with what it reads and writes. Blackmarsh's
 README is the model.
 
 ### `make.py`: one command per job
 
-Isolation's `make.py` runs its steps in a fixed order, whatever order you name them in:
+Blackmarsh's `make.py` runs its steps in a fixed order, whatever order you name them in:
 
 ```bash
-python3 scenarios/isolation/scripts/make.py all             # art, audio, scenario, check, prove
-python3 scenarios/isolation/scripts/make.py art             # backgrounds, state sprites, Gus, people, props and icons
-python3 scenarios/isolation/scripts/make.py audio           # room beds, effects and music
-python3 scenarios/isolation/scripts/make.py scenario check  # after any change to build_scenario.py
-python3 scenarios/isolation/scripts/make.py check --strict  # before committing
-python3 scenarios/isolation/scripts/make.py prove           # the soft-lock milestones
-python3 scenarios/isolation/scripts/make.py play /tmp/iso   # the review harness (dev server running)
+python3 scenarios/blackmarsh/scripts/make.py all             # art, audio, scenario, check, prove
+python3 scenarios/blackmarsh/scripts/make.py art             # backgrounds, state sprites, Gus, people, props and icons
+python3 scenarios/blackmarsh/scripts/make.py audio           # room beds, effects and music
+python3 scenarios/blackmarsh/scripts/make.py scenario check  # after any change to build_scenario.py
+python3 scenarios/blackmarsh/scripts/make.py check --strict  # before committing
+python3 scenarios/blackmarsh/scripts/make.py prove           # the soft-lock milestones
+python3 scenarios/blackmarsh/scripts/make.py play /tmp/blackmarsh   # the review harness (dev server running)
 ```
 
 `check` runs the validator and writes the puzzle graph (`puzzle-graph.md`). `check --strict` writes nothing. It
@@ -2149,11 +2149,11 @@ drive it:
   ```
 
 ```bash
-node tools/playthrough/play.cjs isolation /tmp/iso/play        # a log with a screenshot per step; exits 1 unless it wins cleanly
-node tools/playthrough/tour.cjs isolation /tmp/iso/tour        # a picture per tour stop, and index.md
-python3 tools/playthrough/audio_facts.py isolation /tmp/iso/audio.md     # every sound, its length and loudness; voiced and unvoiced lines
-python3 tools/playthrough/script_dump.py isolation /tmp/iso/script.md    # every line a player can read, where and when
-python3 tools/playthrough/walkthrough.py isolation /tmp/iso/play/log.md  # walkthrough.md from the route, quoting the game
+node tools/playthrough/play.cjs blackmarsh /tmp/blackmarsh/play        # a log with a screenshot per step; exits 1 unless it wins cleanly
+node tools/playthrough/tour.cjs blackmarsh /tmp/blackmarsh/tour        # a picture per tour stop, and index.md
+python3 tools/playthrough/audio_facts.py blackmarsh /tmp/blackmarsh/audio.md     # every sound, its length and loudness; voiced and unvoiced lines
+python3 tools/playthrough/script_dump.py blackmarsh /tmp/blackmarsh/script.md    # every line a player can read, where and when
+python3 tools/playthrough/walkthrough.py blackmarsh /tmp/blackmarsh/play/log.md  # walkthrough.md from the route, quoting the game
 ```
 
 `make.py play <dir>` runs all five. A step that can't be taken (no such choice, no dialogue open) counts as a **route
@@ -2167,14 +2167,14 @@ judges what a player sees, hears and reads.
 reached again, so one search goes a long way. For a whole game, raise the cap:
 
 ```bash
-node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 400000000 --goal win
+node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/blackmarsh/scenario.json --max 400000000 --goal win
 ```
 
 A big game can still run to tens of millions of states and take a long time. Re-proving after every puzzle change
 should take minutes. So prove the game in stages, each one exhaustive, each starting where the last one ended:
 
 1. **Pick milestones that every winning route passes through**, at one-way flags the rest of the game depends on. In
-   Isolation these are the kite read, the order sent, the guard bribed and drop day. Each goal needs a value:
+   Blackmarsh these are the kite read, the order sent, the guard bribed and drop day. Each goal needs a value:
    `--goal flag:bribed=true`. `flag:bribed` alone is never met, so every state looks soft-locked.
 2. **Give each milestone a shortcut in `setting.dev_skip`**: a label and the effects that set what a player would have
    by then (items, flags, object states, the day). Write it in the generator next to the puzzles it skips:
@@ -2191,7 +2191,7 @@ should take minutes. So prove the game in stages, each one exhaustive, each star
    `--exclude <view prefix>`:
 
    ```bash
-   N="node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 400000000"
+   N="node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/blackmarsh/scenario.json --max 400000000"
    $N --exclude chow --goal flag:kite_read=true                  # the start to the kite read
    $N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true   # "Skip: kite read" to the order sent
    $N --from-dev-skip --dev-skip 1 --goal flag:bribed=true       # "Skip: plan sent" to Dunleavy bribed
@@ -2226,7 +2226,7 @@ game does). Full reference: SCENARIO_SCHEMA → Passwords.
 ### See the puzzle chain: `tools/puzzle-graph.mjs`
 
 ```bash
-node tools/puzzle-graph.mjs scenarios/isolation/scenario.json --out scenarios/isolation/puzzle-graph.md
+node tools/puzzle-graph.mjs scenarios/blackmarsh/scenario.json --out scenarios/blackmarsh/puzzle-graph.md
 ```
 
 This draws the main chain as a Mermaid flowchart. It works back from the win: what each step needs (items, flags,
@@ -2241,14 +2241,14 @@ connects to the win is a dead branch, and a long single line is a chain with no 
 For a scripted scenario, two options matter:
 
 ```bash
-node tools/pack-scenario.mjs scenarios/isolation --report         # asset files scenario.json uses and doesn't, raw/source art apart
-node tools/pack-scenario.mjs scenarios/isolation --with-sources   # the whole folder: scripts, raw/ and source/ art, design notes
+node tools/pack-scenario.mjs scenarios/blackmarsh --report         # asset files scenario.json uses and doesn't, raw/source art apart
+node tools/pack-scenario.mjs scenarios/blackmarsh --with-sources   # the whole folder: scripts, raw/ and source/ art, design notes
 ```
 
 `--report` lists the files in the folder that `scenario.json` uses and those it doesn't, by folder. It counts the
 `raw/` and `source/` folders separately as source art. Use it to find leftovers and backups worth deleting. A player's
 package leaves the scripts and raw pictures out. `--with-sources` packs the whole folder (minus caches) for another
-builder, who can then rebuild every file with `make.py all`. Isolation is 4.6 MB to play and 18.2 MB with its sources.
+builder, who can then rebuild every file with `make.py all`. Blackmarsh is 4.6 MB to play and 18.2 MB with its sources.
 
 ### A second example: The Harvest
 
@@ -2260,7 +2260,7 @@ vent maze (`build_vent_maze_v6.py`). Each generator writes its lines in their fi
 and footsteps (`advkit.wiring`). It once had passes that patched the built file afterwards (a 1,000-line search-and-replace
 "voice pass", death sounds, footsteps); they were folded into the generators, and a scenario should never need one.
 
-That makes two checks necessary that Isolation doesn't need:
+That makes two checks necessary that Blackmarsh doesn't need:
 
 ```bash
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
@@ -2277,15 +2277,15 @@ minutes. Each row is something you see or hear, with the id to search for in `sc
 explains it, and the script that writes it, or **by hand**. For a big scenario that others will learn from, write one.
 It is the fastest way to answer "how did they do that?".
 
-The lesson: a scenario that is all generated (Isolation) needs only `check --strict`. A half-generated one needs a fixed
+The lesson: a scenario that is all generated (Blackmarsh) needs only `check --strict`. A half-generated one needs a fixed
 script order, an idempotence check, and a list of what is hand-written. If you can, start generated.
 
 ### Worked example: change one puzzle
 
-In Isolation, the shower's loose mirror comes free with the bent spork or the hook line. Say the spork should no
+In Blackmarsh, the shower's loose mirror comes free with the bent spork or the hook line. Say the spork should no
 longer be enough: Gus must use the hook line.
 
-1. **Change the generator.** In `scenarios/isolation/scripts/build_scenario.py`, find the `shower_mirror` object and
+1. **Change the generator.** In `scenarios/blackmarsh/scripts/build_scenario.py`, find the `shower_mirror` object and
    take `bent_spork` out of the list of items that turn the screw. Give the spork a line of its own that points at the
    answer, so the click isn't silent:
 
@@ -2297,16 +2297,16 @@ longer be enough: Gus must use the hook line.
 2. **Rebuild and validate.**
 
    ```bash
-   python3 scenarios/isolation/scripts/make.py scenario check
+   python3 scenarios/blackmarsh/scripts/make.py scenario check
    ```
 
    The validator must say `0 error(s), 0 warning(s)`.
-   `git diff scenarios/isolation/scenario.json` shows just the mirror's interactions and the hint.
+   `git diff scenarios/blackmarsh/scenario.json` shows just the mirror's interactions and the hint.
 3. **Re-prove.** The mirror is in the stage that ends with the kite read, so re-run that stage. Re-run later stages
    too if the change affects what a later shortcut must hold:
 
    ```bash
-   node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 400000000 \
+   node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/blackmarsh/scenario.json --max 400000000 \
      --exclude chow --goal flag:kite_read=true
    ```
 
@@ -2316,7 +2316,7 @@ longer be enough: Gus must use the hook line.
    step in `scripts/playthrough/route.json` to the hook line, after the step that makes the line, then run:
 
    ```bash
-   python3 scenarios/isolation/scripts/make.py play /tmp/iso
+   python3 scenarios/blackmarsh/scripts/make.py play /tmp/blackmarsh
    ```
 
    It must end with the win and 0 route errors. It rewrites `walkthrough.md` with the new step and its line.

@@ -312,7 +312,7 @@
           "summary": "The first floor, the part builders will copy, is hand-edited JSON with no source of truth in scripts.",
           "where": "scenarios/the-harvest/scenario.json (act1_* views and objects outside the maze); scripts/",
           "fix": "Declare each first-floor room (views, objects), its items, combination, events, patrols and keypad in scripts/first_floor/<room>.py on tools/advkit, write them back with a build_first_floor.py that replaces entries in place, run it first in make.py scenario, and check it in idempotence.",
-          "detail": "Isolation and Tilly both have a generator; The Harvest's opening and maze do; the first floor is the gap. In place replacement keeps the rest of the file byte-identical.",
+          "detail": "Blackmarsh and Tilly both have a generator; The Harvest's opening and maze do; the first floor is the gap. In place replacement keeps the rest of the file byte-identical.",
           "gain": 0.8,
           "effort": "L",
           "needs_owner": false,

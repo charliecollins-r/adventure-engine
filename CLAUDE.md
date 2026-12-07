@@ -81,7 +81,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
 │   ├── tilly-and-the-attic-door/ ← Kids' one-room escape
-│   └── isolation/                ← Pixel-art prison break (floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
+│   └── blackmarsh/               ← Pixel-art prison break (floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
 │       (each: scenario.json, design.md, backgrounds/, sprites/, items/, audio/, covers/, scripts/ with make.py + README.md)
 ├── docs/
 │   ├── SCENARIO_SCHEMA.md        ← THE schema spec: full JSON reference, patterns
@@ -149,7 +149,7 @@ When you contribute to this project, follow these rules:
 ### Commits and branches
 
 - `main` is the default branch. Work on a short-lived branch and merge into `main` by pull request once CI (`.github/workflows/ci.yml`) is green. Never rewrite `main`'s history.
-- Commit messages follow Conventional Commits (`CONTRIBUTING.md`, template `.gitmessage`): `type(scope): imperative summary`, at most 72 characters, and a body wrapped at 72 that says why. Types: `feat fix refactor perf test docs build ci chore`. Scopes: `engine player menu editor tools advkit validator softlock harvest tilly isolation docs repo ci`.
+- Commit messages follow Conventional Commits (`CONTRIBUTING.md`, template `.gitmessage`): `type(scope): imperative summary`, at most 72 characters, and a body wrapped at 72 that says why. Types: `feat fix refactor perf test docs build ci chore`. Scopes: `engine player menu editor tools advkit validator softlock harvest tilly blackmarsh docs repo ci`.
 - Small logical commits. Before pushing, run what CI runs (CONTRIBUTING → Run it); a scenario change also needs the validator and, after a puzzle change, the soft-lock search (rule 13, Key Commands).
 
 ---
@@ -225,16 +225,16 @@ SCENARIO_SCHEMA → Effect Types has 43 rows (`equip_item`/`unequip_item` share 
 
 ## Engine Implementation Status
 
-Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = Isolation), Dec 2026.
+Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = Blackmarsh), Dec 2026.
 
 ### Conditions
 
 | Condition | Engine | Used by |
 |-----------|--------|---------|
-| `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `all_of`, `any_of` | Yes | H T I |
-| `time_after`, `time_before`, `cycle_is`, `patrol_near` | Yes | H I |
+| `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `all_of`, `any_of` | Yes | H T B |
+| `time_after`, `time_before`, `cycle_is`, `patrol_near` | Yes | H B |
 | `not_in_view`, `phase_is`, `meter_above`, `patrol_active`, `pursuer_near` | Yes | H |
-| `is_hiding`, `not_hiding` | Yes | I |
+| `is_hiding`, `not_hiding` | Yes | B |
 | `meter_below`, `checkpoint_is`, `widget_solved`, `item_count`, `noise_above`, `noise_below` | Yes | none |
 | `killer_is` | Stub (false) | none |
 
@@ -242,13 +242,13 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 
 | Effect | Engine | Used by |
 |--------|--------|---------|
-| `message`, `set_flag`, `set_state`, `add_item`, `remove_item`, `show_object`, `hide_object`, `set_view`, `add_score`, `conditional_effect`, `delay_then`, `play_sound`, `start_hiding`, `traverse`, `game_over` | Yes | H T I |
+| `message`, `set_flag`, `set_state`, `add_item`, `remove_item`, `show_object`, `hide_object`, `set_view`, `add_score`, `conditional_effect`, `delay_then`, `play_sound`, `start_hiding`, `traverse`, `game_over` | Yes | H T B |
 | `set_animation`, `show_closeup`, `open_widget` | Yes | H T |
-| `visual_cue`, `show_dialogue`, `camera_zoom` | Yes | H I |
+| `visual_cue`, `show_dialogue`, `camera_zoom` | Yes | H B |
 | `set_character`, `transform_item`, `play_animation`, `play_cutscene`, meters (`meter_add/set/transfer`), checkpoints (`set/clear_checkpoint`), `pursuer_divert`, `pursuer_reset`, `sense`, `move_object` (the corridor cat runs off) | Yes | H |
 | `play_pose` | Yes | T |
 | `sequence` | Yes | H |
-| `stop_hiding`, `random_message` | Yes | I |
+| `stop_hiding`, `random_message` | Yes | B |
 | `add_noise`, `set_noise` (noise was cut from The Harvest), `advance_phase`, `equip_item`, `unequip_item` | Yes | none |
 | `trigger_event` | No-op | none |
 
@@ -268,7 +268,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 |----------|--------|-----------|----------|
 | The Harvest | `scenarios/the-harvest/` | Flagship sci-fi horror (Act 1 playable, under construction) | Hand-written JSON patched by ordered scripts (`scripts/make.py`) |
 | Tilly and the Attic Door | `scenarios/tilly-and-the-attic-door/` | Kids' one-room escape, complete | Generator `scripts/build_scenario.py` |
-| Isolation | `scenarios/isolation/` | Pixel-art prison break, art in, voices in progress | Generator `scripts/build_scenario.py` |
+| Blackmarsh Supermax | `scenarios/blackmarsh/` | Pixel-art prison break, art in, voices in progress | Generator `scripts/build_scenario.py` |
 
 **Retired**: the fourteen older design-era scenarios (no art, old verb mappings, never in the menu) were removed in the v0.1.0 tidy-up; they remain in git history before that release. A reference one-room escape for agents lives in `.claude/skills/scenario-builder/examples/snowbound-observatory/`.
 
@@ -278,7 +278,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 
 - **Backgrounds** in painterly games (The Harvest, Tilly) are 2D gouache in the style of 1990s Sierra King's Quest V/VI: visible brushstrokes, not photorealistic, 16:9 at 1920x1080, saturated colour even in dark scenes (shadows with blue/purple), one palette per scenario.
 - **Sprites and item icons** are VGA pixel art matching the player character, NOT painterly.
-- **Pixel-art games** (Isolation) are real 1990 VGA pixel art end to end: `setting.pixel_art`, every picture read on its own pixel grid, never averaged or resampled (ART_GUIDE → Pixel-Art Games).
+- **Pixel-art games** (Blackmarsh) are real 1990 VGA pixel art end to end: `setting.pixel_art`, every picture read on its own pixel grid, never averaged or resampled (ART_GUIDE → Pixel-Art Games).
 - Prompt templates, keying, sizing and placement: **`docs/ART_GUIDE.md`**. Every picture prompt ends with "no text, no numbers or labels"; for rooms say "no people, no living creatures" rather than "no characters" (rule 14).
 
 ---
@@ -292,17 +292,17 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 - Repository should be BEAUTIFUL, POLISHED, ACCURATE, CONSISTENT, ROBUST
 - **Every ask of the owner carries its pictures inline, everywhere** (runbooks, reports, the dashboard, chat replies, review JSON): whenever something needs the owner (a picture, a recording, a choice), the pictures to attach are embedded right there, in the order to attach them, with one complete copy-ready prompt and what to do with the result. Never a bare file path, never "attach the room painting" without the painting. Only ask for what truly needs a human; do everything else first.
 - **Work in parallel by default (owner, Dec 2026)**: keep sub-agents running on everything that is safe in parallel (one owner per file: content/generator, art, audio, each engine feature, docs, read-only reviews and audits), check in about every 40 minutes for newly unblocked work, and route later findings to the agent that owns them. The method is written for every builder's agent in the agent guide, "Work in Parallel: Sub-agents Make It Fast", and the Build page's agent brief points to it.
-- **Next after Isolation (owner, Dec 2026): The Harvest must be built purely on the engine.** It is the showcase, and the Builder persona marked it low (5.8) because so much of it is custom: a 2.4 MB scenario.json part hand-edited and part patched in place by a dozen one-off scripts that must run in order (build_vent_maze_v6, apply_voice_pass, wire_death_sounds, wire_footsteps...), bespoke Python pipelines that live only in its scripts/ folder, and effects no other builder could reproduce from the docs. The goal: every feature the player sees is a documented schema feature (grow the engine where a scripted trick stands in for a missing feature), one generator is the source of truth (like Isolation's build_scenario.py on tools/advkit), reusable pipeline steps move into tools/advkit with tests, and a builder can read FEATURES.md and rebuild any moment from the docs alone. Start by listing every scripted patch and post-processing step and deciding for each: engine feature, advkit helper, or generator declaration. The full migration plan (script inventory, 14 engine proposals, advkit signatures, module layout, ~40 agent-days, first three steps) is `scenarios/the-harvest/ENGINE_PURITY_PLAN.md`. Known trap (fixed Dec 2026): a maze rebuild used to undo about 10 hand edits (vent items, the Keth-Vari's vent lines); they now live in vent_story_v6.py. Done so far (Dec 2026): the first floor and every whole-game part generated (`scripts/first_floor/`); E5-E8 (glow, line, foreground, wearables); no passes after the generators (the voice pass, death sounds and footsteps folded in, G3-G5); `advkit.edits`, `advkit.keying`, `advkit.wiring`.
+- **Next after Blackmarsh (owner, Dec 2026): The Harvest must be built purely on the engine.** It is the showcase, and the Builder persona marked it low (5.8) because so much of it is custom: a 2.4 MB scenario.json part hand-edited and part patched in place by a dozen one-off scripts that must run in order (build_vent_maze_v6, apply_voice_pass, wire_death_sounds, wire_footsteps...), bespoke Python pipelines that live only in its scripts/ folder, and effects no other builder could reproduce from the docs. The goal: every feature the player sees is a documented schema feature (grow the engine where a scripted trick stands in for a missing feature), one generator is the source of truth (like Blackmarsh's build_scenario.py on tools/advkit), reusable pipeline steps move into tools/advkit with tests, and a builder can read FEATURES.md and rebuild any moment from the docs alone. Start by listing every scripted patch and post-processing step and deciding for each: engine feature, advkit helper, or generator declaration. The full migration plan (script inventory, 14 engine proposals, advkit signatures, module layout, ~40 agent-days, first three steps) is `scenarios/the-harvest/ENGINE_PURITY_PLAN.md`. Known trap (fixed Dec 2026): a maze rebuild used to undo about 10 hand edits (vent items, the Keth-Vari's vent lines); they now live in vent_story_v6.py. Done so far (Dec 2026): the first floor and every whole-game part generated (`scripts/first_floor/`); E5-E8 (glow, line, foreground, wearables); no passes after the generators (the voice pass, death sounds and footsteps folded in, G3-G5); `advkit.edits`, `advkit.keying`, `advkit.wiring`.
 - **The dashboard's improvements are cards a human can act on (owner, Dec 2026)**: every "how to raise the score" row on the Adventure Progress dashboard expands into a structured card: what and where, why it raises the score (gain, effort), who does it (agent or owner), its status, and for owner asks the pictures to attach shown inline in order, one complete prompt with a one-click Copy button, and what to do with the result. Never a wall of text, never a bare file path. The review-dashboard skill writes rows in that shape.
-- **One adventure card, everywhere (owner, Dec 2026)**: every adventure (The Harvest, Tilly, Isolation, community ones, packages) is shown with the same reusable card component, the same size and layout, a rich picture, and no special-casing: the showcase is not bigger and has at most a small badge. No separate list view. Any new place that shows adventures reuses that component.
-- **Priority (Dec 2026): Isolation first.** Drive Isolation to completion and the highest rating it can reach: do every panel improvement that's worth doing without the owner, then hand the owner only what needs them, as an inline runbook.
+- **One adventure card, everywhere (owner, Dec 2026)**: every adventure (The Harvest, Tilly, Blackmarsh, community ones, packages) is shown with the same reusable card component, the same size and layout, a rich picture, and no special-casing: the showcase is not bigger and has at most a small badge. No separate list view. Any new place that shows adventures reuses that component.
+- **Priority (Dec 2026): Blackmarsh first.** Drive Blackmarsh to completion and the highest rating it can reach: do every panel improvement that's worth doing without the owner, then hand the owner only what needs them, as an inline runbook.
 - **The Adventure Progress dashboard is the single source of truth for asks and ideas (owner, Dec 2026)**: every art or voice ask, and every idea the owner raises that isn't built right away, goes on the dashboard as an improvement card (owner asks with their pictures uploaded and one copy-ready prompt; ideas titled "Big idea: …"), for every scenario, besides any chat reply.
 - **Call the people who make adventures "builders"**, never "developers" (developer means engine work: the `?dev` panel, ARCHITECTURE.md).
 - **Never ship a silent game.** Stand-in music (`tools/chiptune.py`) and effects and beds (`tools/sfx.py`) go in as soon as the rooms exist; real recordings replace them file by file.
 - **When a generated picture is wrong, re-prompt; don't repair it in code.** Scripts are for keying, scaling, aligning and placing art. A wrong picture (painted background, cropped figure, extra scenery, numbers painted on, the wrong object) gets a rewritten prompt in its runbook step.
 - **Building should feel like magic; the human's part is taste, not testing.** The owner supplies pictures, sounds and choices. The agent finds every problem first: it proves the scenario can be finished, audits the script three ways, plays it through in the browser with screenshots of every state, and checks the sound, all before calling it "ready for a first look". Never hand the owner something to debug.
 - **The agent is a black box; the panel decides when it's done.** After building, run the six-persona review panel (Critic, Adventure Veteran, Casual Player, Builder, Art and Sound Director, AI Agent) on a real playthrough for three rounds, fixing between rounds, without the owner. Report with 🟢/🔴 at the top. The panel's work shows live on the Adventure Progress dashboard (https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR): update its rows as each step starts and ends. The Art and Sound Director judges above all whether every sprite looks natural in its space, and lists any sprites the space still needs as owner asks with prompts. The AI Agent (added Dec 2026, owner's request) reviews each scenario as its own next job: how close an agent with one prompt and a few pictures and sounds would get to an 8 first try, where the docs and tools would let it down, and what engine, schema, advkit or validator change would make the next scenario easier (review-dashboard skill, "The AI Agent persona"). Green means every persona says ready and the Critic gives 8 or more. Ask the owner only for pictures or recordings the agent can't make, batched into the report. Full method: the agent guide, "The Review Panel".
-- **Write the lessons down as you go.** Whatever the owner corrects, and every mistake made while building a scenario, goes into the agent guide (`.claude/skills/scenario-builder/SKILL.md`), so the next scenario doesn't repeat it. "Build Scripts: Let Code Line Up the Art" holds the art pipeline lessons from Isolation.
+- **Write the lessons down as you go.** Whatever the owner corrects, and every mistake made while building a scenario, goes into the agent guide (`.claude/skills/scenario-builder/SKILL.md`), so the next scenario doesn't repeat it. "Build Scripts: Let Code Line Up the Art" holds the art pipeline lessons from Blackmarsh.
 - **Generators live in the repo.** A scenario's `scripts/build_scenario.py` (or similar) is its JSON's source of truth, committed from day one, never only in a scratch folder.
 - **Adventure Engine and its showcase adventures are free, forever.** When rating or reviewing (critic, player and fan reports), judge them as free games and a free tool: weigh polish, fun and how far a few minutes of effort go, not the content volume expected of a paid release.
 
@@ -354,7 +354,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Dec 5 2026:** the owner's empty-lid repaint is in (`backgrounds/edit_raw/chest_closeup_empty_lid.webp`, merged into `sprites/lid_lining.png` by `build_lid_lining.py`); the attic music plays from the very start (owner), fading as she walks out.
 - **With the owner:** Grandpa's voice (three lines), the note and the remaining silent lines (credits), a half-open lid, real foley. All but the foley are one declared runbook: `scripts/runbook.json` → `make.py runbook` (`RUNBOOK.md`, masks and true-size references made fresh).
 
-**Isolation** (`scenarios/isolation/`; the game's title is **Blackmarsh Supermax**, "Black Marsh" for short): a four-room high-max prison break in real VGA pixel art.
+**Blackmarsh Supermax** (`scenarios/blackmarsh/`, "Blackmarsh" for short): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.
 - **Rooms:** `cell`/`cell_night`, `yard`, `showers` and `chow_hall`, plus the `chase`/`chase_dark` finale.
 - **Gameplay:** a day loop on the `time` and `sched` flags, kites, a bribed guard, a drone drop and a valve-covered padlock; 34 items, 34 points, 11 deaths.
@@ -370,18 +370,18 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
   - The second book code is a puzzle (pick the book, read the verse in the Bible, count); a near miss before the Kroll insult; the opening locks input from the wake; "Tomorrow: yard/showers" in the status line and a reassurance in the bunk's prompt; Shoes suggests the step-down form; mornings at most three boxes.
   - Idle life drawn by code (`scripts/build_idle_life.py`: dust, a moth, boots past the door gap, steam, a drip, the boiler glow); `cough_pipe` and three voice clips back on the loudness table; `make.py pack` (21 MB with `--compact-audio`, budget 24); the tour's death, pose, warning and win stops `expect` their state.
 - **Voices (Dec 4 2026):** the cell's new and reworded lines are voiced (Gus's whisper to Dunleavy, the Kroll near miss, Shoes's step-down tip, the Bible book-code lines: 10 clips, 1,405 credits); the cell is 277 of 353 lines voiced, the night cell 262 of 286; still silent there: the hints and the deaths (narration).
-- **Voices (Dec 5 2026, batch 3):** every remaining line of the cast in every room, the item descriptions and the six held takes are in (237 clips, b3_* takes cut by their alignment, 21,860 credits for Isolation in all): cell 297/374, cell_night 276/300, yard 61/78, showers 48/54, chow hall 35/52, chase 44/54, chase_dark 12/14. Still silent: the deaths and hints (narration: who voices them is the owner's call), and Ruiz, Tank and the CO (not cast: two sample voices each wait for the owner's pick). Recorded but waiting on the generator: Gus saying 24 dialogue choices aloud (`audio/voice/ch_*.mp3`, for `CH(say=)`), and "Here's your radio. Fixed." (`c_shoes_face_radio`, held in `voice_cues.json` → `held`: voicing it makes `_chain` refuse the talk, whose `shoes_return()` branches each hold two of Shoes's voiced lines). The package is 29.7 MB with `--compact-audio` against its 24 MB budget: 50 minutes of voice is 24 MB at 64 kbps alone.
+- **Voices (Dec 5 2026, batch 3):** every remaining line of the cast in every room, the item descriptions and the six held takes are in (237 clips, b3_* takes cut by their alignment, 21,860 credits for Blackmarsh in all): cell 297/374, cell_night 276/300, yard 61/78, showers 48/54, chow hall 35/52, chase 44/54, chase_dark 12/14. Still silent: the deaths and hints (narration: who voices them is the owner's call), and Ruiz, Tank and the CO (not cast: two sample voices each wait for the owner's pick). Recorded but waiting on the generator: Gus saying 24 dialogue choices aloud (`audio/voice/ch_*.mp3`, for `CH(say=)`), and "Here's your radio. Fixed." (`c_shoes_face_radio`, held in `voice_cues.json` → `held`: voicing it makes `_chain` refuse the talk, whose `shoes_return()` branches each hold two of Shoes's voiced lines). The package is 29.7 MB with `--compact-audio` against its 24 MB budget: 50 minutes of voice is 24 MB at 64 kbps alone.
 - **Post-passes into the schema (Dec 5 2026):** speakers and portraits (`setting.speakers`, `stamp_speakers`), Shoes's body and the open slot (`visible_with`), the win card (`epilogue`), his back to us (`talk_facing: "side"`); what is left of the generator's passes is `_chain` (talk sequences; `advkit.voice.talk` now has its `beat`/`hold_pose_until_end`), `_one_hero`, the nudges table and the status line.
 - **Open work:** agent: the generator's last post-passes (`_chain` → `voice.queue_lines`); owner: Gus saying his dialogue choices aloud (the choice-voice lint: 25 choices answered aloud while his question is silent; "Here's your radio. Fixed." is already a spoken choice, cue `c_shoes_face_radio`), voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), the empty marsh repainted at the rooms' pixel size (the Dec 5 picture is still on its own coarser grid, so `check-pixel-art.py` fails it; Gus and the drone are sprites over it now), the shower guards and Dunleavy from behind, Tank's portrait.
 - **The owner's Dec 5 pictures and calls:** Ruiz (portrait `portraits/ruiz.png`, writing at Tank's size), Tank standing after the near miss (`tank_stand`, until Gus leaves the hall), Gus raising his arms in the marsh (`gus_king`, `build_marsh.py`; the ending's lines now play in turn before the card); no bunk creaks when he sits or gets up (sounds removed); lying in the bunk at night the blanket and bunk give their prompt without getting him up (`interaction.in_place`); Kroll and Dunleavy have a uniform in the open slot (`kroll_body`, `dunleavy_body`, like `shoes_body`); people are talked to face to face (`talk_range` 60); Tank and Ruiz have shins under the tables (`seated_legs`); Shoes stands behind the counter (cut at the pans, the sneeze guard's rail in front: `view.foreground`). Later the same day: the shower guards are two people (`shower_dunleavy`, `shower_kroll`: own loop and hotspot; Kroll's own sheet is in since Dec 7 2026, also through the food slot); the chip counts the days ("Day 3 · Evening · …", `DayLoop(counter="day")`, never read, so the proof never sees it); the day bunk offers "Sleep, and wake up in the night." or "Sleep right through to morning." (not with the mirror on him before the shakedown); the light under the door with a guard's boots in it shows whenever a knock gets an answer (`door_waiting`); on a yard morning with something to pay him, Dunleavy's own face is at the door window instead of Shoes's (`dunleavy_waiting`, `PAY_DUE`), and the door, window, slot and tray all take the payment; the shower call, yard and chow walk-outs walk him to the door from wherever he is and stop on arrival (`traverse.from_here`; a zero-length traverse used to walk in place forever).
 
 **Menu and splash screen** (game component `menu`, reviewed in addition to the scenarios; `reviews/menu/`): the splash, the two doors and Exit, the adventure grid, the Build page and the guide reader.
 - **Panel round 1 (Dec 5 2026, one reviewer playing the six personas):** red, average 7.62 (Critic 7.6, Veteran 8.1, Casual 7.8, all three ready; Builder 7.4, Art and Sound 7.9 on its re-review, was 7.2; AI Agent 6.9).
-- **Agent work:** The Harvest's name cut to "T" on the phone menu, the door words over the paintings, keyboard focus behind open pages, the Build page's 42 vs 43 numbers and START HERE tab, the guide reader on phones, the agent guide in the reader, a cover hover loop for Tilly (The Harvest and Isolation have none yet), a menu browser suite. Done (Dec 5 2026, owner's ask): the Build page fills the screen and the agent prompt collapses (below).
+- **Agent work:** The Harvest's name cut to "T" on the phone menu, the door words over the paintings, keyboard focus behind open pages, the Build page's 42 vs 43 numbers and START HERE tab, the guide reader on phones, the agent guide in the reader, a cover hover loop for Tilly (The Harvest and Blackmarsh have none yet), a menu browser suite. Done (Dec 5 2026, owner's ask): the Build page fills the screen and the agent prompt collapses (below).
 - **Owner:** done: the 16:9 gallery splash painting and the title theme "Invitation to Adventure" are the owner's (Major engine systems → Menu).
 
 ### Waiting on the owner's go (Dec 2026)
-- **Every recorded voice take is installed** (Dec 5 2026). The Harvest's: glimpse_pod, curator_hold_whisper, Dana's s03b and s12b (flow `GJ71TfreIanOtAvEUos7`). Isolation's six (the win line and five payoff lines: `r_win_line`, `r_chase_*`, `r_mirror_*`), on the owner's go to fill in the voices.
+- **Every recorded voice take is installed** (Dec 5 2026). The Harvest's: glimpse_pod, curator_hold_whisper, Dana's s03b and s12b (flow `GJ71TfreIanOtAvEUos7`). Blackmarsh's six (the win line and five payoff lines: `r_win_line`, `r_chase_*`, `r_mirror_*`), on the owner's go to fill in the voices.
 
 ### Major engine systems (one line each; details in SCENARIO_SCHEMA unless noted)
 - **Scenario loading and packages**: manifest discovery, `.zip` packages (`packageLoader.ts`, `registerPackage()`), `pack-scenario.mjs` (ADVENTURE_BUILDER → Packaging and Sharing).
@@ -417,7 +417,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - A walk sheet needs an even number of columns (six by default) with the strides on 0 and `columns/2`: a step plays every `round(columns/2)` frames from the walk's start, so Tilly's old five-column walk put 24 of 42 steps on a settle or pass frame. Check with `tools/playthrough/footsteps.cjs`.
 
 **Scenario JSON from scripts**
-- **Isolation and Tilly**: `scenario.json` is generated by `scripts/build_scenario.py`. Edit the script, never the JSON. `make.py check --strict` fails on drift, and the editor's floor save refuses generated scenarios (`metadata.generated_by`).
+- **Blackmarsh and Tilly**: `scenario.json` is generated by `scripts/build_scenario.py`. Edit the script, never the JSON. `make.py check --strict` fails on drift, and the editor's floor save refuses generated scenarios (`metadata.generated_by`).
 - **The Harvest**: generated in two parts, in `make.py scenario` order: `scripts/first_floor/` (`build_first_floor.py`; the opening is its `opening.py`), then `build_vent_maze_v6.py` + `vent_story_v6.py` (which also patch the seven maze-era views act1_vent_junction … act1_earth_closeup). Use `scripts/make.py`.
   - Every line is in its final words in the generator that writes it (the pilot's tone: `scripts/voice_guide.md`); deaths declare their own sound and floors their footsteps (`advkit.wiring`). Nothing patches the built file afterwards: the voice pass, `wire_death_sounds.py` and `wire_footsteps.py` are retired.
   - After any exits change, run `node tools/arrival-spots.mjs … --write` (`make.py maze` does).
@@ -425,7 +425,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - **The Harvest's opening**: `scripts/first_floor/opening.py` (a module like the rooms; it never reads scenario.json, and `metadata`'s words are hand-owned): its lines wait for each voice (`sequence`), never for a measured clip length, so re-mastering or re-recording a clip re-times nothing.
 - **Voice and changed lines**: a voiced line whose text changes loses its clip.
   - The Harvest: the first floor's `VO(clip)` (`first_floor/_kit.py`) attaches a clip once it is installed; re-record a reworded line under a new clip name.
-  - Isolation: `build_scenario.py` attaches voices by exact text from `audio/voice/voices.json`.
+  - Blackmarsh: `build_scenario.py` attaches voices by exact text from `audio/voice/voices.json`.
 - The Harvest's card numbers (screens, paintings, voiced lines, deaths, points) are counted from scenario.json. Recount them when Act 1 changes.
 
 **Art**
@@ -434,14 +434,14 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - A wrong picture gets a re-prompt in its runbook step, not a code repair (User Preferences).
 - `clean_player_sprites.py` reads `sprites/source/` (never written); re-run `build_talk_sheet.py` and `build_helmet_anchors.py` after it. Keep originals in `source/` whenever a script edits a sheet.
 - Depth, glows, ropes and worn things are engine features, not baked art: `view.foreground` (the painting in front of sprites), `sprite.glow`, `object.line` + `traverse.along`, `wearable.anchor` (SCENARIO_SCHEMA). The Harvest's morgue rail, override button, grappling line and helmet use them.
-- Pixel art (Isolation): find the picture's own grid with `tools/advkit/pixgrid.py` (Isolation keeps its own `scripts/pixgrid.py`, same functions) and read cell centres. Never average or resample, never use non-integer scaling (no `depth_scale`), and crop edits rather than resizing them.
+- Pixel art (Blackmarsh): find the picture's own grid with `tools/advkit/pixgrid.py` (Blackmarsh keeps its own `scripts/pixgrid.py`, same functions) and read cell centres. Never average or resample, never use non-integer scaling (no `depth_scale`), and crop edits rather than resizing them.
 - Pixel-art games scale with CSS `zoom`, not `transform: scale()`: real GPUs blur a transformed stage, but headless test browsers render in software and look crisp, so screenshots hide the bug.
 - True-size reference pictures attached to pose prompts are the single biggest fix for sprites that don't fit (agent guide, The Showcase Recipe).
 
 **Sound and voice**
 - ElevenLabs: use the connector, not the API key. One take per line. Test a small set before a big batch. Use Eleven v4 with acting cues.
   - Keep the cues in the scenario's `voice_cues*.json`.
-  - Install takes with `tools/advkit/voice.py` (a takes file → trimmed, -16 LUFS clips and `audio/voice/voices.json`; attach by exact text, `voice.talk` for lines that follow lines, `--report` for what lost its voice), or a scenario's older installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Isolation's `install_voice.py`.
+  - Install takes with `tools/advkit/voice.py` (a takes file → trimmed, -16 LUFS clips and `audio/voice/voices.json`; attach by exact text, `voice.talk` for lines that follow lines, `--report` for what lost its voice), or a scenario's older installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Blackmarsh's `install_voice.py`.
 - Loudness: one table, `tools/advkit/audio.py` `TARGETS` (the agent guide, Sound and Voices): voices -16 LUFS, effects about -18, room beds about -20 alone (about -30 under music, so the music leads), footsteps -24, radio Control lines -25.5, each checked as heard (file LUFS + the player's playback volume) by `python3 tools/advkit/audio.py --check scenario.json`. Master with `advkit.audio.master` (measure → gain → limiter). ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips.
 - Placeholder generators (`make_intro_placeholders.py`, `make_placeholder_assets.py`) never overwrite a real clip.
 - Never ship a silent game: stand-in music and beds go in with the rooms.
@@ -457,7 +457,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Events run after every move, as in the game; whether each has fired is part of the state.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
-- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation's six segments are exhaustive under `--max 8000000` with a 6 GB heap and `--jobs 2` (the first three 5.7 M states each, peak 4.35 GB; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked; `--emit-skip` writes route-neutral ones).
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Blackmarsh's six segments are exhaustive under `--max 8000000` with a 6 GB heap and `--jobs 2` (the first three 5.7 M states each, peak 4.35 GB; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked; `--emit-skip` writes route-neutral ones).
 - A proof longer than one run: `--cache` skips segments whose logic is unchanged (rewording, voices and art re-prove nothing), `--time-budget` stops cleanly (no resume), and `--profile`/`--compare` name the variable that grew. Never raise a cap without naming it (agent guide → A proof bigger than one run).
 - `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
@@ -488,9 +488,9 @@ The claude.ai artifact links below are private to the owner's account; they don'
   - Immersion Audit: https://claude.ai/artifact/8JSJXC4gkyL7wdMTZT9PCJ
   - Opening evaluations and beat sheet: https://claude.ai/artifact/2XATpinTPuh4rFEWwD5hmh
   - Opening audit and lines: https://claude.ai/artifact/SiEA3DpzQVEwJeC2DDuUkP
-  - Pilot walk runbook (Black Marsh method, current): https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp
+  - Pilot walk runbook (Blackmarsh method, current): https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp
   - Walk-cycle prompts (old): https://claude.ai/artifact/Kef2CWvJ1L8t5NwdNqTrfe
-- Isolation design doc and runbook: https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN
+- Blackmarsh design doc and runbook: https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN
 - Blackmarsh art runbook (the bunk poses and Kroll's full body, both done): https://claude.ai/artifact/Tf5GLPdW8aG5qNwWQ6ajuK
 - Menus and Tilly four-reviewer review: https://claude.ai/artifact/8FT87WBuBvrSASkkXF1rUd
 - Superseded docs are kept in docs/HISTORY.md: the v5 maze, the old intro brief.
@@ -514,7 +514,7 @@ node --test tools/test/*.test.mjs              # soft-lock search (milestones, h
 
 ### Validate a scenario (run before every commit that touches scenario.json)
 ```bash
-node tools/validate-scenario.mjs scenarios/isolation/scenario.json
+node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json
 node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
 node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6 --showcase   # the gate `make.py check` fails on: 0 errors
@@ -523,7 +523,7 @@ Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item
 
 ### Rebuild, check and prove a showcase (one command each)
 ```bash
-python3 scenarios/isolation/scripts/make.py all                 # art, audio, scenario, check, prove; also: play, check --strict
+python3 scenarios/blackmarsh/scripts/make.py all                 # art, audio, scenario, check, prove; also: play, check --strict
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py all  # art, audio, scenario, check, prove; also: repro, pack, play, check --strict
 python3 scenarios/the-harvest/scripts/make.py all               # art, audio, first floor (with the opening), maze, check (fails on a showcase error in Act 1 without the v6 maze), prove (not play)
 python3 scenarios/the-harvest/scripts/make.py scenario          # build_first_floor (with the opening) → build_vent_maze_v6 → arrival-spots
@@ -578,7 +578,7 @@ node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario
 #   --from-password <id> (start from a setting.passwords state, built as the player gets it: prove a code)
 
 # Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
-node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/blackmarsh/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
 #   --cache <file>: skip a segment whose logic fingerprint matches a past exhaustive pass ("cached (proved <date>)"; make.py prove passes it)
 #   --time-budget <s>: stop each segment cleanly (partial report, stats in --summary-json; exit 3 if one ran out of time; no resume)
 #   --profile / --compare <old summary.json>: the variables with the most values, and which grew (name it before raising --max)
@@ -590,7 +590,7 @@ node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win --emit-ro
 # Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
 node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones
 ```
-The search runs layer by layer over one-way variables (exact, and about 10x less memory than a plain search; `--no-layers` cross-checks it), so time, not memory, is the limit. Three exact reductions are on by default: first-time flags (warnings, first lines, also those said on the way through a door, a choice offered until taken) are folded, open dialogues and keypads are inlined instead of kept as states, and retired variables (a flag, object state or item whose every read that counts is behind a guard that can't come back, or comes back only after a move sets it again) are fixed to one value (`--no-fold`, `--no-inline`, `--no-retire` cross-check them; Isolation's drop day → win went from 1.88 M states to 37.5 k with the first two, 35.8 k with all three, the same answers and shortest win). A day loop's clock (`time`, `sched`) can't be merged exactly: no two states on different days were equivalent in a full bisimulation of an 818 k-state segment (docs/HISTORY.md, Dec 4 2026). Flags nothing reads never enter the state. Moves are also not run twice (partial-order reduction, on by default): a move that commutes with the move that reached a state (the engine's reads and writes are recorded as it runs; neither touches what the other reads or writes, nor the room, a dialogue, an event or a guard) is read off its sibling instead of run. Only the running is skipped, never an edge, so the output is the plain search's line for line; the state count doesn't drop, the time does (Isolation: 52-57% of moves skipped per segment, 22-35% less search time; `--no-por` switches it off, `--check-por` runs the skipped moves too and stops on any mismatch). Events are part of the state, so a one_shot event fires in every branch that reaches it (before Dec 5 2026 every engine shared one record, so it fired in the first branch only); only the bit the engine reads is kept, "fired" for a one_shot event and "trigger held" for a repeatable one (exact; `--keep-event-bits` keeps both: The Harvest's gap → override 181,610 states against 93,322, the same answers). Run it after any change that adds `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, gated navigation or dialogue choices.
+The search runs layer by layer over one-way variables (exact, and about 10x less memory than a plain search; `--no-layers` cross-checks it), so time, not memory, is the limit. Three exact reductions are on by default: first-time flags (warnings, first lines, also those said on the way through a door, a choice offered until taken) are folded, open dialogues and keypads are inlined instead of kept as states, and retired variables (a flag, object state or item whose every read that counts is behind a guard that can't come back, or comes back only after a move sets it again) are fixed to one value (`--no-fold`, `--no-inline`, `--no-retire` cross-check them; Blackmarsh's drop day → win went from 1.88 M states to 37.5 k with the first two, 35.8 k with all three, the same answers and shortest win). A day loop's clock (`time`, `sched`) can't be merged exactly: no two states on different days were equivalent in a full bisimulation of an 818 k-state segment (docs/HISTORY.md, Dec 4 2026). Flags nothing reads never enter the state. Moves are also not run twice (partial-order reduction, on by default): a move that commutes with the move that reached a state (the engine's reads and writes are recorded as it runs; neither touches what the other reads or writes, nor the room, a dialogue, an event or a guard) is read off its sibling instead of run. Only the running is skipped, never an edge, so the output is the plain search's line for line; the state count doesn't drop, the time does (Blackmarsh: 52-57% of moves skipped per segment, 22-35% less search time; `--no-por` switches it off, `--check-por` runs the skipped moves too and stops on any mismatch). Events are part of the state, so a one_shot event fires in every branch that reaches it (before Dec 5 2026 every engine shared one record, so it fired in the first branch only); only the bit the engine reads is kept, "fired" for a one_shot event and "trigger held" for a repeatable one (exact; `--keep-event-bits` keeps both: The Harvest's gap → override 181,610 states against 93,322, the same answers). Run it after any change that adds `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, gated navigation or dialogue choices.
 
 The Harvest's milestones (`make.py prove` runs the maze zones):
 ```bash
@@ -610,7 +610,7 @@ Latest results per milestone are in docs/HISTORY.md and the review files.
 
 ## Roadmap
 
-1. The showcases to green on the review panel (see the dashboard): The Harvest's first-floor generator and engine-purity migration (`scenarios/the-harvest/ENGINE_PURITY_PLAN.md`), Isolation's remaining art and voices, Tilly's last two pictures.
+1. The showcases to green on the review panel (see the dashboard): The Harvest's first-floor generator and engine-purity migration (`scenarios/the-harvest/ENGINE_PURITY_PLAN.md`), Blackmarsh's remaining art and voices, Tilly's last two pictures.
 2. Inline puzzle widgets (dial, combination lock, toggle panel, sequence).
 3. Killer AI state machine (or retire it from the schema in favour of patrols and pursuers).
 4. Steam release and Workshop publishing on top of the package format.

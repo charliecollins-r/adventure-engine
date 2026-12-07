@@ -403,7 +403,7 @@
           "title": "Generate the first floor from a build_scenario.py on advkit",
           "summary": "The rooms you play first were typed straight into a 2.4 MB JSON file, so a builder can't see how to make them or change one safely.",
           "where": "scenarios/the-harvest/scripts/ (new build_scenario.py), scenario.json views act1_stasis_hold … act1_specimen_archive, act1_security_cctv, cataloguer and lab terminal close-ups",
-          "fix": "Follow ENGINE_PURITY_PLAN steps 2 and 4. Scaffold build_scenario.py on frozen slices, with a golden check that the output equals the committed JSON. Move the first floor into it room by room on tools/advkit helpers (Isolation and Tilly already work this way). Fold voice_pass.json's first-floor lines into the declarations. Add make.py check --strict so a hand edit fails CI.",
+          "fix": "Follow ENGINE_PURITY_PLAN steps 2 and 4. Scaffold build_scenario.py on frozen slices, with a golden check that the output equals the committed JSON. Move the first floor into it room by room on tools/advkit helpers (Blackmarsh and Tilly already work this way). Fold voice_pass.json's first-floor lines into the declarations. Add make.py check --strict so a hand edit fails CI.",
           "detail": "FEATURES.md lists 23 rows as 'by hand', and the plan measures 58 hand-owned views and 325 objects. The idempotence check looks clean only because nothing rebuilds the first floor, which the plan says itself. Tilly showed the switch can reproduce the file byte for byte first and then change nothing. Do the same here, starting with the Stasis Hold (the most-read room), then the corridor and the Security Hub. Done means every row of FEATURES.md names a generator module, not 'by hand'. This is the single biggest step toward 'a builder can rebuild any moment from the docs'.",
           "gain": 1,
           "effort": "L",
@@ -454,7 +454,7 @@
           "summary": "Downloading the showcase is 75 MB, mostly two room-ambience files, which is far over the tool's own 10 MB budget.",
           "where": "audio/ambient_lab.mp3 (9.6 MB, -14.6 LUFS), audio/ambient_industrial.wav (7.8 MB); 67 unreferenced files",
           "fix": "Re-encode ambient_lab as a 60-90 s seamless loop at 96-128 kbps and master it to -20 LUFS like the other beds; it is 5 dB hot and plays in five rooms. Convert ambient_industrial.wav to a short MP3 loop. Move or delete the 67 files the validator lists (pack --report --list). Set a realistic --budget in make.py and gate on it.",
-          "detail": "Isolation packs to 9 MB and Tilly to 18 MB, so the flagship at 75 MB is the bad example. Builders will copy whatever the showcase does with its audio. This also fixes the loudness outlier the capture flagged (-14.6 LUFS against about -20 for every other bed). Also delete or relink the stale audio/voice/ambient_stasis.mp3 clip.",
+          "detail": "Blackmarsh packs to 9 MB and Tilly to 18 MB, so the flagship at 75 MB is the bad example. Builders will copy whatever the showcase does with its audio. This also fixes the loudness outlier the capture flagged (-14.6 LUFS against about -20 for every other bed). Also delete or relink the stale audio/voice/ambient_stasis.mp3 clip.",
           "gain": 0.3,
           "effort": "S",
           "needs_owner": false
@@ -484,7 +484,7 @@
           "summary": "Six testing shortcuts still sit inside the adventure players download, even though they're hidden.",
           "where": "scenario.json setting.dev_skip (6 entries)",
           "fix": "Move the shortcuts to a sidecar (scripts/dev_skip.json) that softlock-search's --from-dev-skip and the ?dev panel read when present, and that pack-scenario leaves out. Or have pack-scenario strip setting.dev_skip from the packed copy. The validator warning then goes away for the shipped file.",
-          "detail": "The validator and the packer both warn on every run. Learners copy the warning-tolerant habit, and the agent guide says to remove dev_skip before release. Keeping the proof milestones while shipping a clean file is a small tooling change that every big scenario (Isolation too) will need.",
+          "detail": "The validator and the packer both warn on every run. Learners copy the warning-tolerant habit, and the agent guide says to remove dev_skip before release. Keeping the proof milestones while shipping a clean file is a small tooling change that every big scenario (Blackmarsh too) will need.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false

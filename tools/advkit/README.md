@@ -2,7 +2,7 @@
 
 A builder's agent writes a scenario's `scripts/build_scenario.py` and its art scripts (`build_backgrounds.py`,
 `build_<hero>.py`, `build_props.py`...) with these instead of copying helpers from another scenario. Everything here
-was lifted from Isolation's and Tilly's build scripts, made general, documented and tested.
+was lifted from Blackmarsh's and Tilly's build scripts, made general, documented and tested.
 
 Needs Python 3.10+, NumPy, SciPy and Pillow (`floors` also needs OpenCV; `voice`, `sfx` and `chiptune` need ffmpeg).
 
@@ -87,7 +87,7 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
 - `depth_at((scenario, "attic"), y)` gives a pose sheet the same size the engine draws the hero at, so a
   `play_pose` sprite fits his spot without a hand-tuned scale.
 - `pose("gus_kneel", 3.2, after=[...])` is the older recipe (start_hiding, show_object, delay_then): the same on
-  screen, kept because Isolation's generator uses it.
+  screen, kept because Blackmarsh's generator uses it.
 
 ### Showcase conventions (Tilly's, shared)
 
@@ -109,7 +109,7 @@ object in the view whose id or name equals it or holds it as whole words: a pain
 
 ### A day loop: `DayLoop`
 
-A game that runs on days (Isolation's morning, evening and night, yard days and shower days) declared once:
+A game that runs on days (Blackmarsh's morning, evening and night, yard days and shower days) declared once:
 
 ```python
 day = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"),
@@ -134,7 +134,7 @@ and nothing else writes the two flags.
 The pieces a generator wires, each tested: `bunk(verb="hand", lines={slot: effects}, stage=fn)` gives the
 clock-moving interactions, one per slot (the last sleeps; `stage` wraps the move: lie down, fade to black);
 `gates({room: (slot, day)})` gives each room's conditions; `status_entries(slots, extra=, tomorrow=, fallback=)` gives
-one block of status-chip entries in an order you can splice between your own (Isolation puts its chow entries between
+one block of status-chip entries in an order you can splice between your own (Blackmarsh puts its chow entries between
 the morning and the evening ones); `wake_order=("time", "daily", "rotate")` orders the wake's first effects. Or all
 in one call:
 
@@ -145,7 +145,7 @@ day = day_loop(schedule=("yard", "showers"), daily={"went_out": "false"},
 # day["loop"], day["flags"], day["bunk"], day["gates"]["yard"], day["hud"]
 ```
 
-Isolation declares its loop this way (`DAY` in `scripts/build_scenario.py`: the conditions, `WAKE`, `TO_EVENING`,
+Blackmarsh declares its loop this way (`DAY` in `scripts/build_scenario.py`: the conditions, `WAKE`, `TO_EVENING`,
 `LIGHTS_OUT`, the initial flags and the status chip's day plan), with a byte-identical `scenario.json`. Its bunk stays
 its own (a dialogue with a choice, the forced shower day, the dummy), so it uses `when()`, `to()` and `sleep()` rather
 than `bunk()`.
@@ -210,7 +210,7 @@ fg = S.split_touching(fg, count=4)                # four figures whose hands tou
 **4. Scale to the game.** *Painterly sprites:* average colour over the figure's own pixels (never the blue screen,
 which darkens thin or dithered art): `fs = S.scale_to(fs, 96)` (median height to 96 px; `measure="w"`/`"max"`), or
 `S.shrink(f, k)`. *Pixel-art games:* never average. A "VGA pixel art" picture is already drawn on a grid of big
-pixels; read it on that grid, one value per cell (`advkit.pixgrid`, below). Averaging is what made Isolation's first
+pixels; read it on that grid, one value per cell (`advkit.pixgrid`, below). Averaging is what made Blackmarsh's first
 version blurry.
 
 **5. Line them up.**
@@ -275,7 +275,7 @@ spr, (x, y) = S.idle_sheet(glow, "sprites/chase_glow.png", (276, 150), room_size
 `idle_sheet` saves the row and returns the object `sprite` block (scale = 960 / painting width) and its position
 (the box's bottom-centre, 960x720); give the object `prop(id, name, x, y, spr)`. `idle_loop(kind, ...)` calls any of
 them by name (`IDLE_KINDS`: pulse, flicker, drip, motes/dust, orbit/moth, steam/smoke, glow,
-passing_shadow/footsteps_past). Isolation's `scripts/build_idle_life.py` makes all six of its loops this way.
+passing_shadow/footsteps_past). Blackmarsh's `scripts/build_idle_life.py` makes all six of its loops this way.
 
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
 `build_scenario.py`.
@@ -283,7 +283,7 @@ passing_shadow/footsteps_past). Isolation's `scripts/build_idle_life.py` makes a
 ## Pixel-art games: `advkit.pixgrid`
 
 The method for every picture in a `setting.pixel_art` game (ART_GUIDE → Pixel-Art Games). Gemini draws "VGA pixel
-art" on a grid of big pixels (about 2.87 raw pixels a cell for Isolation's rooms, about 5.3 for its people sheets)
+art" on a grid of big pixels (about 2.87 raw pixels a cell for Blackmarsh's rooms, about 5.3 for its people sheets)
 with soft edges between cells. Find the grid, read each cell at its centre, and draw the result with whole-number
 pixels. Never average, never resample by a fraction, never cut the palette.
 
@@ -306,7 +306,7 @@ frame = P.cells(sheet[y0:y1, x0:x1], P.grid_of(sheet[..., :3]), off=(y0, x0))  #
   and sheet is drawn in whole, flat game pixels (`P.flat_share`) with no soft edges, and exits 1 if not. Headless
   screenshots hide GPU blur, so this, not a screenshot, is the proof.
 
-Isolation's `scripts/pixgrid.py` is the original; the functions have the same names and signatures.
+Blackmarsh's `scripts/pixgrid.py` is the original; the functions have the same names and signatures.
 
 ## Floors: `advkit.floors`
 
@@ -347,7 +347,7 @@ view["walk_area"] = floors.walk_area_from_mask(m, inset=(40, 14))   # floor + `b
   that is off it; then look once at the ghosts picture. `--floors floors.json` checks a sidecar floor before the
   generator reads it. In Python: `check_floor(floor, mask, inset=10)` returns the bad points.
 
-The worked example is `scenarios/isolation/scripts/build_floors.py`: every room's seeds and excludes, masks into
+The worked example is `scenarios/blackmarsh/scripts/build_floors.py`: every room's seeds and excludes, masks into
 `backgrounds/floor_masks/`, floors into `scripts/floors.json` (the generator reads it), `--check` for drift and
 stand points, `--compare` against the floors in scenario.json.
 
@@ -395,7 +395,7 @@ voice.queue_lines(scenario)        # or: every effect list in the scenario that 
 `talk()` returns one `sequence` effect: each voiced line is a beat that waits for the clip before it (`after_voice`,
 plus `gap=0.4` s), unvoiced lines and sounds ride with the line before them, all state changes run in the first beat
 (so walking out mid-talk, `in_view`, drops only words), and every line but the last locks input. It replaces the
-hand-rolled chain (token flag, words/deeds split, clip lengths from ffprobe) Isolation's generator carries. For staging
+hand-rolled chain (token flag, words/deeds split, clip lengths from ffprobe) Blackmarsh's generator carries. For staging
 that must last as long as a line (a pose held while she speaks), `voice.seconds(clip, root)` reads a clip's length
 and `voice.say_seconds(text, voices)` falls back to the engine's reading time for unrecorded lines.
 

@@ -358,11 +358,11 @@
       "improvements": [
         {
           "title": "Make scripts/first_floor/ read like hand-written advkit",
-          "detail": "scripts/first_floor/*.py (about 5,500 lines) is clearly a mechanical conversion of the old JSON. It has 100 raw {\"type\": \"flag_not\"} dicts next to 54 NF() calls, 40 raw {\"type\": \"add_score\"} although advkit has SCORE(), and 55 raw {\"verb\": ...} interactions next to 366 I() calls. Objects are spelled out as full dicts with obj() unused, defaults like \"hiding_spot\": False and \"initial_state\": \"default\" are written out, and only 5 hints use H(). Isolation's build_scenario.py is far easier to learn from. A builder who opens stasis_hold.py (1,013 lines) to learn 'how is the gap built' wades through boilerplate.",
+          "detail": "scripts/first_floor/*.py (about 5,500 lines) is clearly a mechanical conversion of the old JSON. It has 100 raw {\"type\": \"flag_not\"} dicts next to 54 NF() calls, 40 raw {\"type\": \"add_score\"} although advkit has SCORE(), and 55 raw {\"verb\": ...} interactions next to 366 I() calls. Objects are spelled out as full dicts with obj() unused, defaults like \"hiding_spot\": False and \"initial_state\": \"default\" are written out, and only 5 hints use H(). Blackmarsh's build_scenario.py is far easier to learn from. A builder who opens stasis_hold.py (1,013 lines) to learn 'how is the gap built' wades through boilerplate.",
           "gain": 0.3,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The first-floor generator is a JSON dump written in Python, so it teaches less than Isolation's generator does.",
+          "summary": "The first-floor generator is a JSON dump written in Python, so it teaches less than Blackmarsh's generator does.",
           "where": "scenarios/the-harvest/scripts/first_floor/*.py",
           "fix": "Run a codemod over the first-floor modules:\n- {\"type\":\"flag_not\"} → NF().\n- add_score dicts → SCORE().\n- raw verb dicts → I().\n- hints → H().\n- traverse, play_animation and camera_zoom → new advkit helpers (TRAVERSE, PLAY_ANIM, ZOOM).\n- objects → obj(); drop the fields that only restate defaults.\nAfterwards `make.py check` must still say 'scenario.json matches' (zero diff), and `idempotence` must still show no drift."
         },
@@ -428,7 +428,7 @@
         },
         {
           "title": "Bring the docs in line with what's built",
-          "detail": "- design.md's 'As built' note (line ~37) says Act 1 has 30 views, an 18-screen vent maze, a security console close-up and 6 win conditions. All four are wrong: the maze has 180 views, the close-up is retired, win_conditions is empty and Acts 2-5 moved to drafts/.\n- ENGINE_PURITY_PLAN.md has no status note, and its headline ('no script covers the first floor at all', 'none imports tools/advkit') is no longer true.\n- FEATURES.md labels generator-declared rows 'by hand' and credits apply_voice_pass.py for first-person lines that now live in first_floor/.\n- The Harvest's browser suites (scripts/playthrough/lib.cjs…) aren't on the shared tools/playthrough route/tour format that Isolation and Tilly use.",
+          "detail": "- design.md's 'As built' note (line ~37) says Act 1 has 30 views, an 18-screen vent maze, a security console close-up and 6 win conditions. All four are wrong: the maze has 180 views, the close-up is retired, win_conditions is empty and Acts 2-5 moved to drafts/.\n- ENGINE_PURITY_PLAN.md has no status note, and its headline ('no script covers the first floor at all', 'none imports tools/advkit') is no longer true.\n- FEATURES.md labels generator-declared rows 'by hand' and credits apply_voice_pass.py for first-person lines that now live in first_floor/.\n- The Harvest's browser suites (scripts/playthrough/lib.cjs…) aren't on the shared tools/playthrough route/tour format that Blackmarsh and Tilly use.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
@@ -672,7 +672,7 @@
           "title": "Document advkit.voice and check voice against text",
           "summary": "tools/advkit/voice.py (lufs, master, install, attach by exact text) exists but its README never mentions it, so an agent copies The Harvest's install_voice_takes.py and voice_pass relink and ships clips that say the old words.",
           "where": "tools/advkit/README.md (module table and a new 'Voices: advkit.voice' section; cover.py too); SKILL.md Sound and Voices; tools/validate-scenario.mjs",
-          "fix": "- README: add rows for `advkit/voice.py` (`lufs(path)`, `master(src, dst, target=-16)`, `install(takes, voice_dir, map_file='voices.json')`, `attach(node, voices)`) and `advkit/cover.py`, with the Isolation/Tilly usage.\n- SKILL Sound and Voices: 'Install every take with advkit.voice.install; attach voices by exact text from audio/voice/voices.json in the generator; a reworded line goes unvoiced, never mis-voiced.'\n- Validator: when audio/voice/voices.json exists, error on a message whose `voice` maps to different text there, and list lines whose text has a recorded take but no `voice`.",
+          "fix": "- README: add rows for `advkit/voice.py` (`lufs(path)`, `master(src, dst, target=-16)`, `install(takes, voice_dir, map_file='voices.json')`, `attach(node, voices)`) and `advkit/cover.py`, with the Blackmarsh/Tilly usage.\n- SKILL Sound and Voices: 'Install every take with advkit.voice.install; attach voices by exact text from audio/voice/voices.json in the generator; a reworded line goes unvoiced, never mis-voiced.'\n- Validator: when audio/voice/voices.json exists, error on a message whose `voice` maps to different text there, and list lines whose text has a recorded take but no `voice`.",
           "detail": "Evidence: HISTORY round 1 'Voiced lines whose text changed lost their clips (gap_look, keth_way; voice_relink points to *_v2.mp3)'; today's validator warns gap_use_probe.mp3 is orphaned; only 113 of 542 opening/first-floor lines are voiced, so re-recording churn is ahead. The Harvest still uses its own install_voice_takes.py and apply_voice_pass.py (ENGINE_PURITY_PLAN K2, G3).",
           "gain": 0.2,
           "effort": "M",
@@ -703,7 +703,7 @@
           "summary": "Plausible but dead fields pass the validator silently, so an agent's invented keys look like working features.",
           "where": "tools/validate-scenario.mjs (new unknown-key pass); client/src/engine/types.ts as the key source; scripts/first_floor/*.py",
           "fix": "Generate a key list per node kind (view, object, sprite, interaction, effect by type, condition by type, setting) from types.ts at validate time (or a checked-in tools/schema-keys.json rebuilt by a test) and warn 'unknown key X on view Y (did you mean Z?)'. Then clean The Harvest: `room_animation: \"breathe\"` on 9 views (in types.ts, read by nothing, undocumented), `act_title`, `point_of_no_return`, `patterns_used` (ENGINE_PURITY_PLAN E14).",
-          "detail": "An agent writing JSON from a 2,600-line schema will invent a field sooner or later; the flagship itself ships nine. Isolation's and Tilly's generators would also benefit. Effort is mostly the key list.",
+          "detail": "An agent writing JSON from a 2,600-line schema will invent a field sooner or later; the flagship itself ships nine. Blackmarsh's and Tilly's generators would also benefit. Effort is mostly the key list.",
           "gain": 0.15,
           "effort": "M",
           "needs_owner": false
