@@ -372,7 +372,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 
 **Menu and splash screen** (game component `menu`, reviewed in addition to the scenarios; `reviews/menu/`): the splash, the two doors and Exit, the adventure grid, the Build page and the guide reader.
 - **Panel round 1 (Dec 5 2026, one reviewer playing the six personas):** red, average 7.62 (Critic 7.6, Veteran 8.1, Casual 7.8, all three ready; Builder 7.4, Art and Sound 7.9 on its re-review, was 7.2; AI Agent 6.9).
-- **Agent work:** The Harvest's name cut to "T" on the phone menu, the door words over the paintings, keyboard focus behind open pages, the Build page's 42 vs 43 numbers and START HERE tab, the guide reader on phones, the agent guide in the reader, cover loops for The Harvest and Isolation, a menu browser suite. Done (Dec 5 2026, owner's ask): the Build page fills the screen and the agent prompt collapses (below).
+- **Agent work:** The Harvest's name cut to "T" on the phone menu, the door words over the paintings, keyboard focus behind open pages, the Build page's 42 vs 43 numbers and START HERE tab, the guide reader on phones, the agent guide in the reader, a cover hover loop for Tilly (The Harvest and Isolation have none yet), a menu browser suite. Done (Dec 5 2026, owner's ask): the Build page fills the screen and the agent prompt collapses (below).
 - **Owner:** done: the 16:9 gallery splash painting and the title theme "Invitation to Adventure" are the owner's (Major engine systems → Menu).
 
 ### Waiting on the owner's go (Dec 2026)
