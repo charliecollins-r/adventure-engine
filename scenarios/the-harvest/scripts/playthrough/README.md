@@ -13,7 +13,6 @@ node walk.cjs                                 # click-to-walk in every walking v
 node prisoner.cjs                             # the caged prisoner's story
 node noise.cjs                                # brute-force guard, noise thresholds, hiding, caught
 node features.cjs                             # toys, score, override set piece, the Keth-Vari in the ducts
-cd ../.. && python3 scripts/build_walkthrough_images.py scripts/playthrough/shots walkthrough
 ```
 
 `lib.cjs` drives the UI: right-click cycles verbs, `A(g, verb, objectId)` clicks the rendered hotspot via its

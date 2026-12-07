@@ -1,1 +1,0 @@
-Voice takes retired by review panel round 1 (Dec 2026): their lines changed (gap_look, keth_way: re-record as gap_look_v2 / keth_way_v2, see voice_pass.json voice_relink) or were removed (gap_use_tendril: the tendril is gone).

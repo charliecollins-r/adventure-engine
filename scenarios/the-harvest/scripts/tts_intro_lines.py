@@ -11,7 +11,7 @@ a rewritten line is regenerated as written: P0-P6 (spoken to Relay, and in the c
 thoughts), w01 (waking up) and t01-t10 (the tips). Relay Control (r*, c*) is a different voice and is not touched.
 Originals go to intro/audio/v2/source/ and intro/audio/v2/voice/source/; the game's copies are mastered to -16 LUFS.
 The default voice is "Brian - Deep, Resonant and Comforting" (a free-plan voice; library voices such as Silas need a
-paid plan through the API). The Silas takes are kept in intro/audio/source/retired_silas/.
+paid plan through the API). The earlier Silas takes are in git history (intro/audio/source/retired_silas/, deleted Dec 7 2026).
 """
 import json, os, re, subprocess, sys, time, urllib.error, urllib.request
 

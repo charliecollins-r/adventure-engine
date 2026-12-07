@@ -5,8 +5,7 @@ around the Vesk colony. Changes from v5: the Warren (the colony's city, 4 tiny s
 the Queen's court (the Nursery, 3 deep) sits on the Gut's north edge and its back wall is the ONLY border into the
 Purge Core; the Heart Valve is a shortcut from the west half straight across to the court's side; the Vertical Shaft
 (after the alliance) drops from the torn half to about halfway through the Core; about ten Core screens have a grate
-where the Curator can reach in. Not wired into the game yet:
-build_vent_maze.py still reads the v3 grid (vent_maze_grid.json).
+where the Curator can reach in. build_vent_maze_v6.py builds the game's maze from the grid this writes.
 
 Rules it obeys:
 - Fixed compass: the camera faces north, so a duct screen is drawn by its openings other than south, and every

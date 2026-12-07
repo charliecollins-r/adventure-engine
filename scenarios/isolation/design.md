@@ -125,7 +125,7 @@ https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"
 - **P1. The ending:** done. The owner's marsh at dawn is the last room (`marsh`) and the win card's picture.
 - **P2. Gus at the end:** crawling out, standing up, holding the bread king up for the drone (5 frames).
 - **P3. Caught:** one death-screen picture, Kroll's flashlight on Gus in the night cell, for every capture death.
-- **P4. The showers:** Dunleavy and Kroll seen from behind, talking money behind the bars (replaces `shower_dunleavy` and `shower_kroll`; the idle sheets for this spot are `scripts/runbooks/shower_guards.md`).
+- **P4. The showers:** Dunleavy and Kroll seen from behind, talking money behind the bars (replaces `shower_dunleavy` and `shower_kroll`, today Dunleavy's yard sheet and Kroll's own idle sheet, `sprites/raw/shower_kroll_raw.webp`).
 - **P5. The yard gate:** Dunleavy facing Gus and watching before the bribe, back turned and smoking after.
 - **P6. The drone in flight:** tilted in, hovering, climbing away, with and without the sock (rebuilds `drone_flyin`).
 

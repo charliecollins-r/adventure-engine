@@ -4,6 +4,7 @@ import { revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement, ScenarioObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
+import { keptSheets } from '../heroSheets';
 import { AmbientCanvas } from './AmbientCanvas';
 import { ParticleCanvas } from './ParticleCanvas';
 import { CharacterSprite } from './CharacterSprite';
@@ -323,6 +324,16 @@ export function GameView({
       roomFilter={roomFilter}
     />
   ) : null;
+  // While a pose stands in for him, his sheets stay painted (heroSheets.ts), so the frame he comes back in draws him.
+  const keepSheets = heroHidden && charConfig && placement
+    ? keptSheets(charConfig, (placement.scale ?? 1) * (layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1)).map((k) => (
+      <div key={`keep:${k.name}`} data-keep-sheet={k.name} aria-hidden style={{
+        position: 'absolute', left: placement.x * SCALE_X, top: placement.y * SCALE_Y - 2, width: 1, height: 1,
+        opacity: 0.004, pointerEvents: 'none', backgroundImage: `url(${resolveAsset(scenarioId, k.file)})`,
+        backgroundRepeat: 'no-repeat', backgroundSize: k.size, backgroundPosition: k.pos,
+        imageRendering: k.pixelated ? 'pixelated' : 'auto',
+      }} />
+    )) : null;
   // `at`: a move_object run's current point (ObjectRunner); it takes no clicks on the way
   const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
     <SpriteObject
@@ -448,6 +459,7 @@ export function GameView({
       {/* Character sprite (classic views); walking views draw it in the depth layer below */}
       {!layered && lineEls}
       {!layered && !heroHidden && characterEl}
+      {keepSheets}
       {!layered && patrolEls}
       {!layered && foregroundEls}
 

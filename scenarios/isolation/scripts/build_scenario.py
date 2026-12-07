@@ -151,9 +151,9 @@ FACE_US = {"type": "set_character", "facing": "down"}   # turn to the camera whe
 # He sits on the bunk's edge with his feet here, and stands up here: the bunk's walk_to, every bunk pose's `at` (so a
 # click to walk gets him up from where he sat), facing us, his back to the bunk.
 BED_SPOT = {"x": 350, "y": 660, "facing": "down"}
-# The in-between poses are the owner's Gemini edits (scripts/runbooks/bed_poses.md), cut out by build_bed_poses.py,
-# which lists the ones that exist in sprites/bed_poses.json: a pose that isn't there yet is simply skipped, so a new
-# picture goes in by dropping its edit in sprites/raw/ and running make.py art.
+# The in-between poses are the owner's Gemini edits, cut out by build_bed_poses.py, which lists them in
+# sprites/bed_poses.json (a pose not listed is skipped). The set is closed (Dec 7 2026, the owner: "no more images
+# from me"): the sit-up with his legs still on the bunk was dropped, elbow → legs over the edge is one step.
 BED_POSES = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
 # (pose, seconds it is held, sound as it starts). Getting up, in order; lying down plays the same poses backwards
 # with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end). Silent by the
@@ -162,8 +162,9 @@ BED_UP = [("gus_bunk_elbow", 0.5, None),           # up on one elbow
           ("gus_bunk_swing", 0.45, None),          # legs swing off the edge
           ("gus_sit_edge", 1.4, None),             # sits on the edge a moment: tired, in a cell, nowhere to be
           ("gus_bunk_push", 0.4, None),            # leans forward and pushes up off the mattress
+          ("gus_bunk_lift", 0.25, None),           # weight onto his feet, hips lifting
           ("gus_bunk_rise", 0.3, None)]            # nearly up
-BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_push", 0.35, None),
+BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_lift", 0.25, None), ("gus_bunk_push", 0.35, None),
             ("gus_sit_edge", 1.2, None),            # the weight going down onto a two-inch mattress on steel
             ("gus_bunk_swing", 0.4, None), ("gus_bunk_elbow", 0.45, None)]
 STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)
@@ -1630,7 +1631,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
         ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
-        ("gus_sit_edge", 318, 661.3, 74, 123, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
+        ("gus_sit_edge", 319, 661.3, 67, 122, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
         ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),
@@ -1771,16 +1772,17 @@ add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
 ], visible=False, color=PERSON,
         sprite=sp("drone_flyin", 325, 100, 32, 8, loop=False)))
 # Dunleavy and Kroll outside the bars, each his own sprite, idle loop and hotspot (build_props.py shower_guards; owner,
-# Dec 5 2026): a Look names the one you clicked; everything else answers like the bars (Hand/Talk: "Done?")
-add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 854, 706.7, 76, 288, [
+# Dec 5 2026), grown men at Gus's size or bigger (Dec 7 2026: Dunleavy 125 game px,
+# Kroll 133 on his own sheet, Gus 120): a Look names the one you clicked; everything else answers like the bars (Hand/Talk: "Done?")
+add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 864, 712, 84, 333, [
     I("look", M("Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might."), [F("knows_debt"), NF("bribed")]),
     I("look", M("Dunleavy, looking rested. Paid men sleep."), [F("bribed")]),
     *answers_like("shower_bars"),
-], color=PERSON, sprite=sp("shower_dunleavy", 46, 108, 20, 2)))
-add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 926, 706.7, 68, 293, [
+], color=PERSON, sprite=sp("shower_dunleavy", 56, 125, 20, 2)))
+add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 926, 704, 64, 355, [
     I("look", M("Kroll, tapping his baton on his palm, staring at me like I owe him money."), [F("knows_debt")]),
     *answers_like("shower_bars"),
-], color=PERSON, sprite=sp("shower_kroll", 34, 110, 20, 2)))
+], color=PERSON, sprite=sp("shower_kroll", 34, 133, 20, 2)))
 
 # contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
 # (not Dunleavy: he stands outside the gate, feet hidden by its bottom rail, and a shadow on the cage floor floated in front of it)
@@ -1888,7 +1890,8 @@ EDGE_OK = {
     "shoes_in_slot": ["top", "left", "right"],     # only what the slot's opening shows of him
     "kroll_in_slot": ["top", "left", "right"], "dunleavy_in_slot": ["top", "left", "right"],
     "drone_flyin": ["top", "right"],               # flies in and out past the frame
-    "shower_dunleavy": ["left", "right"], "shower_kroll": ["left", "right"],   # each cut to his own slice of the corridor
+    "shower_dunleavy": ["left", "right"], "shower_kroll": ["top", "left", "right"],   # each cut to his own slice of the corridor
+                                                   # (Kroll's crown is under the gate's crossbar, drawn in front of him)
     "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
     "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
     "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table

@@ -57,7 +57,7 @@ scripts' old copies (every output compared byte for byte, Dec 2026).
 | `build_helmet_anchors.py` | the cleaned idle, walk and talk sheets, both helmets | `sprites/helmet_worn.png`, `helmet_worn_back.png`, `scripts/helmet_wearable.json` (the head point per frame and the helmet's `wearable`, read by `first_floor/`) |
 | `build_eva_v3.py` | `intro/sprites/raw/v3/*.webp` | `intro/sprites/eva_{float,rail,turn,cutscene}_v3.png`, `eva_rail_v3.json` |
 | `build_eva_tune.py` | `intro/sprites/raw/eva_tune_raw.webp` | `intro/sprites/eva_tune.png` |
-| `build_intro_v2_sprites.py` | `intro/sprites/raw/*.webp`, `intro/backgrounds/intro_panel{,_empty}.webp` | `intro/sprites/eva_drift.png`, `eva_panel_*.png`, `harvester_edge.png`, `panel_door.png` |
+| `build_intro_v2_sprites.py` | `intro/sprites/raw/harvester_edge.webp`, `intro/backgrounds/intro_panel{,_empty}.webp` | `intro/sprites/harvester_edge.png`, `panel_door.png` |
 | `build_intro_sprites.py` | `intro/sprites/raw/<sprite>_<frame>.*` | `intro/sprites/specimen_limp.png`, `pod_float.png` (the abduction cutscene) |
 | `gut_panel.py` | `intro/backgrounds/intro_panel_empty.webp` | `intro/backgrounds/intro_panel_gutted.webp` |
 | `extract_glyphs.py` | `closeups/cataloguer_specimens.webp` | `ui/glyph_*.png` (keypad keys: the code traced from the painting, decoys drawn) |
@@ -81,7 +81,6 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | `build_player_idle.py <gemini look frame>` | the idle loop (breathing plus a glance) from the base frame and a Gemini edit |
 | `build_rope_sheet.py` | `sprites/raw/rope_hang_*.png` → `sprites/character_rope.png`; copy it to `sprites/source/` before `clean_player_sprites.py` |
 | `merge_bg_edit.py` | merges one Nano Banana edit into its original painting, only the edited area (aligned by ORB + RANSAC): the command line of `tools/advkit/edits.py` (tests in `tools/advkit/tests/test_edits.py`) |
-| `build_walkthrough_images.py <shots> walkthrough` | the walkthrough's screenshots, deck map and (v3) maze diagram from `vent_maze_grid.json` |
 
 ## Audio and voices
 
@@ -100,8 +99,7 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 
 ## Data files
 
-`vent_maze_v6_grid.json` (the maze layout; read by the maze build, the map and the footsteps), `vent_maze_grid.json`
-(the retired v3 layout; still read by `build_walkthrough_images.py`), `voice_guide.md` (how the pilot talks: length, tone, what to keep), `voice_cues_intro.json`,
+`vent_maze_v6_grid.json` (the maze layout; read by the maze build, the map and the footsteps), `voice_guide.md` (how the pilot talks: length, tone, what to keep), `voice_cues_intro.json`,
 `voice_cues_upstairs.json` (ElevenLabs acting cues), `hub_screens.json`, `hub_override_cap.json`, `grappling_line.json`, `helmet_wearable.json`, `floors.json` (the walking floors traced from `backgrounds/floor_masks/` by `build_floor_masks.py`).
 
 ## Experiments and tests

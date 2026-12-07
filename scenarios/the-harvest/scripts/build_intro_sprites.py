@@ -20,13 +20,11 @@ RAW = 'intro/sprites/raw'
 SHEETS = {
     'pod_float': ('blue', ['base', 'a', 'b'], 0.5, 'feet'),
     'specimen_limp': ('blue', ['base', 'a'], 0.5, 'none'),
-    # every spacesuit pose is an edit of one base, so they share one sheet (frame indices in the JSON);
-    # frames marked optional are appended when their raw files exist
-    'eva': ('green', ['work', 'glance', 'alarm', 'tumble', 'limp'], 0.5, 'none'),
 }
-OPTIONAL = {'eva': ['float', 'float_wave', 'float_look']}
-# pixels past this x (in raw frame pixels) are cut: Gemini paints a bit of the satellite at the right edge
-CLIP_RIGHT = {'eva': 960}
+# (the old spacesuit sheet, intro/sprites/eva.png, is retired: the pilot's poses are build_eva_v3.py's)
+OPTIONAL = {}
+# pixels past this x (in raw frame pixels) are cut, per sheet
+CLIP_RIGHT = {}
 
 def load(name):
     for ext in ('png', 'webp', 'jpg'):
