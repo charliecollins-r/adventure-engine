@@ -1037,7 +1037,7 @@ After the intro, `setting.wake` stages the opening: `EyeOpenTransition` holds bl
 
 ## Implementation Status
 
-Usage is counted across the three showcase scenarios: **H**arvest, **T**illy, **I**solation (the older design-era scenarios are archived in `archive/scenarios/`).
+Usage is counted across the three showcase scenarios: **H**arvest, **T**illy, **I**solation.
 
 ### Conditions
 

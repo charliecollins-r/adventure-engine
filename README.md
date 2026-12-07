@@ -316,14 +316,11 @@ tools/                  validator, soft-lock search, packager, preview, playthro
 docs/                   schema reference, art guide, hotspot and walking guides, architecture, build log
 .claude/skills/         the agent guide (scenario-builder) and the review-dashboard skill
 reviews/                the six-persona review panel's scores, saved as data
-archive/                early scenario designs, kept for reference (not maintained)
 server/                 Spring Boot prototype, unused by the game
 ADVENTURE_BUILDER.md    the builder's guide
 TECHNICAL_DEEP_DIVE.md  engine internals
 CLAUDE.md               project bible for AI agents
 ```
-
-Fourteen early scenario designs from the project's first weeks are in [`archive/scenarios/`](archive/README.md). They have no art, predate most of the engine and are not listed in the menu.
 
 ---
 

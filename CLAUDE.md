@@ -81,7 +81,6 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── tilly-and-the-attic-door/ ← Kids' one-room escape
 │   └── isolation/                ← Pixel-art prison break (floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
 │       (each: scenario.json, design.md, backgrounds/, sprites/, items/, audio/, covers/, scripts/ with make.py + README.md)
-├── archive/scenarios/            ← The older design-era scenarios (no art; moved out of scenarios/)
 ├── docs/
 │   ├── SCENARIO_SCHEMA.md        ← THE schema spec: full JSON reference, patterns
 │   ├── ARCHITECTURE.md           ← Engine architecture (diagrams in docs/images/)
@@ -265,7 +264,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 | Tilly and the Attic Door | `scenarios/tilly-and-the-attic-door/` | Kids' one-room escape, complete | Generator `scripts/build_scenario.py` |
 | Isolation | `scenarios/isolation/` | Pixel-art prison break, art in, voices in progress | Generator `scripts/build_scenario.py` |
 
-**Archived**: the fourteen older design-era scenarios (The Wizard's Apprentice, The Lighthouse Keeper, The Last Signal, Pressure Point, The Seance Room, The Memory Dealer, The Abandoned Ward, The Defector's Gambit, The Taxidermist, The Butcher's Debt, The Dollmaker's Workshop, The Pharaoh's Architect, and the design-only Blackwood Manor and The Clockmaker's Secret) are being moved to `archive/scenarios/`. They have no art, use old verb mappings, and are not maintained or listed in the menu. A reference one-room escape for agents lives in `.claude/skills/scenario-builder/examples/snowbound-observatory/`.
+**Retired**: the fourteen older design-era scenarios (no art, old verb mappings, never in the menu) were removed in the v0.1.0 tidy-up; they remain in git history before that release. A reference one-room escape for agents lives in `.claude/skills/scenario-builder/examples/snowbound-observatory/`.
 
 ---
 
