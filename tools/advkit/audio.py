@@ -33,7 +33,7 @@ radio line (a voice over a speaker); "comms" is the hero on his own helmet radio
                  said by someone not the hero)
     effect      about -18 (-23 to -15)       0.5              -29 to -21
     room bed    -20 alone, -30 under music   0.35             -40 to -28
-    music       -20 to -26                   music_volume     -38 to -28 (Tilly -34 at 0.2, Isolation about -33)
+    music       -20 to -26                   music_volume     -38 to -28 (Tilly -34 at 0.2, Blackmarsh about -33)
     footsteps   -24 (sfx.save_short)         volume 0.35-0.5  -42 to -27 (the owner halved The Harvest's, Dec 2026)
 """
 import os

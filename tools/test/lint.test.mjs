@@ -191,7 +191,7 @@ test('the validator runs the lint checks and still passes a clean fixture', () =
 });
 
 // --showcase runs the media checks as part of the gate: a pixel-art painting that is not drawn in whole game pixels
-// is an error (it once shipped past a green validator: Isolation's ending marsh, 64% flat blocks)
+// is an error (it once shipped past a green validator: Blackmarsh's ending marsh, 64% flat blocks)
 test('--showcase: a soft pixel-art painting is an error', () => {
   const d = mkdtempSync(join(tmpdir(), 'showcase-'));
   // a 32x24 painting for a 16x12 game: a smooth gradient (soft) fails, hard 2x2 blocks pass
@@ -442,10 +442,10 @@ test('stand spot: the port of walkable.ts finds the engine\'s floor points and f
     bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
   const W = createRequire(out)(out);
   const ss = await import('../lint/stand-spot.mjs');
-  const iso = JSON.parse(readFileSync(join(ROOT, 'scenarios/isolation/scenario.json'), 'utf8'));
+  const blackmarsh = JSON.parse(readFileSync(join(ROOT, 'scenarios/blackmarsh/scenario.json'), 'utf8'));
   let n = 0, seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (const v of iso.views) {
+  for (const v of blackmarsh.views) {
     if (!v.walk_area?.floor) continue;
     for (let i = 0; i < 40; i++) {
       const p = { x: rnd() * 960, y: rnd() * 720 };
@@ -577,7 +577,7 @@ test('delay after a pose: a delay_then as long as a traverse or play_pose beside
   const { check } = await import('../lint/delay-after-pose.mjs');
   const sc = clone(BASE);
   const gate = sc.objects.find((o) => o.id === 'gate');
-  // Isolation's escape: a 1.3 s traverse, then a delay_then of 1.3 s to hide him
+  // Blackmarsh's escape: a 1.3 s traverse, then a delay_then of 1.3 s to hide him
   gate.interactions = [{ verb: 'move', when: [], then: [
     { type: 'traverse', path: [[330, 606], [342, 578]], seconds: 1.3 },
     { type: 'delay_then', seconds: 1.3, effects: [{ type: 'set_flag', flag: 'out', value: 'true' }] },

@@ -12,7 +12,7 @@ real recordings in where it has them, and saves mastered files. Python 3 with Nu
 
 Every recipe returns a mono NumPy array at 44.1 kHz. `at()` places a sound in a loop, `far=True` there makes it sound
 down a corridor (duller, thinner, an echo), `load()` reads a recording, `save()` masters and writes an MP3.
-See the effects in scenarios/isolation/scripts/make_audio.py for every recipe in use.
+See the effects in scenarios/blackmarsh/scripts/make_audio.py for every recipe in use.
 """
 import json, os, subprocess, tempfile
 import numpy as np

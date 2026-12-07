@@ -72,7 +72,7 @@ def save(img, path):
 def key_blue(rgb, b_min=140, margin=90):
     """Figure mask (True = figure) for art on a pure #0000FF screen. A pixel is screen when
     b > b_min and b - r > margin and b - g > margin. Lower `margin` keys more of the blue fringe but starts to eat
-    blue clothing; the default is what Isolation and The Harvest use."""
+    blue clothing; the default is what Blackmarsh and The Harvest use."""
     rgb = np.asarray(rgb).astype(int)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     screen = (b > b_min) & (b - r > margin) & (b - g > margin)
@@ -446,7 +446,7 @@ def pixelate(rgb, low=(480, 270), out=(1920, 1080), colours=48, pal=None, allow_
     existing PIL palette `pal`), then blow up with hard square pixels to `out`. Returns an RGB array.
 
     NOT for pictures that are already pixel art (every Gemini "VGA pixel art" picture is): averaging mixes their
-    cells and the game looks blurry (Isolation's first version). Read those on their own grid with advkit.pixgrid.
+    cells and the game looks blurry (Blackmarsh's first version). Read those on their own grid with advkit.pixgrid.
     Refuses to run unless allow_average=True, so nobody reaches for it by mistake."""
     if not allow_average:
         raise ValueError("pixelate() averages; pixel-art pictures are read on their own grid with advkit.pixgrid "
@@ -895,7 +895,7 @@ def motes(size, count=7, frames=16, colour=(255, 244, 214), alpha=150, seed=0, o
     """Dust turning in a shaft of light (or snow at a window, spores, embers: pick `colour`): `count` single-pixel
     specks in a box of `size` (w, h), each circling slowly on its own small orbit (up to `orbit` px) and winking out
     one frame in eight. Seeded, so a rebuild makes the same sheet. `specks` places them by hand instead: a list of
-    (x, y, orbit_x, orbit_y, phase, twinkle offset 0-7) (Isolation's cell dust)."""
+    (x, y, orbit_x, orbit_y, phase, twinkle offset 0-7) (Blackmarsh's cell dust)."""
     w, h = size
     if specks is None:
         rng = np.random.default_rng(seed)

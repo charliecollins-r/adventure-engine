@@ -126,10 +126,10 @@
  *    cut), or can only come back through a move that sets the variable first (the night that refills the tray), is
  *    set to one fixed value: states that differ only in it behave the same move for move (a bisimulation), so the
  *    soft-locks, the deaths and the shortest win are unchanged. Each guard variable's value graph is checked on every
- *    move; a variable caught off its graph loses it and the search starts over. The clock itself (Isolation's time and
+ *    move; a variable caught off its graph loses it and the search starts over. The clock itself (Blackmarsh's time and
  *    sched) is read everywhere and never retires: no reduction that keeps the shortest win exact can merge two days
  *    (see "retired variables" below).
- * On Isolation's drop day → win segment they take 1.88 M states to 37.5 k (0 soft-locks, the same 20-step win and 5
+ * On Blackmarsh's drop day → win segment they take 1.88 M states to 37.5 k (0 soft-locks, the same 20-step win and 5
  * deaths either way). tools/test/softlock-search-reductions.test.mjs checks the answers match with them off.
  * The counts of states and soft-locked states are of the smaller graph, so compare them only between runs with the
  * same switches.
@@ -143,7 +143,7 @@
  * Only the running is skipped, never an edge, so the states, edges, soft-locks, deaths and shortest win are exactly the
  * plain search's: the output is the same line for line (tools/test/softlock-search-por.test.mjs checks it, and
  * --check-por runs every skipped move to prove it on a real scenario). The state count doesn't drop (sleep sets keep
- * every state); the time does: on Isolation's drop day → win segment it skips 54% of the moves and the search takes 35%
+ * every state); the time does: on Blackmarsh's drop day → win segment it skips 54% of the moves and the search takes 35%
  * less time. Off when meters are on (every move changes them; --ignore-meters lets moves commute).
  *
  * Memory: a state is stored as a few dozen bytes (each tracked variable as a small number, items and visibilities

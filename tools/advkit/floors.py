@@ -1,7 +1,7 @@
 """advkit.floors: walkable floors from a floor mask, the mask itself made by an agent or painted by the owner, and a
 numeric check of a floor against it.
 
-Eyeballing a floor is the step agents get wrong (Isolation's first floors were too generous and the owner drew the
+Eyeballing a floor is the step agents get wrong (Blackmarsh's first floors were too generous and the owner drew the
 cell's himself). A mask is something a script can read exactly, and there are two ways to get one; both give the same
 file, the room painting with its open floor pure magenta (#FF00FF), kept in backgrounds/floor_masks/<view>.png:
 
@@ -24,7 +24,7 @@ file, the room painting with its open floor pure magenta (#FF00FF), kept in back
 
 A mask may be the whole painting with the floor in magenta (anything near #FF00FF counts) or a black-and-white
 mask (white = floor), at any size. It is scaled to the 960x720 space the way the engine draws a background (json_x =
-img_x * 960 / W, json_y = img_y * 720 / H). Needs OpenCV (cv2), SciPy, NumPy and Pillow. Isolation's
+img_x * 960 / W, json_y = img_y * 720 / H). Needs OpenCV (cv2), SciPy, NumPy and Pillow. Blackmarsh's
 scripts/build_floors.py is the worked example (every room, a sidecar floors.json the generator reads).
 """
 import numpy as np

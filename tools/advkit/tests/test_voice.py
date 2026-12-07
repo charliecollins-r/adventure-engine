@@ -254,7 +254,7 @@ class Level(unittest.TestCase):
         self.assertEqual(msgs, [])
 
     def test_the_old_one_pass_miss_is_caught(self):
-        # 2.2 LU shaved at any gain: one pass would ship -18.2 (Isolation's c_toilet clips, round 8)
+        # 2.2 LU shaved at any gain: one pass would ship -18.2 (Blackmarsh's c_toilet clips, round 8)
         got, passes, _ = self.run_level(-25.0, lambda g: 2.2)
         self.assertLessEqual(abs(got + 16.0), 0.5)
         self.assertEqual(passes, 2)

@@ -1,0 +1,346 @@
+{
+  "scenario": "blackmarsh",
+  "title": "Blackmarsh Supermax",
+  "date": "2026-12-04",
+  "commit": "37c9eaf",
+  "round": 7,
+  "status": "red",
+  "why": "Round 7: three of six ready, Critic 8.0, average 7.75 (self-scored). Holding it back: voices outside the cell and the guards from behind (owner), the first day's proof is bounded, the generator's voice chains predate sequence.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.0,
+      "potential": 8.6,
+      "ready": true,
+      "verdict": "Yes: the escape reads like a short story you play, with a real ending at the marsh and a conscience beat when you sell Shoes's radio; the silence outside the cell is what keeps it from higher.",
+      "improvements": [
+        {
+          "title": "Voice the rooms outside the cell",
+          "needs_owner": true,
+          "effort": "M",
+          "summary": "The cell is fully voiced, but the yard (8 of 77 lines), showers (5 of 48), chow hall (4 of 50) and the pipe chase (7 of 50) are almost silent, so the game goes quiet the moment Gus leaves his cell.",
+          "where": "Yard, showers, chow hall, pipe chase (python3 tools/advkit/voice.py --report scenarios/blackmarsh/scenario.json lists every unvoiced line)",
+          "fix": "Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+          "prompt_label": "Recording list",
+          "prompt": "Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order.",
+          "attach": [
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/chow-hall.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+          "gain": 0.35,
+          "detail": "voice.py --report: 532 of 831 unique lines voiced (64%); cell 260/334, cell_night 248/272, yard 8/77, showers 5/48, chow_hall 4/50, chase 5/37, chase_dark 2/13. Six takes (the win line and five payoff lines) are already recorded in ElevenLabs and wait for the owner's go after the trailer."
+        },
+        {
+          "title": "Dunleavy turns his back when he's paid",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "Paid, Dunleavy now smokes, but he still faces the cage; the words say he stares off at the pines.",
+          "where": "Yard: dunleavy_smoke (build_props.py, build_scenario.py); tour/yard-unbribed.png vs tour/yard-bribed.png",
+          "fix": "The owner makes a back-turned smoking sheet; the agent keys it, redraws the gate rails and chain-link over him like now, and swaps it in on bribed yard days.",
+          "prompt_label": "Prompt (Gemini): Dunleavy from behind, smoking",
+          "prompt": "Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate on the left of the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers.",
+          "attach": [
+            {
+              "label": "Dunleavy at his true size in the yard",
+              "path": "art_refs/ref_p5_dunleavy_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "His current sheet (same man, front view)",
+              "path": "sprites/raw/dunleavy_smoke_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/yard-bribed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet in the chat. The agent keys it in build_props.py on its own pixel grid (scale 2.0), redraws the gate over him, shows it when bribed on yard days, runs make.py art scenario check --strict and re-captures tour/yard-bribed.",
+          "gain": 0.1,
+          "detail": "Bribed and unbribed are the same figure."
+        },
+        {
+          "title": "The shower guards from behind",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "Dunleavy and Kroll face the camera while the line says they're too busy with each other to look my way.",
+          "where": "Showers: shower_guards (build_props.py); tour/showers-before.png",
+          "fix": "The owner makes the two guards seen from behind; the agent keys it and draws it behind the painted bars in place of shower_guards.",
+          "prompt_label": "Prompt (Gemini): the two guards from behind",
+          "prompt": "Pixel-art game sprite in the exact style of the attached shower guards sprite: early-1990s VGA pixel art, hard visible pixels, limited palette, dark outlines, the same size and proportions. Two prison guards in grey uniforms standing side by side, seen from BEHIND and turned away from the viewer, heads tilted toward each other as if talking quietly. The left one is heavyset and balding with grey hair (Dunleavy). The right one is taller and broad-shouldered with a dark crew cut and a flashlight on his belt (Kroll). Upper bodies to just below the belt. Solid pure #0000FF blue background, with no blue anywhere on the figures. No cast shadow, no bars, no other objects, no text, no numbers, no labels.",
+          "attach": [
+            {
+              "label": "The guards as they are now (style, size)",
+              "path": "sprites/shower_guards.png",
+              "role": "attach"
+            },
+            {
+              "label": "The showers room",
+              "path": "backgrounds/showers.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/showers-before.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop it in the chat. The agent keys and grid-reads it and draws it behind the showers' painted bars in place of shower_guards.",
+          "gain": 0.1,
+          "detail": "They face the camera while 'too busy to look my way'."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.0,
+      "potential": 8.3,
+      "ready": true,
+      "verdict": "Recommend: fair clues, warned deaths, two honest ways to buy the guard, and now the radio trade says what it costs before you make it.",
+      "improvements": [
+        {
+          "title": "Dunleavy turns his back when he's paid",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "Paid, Dunleavy now smokes, but he still faces the cage; the words say he stares off at the pines.",
+          "where": "Yard: dunleavy_smoke (build_props.py, build_scenario.py); tour/yard-unbribed.png vs tour/yard-bribed.png",
+          "fix": "The owner makes a back-turned smoking sheet; the agent keys it, redraws the gate rails and chain-link over him like now, and swaps it in on bribed yard days.",
+          "prompt_label": "Prompt (Gemini): Dunleavy from behind, smoking",
+          "prompt": "Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate on the left of the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers.",
+          "attach": [
+            {
+              "label": "Dunleavy at his true size in the yard",
+              "path": "art_refs/ref_p5_dunleavy_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "His current sheet (same man, front view)",
+              "path": "sprites/raw/dunleavy_smoke_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/yard-bribed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet in the chat. The agent keys it in build_props.py on its own pixel grid (scale 2.0), redraws the gate over him, shows it when bribed on yard days, runs make.py art scenario check --strict and re-captures tour/yard-bribed.",
+          "gain": 0.1,
+          "detail": "Bribed and unbribed are the same figure."
+        },
+        {
+          "title": "Voice the rooms outside the cell",
+          "needs_owner": true,
+          "effort": "M",
+          "summary": "The cell is fully voiced, but the yard (8 of 77 lines), showers (5 of 48), chow hall (4 of 50) and the pipe chase (7 of 50) are almost silent, so the game goes quiet the moment Gus leaves his cell.",
+          "where": "Yard, showers, chow hall, pipe chase (python3 tools/advkit/voice.py --report scenarios/blackmarsh/scenario.json lists every unvoiced line)",
+          "fix": "Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+          "prompt_label": "Recording list",
+          "prompt": "Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order.",
+          "attach": [
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/chow-hall.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+          "gain": 0.35,
+          "detail": "voice.py --report: 532 of 831 unique lines voiced (64%); cell 260/334, cell_night 248/272, yard 8/77, showers 5/48, chow_hall 4/50, chase 5/37, chase_dark 2/13. Six takes (the win line and five payoff lines) are already recorded in ElevenLabs and wait for the owner's go after the trailer."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.0,
+      "potential": 8.5,
+      "ready": true,
+      "verdict": "Yes: the cell carries me through the first ten minutes and the marsh made me grin; outside the cell it goes quiet, which is the one thing I'd change.",
+      "improvements": [
+        {
+          "title": "Voice the rooms outside the cell",
+          "needs_owner": true,
+          "effort": "M",
+          "summary": "The cell is fully voiced, but the yard (8 of 77 lines), showers (5 of 48), chow hall (4 of 50) and the pipe chase (7 of 50) are almost silent, so the game goes quiet the moment Gus leaves his cell.",
+          "where": "Yard, showers, chow hall, pipe chase (python3 tools/advkit/voice.py --report scenarios/blackmarsh/scenario.json lists every unvoiced line)",
+          "fix": "Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+          "prompt_label": "Recording list",
+          "prompt": "Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order.",
+          "attach": [
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/chow-hall.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+          "gain": 0.35,
+          "detail": "voice.py --report: 532 of 831 unique lines voiced (64%); cell 260/334, cell_night 248/272, yard 8/77, showers 5/48, chow_hall 4/50, chase 5/37, chase_dark 2/13. Six takes (the win line and five payoff lines) are already recorded in ElevenLabs and wait for the owner's go after the trailer."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.8,
+      "potential": 8.5,
+      "ready": false,
+      "verdict": "The package tells the truth about itself (design.md checked against the JSON, the README proves in one command and says honestly which leg is bounded); still not the model a new builder should copy while the voice chains are generator plumbing and the first day is not proved.",
+      "improvements": [
+        {
+          "title": "Split the first day so the proof finishes",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "make.py prove runs --milestones in one command and the guide now explains day loops, but the first segment (the start to the kite read) still stops at its 7 M cap: bounded, not proved.",
+          "where": "scripts/make.py MILESTONES, setting.dev_skip (build_scenario.py)",
+          "fix": "Add a dev_skip shortcut at the first night (cell_night, the first day's must-haves in the pocket) so the first segment splits in two under about 2 M states each; re-run make.py prove.",
+          "detail": "Add two mid-point dev_skip shortcuts (after the phone to Preacher; after the pencil) and prove the four short legs exhaustively; switch make.py prove to softlock-search --milestones."
+        },
+        {
+          "title": "Voice chains should use the engine's sequence effect",
+          "gain": 0.3,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "The engine now holds an after_voice beat for a line said inside a conditional_effect branch (tested), which was the blocker; the generator's 37 say-flag delay_then chains still predate sequence and time themselves from clip lengths.",
+          "where": "build_scenario.py _chain/_chain_all; SCENARIO_SCHEMA → sequence",
+          "fix": "Rewrite _chain in build_scenario.py to emit sequence beats (in_view for chains with no deeds, after_voice instead of clip seconds, BEAT silences as wait beats); rebuild, play, prove.",
+          "detail": "Emit `sequence` with `after_voice` beats instead of say-flag delay chains; delete _chain's timing table. The showcase then teaches the current recipe."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.7,
+      "potential": 8.5,
+      "ready": false,
+      "verdict": "One crisp look and every figure grounded (the floating shadow is gone, the bed loudness rule is one rule); what remains is the owner's: voices outside the cell and the guards seen from behind.",
+      "improvements": [
+        {
+          "title": "Voice the rooms outside the cell",
+          "needs_owner": true,
+          "effort": "M",
+          "summary": "The cell is fully voiced, but the yard (8 of 77 lines), showers (5 of 48), chow hall (4 of 50) and the pipe chase (7 of 50) are almost silent, so the game goes quiet the moment Gus leaves his cell.",
+          "where": "Yard, showers, chow hall, pipe chase (python3 tools/advkit/voice.py --report scenarios/blackmarsh/scenario.json lists every unvoiced line)",
+          "fix": "Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+          "prompt_label": "Recording list",
+          "prompt": "Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order.",
+          "attach": [
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/chow-hall.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+          "gain": 0.35,
+          "detail": "voice.py --report: 532 of 831 unique lines voiced (64%); cell 260/334, cell_night 248/272, yard 8/77, showers 5/48, chow_hall 4/50, chase 5/37, chase_dark 2/13. Six takes (the win line and five payoff lines) are already recorded in ElevenLabs and wait for the owner's go after the trailer."
+        },
+        {
+          "title": "The shower guards from behind",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "Dunleavy and Kroll face the camera while the line says they're too busy with each other to look my way.",
+          "where": "Showers: shower_guards (build_props.py); tour/showers-before.png",
+          "fix": "The owner makes the two guards seen from behind; the agent keys it and draws it behind the painted bars in place of shower_guards.",
+          "prompt_label": "Prompt (Gemini): the two guards from behind",
+          "prompt": "Pixel-art game sprite in the exact style of the attached shower guards sprite: early-1990s VGA pixel art, hard visible pixels, limited palette, dark outlines, the same size and proportions. Two prison guards in grey uniforms standing side by side, seen from BEHIND and turned away from the viewer, heads tilted toward each other as if talking quietly. The left one is heavyset and balding with grey hair (Dunleavy). The right one is taller and broad-shouldered with a dark crew cut and a flashlight on his belt (Kroll). Upper bodies to just below the belt. Solid pure #0000FF blue background, with no blue anywhere on the figures. No cast shadow, no bars, no other objects, no text, no numbers, no labels.",
+          "attach": [
+            {
+              "label": "The guards as they are now (style, size)",
+              "path": "sprites/shower_guards.png",
+              "role": "attach"
+            },
+            {
+              "label": "The showers room",
+              "path": "backgrounds/showers.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/showers-before.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop it in the chat. The agent keys and grid-reads it and draws it behind the showers' painted bars in place of shower_guards.",
+          "gain": 0.1,
+          "detail": "They face the camera while 'too busy to look my way'."
+        },
+        {
+          "title": "Dunleavy turns his back when he's paid",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "Paid, Dunleavy now smokes, but he still faces the cage; the words say he stares off at the pines.",
+          "where": "Yard: dunleavy_smoke (build_props.py, build_scenario.py); tour/yard-unbribed.png vs tour/yard-bribed.png",
+          "fix": "The owner makes a back-turned smoking sheet; the agent keys it, redraws the gate rails and chain-link over him like now, and swaps it in on bribed yard days.",
+          "prompt_label": "Prompt (Gemini): Dunleavy from behind, smoking",
+          "prompt": "Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate on the left of the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers.",
+          "attach": [
+            {
+              "label": "Dunleavy at his true size in the yard",
+              "path": "art_refs/ref_p5_dunleavy_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "His current sheet (same man, front view)",
+              "path": "sprites/raw/dunleavy_smoke_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r6/tour/yard-bribed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet in the chat. The agent keys it in build_props.py on its own pixel grid (scale 2.0), redraws the gate over him, shows it when bribed on yard days, runs make.py art scenario check --strict and re-captures tour/yard-bribed.",
+          "gain": 0.1,
+          "detail": "Bribed and unbribed are the same figure."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 7.0,
+      "potential": 8.0,
+      "ready": false,
+      "verdict": "A little better: the milestone guide now says how to split a day-loop game and the engine removed the last blocker to sequence chains; a fresh agent copying Blackmarsh would still learn the say-flag delay chains, and one proof leg is still bounded.",
+      "improvements": [
+        {
+          "title": "Voice chains should use the engine's sequence effect",
+          "gain": 0.3,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "The engine now holds an after_voice beat for a line said inside a conditional_effect branch (tested), which was the blocker; the generator's 37 say-flag delay_then chains still predate sequence and time themselves from clip lengths.",
+          "where": "build_scenario.py _chain/_chain_all; SCENARIO_SCHEMA → sequence",
+          "fix": "Rewrite _chain in build_scenario.py to emit sequence beats (in_view for chains with no deeds, after_voice instead of clip seconds, BEAT silences as wait beats); rebuild, play, prove.",
+          "detail": "Emit `sequence` with `after_voice` beats instead of say-flag delay chains; delete _chain's timing table. The showcase then teaches the current recipe."
+        },
+        {
+          "title": "Split the first day so the proof finishes",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "make.py prove runs --milestones in one command and the guide now explains day loops, but the first segment (the start to the kite read) still stops at its 7 M cap: bounded, not proved.",
+          "where": "scripts/make.py MILESTONES, setting.dev_skip (build_scenario.py)",
+          "fix": "Add a dev_skip shortcut at the first night (cell_night, the first day's must-haves in the pocket) so the first segment splits in two under about 2 M states each; re-run make.py prove.",
+          "detail": "Add two mid-point dev_skip shortcuts (after the phone to Preacher; after the pencil) and prove the four short legs exhaustively; switch make.py prove to softlock-search --milestones."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Voice the rooms outside the cell (critic, +0.35, needs the owner): Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+    "Voice the rooms outside the cell (veteran, +0.35, needs the owner): Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+    "Voice the rooms outside the cell (casual, +0.35, needs the owner): Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line."
+  ],
+  "owner_asks": [
+    "Voice the rooms outside the cell (critic). Recording list: Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order. Attach, in order:  Then: Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+    "Dunleavy turns his back when he's paid (critic). Prompt (Gemini): Dunleavy from behind, smoking: Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate on the left of the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers. Attach, in order: Dunleavy at his true size in the yard (art_refs/ref_p5_dunleavy_true_size.png); His current sheet (same man, front view) (sprites/raw/dunleavy_smoke_raw.webp) Then: Drop the sheet in the chat. The agent keys it in build_props.py on its own pixel grid (scale 2.0), redraws the gate over him, shows it when bribed on yard days, runs make.py art scenario check --strict and re-captures tour/yard-bribed.",
+    "The shower guards from behind (critic). Prompt (Gemini): the two guards from behind: Pixel-art game sprite in the exact style of the attached shower guards sprite: early-1990s VGA pixel art, hard visible pixels, limited palette, dark outlines, the same size and proportions. Two prison guards in grey uniforms standing side by side, seen from BEHIND and turned away from the viewer, heads tilted toward each other as if talking quietly. The left one is heavyset and balding with grey hair (Dunleavy). The right one is taller and broad-shouldered with a dark crew cut and a flashlight on his belt (Kroll). Upper bodies to just below the belt. Solid pure #0000FF blue background, with no blue anywhere on the figures. No cast shadow, no bars, no other objects, no text, no numbers, no labels. Attach, in order: The guards as they are now (style, size) (sprites/shower_guards.png); The showers room (backgrounds/showers.webp) Then: Drop it in the chat. The agent keys and grid-reads it and draws it behind the showers' painted bars in place of shower_guards."
+  ],
+  "panel_note": "No sub-agent tool was available in this session, so the six personas were written as six separate passes by the panel lead over the same captured material (play log, tour, script dump, audio facts, extras)."
+}

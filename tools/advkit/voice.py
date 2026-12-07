@@ -28,7 +28,7 @@ lines, the later ones must wait for the clip before them. Never hand-time that f
 `sequence` effect whose beats wait for the previous voice (`after_voice`), so a re-recorded take re-times itself and an
 unvoiced line waits its reading time; ordinary talk stays skippable (lock=False; lock=True for a staged moment).
 `queue_lines(scenario)` does it for every effect list with two or more voiced
-lines (the pass Isolation's generator wrote by hand as _chain). State changes run when the talk starts; only words,
+lines (the pass Blackmarsh's generator wrote by hand as _chain). State changes run when the talk starts; only words,
 sounds and staging wait, so leaving the room mid-talk drops words, never a flag or an item.
 
 Checks (`report`): which lines are voiced, which are not, which `voice` now points at a clip recorded for other words

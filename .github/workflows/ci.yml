@@ -70,8 +70,8 @@ jobs:
       - name: Docs drift lint
         run: node tools/check-docs.mjs
 
-      - name: Validate Isolation
-        run: node tools/validate-scenario.mjs scenarios/isolation/scenario.json
+      - name: Validate Blackmarsh
+        run: node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json
 
       - name: Validate Tilly and the Attic Door
         run: node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json

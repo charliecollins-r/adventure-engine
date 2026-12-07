@@ -787,7 +787,7 @@ def check_painted_hotspots(painted, scenario, view):
 
 # ── a day loop: parts of the day, a rotating schedule, nights ──────────────────────────────────────────────────
 class DayLoop:
-    """A multi-room game that runs on days (Isolation's pattern, declared once): each day goes through `slots`
+    """A multi-room game that runs on days (Blackmarsh's pattern, declared once): each day goes through `slots`
     (parts of the day, e.g. morning, evening, night), and the days rotate through `schedule` (what is on: yard day,
     shower day...). Two flags hold it: `time_flag` = the slot, `sched_flag` = today's schedule entry. Rooms and
     people open by slot and day (when()), the hero moves the clock on (to(), sleep()), and the status chip says

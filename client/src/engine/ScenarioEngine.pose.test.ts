@@ -132,7 +132,7 @@ describe('play_pose', () => {
 });
 
 /** A night cell: lying on the bunk (a hiding pose), then talking into the pipe (start_hiding with no pose plus a
- *  show_object of the kneel, as Isolation's generator writes it), or playing a kneel pose, or a dialogue in between. */
+ *  show_object of the kneel, as Blackmarsh's generator writes it), or playing a kneel pose, or a dialogue in between. */
 function nightCell(): Scenario {
   return {
     schema_version: '1.0', metadata: { id: 'one-hero', title: 'One hero' }, setting: { initial_view: 'cell' },

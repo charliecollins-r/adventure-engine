@@ -1,4 +1,4 @@
-"""The pilot's walk (four frames a direction: stride, pass, stride, pass on the side) on the standard method (the agent guide, "Walking: the standard method (Gus, Isolation)").
+"""The pilot's walk (four frames a direction: stride, pass, stride, pass on the side) on the standard method (the agent guide, "Walking: the standard method (Gus, Blackmarsh)").
 
 The side row is [side_stride_a, side_try2 1, side_try2 3, side_try2 1] (Dec 5 2026, later: side_try2 0's lunge, the
 front heel two boot-lengths ahead and the hips behind, replaced by the owner's short-step redraw): stride with the near leg in front,

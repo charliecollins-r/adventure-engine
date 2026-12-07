@@ -89,7 +89,7 @@ test('the walk-out: a traverse that leaves, then the win (hide_at_end, or a set_
   const tr = s.objects[0].interactions[1].then[0];
   delete tr.hide_at_end;
   assert.equal(status(s, /walks out at the end/).status, 'fail');
-  // Isolation's gate: the traverse, then a set_view to the ending room and the win in the same action
+  // Blackmarsh's gate: the traverse, then a set_view to the ending room and the win in the same action
   const win = tr.then.pop();
   s.objects[0].interactions[1].then.push({ type: 'delay_then', seconds: 1, effects: [{ type: 'set_view', view: 'end' }, win] });
   assert.equal(status(s, /walks out at the end/).status, 'pass');

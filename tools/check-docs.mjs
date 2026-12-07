@@ -29,7 +29,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const RETIRED = [
   [/pixelate\(rgb, low=\(384/, 'pixel art is read on its own grid with advkit.pixgrid (never averaged down to 384x216)'],
-  [/384\s*x\s*216 game pixels/i, "Isolation's rooms are 480x270 game pixels, read on the painting's own grid"],
+  [/384\s*x\s*216 game pixels/i, "Blackmarsh's rooms are 480x270 game pixels, read on the painting's own grid"],
   [/48 colou?rs, drawn 5x/i, 'no palette cut; drawn 4x (480x270 at 1920x1080)'],
   [/all drawn at scale 2\.5/, 'pixel-art sprites are drawn at scale 2.0 in a 480-wide game'],
   [/\bfive[- ](?:persona|panel reviewer|review persona)/i, 'the review panel has six personas (the AI Agent was added)'],

@@ -1,0 +1,558 @@
+{
+  "scenario": "blackmarsh",
+  "title": "Blackmarsh Supermax",
+  "date": "2026-12-03",
+  "commit": "ac205f7",
+  "round": 4,
+  "status": "red",
+  "why": "Three of five say ready (Critic 7.7, Veteran 7.8, Casual 7.8); Builder (7.5) and Art and Sound (7.4) hold out. The cell is now fully voiced and staged (the bunk opening, bedtime fade, sun stripe, Preacher's face), but the voices stop at the cell door, the ending has no picture, figures outside the cell have no shadows, the bribed guard shows no cigarette, and a state change inside a cancellable chained line can lose the step-down slip.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.7,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "Yes, I'd recommend it today: the cell now has a voice and a rhythm (waking on the bunk, the pipe, lights out, the fade to black), Preacher finally has a face, and the writing is the best on this engine; it stops short of 8 because the voices fall silent the moment you leave the cell and the ending is still words over a tunnel.",
+      "improvements": [
+        {
+          "title": "Paint the marsh at dawn for the ending",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "The last lines say Gus is out in the reeds at dawn, but the card sits over the dark pipe tunnel.",
+          "where": "The win (build_scenario.py, the win game_over: add image); tour/win-end-card.png",
+          "fix": "The owner makes the marsh picture. The agent reads it on its own pixel grid into closeups/win_marsh.webp and sets it as the win's game_over image, so the bright win card frames it.",
+          "prompt_label": "Prompt (Gemini): the marsh ending",
+          "prompt": "Pixel art game background in the exact style of the two attached pictures: a 1990 VGA point-and-click adventure, hard square pixels, a limited palette with Bayer dithering, dark outlines, no anti-aliasing, the same pixel size as the attached rooms. 16:9, 1920x1080. A flat salt marsh at first light seen from low down at the water's edge: in the foreground a rusted round outfall pipe mouth half sunk in reeds on the left, a trickle of water running out of it into the marsh. A man in an orange prison jumpsuit, seen from behind and small, wades away from the pipe through knee-high grey water toward the right, matching the size and pixel fidelity of the man in the second attached picture but drawn at about one third of the frame height. Far behind on the horizon, small and grey, the prison: a long concrete wall, razor wire, one guard tower with a dim searchlight. Above the man, a small black quadcopter drone banking against the sky. The sky is pale grey turning peach and gold at the horizon; the water reflects it. Mood: quiet, cold, earned freedom. No text, no labels, no numbers, no UI, no other people.",
+          "attach": [
+            {
+              "label": "Style: the yard and the pipe chase as they look in the game",
+              "path": "art_refs/ref_p1_marsh_style.png",
+              "role": "attach"
+            },
+            {
+              "label": "True size and look of Gus",
+              "path": "art_refs/ref_p2_gus_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card over the tunnel",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/win-end-card.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture in the chat. The agent crops it (never resamples), reads it on its own grid with pixgrid.py into closeups/win_marsh.webp, sets it as the win's game_over image in build_scenario.py, runs make.py scenario check --strict and re-captures tour/win-end-card.",
+          "gain": 0.4,
+          "detail": "Every panel has asked for it. The words are good ('Behind me, faint across the water, the six o'clock count siren starts to wail. One short.'), but the screen shows the boiler tunnel and then a card. A picture of him out is the payoff the whole game builds to."
+        },
+        {
+          "title": "Voice the 43 route lines outside the cell",
+          "needs_owner": true,
+          "effort": "M",
+          "summary": "Gus talks in every line in the cell, then goes silent in the yard, the showers, the chow hall and, worst, the ending.",
+          "where": "Yard, showers, chow hall, the pipe chase, item looks, the bunk's random sleep lines; list in the panel's route_unvoiced.json",
+          "fix": "Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+          "prompt_label": "Recording list",
+          "prompt": "Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order.",
+          "attach": [
+            {
+              "label": "Now: the unvoiced ending lines",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/win.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+          "gain": 0.35,
+          "detail": "The contrast is now the problem: 108 of 151 route lines are voiced, but the 43 that aren't are the outside world and the ending. The showers overhearing (the game's key clue) and the last three lines play in silence after an hour of a voice."
+        },
+        {
+          "title": "Show the bribe on screen until the new sprite exists",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "'Lights a cigarette and stares off at the pines' plays over a Dunleavy with no cigarette.",
+          "where": "Yard, dunleavy_smoke when bribed",
+          "fix": "Draw a small pixel cigarette ember and a curling smoke wisp at his mouth (a pass-through sprite shown on bribed yard days), so the line has something to point at even before the owner's back-turned sprite arrives.",
+          "detail": "Cheap, and it turns the yard's key beat from a sentence into a picture."
+        },
+        {
+          "title": "Dunleavy turns his back when he's paid",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "After the bribe Dunleavy is the same figure as before; the words say he smokes and stares at the pines, the picture doesn't.",
+          "where": "Yard: dunleavy_smoke (build_props.py, build_scenario.py); tour/yard-unbribed.png vs tour/yard-bribed.png",
+          "fix": "The owner makes a back-turned smoking sheet; the agent keys it, redraws the gate rails and chain-link over him like now, and swaps it in on bribed yard days.",
+          "prompt_label": "Prompt (Gemini): Dunleavy from behind, smoking",
+          "prompt": "Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate on the left of the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers.",
+          "attach": [
+            {
+              "label": "Dunleavy at his true size in the yard",
+              "path": "art_refs/ref_p5_dunleavy_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "His current sheet (same man, front view)",
+              "path": "sprites/raw/dunleavy_smoke_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: bribed",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/yard-bribed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet in the chat. The agent keys it in build_props.py on its own pixel grid (scale 2.0), redraws the gate over him, shows it when bribed on yard days, runs make.py art scenario check --strict and re-captures tour/yard-bribed.",
+          "gain": 0.15,
+          "detail": "The yard puzzle is 'the watcher looks away, and the guard does too'. The camera visibly turns; the guard should too."
+        },
+        {
+          "title": "The step-down slip can be lost",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "In the play log the Day 2 evening door says 'Nobody's opening that door again' and the chow hall is played from the wrong room.",
+          "where": "The morning lines (_MORNING_LINES) and the chain builder in build_scenario.py; play/log.md step 090",
+          "fix": "Make sure what the morning's later lines change (the chow privilege) still happens when the lines are cut short by leaving the cell.",
+          "detail": "The harness left the cell during the morning's lines and the slip never arrived. A player is held by the input lock, but a story beat this important shouldn't depend on it."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 7.8,
+      "potential": 8.6,
+      "ready": true,
+      "verdict": "Recommend: an honest chain with real clues (the book code you count yourself, the overheard debt, the camera's sweep), deaths warned first, and the door now says when it opens; still loses points for the step-down slip that can vanish and three points I couldn't find a route to.",
+      "improvements": [
+        {
+          "title": "Never lose the step-down slip",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "If the morning's lines are cut short by leaving the cell, the chow-hall privilege silently stays 'pending', and the evening door refuses.",
+          "where": "build_scenario.py: _MORNING_LINES inside the WAKE chain; play/log.md step 089-090",
+          "fix": "When a chained line's branch also changes state (a flag, an item), apply the state change even if the words are dropped; only the words should be cancellable.",
+          "detail": "Real players are held by lock_input, but a browser that refuses the voice releases the lock early and the same thing happens. The hint even says 'That slip in the morning was good news' when no slip came."
+        },
+        {
+          "title": "Point at the three points the route misses",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The winning route ends at 30 of 34 with no idea where the rest were.",
+          "where": "setting.max_score 34; the win card",
+          "fix": "Add one closing line or a status-chip line on the last night naming what's still open (a third chow trip, Shoes's radio money), or let the win card list the missed scores.",
+          "detail": "Sierra games told you the score; a missing 4 points without a clue nags a completionist."
+        },
+        {
+          "title": "Penlight answers a click on the dark",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "In the black pipe chase only 'use penlight on the dark' works; Hand or Look on the dark should suggest it.",
+          "where": "chase_dark: chase_dark object",
+          "fix": "Look/Hand on the darkness: 'Black. I've got a penlight down my sock leg, though.' once the penlight is held.",
+          "detail": "Round 3 asked; small, removes a moment of verb-guessing."
+        },
+        {
+          "title": "Paint the marsh at dawn for the ending",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "The last lines say Gus is out in the reeds at dawn, but the card sits over the dark pipe tunnel.",
+          "where": "The win (build_scenario.py, the win game_over: add image); tour/win-end-card.png",
+          "fix": "The owner makes the marsh picture. The agent reads it on its own pixel grid into closeups/win_marsh.webp and sets it as the win's game_over image, so the bright win card frames it.",
+          "prompt_label": "Prompt (Gemini): the marsh ending",
+          "prompt": "Pixel art game background in the exact style of the two attached pictures: a 1990 VGA point-and-click adventure, hard square pixels, a limited palette with Bayer dithering, dark outlines, no anti-aliasing, the same pixel size as the attached rooms. 16:9, 1920x1080. A flat salt marsh at first light seen from low down at the water's edge: in the foreground a rusted round outfall pipe mouth half sunk in reeds on the left, a trickle of water running out of it into the marsh. A man in an orange prison jumpsuit, seen from behind and small, wades away from the pipe through knee-high grey water toward the right, matching the size and pixel fidelity of the man in the second attached picture but drawn at about one third of the frame height. Far behind on the horizon, small and grey, the prison: a long concrete wall, razor wire, one guard tower with a dim searchlight. Above the man, a small black quadcopter drone banking against the sky. The sky is pale grey turning peach and gold at the horizon; the water reflects it. Mood: quiet, cold, earned freedom. No text, no labels, no numbers, no UI, no other people.",
+          "attach": [
+            {
+              "label": "Style: the yard and the pipe chase as they look in the game",
+              "path": "art_refs/ref_p1_marsh_style.png",
+              "role": "attach"
+            },
+            {
+              "label": "True size and look of Gus",
+              "path": "art_refs/ref_p2_gus_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card over the tunnel",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/win-end-card.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture in the chat. The agent crops it (never resamples), reads it on its own grid with pixgrid.py into closeups/win_marsh.webp, sets it as the win's game_over image in build_scenario.py, runs make.py scenario check --strict and re-captures tour/win-end-card.",
+          "gain": 0.2,
+          "detail": "The ending is the reward; the puzzle logic is done."
+        },
+        {
+          "title": "Dunleavy turns his back when he's paid",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "After the bribe Dunleavy is the same figure as before; the words say he smokes and stares at the pines, the picture doesn't.",
+          "where": "Yard: dunleavy_smoke (build_props.py, build_scenario.py); tour/yard-unbribed.png vs tour/yard-bribed.png",
+          "fix": "The owner makes a back-turned smoking sheet; the agent keys it, redraws the gate rails and chain-link over him like now, and swaps it in on bribed yard days.",
+          "prompt_label": "Prompt (Gemini): Dunleavy from behind, smoking",
+          "prompt": "Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate on the left of the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers.",
+          "attach": [
+            {
+              "label": "Dunleavy at his true size in the yard",
+              "path": "art_refs/ref_p5_dunleavy_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "His current sheet (same man, front view)",
+              "path": "sprites/raw/dunleavy_smoke_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: bribed",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/yard-bribed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet in the chat. The agent keys it in build_props.py on its own pixel grid (scale 2.0), redraws the gate over him, shows it when bribed on yard days, runs make.py art scenario check --strict and re-captures tour/yard-bribed.",
+          "gain": 0.1,
+          "detail": "The bribe changes the guard's behaviour in words only."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 7.8,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "Yes: opening on the bunk with a voice in my ear is a great first minute, the door now tells me when I can go out and Dunleavy calls me if I dawdle; I'd come back tomorrow, though the silence outside the cell and the tunnel ending take the shine off the finish.",
+      "improvements": [
+        {
+          "title": "Voice the 43 route lines outside the cell",
+          "needs_owner": true,
+          "effort": "M",
+          "summary": "Gus talks in every line in the cell, then goes silent in the yard, the showers, the chow hall and, worst, the ending.",
+          "where": "Yard, showers, chow hall, the pipe chase, item looks, the bunk's random sleep lines; list in the panel's route_unvoiced.json",
+          "fix": "Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+          "prompt_label": "Recording list",
+          "prompt": "Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order.",
+          "attach": [
+            {
+              "label": "Now: the unvoiced ending lines",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/win.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+          "gain": 0.35,
+          "detail": "I got used to Gus talking. In the yard and the showers he suddenly doesn't, and I wondered if my sound had broken."
+        },
+        {
+          "title": "The opening shows the menu before the room",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "For the first second of the opening the status chip and the menu button sit on a black screen.",
+          "where": "Full screen, the wake fade (tour/r4-open-1s.png)",
+          "fix": "Keep the top HUD hidden until the picture has faded in.",
+          "detail": "A tiny thing, but the first frame should be the cell, not the HUD."
+        },
+        {
+          "title": "Bedtime takes a while every night",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Lying down, eyes shut, fade, night, then the lights-out lines: lovely the first time, slow by the third.",
+          "where": "fall_asleep() in build_scenario.py",
+          "fix": "Keep the full version the first night; afterwards shorten the hold before the fade (1.2 s → 0.6 s).",
+          "detail": "Three nights on the critical path, two more in the shakedown branch."
+        },
+        {
+          "title": "Paint the marsh at dawn for the ending",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "The last lines say Gus is out in the reeds at dawn, but the card sits over the dark pipe tunnel.",
+          "where": "The win (build_scenario.py, the win game_over: add image); tour/win-end-card.png",
+          "fix": "The owner makes the marsh picture. The agent reads it on its own pixel grid into closeups/win_marsh.webp and sets it as the win's game_over image, so the bright win card frames it.",
+          "prompt_label": "Prompt (Gemini): the marsh ending",
+          "prompt": "Pixel art game background in the exact style of the two attached pictures: a 1990 VGA point-and-click adventure, hard square pixels, a limited palette with Bayer dithering, dark outlines, no anti-aliasing, the same pixel size as the attached rooms. 16:9, 1920x1080. A flat salt marsh at first light seen from low down at the water's edge: in the foreground a rusted round outfall pipe mouth half sunk in reeds on the left, a trickle of water running out of it into the marsh. A man in an orange prison jumpsuit, seen from behind and small, wades away from the pipe through knee-high grey water toward the right, matching the size and pixel fidelity of the man in the second attached picture but drawn at about one third of the frame height. Far behind on the horizon, small and grey, the prison: a long concrete wall, razor wire, one guard tower with a dim searchlight. Above the man, a small black quadcopter drone banking against the sky. The sky is pale grey turning peach and gold at the horizon; the water reflects it. Mood: quiet, cold, earned freedom. No text, no labels, no numbers, no UI, no other people.",
+          "attach": [
+            {
+              "label": "Style: the yard and the pipe chase as they look in the game",
+              "path": "art_refs/ref_p1_marsh_style.png",
+              "role": "attach"
+            },
+            {
+              "label": "True size and look of Gus",
+              "path": "art_refs/ref_p2_gus_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card over the tunnel",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/win-end-card.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture in the chat. The agent crops it (never resamples), reads it on its own grid with pixgrid.py into closeups/win_marsh.webp, sets it as the win's game_over image in build_scenario.py, runs make.py scenario check --strict and re-captures tour/win-end-card.",
+          "gain": 0.3,
+          "detail": "I won and the picture was a dark tunnel with a box over it."
+        },
+        {
+          "title": "The shower guards from behind",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "Dunleavy and Kroll face the camera while the line says they're too busy with each other to look my way.",
+          "where": "Showers: shower_guards (build_props.py); tour/showers-before.png",
+          "fix": "The owner makes the two guards seen from behind; the agent keys it and draws it behind the painted bars in place of shower_guards.",
+          "prompt_label": "Prompt (Gemini): the two guards from behind",
+          "prompt": "Pixel-art game sprite in the exact style of the attached shower guards sprite: early-1990s VGA pixel art, hard visible pixels, limited palette, dark outlines, the same size and proportions. Two prison guards in grey uniforms standing side by side, seen from BEHIND and turned away from the viewer, heads tilted toward each other as if talking quietly. The left one is heavyset and balding with grey hair (Dunleavy). The right one is taller and broad-shouldered with a dark crew cut and a flashlight on his belt (Kroll). Upper bodies to just below the belt. Solid pure #0000FF blue background, with no blue anywhere on the figures. No cast shadow, no bars, no other objects, no text, no numbers, no labels.",
+          "attach": [
+            {
+              "label": "The guards as they are now (style, size)",
+              "path": "sprites/shower_guards.png",
+              "role": "attach"
+            },
+            {
+              "label": "The showers room",
+              "path": "backgrounds/showers.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/showers-before.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop it in the chat. The agent keys and grid-reads it and draws it behind the showers' painted bars in place of shower_guards.",
+          "gain": 0.1,
+          "detail": "They're 'too busy to look my way' but stare right at me."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.5,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Still the best-packaged scenario in the repo (one generator, make.py check --strict, a shared harness), but the voice pass shows the cost of attaching voices and chaining lines by text after the fact: a state change hidden inside a cancellable chained line broke the route, and two proof milestones are still not exhaustive.",
+      "improvements": [
+        {
+          "title": "Chained lines must never cancel state changes",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The generator turns several voiced lines into a delay_then chain gated by a token; a flag set inside a later line's branch is dropped if the chain is cancelled.",
+          "where": "build_scenario.py _chain(); the morning's step-down slip",
+          "fix": "Split each delayed step into words (gated by the token) and deeds (always run), and keep the chain's continuation outside the gate.",
+          "detail": "This is the kind of trap a builder copying the pattern would hit with no warning. Add a unit check: build, then assert no set_flag/add_item sits inside a say-gated branch."
+        },
+        {
+          "title": "The harness should wait like a player",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "play.cjs clicks on a timer, ignoring lock_input, so voiced chains are cut off in the log and the route can desync.",
+          "where": "tools/playthrough/play.cjs",
+          "fix": "After each step, wait while [data-input-locked] is on screen (the panel's capture copy does this, up to 90 s).",
+          "detail": "With hundreds of voiced lines this matters for every scenario; a one-line loop."
+        },
+        {
+          "title": "Finish the proof: split milestones 1 and 2",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Two of the four soft-lock milestones still stop at the 7M-state cap.",
+          "where": "setting.dev_skip, make.py prove",
+          "fix": "Add a midpoint dev_skip (after the kite is read, before the order) so each leg finishes exhaustively.",
+          "detail": "An honest 'proved' on every leg is what makes this a showcase for the tools."
+        },
+        {
+          "title": "random_message can't be voiced",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The bunk's four sleep lines and Shoes's tier news use random_message, which has no voice field, so they will stay silent even after recording.",
+          "where": "engine random_message; build_scenario.py RANDOM",
+          "fix": "Schema first: random_message takes voices (parallel to messages) or messages as {text, voice}.",
+          "detail": "A small engine gap the voice pass exposes."
+        },
+        {
+          "title": "Paint the marsh at dawn for the ending",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "The last lines say Gus is out in the reeds at dawn, but the card sits over the dark pipe tunnel.",
+          "where": "The win (build_scenario.py, the win game_over: add image); tour/win-end-card.png",
+          "fix": "The owner makes the marsh picture. The agent reads it on its own pixel grid into closeups/win_marsh.webp and sets it as the win's game_over image, so the bright win card frames it.",
+          "prompt_label": "Prompt (Gemini): the marsh ending",
+          "prompt": "Pixel art game background in the exact style of the two attached pictures: a 1990 VGA point-and-click adventure, hard square pixels, a limited palette with Bayer dithering, dark outlines, no anti-aliasing, the same pixel size as the attached rooms. 16:9, 1920x1080. A flat salt marsh at first light seen from low down at the water's edge: in the foreground a rusted round outfall pipe mouth half sunk in reeds on the left, a trickle of water running out of it into the marsh. A man in an orange prison jumpsuit, seen from behind and small, wades away from the pipe through knee-high grey water toward the right, matching the size and pixel fidelity of the man in the second attached picture but drawn at about one third of the frame height. Far behind on the horizon, small and grey, the prison: a long concrete wall, razor wire, one guard tower with a dim searchlight. Above the man, a small black quadcopter drone banking against the sky. The sky is pale grey turning peach and gold at the horizon; the water reflects it. Mood: quiet, cold, earned freedom. No text, no labels, no numbers, no UI, no other people.",
+          "attach": [
+            {
+              "label": "Style: the yard and the pipe chase as they look in the game",
+              "path": "art_refs/ref_p1_marsh_style.png",
+              "role": "attach"
+            },
+            {
+              "label": "True size and look of Gus",
+              "path": "art_refs/ref_p2_gus_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card over the tunnel",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/win-end-card.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture in the chat. The agent crops it (never resamples), reads it on its own grid with pixgrid.py into closeups/win_marsh.webp, sets it as the win's game_over image in build_scenario.py, runs make.py scenario check --strict and re-captures tour/win-end-card.",
+          "gain": 0.15,
+          "detail": "The engine's game_over image exists; the showcase should use it."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.4,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "The cell is now a finished room: crisp pixels, the sun stripe, the bunk pose with eyes that close, a fade to night, a full voice cast at an even -16 LUFS; but the people outside the cell float without shadows, the bribed guard has no cigarette, the guards face the wrong way, the voice stops at the door and the ending has no picture.",
+      "improvements": [
+        {
+          "title": "Contact shadows for everyone standing outside the cell",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Gus has a shadow; Preacher, Dunleavy at the gate, the shower guards and the chow-hall guard don't, so they read as pasted on.",
+          "where": "preacher_yard, dunleavy_smoke, chow_guard (build_scenario.py)",
+          "fix": "Give each standing figure a soft shadow block sized to its feet, matching Gus's (opacity about 0.45).",
+          "detail": "tour/r4-preacher-behind-fence.png, yard-bribed.png, chow-hall.png."
+        },
+        {
+          "title": "A cigarette and a curl of smoke when Dunleavy is paid",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The yard line says he lights a cigarette; nothing on screen smokes.",
+          "where": "Yard: dunleavy_smoke when bribed",
+          "fix": "A small animated pixel ember and smoke wisp at his mouth, pass-through, shown on bribed yard days.",
+          "detail": "Placeholder until the back-turned sheet arrives."
+        },
+        {
+          "title": "Voice the 43 route lines outside the cell",
+          "needs_owner": true,
+          "effort": "M",
+          "summary": "Gus talks in every line in the cell, then goes silent in the yard, the showers, the chow hall and, worst, the ending.",
+          "where": "Yard, showers, chow hall, the pipe chase, item looks, the bunk's random sleep lines; list in the panel's route_unvoiced.json",
+          "fix": "Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+          "prompt_label": "Recording list",
+          "prompt": "Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order.",
+          "attach": [
+            {
+              "label": "Now: the unvoiced ending lines",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/win.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+          "gain": 0.3,
+          "detail": "The voiced cell is at a consistent -16 LUFS; the rooms outside are silent text. The biggest sound gap left."
+        },
+        {
+          "title": "Paint the marsh at dawn for the ending",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "The last lines say Gus is out in the reeds at dawn, but the card sits over the dark pipe tunnel.",
+          "where": "The win (build_scenario.py, the win game_over: add image); tour/win-end-card.png",
+          "fix": "The owner makes the marsh picture. The agent reads it on its own pixel grid into closeups/win_marsh.webp and sets it as the win's game_over image, so the bright win card frames it.",
+          "prompt_label": "Prompt (Gemini): the marsh ending",
+          "prompt": "Pixel art game background in the exact style of the two attached pictures: a 1990 VGA point-and-click adventure, hard square pixels, a limited palette with Bayer dithering, dark outlines, no anti-aliasing, the same pixel size as the attached rooms. 16:9, 1920x1080. A flat salt marsh at first light seen from low down at the water's edge: in the foreground a rusted round outfall pipe mouth half sunk in reeds on the left, a trickle of water running out of it into the marsh. A man in an orange prison jumpsuit, seen from behind and small, wades away from the pipe through knee-high grey water toward the right, matching the size and pixel fidelity of the man in the second attached picture but drawn at about one third of the frame height. Far behind on the horizon, small and grey, the prison: a long concrete wall, razor wire, one guard tower with a dim searchlight. Above the man, a small black quadcopter drone banking against the sky. The sky is pale grey turning peach and gold at the horizon; the water reflects it. Mood: quiet, cold, earned freedom. No text, no labels, no numbers, no UI, no other people.",
+          "attach": [
+            {
+              "label": "Style: the yard and the pipe chase as they look in the game",
+              "path": "art_refs/ref_p1_marsh_style.png",
+              "role": "attach"
+            },
+            {
+              "label": "True size and look of Gus",
+              "path": "art_refs/ref_p2_gus_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card over the tunnel",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/win-end-card.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture in the chat. The agent crops it (never resamples), reads it on its own grid with pixgrid.py into closeups/win_marsh.webp, sets it as the win's game_over image in build_scenario.py, runs make.py scenario check --strict and re-captures tour/win-end-card.",
+          "gain": 0.25,
+          "detail": "Still no ending picture."
+        },
+        {
+          "title": "Dunleavy turns his back when he's paid",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "After the bribe Dunleavy is the same figure as before; the words say he smokes and stares at the pines, the picture doesn't.",
+          "where": "Yard: dunleavy_smoke (build_props.py, build_scenario.py); tour/yard-unbribed.png vs tour/yard-bribed.png",
+          "fix": "The owner makes a back-turned smoking sheet; the agent keys it, redraws the gate rails and chain-link over him like now, and swaps it in on bribed yard days.",
+          "prompt_label": "Prompt (Gemini): Dunleavy from behind, smoking",
+          "prompt": "Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate on the left of the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers.",
+          "attach": [
+            {
+              "label": "Dunleavy at his true size in the yard",
+              "path": "art_refs/ref_p5_dunleavy_true_size.png",
+              "role": "attach"
+            },
+            {
+              "label": "His current sheet (same man, front view)",
+              "path": "sprites/raw/dunleavy_smoke_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: bribed",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/yard-bribed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet in the chat. The agent keys it in build_props.py on its own pixel grid (scale 2.0), redraws the gate over him, shows it when bribed on yard days, runs make.py art scenario check --strict and re-captures tour/yard-bribed.",
+          "gain": 0.1,
+          "detail": "Bribed and unbribed are the same figure."
+        },
+        {
+          "title": "The shower guards from behind",
+          "needs_owner": true,
+          "effort": "S",
+          "summary": "Dunleavy and Kroll face the camera while the line says they're too busy with each other to look my way.",
+          "where": "Showers: shower_guards (build_props.py); tour/showers-before.png",
+          "fix": "The owner makes the two guards seen from behind; the agent keys it and draws it behind the painted bars in place of shower_guards.",
+          "prompt_label": "Prompt (Gemini): the two guards from behind",
+          "prompt": "Pixel-art game sprite in the exact style of the attached shower guards sprite: early-1990s VGA pixel art, hard visible pixels, limited palette, dark outlines, the same size and proportions. Two prison guards in grey uniforms standing side by side, seen from BEHIND and turned away from the viewer, heads tilted toward each other as if talking quietly. The left one is heavyset and balding with grey hair (Dunleavy). The right one is taller and broad-shouldered with a dark crew cut and a flashlight on his belt (Kroll). Upper bodies to just below the belt. Solid pure #0000FF blue background, with no blue anywhere on the figures. No cast shadow, no bars, no other objects, no text, no numbers, no labels.",
+          "attach": [
+            {
+              "label": "The guards as they are now (style, size)",
+              "path": "sprites/shower_guards.png",
+              "role": "attach"
+            },
+            {
+              "label": "The showers room",
+              "path": "backgrounds/showers.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/iso-r4/tour/showers-before.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop it in the chat. The agent keys and grid-reads it and draws it behind the showers' painted bars in place of shower_guards.",
+          "gain": 0.1,
+          "detail": "They face the camera while 'too busy to look my way'."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Paint the marsh at dawn for the ending (critic, +0.4, needs the owner): The owner makes the marsh picture. The agent reads it on its own pixel grid into closeups/win_marsh.webp and sets it as the win's game_over image, so the bright win card frames it.",
+    "Voice the 43 route lines outside the cell (critic, +0.35, needs the owner): Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line.",
+    "Voice the 43 route lines outside the cell (casual, +0.35, needs the owner): Record the 43 unvoiced lines on the winning route (about 4,650 characters) with the cast voices (Gus = Jerry B., Dunleavy, Kroll, Ruiz/Tank as cast in scripts/voice_cues.json), one take each, ending lines first. install_voice.py picks them up by exact text. The four random sleep lines need the engine's random_message to take a voice per line (an agent change), or become one fixed voiced line."
+  ],
+  "owner_asks": [
+    "Paint the marsh at dawn for the ending (critic). Prompt (Gemini): the marsh ending: Pixel art game background in the exact style of the two attached pictures: a 1990 VGA point-and-click adventure, hard square pixels, a limited palette with Bayer dithering, dark outlines, no anti-aliasing, the same pixel size as the attached rooms. 16:9, 1920x1080. A flat salt marsh at first light seen from low down at the water's edge: in the foreground a rusted round outfall pipe mouth half sunk in reeds on the left, a trickle of water running out of it into the marsh. A man in an orange prison jumpsuit, seen from behind and small, wades away from the pipe through knee-high grey water toward the right, matching the size and pixel fidelity of the man in the second attached picture but drawn at about one third of the frame height. Far behind on the horizon, small and grey, the prison: a long concrete wall, razor wire, one guard tower with a dim searchlight. Above the man, a small black quadcopter drone banking against the sky. The sky is pale grey turning peach and gold at the horizon; the water reflects it. Mood: quiet, cold, earned freedom. No text, no labels, no numbers, no UI, no other people. Attach, in order: Style: the yard and the pipe chase as they look in the game (art_refs/ref_p1_marsh_style.png); True size and look of Gus (art_refs/ref_p2_gus_true_size.png) Then: Drop the picture in the chat. The agent crops it (never resamples), reads it on its own grid with pixgrid.py into closeups/win_marsh.webp, sets it as the win's game_over image in build_scenario.py, runs make.py scenario check --strict and re-captures tour/win-end-card.",
+    "Voice the 43 route lines outside the cell (critic). Recording list: Record in Eleven v4, one take each, in the voices from scripts/voice_cues.json (Gus = Jerry B.): the ending first ('I crawl out of the outfall pipe into the reeds…', 'Danny will have my letter by Tuesday…', 'Behind me, faint across the water, the six o'clock count siren…'), then the showers overhearing (Kroll and Dunleavy's three-hundred-dollar exchange), the chow hall (Shoes, Tank, Ruiz), the yard (Dunleavy at the gate, the drone, the sock), and the item looks. The full text of all 43 is in the panel's route_unvoiced.json, in route order. Attach, in order:  Then: Drop the clips in the chat (or a folder). The agent installs them with scripts/install_voice.py (silence trimmed, -16 LUFS), rebuilds and re-captures the audio facts.",
+    "Dunleavy turns his back when he's paid (critic). Prompt (Gemini): Dunleavy from behind, smoking: Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate on the left of the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers. Attach, in order: Dunleavy at his true size in the yard (art_refs/ref_p5_dunleavy_true_size.png); His current sheet (same man, front view) (sprites/raw/dunleavy_smoke_raw.webp) Then: Drop the sheet in the chat. The agent keys it in build_props.py on its own pixel grid (scale 2.0), redraws the gate over him, shows it when bribed on yard days, runs make.py art scenario check --strict and re-captures tour/yard-bribed.",
+    "The shower guards from behind (casual). Prompt (Gemini): the two guards from behind: Pixel-art game sprite in the exact style of the attached shower guards sprite: early-1990s VGA pixel art, hard visible pixels, limited palette, dark outlines, the same size and proportions. Two prison guards in grey uniforms standing side by side, seen from BEHIND and turned away from the viewer, heads tilted toward each other as if talking quietly. The left one is heavyset and balding with grey hair (Dunleavy). The right one is taller and broad-shouldered with a dark crew cut and a flashlight on his belt (Kroll). Upper bodies to just below the belt. Solid pure #0000FF blue background, with no blue anywhere on the figures. No cast shadow, no bars, no other objects, no text, no numbers, no labels. Attach, in order: The guards as they are now (style, size) (sprites/shower_guards.png); The showers room (backgrounds/showers.webp) Then: Drop it in the chat. The agent keys and grid-reads it and draws it behind the showers' painted bars in place of shower_guards."
+  ],
+  "panel_note": "No sub-agent tool was available in this session, so the five personas were written as five separate passes by the panel lead over the same captured material (play log, tour, script dump, audio facts, extras)."
+}

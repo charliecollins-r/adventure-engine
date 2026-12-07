@@ -916,7 +916,7 @@ print(f'wrote audio/: effects, chimes, footsteps, ambient_room, music_room ({sec
   write('scripts/README.md', `# ${title}: build scripts
 
 \`scenario.json\` is generated: **edit \`build_scenario.py\`, never the JSON.** It is written with tools/advkit
-(\`tools/advkit/README.md\`). Isolation's \`scenarios/isolation/scripts/README.md\` is the full-size example.
+(\`tools/advkit/README.md\`). Blackmarsh's \`scenarios/blackmarsh/scripts/README.md\` is the full-size example.
 
 Everything the showcase recipe asks for is in from the start on stand-ins drawn and synthesised by code (a plain
 hero, a flat room, chimes, footsteps, music, murmured lines), so the game walks, talks and can be judged at once;

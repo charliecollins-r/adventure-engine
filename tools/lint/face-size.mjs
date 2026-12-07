@@ -1,6 +1,6 @@
 // A face the player must recognise has to be big enough to read. A sprite drawn as a character's face (its object id
 // or name has the word "face": `kroll_face`, `face_dunleavy`) that is under about 24 units tall or wide on the
-// 960x720 stage (frame size x scale) is a few pixels of skin at full screen: the guards at Isolation's door slit
+// 960x720 stage (frame size x scale) is a few pixels of skin at full screen: the guards at Blackmarsh's door slit
 // couldn't be told apart. That is fine when every line the character speaks carries a portrait (who it is goes in the
 // portrait, the way Sierra did it); otherwise warn: add a portrait to their lines, or a close-up. The character is the
 // object's name (or its id without "face"), matched as a word in each line's speaker ("Kroll" speaks as "Sgt. Kroll").

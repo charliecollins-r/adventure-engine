@@ -4,7 +4,7 @@
 A builder's agent can compose a scenario's whole score this way: write one small song file per cue, render it,
 listen, change a note, render again. Nothing to install but Python 3 with NumPy, and ffmpeg.
 
-    python3 tools/chiptune.py scenarios/isolation/audio/songs/music_cell.json scenarios/isolation/audio/music_cell.mp3
+    python3 tools/chiptune.py scenarios/blackmarsh/audio/songs/music_cell.json scenarios/blackmarsh/audio/music_cell.mp3
     python3 tools/chiptune.py --voices          # list the instruments
 
 A song file:

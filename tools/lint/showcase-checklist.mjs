@@ -87,7 +87,7 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
   const wins = effects.filter((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
   row(wins.some((e) => e.title && e.voice), 'The win has a title and a voiced first-person line (Ground Rule 15)', 'give the winning game_over a title, a reason in the hero\'s words and its voice');
   // the win follows a traverse that leaves: one with hide_at_end or front, or one followed (in its own then or the
-  // same effect list) by a set_view to the ending, in an action that wins (Isolation's gate: traverse, then the tunnel)
+  // same effect list) by a set_view to the ending, in an action that wins (Blackmarsh's gate: traverse, then the tunnel)
   const winsIn = (es) => deep(es).some((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
   const leaves = (es) => {
     const d = deep(es);

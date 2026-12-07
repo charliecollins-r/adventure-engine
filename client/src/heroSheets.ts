@@ -6,7 +6,7 @@ export interface KeptSheet { name: string; file: string; size: string; pos: stri
 
 /**
  * While a pose stands in for the hero (hiding, a bunk pose), GameView doesn't mount him, and a sheet the page hasn't
- * painted for a while can come back undecoded: the first frame after the pose then showed no one (Isolation's opening,
+ * painted for a while can come back undecoded: the first frame after the pose then showed no one (Blackmarsh's opening,
  * Dec 7 2026). So every sheet of his is painted as one see-through pixel at his feet, at the size he is drawn:
  * `scale` is the placement's own scale times the room's depth scale where he stands.
  */

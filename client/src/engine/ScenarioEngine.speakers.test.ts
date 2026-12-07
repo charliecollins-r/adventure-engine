@@ -3,7 +3,7 @@ import { ScenarioEngine } from './ScenarioEngine';
 import type { Scenario } from './types';
 
 /** setting.speakers (a speaker's portrait, by condition), game_over.epilogue, object.visible_with and
- *  character.talk_facing: four schema features that replaced Isolation's build-time passes (Dec 2026). */
+ *  character.talk_facing: four schema features that replaced Blackmarsh's build-time passes (Dec 2026). */
 const obj = (id: string, extra: Record<string, unknown> = {}, then: unknown[] = []) => ({
   id, name: id, description: '', position: { x: 100, y: 100 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' },
   initial_state: 'default', initially_visible: true, interactions: [{ verb: 'hand', when: [], then }], ...extra,
