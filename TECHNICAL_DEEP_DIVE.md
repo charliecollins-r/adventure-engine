@@ -7,9 +7,9 @@
 > For the project overview, see the [`README`](README.md).
 
 <p align="center">
-  <img src="docs/images/screenshot-dev-objects.png" width="800" alt="Debug mode — Objects inspector with hotspot overlays" />
+  <img src="docs/images/dev-panel-objects.webp" width="800" alt="The ?dev layout: hotspot outlines over the Feeding Station and the Objects inspector" />
   <br />
-  <em>Engine internals exposed: debug hitbox overlays, object state inspector, interaction counts, and sprite metadata — all driven by the scenario JSON.</em>
+  <em>Engine internals exposed under <code>?dev</code>: hotspot outlines, the object state inspector with interaction counts, and the <code>dev_skip</code> shortcuts, all driven by the scenario JSON.</em>
 </p>
 
 ---

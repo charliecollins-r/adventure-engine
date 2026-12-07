@@ -5,7 +5,7 @@
 Write a `scenario.json`, drop in your paintings and sounds, and the engine plays it in the browser as a Sierra-style adventure: rooms to walk through, things to look at and pick up, puzzles, voices, cutscenes, danger and a proper ending. Every room, item, puzzle and line of dialogue lives in the JSON. The engine has no scenario-specific code.
 
 <p align="center">
-  <img src="docs/images/readme-menu-title.webp" width="860" alt="The Adventure Engine title screen: Play an adventure, or Build your own" />
+  <img src="docs/images/readme-splash.webp" width="860" alt="The Adventure Engine splash: the title in a King's Quest-style box over a painted gallery of adventures" />
 </p>
 
 ```
@@ -35,7 +35,7 @@ Three adventures ship with the engine, each showing a different side of what a b
       <a href="scenarios/tilly-and-the-attic-door/"><img src="scenarios/tilly-and-the-attic-door/covers/cover.webp" alt="Tilly and the Attic Door cover" /></a>
       <h3>Tilly and the Attic Door</h3>
       <em>Grandpa's cocoa is ready, but the attic door is one of his puzzles.</em>
-      <p>A one-room escape for kids. An AI agent built the playable game from a single sentence in about two minutes; a person then added the paintings and feedback. Tilly talks, rides the rocking horse, climbs onto the toy chest, pets the cat and fishes a key out of the floor.</p>
+      <p>A one-room escape for kids. An AI agent built the playable game from a single sentence in about two minutes; a person then added the paintings and feedback. Tilly talks, rides the rocking horse, stands on the toy chest to reach the shelf, pets the cat and fishes a key out of the floor.</p>
       <p><b>Difficulty</b> 2/10 · <b>Play time</b> 5–15 min · <b>Stars</b> 26<br/>
       <b>Status</b> complete.<br/>
       <b>Panel</b> 🟢 round 12, average 8.22</p>
@@ -53,9 +53,9 @@ Three adventures ship with the engine, each showing a different side of what a b
 </table>
 
 <p align="center">
-  <img src="docs/images/readme-play-the-harvest.webp" width="32%" alt="The Harvest: the Stasis Hold" />
-  <img src="docs/images/readme-play-tilly.webp" width="32%" alt="Tilly and the Attic Door: Grandpa's attic" />
-  <img src="docs/images/readme-play-isolation.webp" width="32%" alt="Blackmarsh Supermax: cell D-14" />
+  <img src="docs/images/readme-play-the-harvest.webp" width="32%" alt="The Harvest in play: the pilot in the Stasis Hold" />
+  <img src="docs/images/readme-play-tilly.webp" width="32%" alt="Tilly and the Attic Door in play: Tilly in Grandpa's attic" />
+  <img src="docs/images/readme-play-isolation.webp" width="32%" alt="Blackmarsh Supermax in play: Gus on his bunk in cell D-14" />
 </p>
 
 Each scenario folder holds its design doc and the build scripts that generate its `scenario.json` (`scripts/make.py` rebuilds, checks and proves it in one command). The Harvest and Blackmarsh Supermax add a feature map for learners (`FEATURES.md`: each moment, the schema section and the script behind it) and a `walkthrough.md`.
@@ -73,28 +73,37 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-The game opens on a splash: the title in a King's Quest-style box over a painted gallery of adventures that quietly comes alive (a lighthouse beam, fireflies, candle flicker), with its own title theme, "Invitation to Adventure". Click to begin, and the title screen offers two doors and an Exit. Every control answers with a sound:
+The game opens on a splash: the title in a King's Quest-style box over a painted gallery of adventures that quietly comes alive (a lighthouse beam, fireflies, candle flicker), with its own title theme, "Invitation to Adventure". Click to begin, and the title screen offers two doors and an Exit; every control answers with a sound.
 
-- **Play an adventure** opens a grid of cards, one per adventure (cover, difficulty, play time, points, **Play**, **About** and **Code**); hover a card and its cover comes alive, filmed from live play. **Load an adventure file** opens a package someone sent you (`.zip` or `scenario.json`), or drop it on the page.
+<p align="center">
+  <img src="docs/images/readme-doors.webp" width="860" alt="The two doors: Play an adventure and Build your own, with Exit below" />
+</p>
+
+- **Play an adventure** opens a grid of cards, one per adventure (cover, difficulty, play time, points, **Play**, **Code** and **About**); a cover can come alive on hover with a loop filmed from live play (`metadata.cover_video`; Tilly's does). **Load an adventure file** opens a package someone sent you (`.zip` or `scenario.json`), or drop it on the page.
 - **Build your own** shows what the engine can make, the two ways to build (with your AI agent, or by hand), and the guides.
 
 <p align="center">
-  <img src="docs/images/readme-menu-community.webp" width="860" alt="The Play an adventure page: one card per adventure" />
+  <img src="docs/images/readme-play-page.webp" width="860" alt="The Play an adventure page: one card per adventure, with Play, Code and About" />
+</p>
+
+<p align="center">
+  <img src="docs/images/readme-build.webp" width="49%" alt="The Build your own page: generate it with your AI agent, or build it by hand" />
+  <img src="docs/images/readme-build-map.webp" width="49%" alt="The Build page's capability map: kinds of game, building blocks, effects, conditions and puzzle patterns" />
 </p>
 
 ### Playing
 
 | Input | Does |
 |---|---|
-| Left-click | Act with the current verb: walk there, look, take, talk |
+| Left-click | Act with the current verb: walk there, look, take, talk (there are no verb buttons) |
 | Right-click | Cycle the verb: Look, Move, Hand, Talk (the cursor shows which) |
 | An item, then a thing | Use the item on it (or on another item, to combine them) |
 | **?** | A hint: a nudge first, the answer if you ask again |
-| Hold **Tab** | Show everything you can click |
+| Hold **Tab** (or Space) | Show everything you can click |
 | **J** | The journal (every line shown, key lines pinned) |
 | **F** | Full screen |
 | Click, Esc, Space or Enter | Skip the line being said |
-| ☰ | Full screen, tips on or off, the journal, **Enter a code** and the codes you have reached |
+| ☰ | Your score, full screen, tips on or off, show what you can click, the journal, **Enter a code**, the codes you have reached, and **Menu** to leave |
 | After a death | **Undo** the last move, restart from the last checkpoint, or start again |
 
 Each game shows you a **password** at its milestones. Type it under **Code** on the adventure's card, or **Enter a code** in the ☰ menu, to start a fresh game from there.
@@ -109,6 +118,7 @@ Each game shows you a **password** at its milestones. Type it under **Code** on 
 | `?dev` | Framed layout with the developer panel: jump to any view, inspect objects and sprites, run `setting.dev_skip` shortcuts |
 | `?framed` | The framed layout without the panel (no full screen) |
 | `?noPatrols` | Turn patrols off (used by the browser test suites) |
+| `?debug` | Outline every hotspot without the developer panel |
 | `?menu` | Open the menu without the splash |
 | `?docs=<guide>` | Read a guide in the app: `builder`, `schema`, `art`, `hotspots`, `agent`, `tools` |
 | `/editor.html` | The visual editor (a separate page, not a parameter) |
@@ -176,7 +186,7 @@ Options such as `--compact-audio` and `--budget <MB>` can live in the scenario's
 
 ### Guides
 
-Every guide below (except the engine docs) can also be read inside the app with `?docs=`.
+The builder's and agents' guides can also be read inside the app: `?docs=builder`, `schema`, `art`, `hotspots`, `agent` and `tools`.
 
 | Guide | For | What it covers |
 |---|---|---|
@@ -232,7 +242,7 @@ The builder's tools live in [`tools/`](tools/README.md), which lists every tool 
 - **advkit** (`tools/advkit/`): a tested Python kit for scenario build scripts: JSON helpers, sprite keying and edits, pixel grids, floor masks, voices and loudness, covers drawn as played (with `tools/cover-video.mjs` for their hover loops), and the owner's runbook.
 
 <p align="center">
-  <img src="docs/images/screenshot-editor-overview.png" width="760" alt="The visual editor: hotspots and sprites over a Harvest room" />
+  <img src="docs/images/editor-floor.webp" width="760" alt="The visual editor: hotspots, sprites and the Floor tab over The Harvest's Feeding Station" />
 </p>
 
 ### Checks and tests

@@ -190,7 +190,7 @@ function ObjectsTab({ engine, scenario, onHighlight }: {
               {isNav && <span style={{ color: C.nav }}>nav</span>}
             </div>
             <div style={{ fontSize: '10px', color: C.textDim }}>
-              state: {engine.getObjectState(obj.id)} | {obj.interactions.length} interactions
+              state: {engine.getObjectState(obj.id)} | {obj.interactions?.length ?? 0} interactions
             </div>
           </div>
         );

@@ -2507,7 +2507,7 @@ function narrExtractText(sc) {
 
   if (sc.objects) {
     for (const obj of sc.objects) {
-      for (let ix = 0; ix < obj.interactions.length; ix++) {
+      for (let ix = 0; ix < (obj.interactions || []).length; ix++) {
         const inter = obj.interactions[ix];
         const prefix = `objects[${obj.id}].interactions[${ix}]`;
         if (inter.response) entries.push({ id: `msg_${nextId()}`, category: 'message', text: inter.response, source: `${prefix}.response` });

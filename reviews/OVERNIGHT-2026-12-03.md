@@ -174,7 +174,7 @@ Pixel art sprite sheet in the exact style and pixel size of the attached picture
 
 Attach in this order:
 
-1. ![The guards as they are now](../scenarios/isolation/sprites/shower_guards.png)
+1. ![The guards as they are now (since split into two sprites, `shower_dunleavy` and `shower_kroll`)](../scenarios/isolation/scripts/runbooks/shower_guards/now_guards.png)
 2. ![The showers room](../scenarios/isolation/backgrounds/showers.webp)
 
 ```

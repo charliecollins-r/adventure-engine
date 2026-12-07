@@ -394,9 +394,9 @@ Example: `sprites/grappling_line_rigged.png` in The Harvest. A strap drawn as a 
 
 ## Case Study: The Vent Maze (Rooms That Belong Together)
 
-<p align="center"><img src="images/vent-maze-rooms.webp" width="900" alt="The Harvest vent maze: entry, junction, three generic duct frames, gas passage, fan chamber, collapsed section, exit passage" /></p>
+<p align="center"><img src="images/vent-maze-rooms.webp" width="900" alt="The Harvest's earlier vent maze, as painted: the shaft used as the reference, the junction, three generic duct frames, the gas passage, the fan chamber, the collapsed section and the exit passage" /></p>
 
-These nine screens (and the 13 maze cells built from them) came out right on the **first Gemini attempt each**, slotted onto existing hotspots with small nudges, and read as one continuous place. Nothing about it was luck. This is the exact recipe. Use it for any set of rooms that must feel like the same building: a maze, a corridor run, the decks of a ship, the floors of a tower.
+These nine paintings were The Harvest's earlier vent maze (13 cells built from them; the shaft, the junction, two of the duct frames, the collapsed section and the exit still appear in the game, beside the generated v6 maze "The Colony"). They came out right on the **first Gemini attempt each**, slotted onto existing hotspots with small nudges, and read as one continuous place. Nothing about it was luck. This is the exact recipe. Use it for any set of rooms that must feel like the same building: a maze, a corridor run, the decks of a ship, the floors of a tower.
 
 The prompts that shipped are in `scenarios/the-harvest/vent-maze-design.md`, sections "Background Image Prompts" and "Maze Frame Prompts".
 

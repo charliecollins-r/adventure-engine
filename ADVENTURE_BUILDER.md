@@ -4,9 +4,9 @@
 > Define your game in a single JSON file, drop in background art and audio, and it's playable.
 
 <p align="center">
-  <img src="docs/images/screenshot-feeding-station.png" width="800" alt="The Harvest — Feeding Station with animated NPC" />
+  <img src="docs/images/builder-feeding-station.webp" width="800" alt="The Harvest: the Feeding Station, the pilot by the door and the Keth-Vari behind its energy barrier" />
   <br />
-  <em>Everything in this scene — the room, the prisoner, the energy barrier, the dialogue, the puzzles — is defined in a single JSON file.</em>
+  <em>Everything in this scene (the room, the prisoner behind the energy barrier, the floor he walks on, the dialogue, the puzzles) is defined in a single JSON file.</em>
 </p>
 
 This guide covers everything you need to build a scenario package for the Adventure Engine. You don't need to understand the engine's source code — the JSON schema is the product.
@@ -1736,14 +1736,14 @@ This opens a 340px side panel with 5 tabs:
 Dev mode auto-enables debug mode (visible hotspot outlines) and skips the intro sequence.
 
 <p align="center">
-  <img src="docs/images/screenshot-dev-panel.png" width="400" alt="Dev Panel — Views tab" />
-  <img src="docs/images/screenshot-dev-objects.png" width="400" alt="Dev Panel — Objects inspector" />
+  <img src="docs/images/dev-panel-views.webp" width="400" alt="Dev Panel: the Views tab" />
+  <img src="docs/images/dev-panel-objects.webp" width="400" alt="Dev Panel: the Objects inspector" />
   <br />
-  <em>Dev Panel: Views tab with metadata badges (left) and Objects inspector showing hotspot positions, sizes, and states (right)</em>
+  <em>Dev Panel: the Views tab with metadata badges (left) and the Objects inspector with hotspot positions, sizes and states (right); the title bar holds the <code>setting.dev_skip</code> shortcuts</em>
 </p>
 
 <p align="center">
-  <img src="docs/images/screenshot-dev-sprites.png" width="800" alt="Dev Panel — Sprites browser" />
+  <img src="docs/images/dev-panel-sprites.webp" width="800" alt="Dev Panel: the Sprites browser" />
   <br />
   <em>Sprites tab: browse all sprite sheets with live animated previews, frame counts, and scale info</em>
 </p>
@@ -1763,6 +1763,8 @@ Features:
 - **Drag sprites** — reposition character and object sprites by dragging them
 - **Character controls** — dropdown for sprite set and facing direction, play/pause animation
 - **Shadow controls** — real-time sliders for offset, opacity, width, height, and directional skew per sprite per view
+- **Floor tab** — draw the walkable floor and blocked areas, preview the hero at the mouse or as sample figures, and **Save to scenario.json** (dev server; refused for generated scenarios)
+- **Narration tab** — batch-generate voice clips for the scenario's lines with your own ElevenLabs key and download them as a zip
 - **Toggle overlays** — show/hide hotspot boxes and sprite overlays independently
 - **Coordinate readout** — live 960x720 coordinates as you move the mouse
 - **3-tab export** — human-readable changes, JSON patch, and full view JSON
@@ -1770,16 +1772,16 @@ Features:
 The editor reads your scenario JSON and renders everything the game engine would render, but lets you visually adjust positions and export the changes.
 
 <p align="center">
-  <img src="docs/images/screenshot-editor-overview.png" width="800" alt="Visual Editor — overview with sprites and hotspots" />
+  <img src="docs/images/editor-overview.webp" width="800" alt="Visual Editor: the Feeding Station with hotspots, sprites and the floor outline" />
   <br />
-  <em>Visual Editor showing the Feeding Station with animated prisoner sprite, character preview panel, and labeled hotspot boxes</em>
+  <em>Visual Editor showing the Feeding Station: labelled hotspot boxes, the sprites, the floor outline and the Objects list</em>
 </p>
 
 <p align="center">
-  <img src="docs/images/screenshot-editor-hotspots.png" width="400" alt="Visual Editor — hotspot layout" />
-  <img src="docs/images/screenshot-editor-shadows.png" width="400" alt="Visual Editor — shadow controls" />
+  <img src="docs/images/editor-floor.webp" width="400" alt="Visual Editor: the Floor tab" />
+  <img src="docs/images/editor-sprites.webp" width="400" alt="Visual Editor: the Sprites tab with shadow controls" />
   <br />
-  <em>Objects list with hotspot inspector (left) and shadow control sliders for fine-tuning sprite shadows (right)</em>
+  <em>The Floor tab, drawing the walkable floor with the hero previewed under the mouse (left), and the Sprites tab with the shadow sliders (right)</em>
 </p>
 
 ### Debug Mode (`?debug`)
