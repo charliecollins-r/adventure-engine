@@ -64,10 +64,33 @@ Each scenario folder holds its design doc and the build scripts that generate it
 
 ## Quick start
 
-You need Node 20+.
+### Let your AI agent set it up
+
+Hand this to your coding agent (Claude Code, Cursor, Copilot and the like). The copy button sits at the top right of the box.
+
+```text
+Please set up the Adventure Engine on this computer so I can play it in my browser. Work through these steps, fix what's missing as you go, and only ask me before installing system software or if something needs my password.
+
+1. Check the tools. I need Git and Node.js 20 or newer (npm comes with Node). Run `git --version` and `node --version`. If Node is missing or older than 20, install the current LTS: on macOS with Homebrew (`brew install node`) or nvm, on Windows with `winget install OpenJS.NodeJS.LTS`, on Linux with nvm or the distro's NodeSource package. Python, Java and ffmpeg are NOT needed just to play.
+
+2. Get the code. Clone https://github.com/charliecollins-r/adventure-engine and check out the branch `claude/dreamy-volta-ha3r6v` (it has the latest games). The repository is large (about 1 GB, mostly pictures and sound), so the clone takes a few minutes. If GitHub asks for access, the repository may be private: tell me, and I'll get access from its owner.
+   - Windows only: the project uses symbolic links (client/public/scenarios points to ../../scenarios). Clone with `git clone -c core.symlinks=true ...` after turning on Developer Mode (Settings → System → For developers), or clone inside WSL. If client/public/scenarios turns out to be a small text file instead of a folder link, the games won't load: fix the link.
+
+3. Install and start. In the `client` folder run `npm install`, then `npm run dev`. Leave the server running.
+
+4. Check it works. Open http://localhost:5173 in a browser. I should see a splash screen with a painted gallery; a click opens "Play an adventure" and "Build your own", and the Play page shows three adventure cards. If the cards are missing or a game won't load, look at the terminal and the browser console and fix the cause (the usual one is the scenarios link in step 2).
+
+5. Tell me how to start it again next time: open a terminal in the project's client folder and run `npm run dev`, then open http://localhost:5173.
+```
+
+### Or set it up by hand
+
+You need Git and Node 20+.
 
 ```bash
-git clone <this repository>
+git clone https://github.com/charliecollins-r/adventure-engine.git
+cd adventure-engine
+git checkout claude/dreamy-volta-ha3r6v
 cd client
 npm install
 npm run dev          # http://localhost:5173
