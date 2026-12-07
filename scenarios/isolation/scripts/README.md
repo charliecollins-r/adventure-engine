@@ -48,6 +48,7 @@ Playwright with Chromium.
 | audio | `make_win_applause.py` | `audio/source/` (the win sting, jppi_Stu's CC BY applause) | `audio/win_applause.mp3` |
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS within ±0.5 LU via `advkit.voice.level`, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
+| scenario | `passwords.py` (imported by `build_scenario.py`) | the `setting.dev_skip` milestones | `setting.passwords`: one code per proven milestone (TIN CUP, PIPE TALK, LIGHTS OUT, COLD SOAP, YARD BIRD) |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
 | prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, every one exhaustive, 0 soft-locked (see `design.md` → Proof) |
 | pack | `tools/pack-scenario.mjs --compact-audio --budget 24` | the scenario folder | `packages/isolation.zip` (about 21 MB: voices re-encoded mono 64 kbps, music 128 kbps, PNGs shrunk pixel-identically; the `dev_skip` shortcuts left out); fails over the budget |

@@ -2283,7 +2283,8 @@ scenario["phases"][0]["on_enter"] = [SEQ(
     BEAT_(GETUP, after_voice=True, wait=0.1),        # up off the bunk as the third line comes
     BEAT_(_day, wait=0.4),
     BEAT_(IF([INV("cell")], [_cough]), after_voice=True, wait=10))]
-scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson"
+scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson,"
+                                    " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate"
                                     " (Eleven v4, ElevenLabs paid plan).")
 
 # Every conditional hint: a vague first press, then the direct answer (H's nudge=, or this table by the hint's opening).

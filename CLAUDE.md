@@ -373,7 +373,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 **Menu and splash screen** (game component `menu`, reviewed in addition to the scenarios; `reviews/menu/`): the splash, the two doors and Exit, the adventure grid, the Build page and the guide reader.
 - **Panel round 1 (Dec 5 2026, one reviewer playing the six personas):** red, average 7.62 (Critic 7.6, Veteran 8.1, Casual 7.8, all three ready; Builder 7.4, Art and Sound 7.9 on its re-review, was 7.2; AI Agent 6.9).
 - **Agent work:** The Harvest's name cut to "T" on the phone menu, the door words over the paintings, keyboard focus behind open pages, the Build page's 42 vs 43 numbers and START HERE tab, the guide reader on phones, the agent guide in the reader, cover loops for The Harvest and Isolation, a menu browser suite. Done (Dec 5 2026, owner's ask): the Build page fills the screen and the agent prompt collapses (below).
-- **Owner:** a 16:9 splash painting (the splash stretches the portrait gallery painting) and a title theme of the platform's own (the menu plays The Harvest's).
+- **Owner:** done: the 16:9 gallery splash painting and the title theme "Invitation to Adventure" are the owner's (Major engine systems → Menu).
 
 ### Waiting on the owner's go (Dec 2026)
 - **Every recorded voice take is installed** (Dec 5 2026). The Harvest's: glimpse_pod, curator_hold_whisper, Dana's s03b and s12b (flow `GJ71TfreIanOtAvEUos7`). Isolation's six (the win line and five payoff lines: `r_win_line`, `r_chase_*`, `r_mirror_*`), on the owner's go to fill in the voices.
@@ -456,7 +456,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - A proof longer than one run: `--cache` skips segments whose logic is unchanged (rewording, voices and art re-prove nothing), `--time-budget` stops cleanly (no resume), and `--profile`/`--compare` name the variable that grew. Never raise a cap without naming it (agent guide → A proof bigger than one run).
 - `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
-- Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
+- The Harvest's browser suites built on its `scripts/playthrough/lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
 - When the schema grows, add the new effect or condition to `EFFECTS`/`CONDITIONS` in `BuildMatrix.tsx` (and `PLANNED` if it doesn't work yet); the menu's numbers follow, and `check-docs.mjs` says what is missing.
 - The menu has its own browser suite: `node tools/playthrough/menu.cjs [out-dir]` (splash order, doors, keyboard focus, Build tabs, the prompt, the guide reader, phone widths, the theme; exit 1 on a failure).
 
