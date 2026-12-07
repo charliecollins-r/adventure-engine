@@ -376,4 +376,6 @@ Synthesised stand-ins (music from `tools/chiptune.py`, effects and beds from `to
 
 ## License
 
-TBD
+No license. Copyright © 2026 Charlie Collins, all rights reserved.
+
+The source is public so people can read it, learn from it and get ideas for their own projects. That doesn't grant permission to copy, modify, redistribute or reuse the code, art, voices or music. The third-party sounds listed under Attribution keep their own licenses.
