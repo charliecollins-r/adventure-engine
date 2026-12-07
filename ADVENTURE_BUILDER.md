@@ -4,9 +4,9 @@
 > Define your game in a single JSON file, drop in background art and audio, and it's playable.
 
 <p align="center">
-  <img src="docs/images/screenshot-feeding-station.png" width="800" alt="The Harvest — Feeding Station with animated NPC" />
+  <img src="docs/images/builder-feeding-station.webp" width="800" alt="The Harvest: the Feeding Station, the pilot by the door and the Keth-Vari behind its energy barrier" />
   <br />
-  <em>Everything in this scene — the room, the prisoner, the energy barrier, the dialogue, the puzzles — is defined in a single JSON file.</em>
+  <em>Everything in this scene (the room, the prisoner behind the energy barrier, the floor he walks on, the dialogue, the puzzles) is defined in a single JSON file.</em>
 </p>
 
 This guide covers everything you need to build a scenario package for the Adventure Engine. You don't need to understand the engine's source code — the JSON schema is the product.
@@ -1434,7 +1434,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_sitting": { ..., "walk": "walk_limp" }`). `character.walk_speed` sets the speed (default 150).
 - **Talking, subtitles and the journal**: see [Words on Screen](#words-on-screen) and [Poses and Staging](#poses-and-staging).
 
-Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
+Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). The original design notes ([docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md)) are historical: where they differ, the schema wins.
 
 ### Breath, rhythms, checkpoints and hunters *(implemented)*
 
@@ -1585,7 +1585,7 @@ Named events triggered by conditions. Each has an `id`, a `trigger` (any conditi
                { "type": "play_sound", "sound": "curator" } ] }
 ```
 
-**Noise, guards and hiding** is the main use today: loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/SCENARIO_SCHEMA.md` → "Pattern: noise, guards and hiding".
+**Noise, guards and hiding** is one recipe (none of the showcases uses noise today: The Harvest cut it, and its danger is patrols and pursuers): loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/SCENARIO_SCHEMA.md` → "Pattern: noise, guards and hiding".
 
 ### View Hints
 
@@ -1736,14 +1736,14 @@ This opens a 340px side panel with 5 tabs:
 Dev mode auto-enables debug mode (visible hotspot outlines) and skips the intro sequence.
 
 <p align="center">
-  <img src="docs/images/screenshot-dev-panel.png" width="400" alt="Dev Panel — Views tab" />
-  <img src="docs/images/screenshot-dev-objects.png" width="400" alt="Dev Panel — Objects inspector" />
+  <img src="docs/images/dev-panel-views.webp" width="400" alt="Dev Panel: the Views tab" />
+  <img src="docs/images/dev-panel-objects.webp" width="400" alt="Dev Panel: the Objects inspector" />
   <br />
-  <em>Dev Panel: Views tab with metadata badges (left) and Objects inspector showing hotspot positions, sizes, and states (right)</em>
+  <em>Dev Panel: the Views tab with metadata badges (left) and the Objects inspector with hotspot positions, sizes and states (right); the title bar holds the <code>setting.dev_skip</code> shortcuts</em>
 </p>
 
 <p align="center">
-  <img src="docs/images/screenshot-dev-sprites.png" width="800" alt="Dev Panel — Sprites browser" />
+  <img src="docs/images/dev-panel-sprites.webp" width="800" alt="Dev Panel: the Sprites browser" />
   <br />
   <em>Sprites tab: browse all sprite sheets with live animated previews, frame counts, and scale info</em>
 </p>
@@ -1763,6 +1763,8 @@ Features:
 - **Drag sprites** — reposition character and object sprites by dragging them
 - **Character controls** — dropdown for sprite set and facing direction, play/pause animation
 - **Shadow controls** — real-time sliders for offset, opacity, width, height, and directional skew per sprite per view
+- **Floor tab** — draw the walkable floor and blocked areas, preview the hero at the mouse or as sample figures, and **Save to scenario.json** (dev server; refused for generated scenarios)
+- **Narration tab** — batch-generate voice clips for the scenario's lines with your own ElevenLabs key and download them as a zip
 - **Toggle overlays** — show/hide hotspot boxes and sprite overlays independently
 - **Coordinate readout** — live 960x720 coordinates as you move the mouse
 - **3-tab export** — human-readable changes, JSON patch, and full view JSON
@@ -1770,16 +1772,16 @@ Features:
 The editor reads your scenario JSON and renders everything the game engine would render, but lets you visually adjust positions and export the changes.
 
 <p align="center">
-  <img src="docs/images/screenshot-editor-overview.png" width="800" alt="Visual Editor — overview with sprites and hotspots" />
+  <img src="docs/images/editor-overview.webp" width="800" alt="Visual Editor: the Feeding Station with hotspots, sprites and the floor outline" />
   <br />
-  <em>Visual Editor showing the Feeding Station with animated prisoner sprite, character preview panel, and labeled hotspot boxes</em>
+  <em>Visual Editor showing the Feeding Station: labelled hotspot boxes, the sprites, the floor outline and the Objects list</em>
 </p>
 
 <p align="center">
-  <img src="docs/images/screenshot-editor-hotspots.png" width="400" alt="Visual Editor — hotspot layout" />
-  <img src="docs/images/screenshot-editor-shadows.png" width="400" alt="Visual Editor — shadow controls" />
+  <img src="docs/images/editor-floor.webp" width="400" alt="Visual Editor: the Floor tab" />
+  <img src="docs/images/editor-sprites.webp" width="400" alt="Visual Editor: the Sprites tab with shadow controls" />
   <br />
-  <em>Objects list with hotspot inspector (left) and shadow control sliders for fine-tuning sprite shadows (right)</em>
+  <em>The Floor tab, drawing the walkable floor with the hero previewed under the mouse (left), and the Sprites tab with the shadow sliders (right)</em>
 </p>
 
 ### Debug Mode (`?debug`)
@@ -1830,7 +1832,7 @@ npm install      # First time only
 npm run dev      # Start dev server at http://localhost:5173
 ```
 
-Select your scenario from the list and play through (if the manifest lists only one scenario, it launches straight away, with no list). The dev server hot-reloads — edit your JSON, save, and the browser updates. Add `?view=<view_id>` to the URL to start in a specific view, or `?skipIntro` to skip the opening narration.
+Click through the splash, open **Play an adventure** and press **Play** on your adventure's card (or go straight to it with `?play=<id>`). The dev server hot-reloads — edit your JSON, save, and the browser updates. Add `?view=<view_id>` to the URL to start in a specific view, or `?skipIntro` to skip the opening narration.
 
 ### Type-Check
 
@@ -1868,7 +1870,7 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **The validator is the gate.** The tool runs `tools/validate-scenario.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
 - **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
 - **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
-- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing).
+- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing); `setting.passwords` ship, with any `from_dev_skip` copied into the password's effects.
 - **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Isolation: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
 - **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
 - **Keep your options with the scenario.** Put the flags your package needs in `<scenario>/pack.json`: `{"args": ["--compact-audio", "--lossy-match", "character_"]}`. They are added after the command line's own (which win), so every way of packing it (by hand, `make.py pack`, a CI job) packs it the same way. `pack.json` itself is never packed; `--no-pack-json` ignores it.
@@ -1883,7 +1885,7 @@ If a package can't be opened, a message says why: no `scenario.json` (or one bur
 node tools/check-package-in-browser.cjs packages/my-first-escape.zip          # or --drop to drag it in
 ```
 
-It loads the package through the Community page in a real browser (Playwright) and checks that the first room's painting, the sprites and the room sound all come from the package, that nothing is fetched from `/scenarios/`, and that there are no failed requests or page errors. It saves a screenshot: look at it.
+It loads the package through the Play an adventure page in a real browser (Playwright) and checks that the first room's painting, the sprites and the room sound all come from the package, that nothing is fetched from `/scenarios/`, and that there are no failed requests or page errors. It saves a screenshot: look at it.
 
 ---
 
@@ -2204,6 +2206,23 @@ reach, and its proof means nothing. Fix the shortcut in the generator. The short
 game, but **only under `?dev`**: players never see them. Keep them: `pack-scenario.mjs` leaves `dev_skip` out of the
 package, so a published adventure never carries them.
 
+**Give players a password at each milestone.** Like an old console game's codes, `setting.passwords` lets a player type
+a short code (on the adventure's card, or **Enter a code** in the ☰ menu) and start a fresh game at that milestone; the
+game shows him each code when he gets there ("Password · YARD BIRD · write it down"), pins it in the journal and lists
+it under **Codes** in the ☰ menu. One line per milestone, from the shortcut you already prove:
+
+```python
+"passwords": [{"id": "drop_day", "title": "Drop day, and Dunleavy's been paid", "code": "YARD BIRD", "from_dev_skip": 0,
+               "effects": [{"type": "add_score", "id": "bribe", "points": 3}, ...],   # the points earned by then, with their ids
+               "reveal_when": [F("bribed"), F("shakedown_done")]}],
+```
+
+Codes are 4 to 12 letters and digits 2-9 (no 0 or 1), matched without case, spaces or hyphens; theme them to the game.
+Unlike `dev_skip`, passwords ship in the package (a `from_dev_skip` is copied in). If a shortcut says tester lines
+("Skipped to … (testing only)"), copy its effects without the messages instead of `from_dev_skip` (the validator warns).
+Prove a code's own state with `softlock-search.mjs --from-password <id> --goal win` (it builds the state exactly as the
+game does). Full reference: SCENARIO_SCHEMA → Passwords.
+
 ### See the puzzle chain: `tools/puzzle-graph.mjs`
 
 ```bash
@@ -2316,6 +2335,7 @@ longer be enough: Gus must use the hook line.
 - [ ] `make.py all` rebuilds everything from scratch, in a fixed order.
 - [ ] `make.py check --strict` reports no drift, and the validator shows 0 errors and 0 warnings.
 - [ ] Each milestone has a `dev_skip` shortcut, and each stage of `make.py prove` says `exhaustive` with 0 soft-locked.
+- [ ] Each milestone has a player password (`setting.passwords`, shown when he gets there), and each code's state is proved (`--from-password`, or the milestone proof it copies).
 - [ ] `route.json` wins with 0 route errors; `tour.json` covers every room in every state, every pose, death and the win.
 - [ ] `walkthrough.md` and `puzzle-graph.md` are regenerated and committed with the change.
 - [ ] `pack-scenario.mjs --report` shows no leftovers worth deleting.
@@ -2375,7 +2395,7 @@ The Adventure Engine's visual style follows the **1990s Sierra On-Line King's Qu
 
 ### Gemini Prompt Formula
 
-For generating backgrounds with Google Gemini (Imagen 3), every prompt should follow this pattern:
+For generating backgrounds with Google Gemini (Nano Banana), every prompt should follow this pattern:
 
 **Opening:**
 ```

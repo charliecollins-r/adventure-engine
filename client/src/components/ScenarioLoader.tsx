@@ -7,10 +7,13 @@ import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
 import { openAdventureFile } from '../packageLoader';
 import { unloadPackage } from '../engine/assetResolver';
+import { PasswordScreen, wrongCodeLine } from './PasswordScreen';
+import { findPassword, loadReachedCodes } from '../engine/passwords';
 import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL } from '../uiSound';
 
 interface ScenarioLoaderProps {
-  onLoad: (scenario: Scenario) => void;
+  /** Start a game; `password` (setting.passwords id): start it from that code's state. */
+  onLoad: (scenario: Scenario, opts?: { password?: string }) => void;
   /**
    * Skip the menu and start a scenario straight away when the URL asks for it: ?play=<id>, or the developer
    * parameters ?dev / ?skipIntro / ?view (the first scenario in the manifest). Only on the first visit,
@@ -650,6 +653,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         menuVolume: data.metadata?.menu_audio_volume,
                         status: data.metadata?.status,
                         statusNote: data.metadata?.status_note,
+                        passwords: Array.isArray(data.setting?.passwords) ? data.setting.passwords : undefined,
                         loading: false,
                       }
                     : m,
@@ -754,6 +758,26 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     else play(id);
   };
   const noticeMeta = notice ? metas.find((m) => m.id === notice) : undefined;
+  // "Enter a code" on a card (setting.passwords): the password screen for that adventure (its id)
+  const [codeFor, setCodeFor] = useState<string | null>(null);
+  const codeMeta = codeFor ? metas.find((m) => m.id === codeFor) : undefined;
+  const tryCode = async (code: string): Promise<string | null> => {
+    const m = codeMeta;
+    if (!m) return 'That adventure is not here any more.';
+    try {
+      const r = await fetch(`/scenarios/${m.id}/scenario.json`);
+      const scenario = (await r.json()) as Scenario;
+      const p = findPassword(scenario, code);
+      if (!p) return wrongCodeLine(code, m.title);
+      unloadPackage();
+      enterFullscreen();
+      setCodeFor(null);
+      onLoad(scenario, { password: p.id });
+      return null;
+    } catch {
+      return `${m.title} could not be loaded. Try again in a moment.`;
+    }
+  };
   const tryPrompt = (m: ScenarioMeta) => {
     if (!m.madePrompt) return;
     void navigator.clipboard?.writeText(`${AGENT_PROMPT}\n\nMY IDEA (skip the idea question): ${m.madePrompt}`)
@@ -803,7 +827,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (notice) return;   // the under-construction notice has the keys
+      if (notice || codeFor) return;   // the under-construction notice and the password screen have the keys
       if (promptOpen) { if (e.key === 'Escape') { e.preventDefault(); playUiSound('back'); setPromptOpen(false); } return; }   // the prompt dialog has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
       if (e.key === 'Escape' && section) { playUiSound('back'); setSection(null); return; }
@@ -961,7 +985,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 <div data-adventure-grid style={wideMenu ? { ...styles.adventureGrid, gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, ordered.length))}, minmax(0, 1fr))` } : styles.adventureGrid}>
                   {ordered.map((m) => (
                     <AdventureCard key={m.id} a={m} busy={!!loadingId} loading={loadingId === m.id}
-                      copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined} />
+                      copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined}
+                      onCode={m.passwords?.length ? () => setCodeFor(m.id) : undefined} />
                   ))}
                 </div>
                 <div data-community-more style={styles.sideRow}>
@@ -979,6 +1004,10 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
         </div>
       )}
 
+      {codeMeta && (
+        <PasswordScreen adventure={codeMeta.title} onTry={tryCode} onClose={() => setCodeFor(null)}
+          reached={(() => { const got = new Set(loadReachedCodes(codeMeta.id)); return (codeMeta.passwords ?? []).filter((p) => got.has(p.id)); })()} />
+      )}
       {noticeMeta && <ConstructionNotice a={noticeMeta} onPlay={() => { playUiSound('select'); play(noticeMeta.id); }} onBack={() => { playUiSound('back'); setNotice(null); }} />}
 
       {section === 'build' && (

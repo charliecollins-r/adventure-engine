@@ -2512,7 +2512,916 @@
       ]
     },
     "subtitle_max_lines": 1,
-    "subtitle_avoid": false
+    "subtitle_avoid": false,
+    "passwords": [
+      {
+        "id": "across_gap",
+        "title": "Across the gap in the Stasis Hold",
+        "code": "KHAR 24",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pod_glass_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_animation",
+            "object": "broken_pod",
+            "value": ""
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "hide_object",
+            "object": "specimen_tag_hook"
+          },
+          {
+            "type": "set_flag",
+            "flag": "specimen_tag_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "hide_object",
+            "object": "instrument_rack"
+          },
+          {
+            "type": "set_animation",
+            "object": "instrument_rack",
+            "value": ""
+          },
+          {
+            "type": "set_flag",
+            "flag": "surgical_probe_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "morgue_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "feeding_station_visited",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "restraint_strap"
+          },
+          {
+            "type": "set_state",
+            "object": "restraint_straps",
+            "state": "cut"
+          },
+          {
+            "type": "set_flag",
+            "flag": "restraint_strap_cut",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 2,
+            "id": "restraint_strap_cut"
+          },
+          {
+            "type": "add_item",
+            "item": "carcass_hook"
+          },
+          {
+            "type": "set_flag",
+            "flag": "carcass_hook_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 1,
+            "id": "carcass_hook_taken"
+          },
+          {
+            "type": "hide_object",
+            "object": "morgue_carcass_hook"
+          },
+          {
+            "type": "remove_item",
+            "item": "restraint_strap"
+          },
+          {
+            "type": "remove_item",
+            "item": "carcass_hook"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "remove_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 5,
+            "id": "gap_crossed"
+          },
+          {
+            "type": "show_object",
+            "object": "gap_grappling_line"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_stasis_hold"
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "gap_crossed",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "override",
+        "title": "The security locks are overridden",
+        "code": "ZOTH 37",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pod_glass_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_animation",
+            "object": "broken_pod",
+            "value": ""
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "hide_object",
+            "object": "specimen_tag_hook"
+          },
+          {
+            "type": "set_flag",
+            "flag": "specimen_tag_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "hide_object",
+            "object": "instrument_rack"
+          },
+          {
+            "type": "set_animation",
+            "object": "instrument_rack",
+            "value": ""
+          },
+          {
+            "type": "set_flag",
+            "flag": "surgical_probe_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "morgue_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "feeding_station_visited",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "restraint_strap"
+          },
+          {
+            "type": "set_state",
+            "object": "restraint_straps",
+            "state": "cut"
+          },
+          {
+            "type": "set_flag",
+            "flag": "restraint_strap_cut",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 2,
+            "id": "restraint_strap_cut"
+          },
+          {
+            "type": "add_item",
+            "item": "carcass_hook"
+          },
+          {
+            "type": "set_flag",
+            "flag": "carcass_hook_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 1,
+            "id": "carcass_hook_taken"
+          },
+          {
+            "type": "hide_object",
+            "object": "morgue_carcass_hook"
+          },
+          {
+            "type": "remove_item",
+            "item": "restraint_strap"
+          },
+          {
+            "type": "remove_item",
+            "item": "carcass_hook"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "remove_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 5,
+            "id": "gap_crossed"
+          },
+          {
+            "type": "show_object",
+            "object": "gap_grappling_line"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_code_known",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 3,
+            "id": "lab_code_known"
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "has_item",
+                "item": "specimen_tag"
+              },
+              {
+                "type": "flag_not",
+                "flag": "tag_code_scratched"
+              }
+            ],
+            "then": [
+              {
+                "type": "set_flag",
+                "flag": "tag_code_scratched",
+                "value": "true"
+              }
+            ],
+            "else": []
+          },
+          {
+            "type": "set_flag",
+            "flag": "terminal_unlocked",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 5,
+            "id": "terminal_unlocked"
+          },
+          {
+            "type": "set_animation",
+            "object": "lab_terminal_keypad",
+            "value": ""
+          },
+          {
+            "type": "add_item",
+            "item": "containment_key_card"
+          },
+          {
+            "type": "set_flag",
+            "flag": "containment_key_obtained",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 2,
+            "id": "containment_key_obtained"
+          },
+          {
+            "type": "set_animation",
+            "object": "key_card_drawer",
+            "value": ""
+          },
+          {
+            "type": "set_flag",
+            "flag": "curator_glimpsed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "hub_screens_on",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_hub_accessed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "hub_cover_open",
+            "value": "true"
+          },
+          {
+            "type": "show_object",
+            "object": "hub_cover_open"
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "feeding_station_visited",
+                "value": "true"
+              }
+            ],
+            "then": [],
+            "else": []
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 5,
+            "id": "security_locks_overridden"
+          },
+          {
+            "type": "set_flag",
+            "flag": "prisoner_freed",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "caged_prisoner"
+          },
+          {
+            "type": "show_object",
+            "object": "prisoner_cage_scratches"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_security_hub"
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "vents",
+        "title": "Into the vents: the Ventilation Shaft",
+        "code": "OSSK 59",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "add_item",
+            "item": "containment_key_card"
+          },
+          {
+            "type": "add_item",
+            "item": "stasis_fluid_vial"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "add_item",
+            "item": "nutrient_paste_tube"
+          },
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "add_item",
+            "item": "data_crystal_personal_log"
+          },
+          {
+            "type": "add_item",
+            "item": "ventilation_map"
+          },
+          {
+            "type": "add_item",
+            "item": "wedding_ring"
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "terminal_unlocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "alarm_hunters_out",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "prisoner_freed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_code_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cat_petted",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "promised_freedom",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "vent_cover"
+          },
+          {
+            "type": "show_object",
+            "object": "vent_cover_open"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_ventilation_shaft",
+            "at": {
+              "x": 494,
+              "y": 718,
+              "facing": "down"
+            }
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "view_is",
+            "view": "act1_ventilation_shaft"
+          }
+        ]
+      },
+      {
+        "id": "gut",
+        "title": "The Gut: the Warren ledge, no helmet",
+        "code": "THRAX 68",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "add_item",
+            "item": "containment_key_card"
+          },
+          {
+            "type": "add_item",
+            "item": "stasis_fluid_vial"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "add_item",
+            "item": "nutrient_paste_tube"
+          },
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "add_item",
+            "item": "data_crystal_personal_log"
+          },
+          {
+            "type": "add_item",
+            "item": "ventilation_map"
+          },
+          {
+            "type": "add_item",
+            "item": "wedding_ring"
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "terminal_unlocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "alarm_hunters_out",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "prisoner_freed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_code_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cat_petted",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "vent_cover"
+          },
+          {
+            "type": "show_object",
+            "object": "vent_cover_open"
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_vents",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lever_pulled",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "keth_marks",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "crew_datapad"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_v6_warren_ledge",
+            "at": {
+              "x": 160,
+              "y": 660,
+              "facing": "right"
+            }
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle"
+          },
+          {
+            "type": "set_flag",
+            "flag": "keth_gave_helmet",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "helmet_torn",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_thin_air",
+            "value": "true"
+          },
+          {
+            "type": "meter_set",
+            "meter": "breath",
+            "value": "max"
+          },
+          {
+            "type": "set_checkpoint",
+            "id": "gut",
+            "text": "the Warren ledge",
+            "no_undo": true
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "checkpoint_is",
+            "value": "gut"
+          }
+        ]
+      },
+      {
+        "id": "core",
+        "title": "The Purge Core, the Vesk at my side",
+        "code": "VREN 93",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "add_item",
+            "item": "containment_key_card"
+          },
+          {
+            "type": "add_item",
+            "item": "stasis_fluid_vial"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "add_item",
+            "item": "nutrient_paste_tube"
+          },
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "add_item",
+            "item": "data_crystal_personal_log"
+          },
+          {
+            "type": "add_item",
+            "item": "ventilation_map"
+          },
+          {
+            "type": "add_item",
+            "item": "wedding_ring"
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "terminal_unlocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "alarm_hunters_out",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "prisoner_freed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_code_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cat_petted",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "vent_cover"
+          },
+          {
+            "type": "show_object",
+            "object": "vent_cover_open"
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_vents",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lever_pulled",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "keth_marks",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "keth_gave_helmet",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "helmet_torn",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_thin_air",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "vesk_greeting_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "guard_greeted",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "vera_fate",
+            "value": "name"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tag_hollowed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "vesk_allied",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "vesk_vow",
+            "value": "swore"
+          },
+          {
+            "type": "add_item",
+            "item": "crew_datapad"
+          },
+          {
+            "type": "add_item",
+            "item": "mission_patch"
+          },
+          {
+            "type": "transform_item",
+            "item": "specimen_tag",
+            "into": "hollowed_tag"
+          },
+          {
+            "type": "add_item",
+            "item": "lung_sac"
+          },
+          {
+            "type": "add_item",
+            "item": "call_stone"
+          },
+          {
+            "type": "add_item",
+            "item": "queen_egg"
+          },
+          {
+            "type": "add_item",
+            "item": "claw_ring"
+          },
+          {
+            "type": "meter_set",
+            "meter": "lungsac",
+            "value": "max"
+          },
+          {
+            "type": "meter_set",
+            "meter": "callstone",
+            "value": "max"
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_v6_9_11",
+            "at": {
+              "x": 480,
+              "y": 688,
+              "facing": "down"
+            }
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_core",
+            "value": "true"
+          },
+          {
+            "type": "meter_set",
+            "meter": "breath",
+            "value": "max"
+          },
+          {
+            "type": "pursuer_reset",
+            "pursuer": "v6_curator"
+          },
+          {
+            "type": "set_checkpoint",
+            "id": "core",
+            "text": "where you entered the Purge Core",
+            "no_undo": true
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "in_core",
+            "value": "true"
+          }
+        ]
+      }
+    ]
   },
   "character": {
     "walk_speed": 107,

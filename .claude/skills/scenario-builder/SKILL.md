@@ -254,7 +254,7 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
 - Teach with tutorial tips marked `prologue: "only"` and repeat the basics as `prologue: "if_skipped"`; prefer the nudge badge to tip boxes.
 - A cutscene sprite of the hero must be drawn at the size play left him in (frame height × scale × the floor's depth there); work it out from the JSON, never a copied formula.
 
-**Sound** (credit everything): room ambience (synthesised rain is fine), real music under it from the first beat (`setting.music`, quiet: `music_volume` about 0.2-0.35, under the opening and her voice; gate it with `music_when` only to end it, e.g. as the hero walks out so the win music plays alone: Tilly's theme once waited for the chest, and the owner said to play it from the very beginning), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, a silly sting for the joke, and a sound for every physical action (a creak, a clink, a purr, a note per keypad button with `keys[].sound`, a `fail_sound`; Tilly's `scripts/make_sfx.py` synthesises them all). CC BY sounds need a credit: put it in `metadata.credits` (shown on the Community card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
+**Sound** (credit everything): room ambience (synthesised rain is fine), real music under it from the first beat (`setting.music`, quiet: `music_volume` about 0.2-0.35, under the opening and her voice; gate it with `music_when` only to end it, e.g. as the hero walks out so the win music plays alone: Tilly's theme once waited for the chest, and the owner said to play it from the very beginning), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, a silly sting for the joke, and a sound for every physical action (a creak, a clink, a purr, a note per keypad button with `keys[].sound`, a `fail_sound`; Tilly's `scripts/make_sfx.py` synthesises them all). CC BY sounds need a credit: put it in `metadata.credits` (shown on its adventure card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
 
 **Voices.** One voice for the hero (ElevenLabs Eleven v4 with short acting cues in brackets, one take per line, a small test batch before a big one). Install the takes with `advkit.voice` (a takes file: trim, -16 LUFS, `audio/voice/voices.json`) and attach them in the generator by exact text (`voice.attach`), so a reworded line goes unvoiced rather than saying the old words; `python3 tools/advkit/voice.py --report scenario.json` lists what lost its voice (tools/advkit/README.md → Voices). Re-record a line whenever the pictures change what it describes (Biscuit "peeking" became Biscuit "curled up like a loaf"). Budget about 100 credits per short line.
 
@@ -382,7 +382,7 @@ All backgrounds follow the **1990s Sierra On-Line King's Quest V / King's Quest 
 - **Saturated colors** even in dark/horror scenes — shadows have visible blue/purple tones
 - Consistent color palette anchored across ALL views in the scenario
 
-### Gemini Prompt Formula (Google Gemini / Imagen 3)
+### Gemini Prompt Formula (Google Gemini / Nano Banana)
 
 Every prompt has three parts — Opening, Middle, Closing. Use this EXACT structure:
 
@@ -447,7 +447,7 @@ When several screens must read as one place (a maze, corridor runs, decks of a s
 5. **Make interchangeable screens as numbered EDITS of one hero frame:** "Keep EVERYTHING identical … change ONLY: 1) 2) 3)", plus "anonymous, no landmarks". Never fresh prompts.
 6. **Mirror right-handed variants** (`ImageOps.mirror`), and mirror their hotspots: `x → 960−x−w`.
 7. **Reuse one hotspot geometry** in every generic screen.
-8. **Design the layout around the frame classes you have art for**, and generate cells, maps and hints from data. Reference scripts: `scenarios/the-harvest/scripts/build_vent_maze_v6.py`, `draw_player_map_v6.py` (the simpler v3 originals are in `scripts/retired/`: `build_vent_maze.py`, `draw_vent_map.py`).
+8. **Design the layout around the frame classes you have art for**, and generate cells, maps and hints from data. Reference scripts: `scenarios/the-harvest/scripts/build_vent_maze_v6.py`, `draw_player_map_v6.py` (the simpler v3 originals, `build_vent_maze.py` and `draw_vent_map.py`, are retired and readable in git history: `git show 650c745:scenarios/the-harvest/scripts/retired/build_vent_maze.py`).
 9. **Verify** with `tools/validate-scenario.mjs`, `tools/softlock-search.mjs`, and a browser walk with screenshots.
 
 ### Image Format
@@ -760,6 +760,8 @@ node tools/preview-hotspots.mjs scenario.json <view> --check --mask backgrounds/
 It exits 1 and lists every spot where the floor is not 10 units inside the mask, and every stand point the game needs (the start spot, each `walk_to`, each `set_view` "at" into the view) that is off the floor. A floor that loses a `walk_to` means the mask or the exclude list is too strict: fix those, never the polygon. It prints LOOK notes where the floor reaches under a big object's base, and draws his sprite at sample spots: open the picture and check every figure stands on open floor, never behind furniture. `--floors scripts/floors.json` checks a sidecar floor before the generator has read it. Then run `node tools/arrival-spots.mjs scenario.json --write` so he arrives by the door he came through, and `node tools/validate-scenario.mjs` (it warns about any object he can't reach). Without a mask (a quick test room), pick the points from `node tools/preview-hotspots.mjs scenario.json <view> --grid` or draw them in the editor's **Floor** tab, which shows the player under the mouse, red when off the floor. Close-ups stay without a character and without a floor. Reference: `docs/SCENARIO_SCHEMA.md` → Walkable Areas.
 
 **Small details get a look range** (owner, Dec 2026: "occasionally I'll find one that doesn't really make sense to look at from a distance"). In a walking room, a Look on small print, a label, a code, a tiny item on a shelf or a face behind glass should not read it out from across the room. Give each such object `"look_range": 140` (about 100–160; game units from his feet to its stand point, depth taken into account): a Look from farther away walks him in until he can see it, then the line plays. Big and far things (a window, the sky, a whole machine, a far wall) stay lookable from anywhere: leave them unranged, or write `"look_range": false` when a view or the setting gives a default. Don't fake it with a flag and a "too far to read" line: that's what The Harvest's cataloguer did before the engine could, and it only makes sense there because the readable spot is across a pit. Write the look line for close up ("The tag's etched with..."), since he'll be close when it plays. The validator's look-range lint lists what's left once you start.
+
+**People are talked to face to face, and a lying hero answers where he lies.** `talk_range` (object, view or `setting`, like `look_range`: Isolation uses 60) walks him up to a person before a Talk. While he is hiding in a pose (lying in a bunk), an interaction marked `"in_place": true` (first, with `is_hiding` in its `when`) runs where he lies instead of getting him up: the blanket's or the bunk's own prompt. A walk-out that starts from wherever he stands (a guard's call, a door) is a `traverse` with `from_here: true`: he walks to the route's start, and not at all if he is already there.
 
 ### Walking: the standard method (Gus, Isolation)
 
@@ -1088,7 +1090,7 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `set_state` | `object`, `state` | Change an object's state |
 | `add_item` | `item` | Add item to player inventory |
 | `remove_item` | `item` | Remove item from inventory |
-| `set_view` | `view` | Navigate to a view |
+| `set_view` | `view`; `at`, `sound`, `walk_in` | Navigate to a view (`at`: where he arrives; `sound`: this move's transition sound; `walk_in: false`: no walk-in) |
 | `add_noise` | `amount` | Add to noise meter |
 | `set_noise` | `amount` | Set noise to exact value |
 | `show_object` | `object` | Make a hidden object visible |
@@ -1099,13 +1101,21 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `open_widget` | `widget` | Open a puzzle widget overlay (keypad; see `docs/SCENARIO_SCHEMA.md` → Puzzle Widgets) |
 | `meter_add` | `meter`, `amount` | Add to a meter (negative drains it) |
 | `meter_set` | `meter`, `value` | Set a meter (a number, or `"max"` to refill) |
+| `meter_transfer` | `meter`, `to`, `amount` | Pour one meter into another (as much as fits, or `amount`) |
+| `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo` / — | Save or forget a zone start: the death screen offers **Restart from `text`** |
+| `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` / `pursuer` | Send a pursuer further away / back to its start distance |
+| `sense` | `radius`, `kinds`, `bonus`, `text` | Name what is within `radius` screens, with directions ("Cold air to the north, 2 screens away.") |
 | `game_over` | `result` ("win"/"lose"), `reason`; `title`, `sound`, `voice`, `image`, `celebrate` | End the game. Give a win an `image` (framed on the card, with confetti) and each death its own `sound` |
 | `advance_phase` | `phase` | Move to a new game phase |
 | `start_hiding` | `object`, `at` (optional) | Player starts hiding; `object` shows a lying/sitting pose in his place until he gets up (walking ends it), `at` is where he stands up |
 | `stop_hiding` | — | Player stops hiding |
 | `play_pose` | `object` + `seconds`, or `steps`; `also`, `hide_player`, `then` | Play a pose in the hero's place (riding, sitting, kneeling), then bring him back and run `then`. `steps` plays several in turn (climb up, sit, climb down) |
-| `traverse` | `path`, `seconds`, `sprite_set`, `at` | Carry the hero along a fixed route, ignoring the floor (a rope, a leap, out through a door) |
+| `traverse` | `path` or `along`, `seconds`, `sprite_set`, `facing`, `at`; `from_here`, `front`, `hide_at_end`, `then` | Carry the hero along a fixed route, ignoring the floor (a rope, a leap, out through a door). `from_here` walks him to the route's start from wherever he stands first (not at all if he is there); `along` rides an `object.line` |
+| `move_object` | `object`, `path`, `seconds` or `speed`; `facing`, `hide_at_end`, `fade_out`, `then` | Run a sprite object (a cat, a guard) along a path instead of popping it out of existence |
+| `play_animation` | `object` | Show the object and restart its sprite from the first frame (a one-shot set piece with `sprite.loop: false`) |
+| `sequence` | `beats[]`, `in_view` | A staged moment beat by beat: each beat `{wait, after_voice, at_voice, effects}` waits for the one before (or its voice) |
 | `transform_item` | `item`, `into` | Replace one inventory item with another |
+| `equip_item` / `unequip_item` | `item` | Put on / take off a held item with a `wearable` overlay (drawn on the hero) |
 | `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` | Change character appearance/position |
 | `conditional_effect` | `when[]`, `then[]`, `else[]` | If conditions met → then effects, else → else effects |
 | `delay_then` | `seconds`, `effects[]`, `chain` | Wait N seconds then apply effects; `chain: true` drops it if the room changes first |
@@ -1114,6 +1124,7 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `play_cutscene` | `cutscene`, `then` | Play a `setting.cutscenes` cinematic |
 | `play_sound` | `sound` | Play a sound effect: a `setting.sounds` key, or a path relative to the scenario folder |
 | `camera_zoom` | `focus` [x, y], `zoom`, `seconds` | Push the room's camera in on a point (and hold) to lead the eye before a cutscene or reveal; it springs back when the room changes or the cutscene ends |
+| `trigger_event` | `event` | A no-op today: don't use it (condition-triggered events run on their own) |
 
 ### Items
 
@@ -1774,6 +1785,7 @@ node tools/check-docs.mjs                                       # when you chang
 **Prove a big game in milestones, with one command,** when the whole search takes too long:
 1. **Pick milestones at one-way flags** that the rest of the game depends on: the kite read, the order sent, drop day.
 2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day, the room). It is also a testing shortcut in the game (only under `?dev`); `pack-scenario.mjs` leaves it out of the package, so it can stay. A shortcut with no effects stands for the start.
+   **Ship a player password at each milestone too** (`setting.passwords`, SCENARIO_SCHEMA → Passwords): the owner asked for SNES-style codes in every scenario, so a player can start again from any milestone he has reached. One entry per milestone: `id`, a `title` in the game's voice, a themed `code` (4-12 of A-Z and 2-9, no 0 or 1: Isolation `TIN CUP`, Tilly `PEPPER`, The Harvest `KHAR 24`), `from_dev_skip: N` (or the shortcut's effects copied without its "(testing only)" messages), the points earned by then as `add_score` with their ids, and a `reveal_when` (the flag that marks the milestone) so the game shows the code when he gets there. A one-room game with no shortcuts gets codes too: replay the shortest win in the engine and read the state back (flags, object states, shown and hidden objects, glints off, scores by id). Prove each code's state: `--from-password <id> --goal win` (or the milestone segment it copies), and put the cheap ones in `make.py prove`. The validator warns when a game has milestones but no passwords.
 3. **Run `--milestones`.** It puts the shortcuts in play order (a shortcut whose state already holds more of the others' flags comes later; say the order with `--order start,2,1,0` when the guess is wrong, as for The Harvest, whose shortcuts cover the first floor and the maze separately), then searches each segment on its own: from one shortcut to **the state of the next** (`--goal skip:N`: every flag, object state and item that shortcut sets, in its room), and from the last one to `--goal` (default `win`). It prints one table (states, soft-locked, exhaustive, shortest route, seconds, MB per million states) and exits 1 if any segment soft-locks or can't reach its goal, naming the goal facts no explored state ever reached. Each segment runs in its own process with the same heap and options (`--views`, `--exclude`, `--max`, `--ignore-meters`), `--jobs 2` runs two at once.
 
 ```bash
@@ -2065,7 +2077,10 @@ Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md secti
 | A voiced line | `message` with `voice` (a clip path); `style: "radio"`/`"comms"`/`"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken: true` moves the player's mouth (default: a quotation mark in the text) | Effect Types |
 | A line the player must hear | `message` with a `voice` and `lock_input: true`: clicks wait until it has played | Effect Types |
 | An opening cinematic or a mid-game cutscene | `setting.intro_scenes`, `setting.cutscenes` + `play_cutscene` (a playable prologue: `setting.prologue`) | Intro Cinematic; Cutscenes and a playable prologue |
-| Walking around the room | `walk_area` (the floor outline), `walk_to` on objects, arrival spots on `set_view.at`, `look_range` on small details | Walkable Areas, Look range |
+| Walking around the room | `walk_area` (the floor outline), `walk_to` on objects, arrival spots on `set_view.at`, `look_range` on small details, `talk_range` for people, `interaction.in_place` while lying down, `traverse.from_here` for walk-outs | Walkable Areas, Look range, Talk range |
+| A part that goes with another (a body through the slot with the face at the window) | `object.visible_with`, `visible_when` | Objects |
+| An end card that tells what the player did | `game_over.epilogue` (card parts by condition) | Effect Types |
+| Who is talking, with a portrait | `message.speaker` + `setting.speakers` (`variants` by condition) | Portraits |
 | Music and room sound | `setting.ambient_audio`, view `ambient_audio` (`[]` = silence), `setting.music`, view `enter_sound`, `setting.sounds` + `play_sound` | Setting & Views |
 | A hunter on a schedule, a place to hide | `patrols` (with `setting.clock`), objects with `hiding_spot`, the `patrol_near` condition | Patrols and the game clock |
 | Breath, a candle, a countdown | `meters`, `meter_add`/`meter_set` | Meters |
@@ -2074,6 +2089,7 @@ Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md secti
 | Security cameras | view `cctv` | Security feeds |
 | A score | `add_score`, `setting.max_score` | Effect Types |
 | Testing shortcuts while you build | `setting.dev_skip` (left out of packages) | Testing shortcut |
+| Codes a player types to start at a milestone (SNES-style passwords) | `setting.passwords` (shipped; `from_dev_skip`, `reveal_when`) | Passwords |
 
 ## References
 

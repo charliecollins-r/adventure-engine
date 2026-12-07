@@ -51,6 +51,7 @@ scripts' old copies (every output compared byte for byte, Dec 2026).
 | `build_walk_refs_v3.py` (by hand, done) | `sprites/character_idle.png`, `sprites/character_walk.png` (a back frame: re-running it now takes the v3 back) | `sprites/raw/walk_v3/ref_*.png`: the model, true-size guides and six-pose stick-leg guides for the walk on the Black Marsh method (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp) |
 | `build_walk_v3.py` | `sprites/raw/walk_v3/{side_try2,side_try5,side_try9,side_try10,front_try2,back_try1}.png` (the owner's Gemini sheets, 3 x 2 on blue, and the one-figure frame 5') | `sprites/source/character_walk.png`: the walk on the standard method, 4 frames x 3 directions (right, down, up). Side: side_try2's two strides with its pass (frame 1) between them, twice (the reach frames, side_try5's and frame 5', kicked the boot high in front and are out; `frame5()` stays for reference); front: front_try2's 0, 1, 2, 5 (2 and 5 tone-matched); back: back_try1's 0, 1, 3, 4. Columns 0 and 2 are the foot plants, every frame scaled to the idle's height, feet on the ground row, the side frames shifted so the planted boot holds still (`SIDE_SHIFT`). Then `clean_player_sprites.py`, `build_talk_sheet.py`, `build_helmet_anchors.py`, `make.py scenario` |
 | `clean_player_sprites.py` | `sprites/source/character_{walk,idle,standup,rope}.png` (never written) | `sprites/character_{walk,idle,standup,rope}.png`: hard edges, no halo, one ground row |
+| `clean_keth_sprite.py` | `sprites/source/caged_prisoner.png` (never written) | `sprites/caged_prisoner.png`: the chroma key's stray specks (islands under 40 px) removed (not in `make.py`; run by hand) |
 | `build_helmet_back.py` | `sprites/emergency_helmet.png` | `sprites/emergency_helmet_back.png` |
 | `build_talk_sheet.py` | `sprites/character_idle.png` | `sprites/character_talk.png` (4 mouth shapes x 2 directions) |
 | `build_helmet_anchors.py` | the cleaned idle, walk and talk sheets, both helmets | `sprites/helmet_worn.png`, `helmet_worn_back.png`, `scripts/helmet_wearable.json` (the head point per frame and the helmet's `wearable`, read by `first_floor/`) |
@@ -91,6 +92,7 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | `make_radio_rock.py` | `intro/audio/source/radio_rock.mp3`, `fm_tuning.wav` | `intro/audio/radio_rock.mp3`, `radio_rock_out.mp3` |
 | `make_vent_audio_v6.py` | nothing (imports `make_placeholder_assets.py`) | `audio/vents/*.mp3` and the maze music stand-ins (never overwrites; `--force`); then masters in place any clip off the loudness table (effects -19 LUFS, music -20; a clip already on it is left as is) |
 | `make_crt_power_on.py` | nothing (`tools/sfx.py`) | `audio/crt_power_on.mp3`: the hub's monitors warming up (stand-in; never overwrites; `--force`) |
+| `make_hold_beats.py` | nothing (`tools/sfx.py`) | `audio/pod_drain.mp3`, `audio/pod_rattle.mp3`: the Stasis Hold's two timed beats (stand-ins; never overwrites; `--force`) |
 | `make_room_beds.py` | `audio/source/` (originals, copied there once) | the first floor's room beds (ship drone, Feeding Station, Stasis Hold, morgue, archive, the lab's 90 s loop) and levels (door, alarm, Stasis music, Curator steps, score, death sting, hunt alarm, clang, pickup), each measured again until it lands (`advkit.audio`) |
 | `master_intro_audio.py` | the untouched originals in `**/source/` | every mastered clip, through `advkit.audio.master` (measured again until it lands): intro, voices (-16 LUFS), deaths, menu beds; leaves `make_radio_rock.py`'s song, outro and squelch alone |
 | `install_voice_takes.py name=take.mp3 ...` | new raw takes | `audio/voice/<name>.mp3` (old take backed up, silence trimmed, mastered) |
@@ -108,9 +110,9 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 `draw_vent_map_v6.py`: the designer's map of the v6 layout (`design/vent_maze_v6_map.png`).
 `playthrough/`: the browser suites (`run-all.cjs` runs them all; see its README).
 
-## Retired (`retired/`)
+## Retired (deleted Dec 7 2026)
 
-Kept for history; nothing current imports or calls them, and their paths assume they still sit in `scripts/`.
+Nothing current imported or called these. They were deleted from `scripts/retired/` on Dec 7 2026; to read one, `git show 650c745:scenarios/the-harvest/scripts/retired/<name>`.
 
 | Script | Why |
 | --- | --- |

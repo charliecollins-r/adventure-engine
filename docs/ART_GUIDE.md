@@ -34,7 +34,7 @@ The single most common rejection in review was a sprite whose fidelity didn't ma
 
 ## Background Prompts
 
-Generator: Google Gemini image models (Imagen / "Nano Banana"). Output 16:9, 1920×1080 or 1376×768.
+Generator: Google Gemini image models ("Nano Banana"). Output 16:9, 1920×1080 or 1376×768.
 
 Every prompt **opens** with:
 
@@ -136,7 +136,7 @@ For a creature or machine that should feel alive but stay in place, don't ask fo
 
 ### Close-ups from art you already have (the security console)
 
-A close-up doesn't always need a new painting. The room's own background already shows what's behind the object, and a close-up is just a zoom. The security close-up is the Security Hub background cropped to the wall of screens behind the console, scaled to 1920×1080, blurred slightly and darkened (depth of field), with the console's detailed art chroma-keyed and laid across the bottom on a soft drop shadow (`scenarios/the-harvest/scripts/retired/compose_security_closeup.py`; the close-up has since been retired). The painted wall screens then become hotspots (surveillance feeds, status screen) for free, and the close-up matches the room exactly because it *is* the room.
+A close-up doesn't always need a new painting. The room's own background already shows what's behind the object, and a close-up is just a zoom. The security close-up is the Security Hub background cropped to the wall of screens behind the console, scaled to 1920×1080, blurred slightly and darkened (depth of field), with the console's detailed art chroma-keyed and laid across the bottom on a soft drop shadow (the retired script `compose_security_closeup.py`, readable in git history: `git show 650c745:scenarios/the-harvest/scripts/retired/compose_security_closeup.py`; the close-up has since been retired). The painted wall screens then become hotspots (surveillance feeds, status screen) for free, and the close-up matches the room exactly because it *is* the room.
 
 Pass `--cols 1` when keying a single wide image with `tools/process-chromakey-sprite.mjs`; without it the image is treated as several frames and cropped per frame, which leaves vertical seams.
 
@@ -394,9 +394,9 @@ Example: `sprites/grappling_line_rigged.png` in The Harvest. A strap drawn as a 
 
 ## Case Study: The Vent Maze (Rooms That Belong Together)
 
-<p align="center"><img src="images/vent-maze-rooms.webp" width="900" alt="The Harvest vent maze: entry, junction, three generic duct frames, gas passage, fan chamber, collapsed section, exit passage" /></p>
+<p align="center"><img src="images/vent-maze-rooms.webp" width="900" alt="The Harvest's earlier vent maze, as painted: the shaft used as the reference, the junction, three generic duct frames, the gas passage, the fan chamber, the collapsed section and the exit passage" /></p>
 
-These nine screens (and the 13 maze cells built from them) came out right on the **first Gemini attempt each**, slotted onto existing hotspots with small nudges, and read as one continuous place. Nothing about it was luck. This is the exact recipe. Use it for any set of rooms that must feel like the same building: a maze, a corridor run, the decks of a ship, the floors of a tower.
+These nine paintings were The Harvest's earlier vent maze (13 cells built from them; the shaft, the junction, two of the duct frames, the collapsed section and the exit still appear in the game, beside the generated v6 maze "The Colony"). They came out right on the **first Gemini attempt each**, slotted onto existing hotspots with small nudges, and read as one continuous place. Nothing about it was luck. This is the exact recipe. Use it for any set of rooms that must feel like the same building: a maze, a corridor run, the decks of a ship, the floors of a tower.
 
 The prompts that shipped are in `scenarios/the-harvest/vent-maze-design.md`, sections "Background Image Prompts" and "Maze Frame Prompts".
 
@@ -509,8 +509,10 @@ Lay out the grid using **only frame classes you have art for**. The Harvest has 
 
 ### Step 9: Generate the cells and the map from data
 
-- **`scenarios/the-harvest/scripts/retired/build_vent_maze.py`** turns the grid (`CELLS`) into views and nav objects using the Step 7 geometry, re-routes the special rooms' exits, and writes per-cell hints. The hints come from a breadth-first search toward the gas room, so each one names the right direction. The script is idempotent: change the grid, re-run, and it rebuilds.
-- **`scenarios/the-harvest/scripts/retired/draw_vent_map.py`** draws the in-game map from the *same* grid. Anything that must be accurate (a map, a diagram, a code) should be drawn from data, never AI-generated. Technique:
+These two v3 scripts are retired (readable in git history: `git show 650c745:scenarios/the-harvest/scripts/retired/build_vent_maze.py`, `…/draw_vent_map.py`); the current ones are `scenarios/the-harvest/scripts/build_vent_maze_v6.py` and `draw_player_map_v6.py`, which work the same way.
+
+- **`build_vent_maze.py`** (retired) turned the grid (`CELLS`) into views and nav objects using the Step 7 geometry, re-routed the special rooms' exits, and wrote per-cell hints. The hints come from a breadth-first search toward the gas room, so each one names the right direction. The script is idempotent: change the grid, re-run, and it rebuilds.
+- **`draw_vent_map.py`** (retired) drew the in-game map from the *same* grid. Anything that must be accurate (a map, a diagram, a code) should be drawn from data, never AI-generated. Technique:
   - multi-scale value noise blended between two rust colors, plus brushed streaks, for the metal plate;
   - a riveted bevel border;
   - engraved strokes (a dark line offset 2px under a light line, three jittered passes) for passages;

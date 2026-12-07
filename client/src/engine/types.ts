@@ -241,6 +241,10 @@ export interface Setting {
   /** TEMPORARY testing aid: a title-bar button that runs these effects (e.g. hand over everything and jump to a later
    *  section). Remove from the scenario before release. */
   dev_skip?: DevSkip | DevSkip[];
+  /** Passwords, like an old console game's: a short code the player types (on the adventure's card or in the in-game
+   *  ☰ menu) to start a fresh game in a fully realized later state, and that the game shows him when he gets there.
+   *  Player-facing and packed (unlike dev_skip). See SCENARIO_SCHEMA → Passwords. */
+  passwords?: Password[];
   /** Buttons beside the verbs for things the player does to himself (hold your breath and listen, squeeze the lung-sac).
    *  Each runs its effects like an interaction; shown while `when` holds. See SCENARIO_SCHEMA → Player actions. */
   actions?: PlayerAction[];
@@ -289,6 +293,25 @@ export interface PlayerAction {
 /** A counter shown on the HUD (breath, a lung-sac, a countdown). See SCENARIO_SCHEMA → Meters. */
 /** A testing shortcut: a button that runs `effects` (e.g. hands over a section's items and moves you there). Remove before release. */
 export interface DevSkip { label: string; effects: Effect[] }
+
+/** A password (setting.passwords): a code that starts a fresh game in a later state. See SCENARIO_SCHEMA → Passwords. */
+export interface Password {
+  /** Unique within the scenario; the reached list (localStorage) and the soft-lock search's --from-password use it. */
+  id: string;
+  /** What the player sees: where the code takes him, in the game's voice ("Day 3: the kite is read"). */
+  title: string;
+  /** What he types: 4 to 12 letters (A-Z) and digits (2-9; no 0 or 1, which read as O and I) once spaces and hyphens
+   *  are dropped. Matched without case, spaces or hyphens: "kite 47", "KITE-47" and "Kite47" are the same code. */
+  code: string;
+  /** Start from setting.dev_skip entry N's effects (a milestone the soft-lock search proves), then run `effects`. */
+  from_dev_skip?: number;
+  /** The effects that build the state from a fresh game (the shape of a dev_skip entry's): items, flags, object
+   *  states, shown and hidden objects, the score, a checkpoint, and a set_view last. */
+  effects?: Effect[];
+  /** When these all hold (checked after every move), the game shows him the code once ("Password: …, write it down"),
+   *  pins it in the journal and adds it to the ☰ menu's Codes. Absent: never shown (a code only the builder hands out). */
+  reveal_when?: Condition[];
+}
 
 export interface Meter {
   id: string;

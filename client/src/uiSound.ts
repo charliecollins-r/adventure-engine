@@ -8,7 +8,7 @@
  * - Hover ticks are rate-limited, so sweeping the mouse across the cards doesn't machine-gun.
  * - They pass the audio gate the way the title music does (data-menu-audio, audioBus.ts): a game that just closed
  *   has shut the gate, and the menu still answers.
- * - Only the menu calls these; a game never does. `setUiSoundMuted` silences them (nothing in the app mutes the menu yet).
+ * - Only the menu calls these, and the password screen (PasswordScreen.tsx), which a game opens from its ☰ menu. `setUiSoundMuted` silences them (nothing in the app mutes the menu yet).
  */
 export type UiSound = 'hover' | 'select' | 'open' | 'back' | 'begin';
 
@@ -117,7 +117,7 @@ export function setUiSoundMuted(on: boolean): void { muted = on; }
 export function chooseSound(is: (selector: string) => boolean): UiSound | null {
   if (is('[disabled], [aria-disabled="true"], [data-splash]')) return null;   // the splash plays 'begin' itself
   if (is('[data-door]')) return 'open';
-  if (is('[data-menu-back], [data-menu-exit], [data-construction-back], [data-made-close], [data-package-error-close], [data-prompt-close]')) return 'back';
+  if (is('[data-menu-back], [data-menu-exit], [data-construction-back], [data-made-close], [data-package-error-close], [data-prompt-close], [data-code-close]')) return 'back';
   return 'select';
 }
 

@@ -1,5 +1,6 @@
 import { depthScaleAt, facingFromDelta, findPath, lookDistance, lookStop, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import { lineRoute } from './lines';
+import { passwordEffects, passwordList } from './passwords';
 import type {
   Facing,
   PointXY,
@@ -29,8 +30,7 @@ import type {
   Pursuer,
   RhythmConfig,
   PlayerAction,
-  CharacterShadow,
-} from './types';
+  CharacterShadow, Password } from './types';
 
 /** A patrol unit walking through the room the player is in, for the UI to draw. */
 export interface PatrolSighting {
@@ -116,6 +116,10 @@ export class ScenarioEngine {
   private journalLog: JournalEntry[] = [];
   private journalPinned: JournalEntry[] = [];
   private journalSeq = 0;
+  /** Passwords (setting.passwords) shown to the player this game, and those waiting for the player to show them. An
+   *  Undo doesn't take one back: a code he has seen stays his. */
+  private passwordsRevealed = new Set<string>();
+  private passwordReveals: Password[] = [];
   /** Tools (the soft-lock search) set this: delay_then effects then apply at once instead of on a timer. */
   immediateDelays = false;
   /** Called when state changes outside an action (a delay_then firing), so the UI can redraw. */
@@ -259,7 +263,8 @@ export class ScenarioEngine {
   private objectIndex: Map<string, ScenarioObject>;
   private itemIndex: Map<string, Item>;
 
-  constructor(scenario: Scenario) {
+  /** `begin: false` leaves the game unbegun (no first phase's on_enter): startFromPassword, which skips the opening. */
+  constructor(scenario: Scenario, opts: { begin?: boolean } = {}) {
     this.scenario = scenario;
     this._currentViewId = scenario.setting.initial_view;
     this.flags = { ...scenario.flags };
@@ -313,7 +318,7 @@ export class ScenarioEngine {
     for (const p of scenario.pursuers ?? []) this.pursuerState[p.id] = { distance: p.start_distance, humming: false, hum: 0 };
 
     // With a playable prologue, the game proper (the first phase's on_enter) begins when the prologue ends: beginGame().
-    if (!scenario.setting.prologue) this.beginGame();
+    if (!scenario.setting.prologue && opts.begin !== false) this.beginGame();
   }
 
   private gameBegun = false;
@@ -2318,6 +2323,44 @@ export class ScenarioEngine {
     }
   }
 
+  /** Passwords whose reveal_when has just come true: shown once each, pinned in the journal. */
+  private checkPasswords(): void {
+    for (const p of passwordList(this.scenario)) {
+      if (!p.reveal_when?.length || this.passwordsRevealed.has(p.id)) continue;
+      if (!this.evaluateConditions(p.reveal_when)) continue;
+      this.passwordsRevealed.add(p.id);
+      this.passwordReveals.push(p);
+      this.logLine(`Password for "${p.title}": ${p.code}`, true);
+    }
+  }
+
+  /** The passwords revealed since the last call (the player shows each one: "Password: …, write it down"). */
+  takePasswordReveals(): Password[] {
+    const r = this.passwordReveals;
+    this.passwordReveals = [];
+    return r;
+  }
+
+  /** The ids of every password shown this game. */
+  getRevealedPasswords(): string[] {
+    return [...this.passwordsRevealed];
+  }
+
+  /**
+   * Start a fresh engine (made with `begin: false`) from a password: the game begins without its opening (no first
+   * phase's on_enter, no prologue), then the password's effects run exactly as a setting.dev_skip shortcut's do
+   * (runEffects). Every password whose
+   * reveal_when already holds counts as shown, without the reveal (he typed one of them). The soft-lock search's
+   * --from-password starts the same way, so what it proves is what the player gets.
+   */
+  startFromPassword(p: Password): string[] {
+    this.gameBegun = true;   // the opening (the first phase's on_enter) is not played: he is past it
+    const messages = this.runEffects(passwordEffects(this.scenario, p));
+    this.passwordsRevealed.add(p.id);
+    this.passwordReveals = [];
+    return messages;
+  }
+
   /** Run a list of effects outside any interaction (setting.dev_skip, tools). Returns the messages they produced. */
   runEffects(effects: Effect[]): string[] {
     this._messages = [];
@@ -2905,6 +2948,7 @@ export class ScenarioEngine {
     this.checkMeters();
     if (this._gameOver) return;
     this.runEvents();
+    this.checkPasswords();
     if (this._gameOver) return;
 
     for (const wc of this.scenario.win_conditions ?? []) {

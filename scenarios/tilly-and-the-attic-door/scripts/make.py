@@ -147,7 +147,10 @@ def check_strict():
 # The whole game, exhaustively (a few hundred states). The keypad lets the search guess the code, so the clue is
 # proven reachable on its own too.
 GOALS = [('the win', ['--goal', 'win']), ('the clue (the drawing seen)', ['--goal', 'flag:drawing_seen=true']),
-         ('the code on screen', ['--goal', 'flag:drawing_seen=true'])]
+         ('the code on screen', ['--goal', 'flag:drawing_seen=true']),
+         # each password's state (setting.passwords) to the win, built as the player gets it
+         ('password PEPPER (key) to the win', ['--from-password', 'key', '--goal', 'win']),
+         ('password BISCUIT (drawing) to the win', ['--from-password', 'drawing', '--goal', 'win'])]
 
 def prove():
     for name, args in GOALS:

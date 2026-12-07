@@ -121,7 +121,9 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 
 **Required**: `schema_version`, `metadata`, `setting`, `views`, `objects`, `items`, `flags`.
 
-**Optional**: `combinations`, `puzzle_widgets`, `phases`, `events`, `killer`, `win_conditions`, `lose_conditions`, `hints` (the timed top-level form, not yet read by the engine; per-view `hints` are what the "?" button shows), `solution_paths`, `character` (see [Character Sprite](#character-sprite)).
+**Ignored by the engine**: `$schema` (a JSON Schema URL for editors) and `_comment` (a note for people reading the file).
+
+**Optional**: `combinations`, `puzzle_widgets`, `phases`, `events`, `patrols` (see [Patrols and the game clock](#patrols-and-the-game-clock)), `meters`, `cycles`, `pursuers` (see [Meters](#meters), [Cycles](#cycles), [Pursuers](#pursuers-behind-walls)), `killer`, `win_conditions`, `lose_conditions`, `hints` (the timed top-level form, not yet read by the engine; per-view `hints` are what the "?" button shows), `solution_paths`, `character` (see [Character Sprite](#character-sprite)).
 
 ---
 
@@ -148,25 +150,28 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `author` | string | no | Creator name or "ai-generated". |
 | `difficulty` | `"easy"` `"medium"` `"hard"` `"nightmare"` | yes | Affects expectations, not engine behavior. |
 | `estimated_minutes` | number | yes | Approximate play time. |
-| `difficulty_rating` | number | no | How hard it is from 1 (a child can do it alone) to 10 (Sierra at its cruellest), shown as stars out of 10 on its Community card. Rate a first play, hints used. |
+| `difficulty_rating` | number | no | How hard it is from 1 (a child can do it alone) to 10 (Sierra at its cruellest), shown as stars out of 10 on its adventure card. Rate a first play, hints used. |
 | `audience` | string | no | `"young"` for a game made for young children, `"all"` (the default) otherwise. Read only by the validator, which then errors on any death and on a meter that kills, and warns when `setting.simple_verbs` is off or a conditional hint has no `nudge` (agent guide → Ground Rules → Audience). |
-| `play_time` | string | no | How long a first play takes, as a short range, shown on its Community card ("5–15 min", "about 2 hours"). Without it the card shows "about `estimated_minutes` min". |
-| `rooms` | number or string | no | How many rooms (`1`, `4`, `"20 + a vent maze"`). Kept for listings; the Community card's **At a glance** row shows the points to earn (`setting.max_score`) instead. |
+| `play_time` | string | no | How long a first play takes, as a short range, shown on its adventure card ("5–15 min", "about 2 hours"). Without it the card shows "about `estimated_minutes` min". |
+| `rooms` | number or string | no | How many rooms (`1`, `4`, `"20 + a vent maze"`). Kept for listings; the adventure card's **At a glance** row shows the points to earn (`setting.max_score`) instead. |
 | `made_by` | string | no | Kept for the record. Every card shows the same maker line, "Made by an AI agent with some human love", so all adventures (the showcase, community and Steam Workshop ones) read alike. |
 | `made_note` | string | no | A line on how this adventure was made, shown in its card's **About** panel. |
 | `made_stats` | array | no | Honest numbers shown as a tidy grid in the card's **About** panel: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to six, labels short, and count them from the files). |
 | `made_stats_title` | string | no | The block's heading. Default "How it was made" (The Harvest: "By the numbers"). |
-| `showcase` | boolean | no | The engine creator's own showcase adventure: it comes first on the Community page and its card wears a small **★ Showcase** badge; other cards carry no badge (every card is otherwise the same size and layout). One scenario has it (The Harvest). |
-| `made_prompt` | string | no | The prompt it was made from, shown on its Community card as a quote with a **Try this prompt** button, which copies the Build page's agent brief with this idea filled in. |
-| `credits` | string | no | A short credits line shown on the title screen ("Voices by ElevenLabs (elevenlabs.io)"). |
-| `tagline` | string | no | A one-line, spoiler-free teaser: the card's two-line brief description, and the line on the title-screen menu (the description can give away too much there). Default: `description`. |
-| `cover` | string | no | The adventure's picture (path in the scenario folder): the 16:9 cover on its card and the painting behind the title-screen menu. A collage of a few rooms with the hero in them sells it best (`tools/advkit/cover.py`; The Harvest's `covers/cover_collage.webp`). Draw each room as the player first sees it, with every sprite that shows (`room_as_played()`): a cover without the pickups gives away which things can be picked up. Default: the first view's background. |
+| `showcase` | boolean | no | The engine creator's own showcase adventure: it comes first on the Play an adventure page and its card wears a small **★ Showcase** badge; other cards carry no badge (every card is otherwise the same size and layout). One scenario has it (The Harvest). |
+| `made_prompt` | string | no | The prompt it was made from, shown on its adventure card as a quote with a **Try this prompt** button, which copies the Build page's agent brief with this idea filled in. |
+| `credits` | string | no | A short credits line, shown in its adventure card's **About** panel and, for the showcase, under the menu's doors ("Voices by ElevenLabs (elevenlabs.io)"). |
+| `tagline` | string | no | A one-line, spoiler-free teaser: the card's two-line brief description (the description can give away too much there). Default: `description`. |
+| `cover` | string | no | The adventure's picture (path in the scenario folder): the 16:9 cover on its card and its small chip on the menu's **Play an adventure** door. A collage of a few rooms with the hero in them sells it best (`tools/advkit/cover.py`; The Harvest's `covers/cover_collage.webp`). Draw each room as the player first sees it, with every sprite that shows (`room_as_played()`): a cover without the pickups gives away which things can be picked up. Default: the first view's background. |
 | `cover_video` | string or string[] | no | The cover come alive: a short, muted, seamless loop with exactly the cover's framing, played over it while the pointer is on the card (or the card has keyboard focus): the sprites animate and the lights flicker as in live play, and the card's slow push-in drifts the camera. A list gives the files in the order to try (`["covers/cover_live.webm", "covers/cover_live.mp4"]`: VP9 first, H.264 for browsers without it). Nothing is downloaded until the first hover; players who prefer reduced motion see the still. Make it with `node tools/cover-video.mjs scenarios/<id>` (it films the cover's own panels in the running game), 4–6 s, 960 px wide, under about 1.5 MB per file. |
-| `menu_audio` | string | no | A looping ambience (path in the scenario folder) for the title screen. The menu plays its own title theme; the showcase's `menu_audio` plays only if that theme can't load. Faded in, starts on the first click or key if the browser blocks autoplay, stops when the game starts. Make it a seamless loop. |
+| `menu_audio` | string | no | A looping ambience (path in the scenario folder) for the menu. The menu plays its own title theme; the showcase's `menu_audio` plays only if that theme can't load. Faded in, starts on the first click or key if the browser blocks autoplay, stops when the game starts. Make it a seamless loop. |
 | `menu_audio_volume` | number | no | Its volume, 0..1. Default 0.7. |
 | `status` | `"under_construction"` | no | Marks an adventure that is still being built. Its card (every place cards appear) gets a striped amber **Under construction** ribbon on the cover and the `status_note`, its About panel repeats them, and **Play** from the menu first shows a short notice ("Under construction" + the note, **Play anyway** / **Back**; Enter plays, Escape goes back). Direct links (`?play=<id>`) and opened package files start at once. Omit it once the adventure is finished. |
 | `status_note` | string | no | One line on what is playable so far, shown with `status` ("Much of Act 1 is playable; more acts are coming."). Default: "Still being built: some of it may be missing or rough." |
 | `lint` | object | no | Settings for the validator's lint checks; the engine ignores them. `reveals`: `{"Curator": "curator_glimpsed"}`, a name the hero can't know yet → the flag that must be true before any line uses it. The validator walks every message, random line, death, dialogue prompt and choice, hint, patrol warning, status line, combination line and cutscene line with the conditions on its path (interaction `when`, `conditional_effect`, dialogue choice `when`, event trigger, hint `when`, a `set_flag` earlier on the same path, and the flags every way into the line's room guarantees) and warns on a line that names it where the flag isn't certain. `pose_fit`: `{"tilly_raisin": "kneels at the crack: shorter, anchored on its edge"}`, a `play_pose` sprite the pose-fit check should accept as it is (a kneeling or climbing pose, an anchor where the action is), each with the reason. `clues`: `{"color_lock": "drawing_seen=true"}`, a keypad widget → the flag (and value) that means its clue has been seen: the soft-lock search's fair keypads and `--hint-trail` enter the code only after it, so the replayed winning route finds the clue the way a player must (and the validator's young-audience check of unvoiced lines on that route reads the real route). `voice_pending`: `{"Grandpa": "his voice is the owner's runbook step"}`, speakers whose voice is still to be recorded: in a `metadata.audience: "young"` game their unvoiced lines on the winning route are listed, not warned about (ship the subtitles now; the takes attach by exact text when they land). `no_portrait`: `["Gus"]`, speakers who may talk with no portrait in a game that shows portraits (the hero, a tannoy, a narrator). `characters`: `{"keth": {"names": ["Keth-Vari"], "objects": ["caged_prisoner"], "forbid": ["four-armed", "four hands"]}}`, one character described the same in every room: the validator warns on any line about it (one that names it: a word starting with the key or one of `names`; one on its object: an object whose id or name names it, or one listed in `objects`; one it speaks) that uses a forbidden phrase, and on its objects' names and descriptions. Declare only what the game itself shows (its sprite, its upstairs lines). `stand_spot`: `{"tray": "he eats at the slot, back to us on purpose"}`, objects whose Hand/use stand spot is right as it is (the stand-spot check warns when he stands on a sprite, reaches from more than 2 figure widths away, or says his first line facing up). `vanish`: `{"ghost": "it fades into the wall"}`, animated sprites a click may hide with nothing to carry them off. `change_words`: the change phrases the `--showcase` words-vs-picture check looks for, in Look and entry lines gated on a flag and in an action's own lines (default: phrases such as "goes dark", "lights up", "swings open", "glows brighter", "is now empty", "has opened", "switched off", not bare words, so "dark hair" and "an open hand" pass; a list of plain phrases replaces them; `false` turns it off), and `words_picture`: `{"lights_off": "why"}`, flags, objects or events whose lines may say a change with nothing in the room's picture showing it. |
+| `size` | string | no | How big it is in words ("One room", "Act 1 of 5 · 200 screens"), kept for listings. |
+| `generated_by` | string | no | The script that writes this `scenario.json` (`"scripts/build_scenario.py"`). The visual editor's floor save refuses a generated scenario (the next build would wipe the edit), and `tools/new-scenario.mjs --generated` sets it. |
+| `patterns_used` | string[] | no | The [Design Patterns](#design-patterns) the scenario uses, by name; for the record, not read by the engine. |
 | `tags` | string[] | no | Searchable tags for the marketplace. |
 | `version` | string | no | Scenario version for updates. |
 
@@ -229,6 +234,7 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `look_range` | number \| false | no | Walking views: the default [look range](#look-range) for every object, in game units at the hero's full size. A Look on a thing farther than this from his feet walks him toward it until he is in range, then the look runs. Absent or `false` = off (look from anywhere; existing scenarios are unchanged). A view's and an object's own `look_range` win over it. |
 | `talk_range` | number \| false | no | Walking views: the default [talk range](#talk-range): a Talk on a thing farther than this walks the hero up to it first, then the talk runs. Absent or `false` = off. A view's and an object's own `talk_range` win over it. |
 | `cutscenes` | object | no | Named cinematics, `{ "id": [IntroScene, ...] }` in the intro's format, played mid-game by the `play_cutscene` effect. See [Cutscenes and a playable prologue](#cutscenes-and-a-playable-prologue). |
+| `passwords` | array | no | Codes a player types to start a fresh game at a later milestone, each shown to him when he reaches it: `{ id, title, code, effects?, from_dev_skip?, reveal_when? }`. Shipped in packages. See [Passwords](#passwords-settingpasswords). |
 | `prologue` | object | no | `{ "view": "...", "skip_label"? }`: a playable opening. After the intro cinematic the game starts in `view` instead of `initial_view`, with no wake-up; a `play_cutscene` with `wake: true` ends it. See [Cutscenes and a playable prologue](#cutscenes-and-a-playable-prologue). |
 
 ### Views
@@ -702,7 +708,7 @@ It follows the sprite's flip, scale and filter, and the same `lip_sync` rules. `
 
 ### Walkable Areas (click-to-walk)
 
-Optional, per view. A view with a `walk_area` lets the player walk; a view without one works as before (the character stands still at his placement). Close-ups and other views with no `character` placement never walk. Design notes: [WALKABLE_AREAS.md](WALKABLE_AREAS.md).
+Optional, per view. A view with a `walk_area` lets the player walk; a view without one works as before (the character stands still at his placement). Close-ups and other views with no `character` placement never walk. (The original design notes, [WALKABLE_AREAS.md](WALKABLE_AREAS.md), are historical; this section is the reference.)
 
 ```json
 {
@@ -1551,6 +1557,34 @@ The soft-lock search resets noise to 0 between states, so noise-based deaths nev
 ```
 
 Under `?dev` only (the framed developer layout), puts a button in the title bar that runs `effects` (any effect types) at once, so a tester can jump past earlier content with the items and flags it would have earned. Undo goes back to before it. It can also be a list of shortcuts, one button each (The Harvest has three: the maze, the Gut, the Purge Core, each ending with that zone's `set_checkpoint` so dying there restarts in place). `softlock-search.mjs --from-dev-skip --dev-skip N` searches from shortcut N (default 0). Players never see the buttons (full-screen play and `?framed` without `?dev` leave them out). A testing aid only, and it can stay in the repo: `pack-scenario.mjs` leaves it out of the packed `scenario.json`, so a published package never carries it (the repo's copy keeps it for `?dev` and the soft-lock search's milestones).
+
+### Passwords: `setting.passwords`
+
+Like the codes in an old console game: a short code the player types to start a **fresh game in a fully realized later state**, and that the game shows him when he gets there. Unlike `dev_skip`, passwords are for players: they show in the game, and `pack-scenario.mjs` ships them.
+
+```json
+"passwords": [
+  { "id": "kite_read", "title": "Preacher's kite, read and understood", "code": "PIPE TALK",
+    "from_dev_skip": 2, "effects": [ { "type": "add_score", "id": "kite_read", "points": 2 } ],
+    "reveal_when": [ { "type": "flag_is", "flag": "kite_read" } ] },
+  { "id": "key", "title": "I fished the little key out of the crack!", "code": "PEPPER",
+    "effects": [ { "type": "set_state", "object": "floor_crack", "state": "empty" }, { "type": "add_item", "item": "little_key" }, { "type": "set_view", "view": "attic" } ],
+    "reveal_when": [ { "type": "object_state", "object": "floor_crack", "state": "empty" } ] }
+]
+```
+
+| Field | Meaning |
+|-------|---------|
+| `id` | Unique. The reached list and `softlock-search.mjs --from-password <id>` use it. |
+| `title` | What the player sees, in the game's voice: where the code takes him. |
+| `code` | What he types: 4 to 12 letters (A-Z) and digits (2-9) once spaces and hyphens are dropped. No 0 or 1 (they read as O and I). Matched without case, spaces or hyphens: `kite 47`, `KITE-47` and `Kite47` are one code. Theme them (Isolation: `TIN CUP`, `YARD BIRD`; Tilly: `PEPPER`, `BISCUIT`; The Harvest: `KHAR 24`). |
+| `effects` | The state, built from a fresh game: the shape of a `dev_skip` entry's effects (items, flags, object states, shown and hidden objects, the points with their `add_score` ids so none is earned twice, a checkpoint, and a `set_view` last). |
+| `from_dev_skip` | Start from `setting.dev_skip` entry N's effects, then run `effects`. A milestone the soft-lock search proves becomes a code with one line. Packing copies the shortcut's effects in (the package has no `dev_skip`). |
+| `reveal_when` | Conditions (all must hold), checked after every move. The first time they hold, the game shows the code ("Password · PIPE TALK · write it down"), pins it in the journal, and adds it to the ☰ menu's **Codes**. Left out, the code is never shown (one the builder hands out). |
+
+**Entering a code.** Each adventure card on the Play page has a **Code** button, and the in-game ☰ menu has **Enter a code**: a password screen with big letter tiles (type, Enter, Esc; a tap brings up a phone's keyboard). A known code starts a new game in its state: the engine is made unbegun, the opening (the first phase's `on_enter`, the intro, a prologue and the wake-up) is skipped, and the effects run exactly as a `dev_skip` shortcut's do (`ScenarioEngine.startFromPassword`, then `runEffects`). Every code whose `reveal_when` already holds there counts as reached, without the banner. A wrong code says so kindly. The codes a player has reached are kept per adventure in the browser (a convenience: a private window forgets them).
+
+**Make one from each milestone.** A scenario proved in milestones has its states already: one password per `dev_skip` milestone, with `from_dev_skip`, or with the shortcut's effects copied in a generator when the shortcut says tester lines ("Skipped to … (testing only)") that players must not hear. Add the points earned by then. Prove each code's own state: `node tools/softlock-search.mjs scenario.json --from-password <id> --goal win` (a small game; a big one's milestone proof covers it when the code's effects are the shortcut's plus points). The validator checks every password (errors: a code outside the alphabet or length, two codes the same, an id used twice, a `from_dev_skip` that names no shortcut, no state, and unknown items, objects, views or flags in its effects and `reveal_when`; warnings: `dev_skip` milestones but no passwords, a password never shown, one that starts from a shortcut with tester lines, one with no `set_view`).
 
 ### Patrols and the game clock
 

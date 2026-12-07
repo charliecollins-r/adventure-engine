@@ -1981,6 +1981,7 @@ scenario = {
             SF("time", "night"), SF("sched", "showers"), SF("went_out", "true"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")], SHOW("mirror_gone"),
             VIEW("cell_night")]}],
+        "passwords": __import__("passwords").PASSWORDS,   # a code at each milestone above, for players (scripts/passwords.py)
         "fallbacks": {
             "look": ["In here, even that's interesting. For about a minute."],
             "hand": ["I give it a try. It gives me nothing back. Very prison of it.", "Nothing doing. It's as stuck as I am."],
@@ -2282,7 +2283,8 @@ scenario["phases"][0]["on_enter"] = [SEQ(
     BEAT_(GETUP, after_voice=True, wait=0.1),        # up off the bunk as the third line comes
     BEAT_(_day, wait=0.4),
     BEAT_(IF([INV("cell")], [_cough]), after_voice=True, wait=10))]
-scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson"
+scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson,"
+                                    " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate"
                                     " (Eleven v4, ElevenLabs paid plan).")
 
 # Every conditional hint: a vague first press, then the direct answer (H's nudge=, or this table by the hint's opening).

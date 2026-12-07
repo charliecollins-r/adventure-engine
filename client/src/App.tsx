@@ -10,6 +10,8 @@ const docsParam = () => new URLSearchParams(window.location.search).get('docs');
 
 function App() {
   const [scenario, setScenario] = useState<Scenario | null>(null);
+  // a game started from a password (setting.passwords): its id
+  const [password, setPassword] = useState<string | undefined>(undefined);
   // The menu may jump straight into a game on the first visit only (?play=<id>, ?dev …); leaving a game shows it.
   const [firstVisit, setFirstVisit] = useState(true);
   // ?docs=<id>: the creator guides, read in the app
@@ -26,10 +28,11 @@ function App() {
   if (docs !== null) return <DocsViewer docId={docs} />;
 
   if (scenario) {
-    return <ScenarioPlayer scenario={scenario} onExit={() => { setFirstVisit(false); setScenario(null); }} />;
+    return <ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}`} scenario={scenario} startPassword={password}
+      onExit={() => { setFirstVisit(false); setScenario(null); setPassword(undefined); }} />;
   }
 
-  return <ScenarioLoader onLoad={setScenario} autoLaunch={firstVisit} />;
+  return <ScenarioLoader onLoad={(s, opts) => { setPassword(opts?.password); setScenario(s); }} autoLaunch={firstVisit} />;
 }
 
 export default App;
