@@ -2,7 +2,7 @@
 """The marsh ending's figures: Gus wading out and raising the white king, and the drone over him.
 
 The owner's marsh painting is now empty (backgrounds/raw/ending_marsh_raw.webp: Gus and the drone edited out of the
-first one, which is kept as ending_marsh_raw_v1.webp), so the people in it are sprites the ending can move:
+first one, in git history as ending_marsh_raw_v1.webp), so the people in it are sprites the ending can move:
 
   sprites/gus_king.png      Gus from behind, wading out, raising the bread king (the owner's four-frame sheet,
                             sprites/raw/gus_king_raw.webp): arms down, hand to his chest pocket, the king half up, the king
