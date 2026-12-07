@@ -1,0 +1,12 @@
+
+# type(scope): imperative summary, 72 characters at most
+#
+# Types:  feat fix refactor perf test docs build ci chore
+# Scopes: engine player menu editor tools advkit validator softlock
+#         harvest tilly isolation docs repo ci
+#
+# Body: why the change is needed, wrapped at 72 columns.
+# A breaking change: "type(scope)!: ..." and a "BREAKING CHANGE: ..." line.
+#
+# Use this template: git config commit.template .gitmessage
+# Full guide: CONTRIBUTING.md

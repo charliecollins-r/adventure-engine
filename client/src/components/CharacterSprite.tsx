@@ -1,0 +1,231 @@
+import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { useGridSnap } from '../pixelArt';
+import { talkSignal } from '../talkSignal';
+import { Mouth } from './Mouth';
+import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
+import { overlayFacesThisWay } from '../talkOverlay';
+import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
+import { TetherLine } from './TetherLine';
+import { resolveAsset } from '../engine/assetResolver';
+import { placeWearable } from '../engine/wearables';
+
+interface EquippedOverlay {
+  itemId: string;
+  overlay: WearableOverlay;
+}
+
+interface CharacterSpriteProps {
+  config: CharacterConfig;
+  placement: CharacterPlacement;
+  scenarioId: string;
+  scaleX: number;
+  scaleY: number;
+  cursor?: string;
+  onObjectClick?: (objectId: string) => void;
+  equippedOverlays?: EquippedOverlay[];
+  /** Walking views: z-index in the shared depth layer (sprite objects and character sorted by feet). */
+  layerZ?: number;
+  /** Walking views: multiplier on the character's scale from walk_area.depth_scale. */
+  depthScale?: number;
+  /** z-index of his shadow in the depth layer (default 1: under every sprite). */
+  shadowZ?: number;
+  /** The view's sprite_filter: lights him like the room (moonlight, a dark tunnel). */
+  roomFilter?: string;
+}
+
+const preloaded = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
+function preloadSheets(scenarioId: string, config: CharacterConfig) {
+  for (const set of Object.values(config.sprite_sets)) {
+    const url = resolveAsset(scenarioId, set.file);
+    if (preloaded.has(url)) continue;
+    const img = new Image();
+    img.src = url;
+    img.decode?.().catch(() => {});
+    preloaded.set(url, img);
+    preloadOverlay(scenarioId, set.talk_overlay);
+  }
+}
+
+export function CharacterSprite({
+  config,
+  placement,
+  scenarioId,
+  scaleX,
+  scaleY,
+  cursor,
+  onObjectClick,
+  equippedOverlays,
+  layerZ,
+  depthScale = 1,
+  roomFilter,
+  shadowZ,
+}: CharacterSpriteProps) {
+  const [currentFrame, setCurrentFrame] = useState(0);
+  const [frameOf, setFrameOf] = useState('');   // which set/timing currentFrame was counted for (see animKey)
+  // Decode every sheet of this character up front, so switching sets (walk -> idle) never waits on a decode.
+  useEffect(() => { preloadSheets(scenarioId, config); }, [scenarioId, config]);
+  const animRef = useRef<number>(0);
+  // While his voice plays, the current set's `talk` set takes over, its column following how open his mouth is.
+  const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
+
+  const baseSet = config.sprite_sets[placement.sprite_set];
+  // A set with a talk_overlay keeps animating and gets mouth patches drawn over it instead (see below).
+  const overlay = baseSet?.talk_overlay && overlayFacesThisWay(baseSet.talk_overlay, placement.facing) ? baseSet.talk_overlay : undefined;
+  const talkName = mouth !== null && placement.frame === undefined && !baseSet?.talk_overlay ? baseSet?.talk : undefined;
+  // only when the talk set can draw this facing (no talking frames from behind: his back stays as it is)
+  const talkFacing = placement.facing === 'left' ? 'right' : (placement.facing ?? 'down');
+  const talkCandidate = talkName ? config.sprite_sets[talkName] : undefined;
+  const talkSet = talkCandidate && (talkCandidate.directions ?? ['down', 'left', 'right', 'up']).includes(talkFacing) ? talkCandidate : undefined;
+  const spriteSet = talkSet ?? baseSet;
+  const snap = useGridSnap();
+  if (!spriteSet) return null;
+
+  const fw = spriteSet.frame_width ?? config.frame_width;
+  const fh = spriteSet.frame_height ?? config.frame_height;
+  const scale = (spriteSet.scale ?? config.scale ?? 1) * (placement.scale ?? 1) * depthScale;
+  const frameRate = spriteSet.frame_rate ?? 6;
+  const isStatic = placement.frame !== undefined || frameRate <= 0;
+
+  const directions = spriteSet.directions ?? ['down', 'left', 'right', 'up'];
+  const facing = placement.facing ?? 'down';
+  const row = Math.max(0, directions.indexOf(facing));
+  const cols = spriteSet.columns;
+  const shouldLoop = spriteSet.loop !== false;
+
+  // The animation's frame belongs to the set it was counted for: when the set changes (walk -> idle), the new set
+  // starts at its first frame in that same render. (It used to show the old count for one render, e.g. an idle
+  // glance frame, then jump: a flicker every time he stopped walking.)
+  const animKey = `${placement.sprite_set}|${isStatic}|${frameRate}|${cols}`;
+  if (frameOf !== animKey) { setFrameOf(animKey); setCurrentFrame(0); }
+  useEffect(() => {
+    if (isStatic) return;
+    let last = -1;
+    const interval = 1000 / frameRate;
+    const tick = (time: number) => {
+      if (last < 0) last = time;                     // hold the first frame for a whole interval
+      if (time - last >= interval) {
+        last = time;
+        setCurrentFrame((f) => {
+          const next = f + 1;
+          if (next >= cols) return shouldLoop ? 0 : cols - 1;
+          return next;
+        });
+      }
+      animRef.current = requestAnimationFrame(tick);
+    };
+    animRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animRef.current);
+  }, [isStatic, frameRate, cols, shouldLoop, placement.sprite_set]);
+
+  const frame = talkSet ? Math.round(Math.max(0, Math.min(1, mouth ?? 0)) * (talkSet.columns - 1))
+    : isStatic ? (placement.frame ?? 0) : frameOf === animKey ? Math.min(currentFrame, cols - 1) : 0;
+  const bgX = -(frame * fw);
+  const bgY = -(row * fh);
+
+  // Pixel-exact scaling only pays off when the art is blown up. Shrunk (the usual case: big sheets drawn at a third of
+  // their size), nearest-neighbour drops pixels unevenly, so edges go ragged and shimmer from frame to frame.
+  const rendering: CSSProperties['imageRendering'] = scale < 1 ? 'auto' : 'pixelated';
+  const renderW = fw * scale;
+  const renderH = fh * scale;
+  const screenX = snap(placement.x * scaleX);
+  const screenY = snap(placement.y * scaleY);
+  const sheetW = cols * fw * scale;
+  const sheetH = spriteSet.rows * fh * scale;
+
+  const hanging = spriteSet.anchor === 'top';
+  const flipH = placement.flip_h ?? false;
+  const mirrorFacing = facing === 'left' && !directions.includes('left');
+  const interactive = !!placement.object_id && !!onObjectClick;
+
+  const style: CSSProperties = {
+    position: 'absolute',
+    left: `${snap(screenX - (renderW / 2))}px`,
+    top: `${hanging ? screenY : screenY - renderH}px`,
+    width: `${renderW}px`,
+    height: `${renderH}px`,
+    backgroundImage: `url(${resolveAsset(scenarioId, spriteSet.file)})`,
+    backgroundPosition: `${bgX * scale}px ${bgY * scale}px`,
+    backgroundSize: `${sheetW}px ${sheetH}px`,
+    backgroundRepeat: 'no-repeat',
+    imageRendering: rendering,
+    pointerEvents: interactive ? 'auto' : 'none',
+    zIndex: layerZ ?? 5,
+    cursor: interactive ? cursor : undefined,
+    transform: (flipH || mirrorFacing) ? 'scaleX(-1)' : undefined,
+    filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
+    ...(spriteSet.bob ? {
+      ['--kq-bob' as string]: `${-spriteSet.bob.amount * scaleY}px`,
+      animation: `kq-char-bob ${spriteSet.bob.period}s ease-in-out infinite`,
+    } : {}),
+  };
+
+  const handleClick = interactive
+    ? (e: React.MouseEvent) => { e.stopPropagation(); onObjectClick!(placement.object_id!); }
+    : undefined;
+
+  const shadow = hanging ? undefined : (placement.shadow ?? config.shadow);
+  const shColor = shadow?.color ?? 'rgba(0,0,0,0.5)';
+  const shW = (shadow?.width ?? renderW * 0.6 / depthScale) * depthScale;
+  const shH = (shadow?.height ?? 6) * depthScale;
+  const shadowStyle: CSSProperties | null = shadow ? {
+    position: 'absolute',
+    left: `${screenX + (shadow.offset_x ?? 0) * depthScale - shW / 2}px`,
+    top: `${screenY + (shadow.offset_y ?? 0) * depthScale - shH / 2}px`,
+    width: `${shW}px`,
+    height: `${shH}px`,
+    borderRadius: '50%',
+    background: `radial-gradient(ellipse, ${shColor} 0%, ${shColor} 40%, transparent 100%)`,
+    opacity: shadow.opacity ?? 0.6,
+    transform: shadow.skew_x ? `skewX(${shadow.skew_x}deg)` : undefined,
+    pointerEvents: 'none',
+    zIndex: layerZ !== undefined ? (shadowZ ?? 1) : 4,
+  } : null;
+
+  const frameLeft = screenX - renderW / 2, frameTop = hanging ? screenY : screenY - renderH;
+  const mirrored = flipH || mirrorFacing;
+  const overlayElements = (equippedOverlays ?? []).map(({ itemId, overlay }) => {
+    // wearable.anchor: drawn on this frame's named body point (engine/wearables.ts)
+    const box = placeWearable(overlay, spriteSet, { row, column: frame, facing, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
+    if (!box) return null;
+    const overlayStyle: CSSProperties = {
+      position: 'absolute',
+      left: `${box.left}px`,
+      top: `${box.top}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`,
+      backgroundImage: `url(${resolveAsset(scenarioId, box.file)})`,
+      backgroundSize: `${box.width}px ${box.height}px`,
+      backgroundRepeat: 'no-repeat',
+      imageRendering: rendering,
+      pointerEvents: 'none',
+      zIndex: layerZ !== undefined ? layerZ + 1 : 6,
+      transform: mirrored ? 'scaleX(-1)' : undefined,
+      filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
+      ...(spriteSet.bob ? {
+        ['--kq-bob' as string]: `${-spriteSet.bob.amount * scaleY}px`,
+        animation: `kq-char-bob ${spriteSet.bob.period}s ease-in-out infinite`,
+      } : {}),
+    };
+    return <div key={itemId} data-wearable={itemId} style={overlayStyle} />;
+  });
+
+  return (
+    <>
+      {shadowStyle && <div style={shadowStyle} />}
+      {placement.tether && (
+        <TetherLine tether={placement.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
+          frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
+          bob={spriteSet.bob ? { amount: spriteSet.bob.amount * scaleY, period: spriteSet.bob.period } : undefined}
+          zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
+      )}
+      {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
+      <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={handleClick}>
+        {overlay
+          ? <TalkOverlayPatch overlay={overlay} scenarioId={scenarioId} baseColumns={cols} baseRows={spriteSet.rows}
+              column={frame} row={row} openness={mouth} scale={scale} />
+          : !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
+      </div>
+      {overlayElements}
+    </>
+  );
+}

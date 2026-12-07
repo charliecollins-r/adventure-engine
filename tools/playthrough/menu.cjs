@@ -1,0 +1,341 @@
+#!/usr/bin/env node
+// The menu and splash, checked in a real browser: splash → menu → each door → back, the Build tabs, the agent prompt
+// (copy and the full view), the guide reader (desktop and phone), the keyboard (focus stays on the page you can see),
+// the title theme, no console errors and no sideways scroll at phone width.
+//
+//   node tools/playthrough/menu.cjs [out-dir] [--base url]     (dev server running; exits 1 on any failure)
+//
+// With an out-dir it also saves a screenshot of each step there.
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const args = process.argv.slice(2);
+let base = process.env.PLAYTHROUGH_BASE || 'http://localhost:5173';
+let out = null;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--base') base = args[++i];
+  else if (args[i] === '-h' || args[i] === '--help') { console.log('node tools/playthrough/menu.cjs [out-dir] [--base url]'); process.exit(0); }
+  else out = args[i];
+}
+base = base.replace(/\/$/, '');
+if (out) fs.mkdirSync(out, { recursive: true });
+
+const fails = [];
+let passes = 0;
+const check = (ok, what, detail = '') => {
+  if (ok) { passes++; console.log(`  ok    ${what}`); } else { fails.push(what); console.log(`  FAIL  ${what}${detail ? `: ${detail}` : ''}`); }
+};
+const shot = async (page, name) => { if (out) await page.screenshot({ path: path.join(out, `${name}.png`) }); };
+
+// records every sound the page starts (src), so the theme can be checked without listening
+const RECORD_PLAYS = () => {
+  window.__plays = [];
+  window.__media = new Set();
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { window.__plays.push(this.currentSrc || this.src); window.__media.add(this); return play.call(this); };
+};
+
+async function newPage(browser, w, h, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...opts });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(RECORD_PLAYS);
+  return { ctx, page, errors };
+}
+
+const active = (page) => page.evaluate(() => {
+  const a = document.activeElement;
+  if (!a || a === document.body) return { tag: 'BODY', attrs: '', inDoors: false };
+  return {
+    tag: a.tagName,
+    attrs: a.getAttributeNames().filter((n) => n.startsWith('data-') || n === 'role' || n === 'aria-selected').map((n) => `${n}=${a.getAttribute(n)}`).join(' '),
+    inDoors: !!a.closest('[data-doors], [data-menu-foot]'),
+  };
+});
+const pageOpen = (page) => page.evaluate(() => document.querySelector('[data-menu-page]')?.getAttribute('data-menu-page') ?? null);
+const overflow = (page) => page.evaluate(() => {
+  const w = window.innerWidth;
+  return Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - w;
+});
+// every title clipped by its own box (ellipsis or cut)
+const clippedTitles = (page, sel) => page.$$eval(sel, (els) => els.filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.textContent} (${e.clientWidth}/${e.scrollWidth}px)`));
+
+async function desktop(browser) {
+  console.log('\n1920x1080: splash, doors, keyboard, Build page');
+  const { ctx, page, errors } = await newPage(browser, 1920, 1080, { permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.goto(`${base}/?framed`);
+  await page.waitForSelector('[data-splash]');
+  // strictly in order: the prompt stays fully transparent until the typed line has finished, then fades in
+  const seq = await page.evaluate(() => new Promise((resolve) => {
+    const t0 = performance.now(), bad = [];
+    let typedAt = null, goAt = null, titleAt = null;
+    const full = document.querySelector('[data-menu-question]').getAttribute('aria-label');
+    const tick = () => {
+      const t = Math.round(performance.now() - t0);
+      const typed = document.querySelector('[data-menu-question] > span')?.textContent ?? '';
+      const go = Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity);
+      const box = Number(getComputedStyle(document.querySelector('[data-splash-box]')).opacity);
+      if (titleAt === null && box > 0.9) titleAt = t;
+      if (typedAt === null && typed === full) typedAt = t;
+      if (go > 0.01 && goAt === null) goAt = t;
+      if (go > 0.01 && typed !== full) bad.push(`${t} ms: prompt at ${go.toFixed(2)} with ${typed.length}/${full.length} typed`);
+      if (typed.length > 0 && titleAt === null) bad.push(`${t} ms: typing before the title box is up`);
+      const done = document.querySelector('[data-splash]')?.getAttribute('data-reveal') === 'done';
+      if ((done && go > 0.99) || t > 8000) resolve({ bad, typedAt, goAt, titleAt, end: t }); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }));
+  check(seq.typedAt !== null && seq.goAt !== null && seq.goAt >= seq.typedAt && !seq.bad.length,
+    `the reveal is in order: title box (${seq.titleAt} ms), the line typed (${seq.typedAt} ms), then the prompt fades in (${seq.goAt} ms, full by ${seq.end} ms)`, seq.bad.slice(0, 3).join('; '));
+  check(seq.titleAt !== null && seq.titleAt <= 1000, 'the title box is up within a second', `${seq.titleAt} ms`);
+  await shot(page, '01_splash_done');
+  const art = await page.$eval('[data-splash-art]', (e) => getComputedStyle(e).backgroundImage);
+  check(/\/menu\/splash\.webp/.test(art), 'the splash shows its own 16:9 painting', art.slice(0, 80));
+  const blur = await page.$eval('[data-splash-art]', (e) => getComputedStyle(e).filter);
+  check(!/blur/.test(blur), 'the splash painting is sharp (no blur)', blur);
+  check((await page.$$('[data-doors][inert]')).length === 1, 'the doors are inert under the splash');
+  // a key during a fresh reveal finishes it at once, the prompt included
+  await page.reload();
+  await page.waitForSelector('[data-splash]');
+  await page.waitForTimeout(700);
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(450);
+  const skip = await page.evaluate(() => ({ reveal: document.querySelector('[data-splash]').getAttribute('data-reveal'),
+    typed: document.querySelector('[data-menu-question] > span').textContent === document.querySelector('[data-menu-question]').getAttribute('aria-label'),
+    go: Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity) }));
+  check(skip.reveal === 'done' && skip.typed && skip.go > 0.95, 'a key during the reveal finishes it at once (line and prompt shown)', JSON.stringify(skip));
+  await shot(page, '02_splash_skipped');
+  await page.keyboard.press('Space');            // begins
+  await page.waitForTimeout(1200);
+  check(!(await page.$('[data-splash]')), 'the next key goes on to the menu');
+  check((await page.$$('[data-doors][inert]')).length === 0, 'the doors are live once the splash is gone');
+  let a = await active(page);
+  check(/data-door=community/.test(a.attrs), 'after the splash, focus is on the Play door', a.attrs);
+  const plays = await page.evaluate(() => window.__plays);
+  check(plays.some((s) => /\/menu\/music\/invitation_to_adventure\.mp3$/.test(s)), 'the title theme plays (Invitation to Adventure)', plays.join(', '));
+  check(!plays.some((s) => /menu_stargazer/.test(s)), "The Harvest's menu bed is not the menu's music");
+  await shot(page, '03_menu');
+
+  // door words: the kicker sits on its backing, the motes are masked off the text
+  const doorBg = await page.$eval('[data-door="community"] [data-door-text]', (e) => getComputedStyle(e).backgroundImage);
+  check(/gradient/.test(doorBg), 'the door words sit on a dark backing');
+  const moteMask = await page.$eval('[data-door="community"] [data-door-motes]', (e) => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage);
+  check(/gradient/.test(moteMask || ''), 'the hover motes are masked off the door words');
+
+  // Play an adventure, by keyboard
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(900);
+  check(await pageOpen(page) === 'community', 'Enter on the Play door opens the adventures');
+  a = await active(page);
+  check(/data-play-community/.test(a.attrs) || /data-menu-back/.test(a.attrs), "the page's first control has focus", a.attrs);
+  let leaked = [];
+  for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); const x = await active(page); if (x.inDoors) leaked.push(`${x.tag} ${x.attrs}`); }
+  check(!leaked.length, 'Tab stays on the open page (never on the doors behind it; past the last control it leaves the page, as browsers do)', leaked.join('; '));
+  const cards = await page.$$('[data-adventure-card]');
+  check(cards.length >= 3, `the adventure grid shows every adventure (${cards.length})`);
+  check((await clippedTitles(page, '[data-adventure-card] h2')).length === 0, 'no card title is cut off', (await clippedTitles(page, '[data-adventure-card] h2')).join(', '));
+  const workshop = await page.$$eval('body *', (els) => els.filter((e) => e.children.length === 0 && /Steam Workshop/.test(e.textContent || '')).length);
+  check(workshop <= 2, 'Steam Workshop is mentioned once (its card)', `${workshop} mentions`);
+  await shot(page, '04_adventures');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(700);
+  check(await pageOpen(page) === null, 'Escape goes back to the doors');
+  a = await active(page);
+  check(/data-door=community/.test(a.attrs), 'back on the doors, focus returns to the Play door', a.attrs);
+
+  // Build your own, by mouse
+  await page.click('[data-door="build"]');
+  await page.waitForTimeout(900);
+  check(await pageOpen(page) === 'build', 'the Build door opens the Build page');
+  a = await active(page);
+  check(/role=tab/.test(a.attrs) && /aria-selected=true/.test(a.attrs), 'the open Build tab has focus', a.attrs);
+  check(!!(await page.$('[data-build-tab="ways"] [data-start-here]')), 'START HERE is on the tab that opens first');
+  const nums = await page.$$eval('[data-build-numbers] > div', (els) => els.map((e) => e.textContent));
+  const doorNums = await page.$$eval('[data-door-numbers] > div', (els) => els.map((e) => e.textContent));
+  for (const tab of ['ways', 'make', 'guides']) {
+    await page.click(`[data-build-tab="${tab}"]`);
+    await page.waitForTimeout(600);
+    check(await page.$eval(`[data-build-tab="${tab}"]`, (e) => e.getAttribute('aria-selected')) === 'true', `the "${tab}" tab opens`);
+    await shot(page, `05_build_${tab}`);
+    if (tab === 'make') {
+      const heads = await page.$$eval('[data-build-matrix] *', (els) => els.filter((e) => /working (effects|conditions)/.test(e.textContent || '') && e.children.length <= 3).map((e) => e.textContent));
+      const eff = nums.find((n) => /effects/.test(n))?.match(/\d+/)?.[0], cond = nums.find((n) => /conditions/.test(n))?.match(/\d+/)?.[0];
+      check(heads.some((h) => h.includes(`${eff} working effects`)) && heads.some((h) => h.includes(`${cond} working conditions`)), `the capability map says the header's numbers (${eff} effects, ${cond} conditions)`, heads.slice(0, 4).join(' | '));
+      check(doorNums.some((n) => n.startsWith(eff)) && doorNums.some((n) => n.startsWith(cond)), 'the Build door says the same numbers', doorNums.join(' | '));
+    }
+  }
+  await page.click('[data-build-tab="ways"]');
+  await page.waitForTimeout(500);
+  await page.click('[data-copy-prompt]');
+  await page.waitForTimeout(300);
+  const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
+  check(/Adventure Engine/.test(clip) && clip.length > 2000, 'Copy prompt puts the whole agent prompt on the clipboard', `${clip.length} chars`);
+  check(/Copied/.test(await page.$eval('[data-copy-prompt]', (e) => e.textContent)), 'Copy prompt says it copied');
+  await page.click('[data-show-prompt]');
+  await page.waitForTimeout(500);
+  check(!!(await page.$('[data-prompt-dialog]')), 'Show full prompt opens the whole prompt');
+  check(/data-prompt-copy/.test((await active(page)).attrs), "the dialog's Copy has focus");
+  await shot(page, '06_prompt_dialog');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  check(!(await page.$('[data-prompt-dialog]')) && await pageOpen(page) === 'build', 'Escape closes the prompt, the Build page stays');
+  check(/data-show-prompt/.test((await active(page)).attrs), 'focus goes back to Show full prompt');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(700);
+  a = await active(page);
+  check(await pageOpen(page) === null && /data-door=build/.test(a.attrs), 'Escape on the Build page goes back, focus on the Build door', a.attrs);
+
+  // the agent guide opens in the reader from the Build page
+  await page.click('[data-door="build"]');
+  await page.waitForTimeout(800);
+  await page.click('[data-build-tab="guides"]');
+  await page.waitForTimeout(500);
+  const [reader] = await Promise.all([ctx.waitForEvent('page'), page.click('[data-read-here="agent"]')]);
+  await reader.waitForSelector('[data-docs] h1', { timeout: 10000 });
+  check(/Scenario Builder/i.test(await reader.$eval('[data-docs] h1', (e) => e.textContent)), "the agent guide's Read it here opens it in the reader");
+  await reader.close();
+  check(!errors.length, 'no console errors (desktop)', errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
+async function phone(browser, w) {
+  console.log(`\n${w}x844 (phone): doors, cards, Build page, overflow`);
+  const { ctx, page, errors } = await newPage(browser, w, 844, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await page.goto(`${base}/?framed`);
+  await page.waitForSelector('[data-splash]');
+  await page.mouse.click(w / 2, 400); await page.waitForTimeout(150);
+  await page.mouse.click(w / 2, 400); await page.waitForTimeout(1100);
+  check(!(await page.$('[data-splash]')), 'two taps go past the splash');
+  const clipped = await clippedTitles(page, '[data-chip-title]');
+  check(clipped.length === 0, "the Play door's adventure names are whole (The Harvest's badges wrap under it)", clipped.join(', '));
+  const widths = await page.$$eval('[data-chip-title]', (els) => els.map((e) => `${e.textContent}: ${e.clientWidth}px`));
+  check(await overflow(page) <= 0, 'no sideways scroll on the menu', `${await overflow(page)} px`);
+  await shot(page, `p${w}_01_menu`);
+  await page.click('[data-door="community"]');
+  await page.waitForTimeout(900);
+  check(await overflow(page) <= 0, 'no sideways scroll on the adventures', `${await overflow(page)} px`);
+  check((await clippedTitles(page, '[data-adventure-card] h2')).length === 0, 'no card title is cut off');
+  await shot(page, `p${w}_02_adventures`);
+  await page.click('[data-menu-back]');
+  await page.waitForTimeout(700);
+  await page.click('[data-door="build"]');
+  await page.waitForTimeout(900);
+  for (const tab of ['ways', 'make', 'guides']) {
+    await page.click(`[data-build-tab="${tab}"]`);
+    await page.waitForTimeout(500);
+    check(await overflow(page) <= 0, `no sideways scroll on the Build "${tab}" tab`, `${await overflow(page)} px`);
+    await shot(page, `p${w}_03_build_${tab}`);
+  }
+  check(!errors.length, 'no console errors (phone)', errors.slice(0, 3).join(' | '));
+  console.log(`        (names: ${widths.join(', ')})`);
+  await ctx.close();
+}
+
+async function reducedMotion(browser) {
+  console.log('\nReduced motion: the splash all at once');
+  const { ctx, page, errors } = await newPage(browser, 1280, 800, { reducedMotion: 'reduce' });
+  await page.goto(`${base}/?framed`);
+  await page.waitForSelector('[data-splash]');
+  await page.waitForTimeout(150);
+  const st = await page.evaluate(() => ({ reveal: document.querySelector('[data-splash]').getAttribute('data-reveal'),
+    go: Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity),
+    typed: document.querySelector('[data-menu-question] > span').textContent === document.querySelector('[data-menu-question]').getAttribute('aria-label') }));
+  check(st.reveal === 'done' && st.typed && st.go > 0.99, 'with reduced motion, title, line and prompt show at once', JSON.stringify(st));
+  check(!errors.length, 'no console errors (reduced motion)', errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
+// what is sounding now: the title theme (playing, at volume) and anything else still playing
+const sounding = (page) => page.evaluate(() => {
+  const all = [...(window.__media || [])].filter((a) => !a.paused);
+  const theme = all.find((a) => /invitation_to_adventure\.mp3$/.test(a.currentSrc || a.src));
+  return { theme: !!theme, volume: theme ? Math.round(theme.volume * 100) / 100 : 0,
+    others: all.filter((a) => a !== theme && a.dataset.menuAudio !== '1').map((a) => (a.currentSrc || a.src).split('/').pop()) };
+});
+
+/** Back from a game, the title theme plays again (it used to stay silent: the game's exit cut stopped it). */
+async function backFromGame(browser) {
+  console.log('\nBack from a game: the title theme plays again');
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  try {
+    const { ctx, page, errors } = await newPage(b, 1280, 800);
+    const id = 'tilly-and-the-attic-door';
+    const playTilly = async () => {
+      await page.waitForFunction(() => window.__engine, null, { timeout: 20000 });
+      await page.waitForTimeout(2500);
+      await page.mouse.click(640, 300);   // a gesture in the game (its music and room bed start)
+      await page.waitForTimeout(1500);
+    };
+    // 1. the ☰ menu's Menu button
+    await page.goto(`${base}/?play=${id}`);
+    await playTilly();
+    await page.click('[data-hud-menu]');
+    await page.waitForTimeout(300);
+    await page.locator('[data-hud-menu-panel] button', { hasText: /^Menu$/ }).click();
+    await page.waitForSelector('[data-doors]', { timeout: 10000 });
+    await page.waitForTimeout(1800);
+    let s = await sounding(page);
+    check(s.theme && s.volume > 0.2, 'after ☰ → Menu, the title theme plays (faded in)', JSON.stringify(s));
+    check(!s.others.length, "after ☰ → Menu, none of the game's sounds play on", s.others.join(', '));
+    // 2. an ending: the end screen's Main menu
+    await page.goto(`${base}/?play=${id}`);
+    await playTilly();
+    await page.evaluate(() => { window.__engine.runEffects([{ type: 'game_over', result: 'win', reason: 'Test ending.' }]); window.__bump && window.__bump(); });
+    const btn = page.locator('button', { hasText: /^Main menu$/ });
+    await btn.waitFor({ timeout: 15000 });
+    await page.waitForTimeout(1200);
+    await btn.click();
+    await page.waitForSelector('[data-doors]', { timeout: 10000 });
+    await page.waitForTimeout(1800);
+    s = await sounding(page);
+    check(s.theme && s.volume > 0.2, 'after an ending → Main menu, the title theme plays (faded in)', JSON.stringify(s));
+    check(!s.others.length, "after an ending → Main menu, none of the game's sounds play on", s.others.join(', '));
+    check(!errors.length, 'no console errors (back from a game)', errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  } finally { await b.close(); }
+}
+
+async function reader(browser) {
+  console.log('\nThe guide reader: desktop list, phone top bar, the way back');
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const { ctx, page, errors } = await newPage(browser, w, h);
+    await page.goto(`${base}/?docs=agent`);
+    await page.waitForSelector('[data-docs] h1', { timeout: 10000 });
+    const nav = await page.$eval('[data-docs-nav]', (e) => getComputedStyle(e).display !== 'none');
+    const bar = await page.$eval('[data-docs-bar]', (e) => getComputedStyle(e).display !== 'none');
+    if (w > 760) check(nav && !bar, `${w} wide: the guide list sits at the side`);
+    else {
+      check(!nav && bar, `${w} wide: a top bar (‹ Menu and a guide picker) replaces the side list`);
+      await page.selectOption('[data-docs-select]', 'schema');
+      await page.waitForFunction(() => /docs=schema/.test(location.search));
+      await page.waitForTimeout(600);
+      check(/Schema|Reference/i.test(await page.$eval('[data-docs] h1', (e) => e.textContent)), 'the picker opens another guide');
+      check(await overflow(page) <= 0, 'no sideways scroll in the reader', `${await overflow(page)} px`);
+      await shot(page, 'p390_04_reader');
+      await page.click('[data-docs-menu]');
+      await page.waitForSelector('[data-doors]');
+      await page.waitForTimeout(500);
+      check(!(await page.$('[data-splash]')), '‹ Menu goes to the menu without the splash');
+    }
+    check(!errors.length, `no console errors (reader, ${w})`, errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+  const raw = await fetch(`${base}/guide/AGENT_GUIDE.md`).then((r) => r.text()).catch(() => '');
+  check(/Scenario Builder/.test(raw), 'an agent can fetch the agent guide raw (/guide/AGENT_GUIDE.md)');
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    await desktop(browser);
+    for (const w of [390, 360]) await phone(browser, w);
+    await reducedMotion(browser);
+    await reader(browser);
+    await backFromGame(browser);
+  } finally { await browser.close(); }
+  console.log(`\n${passes} passed, ${fails.length} failed`);
+  if (fails.length) { console.log(fails.map((f) => `  - ${f}`).join('\n')); process.exit(1); }
+})().catch((e) => { console.error(e); process.exit(1); });

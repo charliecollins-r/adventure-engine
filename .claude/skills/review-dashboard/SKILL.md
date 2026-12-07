@@ -1,0 +1,189 @@
+---
+name: review-dashboard
+description: Run the six-persona review panel on every game component (the showcase scenarios The Harvest, Tilly and the Attic Door, Isolation, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across scenarios, or "where are we".
+---
+
+# Review dashboard
+
+The owner wants to see, at a glance, how close each showcase scenario is to their completion bar, and what to work on
+next. This skill runs the review panel on each scenario, saves the results as data, and refreshes one dashboard.
+
+**The completion bar (green):** every one of the six personas says "ready for a human", and the Critic scores it at
+least 8 out of 10. Yellow: playable, but held back by something only the owner can supply (a picture, a recording).
+Red: anything else.
+
+## 1. Which game components
+
+The dashboard calls each reviewed thing a **game component** (the owner's name; the data collections keep their old
+`scenarios` names, so nothing breaks). The set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `isolation`,
+then `menu` ("Menu and splash screen", `kind: "component"`, order 4): the splash, the main menu's two doors and Exit
+with their UI sounds, the Play an adventure grid (`AdventureCard`, `cover_video` on hover), the Build page
+(`BuildMatrix`, guides, `DocsViewer`) and the under-construction notice; code in `client/src/components/ScenarioLoader.tsx`,
+`AdventureCard.tsx`, `BuildMatrix.tsx`, `DocsViewer.tsx`, `FitBox.tsx`, `client/src/uiSound.ts` and `client/public/menu/`.
+It has no rooms, no win and no `act`; its reviews live in `reviews/menu/` like a scenario's, reviewed in addition to
+the scenarios, never instead of them. Its "last commit" is the last commit touching those paths. **The Harvest's scope is the playable opening and the first floor only** (the owner's call): its reviews and fixes stop at the vent; the maze and beyond are out of scope until the owner says otherwise. A scenario whose
+`reviews/<id>/latest.json` is newer than its last commit under `scenarios/<id>/` doesn't need a new run (nothing
+changed since); say so and reuse it, unless the owner asked for a fresh run.
+
+## 2. Gather what a player sees (per scenario)
+
+The panel reviews what a player sees, never the agent's opinion. For each scenario, with the dev server running
+(`cd client && npm run dev`):
+
+- **A playthrough log with screenshots** of the winning route: `scenarios/<id>/scripts/playthrough/play.cjs` if the
+  scenario has one (Isolation), else the scenario's own harness (The Harvest: `scripts/playthrough/run-all.cjs` and
+  `walkthrough.md`). A scenario with no harness gets one first: copy Isolation's `play.cjs`, `tour.cjs` and
+  `audio_facts.py` and write its `route.json` and `tour.json`.
+- **A tour**: every room in every state, every person and pose, every death and the win.
+- **The script dump**: every line with its location and conditions, and the scenario's `design.md`.
+- **The audio facts**: every file, where it plays, length, measured loudness.
+
+**The menu component** has no playthrough. Its material is Playwright screenshots (deviceScaleFactor 1) at 1920x1080
+and a phone width (390x844): the splash at several moments of its reveal (0.3, 0.9, 1.5, 2.1, 2.8, 4 s), just after the
+first click (and whether it went full screen), the doors and each door hovered, the adventure grid with each card
+hovered (does its `cover_video` play?), each Build tab and two guides in the reader; a reduced-motion pass; the
+keyboard order (Tab, Enter, Escape) on the doors and on each page; console errors and horizontal overflow; and the UI
+sounds' and the menu music's loudness as heard (file LUFS + 20 log10 of the volume they play at). The personas read it as
+a front door: the Veteran asks whether it feels like a Sierra-era front end and gets you into a game fast, the Builder
+whether the Build page sells and explains the platform, the AI Agent whether an agent could find what it needs from
+it, and Art and Sound is extra strict on overlap, legibility, proportions, crispness and loudness.
+
+## 3. Run the panel
+
+Six sub-agents in parallel, each with fresh eyes and only the material above (method: the agent guide,
+`.claude/skills/scenario-builder/SKILL.md`, "The Review Panel"):
+
+| Persona | Judges |
+| --- | --- |
+| `critic` | Is it actually good: story, characters, writing, humour, pacing, the ending. No grade inflation. |
+| `veteran` | Puzzle logic and fairness, clues before the need, deaths warned first, every obvious action answered. |
+| `casual` | The first five minutes, knowing what to do next, hints, frustration, would they come back. |
+| `builder` | Does it showcase the engine, is the package clean, could they build something like it, what tools are missing. |
+| `art_sound` | One consistent look, animation, sound in every room, loudness, placeholders, and above all whether every sprite looks natural in its space (scale, perspective, contact with the floor, light, occlusion). Be extra critical (owner, Dec 2026) about sprites overlapping each other or the hero, sprites hard to see against their painting, and proportions against the hero and the room. Music is an angle too (owner, Dec 2026): where a recorded score would make the most impact (a main theme, the finale, the win, an emotional scene, short stingers on discoveries), and where silence or a room bed serves better; chiptune stand-ins count as placeholders. Sprites and music the game still needs are listed as owner asks with their complete prompts (a music prompt: mood, instruments, tempo, length, loop or not, where it plays). |
+| `agent` | An AI agent judging how easy this would be to build first try from one prompt and a few pictures and sounds: gaps in the docs, mistakes the tools don't catch, engine/schema/advkit changes that would make the next scenario easier. See "The AI Agent persona" below. |
+
+### The AI Agent persona
+
+The owner's North Star is that an agent handed one prompt and a few pictures and sounds builds a scenario that rates
+8 or more, first try. The `agent` persona measures how far we are from that. It is an AI coding agent reviewing the
+scenario as **its own next job**: "if I had to make this from scratch, with only this repo's docs, what would I get
+wrong?"
+
+Give it the play material (to know what "good" looks like) plus the package and the docs: the scenario's generator and
+`scripts/`, `design.md` and runbooks, the asset folders, the agent guide (`.claude/skills/scenario-builder/SKILL.md`),
+`docs/SCENARIO_SCHEMA.md`, `ADVENTURE_BUILDER.md`, `docs/ART_GUIDE.md`, `tools/README.md`, `tools/advkit/README.md`,
+the validator's output, and the build history (`docs/HISTORY.md`, `git log -- scenarios/<id>`). It may run the
+read-only tools (validator, soft-lock search, `make.py check`/`idempotence`, `puzzle-graph.mjs`) but edits nothing.
+
+It judges:
+- **First-try odds:** which parts of this scenario an agent would get right from the docs alone, and which it would
+  get wrong (name the doc section that is missing, wrong, ambiguous or contradicts another).
+- **The build log as evidence:** every fix in the history (a floor redrawn, a hint reordered, a voice re-linked, a
+  sprite rescaled) is a mistake a first try made. Was the lesson written down where the next agent will read it, and
+  is there a check that would catch it?
+- **Checks and tools:** mistakes the validator, soft-lock search, preview tools or advkit don't catch yet; steps an
+  agent can't verify on its own (it can't see or hear, so what proves a sprite sits on the floor or a bed is quiet?).
+- **Engine and schema leverage:** defaults, shorthands, helpers or effects that would remove a whole class of
+  mistakes (hand-timed delays, hand-placed coordinates, repeated boilerplate), with the exact schema or engine change.
+- **Owner round-trips:** how many times the human had to supply or redo something, and how the runbooks could get it
+  right the first time.
+
+Each improvement names the exact file and section and the concrete change (the doc text to add, the check to write,
+the helper's signature). `score` answers: how close would an agent with a single prompt and the assets get to an
+8-rated version of this scenario on the first try (10: it would nail it; 5: it would need the owner's help throughout).
+`ready` means the docs and tools as they are would get a fresh agent there. Its improvements are almost always agent
+work (docs, tools, engine), so they do not need the owner.
+
+Ask each for **exactly this JSON** (and nothing else), so the dashboard can read it:
+
+```json
+{
+  "persona": "critic",
+  "score": 6.5,
+  "potential": 8.5,
+  "ready": false,
+  "verdict": "One line: would this persona recommend it to a human today, and why not.",
+  "improvements": [
+    { "title": "Give Preacher an ending", "detail": "Where, what to change, the draft line.", "gain": 0.8, "effort": "S", "needs_owner": false,
+      "summary": "One plain sentence: what is wrong, as a player sees it.",
+      "where": "The screen, object or file (e.g. Yard, sprites/dunleavy_smoke.png).",
+      "fix": "What to do, in a few sentences (line breaks and '- ' bullets are kept).",
+      "prompt": "Owner asks only: the ONE complete, copy-ready picture or voice prompt, nothing to stitch together.",
+      "prompt_label": "Prompt (Gemini)",
+      "attach": [ { "label": "The yard painting", "path": "backgrounds/yard.webp", "role": "attach" },
+                  { "label": "Now: the yard", "path": "<screenshot file>", "role": "now" } ],
+      "result": "What to do with the result (e.g. Drop the sheet into this chat; the agent keys it and places it)." }
+  ]
+}
+```
+
+Every improvement is a card the owner can act on, never a wall of text: `summary`, `where` and `fix` always;
+`prompt`, `attach` and `result` for every owner ask (and for any other row whose fix carries a prompt). `detail`
+stays as the reviewer's full note. `attach` lists, in the order to attach them, every picture the prompt names, as
+paths relative to the scenario folder (`backgrounds/attic.webp`, `sprites/tilly_idle.png`,
+`backgrounds/edit_masks/...`), checked to exist; screenshots of how it looks now go in with `role: "now"`. When a
+step needs a picture that doesn't exist yet (a magenta mask, a crop, a true-size reference with the hero pasted at
+his in-game size), make it first and attach that. Never invent a prompt: restructure the reviewer's own words.
+
+`score` and `potential` are out of 10. `potential` is what the scenario would score after the listed improvements.
+`gain` is each improvement's own share of the difference. `effort` is S (an hour), M (a session) or L (several
+sessions). `needs_owner` is true only when the owner must supply something (a re-generated picture, a recording):
+then `detail` holds the complete runbook step.
+
+## 4. Save the results
+
+Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json` so progress shows over time:
+
+```json
+{
+  "scenario": "isolation",
+  "title": "Isolation",
+  "date": "2026-12-02",
+  "commit": "<short hash reviewed>",
+  "round": 1,
+  "status": "red",
+  "why": "Two or three sentences: what holds it back from green.",
+  "personas": [ ...the six persona objects above, in the order critic, veteran, casual, builder, art_sound, agent... ],
+  "next": [ "The three highest-value improvements across all personas, best first" ],
+  "owner_asks": [ "Each thing only the owner can supply, as a complete runbook step" ]
+}
+```
+
+`status` follows the completion bar: green when all six `ready` and the critic's `score` is 8 or more, yellow when
+the only blockers have `needs_owner`, red otherwise. Commit the reviews with a one-line summary of the scores.
+
+## 5. Refresh the dashboard (it is live: update it as you go, not only at the end)
+
+The dashboard is the Data artifact **Adventure Progress**, https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR. Its page
+reads four collections of saved rows, written with the `ArtifactData` tool (`url` above), so the owner sees work as it
+happens:
+
+- `data/progress/scenarios/<id>` (one per game component; the page heads them "Game components"): `{order, title, kind?, light: green|yellow|red|none, state: processing|done|queued,
+  step: 0-5 (Built, Script audit, Round 1, Round 2, Round 3, Report), stage, why, next}`. Set `state: processing` and
+  the `stage` the moment a scenario's run starts, and update it at every step.
+- `data/progress/scores/<id>-<round>-<persona>`: `{scenario, round, persona, score, potential, ready, verdict}`.
+- `data/progress/improvements/<id>-<round>-<persona>-<n>`: `{scenario, round, persona, title, detail, gain, effort,
+  owner, status: open|in progress|fixed, summary, where, fix, prompt, prompt_label, result, attach}`. Mark them fixed
+  as fixes land. `attach` entries are `{label, path, role: attach|now, url, w, h}`: before pushing, upload every
+  picture to the artifact's asset store (`Artifact` publish with this `url`, `asset: true`, `file_paths`, up to 25 per
+  call; copy paintings wider than 1600 px down to 1600 px WebP first, but upload masks, sprite sheets and true-size
+  references untouched, since the owner attaches those files to Gemini as they are), then store each returned
+  `/_blob/<id>` as the entry's `url`. The push helper (`panel/push.py <scenario> <round> <review.json>... [--blobs
+  blobs.json]`, where `blobs.json` maps a local path to its `/_blob/` url) carries all of these fields through. To add
+  fields to rows that already exist, `update` them in batches of at most 50, each pinned to the version just read.
+- `data/progress/activity/<timestamp-ish id>`: `{at (ISO time), scenario, text}`, one row per event worth knowing.
+
+Writes to an existing row need its `version` (read it first). The page itself (`files/index.html`) only changes when
+the owner asks for a different view. It shows:
+
+- a status light per scenario (green, yellow, red) with its `why`;
+- a column per scenario: each persona's score against the bar, its potential, its verdict;
+- the improvements for the chosen scenario and round, biggest `gain` first, filterable by reviewer, by who does it
+  and by status: each a one-line row (reviewer, title, gain, effort, Needs you or Agent, status) that expands into
+  its card: summary, where, the fix, how it looks now, and for owner asks a numbered "Do this" (the pictures to
+  attach shown inline in order, click to enlarge, the prompt with a one-click Copy, then what to do with the result),
+  plus "Copy everything" for the whole card as plain text;
+- the score history per scenario, so progress over time is visible;
+- at the top: which scenario is closest to green, and the single highest-value next step for each.
+
+Then tell the owner in two or three lines: each scenario's light and Critic score, and the one thing to do next.

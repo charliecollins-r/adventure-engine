@@ -1,0 +1,5521 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "tilly-and-the-attic-door",
+    "title": "Tilly and the Attic Door",
+    "description": "Grandpa has turned the little round attic door into a puzzle, and the first cup of cocoa goes to whoever opens it. Can you help Tilly find his clues?",
+    "tagline": "Grandpa's cocoa is ready, but the attic door is one of his puzzles.",
+    "author": "builder",
+    "difficulty": "easy",
+    "audience": "young",
+    "estimated_minutes": 10,
+    "tags": [
+      "escape",
+      "family",
+      "kids",
+      "cozy"
+    ],
+    "version": "1.0",
+    "made_by": "an AI agent",
+    "rooms": 1,
+    "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. Everything else, including the build scripts, was written by agents. Her voice used under 10,000 ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
+    "cover": "covers/cover.webp",
+    "cover_video": [
+      "covers/cover_live.webm",
+      "covers/cover_live.mp4"
+    ],
+    "made_stats": [
+      {
+        "n": "1",
+        "label": "prompt to a playable game"
+      },
+      {
+        "n": "~2 min",
+        "label": "for the agent's first playable draft (the polish took rounds with a person)"
+      },
+      {
+        "n": "~2–4 h",
+        "label": "of a person's time, est. (pictures and feedback)"
+      },
+      {
+        "n": "24",
+        "label": "free Gemini pictures, made by a person"
+      },
+      {
+        "n": "<10k",
+        "label": "ElevenLabs credits for her voice (about a free month's worth)"
+      },
+      {
+        "n": "0",
+        "label": "of ~2,700 build-script lines written by a person"
+      }
+    ],
+    "play_time": "5–15 min",
+    "difficulty_rating": 2,
+    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+    "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles.",
+    "generated_by": "scripts/build_scenario.py",
+    "lint": {
+      "clues": {
+        "color_lock": "drawing_seen=true"
+      },
+      "voice_pending": {
+        "Grandpa": "his voice is the owner's runbook step (grandpa_voice)"
+      },
+      "pose_fit": {
+        "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
+        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
+        "tilly_reach_shelf": "stands on the closed toy chest under the shelf: her feet on the lid, above her walk_to on the floor in front of it, at her size there (true-size reference)",
+        "tilly_pet": "kneels against the pouf's front (shorter than standing); the floor stops at the pouf's left side, so she kneels a step right of her walk_to, where her hand reaches Biscuit's ear",
+        "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
+        "tilly_climb_down": "the climb in reverse, on the armchair"
+      }
+    }
+  },
+  "setting": {
+    "initial_view": "attic",
+    "ambient_text": "Rain pitter-patters on the roof. Somewhere downstairs, a kettle whistles.",
+    "room_style": {
+      "background_color": "#2a1f2e",
+      "wall_color": "#6b4a36",
+      "floor_color": "#8a5a3a"
+    },
+    "sounds": {
+      "item_pickup": "audio/pickup.mp3",
+      "combine": "audio/combine.mp3",
+      "win": "audio/win_applause.mp3",
+      "score": "audio/score.mp3"
+    },
+    "ambient_audio": "audio/attic_rain.mp3",
+    "fallbacks": {
+      "hand": [
+        "I wiggle the {object}. Nothing happens.",
+        "I poke the {object}. Boop. Nothing.",
+        "Hmm. The {object} doesn't do anything when I touch it."
+      ],
+      "talk": [
+        "\"Hello, {object}!\" It doesn't say anything back.",
+        "I tell the {object} a secret. It keeps it.",
+        "The {object} is a very good listener. A very quiet one."
+      ],
+      "move": [
+        "I can't walk through the {object}, silly! The way out is the round door.",
+        "That's not a door. The door is the round one!"
+      ],
+      "use_item": [
+        "Hmm. My {item} doesn't do anything there.",
+        "I try my {item}. Nope! That's not what it's for.",
+        "Silly me. My {item} isn't for that."
+      ],
+      "empty": {
+        "look": [
+          "Nothing special there. Just attic. And some dust bunnies.",
+          "Nothing there. Just the rain going pitter-patter.",
+          "I look and look. Nope, nothing."
+        ],
+        "hand": [
+          "I wave at nothing. Hi, nothing!",
+          "My hand finds only air.",
+          "Nothing there to grab."
+        ],
+        "talk": [
+          "\"Hello?\" The attic is quiet. Just the rain.",
+          "\"Anybody there?\" Only Biscuit, and she's busy."
+        ],
+        "use_item": [
+          "There's nothing there to use it on.",
+          "I need to use it ON something!"
+        ]
+      },
+      "self": {
+        "look": [
+          "That's me! Tilly. I have very good pigtails.",
+          "That's me. Freckles and all."
+        ],
+        "hand": [
+          "I give myself a big hug.",
+          "I tickle myself. Hee hee!"
+        ],
+        "talk": [
+          "\"Hi, Tilly!\" Hi, me!",
+          "I tell myself a joke. I laugh. It was a good one."
+        ],
+        "use_item": [
+          "I don't need that on me. I need it on something!"
+        ]
+      }
+    },
+    "max_score": 26,
+    "score_format": "{score} of {max} stars!",
+    "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
+    "subtitle_scale": 1.2,
+    "subtitle_style": "soft",
+    "music": "audio/music_attic.mp3",
+    "music_volume": 0.2,
+    "music_when": [
+      {
+        "type": "flag_not",
+        "flag": "walking_out",
+        "value": "true"
+      }
+    ],
+    "wake": {
+      "hold_seconds": 0.2,
+      "fade_seconds": 3.5
+    },
+    "simple_verbs": true,
+    "verb_nudge": false,
+    "passwords": [
+      {
+        "id": "key",
+        "title": "I fished the little key out of the crack!",
+        "code": "PEPPER",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "idea_said",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toy_shelf",
+            "state": "empty"
+          },
+          {
+            "type": "set_state",
+            "object": "rocking_horse",
+            "state": "no_yoyo"
+          },
+          {
+            "type": "set_state",
+            "object": "floor_crack",
+            "state": "empty"
+          },
+          {
+            "type": "hide_object",
+            "object": "yoyo_on_horse"
+          },
+          {
+            "type": "hide_object",
+            "object": "magnet_on_shelf"
+          },
+          {
+            "type": "hide_object",
+            "object": "key_glint"
+          },
+          {
+            "type": "set_animation",
+            "object": "toy_shelf",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "rocking_horse",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "floor_crack",
+            "value": ""
+          },
+          {
+            "type": "add_score",
+            "id": "magnet",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "yoyo",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "rod",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "key",
+            "points": 3
+          },
+          {
+            "type": "add_item",
+            "item": "little_key"
+          },
+          {
+            "type": "set_view",
+            "view": "attic"
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "object_state",
+            "object": "floor_crack",
+            "state": "empty"
+          }
+        ]
+      },
+      {
+        "id": "drawing",
+        "title": "The chest is open, and Grandpa's drawing is in my pocket!",
+        "code": "BISCUIT",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "idea_said",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toy_shelf",
+            "state": "empty"
+          },
+          {
+            "type": "set_state",
+            "object": "rocking_horse",
+            "state": "no_yoyo"
+          },
+          {
+            "type": "set_state",
+            "object": "floor_crack",
+            "state": "empty"
+          },
+          {
+            "type": "hide_object",
+            "object": "yoyo_on_horse"
+          },
+          {
+            "type": "hide_object",
+            "object": "magnet_on_shelf"
+          },
+          {
+            "type": "hide_object",
+            "object": "key_glint"
+          },
+          {
+            "type": "set_animation",
+            "object": "toy_shelf",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "rocking_horse",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "floor_crack",
+            "value": ""
+          },
+          {
+            "type": "add_score",
+            "id": "magnet",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "yoyo",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "rod",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "key",
+            "points": 3
+          },
+          {
+            "type": "set_flag",
+            "flag": "drawing_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "chest_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toy_chest",
+            "state": "open"
+          },
+          {
+            "type": "show_object",
+            "object": "chest_open"
+          },
+          {
+            "type": "show_object",
+            "object": "lid_lining"
+          },
+          {
+            "type": "set_animation",
+            "object": "toy_chest",
+            "value": ""
+          },
+          {
+            "type": "set_animation",
+            "object": "balloon_drawing",
+            "value": ""
+          },
+          {
+            "type": "add_score",
+            "id": "chest",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "drawing",
+            "points": 2
+          },
+          {
+            "type": "add_item",
+            "item": "grandpas_drawing"
+          },
+          {
+            "type": "set_view",
+            "view": "attic"
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "has_item",
+            "item": "grandpas_drawing"
+          }
+        ]
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "attic",
+      "name": "Grandpa's Attic",
+      "background_key": "attic",
+      "objects": [
+        "round_door",
+        "toy_shelf",
+        "rocking_horse",
+        "floor_crack",
+        "toy_chest",
+        "biscuit_cat",
+        "round_window",
+        "armchair",
+        "window_rain",
+        "yoyo_on_horse",
+        "door_open",
+        "magnet_on_shelf",
+        "key_glint",
+        "chest_open",
+        "chest_lift",
+        "pepper_gone",
+        "tilly_ride",
+        "biscuit_loaf",
+        "tilly_sit",
+        "tilly_tug",
+        "tilly_fish",
+        "tilly_climb",
+        "tilly_climb_down",
+        "tilly_raisin",
+        "biscuit_trot_a",
+        "biscuit_trot_b",
+        "biscuit_trot_c",
+        "door_rim_front",
+        "lantern",
+        "wall_lamp",
+        "biscuit_peek",
+        "tilly_pet",
+        "tilly_reach_shelf"
+      ],
+      "hints": [
+        {
+          "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+          "voice": "audio/voice/intro_3.mp3"
+        },
+        {
+          "text": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            },
+            {
+              "type": "not_has_item",
+              "item": "magnet_on_string"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crack_seen",
+              "value": "true"
+            }
+          ],
+          "nudge": "Something is sparkling down in that crack in the floor... I should look!",
+          "voice": "audio/voice/floor_crack_1.mp3",
+          "nudge_voice": "audio/voice/hint_sparkle.mp3"
+        },
+        {
+          "text": "The red magnet on the shelf! Magnets pick up metal things... like little keys!",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            },
+            {
+              "type": "flag_is",
+              "flag": "crack_seen",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "toy_shelf",
+              "state": "has_magnet"
+            }
+          ],
+          "nudge": "My fingers are too big! I need something long to reach that key with.",
+          "nudge_voice": "audio/voice/floor_crack_2.mp3"
+        },
+        {
+          "text": "Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            },
+            {
+              "type": "flag_is",
+              "flag": "crack_seen",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "rocking_horse",
+              "state": "has_yoyo"
+            }
+          ],
+          "nudge": "My fingers are too big! I need something long to reach that key with.",
+          "voice": "audio/voice/rocking_horse_1.mp3",
+          "nudge_voice": "audio/voice/floor_crack_2.mp3"
+        },
+        {
+          "text": "I click my magnet in my Items, then my yo-yo. I can tie them together!",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "magnet"
+            },
+            {
+              "type": "has_item",
+              "item": "yoyo"
+            }
+          ],
+          "nudge": "The magnet can't reach. If only it was on a long string...",
+          "nudge_voice": "audio/voice/floor_crack_6.mp3",
+          "voice": "audio/voice/hint_combine.mp3"
+        },
+        {
+          "text": "I click my fishing rod, then the crack. Time to go fishing!",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "magnet_on_string"
+            },
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            }
+          ],
+          "nudge": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
+          "nudge_voice": "audio/voice/floor_crack_1.mp3",
+          "voice": "audio/voice/hint_fish.mp3"
+        },
+        {
+          "text": "A little key with a star! I'll click it, then click the toy chest. It has a star too.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "little_key"
+            }
+          ],
+          "nudge": "A tiny key with a star on it. The toy chest has a star on its lock too!",
+          "nudge_voice": "audio/voice/little_key_1.mp3"
+        },
+        {
+          "text": "Here it comes... the magnet is pulling something up!",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "empty"
+            },
+            {
+              "type": "not_has_item",
+              "item": "little_key"
+            },
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
+          "nudge": "Wiggle, wiggle... hold on tight!"
+        },
+        {
+          "text": "Wait! There was a drawing in the chest lid. I should look at it!",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "open"
+            },
+            {
+              "type": "flag_not",
+              "flag": "drawing_seen",
+              "value": "true"
+            }
+          ],
+          "nudge": "The chest is open! I wonder what Grandpa put inside.",
+          "voice": "audio/voice/drawing_missed.mp3"
+        },
+        {
+          "text": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "nudge": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+          "nudge_voice": "audio/voice/drawing_code.mp3",
+          "voice": "audio/voice/lock_look_again.mp3"
+        },
+        {
+          "text": "The first balloon is red! Then I go right, one balloon at a time.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lock_missed",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "nudge": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
+          "nudge_voice": "audio/voice/lock_look_again.mp3"
+        },
+        {
+          "text": "Red... yellow... blue... green! I press the door's buttons in that order.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lock_missed2",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "nudge": "The first balloon is red! Then I go right, one balloon at a time.",
+          "voice": "audio/voice/hint_colours.mp3"
+        },
+        {
+          "text": "The door is open! I click it to go down for cocoa.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "unlocked"
+            }
+          ],
+          "nudge": "The door is open! I can smell the cocoa from here.",
+          "nudge_voice": "audio/voice/round_door_2.mp3"
+        }
+      ],
+      "background_file": "backgrounds/attic.webp",
+      "ambient_lighting": {
+        "flicker": true,
+        "lights": [
+          {
+            "x": 0.43,
+            "y": 0.16,
+            "radius": 0.3,
+            "color": [
+              255,
+              190,
+              90
+            ],
+            "pulse_speed": 1.6,
+            "pulse_amount": 0.18,
+            "alpha": 0.32,
+            "phase": 0
+          },
+          {
+            "x": 0.5,
+            "y": 0.21,
+            "radius": 0.12,
+            "color": [
+              255,
+              210,
+              120
+            ],
+            "pulse_speed": 0.7,
+            "pulse_amount": 0.1,
+            "alpha": 0.22,
+            "phase": 1.1
+          },
+          {
+            "x": 0.87,
+            "y": 0.22,
+            "radius": 0.2,
+            "color": [
+              120,
+              160,
+              255
+            ],
+            "pulse_speed": 0.35,
+            "pulse_amount": 0.25,
+            "alpha": 0.22,
+            "phase": 2.0
+          },
+          {
+            "x": 0.4,
+            "y": 0.9,
+            "radius": 0.05,
+            "color": [
+              255,
+              220,
+              110
+            ],
+            "pulse_speed": 1.2,
+            "pulse_amount": 0.6,
+            "alpha": 0.35,
+            "phase": 0.4
+          }
+        ]
+      },
+      "character": {
+        "x": 488,
+        "y": 640,
+        "facing": "down",
+        "sprite_set": "idle"
+      },
+      "walk_area": {
+        "floor": [
+          [24, 700],
+          [316, 700],
+          [324, 640],
+          [346, 563],
+          [354, 544],
+          [370, 536],
+          [460, 536],
+          [468, 538],
+          [478, 548],
+          [481, 564],
+          [475, 574],
+          [469, 604],
+          [456, 700],
+          [734, 700],
+          [731, 651],
+          [743, 606],
+          [751, 595],
+          [776, 578],
+          [736, 576],
+          [726, 565],
+          [725, 548],
+          [507, 547],
+          [495, 535],
+          [494, 515],
+          [276, 515],
+          [276, 573],
+          [272, 581],
+          [263, 588],
+          [142, 592],
+          [38, 584],
+          [27, 573],
+          [24, 574]
+        ],
+        "depth_scale": {
+          "far_y": 440,
+          "far": 0.64,
+          "near_y": 712,
+          "near": 1
+        }
+      },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "empty"
+            }
+          ],
+          "lighting": {
+            "flicker": true,
+            "lights": [
+              {
+                "x": 0.43,
+                "y": 0.16,
+                "radius": 0.3,
+                "color": [
+                  255,
+                  190,
+                  90
+                ],
+                "pulse_speed": 1.6,
+                "pulse_amount": 0.18,
+                "alpha": 0.32,
+                "phase": 0
+              },
+              {
+                "x": 0.5,
+                "y": 0.21,
+                "radius": 0.12,
+                "color": [
+                  255,
+                  210,
+                  120
+                ],
+                "pulse_speed": 0.7,
+                "pulse_amount": 0.1,
+                "alpha": 0.22,
+                "phase": 1.1
+              },
+              {
+                "x": 0.87,
+                "y": 0.22,
+                "radius": 0.2,
+                "color": [
+                  120,
+                  160,
+                  255
+                ],
+                "pulse_speed": 0.35,
+                "pulse_amount": 0.25,
+                "alpha": 0.22,
+                "phase": 2.0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "chest_closeup",
+      "name": "Inside the Toy Chest",
+      "background_key": "chest_closeup",
+      "back_label": "Attic",
+      "objects": [
+        "balloon_drawing",
+        "teddy_bear",
+        "toy_boat",
+        "lid_lining"
+      ],
+      "hints": [
+        {
+          "text": "I should look at Grandpa's drawing. I can take it with me, too!",
+          "nudge": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+          "nudge_voice": "audio/voice/drawing_code.mp3"
+        },
+        {
+          "text": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
+            }
+          ],
+          "nudge": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+          "nudge_voice": "audio/voice/drawing_code.mp3",
+          "voice": "audio/voice/lock_look_again.mp3"
+        },
+        {
+          "text": "I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grandpas_drawing"
+            },
+            {
+              "type": "flag_not",
+              "flag": "drawing_turned",
+              "value": "true"
+            }
+          ],
+          "nudge": "Grandpa's drawing is in my Items now... I wonder what's on the back?"
+        },
+        {
+          "text": "The first balloon is red! Then I go right, one balloon at a time.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lock_missed",
+              "value": "true"
+            }
+          ],
+          "nudge": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
+          "nudge_voice": "audio/voice/lock_look_again.mp3"
+        },
+        {
+          "text": "Red... yellow... blue... green! I press the door's buttons in that order.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lock_missed2",
+              "value": "true"
+            }
+          ],
+          "nudge": "The first balloon is red! Then I go right, one balloon at a time.",
+          "voice": "audio/voice/hint_colours.mp3"
+        }
+      ],
+      "background_file": "backgrounds/chest_closeup.webp",
+      "on_enter": [
+        {
+          "type": "set_flag",
+          "flag": "chest_visited",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "flags": {
+    "drawing_seen": "false",
+    "lock_missed": "false",
+    "lock_missed2": "false",
+    "chest_visited": "false",
+    "teddy_said_night": "false",
+    "walking_out": "false",
+    "crack_seen": "false",
+    "lock_tried": "false",
+    "magnet_tried_crack": "false",
+    "yoyo_tried_crack": "false",
+    "idea_said": "false",
+    "raisin_eaten": "false",
+    "drawing_turned": "false",
+    "giggles": "0",
+    "giggle_ride": "false",
+    "giggle_chair": "false",
+    "giggle_raisin": "false",
+    "giggle_pet": "false",
+    "giggle_soldiers": "false",
+    "giggle_biscuit_drawing": "false"
+  },
+  "items": [
+    {
+      "id": "magnet",
+      "name": "Horseshoe Magnet",
+      "description": "A red horseshoe magnet. It sticks to metal things!",
+      "icon": "gear",
+      "icon_file": "items/magnet.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yoyo",
+      "name": "Yo-Yo",
+      "description": "A wooden yo-yo with a long string.",
+      "icon": "rope",
+      "icon_file": "items/yoyo.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My yo-yo! The string is really, really long.",
+              "voice": "audio/voice/yoyo_1.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "magnet_on_string",
+      "name": "Magnet on a String",
+      "description": "The magnet tied to the yo-yo string. A fishing rod for metal things!",
+      "icon": "rope",
+      "icon_file": "items/magnet_on_string.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A magnet fishing rod. I am a genius. A small, cocoa-wanting genius.",
+              "voice": "audio/voice/magnet_on_string_1.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "little_key",
+      "name": "Little Brass Key",
+      "description": "A tiny brass key with a star on it.",
+      "icon": "key",
+      "icon_file": "items/little_key.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A tiny key with a star on it. The toy chest has a star on its lock too!",
+              "voice": "audio/voice/little_key_1.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grandpas_drawing",
+      "name": "Grandpa's Drawing",
+      "icon": "scroll",
+      "description": "Four crayon balloons over a little round door. There's writing on the back!",
+      "icon_file": "items/grandpas_drawing.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "show_closeup",
+                      "image": "closeups/grandpas_drawing.webp"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+                      "voice": "audio/voice/drawing_code.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.6,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+                      "journal": true
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "drawing_turned",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "items": [
+        "magnet",
+        "yoyo"
+      ],
+      "result": "magnet_on_string",
+      "consumes": true,
+      "message": "I tie the magnet to the end of the yo-yo string. Double knot. Now it's a fishing rod!",
+      "voice": "audio/voice/combine_1.mp3",
+      "then": [
+        {
+          "type": "add_score",
+          "id": "rod",
+          "points": 3
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "round_door",
+      "name": "Round Door",
+      "description": "A little round wooden door with four rows of colored buttons.",
+      "position": {
+        "x": 316,
+        "y": 262
+      },
+      "size": {
+        "width": 200,
+        "height": 215
+      },
+      "visual": {
+        "color": "rgba(100, 150, 255, 0.2)",
+        "label": "Door"
+      },
+      "initial_state": "locked",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Grandpa's puzzle lock! Eight round buttons. I have to press four of them in the right order.",
+                      "voice": "audio/voice/round_door_1.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.4,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "object_state",
+                          "object": "round_door",
+                          "state": "locked"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "open_widget",
+                          "widget": "color_lock"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The door is open! I can smell the cocoa from here.",
+              "voice": "audio/voice/round_door_2.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "open_widget",
+              "widget": "color_lock"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [400, 532],
+                [398, 500],
+                [394, 474],
+                [392, 446]
+              ],
+              "seconds": 1.8,
+              "sprite_set": "walk_away",
+              "front": {
+                "object": "door_rim_front",
+                "from_y": 462
+              },
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/stair_creak.mp3"
+                },
+                {
+                  "type": "add_score",
+                  "id": "home",
+                  "points": 2
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "walking_out",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/mrrp.mp3"
+            },
+            {
+              "type": "hide_object",
+              "object": "biscuit_loaf"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "biscuit_trot_a",
+                  "seconds": 1.375
+                },
+                {
+                  "object": "biscuit_trot_b",
+                  "seconds": 1.375
+                },
+                {
+                  "object": "biscuit_trot_c",
+                  "seconds": 1.3
+                }
+              ],
+              "hide_player": false,
+              "then": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "drawing_turned",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "game_over",
+                      "result": "win",
+                      "title": "Hooray, Tilly!",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair.",
+                      "voice": "audio/voice/win_cocoa.mp3",
+                      "image": "closeups/win_cocoa.webp",
+                      "epilogue": [
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "0"
+                            }
+                          ],
+                          "text": "Psst... six secret giggles are hiding in the attic. Can you find them?"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "1"
+                            }
+                          ],
+                          "text": "You found 1 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "2"
+                            }
+                          ],
+                          "text": "You found 2 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "3"
+                            }
+                          ],
+                          "text": "You found 3 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "4"
+                            }
+                          ],
+                          "text": "You found 4 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "5"
+                            }
+                          ],
+                          "text": "You found 5 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "6"
+                            }
+                          ],
+                          "text": "You found all 6 secret giggles!"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "game_over",
+                      "result": "win",
+                      "title": "Hooray, Tilly!",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair. And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
+                      "voice": "audio/voice/win_cocoa.mp3",
+                      "image": "closeups/win_cocoa.webp",
+                      "epilogue": [
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "0"
+                            }
+                          ],
+                          "text": "Psst... six secret giggles are hiding in the attic. Can you find them?"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "1"
+                            }
+                          ],
+                          "text": "You found 1 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "2"
+                            }
+                          ],
+                          "text": "You found 2 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "3"
+                            }
+                          ],
+                          "text": "You found 3 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "4"
+                            }
+                          ],
+                          "text": "You found 4 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "5"
+                            }
+                          ],
+                          "text": "You found 5 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "6"
+                            }
+                          ],
+                          "text": "You found all 6 secret giggles!"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.4,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/paw_pats.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "unlocked"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [400, 532],
+                [398, 500],
+                [394, 474],
+                [392, 446]
+              ],
+              "seconds": 1.8,
+              "sprite_set": "walk_away",
+              "front": {
+                "object": "door_rim_front",
+                "from_y": 462
+              },
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/stair_creak.mp3"
+                },
+                {
+                  "type": "add_score",
+                  "id": "home",
+                  "points": 2
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "walking_out",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/mrrp.mp3"
+            },
+            {
+              "type": "hide_object",
+              "object": "biscuit_loaf"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "biscuit_trot_a",
+                  "seconds": 1.375
+                },
+                {
+                  "object": "biscuit_trot_b",
+                  "seconds": 1.375
+                },
+                {
+                  "object": "biscuit_trot_c",
+                  "seconds": 1.3
+                }
+              ],
+              "hide_player": false,
+              "then": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "drawing_turned",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "game_over",
+                      "result": "win",
+                      "title": "Hooray, Tilly!",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair.",
+                      "voice": "audio/voice/win_cocoa.mp3",
+                      "image": "closeups/win_cocoa.webp",
+                      "epilogue": [
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "0"
+                            }
+                          ],
+                          "text": "Psst... six secret giggles are hiding in the attic. Can you find them?"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "1"
+                            }
+                          ],
+                          "text": "You found 1 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "2"
+                            }
+                          ],
+                          "text": "You found 2 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "3"
+                            }
+                          ],
+                          "text": "You found 3 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "4"
+                            }
+                          ],
+                          "text": "You found 4 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "5"
+                            }
+                          ],
+                          "text": "You found 5 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "6"
+                            }
+                          ],
+                          "text": "You found all 6 secret giggles!"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "game_over",
+                      "result": "win",
+                      "title": "Hooray, Tilly!",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair. And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
+                      "voice": "audio/voice/win_cocoa.mp3",
+                      "image": "closeups/win_cocoa.webp",
+                      "epilogue": [
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "0"
+                            }
+                          ],
+                          "text": "Psst... six secret giggles are hiding in the attic. Can you find them?"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "1"
+                            }
+                          ],
+                          "text": "You found 1 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "2"
+                            }
+                          ],
+                          "text": "You found 2 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "3"
+                            }
+                          ],
+                          "text": "You found 3 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "4"
+                            }
+                          ],
+                          "text": "You found 4 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "5"
+                            }
+                          ],
+                          "text": "You found 5 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "6"
+                            }
+                          ],
+                          "text": "You found all 6 secret giggles!"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.4,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/paw_pats.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I push and push. The door just giggles... no, that was me.",
+                      "voice": "audio/voice/round_door_3.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.4,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "object_state",
+                          "object": "round_door",
+                          "state": "locked"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "open_widget",
+                          "widget": "color_lock"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Grandpa! Is there a clue?"
+                    }
+                  ]
+                },
+                {
+                  "wait": 3.4,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Every good puzzle has a treasure chest, Tilly!",
+                      "speaker": "Grandpa"
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.8,
+                  "effects": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "object_state",
+                          "object": "round_door",
+                          "state": "locked"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "open_widget",
+                          "widget": "color_lock"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Thank you, door!\" It creaks. I think that means you're welcome."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The door has buttons, not a keyhole. This key has a star, like the toy chest."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The magnet slides off the brass knob. And the door has buttons, not a keyhole!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I walk the dog right up to the door. It doesn't open for yo-yo tricks."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!"
+            },
+            {
+              "type": "open_widget",
+              "widget": "color_lock"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 400,
+        "y": 532
+      }
+    },
+    {
+      "id": "toy_shelf",
+      "name": "Toy Shelf",
+      "description": "A shelf full of toys, with a red magnet on the end.",
+      "position": {
+        "x": 34,
+        "y": 145
+      },
+      "size": {
+        "width": 214,
+        "height": 140
+      },
+      "visual": {
+        "color": "rgba(220, 80, 60, 0.3)",
+        "label": "Shelf",
+        "animation": "glimmer"
+      },
+      "initial_state": "has_magnet",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_shelf",
+              "state": "has_magnet"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_shelf",
+              "state": "has_magnet"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I take the magnet. It tries to grab my hair clip!",
+              "voice": "audio/voice/toy_shelf_1.mp3"
+            },
+            {
+              "type": "play_pose",
+              "object": "tilly_reach_shelf",
+              "seconds": 4.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.0,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "magnet_on_shelf"
+                }
+              ]
+            },
+            {
+              "type": "add_item",
+              "item": "magnet"
+            },
+            {
+              "type": "set_state",
+              "object": "toy_shelf",
+              "state": "empty"
+            },
+            {
+              "type": "set_animation",
+              "object": "toy_shelf",
+              "value": ""
+            },
+            {
+              "type": "add_score",
+              "id": "magnet",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I spin the top. Wheee! Okay, back to work.",
+              "voice": "audio/voice/toy_shelf_2.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/top_spin.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"At ease, soldiers.\" They look very relieved."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "giggle_soldiers",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "giggle_soldiers",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "giggles",
+                  "add": 1
+                },
+                {
+                  "type": "add_score",
+                  "id": "giggle_soldiers",
+                  "points": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_shelf",
+              "state": "has_magnet"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I take the magnet. It tries to grab my hair clip!",
+              "voice": "audio/voice/toy_shelf_1.mp3"
+            },
+            {
+              "type": "play_pose",
+              "object": "tilly_reach_shelf",
+              "seconds": 4.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.0,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "magnet_on_shelf"
+                }
+              ]
+            },
+            {
+              "type": "add_item",
+              "item": "magnet"
+            },
+            {
+              "type": "set_state",
+              "object": "toy_shelf",
+              "state": "empty"
+            },
+            {
+              "type": "set_animation",
+              "object": "toy_shelf",
+              "value": ""
+            },
+            {
+              "type": "add_score",
+              "id": "magnet",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold my magnet up to the tin soldiers. They wobble toward it! Ten-hut! But they're not a key."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I dangle my fishing rod at the soldiers. One leans over to look. At ease, soldiers!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!",
+              "voice": "audio/voice/shelf_key.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!",
+              "voice": "audio/voice/shelf_drawing.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 190,
+        "y": 600
+      },
+      "look_range": 160
+    },
+    {
+      "id": "rocking_horse",
+      "name": "Rocking Horse",
+      "description": "A dappled wooden rocking horse. A yo-yo hangs from its ear.",
+      "position": {
+        "x": 520,
+        "y": 290
+      },
+      "size": {
+        "width": 220,
+        "height": 232
+      },
+      "visual": {
+        "color": "rgba(230, 200, 150, 0.3)",
+        "label": "Horse",
+        "animation": "glimmer"
+      },
+      "initial_state": "has_yoyo",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "rocking_horse",
+              "state": "has_yoyo"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string.",
+              "voice": "audio/voice/rocking_horse_1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pepper, the rocking horse. She's the fastest horse that never goes anywhere."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "rocking_horse",
+              "state": "has_yoyo"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I unhook my yo-yo from Pepper's ear. Sorry, Pepper.",
+              "voice": "audio/voice/rocking_horse_2.mp3"
+            },
+            {
+              "type": "add_item",
+              "item": "yoyo"
+            },
+            {
+              "type": "set_state",
+              "object": "rocking_horse",
+              "state": "no_yoyo"
+            },
+            {
+              "type": "set_animation",
+              "object": "rocking_horse",
+              "value": ""
+            },
+            {
+              "type": "hide_object",
+              "object": "yoyo_on_horse"
+            },
+            {
+              "type": "add_score",
+              "id": "yoyo",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Giddy-up, Pepper! Creak, creak, creak... We're galloping all the way to the moon!",
+              "voice": "audio/voice/ride_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/rocker_creak.mp3"
+            },
+            {
+              "type": "play_pose",
+              "object": "tilly_ride",
+              "seconds": 6.2,
+              "also": [
+                "pepper_gone"
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "giggle_ride",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "giggle_ride",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "giggles",
+                  "add": 1
+                },
+                {
+                  "type": "add_score",
+                  "id": "giggle_ride",
+                  "points": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.",
+              "voice": "audio/voice/rocking_horse_3.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "rocking_horse",
+              "state": "has_yoyo"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I could hang my yo-yo back on Pepper's ear... but I think I need it."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pepper doesn't have a keyhole. She has a saddle and a very nice tail."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I dangle my fishing rod in front of Pepper. She's a horse, not a fish!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pepper looks at the balloons. Pepper is a horse. Pepper can't read."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "floor_crack",
+      "name": "Crack in the Floor",
+      "description": "A gap between two floorboards. Something shiny is down there.",
+      "position": {
+        "x": 330,
+        "y": 560
+      },
+      "size": {
+        "width": 130,
+        "height": 158
+      },
+      "visual": {
+        "color": "rgba(255, 220, 100, 0.35)",
+        "label": "Crack",
+        "animation": "glimmer"
+      },
+      "initial_state": "key_inside",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
+              "voice": "audio/voice/floor_crack_1.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "crack_seen",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Just a crack now. And a few very old, very wrinkly raisins. Hmm..."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "My fingers are too big! I need something long to reach that key with.",
+              "voice": "audio/voice/floor_crack_2.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "crack_seen",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "raisin_eaten",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
+                      "voice": "audio/voice/raisin_1.mp3",
+                      "lock_input": true
+                    },
+                    {
+                      "type": "play_pose",
+                      "object": "tilly_raisin",
+                      "seconds": 7.0
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "raisin_eaten",
+                      "value": "true"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "giggle_raisin",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "giggle_raisin",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "giggles",
+                          "add": 1
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "giggle_raisin",
+                          "points": 1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/wah_wah.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.2,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly."
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.0,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "biscuit_loaf"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "biscuit_peek"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.75,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/mrrp.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.0,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "biscuit_loaf"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "biscuit_peek"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "No more raisins for me. Yuck!"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Hello down there!\" ...Hello down there, says the echo.",
+              "voice": "audio/voice/floor_crack_3.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
+                      "voice": "audio/voice/floor_crack_4.mp3",
+                      "lock_input": true
+                    },
+                    {
+                      "type": "play_pose",
+                      "object": "tilly_fish",
+                      "seconds": 7.2
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "floor_crack",
+                      "state": "empty"
+                    },
+                    {
+                      "type": "set_animation",
+                      "object": "floor_crack",
+                      "value": ""
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "magnet_on_string"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "key",
+                      "points": 3
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 4.7,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "key_glint"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/clink.mp3"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "little_key"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "biscuit_loaf"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "biscuit_peek"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.75,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/mrrp.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.0,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "biscuit_loaf"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "biscuit_peek"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.25,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/sparkle.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.6,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Did I hear something go clink up there? Getting warmer!",
+                      "speaker": "Grandpa"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I fish again. I catch the raisin. I put the raisin back.",
+              "voice": "audio/voice/floor_crack_5.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The magnet can't reach. If only it was on a long string...",
+              "voice": "audio/voice/floor_crack_6.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "magnet_tried_crack",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The string goes down, but the key won't hold on to string. I need something that grabs metal."
+            },
+            {
+              "type": "set_flag",
+              "flag": "yoyo_tried_crack",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "If I drop Grandpa's drawing down there, the raisins will get it. Nope!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back down the crack? No way! It took me ages to fish it out."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 470,
+        "y": 627
+      },
+      "look_range": 110
+    },
+    {
+      "id": "toy_chest",
+      "name": "Toy Chest",
+      "description": "A blue toy chest painted with stars. Its lock has a star on it.",
+      "position": {
+        "x": 46,
+        "y": 378
+      },
+      "size": {
+        "width": 236,
+        "height": 195
+      },
+      "visual": {
+        "color": "rgba(80, 120, 220, 0.3)",
+        "label": "Chest"
+      },
+      "initial_state": "locked",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa's toy chest, with stars painted all over. The lock has a little star on it. It's locked.",
+              "voice": "audio/voice/toy_chest_1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "chest_closeup"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tug the lid. Locked! I need a key. Maybe one with a star on it?",
+              "voice": "audio/voice/toy_chest_2.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/chest_rattle.mp3"
+            },
+            {
+              "type": "play_pose",
+              "object": "tilly_tug",
+              "seconds": 6.2
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "chest_closeup"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Open sesame!\" Hmm. That only works in stories."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Star key, star lock. Click! The lid pops open.",
+                      "voice": "audio/voice/toy_chest_3.mp3"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "toy_chest",
+                      "state": "open"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "little_key"
+                    },
+                    {
+                      "type": "play_pose",
+                      "object": "tilly_tug",
+                      "seconds": 1.0
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.8,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/chest_open.mp3"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.3,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/sparkle.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "chest_lift"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.85,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "chest_open"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "chest_lift"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_animation",
+                      "object": "toy_chest",
+                      "value": "glimmer"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "chest",
+                      "points": 2
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "chest_closeup"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The magnet sticks to the lock. Sticking isn't the same as opening."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My yo-yo can't open a lock. It can only go up and down."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back in the lid? No way! I need it for the door."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 282,
+        "y": 566
+      },
+      "look_range": 100
+    },
+    {
+      "id": "biscuit_cat",
+      "name": "Biscuit the Cat",
+      "description": "Biscuit's squashy cushion, with Biscuit curled up on top.",
+      "position": {
+        "x": 810,
+        "y": 560
+      },
+      "size": {
+        "width": 82,
+        "height": 104
+      },
+      "visual": {
+        "color": "rgba(240, 160, 60, 0.3)",
+        "label": "Biscuit"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Biscuit, curled up like a loaf of bread on her cushion. She won hide-and-seek... then she took a nap.",
+              "voice": "audio/voice/biscuit_cat_1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
+                      "voice": "audio/voice/biscuit_cat_2.mp3"
+                    },
+                    {
+                      "type": "play_pose",
+                      "object": "tilly_pet",
+                      "seconds": 6.0
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "giggle_pet",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "giggle_pet",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "giggles",
+                          "add": 1
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "giggle_pet",
+                          "points": 1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 1.4,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/purr.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.",
+              "voice": "audio/voice/biscuit_cat_3.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to her nap. Busy cat."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Biscuit's pink nose sniffs the magnet. Not a fish. She's not impressed."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Biscuit sniffs the magnet. It doesn't stick to cats. Good!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Is this your key, Biscuit?\" She sniffs it and closes her eyes. Not hers."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I show Biscuit the balloons. She likes the red one best. Probably."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "giggle_biscuit_drawing",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "giggle_biscuit_drawing",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "giggles",
+                  "add": 1
+                },
+                {
+                  "type": "add_score",
+                  "id": "giggle_biscuit_drawing",
+                  "points": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I can't walk through Biscuit, silly! The way out is the round door."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 730,
+        "y": 690
+      }
+    },
+    {
+      "id": "round_window",
+      "name": "Round Window",
+      "description": "A round window with rain running down it.",
+      "position": {
+        "x": 758,
+        "y": 58
+      },
+      "size": {
+        "width": 150,
+        "height": 190
+      },
+      "visual": {
+        "color": "rgba(180, 210, 255, 0.25)",
+        "label": "Window"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Raindrops are racing down the glass. The left one is winning!",
+              "voice": "audio/voice/round_window_1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's stuck shut. Good. It's very wet out there."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Rain, rain, go away.\" It doesn't listen either."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The window has no keyhole. And I don't want to go out in the rain!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The window frame is wood. My magnet just slides right off."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "No yo-yo tricks near the glass. That's Grandpa's rule."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Rainy-day balloons! If I opened the window they'd float right away."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!",
+              "voice": "audio/voice/window_rod.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "armchair",
+      "name": "Grandpa's Armchair",
+      "description": "A squashy green armchair with a knitted blanket.",
+      "position": {
+        "x": 740,
+        "y": 245
+      },
+      "size": {
+        "width": 218,
+        "height": 300
+      },
+      "visual": {
+        "color": "rgba(90, 160, 90, 0.3)",
+        "label": "Armchair"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa's reading chair. It smells like peppermints and old books."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I could sit in it... but the door is the way out!"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I climb into Grandpa's big chair. My feet don't even reach the floor!",
+              "voice": "audio/voice/armchair_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.6,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/cushion.mp3"
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tilly_climb",
+                  "seconds": 0.75
+                },
+                {
+                  "object": "tilly_sit",
+                  "seconds": 5.4
+                },
+                {
+                  "object": "tilly_climb_down",
+                  "seconds": 0.8
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "giggle_chair",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "giggle_chair",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "giggles",
+                  "add": 1
+                },
+                {
+                  "type": "add_score",
+                  "id": "giggle_chair",
+                  "points": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Hi, chair.\" It's too comfy to answer."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "No keyhole in Grandpa's chair. Just cookie crumbs."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wave my magnet over the cushion. Just cookie crumbs. Crumbs aren't metal."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I yo-yo off the armrest. Up, down, up, down. Fun, but no clue."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa will want to see this! But first, his door."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I put it back.",
+              "voice": "audio/voice/armchair_rod.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.6,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/cushion.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 732,
+        "y": 598
+      },
+      "look_range": 200
+    },
+    {
+      "id": "lantern",
+      "name": "Hanging Lantern",
+      "description": "An old oil lantern hanging from the rafters.",
+      "position": {
+        "x": 370,
+        "y": 22
+      },
+      "size": {
+        "width": 76,
+        "height": 150
+      },
+      "visual": {
+        "color": "rgba(255, 200, 100, 0.25)",
+        "label": "Lantern"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa's old lantern. It makes the whole attic glow like honey."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's way up high. Grandpa says lanterns are for looking at, not for touching."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Thank you for the light, lantern.\" It flickers. I think that's a yes."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold my magnet up as high as I can. The lantern is metal, but it's way too far up!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Lights don't have keyholes. And that's way too high up, anyway!",
+              "voice": "audio/voice/light_key.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.",
+              "voice": "audio/voice/light_yoyo.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back...",
+              "voice": "audio/voice/light_drawing.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wall_lamp",
+      "name": "Little Brass Lamp",
+      "description": "A shiny little brass lamp on the wall.",
+      "position": {
+        "x": 454,
+        "y": 122
+      },
+      "size": {
+        "width": 56,
+        "height": 74
+      },
+      "visual": {
+        "color": "rgba(255, 220, 130, 0.25)",
+        "label": "Lamp"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A shiny little brass lamp. It's already on, so the attic stays cosy."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I can't reach it. It's up on the wall, keeping watch."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Hi, little lamp.\" It just keeps glowing."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Lights don't have keyholes. And that's way too high up, anyway!",
+              "voice": "audio/voice/light_key.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.",
+              "voice": "audio/voice/light_yoyo.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back...",
+              "voice": "audio/voice/light_drawing.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "balloon_drawing",
+      "name": "Grandpa's Drawing",
+      "description": "A crayon drawing of four balloons tied to a little round door.",
+      "position": {
+        "x": 326,
+        "y": 122
+      },
+      "size": {
+        "width": 326,
+        "height": 292
+      },
+      "visual": {
+        "color": "rgba(255, 255, 220, 0.35)",
+        "label": "Drawing",
+        "animation": "glimmer"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grandpas_drawing"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Just stars on the lid now. Grandpa's drawing is in my Items!",
+              "voice": "audio/voice/drawing_lid_look.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grandpas_drawing"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Thank you, Grandpa!\"",
+              "voice": "audio/voice/drawing_thanks.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+              "voice": "audio/voice/drawing_code.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "drawing_seen",
+              "value": "true"
+            },
+            {
+              "type": "set_animation",
+              "object": "balloon_drawing",
+              "value": ""
+            },
+            {
+              "type": "set_animation",
+              "object": "toy_chest",
+              "value": ""
+            },
+            {
+              "type": "add_score",
+              "id": "drawing",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grandpas_drawing"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I've already got Grandpa's drawing with me. It's in my Items!",
+              "voice": "audio/voice/drawing_have.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I unpin Grandpa's drawing.",
+                      "voice": "audio/voice/drawing_unpin_head.mp3"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "grandpas_drawing"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "lid_lining"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "drawing_seen",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_animation",
+                      "object": "balloon_drawing",
+                      "value": ""
+                    },
+                    {
+                      "type": "set_animation",
+                      "object": "toy_chest",
+                      "value": ""
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "drawing",
+                      "points": 2
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I'll take it with me.",
+                      "voice": "audio/voice/drawing_take_along.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me.",
+              "voice": "audio/voice/drawing_unpin.mp3"
+            },
+            {
+              "type": "add_item",
+              "item": "grandpas_drawing"
+            },
+            {
+              "type": "show_object",
+              "object": "lid_lining"
+            },
+            {
+              "type": "set_flag",
+              "flag": "drawing_seen",
+              "value": "true"
+            },
+            {
+              "type": "set_animation",
+              "object": "balloon_drawing",
+              "value": ""
+            },
+            {
+              "type": "set_animation",
+              "object": "toy_chest",
+              "value": ""
+            },
+            {
+              "type": "add_score",
+              "id": "drawing",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I count the balloons out loud. One, two, three, four! Four balloons, four buttons!",
+              "voice": "audio/voice/balloon_drawing_2.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "drawing_seen",
+              "value": "true"
+            },
+            {
+              "type": "set_animation",
+              "object": "balloon_drawing",
+              "value": ""
+            },
+            {
+              "type": "set_animation",
+              "object": "toy_chest",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pin it back in the lid? No way! I need it for the door."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teddy_bear",
+      "name": "Teddy Bear",
+      "description": "A patched-up teddy bear with one button eye.",
+      "position": {
+        "x": 78,
+        "y": 258
+      },
+      "size": {
+        "width": 250,
+        "height": 370
+      },
+      "visual": {
+        "color": "rgba(180, 120, 70, 0.3)",
+        "label": "Teddy"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.",
+              "voice": "audio/voice/teddy_look.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.",
+              "voice": "audio/voice/teddy_hug.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.3,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/squeak.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "teddy_said_night",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "He whispered something! ...No, that was Biscuit snoring.",
+              "voice": "audio/voice/teddy_whisper.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Night night, Mr. Buttons.\"",
+              "voice": "audio/voice/teddy_bear_1.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "teddy_said_night",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I show Mr. Buttons the balloons. His button eye looks very impressed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toy_boat",
+      "name": "Toy Boat",
+      "description": "A little wooden sailboat with a striped sail.",
+      "position": {
+        "x": 704,
+        "y": 220
+      },
+      "size": {
+        "width": 186,
+        "height": 300
+      },
+      "visual": {
+        "color": "rgba(220, 220, 255, 0.3)",
+        "label": "Boat"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A little sailboat. Its sail has red and white stripes, like a candy cane.",
+              "voice": "audio/voice/boat_look.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I sail it across the chest. Whoosh! It lands safely on a sock.",
+              "voice": "audio/voice/boat_hand.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Ahoy, captain!\" The captain is a sock. The sock says nothing.",
+              "voice": "audio/voice/boat_talk.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Balloons on a boat! Full sail! ...Okay, back in my Items it goes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window_rain",
+      "name": "Rain on the window",
+      "description": "Raindrops racing down the glass.",
+      "position": {
+        "x": 834,
+        "y": 253
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/window_rain.png",
+        "frame_width": 140,
+        "frame_height": 140,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 1,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "yoyo_on_horse",
+      "name": "The yo-yo on Pepper's ear",
+      "description": "The yo-yo on Pepper's ear.",
+      "position": {
+        "x": 561.6,
+        "y": 447.2
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/yoyo_on_horse.png",
+        "frame_width": 52,
+        "frame_height": 126,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "door_open",
+      "name": "The round door, open",
+      "description": "The round door, open.",
+      "position": {
+        "x": 422.1,
+        "y": 478.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/door_open.png",
+        "frame_width": 308,
+        "frame_height": 225,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true,
+        "fade_in": 1.2
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
+    },
+    {
+      "id": "door_rim_front",
+      "name": "The round door's brass rim, in front of Tilly as she steps through",
+      "description": "The round door's brass rim, in front of Tilly as she steps through.",
+      "position": {
+        "x": 422.1,
+        "y": 478.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/door_rim_front.png",
+        "frame_width": 308,
+        "frame_height": 225,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "magnet_on_shelf",
+      "name": "The magnet on the shelf",
+      "description": "The magnet on the shelf.",
+      "position": {
+        "x": 215.6,
+        "y": 274.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/magnet_on_shelf.png",
+        "frame_width": 66,
+        "frame_height": 62,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "key_glint",
+      "name": "The key glinting in the crack",
+      "description": "The key glinting in the crack.",
+      "position": {
+        "x": 388.6,
+        "y": 668.4
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/key_glint.png",
+        "frame_width": 34,
+        "frame_height": 47,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor"
+    },
+    {
+      "id": "chest_open",
+      "name": "The toy chest, open",
+      "description": "The toy chest, open.",
+      "position": {
+        "x": 150.7,
+        "y": 478.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/chest_open.png",
+        "frame_width": 310,
+        "frame_height": 196,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "chest_lift",
+      "name": "The toy chest lid popping open",
+      "description": "The toy chest lid popping open.",
+      "position": {
+        "x": 150.7,
+        "y": 478.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/chest_lift.png",
+        "frame_width": 310,
+        "frame_height": 196,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 0.6977,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pepper_gone",
+      "name": "The empty spot where Pepper stands",
+      "description": "The empty spot where Pepper stands.",
+      "position": {
+        "x": 631.0,
+        "y": 543.8
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/pepper_gone.png",
+        "frame_width": 347,
+        "frame_height": 295,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
+    },
+    {
+      "id": "tilly_ride",
+      "name": "Tilly riding Pepper",
+      "description": "Tilly riding Pepper.",
+      "position": {
+        "x": 631.0,
+        "y": 600.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_ride.png",
+        "frame_width": 467,
+        "frame_height": 415,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 0.6977,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/tilly_ride_mouth.png",
+          "frame_width": 33,
+          "frame_height": 25,
+          "shapes": 4,
+          "columns": 12,
+          "anchor": [
+            [214, 64],
+            [190, 65],
+            [190, 65],
+            [214, 64],
+            [241, 65],
+            [241, 65],
+            [214, 64],
+            [190, 65],
+            [190, 65],
+            [214, 64],
+            [241, 65],
+            [241, 65]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "biscuit_loaf",
+      "name": "Biscuit, lying on her cushion",
+      "description": "Biscuit, lying on her cushion.",
+      "position": {
+        "x": 850,
+        "y": 660
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_loaf.png",
+        "frame_width": 318,
+        "frame_height": 320,
+        "columns": 20,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.19,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "shadow": {
+        "width": 70,
+        "height": 11,
+        "opacity": 0.7,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -3
+      }
+    },
+    {
+      "id": "biscuit_peek",
+      "name": "Biscuit opening her eyes to look",
+      "description": "Biscuit opening her eyes to look.",
+      "position": {
+        "x": 850,
+        "y": 660
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_peek.png",
+        "frame_width": 318,
+        "frame_height": 320,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.19,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "shadow": {
+        "width": 70,
+        "height": 11,
+        "opacity": 0.7,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -3
+      }
+    },
+    {
+      "id": "tilly_reach_shelf",
+      "name": "Tilly on the toy chest, reaching up to the shelf",
+      "description": "Tilly on the toy chest, reaching up to the shelf.",
+      "position": {
+        "x": 185.4,
+        "y": 404.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_reach_shelf.png",
+        "frame_width": 297,
+        "frame_height": 607,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.2364,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_pet",
+      "name": "Tilly scratching Biscuit behind the ears",
+      "description": "Tilly scratching Biscuit behind the ears.",
+      "position": {
+        "x": 793.9,
+        "y": 698.9
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_pet.png",
+        "frame_width": 267,
+        "frame_height": 330,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.3023,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "shadow": {
+        "width": 50,
+        "height": 9,
+        "opacity": 0.75,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -2
+      }
+    },
+    {
+      "id": "tilly_sit",
+      "name": "Tilly sitting in the armchair",
+      "description": "Tilly sitting in the armchair.",
+      "position": {
+        "x": 812,
+        "y": 510
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_sit.png",
+        "frame_width": 366,
+        "frame_height": 592,
+        "columns": 11,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.215,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/tilly_sit_mouth.png",
+          "frame_width": 89,
+          "frame_height": 51,
+          "shapes": 4,
+          "columns": 11,
+          "anchor": [
+            [132, 111],
+            [132, 111],
+            [132, 111],
+            [131, 111],
+            [128, 111],
+            [131, 111],
+            [128, 111],
+            [132, 111],
+            [132, 111],
+            [131, 110],
+            [131, 110]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_tug",
+      "name": "Tilly tugging at the chest",
+      "description": "Tilly tugging at the chest.",
+      "position": {
+        "x": 256,
+        "y": 559
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_tug.png",
+        "frame_width": 340,
+        "frame_height": 561,
+        "columns": 18,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 0.231,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_fish",
+      "name": "Tilly fishing in the crack",
+      "description": "Tilly fishing in the crack.",
+      "position": {
+        "x": 423,
+        "y": 627
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_fish.png",
+        "frame_width": 295,
+        "frame_height": 499,
+        "columns": 21,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 0.29,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_raisin",
+      "name": "Tilly fishing the raisin out of the crack",
+      "description": "Tilly fishing the raisin out of the crack.",
+      "position": {
+        "x": 413.9,
+        "y": 576.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_raisin.png",
+        "frame_width": 386,
+        "frame_height": 332,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.29,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "biscuit_trot_a",
+      "name": "Biscuit trotting after Tilly",
+      "description": "Biscuit trotting after Tilly.",
+      "position": {
+        "x": 791.5,
+        "y": 687.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_trot_a.png",
+        "frame_width": 354,
+        "frame_height": 219,
+        "columns": 11,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.5,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "biscuit_trot_b",
+      "name": "Biscuit trotting after Tilly",
+      "description": "Biscuit trotting after Tilly.",
+      "position": {
+        "x": 606.7,
+        "y": 676.9
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_trot_b.png",
+        "frame_width": 578,
+        "frame_height": 302,
+        "columns": 11,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.5,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "biscuit_trot_c",
+      "name": "Biscuit trotting after Tilly",
+      "description": "Biscuit trotting after Tilly.",
+      "position": {
+        "x": 433.2,
+        "y": 548.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_trot_c.png",
+        "frame_width": 257,
+        "frame_height": 268,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.5,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_climb",
+      "name": "Tilly climbing into the armchair",
+      "description": "Tilly climbing into the armchair.",
+      "position": {
+        "x": 783.0,
+        "y": 598.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_climb.png",
+        "frame_width": 519,
+        "frame_height": 703,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 0.274,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_climb_down",
+      "name": "Tilly climbing down from the armchair",
+      "description": "Tilly climbing down from the armchair.",
+      "position": {
+        "x": 783.0,
+        "y": 598.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_climb_down.png",
+        "frame_width": 519,
+        "frame_height": 703,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 0.274,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "lid_lining",
+      "name": "The chest lid, its drawing taken",
+      "description": "The chest lid, its drawing taken.",
+      "position": {
+        "x": 503.9,
+        "y": 443.4
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/lid_lining.png",
+        "frame_width": 576,
+        "frame_height": 360,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.7031,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    }
+  ],
+  "puzzle_widgets": [
+    {
+      "id": "color_lock",
+      "widget_type": "keypad",
+      "presentation": "overlay",
+      "config": {
+        "title": "Puzzle lock",
+        "prompt": "Copy Grandpa's balloons!",
+        "keys": [
+          {
+            "value": "Red",
+            "label": "Red",
+            "color": "#d8474a",
+            "sound": "audio/sfx/boop_red.mp3"
+          },
+          {
+            "value": "Orange",
+            "label": "Orange",
+            "color": "#ec7f45",
+            "sound": "audio/sfx/boop_orange.mp3"
+          },
+          {
+            "value": "Yellow",
+            "label": "Yellow",
+            "color": "#f5c842",
+            "sound": "audio/sfx/boop_yellow.mp3"
+          },
+          {
+            "value": "Pink",
+            "label": "Pink",
+            "color": "#e86fc0",
+            "sound": "audio/sfx/boop_pink.mp3"
+          },
+          {
+            "value": "Green",
+            "label": "Green",
+            "color": "#6cbd5c",
+            "sound": "audio/sfx/boop_green.mp3"
+          },
+          {
+            "value": "Blue",
+            "label": "Blue",
+            "color": "#4a90dc",
+            "sound": "audio/sfx/boop_blue.mp3"
+          },
+          {
+            "value": "Teal",
+            "label": "Teal",
+            "color": "#36c2b4",
+            "sound": "audio/sfx/boop_teal.mp3"
+          },
+          {
+            "value": "Purple",
+            "label": "Purple",
+            "color": "#a46ab2",
+            "sound": "audio/sfx/boop_purple.mp3"
+          }
+        ],
+        "solution": [
+          "Red",
+          "Yellow",
+          "Blue",
+          "Green"
+        ],
+        "fail_text": [
+          "Boop!",
+          "Boop! Boop!"
+        ],
+        "columns": 2,
+        "look": "wood",
+        "fail_sound": "audio/sfx/boop_wrong.mp3",
+        "reference": {
+          "image": "items/grandpas_drawing.png",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grandpas_drawing"
+            }
+          ]
+        }
+      },
+      "on_solve": [
+        {
+          "type": "play_sound",
+          "sound": "audio/door_creak.mp3"
+        },
+        {
+          "type": "set_state",
+          "object": "round_door",
+          "state": "unlocked"
+        },
+        {
+          "type": "show_object",
+          "object": "door_open"
+        },
+        {
+          "type": "add_score",
+          "id": "door",
+          "points": 4
+        },
+        {
+          "type": "sequence",
+          "beats": [
+            {
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Red, yellow, blue, green... DING! The little round door swings open. I did it!",
+                  "voice": "audio/voice/door_solved.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.2,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/door_chime.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": 0.5,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "walking_out",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Left to right, just like reading! Grandpa's going to be so proud.",
+                      "voice": "audio/voice/door_proud.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": 0.4,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "walking_out",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "That's my puzzle-solver! The cocoa's on the stove!",
+                      "speaker": "Grandpa"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_view": true
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "lock_missed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lock_missed2",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "lock_missed2",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "The first balloon is red! Then I go right, one balloon at a time."
+            }
+          ]
+        },
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "lock_missed",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "lock_tried",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "drawing_seen",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Hmm... I'll go one balloon at a time, starting on the left!",
+                  "voice": "audio/voice/lock_one_at_a_time.mp3"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!",
+                  "voice": "audio/voice/lock_no_clue.mp3"
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "lock_tried",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "max_attempts": 3,
+      "on_max_fail": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
+              "voice": "audio/voice/lock_look_again.mp3"
+            }
+          ],
+          "else": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "object_state",
+                  "object": "toy_chest",
+                  "state": "open"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Guessing is tricky. The toy chest is open now... maybe there's something inside!",
+                  "voice": "audio/voice/lock_guess_open.mp3"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Guessing is tricky. The star chest is locked... maybe the shiny thing in the crack is its key!",
+                  "voice": "audio/voice/lock_guess_shut.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "character": {
+    "sprite_sets": {
+      "idle": {
+        "file": "sprites/tilly_idle.png",
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "frame_width": 307,
+        "frame_height": 545,
+        "scale": 0.293,
+        "talk": "talk"
+      },
+      "walk": {
+        "file": "sprites/tilly_walk.png",
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 7.5,
+        "directions": [
+          "right"
+        ],
+        "frame_width": 223,
+        "frame_height": 411,
+        "scale": 0.39
+      },
+      "walk_away": {
+        "file": "sprites/tilly_walk_away.png",
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 7,
+        "directions": [
+          "up"
+        ],
+        "frame_width": 215,
+        "frame_height": 403,
+        "scale": 0.39
+      },
+      "talk": {
+        "file": "sprites/tilly_talk.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
+        ],
+        "frame_width": 307,
+        "frame_height": 545,
+        "scale": 0.293
+      }
+    },
+    "frame_width": 307,
+    "frame_height": 545,
+    "scale": 0.293,
+    "shadow": {
+      "width": 52,
+      "height": 11,
+      "color": "rgba(45,25,30,0.75)",
+      "opacity": 0.85,
+      "offset_y": -4
+    },
+    "walk_speed": 130,
+    "lip_sync": "always",
+    "footsteps": {
+      "sounds": [
+        "audio/steps/wood_step_1.mp3",
+        "audio/steps/wood_step_2.mp3",
+        "audio/steps/wood_step_3.mp3",
+        "audio/steps/wood_step_4.mp3",
+        "audio/steps/wood_step_5.mp3",
+        "audio/steps/wood_step_6.mp3"
+      ],
+      "volume": 0.35
+    }
+  },
+  "phases": [
+    {
+      "id": "attic",
+      "name": "In the attic",
+      "on_enter": [
+        {
+          "type": "sequence",
+          "beats": [
+            {
+              "wait": 3.0,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.",
+                  "voice": "audio/voice/intro_1.mp3",
+                  "lock_input": true
+                }
+              ]
+            },
+            {
+              "wait": 0.35,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
+                  "voice": "audio/voice/intro_2.mp3",
+                  "lock_input": true
+                }
+              ]
+            },
+            {
+              "wait": 0.35,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+                  "voice": "audio/voice/intro_3.mp3"
+                }
+              ]
+            }
+          ],
+          "in_view": true
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "combine_idea",
+      "description": "She has tried the magnet and the yo-yo at the crack: 20 s later, the idea, said once",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "has_item",
+            "item": "magnet"
+          },
+          {
+            "type": "has_item",
+            "item": "yoyo"
+          },
+          {
+            "type": "flag_is",
+            "flag": "magnet_tried_crack",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "yoyo_tried_crack",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "idea_said",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 20,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "has_item",
+                  "item": "magnet"
+                },
+                {
+                  "type": "has_item",
+                  "item": "yoyo"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "idea_said",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "idea_said",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "Ooh! What if I tie my magnet to my yo-yo?",
+                  "voice": "audio/voice/idea_tie.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combine_idea_late",
+      "description": "She has held the magnet and the yo-yo for 45 s without trying them together",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "has_item",
+            "item": "magnet"
+          },
+          {
+            "type": "has_item",
+            "item": "yoyo"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 45,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "has_item",
+                  "item": "magnet"
+                },
+                {
+                  "type": "has_item",
+                  "item": "yoyo"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "idea_said",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "idea_said",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "Ooh! What if I tie my magnet to my yo-yo?",
+                  "voice": "audio/voice/idea_tie.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kettle",
+      "description": "Grandpa's kettle whistles downstairs, once, about a minute in (the ambient text's kettle, round 12)",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "attic"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 60,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "walking_out",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/kettle.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drawing_missed",
+      "description": "She leaves the open chest's close-up without looking at the drawing",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "attic"
+          },
+          {
+            "type": "object_state",
+            "object": "toy_chest",
+            "state": "open"
+          },
+          {
+            "type": "flag_not",
+            "flag": "drawing_seen",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chest_visited",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "message",
+          "text": "Wait! There was a drawing in the chest lid. I should look at it!",
+          "voice": "audio/voice/drawing_missed.mp3"
+        }
+      ]
+    }
+  ]
+}

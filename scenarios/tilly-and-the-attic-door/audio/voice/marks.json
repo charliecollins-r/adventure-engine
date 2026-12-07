@@ -1,0 +1,5 @@
+{
+  "_note": "Marks inside recorded lines, in seconds from the start of the clip (measured by ear from the installed take). A SEQ beat with at_voice lands there (build_scenario.py: MARK(clip, word)). Re-mark a clip when it is re-recorded; advkit.voice.marks() refuses a mark past the end of its clip.",
+  "floor_crack_4": {"CLINK": 4.7},
+  "biscuit_cat_2": {"Purr": 1.4}
+}

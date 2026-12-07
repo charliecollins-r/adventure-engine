@@ -1,0 +1,1 @@
+../../../docs/HOTSPOT_POSITIONING_GUIDE.md

@@ -1,0 +1,156 @@
+// The Showcase Recipe (agent guide, .claude/skills/scenario-builder/SKILL.md) as a checklist: every item a machine
+// can check is checked (pass or fail), and the ones only eyes can judge are listed as manual, with how to check them.
+// `validate-scenario.mjs --showcase` prints it; each fail is also a warning. checklist(scenario, { dir }) -> rows of
+// { status: 'pass' | 'fail' | 'manual', item, detail }. Tests: node --test tools/test/lint.test.mjs
+import { existsSync, readFileSync } from 'fs';
+import { join } from 'path';
+import { deep, list, condsDeep } from './util.mjs';
+import { SMALL, boxOf } from './look-range.mjs';
+
+const SAYS = new Set(['message', 'random_message']);
+/** Every effect list in the scenario (any array of objects with a `type`), flattened through nested lists. */
+const allEffects = (s) => {
+  const out = [];
+  (function walk(x) {
+    if (Array.isArray(x)) { if (x.some((e) => e && typeof e.type === 'string')) out.push(...x); x.forEach(walk); }
+    else if (x && typeof x === 'object') Object.values(x).forEach(walk);
+  })(s);
+  return deep(out);
+};
+
+export function checklist(s, { dir = '.', prefix = '' } = {}) {
+  const st = s.setting || {}, md = s.metadata || {}, ch = s.character || {};
+  const rows = [];
+  const row = (ok, item, detail = '') => rows.push({ status: ok ? 'pass' : 'fail', item, detail: ok ? '' : detail });
+  const manual = (item, detail) => rows.push({ status: 'manual', item, detail });
+  const effects = allEffects(s);
+  const objOf = Object.fromEntries((s.objects || []).map((o) => [o.id, o]));
+  const sets = ch.sprite_sets || {};
+
+  // 1. The opening: dropped into the room, the hero speaking, beat by beat on his voice
+  const first = (s.phases || [])[0];
+  const opening = deep(first?.on_enter || []);
+  const staged = opening.some((e) => e.type === 'sequence' && (e.beats || []).some((b) => b.after_voice)) || !!st.prologue || opening.some((e) => e.type === 'play_cutscene');
+  row(!!st.wake || !!st.prologue, 'The opening drops the player into the room (setting.wake, or a playable setting.prologue)', 'set setting.wake (a short fade_seconds), or a setting.prologue');
+  row(staged, 'The opening is the hero speaking, beat by beat (a sequence with after_voice in the first phase\'s on_enter; advkit.voice.talk)', 'play the intro as voiced message beats in one sequence with after_voice');
+
+  // 2. Poses: every physical action shows something; a talking hero moves his mouth
+  const poses = effects.filter((e) => e.type === 'play_pose' || (e.type === 'start_hiding' && e.object) || e.type === 'traverse' || (e.type === 'set_character' && (e.sprite_set || e.frame != null)));
+  row(poses.length > 0, 'The hero has poses for his physical actions (play_pose, a hiding pose, traverse)', 'give the hero a pose for each physical interaction (riding, sitting, tugging, climbing)');
+  const flat = [], people = [];
+  const inScope = new Set((s.views || []).filter((v) => !prefix || v.id.startsWith(prefix)).flatMap((v) => v.objects || []));
+  for (const o of s.objects || []) {
+    if (!inScope.has(o.id) || (o.interactions || []).some((it) => deep(it.then || []).some((e) => e.type === 'set_view'))) continue;   // in scope, not a door
+    const frames = o.sprite ? (o.sprite.frames || (o.sprite.columns || 1) * (o.sprite.rows || 1)) : 0;
+    if (frames < 2 || o.pass_through || o.sprite.pass_through) continue;   // a creature or a thing that moves (an animated sprite)
+    // a person (someone who speaks with a portrait or a speaker name) answers a Hand with a line plus a sound or a
+    // pose (a nudge, a shove, a handshake: play_sound, play_pose, traverse) or a conversation; a creature or a thing
+    // that moves needs anything besides words (an animation, a sound, a pose)
+    const person = deep((o.interactions || []).flatMap((it) => it.then || [])).some((e) => e.type === 'message' && (e.speaker || e.portrait));
+    // a move_object (the cat runs off) is a reaction for both; a Hand gated on a flag another Hand of the same thing
+    // sets as it reacts is the afterwards line ("The cat is gone."), not the reaction
+    const hands = (o.interactions || []).filter((it) => it.verb === 'hand' && deep(it.then || []).length);
+    const reacts = (it) => { const d = deep(it.then || []);
+      return person ? d.some((e) => ['play_sound', 'play_pose', 'traverse', 'show_dialogue', 'set_character', 'move_object'].includes(e.type) || (e.type === 'message' && e.sfx))
+        : !d.every((e) => SAYS.has(e.type)); };
+    const after = new Set(hands.filter(reacts).flatMap((it) => deep(it.then).filter((e) => e.type === 'set_flag' && e.flag).map((e) => e.flag)));
+    const gate = (it) => condsDeep(it.when || []).some((c) => c.type === 'flag_is' && after.has(c.flag));
+    if (hands.some((it) => !reacts(it) && !gate(it))) (person ? people : flat).push(o.id);
+  }
+  const handFix = [flat.length && `give these a play_pose, a play_sound or a play_animation: ${list(flat, 6)}`,
+    people.length && `people: a line plus a play_sound or a pose (a nudge, a handshake), or a conversation: ${list(people, 6)}`].filter(Boolean).join('; ');
+  row(!flat.length && !people.length, 'A Hand on an animated sprite (a person, a creature, a thing that moves) does something you see or hear, not only a line', handFix);
+  if (ch.lip_sync) {
+    const talks = Object.values(sets).some((ss) => ss && (ss.talk || ss.talk_overlay)) || !!ch.talk_overlay || Object.values(objOf).some((o) => o.sprite?.mouth) || Object.values(sets).some((ss) => ss?.mouth);
+    row(talks, 'character.lip_sync has mouths to move (a talk set, talk_overlay patches or a mouth)', 'add a talk sheet cut to talk_overlay patches (advkit.sprites.talk_overlay), or mouth points');
+  }
+
+  // The hero walks, idles and talks: an idle set, a walk on the standard cycle (an even number of frames, at least
+  // four, playing), and something for his voice to move (a talk set, talk_overlay patches or mouth points)
+  const walkSet = sets.walk, idleSet = sets.idle || sets.standup;
+  const talks = Object.values(sets).some((ss) => ss && (ss.talk || ss.talk_overlay || ss.mouth)) || !!ch.talk_overlay;
+  const heroMiss = [!idleSet && 'an idle set', !(walkSet && (walkSet.columns || 0) >= 4 && (walkSet.columns % 2 === 0) && walkSet.frame_rate > 0) && 'a walk set (columns even, at least 4, with a frame_rate)', !talks && 'a talk set or mouths'].filter(Boolean);
+  row(!heroMiss.length, 'The hero walks, idles and talks (idle, walk on the standard cycle, a talk set or mouths)', `character.sprite_sets lacks ${heroMiss.join(', ')} (advkit.sprites.standin_hero draws a stand-in of all three)`);
+
+  // 3. Puzzles: the clue is shown once it is held, the points add up to about 20
+  for (const w of s.puzzle_widgets || []) {
+    if (w.type !== 'keypad' || !w.reference) continue;
+    const when = w.reference.when || [];
+    row(when.some((c) => c?.type === 'has_item' || c?.type === 'flag_is'), `Keypad ${w.id} shows its reference once the hero holds the clue (reference.when)`, 'set reference.when: [{type: "has_item", item: <the clue>}]');
+  }
+  const scores = new Map();
+  for (const e of effects) if (e.type === 'add_score' && e.id) scores.set(e.id, e.points || 0);
+  const total = [...scores.values()].reduce((a, b) => a + b, 0);
+  if (!prefix) row(total > 0 && st.max_score === total, 'Points for each step (add_score with ids, about 20 in a one-room game; setting.max_score equal to their sum)', `the points on offer add up to ${total}, setting.max_score is ${st.max_score ?? 'unset'}`);
+
+  // 4. The ending: a walk-out, a title, a first-person line with its voice
+  const wins = effects.filter((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
+  row(wins.some((e) => e.title && e.voice), 'The win has a title and a voiced first-person line (Ground Rule 15)', 'give the winning game_over a title, a reason in the hero\'s words and its voice');
+  // the win follows a traverse that leaves: one with hide_at_end or front, or one followed (in its own then or the
+  // same effect list) by a set_view to the ending, in an action that wins (Isolation's gate: traverse, then the tunnel)
+  const winsIn = (es) => deep(es).some((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
+  const leaves = (es) => {
+    const d = deep(es);
+    const i = d.findIndex((e) => e.type === 'traverse');
+    return i >= 0 && winsIn(es) && (d[i].hide_at_end || d[i].front || d.slice(i + 1).some((e) => e.type === 'set_view'));
+  };
+  const lists = [...(s.objects || []).flatMap((o) => (o.interactions || []).map((it) => it.then || [])),
+    ...(s.events || []).map((e) => e.effects || []), ...(s.combinations || []).map((c) => c.then || [])];
+  row(lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
+    || effects.some((e) => e.type === 'play_pose' && deep(e.then || []).some((x) => x.type === 'game_over')),
+  'The hero walks out at the end (a traverse that leaves, then the win: hide_at_end, front, or a set_view to the ending)', 'walk him out through the doorway before the win card (traverse with hide_at_end and the win in its then)');
+
+  // Small details make him walk closer to look: a small thing (SMALL units or less on both sides) that answers Look in
+  // a walking view needs a range in effect (its own, its view's or setting.look_range), or look_range: false on
+  // purpose. Checked here whether or not the scenario uses look_range yet (the lint only once it does).
+  const walking = (v) => !!(v.walk_area && Array.isArray(v.walk_area.floor) && v.walk_area.floor.length >= 3 && v.character);
+  const walkViews = (s.views || []).filter((v) => (!prefix || v.id.startsWith(prefix)) && walking(v));
+  const isExit = (o) => (o.interactions || []).some((i) => i.verb === 'move' && deep(i.then || []).some((e) => e.type === 'set_view' || e.type === 'game_over'));
+  const farLooks = [];
+  const seenSmall = new Set();
+  for (const v of walkViews) for (const id of v.objects || []) {
+    const o = objOf[id];
+    if (!o || seenSmall.has(id) || o.look_range !== undefined || o.walk_to === false || isExit(o) || !(o.interactions || []).some((i) => i.verb === 'look')) continue;
+    seenSmall.add(id);
+    const { w, h } = boxOf(o);
+    if (w <= SMALL && h <= SMALL && typeof (v.look_range ?? st.look_range) !== 'number') farLooks.push(`${id} (${v.id})`);
+  }
+  row(!farLooks.length, 'Small details make the hero walk closer to look (look_range on small things, or a setting/view default)', `${farLooks.length} small detail(s) can be read from across the room: ${list(farLooks, 6)}; give each a look_range (about 100-160), or set setting.look_range (SCENARIO_SCHEMA → Look range)`);
+  // Every walking floor is traced from a floor mask (CLAUDE.md rule 16): backgrounds/floor_masks/<view>.png
+  const noMask = walkViews.filter((v) => !existsSync(join(dir, 'backgrounds', 'floor_masks', `${v.id}.png`))).map((v) => v.id);
+  if (walkViews.length) row(!noMask.length, 'Every walking view has a floor mask (backgrounds/floor_masks/<view>.png; advkit.floors)', `${noMask.length} walking view(s) without one: ${list(noMask, 6)} (advkit.floors.floor_mask_from_painting, then walk_area_from_mask)`);
+
+  // 5. Sound
+  row(!!st.music || (s.views || []).some((v) => v.music), 'Music (setting.music; tools/chiptune.py stands in)', 'add setting.music');
+  row(!!(ch.footsteps || (s.views || []).some((v) => v.walk_area?.footsteps)), 'Footsteps (character.footsteps)', 'add character.footsteps (sfx.footstep or steps cut from a recording)');
+  const snd = st.sounds || {};
+  const missing = ['item_pickup', 'combine', 'score', 'win'].filter((k) => !snd[k]);
+  row(!missing.length, 'Chimes for pickup, combine, score and win (setting.sounds)', `setting.sounds has no ${missing.join(', ')}`);
+  const credits = [join(dir, 'audio', 'CREDITS.md'), join(dir, 'CREDITS.md')].filter(existsSync).map((f) => readFileSync(f, 'utf8')).join('\n');
+  if (/CC[ -]BY(?![ -]?0)/i.test(credits)) row(!!(md.credits && String(md.credits).trim()), 'CC BY sounds are credited on the card (metadata.credits)', 'the audio credits name CC BY files: credit them in metadata.credits');
+
+  // 6. The card
+  const card = ['tagline', 'difficulty_rating', 'play_time', 'credits'].filter((k) => md[k] == null || md[k] === '');
+  row(!card.length, 'The card is filled (tagline, difficulty_rating, play_time, credits)', `metadata has no ${card.join(', ')}`);
+  const coverOk = md.cover && existsSync(join(dir, md.cover));
+  row(!!coverOk, 'A cover picture (metadata.cover, rooms drawn as played: advkit.cover.room_as_played)', md.cover ? `${md.cover} is missing` : 'no metadata.cover');
+  const vids = [].concat(md.cover_video || []);
+  row(vids.length > 0 && vids.every((v) => existsSync(join(dir, v))), 'A hover loop for the card (metadata.cover_video; node tools/cover-video.mjs)', vids.length ? `missing: ${vids.filter((v) => !existsSync(join(dir, v))).join(', ')}` : 'no metadata.cover_video');
+
+  // what only eyes and ears can judge: the tour's expect checklist (tools/playthrough/tour.cjs)
+  manual('Contact: hands on what they grab, seats under bottoms, feet on the floor', 'a tour stop per pose with expect.pose; read each screenshot');
+  manual('The win card describes its painting, and the painting shows the moment', 'a tour stop on the win with expect.game_over "win"; read the screenshot');
+  manual('Every line describes what is on screen; painted facts (counts, colours) match the script and the keypad', 'read the tour and the room pictures against the script');
+  manual('Footsteps sound like the floor (wood, rug, stone, metal)', 'listen in the game; sfx.footstep(surface=...)');
+  manual('The combination is the player\'s idea: no event says it before about 20 s or the hint ladder', 'read the events and hints that name it');
+  manual('Every line on the winning route is voiced (a voiced game)', `node tools/softlock-search.mjs <scenario.json> --goal win --hint-trail (the route's unvoiced lines)`);
+  return rows;
+}
+
+/** The checklist as printable lines. */
+export function format(rows) {
+  const mark = { pass: '[pass]', fail: '[FAIL]', manual: '[look]' };
+  const n = (k) => rows.filter((r) => r.status === k).length;
+  return [`Showcase checklist (agent guide → The Showcase Recipe): ${n('pass')} pass, ${n('fail')} fail, ${n('manual')} to check by eye`,
+    ...rows.map((r) => `  ${mark[r.status]} ${r.item}${r.detail ? `\n         ${r.status === 'manual' ? 'how' : 'fix'}: ${r.detail}` : ''}`)];
+}

@@ -1,0 +1,31 @@
+import { describe, it, expect } from 'vitest';
+import { chooseSound, shouldTick, HOVER_GAP_MS } from './uiSound';
+
+/** A fake control: matches a selector when any of its comma-separated parts names one of `attrs`. */
+const control = (...attrs: string[]) => (sel: string) => sel.split(',').some((p) => attrs.some((a) => p.trim() === `[${a}]` || p.trim().startsWith(`[${a}=`)));
+
+describe('menu UI sounds', () => {
+  it('picks the sound from what was chosen', () => {
+    expect(chooseSound(control('data-door'))).toBe('open');
+    expect(chooseSound(control('data-menu-back'))).toBe('back');
+    expect(chooseSound(control('data-menu-exit'))).toBe('back');
+    expect(chooseSound(control('data-construction-back'))).toBe('back');
+    expect(chooseSound(control('data-prompt-close'))).toBe('back');
+    expect(chooseSound(control('data-play-community'))).toBe('select');
+    expect(chooseSound(control())).toBe('select');
+  });
+
+  it('stays quiet for disabled controls and the splash (which plays its own)', () => {
+    expect(chooseSound(control('disabled'))).toBeNull();
+    expect(chooseSound(control('aria-disabled'))).toBeNull();
+    expect(chooseSound(control('data-splash'))).toBeNull();
+  });
+
+  it('rate-limits hover ticks', () => {
+    const t0 = 1_000_000;
+    expect(shouldTick(t0)).toBe(true);
+    expect(shouldTick(t0 + 10)).toBe(false);
+    expect(shouldTick(t0 + HOVER_GAP_MS - 1)).toBe(false);
+    expect(shouldTick(t0 + HOVER_GAP_MS)).toBe(true);
+  });
+});

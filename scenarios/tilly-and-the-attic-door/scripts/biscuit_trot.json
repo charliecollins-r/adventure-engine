@@ -1,0 +1,78 @@
+{
+ "fps": 8,
+ "scale": 0.5,
+ "loaf_scale": 0.19,
+ "segments": [
+  {
+   "file": "sprites/biscuit_trot_a.png",
+   "frame_width": 354,
+   "frame_height": 219,
+   "columns": 11,
+   "position": [
+    791.5,
+    687.3
+   ],
+   "start": 0.0
+  },
+  {
+   "file": "sprites/biscuit_trot_b.png",
+   "frame_width": 578,
+   "frame_height": 302,
+   "columns": 11,
+   "position": [
+    606.7,
+    676.9
+   ],
+   "start": 1.375
+  },
+  {
+   "file": "sprites/biscuit_trot_c.png",
+   "frame_width": 257,
+   "frame_height": 268,
+   "columns": 8,
+   "position": [
+    433.2,
+    548.7
+   ],
+   "start": 2.75
+  }
+ ],
+ "seconds": 3.75,
+ "peek": {
+  "file": "sprites/biscuit_peek.png",
+  "frame_width": 318,
+  "frame_height": 320,
+  "columns": 12,
+  "fps": 4,
+  "scale": 0.19,
+  "position": [
+   850,
+   660
+  ]
+ },
+ "pet": {
+  "file": "sprites/tilly_pet.png",
+  "frame_width": 267,
+  "frame_height": 330,
+  "columns": 12,
+  "fps": 2,
+  "scale": 0.3023,
+  "position": [
+   793.9,
+   698.9
+  ]
+ },
+ "reach_shelf": {
+  "file": "sprites/tilly_reach_shelf.png",
+  "frame_width": 297,
+  "frame_height": 607,
+  "columns": 9,
+  "fps": 2,
+  "scale": 0.2364,
+  "magnet_gone": 2.0,
+  "position": [
+   185.4,
+   404.6
+  ]
+ }
+}

@@ -1,0 +1,748 @@
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import type { ScenarioEngine } from '../engine/ScenarioEngine';
+import { revealMarkers } from '../engine/hotspotReveal';
+import { resolveAsset } from '../engine/assetResolver';
+import type { CharacterPlacement, ScenarioObject } from '../engine/types';
+import { depthScaleAt } from '../engine/walkable';
+import { keptSheets } from '../heroSheets';
+import { AmbientCanvas } from './AmbientCanvas';
+import { ParticleCanvas } from './ParticleCanvas';
+import { CharacterSprite } from './CharacterSprite';
+import { CctvFeed, ScreenFeedEl } from './CctvFeed';
+import { SpriteObject, markViewEntered } from './SpriteObject';
+import { ObjectRunner } from './ObjectRunner';
+import { ObjectLineEl } from './ObjectLineEl';
+import { fractionAtX } from '../engine/lines';
+import { PixelGrid, pixelGridOf } from '../pixelArt';
+import { VERB_CURSORS } from '../cursors';
+import { useItemCursor } from '../itemCursor';
+
+export { VERB_CURSORS };
+
+interface GameViewProps {
+  engine: ScenarioEngine;
+  activeVerb: string;
+  selectedItem: string | null;
+  debugMode: boolean;
+  walkthroughHighlights?: string[];
+  onObjectClick: (objectId: string) => void;
+  /** Click on no object; `point` is in 960x720 authoring space. */
+  onEmptyClick?: (point: { x: number; y: number }) => void;
+  onCycleVerb?: () => void;
+  onNavigateBack?: () => void;
+  /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
+  onClickPoint?: (point: { x: number; y: number }) => void;
+  /** While walking: position, facing and sprite set that override the engine's placement. */
+  characterPose?: Partial<CharacterPlacement> | null;
+  /** Getting out of a hiding pose (object.exit_steps): the pose sprite object drawn in the hero's place right now. */
+  heroStandIn?: ScenarioObject | null;
+  /** False: the next room change appears at once, without the fade from black (a cinematic cutting straight into play). */
+  fadeRooms?: boolean;
+  /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
+  labelTop?: number;
+  /** Screen px from the picture's right edge for the verb label (default 8). */
+  labelRight?: number;
+  /** "Show me what I can click" (setting.hotspot_reveal): while true, every clickable thing gets a soft marker. */
+  reveal?: boolean;
+  /** Hide the verb label while an item is selected (full screen shows "Using X" instead). */
+  hideItemLabel?: boolean;
+  /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
+  showRoomName?: boolean;
+}
+
+const preloadedSprites = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
+function preloadViewSprites(engine: ScenarioEngine, viewId: string) {
+  const sc = engine.getScenario();
+  const view = sc.views.find((v) => v.id === viewId);
+  for (const id of view?.objects ?? []) {
+    const sp = sc.objects.find((o) => o.id === id)?.sprite;
+    for (const f of [sp?.file, sp?.talk?.file]) {
+      if (!f) continue;
+      const url = resolveAsset(sc.metadata.id, f);
+      if (preloadedSprites.has(url)) continue;
+      const img = new Image(); img.src = url; img.decode?.().catch(() => {});
+      preloadedSprites.set(url, img);
+    }
+  }
+}
+
+/** z-index in the walking depth layer: things whose base is lower on screen are drawn in front. */
+/** prefers-reduced-motion: move_object runs jump to their end (the engine has already put the object there). */
+const reducedMotion = () => {
+  try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+};
+const depthZ = (baseY720: number) => 10 + 2 * Math.round(Math.max(0, Math.min(720, baseY720)) * (540 / 720));
+/** Above every sorted sprite (depthZ tops out near 1090), below objects with layer "front". */
+const CHAR_FRONT_Z = 1500;
+const OBJ_FRONT_Z = 1600;
+/** view.foreground masks without a baseline: in front of the hero (even draw_order "front"), behind layer "front" objects. */
+const FOREGROUND_Z = 1550;
+
+const VIEW_WIDTH = 960;
+const VIEW_HEIGHT = 540;
+const COORD_SPACE_W = 960;
+const COORD_SPACE_H = 720;
+const SCALE_X = VIEW_WIDTH / COORD_SPACE_W;
+const SCALE_Y = VIEW_HEIGHT / COORD_SPACE_H;
+
+const styles: Record<string, CSSProperties> = {
+  viewport: {
+    position: 'relative',
+    width: `${VIEW_WIDTH}px`,
+    height: `${VIEW_HEIGHT}px`,
+    overflow: 'hidden',
+    margin: '0 auto',
+    border: '2px solid #2a2018',
+    borderRadius: '2px',
+  },
+  objectLabel: {
+    position: 'absolute',
+    bottom: '-18px',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    fontSize: '11px',
+    fontFamily: '"Georgia", serif',
+    color: '#e0d0a0',
+    whiteSpace: 'nowrap',
+    pointerEvents: 'none',
+    textShadow: '0 1px 3px rgba(0,0,0,0.9)',
+  },
+};
+
+function objectHotspotStyle(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  hovered: boolean,
+  cursor: string,
+  isNav: boolean,
+  debugMode: boolean,
+): CSSProperties {
+  const base: CSSProperties = {
+    position: 'absolute',
+    left: `${x * SCALE_X}px`,
+    top: `${y * SCALE_Y}px`,
+    width: `${w * SCALE_X}px`,
+    height: `${h * SCALE_Y}px`,
+    backgroundColor: 'transparent',
+    opacity: 1,
+    border: '2px solid transparent',
+    borderRadius: '2px',
+    cursor,
+    transition: 'border-color 0.15s ease',
+    boxSizing: 'border-box',
+    outline: 'none',
+  };
+  if (debugMode) {
+    base.border = `2px solid ${isNav ? 'rgba(220,50,50,0.7)' : 'rgba(192,160,48,0.4)'}`;
+    base.backgroundColor = isNav ? 'rgba(220,50,50,0.06)' : 'rgba(192,160,48,0.06)';
+  }
+  if (hovered && debugMode) {
+    base.border = `2px solid ${isNav ? '#4a90d9' : '#c0a030'}`;
+  }
+  return base;
+}
+
+const ANIMATION_KEYFRAMES = `
+@keyframes glint-flash {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  8% { opacity: 1; transform: scale(1) rotate(15deg); }
+  12% { opacity: 0.6; transform: scale(0.8) rotate(20deg); }
+  16% { opacity: 0; transform: scale(0.3) rotate(25deg); }
+  30% { opacity: 0; }
+  34% { opacity: 0.5; transform: scale(0.6) rotate(-10deg); }
+  37% { opacity: 0; transform: scale(0.3) rotate(-5deg); }
+}
+@keyframes screen-glow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
+}
+@keyframes room-fade-in {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes wt-ring-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+  50% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.6; }
+}
+@keyframes ae-verb-chip {
+  0% { transform: scale(1.35); box-shadow: 0 0 14px 4px rgba(240, 200, 90, 0.75); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(240, 200, 90, 0); }
+}
+@keyframes ae-reveal-in {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes wt-arrow-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+`;
+
+let stylesInjected = false;
+function injectAnimationStyles() {
+  if (stylesInjected) return;
+  stylesInjected = true;
+  const el = document.createElement('style');
+  el.textContent = ANIMATION_KEYFRAMES;
+  document.head.appendChild(el);
+}
+
+
+export function GameView({
+  engine,
+  activeVerb,
+  selectedItem,
+  debugMode,
+  walkthroughHighlights,
+  onObjectClick,
+  onEmptyClick,
+  onCycleVerb,
+  onNavigateBack,
+  onClickPoint,
+  characterPose,
+  heroStandIn = null,
+  fadeRooms = true,
+  labelTop = 6,
+  labelRight = 8,
+  hideItemLabel = false,
+  showRoomName = true,
+  reveal = false,
+}: GameViewProps) {
+  const itemCursor = useItemCursor(engine, selectedItem);
+  const [hoveredObject, setHoveredObject] = useState<string | null>(null);
+  const [transitioning, setTransitioning] = useState(false);
+  const prevViewRef = useRef<string | null>(null);
+
+  useEffect(() => { injectAnimationStyles(); }, []);
+
+  const currentViewId = engine.getCurrentView().id;
+  const enteredRef = useRef<string | null>(null);
+  if (enteredRef.current !== currentViewId) { enteredRef.current = currentViewId; markViewEntered(); }
+  useEffect(() => {
+    const fadeMs = (engine.getCurrentView().enter_fade ?? 1.8) * 1000;
+    if (prevViewRef.current !== null && prevViewRef.current !== currentViewId && fadeRooms && fadeMs > 0) {
+      setTransitioning(true);
+      const timer = setTimeout(() => setTransitioning(false), fadeMs);
+      prevViewRef.current = currentViewId;
+      return () => clearTimeout(timer);
+    }
+    prevViewRef.current = currentViewId;
+  }, [currentViewId]);
+
+  const view = engine.getCurrentView();
+  const shown = engine.getVisibleObjects();
+  const objects = heroStandIn && !shown.some((o) => o.id === heroStandIn.id) ? [...shown, heroStandIn] : shown;
+  const heroHidden = engine.isHiding() || !!heroStandIn;   // a pose in his place: he isn't drawn beside it
+  // move_object: sprite objects running along a path (the engine already has them at the end); drawn by ObjectRunner
+  const moves = reducedMotion() ? [] : engine.getObjectMoves();
+  const running = new Set(moves.map((m) => m.object.id));
+  const [, setMoveTick] = useState(0);
+  const nextMoveEnd = moves.length ? Math.min(...moves.map((m) => m.startedAt + m.seconds * 1000)) : 0;
+  useEffect(() => {
+    if (!nextMoveEnd) return;
+    const t = setTimeout(() => setMoveTick((n) => n + 1), Math.max(0, nextMoveEnd - Date.now()) + 20);
+    return () => clearTimeout(t);
+  }, [nextMoveEnd]);
+  // sprite.fade_out: an object hidden while the player is in the room keeps drawing, fading, for that many seconds.
+  const seenRef = useRef<{ view: string; objs: Map<string, (typeof objects)[number]> }>({ view: '', objs: new Map() });
+  const fadingRef = useRef<Map<string, { obj: (typeof objects)[number]; until: number; seconds: number; run: number }>>(new Map());
+  const [, setFadeTick] = useState(0);
+  {
+    const now = performance.now();
+    const visibleIds = new Set(objects.map((o) => o.id));
+    if (seenRef.current.view !== currentViewId) fadingRef.current.clear();
+    else for (const [id, o] of seenRef.current.objs) {
+      if (!visibleIds.has(id) && o.sprite?.fade_out && !fadingRef.current.has(id) && !running.has(id))
+        fadingRef.current.set(id, { obj: o, until: now + o.sprite.fade_out * 1000, seconds: o.sprite.fade_out, run: engine.getAnimationRun(id) });
+    }
+    for (const [id, f] of fadingRef.current) if (visibleIds.has(id) || f.until <= now) fadingRef.current.delete(id);
+    seenRef.current = { view: currentViewId, objs: new Map(objects.filter((o) => o.sprite).map((o) => [o.id, o])) };
+  }
+  const fading = [...fadingRef.current.values()];
+  const nextFadeEnd = fading.length ? Math.min(...fading.map((f) => f.until)) : 0;
+  useEffect(() => {
+    if (!nextFadeEnd) return;
+    const t = setTimeout(() => setFadeTick((n) => n + 1), Math.max(0, nextFadeEnd - performance.now()) + 20);
+    return () => clearTimeout(t);
+  }, [nextFadeEnd]);
+  // Load every sprite sheet the room can show, hidden ones too, so one that appears later (a lid lifting, a door
+  // opening) plays from its first frame instead of popping in after the download.
+  useEffect(() => { preloadViewSprites(engine, currentViewId); }, [engine, currentViewId]);
+
+  const bgColor = engine.getBackgroundColor();
+  const bgFile = engine.getBackgroundFile();
+  const scenarioId = engine.getScenario().metadata.id;
+  const cursor = selectedItem
+    ? itemCursor
+    : VERB_CURSORS[activeVerb] ?? 'default';
+
+  const cursorLabel = selectedItem
+    ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
+    : activeVerb === 'auto' ? '' : activeVerb.charAt(0).toUpperCase() + activeVerb.slice(1);
+
+  const toWorld = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / r.width) * COORD_SPACE_W,
+      y: ((e.clientY - r.top) / r.height) * COORD_SPACE_H,
+    };
+  };
+
+  const handleViewportClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    const isObject = target.closest('[data-object-hotspot]');
+    if (!isObject && onEmptyClick) {
+      onEmptyClick(toWorld(e));
+    }
+  };
+
+  // Walking views draw sprite objects and the character in one layer sorted by their base.
+  const walkArea = engine.getWalkArea();
+  const layered = !!walkArea;
+  const basePlacement = engine.getCharacterPlacement();
+  const placement = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
+  const charConfig = engine.getScenario().character;
+  // Clicks pass through the character unless his placement names a real object.
+  const charClickable = !!placement?.object_id && engine.getScenario().objects.some((o) => o.id === placement.object_id);
+  // view.sprite_filter: the hero and every sprite lit like the room
+  const roomFilter = engine.getCurrentView().sprite_filter;
+  const characterEl = charConfig && placement ? (
+    <CharacterSprite
+      config={charConfig}
+      placement={placement}
+      scenarioId={scenarioId}
+      scaleX={SCALE_X}
+      scaleY={SCALE_Y}
+      cursor={cursor}
+      onObjectClick={charClickable ? onObjectClick : undefined}
+      equippedOverlays={engine.getEquippedOverlays()}
+      layerZ={layered ? (charConfig?.draw_order === 'front' ? CHAR_FRONT_Z : depthZ(placement.y)) : undefined}
+      shadowZ={layered && charConfig?.draw_order === 'front' ? CHAR_FRONT_Z - 1 : undefined}
+      depthScale={layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1}
+      roomFilter={roomFilter}
+    />
+  ) : null;
+  // While a pose stands in for him, his sheets stay painted (heroSheets.ts), so the frame he comes back in draws him.
+  const keepSheets = heroHidden && charConfig && placement
+    ? keptSheets(charConfig, (placement.scale ?? 1) * (layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1)).map((k) => (
+      <div key={`keep:${k.name}`} data-keep-sheet={k.name} aria-hidden style={{
+        position: 'absolute', left: placement.x * SCALE_X, top: placement.y * SCALE_Y - 2, width: 1, height: 1,
+        opacity: 0.004, pointerEvents: 'none', backgroundImage: `url(${resolveAsset(scenarioId, k.file)})`,
+        backgroundRepeat: 'no-repeat', backgroundSize: k.size, backgroundPosition: k.pos,
+        imageRendering: k.pixelated ? 'pixelated' : 'auto',
+      }} />
+    )) : null;
+  // `at`: a move_object run's current point (ObjectRunner); it takes no clicks on the way
+  const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
+    <SpriteObject
+      key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
+      fadingOut={fadingOut}
+      objectId={obj.id}
+      sprite={obj.sprite!}
+      shadow={obj.shadow}
+      scenarioId={scenarioId}
+      x={at?.x ?? obj.position.x}
+      y={at?.y ?? obj.position.y}
+      scaleX={SCALE_X}
+      scaleY={SCALE_Y}
+      cursor={cursor}
+      onClick={() => onObjectClick(obj.id)}
+      glint={!at && obj.visual?.animation === 'glimmer'}
+      passThrough={!!at || !!obj.sprite!.pass_through}
+      opacity={at?.opacity}
+      roomFilter={roomFilter}
+      layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(at?.y ?? obj.position.y)) : undefined}
+      fixedFrame={engine.getSpriteFrame(obj)}
+      glow={engine.isGlowing(obj) ? obj.sprite!.glow : undefined}
+    />
+  );
+  const runnerEls = moves.map((m) => (
+    <ObjectRunner key={`run:${m.object.id}:${m.startedAt}`} move={m} draw={(x, y, opacity) => spriteEl(m.object, undefined, undefined, { x, y, opacity })} />
+  ));
+
+  // object.line: ropes and straps the engine draws; the one he is on (traverse.along) sinks under him
+  const rider = engine.getLineRider();
+  const lineEls = objects.filter((o) => o.line).map((o) => (
+    <ObjectLineEl key={`line:${o.id}`} objectId={o.id} line={o.line!} scaleX={SCALE_X} scaleY={SCALE_Y} filter={roomFilter}
+      zIndex={layered ? (o.layer === 'floor' ? 2 : o.layer === 'front' ? OBJ_FRONT_Z : depthZ(o.position.y)) - (o.sprite ? 1 : 0) : 3}
+      load={rider === o.id && characterPose && placement ? fractionAtX(o.line!, placement.x) : undefined} />
+  ));
+
+  // view.foreground: the painting's own pixels inside each polygon, drawn again in front of sprites and the hero
+  const foregroundEls = bgFile ? engine.getForeground().map((m, i) => (
+    <img key={`fg:${i}`} data-foreground={i} src={resolveAsset(scenarioId, bgFile)} alt="" aria-hidden
+      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
+        pointerEvents: 'none', clipPath: `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`,
+        zIndex: layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7 }} />
+  )) : [];
+
+  // Patrol units walking through this room (scenario.patrols), scaled by the floor's depth like the character.
+  const patrolEls = engine.getPatrolSightings().filter((p) => p.sprite).map((p) => (
+    <SpriteObject
+      key={`patrol:${p.id}`}
+      patrolId={p.id}
+      passThrough
+      opacity={p.opacity}
+      sprite={{ ...p.sprite!, scale: p.sprite!.scale * (layered ? depthScaleAt(walkArea, p.y, p.x) : 1), flip: p.flip !== !!p.sprite!.flip }}
+      shadow={p.shadow}
+      roomFilter={roomFilter}
+      scenarioId={scenarioId}
+      x={p.x}
+      y={p.y}
+      scaleX={SCALE_X}
+      scaleY={SCALE_Y}
+      cursor={cursor}
+      onClick={() => {}}
+      layerZ={layered ? depthZ(p.y) : 5}
+    />
+  ));
+
+  const handleContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    if (onCycleVerb) onCycleVerb();
+  };
+
+  return (
+    <PixelGrid.Provider value={pixelGridOf(engine.getScenario().setting.pixel_art)}>
+    <div
+      data-game-view
+      style={{
+        ...styles.viewport,
+        backgroundColor: bgColor,
+        cursor,
+      }}
+      onClick={handleViewportClick}
+      onClickCapture={(e) => onClickPoint?.(toWorld(e))}
+      onContextMenu={handleContextMenu}
+    >
+      {/* Background image */}
+      {bgFile && (
+        <img
+          src={resolveAsset(scenarioId, bgFile)}
+          alt=""
+          onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: view.background_fit ?? 'cover',
+            pointerEvents: 'none',
+            zIndex: 0,
+          }}
+        />
+      )}
+
+      {/* A security feed (view.cctv): another room, live */}
+      {view.cctv && <CctvFeed key={view.id} engine={engine} feed={view.cctv} />}
+
+      {/* Painted monitors showing another room live (object.screen_feed) */}
+      {objects.filter((o) => o.screen_feed && (o.screen_feed.power_on || engine.conditionsHold(o.screen_feed.when))).map((o) => (
+        <ScreenFeedEl key={`feed:${view.id}:${o.id}`} engine={engine} feed={o.screen_feed!}
+          box={{ x: o.position.x * SCALE_X, y: o.position.y * SCALE_Y, w: o.size.width * SCALE_X, h: o.size.height * SCALE_Y }} />
+      ))}
+
+      {/* Canvas-based ambient lighting */}
+      <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} />
+
+      {/* view.particles: shooting stars, twinkles, drifting motes, sparks, flashes ("back" behind sprites, "front" over them) */}
+      {view.particles?.length ? (
+        <ParticleCanvas key={`particles:${view.id}`} viewId={view.id} emitters={view.particles} active={engine.particlesActive(view)}
+          pixelWidth={engine.getScenario().setting.pixel_art?.width || null}
+          backgroundUrl={bgFile ? resolveAsset(scenarioId, bgFile) : null} backgroundFit={view.background_fit}
+          zBack={1} zFront={8} />
+      ) : null}
+
+      {/* Character sprite (classic views); walking views draw it in the depth layer below */}
+      {!layered && lineEls}
+      {!layered && !heroHidden && characterEl}
+      {keepSheets}
+      {!layered && patrolEls}
+      {!layered && foregroundEls}
+
+      {/* Walking views: sprite objects + character, sorted by base. The layer itself takes no clicks. */}
+      {layered && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
+          {objects.filter((o) => o.sprite && !running.has(o.id)).map((o) => spriteEl(o))}
+          {fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
+          {runnerEls}
+          {lineEls}
+          {!heroHidden && characterEl}
+          {patrolEls}
+          {foregroundEls}
+        </div>
+      )}
+
+      {/* The current verb: a gold word on a dark chip, so it reads on any painting; it pulses when the verb changes */}
+      <div
+        key={`verb:${activeVerb}`}
+        style={{
+          position: 'absolute',
+          top: `${labelTop}px`,
+          right: `${labelRight}px`,
+          whiteSpace: 'nowrap',
+          display: hideItemLabel && selectedItem ? 'none' : cursorLabel ? undefined : 'none',
+          fontSize: '14px',
+          fontFamily: '"Georgia", serif',
+          letterSpacing: '0.5px',
+          color: '#f0d27a',
+          background: 'rgba(10, 8, 5, 0.72)',
+          border: '1px solid rgba(217, 181, 74, 0.5)',
+          borderRadius: '5px',
+          padding: '2px 9px',
+          textShadow: '0 1px 2px #000',
+          zIndex: 10,
+          pointerEvents: 'none',
+          animation: 'ae-verb-chip 0.9s ease-out',
+        }}
+        data-verb-label
+      >
+        {cursorLabel}
+      </div>
+
+      {/* setting.hotspot_reveal: while the player holds the key, a soft marker on every thing he can click */}
+      {reveal && (
+        <div data-hotspot-reveal aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 18, pointerEvents: 'none' }}>
+          {revealMarkers(engine).map((m) => (
+            <div key={m.id} data-reveal-marker={m.id} data-reveal-exit={m.exit ? '' : undefined} style={{
+              position: 'absolute', left: `${m.x * SCALE_X}px`, top: `${m.y * SCALE_Y}px`, transform: 'translate(-50%, -50%)',
+              width: m.exit ? 22 : 14, height: m.exit ? 22 : 14, borderRadius: '50%',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: m.exit ? 'rgba(20, 30, 50, 0.72)' : 'radial-gradient(circle, rgba(255,236,170,0.95) 0%, rgba(240,200,90,0.85) 45%, rgba(240,200,90,0) 72%)',
+              border: m.exit ? '1.5px solid rgba(150, 200, 255, 0.9)' : 'none',
+              boxShadow: m.exit ? '0 0 8px rgba(120, 180, 255, 0.6)' : '0 0 10px 3px rgba(240, 200, 90, 0.45)',
+              color: '#cfe4ff', fontSize: '13px', lineHeight: 1, fontFamily: 'sans-serif',
+              animation: 'ae-reveal-in 0.25s ease-out',
+            }}>{m.exit ? '\u2794' : null}</div>
+          ))}
+        </div>
+      )}
+
+      {/* Back navigation bar — only on views with explicit back_label */}
+      {engine.getBackLabel() && (
+        <div
+          data-object-hotspot
+          onClick={(e) => { e.stopPropagation(); onNavigateBack?.(); }}
+          style={{
+            position: 'absolute',
+            top: '8px',
+            left: '8px',
+            zIndex: 12,
+            padding: '4px 14px',
+            fontSize: '12px',
+            fontFamily: '"Georgia", serif',
+            color: '#c0a030',
+            backgroundColor: 'rgba(13, 13, 10, 0.7)',
+            border: '1px solid rgba(192, 160, 48, 0.3)',
+            borderRadius: '3px',
+            cursor: 'pointer',
+            pointerEvents: 'auto',
+            letterSpacing: '1px',
+            transition: 'background-color 0.2s ease, border-color 0.2s ease',
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(42, 32, 24, 0.9)';
+            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.6)';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(13, 13, 10, 0.7)';
+            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.3)';
+          }}
+        >
+          &#x25C0; {engine.getBackLabel() ?? 'Back'}
+        </div>
+      )}
+
+      {/* Object hotspots */}
+      {!layered && fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
+      {!layered && runnerEls}
+      {objects.map((obj) => {
+        if (obj.sprite) return layered || running.has(obj.id) ? null : spriteEl(obj);
+        const isHovered = hoveredObject === obj.id;
+        const isNav = obj.id.startsWith('nav_');
+        const animation = obj.visual.animation;
+        const hotspotStyle = objectHotspotStyle(
+          obj.position.x,
+          obj.position.y,
+          obj.size.width,
+          obj.size.height,
+          isHovered,
+          cursor,
+          isNav,
+          debugMode,
+        );
+        // no painting yet (no background_file): draw each object as its own coloured, labelled box, so the room
+        // is playable from the JSON alone while the art is being made
+        if (!bgFile) {
+          hotspotStyle.backgroundColor = obj.visual.color || 'rgba(217,181,74,0.18)';
+          hotspotStyle.border = `2px solid ${isHovered ? '#f0d27a' : 'rgba(240,210,122,0.45)'}`;
+          hotspotStyle.borderRadius = '8px';
+          hotspotStyle.display = 'flex';
+          hotspotStyle.alignItems = 'center';
+          hotspotStyle.justifyContent = 'center';
+        }
+        const showGlint = animation === 'glimmer' && !isHovered;
+        const showGlow = animation === 'pulse' && !isHovered;
+        return (
+          <div
+            key={obj.id}
+            data-object-hotspot
+            data-object-id={obj.id}
+            style={{
+              ...hotspotStyle,
+              zIndex: isNav ? 2 : 1,
+              overflow: 'visible',
+            }}
+            onClick={() => onObjectClick(obj.id)}
+            onMouseEnter={() => setHoveredObject(obj.id)}
+            onMouseLeave={() => setHoveredObject(null)}
+          >
+            {showGlint && (
+              <div style={{ position: 'absolute', top: '30%', left: '40%', width: '0px', height: '0px', pointerEvents: 'none', animation: 'glint-flash 8s ease-in-out infinite' }}>
+                <div style={{
+                  position: 'absolute', top: '-6px', left: '-1px', width: '2px', height: '12px',
+                  background: 'linear-gradient(180deg, transparent, rgba(255,255,255,0.95), transparent)',
+                }} />
+                <div style={{
+                  position: 'absolute', top: '-1px', left: '-6px', width: '12px', height: '2px',
+                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)',
+                }} />
+                <div style={{
+                  position: 'absolute', top: '-4px', left: '-4px', width: '8px', height: '8px',
+                  transform: 'rotate(45deg)',
+                  background: 'radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(200,230,255,0.7) 40%, transparent 70%)',
+                }} />
+                <div style={{
+                  position: 'absolute', top: '-8px', left: '-8px', width: '16px', height: '16px',
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(200,220,255,0.3) 0%, transparent 70%)',
+                }} />
+              </div>
+            )}
+            {showGlow && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  width: '6px',
+                  height: '6px',
+                  marginTop: '-3px',
+                  marginLeft: '-3px',
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(140,220,180,0.8) 0%, rgba(100,200,150,0.3) 40%, transparent 70%)',
+                  boxShadow: '0 0 8px 4px rgba(100,200,150,0.2)',
+                  animation: 'screen-glow 4s ease-in-out infinite',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+            {!bgFile && !debugMode && (
+              <span data-placeholder-label style={{ pointerEvents: 'none', textAlign: 'center', padding: '2px 6px', fontFamily: 'Georgia, serif', fontSize: '13px', color: '#f4ead0', textShadow: '0 1px 3px #000', lineHeight: 1.2 }}>{obj.visual.label || obj.name}</span>
+            )}
+            {isHovered && debugMode && <div style={styles.objectLabel}>{obj.visual.label}</div>}
+          </div>
+        );
+      })}
+
+      {/* setting.exit_hints: hovering a way out names the room it leads to */}
+      {engine.getScenario().setting.exit_hints && hoveredObject && !selectedItem && (() => {
+        const obj = objects.find((o) => o.id === hoveredObject);
+        const name = obj ? engine.exitHint(obj.id) : null;
+        if (!obj || !name) return null;
+        const cx = Math.min(880, Math.max(80, (obj.position.x + obj.size.width / 2) * SCALE_X));
+        const top = obj.position.y * SCALE_Y;
+        const below = top < 40;   // too near the top edge: under the hotspot instead
+        const y = below ? (obj.position.y + obj.size.height) * SCALE_Y + 6 : top - 6;
+        return (
+          <div data-exit-hint style={{
+            position: 'absolute', left: `${cx}px`, top: `${y}px`, transform: below ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
+            padding: '3px 10px', borderRadius: 999, background: 'rgba(13,13,10,0.82)', border: '1px solid rgba(240,192,64,0.55)',
+            color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: '13px', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
+            textShadow: '0 1px 2px #000',
+          }}>&#x2192; {name}</div>
+        );
+      })()}
+
+      {/* Walkthrough highlight rings */}
+      {walkthroughHighlights && walkthroughHighlights.length > 0 && objects
+        .filter(obj => walkthroughHighlights.includes(obj.id))
+        .map(obj => {
+          const cx = (obj.position.x + obj.size.width / 2) * SCALE_X;
+          const cy = (obj.position.y + obj.size.height / 2) * SCALE_Y;
+          const radius = Math.max(obj.size.width * SCALE_X, obj.size.height * SCALE_Y) * 0.7;
+          return (
+            <div key={`wt-${obj.id}`} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 15 }}>
+              <div style={{
+                position: 'absolute',
+                left: `${cx}px`,
+                top: `${cy}px`,
+                width: `${radius}px`,
+                height: `${radius}px`,
+                borderRadius: '50%',
+                border: '3px solid rgba(255, 60, 60, 0.9)',
+                boxShadow: '0 0 12px 4px rgba(255, 60, 60, 0.3), inset 0 0 8px 2px rgba(255, 60, 60, 0.1)',
+                animation: 'wt-ring-pulse 1.5s ease-in-out infinite',
+                pointerEvents: 'none',
+              }} />
+              <div style={{
+                position: 'absolute',
+                left: `${cx}px`,
+                top: `${cy - radius / 2 - 18}px`,
+                transform: 'translateX(-50%)',
+                fontSize: '18px',
+                lineHeight: '1',
+                animation: 'wt-arrow-bob 1s ease-in-out infinite',
+                pointerEvents: 'none',
+                filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.8))',
+              }}>
+                <span style={{ color: 'rgba(255, 60, 60, 0.95)' }}>&#x25BC;</span>
+              </div>
+            </div>
+          );
+        })
+      }
+
+      {/* Room name label */}
+      {view.name && showRoomName && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '38px',   // clear of the round hint button below it
+            right: '10px',
+            fontSize: '11px',
+            fontFamily: '"Georgia", serif',
+            color: 'rgba(192, 160, 48, 0.5)',
+            zIndex: 10,
+            pointerEvents: 'none',
+            letterSpacing: '1px',
+            textShadow: '0 1px 4px rgba(0, 0, 0, 0.9)',
+          }}
+        >
+          {view.name}
+        </div>
+      )}
+
+      {/* Room transition overlay */}
+      {transitioning && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            backgroundColor: '#000',
+            animation: `room-fade-in ${(view.enter_fade ?? 1.8) * 1000}ms ease-out forwards`,
+            pointerEvents: 'none',
+            zIndex: 20,
+          }}
+        />
+      )}
+    </div>
+    </PixelGrid.Provider>
+  );
+}

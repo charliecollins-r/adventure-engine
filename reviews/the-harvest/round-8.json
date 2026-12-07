@@ -1,0 +1,247 @@
+{
+  "scenario": "the-harvest",
+  "title": "The Harvest",
+  "date": "2026-12-04",
+  "commit": "a6c72c5",
+  "round": 8,
+  "status": "red",
+  "why": "Round 8 (average 7.82): Veteran 8.3 and Casual 7.9 say ready and the Critic reaches 8.0; Builder 7.9, Art and Sound 7.7 and AI Agent 7.1 hold out. What's left is mostly the owner's: voices for the first floor after the Stasis Hold, the open-vent painting and the leap-and-fall sheet. The agent's remaining items are the baked-art engine features and the wake-up proof leg.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.0,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "An 8 now: the dead predecessor's thread closes at the shaft bones, the drone has a personality before it kills you, and the floor is warm and creepy in the right measure; I hold back 'ready' only because the pilot who talked all through the opening goes silent from the corridor on.",
+      "improvements": [
+        {
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
+          "attach": [],
+          "result": "The agent records, installs and rebuilds; nothing else to do."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.3,
+      "potential": 8.5,
+      "ready": true,
+      "verdict": "Yes: every step is clued before it's needed, both drones warn and let the first catch go, and the strap-without-a-hook answers what's missing.",
+      "improvements": [
+        {
+          "title": "Let a second Look at the shaft scratches restate the route",
+          "detail": "A conditional second Look that lists the route marks you have copied.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The shaft's scratched map is the last clue before the maze; a repeat Look could summarise what you know so far.",
+          "where": "act1_ventilation_shaft, wall_scratches",
+          "fix": "A conditional second Look that lists the route marks you have copied."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 7.9,
+      "potential": 8.4,
+      "ready": true,
+      "verdict": "Yes: I always knew what to try next, the hints nudged before they told, and the rooms now sound like the ship is alive; the silent stretch after the first room is the one thing that made me drift.",
+      "improvements": [
+        {
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
+          "attach": [],
+          "result": "The agent records, installs and rebuilds; nothing else to do."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.9,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Close: the first floor's browser suites are green again, the package is down to 39.6 MB with a gate at 41, and five of six first-floor proof legs are exhaustive. Not ready while the override's glow, the rope, the hook and the helmet are still baked art a builder can't reproduce from the docs, and the wake-up leg is unproved.",
+      "improvements": [
+        {
+          "title": "Turn the baked tricks into engine features",
+          "detail": "Engine features for a sprite pulse, a drawn line, an occluding foreground mask and a head-following wearable.",
+          "gain": 0.3,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "The override's pulse (baked halo sheet), the rope's 16 drawn frames, the hook behind the rail and the duplicated helmet sheets remain unreproducible from the docs.",
+          "where": "ENGINE_PURITY_PLAN E5 to E8",
+          "fix": "Engine features for a sprite pulse, a drawn line, an occluding foreground mask and a head-following wearable."
+        },
+        {
+          "title": "Prove the wake-up to the scalpel",
+          "detail": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The first leg every player plays (dev_skip 3 to 6) still doesn't finish: 4.6M states at layer 18 after 42 minutes; the two legs after it are exhaustive.",
+          "where": "tools/softlock-search.mjs; scenarios/the-harvest/scripts/make.py MILESTONES",
+          "fix": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove."
+        },
+        {
+          "title": "Make the maze's Keth-Vari match the first floor's",
+          "detail": "Reword the three lines to its long hands and rebuild the maze with make.py maze.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Upstairs the Keth-Vari is long-handed; in the Warren it is 'the four-armed prisoner' and clasps your hand 'in two of its four' (features.cjs fails on it). Out of today's scope, but one character must read the same everywhere.",
+          "where": "scripts/vent_story_v6.py v6_keth",
+          "fix": "Reword the three lines to its long hands and rebuild the maze with make.py maze."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.7,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Better: the pilot, the drones and the Keth-Vari now sit in each room's light and the living floors sound soft underfoot. Still short of showcase polish while the open vent is a pasted red box, the gap death has no fall pose and the hero is silent after the first room.",
+      "improvements": [
+        {
+          "title": "Paint the open corridor vent into the floor",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "When the alarm opens the corridor vent, the hole is a flat red rectangle with a grey slab pasted beside it; it looks like a placeholder in an otherwise rich painting.",
+          "where": "Containment Corridor, alarm state (vent_cover_open.png plus the red glow box over backgrounds/act1_containment_corridor.webp).",
+          "fix": "- Owner: one masked Nano Banana edit of the corridor painting (prompt below).\n- Agent: merge only the magenta area into the original with scripts/merge_bg_edit.py, install it as a lighting/background variant for the vent-open state, delete the red box and the slab sprite, and screenshot the alarm state next to the hero.",
+          "prompt": "Edit the attached corridor painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same palette, same lighting. In the magenta area paint an open floor vent: the riveted grate has been wrenched off its bolts and lies tilted against the left edge of the hole, half on the floor grating; the square shaft drops steeply away into darkness, its ribbed organic-metal walls lit from below by a deep red emergency glow that spills up onto the lip and the nearest floor grating. The hole is drawn in the same perspective as the floor around it, its far edge narrower than its near edge. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The magenta mask (attach this as the picture to edit)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The current corridor painting, for style",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the alarm state",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r6/tour/04-corridor-alarm-vent-open.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the result into this chat; the agent merges only the masked area with merge_bg_edit.py, wires it to the vent-open state and removes the pasted red box.",
+          "detail": "The open vent is the payoff of the whole floor (the alarm, the drones, the escape) and it is the least finished-looking thing on it: a hard-edged red rectangle and a flat slab, no perspective, no light spill. The mask already exists (made from an earlier version of the painting, but only the magenta area is merged, so it still works)."
+        },
+        {
+          "title": "Stage the gap death with a real leap and fall",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "Jumping the gap, the pilot glides on his walk frame and then sinks upright on the rope frame; mid-fall he looks like he is standing in the pit.",
+          "where": "Stasis Hold, platform_gap 'hand' death sequence (traverse with sprite_set walk, then rope).",
+          "fix": "- Owner: one leap-and-fall pose sheet (prompt below).\n- Agent: key it (process-chromakey-sprite.mjs, --padding 0 --threshold 110), add sprite set 'fall' with the same frame height as idle, and use play_pose / traverse with sprite_set 'fall' for both beats; add a short visual_cue shake on the drop sound.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Four frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing right: 1) crouched, about to leap; 2) mid-leap, body stretched forward, arms reaching ahead; 3) falling, arms flung up, legs bent, mouth open; 4) falling further, tumbling backwards, arms and legs splayed. Pure #0000FF background, no blue anywhere on the man, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The pilot from the side (model sheet)",
+              "path": "intro/reference/player_side.png",
+              "role": "attach"
+            },
+            {
+              "label": "His walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: mid-fall",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r6/tour/03-death-gap-jump-midfall.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, trims and wires it as the 'fall' set and re-shoots the death.",
+          "detail": "This is the first death most players will see. It is well written and voiced; only the picture undersells it."
+        },
+        {
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
+          "attach": [],
+          "result": "The agent records, installs and rebuilds; nothing else to do."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 7.1,
+      "potential": 7.9,
+      "ready": false,
+      "verdict": "Closer: a decal helper, the one-module-per-room layout written down, and a harness with talkChoose and waitLine. A fresh agent would still hand-tune waits in every browser test (there's no 'wait until the game is idle'), couldn't prove its own first ten minutes, and nothing checks that a character reads the same in every room.",
+      "improvements": [
+        {
+          "title": "Give the harness 'wait until idle'",
+          "detail": "An engine isBusy() (input locked, a sequence running, lines queued or being said, a cutscene) and a harness L.idle(g, maxMs) that polls it; use it after every action.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Seven Harvest suites broke on one engine change (timed lines wait their turn) because each test waits fixed milliseconds; the fixes added more fixed waits.",
+          "where": "client/src/engine/ScenarioEngine.ts; tools/playthrough/common.cjs; scenarios/the-harvest/scripts/playthrough/lib.cjs",
+          "fix": "An engine isBusy() (input locked, a sequence running, lines queued or being said, a cutscene) and a harness L.idle(g, maxMs) that polls it; use it after every action."
+        },
+        {
+          "title": "Prove the wake-up to the scalpel",
+          "detail": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The first leg every player plays (dev_skip 3 to 6) still doesn't finish: 4.6M states at layer 18 after 42 minutes; the two legs after it are exhaustive.",
+          "where": "tools/softlock-search.mjs; scenarios/the-harvest/scripts/make.py MILESTONES",
+          "fix": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove."
+        },
+        {
+          "title": "Lint a character's description across rooms",
+          "detail": "Opt-in metadata.lint.characters: {keth: {forbid: ['four-armed', 'four hands']}}: warn on any line that names the character with a forbidden phrase.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Keth-Vari is long-handed upstairs and four-armed in the Warren; no check notices a character's words drifting between rooms.",
+          "where": "tools/lint/ (new module)",
+          "fix": "Opt-in metadata.lint.characters: {keth: {forbid: ['four-armed', 'four hands']}}: warn on any line that names the character with a forbidden phrase."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "The owner's go for the first floor's voices (the biggest gain for three personas)",
+    "Paint the open corridor vent (owner)",
+    "Engine features for the baked tricks (glow, line, foreground mask, wearable)"
+  ],
+  "owner_asks": [
+    "Paint the open corridor vent into the floor (Art and Sound): see its card for the pictures and prompt",
+    "Stage the gap death with a real leap and fall (Art and Sound): see its card",
+    "Voice the first floor's main path (owner's go: ElevenLabs credits)"
+  ]
+}

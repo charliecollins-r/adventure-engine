@@ -1,0 +1,365 @@
+{
+  "scenario": "tilly-and-the-attic-door",
+  "title": "Tilly and the Attic Door",
+  "date": "2026-12-02",
+  "commit": "80e1690",
+  "round": 2,
+  "status": "red",
+  "why": "Casual and Art and Sound say ready, but the Critic (7.3), the Veteran and the Builder do not. The walk-out still vanished in front of the door, the premise contradicted itself (Grandpa set the puzzle or the door shut by accident), the smart click landed on unvoiced lines and the card told two cost stories. Agent work remained, so the bar is red.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.3,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "A warm, beautifully painted, genuinely kid-funny little attic with real poses for the ride, the chair and the fishing, but the story has a hole a parent will notice (who locked her in?), the ending is told in text over a dimmed room instead of shown, and recorded lines sit unwired on disk, so it charms without quite delighting.",
+      "improvements": [
+        {
+          "title": "Show the ending, don't caption it",
+          "detail": "The win is a dimmed attic with 'Biscuit right behind me' while Biscuit is visibly still asleep on her pouf, plus a tiny 'Score: 20 of 20'. On the walk-out, have Biscuit hop off the pouf and trot after Tilly through the door (a short traverse with the existing loaf sprite, or hide her with a 'mrrp' sound as Tilly goes). Then show a bright, warm win card: no dimming, and a larger score line in kid words ('20 of 20 stars!'). Hold for the voiced line before the buttons appear. If a picture is possible, a final shot of Grandpa and Tilly with cocoa at the bottom of the stairs.",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Fix the premise: Grandpa set the puzzle on purpose",
+          "detail": "Right now 'the little round door went CLICK' reads as a child accidentally locked in an attic, then Grandpa cheerfully calls 'It's a puzzle door, you can do it!' A parent will wince. Reframe it as a game Grandpa set up. Intro 2: 'Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.' Intro 3: 'He hid clues all over the attic. Okay, Tilly. Think!' Door talk: '\"Grandpa! Is there a clue?\" \"Every good puzzle has a treasure chest, Tilly!\" he calls back.' Re-record those three lines in Aspyn, one take each.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Wire the recorded clips that are already on disk",
+          "detail": "armchair_1.mp3, raisin_1.mp3, balloon_drawing_1.mp3 and floor_crack_7.mp3 exist but no line uses them. The armchair climb is a full pose sequence that plays in silence, and the raisin gag is the funniest beat but is unvoiced. Attach armchair_1 to armchair.hand, raisin_1 to floor_crack.hand (after-key), balloon_drawing_1 to balloon_drawing.hand, and check floor_crack_7 against floor_crack.look (after-key). Also add a validator warning for unused clips under audio/voice/.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice the rest of the main path and the warm toys",
+          "detail": "36 lines are still silent, including lines a child will certainly hear: 'I hold Grandpa's drawing up next to the buttons', the drawing pickup, the drawing-missed nudge, all three on_max_fail helpers, the teddy hug ('I'll bring him a cookie later'), the boat, toy_shelf look and talk, and the key on the door. A pre-reader can't read the silent subtitles. Batch them in Aspyn on Eleven v4, one take each (about 3,000 credits), starting with the main path and the help lines. The keypad's on_max_fail lines matter most: they are the hint a stuck four-year-old needs.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Give Grandpa a real voice",
+          "detail": "Grandpa is the emotional centre (cocoa, his chair, his teddy, his drawing) but he is only quoted in Tilly's subtitle. Design a warm, gravelly, gently funny grandfather voice and record three short lines: the door call-back ('It's a puzzle door, Tilly! You can do it!'), a muffled 'Cocoa's getting cold, puzzle-solver!' from downstairs if the player idles about 90 s, and 'There's my clever girl!' on the win. Play them muffled through a low-pass filter, as if from downstairs.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Let the lock be a tiny puzzle, not a copy job",
+          "detail": "The keypad shows the drawing right above the buttons, so the 'puzzle' becomes matching four colours. That is fine for age 4, but it gives the adult nothing and the child no 'aha'. Keep the drawing visible, but have Tilly's on-solve line praise the method ('Left to right, just like reading!'). Add one soft twist that keeps it fair, for example one balloon in the drawing is half hidden behind the door picture and is only revealed by Look on the drawing item ('Oh! There's a green one peeking out!'). Keep the existing hints that give the answer outright.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Clean the keypad screen",
+          "detail": "In the keypad shot, a tip box ('Click an item to use it on something, or on another item to combine. Right-click it to…') shows through behind the lock and is cut off. Hide tips and other overlays while a widget is open, and make the overlay darker behind the panel, so a child sees only the lock and the drawing.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "One more moment of wonder in the chest",
+          "detail": "The chest close-up holds the teddy, the boat and the drawing, but nothing in it reacts. Give the teddy a tiny tilt when hugged, or have the boat bob on Hand (a 3-frame sprite). Or add a one-line secret: Talk on Mr. Buttons a second time, 'He whispered something! ...No, that was Biscuit snoring.' Small payoffs like this are what children replay a game for.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 7.4,
+      "potential": 8.7,
+      "ready": false,
+      "verdict": "A fair, well-clued, linear chain a child can follow (yo-yo + magnet → fish the key → star chest → balloon drawing → colour lock), with kind answers to nearly every click. But the one-click (simple_verbs) path takes children straight onto unvoiced lines, and the hints and the lock's nudges are text only, so a 5-6-year-old who can't read yet gets stuck exactly where help is meant to catch them.",
+      "improvements": [
+        {
+          "title": "Voice the lines the one smart click actually lands on",
+          "detail": "With setting.simple_verbs, a left click means Hand. So children hear the Hand lines and almost never the voiced Look lines. Five critical-path lines are silent. (1) balloon_drawing.hand, the drawing pickup: the kid hears nothing, and the voiced clue on Look ('four balloons… like the buttons on his lock') is skipped. Rewrite the Hand line to carry that clue and voice it: \"I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me.\" (2) round_door.use_item[grandpas_drawing]: voice the existing line. (3) The drawing_missed event: voice \"Wait! There was a drawing inside the chest lid. I should look at it!\" (4) armchair.hand, which plays with the climb pose: voice it. (5) round_window.hand: voice it. Each is one Aspyn take on Eleven v4, about 600 credits.",
+          "gain": 0.5,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Give the ? hints a voice (the hint system is the pre-reader's lifeline)",
+          "detail": "All 13 view hints are text only, and ViewHint has no voice field. Schema first: add an optional `voice` to ViewHint in types.ts and SCENARIO_SCHEMA. ScenarioPlayer plays it when the hint shows, and the validator checks the file. Then voice the 12 unique hints in Tilly's voice, rewritten first-person so they fit her. For example \"Something shiny is stuck down in the crack. My fingers are too big… I need something that grabs metal!\" or \"The balloons go red, yellow, blue, green. I'll press the buttons in that order!\" Add `nudge` lines too. The lock hint currently jumps straight to the answer, so first nudge with \"Grandpa's balloons go from left to right…\" and give the full order on the second ask.",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Make the colour lock's wrong-answer feedback readable and heard",
+          "detail": "In the keypad overlay, 'Boop! The buttons blink and start over.' and 'Not quite!…' are tiny red-on-brown text under the slots, about 12 px at 1440x900, and unvoiced. The three on_max_fail nudges are good bridges back to the chest and drawing (for example 'Guessing is tricky… Maybe the shiny thing in the crack is a key!'), but they are silent text too, and with max_attempts 2 they come quickly. Fixes: show the fail text at subtitle size; add a voiced fail line, for example \"Boop! Not that one. Let me try again!\"; voice the three on_max_fail lines. Also check the 1440 framing: in shots-1440/1440-04 the subtitle band covers the keypad's Clear and Step away buttons. Keep subtitles clear of an open widget.",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Answer the obvious item tries in Tilly's voice, not 'Nope. Not that.'",
+          "detail": "Trying every item on everything, most combinations fall through to the generic use_item fallbacks: 'Nope. Not that.', 'Hmm. That doesn't work.', 'I don't think that's what that's for.'. To a child these sound curt, and they don't say what was tried. The obvious ones deserve their own line. (a) magnet → toy_chest, whose lock is metal: \"The magnet sticks to the lock with a CLACK! But sticking isn't opening. I need the key.\" (b) little_key → rocking_horse: \"Pepper doesn't have a keyhole. She has a saddle!\" (c) little_key → biscuit_cat: \"Biscuit sniffs the key. Not a fish. Back to sleep.\" (d) magnet → biscuit_cat: \"Biscuit isn't metal. She's fluff.\" (e) yoyo → rocking_horse: \"I hang it back on Pepper's ear… no, I need it!\" (f) little_key → round_window or armchair. Also soften the three generic use_item fallbacks, e.g. \"Hmm, that doesn't do anything. Maybe it goes somewhere else!\" A {item} placeholder in fallbacks would let them name the thing.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Replace the 'Right-click it to look' tip box",
+          "detail": "After the first pickup a dark tip box appears at the top of the picture: 'Click an item to use it on something, or on another item to combine. Right-click it to look.' (seen in vet/k1.png, and still behind the keypad in shots-1440/1440-04). It's a reading wall, and right-click is the wrong ask for a 5-year-old in a one-click game. Fix: drop the right-click clause (Look on items isn't needed to finish). Say it once in Tilly's voice on the first pickup, e.g. \"I can use my things! Click one, then click where it goes. Or click two together!\" Dismiss it automatically when a widget opens.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Close the hint gap while the key is coming up",
+          "detail": "After using magnet_on_string on the crack, the rod is removed at once but little_key arrives about 6 s later. For that whole window getHint() falls back to the generic 'Look at everything in the attic. Tilly loves to explain things!', which misleads a child who presses ? mid-animation. Fix: either add the key at the CLINK (4.7 s, when the glint goes out) rather than when the line ends, or add a hint for floor_crack:fished_and no little_key: \"Wiggle, wiggle… wait for it!\"",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice the rest of the in-world lines a curious child will click",
+          "detail": "33 of 73 lines are voiced. The silent ones a child will hit by right-clicking or exploring: the toy_shelf looks ('…and a red horseshoe magnet. Magnets pick up metal things!', which is itself a clue), rocking_horse.look after the yo-yo, floor_crack.look/hand (the raisin), the chest close-up's teddy and boat looks and hands, toy_boat.talk, round_door.talk (Grandpa's 'You can do it!', a lovely moment that deserves a second voice), round_window.talk, armchair.look/talk, toy_chest.talk, and magnet/grandpas_drawing examine. About 25 takes, roughly 2,000 credits. Grandpa's line could be a quick designed warm grandfather voice.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Every Move click answers",
+          "detail": "Driving it, Move on the armchair produced no message (the last message stayed the opening line), while Move on the chest or shelf gets the friendly 'That's not a door…' fallback. With the verb cycle available on right-click, every Move target should say something. Add, e.g., armchair move: \"I could sit in it… but the door is the way out!\" Then sweep every object for silent verbs with a quick engine loop before calling it done.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 7.5,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Warm, gentle and nothing scary. The main path is mostly voiced and the keypad shows Grandpa's drawing right on it, so my six-year-old could solve it with me beside her. But the hints and several clue lines are silent text, clicks during the 20-second opening do nothing, and the ending is a dim text card instead of a treat.",
+      "improvements": [
+        {
+          "title": "Voice the hints (the '?' button)",
+          "detail": "The '?' is the only help a non-reader has, and all 13 hints are silent text (for example 'The toy shelf has a magnet. The rocking horse has a yo-yo. Pick them both up!'). My child pressed it, saw words, and turned to me. Record the 12 unique hints in Tilly's Aspyn voice (about 900 characters) and give each hint a voice clip so pressing '?' speaks it.",
+          "gain": 0.5,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Wire up the four finished clips and voice the clue lines that are still silent",
+          "detail": "armchair_1, raisin_1, balloon_drawing_1 and floor_crack_7 are recorded but no line uses them, so the armchair (the most fun click in the room) and the raisin play in silence. Some lines that carry clues are also unvoiced: toy_shelf.look ('Magnets pick up metal things!'), floor_crack.use_item[yoyo] ('I need something that grabs metal'), rocking_horse.use_item[magnet], grandpas_drawing.examine ('from left to right'), the drawing_missed event, all three color_lock.on_max_fail lines, and balloon_drawing.hand. Relink the orphan clips, then record these 10 or so lines first. After that, voice the teddy, boat and window lines, because a child clicks those just for fun.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Don't swallow clicks during the opening",
+          "detail": "The three intro lines lock input for about 20 seconds. My first clicks on the shiny crack and the horse did nothing: no sound, no reaction, and the items never arrived. A six-year-old reads that as 'it's broken'. Either let a click skip to the next intro line, or answer a click during the lock with something visible: a soft chime plus Tilly glancing at the cursor, or a small 'listen…' ear icon.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Make the ending a real reward",
+          "detail": "After 'DING!' Tilly walks into the doorway and disappears. Then the attic dims to brown and gold text says HOORAY, TILLY! with a paragraph and two text buttons. There's no Grandpa, no cocoa and nothing to look at, so my child was asking 'is that it?'. Brighten the win card instead of dimming the room, add a burst of confetti or stars, and show one picture of the reward.",
+          "gain": 0.6,
+          "effort": "M",
+          "needs_owner": true,
+          "owner_ask": "Generate one picture in Gemini, attaching two images: the attic painting (scenarios/tilly-and-the-attic-door/backgrounds/ attic background) as the style reference, and Tilly's idle sprite sheet (sprites/tilly_idle.png) for her look. Prompt: '2D gouache storybook illustration in exactly the style of the attached attic painting: same brushwork, warm lantern light, same palette. A cosy kitchen at the bottom of a spiral wooden staircase on a rainy evening. A kind grey-bearded grandpa in a cardigan kneels to hand a steaming mug of cocoa with marshmallows to a small girl with curly red pigtails, a red cardigan, a yellow dress and red-and-white striped tights (exactly the girl in the attached sprite). An orange tabby cat rubs against her legs. Rain on the window behind them. Both are smiling. 16:9, 1920x1080. No text, no labels, no numbers.' Use the result as the win screen's picture (closeups/win_cocoa.webp)."
+        },
+        {
+          "title": "Show right-click to a child who can't read",
+          "detail": "I never saw the right-click badge in play: not during the intro, not after it, and not at 25 seconds. Left-click does 'hand', which is lucky for a child, but every voiced Look line (the window, Biscuit, the chest) stays hidden unless a grown-up knows about right-click. Make sure the verb nudge actually appears once the intro lines end, and keep it on screen until the first right-click. The engine's own item tip ('Right-click it to look') is also text only.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Help a child combine the two items",
+          "detail": "Combining was the one step my six-year-old couldn't get by herself. The tip 'Click an item to use it on something, or on another item to combine' is text only, and the item strip sits small on the far right with tiny labels. When she holds both the magnet and the yo-yo, have Tilly say it out loud once ('Ooh! What if I tie my magnet to my yo-yo?'), and make the item icons bigger and wiggle them when they can be combined.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Make the lock's twin keys clearly the same, and speak the 'wrong' message",
+          "detail": "The lock has two yellow and two blue buttons. My child stopped and asked 'which yellow?'. Either key works, but nothing says so. Make the twins exactly the same colour, or gently pulse both when one is pressed. 'Boop! The buttons blink and start over' is shown as small salmon text: give it Tilly's voice ('Oops! Let's try again!') so a non-reader knows to start over and doesn't think she broke it.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Bigger subtitles for reading along",
+          "detail": "At 1440x900 the subtitle text is about 20 px, in a wide band at the bottom. A parent reading aloud to a child on a laptop sofa needs larger, chunkier text, roughly 28 px and two lines at most. Add a 'large subtitles' option, or make large the default for scenarios aimed at children (a scenario flag).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.4,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "A clean, generated, provable package that shows a lot (poses, talk sheets, keypad notes, spoken opening). But the 'one prompt' promise is still told rather than shown: the 2-minute original isn't viewable, the human time isn't on the card, the agent guide still claims '$0, under 30 min' against the card's 'paid plan', make.py can't rebuild the art or audio, and 18 MB is a lot for one room.",
+      "improvements": [
+        {
+          "title": "Show the one-prompt result next to the finished game",
+          "detail": "The card claims '1 prompt to a playable game, ~2 min', but the only proof is a commit (fe0e7e3) inside 45 Tilly commits. Ship that first output as a playable variant: a git tag plus a 'See the 2-minute version' button on the card, or an examples/tilly-v0 package. Add a short before/after strip of the boxes-only room next to the painted one. This is what convinces a builder.",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Make one story of cost and time everywhere",
+          "detail": "The card and audio/CREDITS.md say ElevenLabs paid plan and drop the $0 and time claims. SKILL.md 'The Showcase Recipe' still says 'under 30 minutes of a person's time and $0 (free Gemini, about 4,500 of a free ElevenLabs month's 10,000 credits)', and CLAUDE.md's 'Tilly Pass 4' still says '$0 spent'. Logged voice spend is above 4,500 credits. Fix the guide and CLAUDE.md to match the card. Add the human-time number to made_stats (an honest range, e.g. hours of feedback across N rounds): it is the stat a builder cares about most and it is missing.",
+          "gain": 0.5,
+          "effort": "S",
+          "needs_owner": true
+        },
+        {
+          "title": "make.py all should rebuild the whole package",
+          "detail": "scripts/make.py has only scenario/check/prove/play. The art and sound scripts are listed in scripts/README.md, but each has to be run by hand in order from the scenario folder. Add 'art' and 'audio' steps, as Isolation has, that run build_paint_edits, build_chest_lift, build_drawing_item, build_sprites, draw_window_rain, make_ambience and make_sfx. Then add a 'repro' check: rebuild into a temp dir and compare image and audio hashes, so a builder can trust that raw material plus scripts equals the game.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Cut the package size",
+          "detail": "pack-scenario reports 18.0 MB for one room: sprites 10.9 MB, with tilly_sit_talk.png at 3.3 MB and tilly_ride_talk.png at 1.6 MB. Talk sheets repeat whole frames per mouth. Two fixes: (a) let sprite.talk use a mouth-only overlay sheet; (b) have pack-scenario or advkit quantize or oxipng sprites, or emit lossless WebP. For Workshop subscribers this should be 3 to 5 MB. Have pack-scenario warn above a size budget.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Remove orphans and backups from the scenario folder",
+          "detail": "audio/voice holds 4 orphan clips (armchair_1, balloon_drawing_1, floor_crack_7, raisin_1) and the code_backup/ and peek_backup/ folders. The packer skips them, but the repo folder is what builders copy as the example. Make the validator warn on unreferenced files in a scenario folder, outside raw/, source/ and scripts/. Move backups under source/ or delete them (git keeps the history).",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Re-voice the 36 silent lines, or say why they are text",
+          "detail": "34 voiced lines, and 36 unique lines (hints, lock prompts, fallbacks, rewritten lines) have no clip. In a kids' game where the hero speaks every line, a silent line reads as a bug. Either record them, or give the guide a rule on which line kinds stay text and use a different subtitle style for them, so the gap looks deliberate. Add a validator or report count of 'voiced hero with unvoiced lines'.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "Let the harness press widget buttons",
+          "detail": "The panel's route copy had to move a step because tools/playthrough can't press Step away on the keypad: the repo's route.json leaves the lock open over 35 screenshots. Add widget actions to the shared harness (keypad close/clear/enter through the real UI) and fix Tilly's route.json, so 'make.py play' reproduces the review package unedited.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Reconcile 'no build step, edit JSON' with 'never edit the JSON'",
+          "detail": "ADVENTURE_BUILDER's Package Structure says 'No build step… Edit JSON → refresh browser'. Tilly, the flagship one-prompt example, is generated by a 652-line build_scenario.py plus advkit and refuses editor saves. A newcomer will be confused about which path is the real one. Add a short 'Two ways to work: hand-edited JSON (small scenarios) vs generated (showcase scenarios)' box near the top, saying when to switch. Have tools/new-scenario.mjs --generated produce Tilly's make.py/README layout.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Make the soft-lock proof stronger than 3 actions",
+          "detail": "--goal win finds a 3-action win: look at the door and type the code. make.py prove does add the clue path (6 actions), but the default search a builder runs first says 3. Have softlock-search detect keypad shortcuts and print a note ('this win guesses a code; prove the clue with --goal flag:…'). Or add widget 'requires' metadata, so the search only allows the code once the clue is known.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.4,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "A warm, coherent storybook attic. Tilly's poses mostly sit, kneel and grip where they should, and the room is never silent. The weak spots are the two payoff moments: the chest lid snaps open from across the room, and the walk-out ends with her popping out of sight in front of the door frame while Biscuit stays on her pouf.",
+      "improvements": [
+        {
+          "title": "The walk-out: she vanishes in front of the door frame",
+          "detail": "tour/19b and 19c. Tilly walks to the open round door using her side-on walk, stands drawn over the brass rim's lower edge (her feet are about y715, in front of the frame) and then just disappears. A child sees her blink out. There is no back-view walk and nothing in the frame passes in front of her. Code fix (now): cut the brass rim's lower arc and the door leaf out of door_open.png into an occluder drawn in front of her (layer front, the way pouf_rim_front was done). Have her step over the rim and shrink slightly with depth for 0.6 s before hiding. Owner art for the real fix: attach in order (1) the attic painting with the door open (backgrounds/ attic + sprites/door_open.png composited, i.e. tour/18 cropped to the door), (2) a true-size reference with Tilly's idle frame pasted standing at the doorway at her in-game size (like tour/19b), (3) sprites/tilly_idle.png. Prompt: \"Pixel-accurate sprite sheet in the SAME painted storybook gouache style as the attached attic painting and the attached girl (same face, red curly pigtails with yellow bows, red cardigan, yellow dress, red-and-white striped tights, brown shoes; same outline weight and brushwork). Show the girl from BEHIND walking away from the camera into a round doorway and up a spiral staircase: 6 frames in one horizontal row, evenly spaced, the same size as the reference girl. Frames 1-4: a back-view walk cycle (left foot forward, passing, right foot forward, passing), arms swinging, pigtails bouncing. Frame 5: stepping up with one knee raised as if onto a high step. Frame 6: both feet on the step, one hand reaching forward to a rail. Full body visible in every frame, feet at the same baseline in frames 1-4. Pure flat #0000FF background, no blue anywhere on the girl, no cast shadow, no floor, no door, no stairs, no other objects, no numbers, letters or labels.\"",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "The chest opening snaps open from across the room",
+          "detail": "tour/14b2, 14b3, 14c and sprites/chest_lift.png. The 4-frame 'lift' is two frames of the closed lid with stray wall-coloured speckles and a glowing slit, then a hard cut to fully open, all in 0.55 s. The 0.40 s screenshot still shows it closed. Tilly also stays standing mid-room while the key turns, because use_item on the chest has no walk_to. Code fixes: add walk_to to toy_chest (she already stands at 275,566 for the tug), clean the speckles out of lift frames 1-2 and slow the lift to about 1.2 s. Owner art for real in-between lids: attach in order (1) the attic painting cropped to the closed chest, (2) sprites/chest_open.png composited on the room (tour/16 cropped to the chest), (3) the same crop again. Prompt: \"Edit of the attached blue star-painted toy chest, in exactly the same gouache brushwork, colours, outline and lighting as the attached attic painting. Make 3 separate images of the SAME chest from the SAME camera angle and size, the body of the chest unchanged in every one, only the lid hinged at the back and rising: image 1 the lid lifted about 20 degrees with a warm glow and a teddy bear ear just visible in the gap; image 2 the lid at about 50 degrees, the teddy bear and a striped toy sailboat half visible; image 3 the lid at about 80 degrees, almost matching the attached open chest. Keep EVERYTHING else identical: the star lock, the stars, the chest body. Pure flat #0000FF background around the chest, no blue on the background other than #0000FF, no girl, no other objects, no numbers or labels.\"",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "Biscuit should follow her out, as the win line says",
+          "detail": "tour/20 and shots-1440/1440-06-win. The win line says 'with Biscuit right behind me', but the cat stays in her loaf on the pouf behind the dimmed win screen. Add a short beat before the win screen: Biscuit stands, stretches and pads to the doorway. Attach in order (1) the attic painting cropped around the pouf and the open door, (2) a true-size reference with one frame of sprites/biscuit_loaf.png pasted on the pouf at its in-game size, (3) sprites/biscuit_loaf.png. Prompt: \"Sprite sheet of the SAME orange tabby cat as the attached sprite (same face, green eyes, stripes, cream chest, same soft gouache shading and outline as the attached attic painting), at exactly the same size as the reference. 8 frames in one horizontal row, evenly spaced: 1 lying in a loaf, eyes open; 2 lifting her head; 3 standing up; 4 a long front stretch, rump in the air; 5-8 a trotting walk cycle seen from the side, facing LEFT, tail up. Full body visible in every frame, paws on one baseline. Pure flat #0000FF background, no blue on the cat, no cast shadow, no cushion, no floor, no numbers or labels.\" Then walk her to the door with a traverse and hide her behind the same rim occluder as Tilly.",
+          "gain": 0.35,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "Four recorded clips are on disk but not wired up",
+          "detail": "audio.md: armchair_1.mp3, raisin_1.mp3, balloon_drawing_1.mp3 and floor_crack_7.mp3 are recorded (about -16 to -18.5 LUFS) but no line uses them. Meanwhile the armchair climb (tour/08 and 09, her longest animated set piece, with lip-sync frames), the raisin gag and taking the drawing all play silently. Match each clip to its line (armchair.hand, floor_crack.hand raisin, balloon_drawing.hand unpin, floor_crack.look after the key) and add voice. No credits needed.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice the clue lines that are still silent",
+          "detail": "Of 36 unvoiced lines, these matter most to a pre-reader: toy_shelf.look (the magnet clue: 'Magnets pick up metal things!'), rocking_horse.use_item[magnet] (points at the yo-yo), floor_crack.use_item[yoyo], round_door.use_item[grandpas_drawing], grandpas_drawing.examine, the three color_lock.on_max_fail nudges, event drawing_missed, and Grandpa's call-back in round_door.talk (a second voice would delight). Also voice setting.fallbacks, which a child will hit constantly. Record in Aspyn, Eleven v4, one take each (about 1,200 credits for the 12), then master to -16 LUFS.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "A tip box sits half-hidden behind the keypad",
+          "detail": "tour/17b and shots-1440/1440-05. The inventory tip 'Click an item to use it on something… Right-click it to look.' shows on top of the picture behind the Puzzle Lock panel, cut off on both sides. Tutorial and nudge text should wait while a widget is open, or close when it opens. Smaller items in the same pass: the right-edge item labels are tiny at 1440 ('Little Brass Key' at about 11 px), and on the win screen the score line is dim brown 12 px text on a darkened room.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Even out the voice levels and lift the two payoff sounds",
+          "detail": "audio.md: the voices range from -15.0 (little_key_1) to -18.9 LUFS (toy_shelf_2, magnet_on_string_1, floor_crack_1 at -18.7), so some lines duck under the -20.8 music and the rain. Normalise every take to -16 ±0.5. The payoff effects are the quietest in the game, chest_open -22.5 and door_creak -22.4 (peak -14), while the chest rattle on a failed tug is -19.4. Raise both to about -18 and add a short warm chime under the door opening. The footsteps vary from -21 to -27.5 when looped: match them to within 2 dB. The music file once peaked at +0.3 dBFS; confirm the shipped file is the -2.3 dB version.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Raisin gag: give her a reach",
+          "detail": "tour/22. 'Ooh, a raisin! Finders keepers… ew, it's fuzzy!' plays while she stands upright beside the crack with her hands behind her back. Reuse tilly_fish's kneeling frames 1-3 (already placed at the crack's lip at 432,627) for 1.5 s with her hand down, then stand. No new art needed.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Tilly on Pepper is drawn in a slightly different style",
+          "detail": "tour/06 and 07. The riding Tilly (from tilly_ride_raw_v2) has a thinner outline, a narrower face and smaller pigtails than the idle, walk and sit Tilly, so she reads as a different girl for those 6 seconds. Her legs and the saddle line up well, so only her head and outline need to match. Attach in order (1) the attic painting cropped around Pepper, (2) sprites/raw/ref_pepper_and_tilly_v2.png (true size), (3) sprites/tilly_idle.png. Prompt: \"Redraw ONLY the girl riding the attached rocking horse so she matches the attached standing girl exactly: the same round face, big curly red pigtails with yellow bows, freckles, the same thick dark outline and gouache shading as the attached attic painting. 4 frames in one horizontal row: sitting on the saddle, hands on the reins, legs either side; leaning forward laughing; leaning back; mouth open saying 'giddy-up'. Same size as the reference. Draw the girl only, no horse, pure flat #0000FF background, no blue on her, no shadow, no numbers or labels.\"",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Make the ending a real reward (casual, +0.6, needs the owner): After 'DING!' Tilly walks into the doorway and disappears. Then the attic dims to brown and gold text says HOORAY, TILLY! with a paragraph and two text buttons. There's no Grandpa, no cocoa and nothin",
+    "Show the ending, don't caption it (critic, +0.5, agent): The win is a dimmed attic with 'Biscuit right behind me' while Biscuit is visibly still asleep on her pouf, plus a tiny 'Score: 20 of 20'. On the walk-out, have Biscuit hop off the pouf and trot after",
+    "Voice the lines the one smart click actually lands on (veteran, +0.5, agent): With setting.simple_verbs, a left click means Hand. So children hear the Hand lines and almost never the voiced Look lines. Five critical-path lines are silent. (1) balloon_drawing.hand, the drawing p"
+  ],
+  "owner_asks": [
+    "Make the ending a real reward (casual)",
+    "Make one story of cost and time everywhere (builder)",
+    "Re-voice the 36 silent lines, or say why they are text (builder)",
+    "The walk-out: she vanishes in front of the door frame (art_sound)",
+    "The chest opening snaps open from across the room (art_sound)",
+    "Biscuit should follow her out, as the win line says (art_sound)",
+    "Tilly on Pepper is drawn in a slightly different style (art_sound)"
+  ]
+}

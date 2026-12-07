@@ -1,0 +1,321 @@
+{
+  "scenario": "tilly-and-the-attic-door",
+  "title": "Tilly and the Attic Door",
+  "date": "2026-12-04",
+  "commit": "fd8fb4a",
+  "round": 8,
+  "status": "red",
+  "why": "Round 8 (average 7.92): Veteran 8.6, Builder 8.2 and Casual 8.1 say ready; the Critic (7.8), Art and Sound (7.6) and AI Agent (7.2) do not. What holds it back is mostly the owner's: Grandpa's voice and the 49 silent lines (credits), the empty-lid repaint, a half-open lid and the climb sheet. The agent's open item is message.then. Panel run in one agent (no sub-agent tool in this session), scored against round 7.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.8,
+      "potential": 8.5,
+      "ready": false,
+      "verdict": "Warmer than last round: Grandpa now has the last word (his note is read as the door swings open) and Biscuit's joke lands on the catch, but his one call and his note are still silent text, so the heart of the story is read, not heard.",
+      "improvements": [
+        {
+          "title": "Give Grandpa a voice",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "detail": "Grandpa is the only other character and he speaks once, through the door, as subtitle-only text inside Tilly's voiced world. The design doc already lists 'Grandpa through the door: a second voice, muffled' as the top recording priority and marks the voice as the owner's call. Pick the voice once; the agent records his two lines (the door clue and the new win line) through the ElevenLabs connector, adds a muffled 'through the door' filter to the first, and installs them with make.py audio.",
+          "summary": "Grandpa's only line in the game is silent text, so the person the whole puzzle is about never sounds real.",
+          "where": "round_door.talk (Grandpa's clue) and the win screen; scripts/voice_takes.json",
+          "fix": "- Owner picks Grandpa's voice from the designed previews (prompt below).\n- Agent records the two lines with that voice, Eleven v4, one take each, muffles the door line, installs with make.py audio, and the generator attaches them by text.",
+          "prompt": "Design a voice for Grandpa in a children's adventure game: a warm, gentle grandfather in his seventies, soft and a little gravelly, smiling as he speaks, playful and proud, unhurried, with a light chuckle in his voice; neutral English accent; never gruff or spooky. Preview lines: \"Every good puzzle has a treasure chest, Tilly!\" and \"There's my puzzle-solver! First cup's yours, as promised.\"",
+          "prompt_label": "Prompt (ElevenLabs voice design)",
+          "attach": [],
+          "result": "Tell the agent which preview you like (or save it and send its name); the agent records both lines with it and installs them."
+        },
+        {
+          "title": "Record the 49 silent lines in Aspyn (approve the credits)",
+          "detail": "The agent writes the 49 lines with acting cues into scripts/voice_takes.json (story lines first: Grandpa's note, the drawing's back, 'No more raisins for me. Yuck!', Biscuit's mrrp line, the hint nudges), then records them one take each in Aspyn (Eleven v4) through the ElevenLabs connector, about 100 credits a line, and installs them with make.py audio. Needs only your go-ahead to spend the credits.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "A child who can't read still meets silent text: Grandpa's note, his call through the door, the raisin and Biscuit jokes, most item-on-object replies.",
+          "where": "scripts/voice_takes.json; audio/voice/",
+          "fix": "The agent writes the 49 lines with acting cues into scripts/voice_takes.json (story lines first: Grandpa's note, the drawing's back, 'No more raisins for me. Yuck!', Biscuit's mrrp line, the hint nudges), then records them one take each in Aspyn (Eleven v4) through the ElevenLabs connector, about 100 credits a line, and installs them with make.py audio. Needs only your go-ahead to spend the credits.",
+          "prompt": "Go ahead: record Tilly's 49 unvoiced lines in Aspyn (Eleven v4), story lines first, about 5,000 credits.",
+          "prompt_label": "Your go-ahead (reply in chat)",
+          "attach": [],
+          "result": "Say 'go' in chat; the agent records, installs, rebuilds and re-checks audio.md shows them voiced."
+        },
+        {
+          "title": "Let the win card quote Grandpa",
+          "detail": "Once Grandpa has a voice, play his 'There's my puzzle-solver! First cup's yours, as promised.' under the win card (game_over voice) instead of Tilly's summary.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The end card still reports his pride second-hand.",
+          "where": "color_lock.on_solve / WIN_CARD in scripts/build_scenario.py",
+          "fix": "Once Grandpa has a voice, play his 'There's my puzzle-solver! First cup's yours, as promised.' under the win card (game_over voice) instead of Tilly's summary."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.6,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes: the rod idea is now earned (both tools fail at the crack first), the lock says the twin buttons match, the raisin gag plays once; a fair, fully clued chain with a ladder that never gives the answer on the first press.",
+      "improvements": [
+        {
+          "title": "A middle rung before the colours are read out",
+          "detail": "Make the drawing_seen rung 'Left to right, just like reading! The first balloon is the first button.' and keep the full colours for after a miss (lock_missed). Needs a voice for the new rung (with the voice batch).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "After seeing the drawing, the second ? press reads the code outright.",
+          "where": "attic hints (COLOURS after drawing_seen) in scripts/build_scenario.py",
+          "fix": "Make the drawing_seen rung 'Left to right, just like reading! The first balloon is the first button.' and keep the full colours for after a miss (lock_missed). Needs a voice for the new rung (with the voice batch)."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.1,
+      "potential": 8.6,
+      "ready": true,
+      "verdict": "Yes: a warm spoken opening, a ? button that talks, and the items tip no longer covers the big moments; a pre-reader still needs a grown-up for the silent lines (Grandpa's note now holds the screen for a few seconds as text).",
+      "improvements": [
+        {
+          "title": "Record the 49 silent lines in Aspyn (approve the credits)",
+          "detail": "The agent writes the 49 lines with acting cues into scripts/voice_takes.json (story lines first: Grandpa's note, the drawing's back, 'No more raisins for me. Yuck!', Biscuit's mrrp line, the hint nudges), then records them one take each in Aspyn (Eleven v4) through the ElevenLabs connector, about 100 credits a line, and installs them with make.py audio. Needs only your go-ahead to spend the credits.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "A child who can't read still meets silent text: Grandpa's note, his call through the door, the raisin and Biscuit jokes, most item-on-object replies.",
+          "where": "scripts/voice_takes.json; audio/voice/",
+          "fix": "The agent writes the 49 lines with acting cues into scripts/voice_takes.json (story lines first: Grandpa's note, the drawing's back, 'No more raisins for me. Yuck!', Biscuit's mrrp line, the hint nudges), then records them one take each in Aspyn (Eleven v4) through the ElevenLabs connector, about 100 credits a line, and installs them with make.py audio. Needs only your go-ahead to spend the credits.",
+          "prompt": "Go ahead: record Tilly's 49 unvoiced lines in Aspyn (Eleven v4), story lines first, about 5,000 credits.",
+          "prompt_label": "Your go-ahead (reply in chat)",
+          "attach": [],
+          "result": "Say 'go' in chat; the agent records, installs, rebuilds and re-checks audio.md shows them voiced."
+        },
+        {
+          "title": "Keep the hint off the sparkling crack",
+          "detail": "The owner wants lines centred at the bottom, so leave it unless the owner agrees to subtitle_avoid for the attic.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A bottom subtitle can sit over the crack the hint is pointing at.",
+          "where": "setting.subtitle_avoid / the attic",
+          "fix": "The owner wants lines centred at the bottom, so leave it unless the owner agrees to subtitle_avoid for the attic."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.2,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes: generated from one script with no hand-edit baggage, validates with 0 errors and 0 warnings (poses the size check can't judge are listed with reasons in metadata.lint.pose_fit), an opening chained without clip-length timers; still 17 one-off art scripts and a code-patched lid.",
+      "improvements": [
+        {
+          "title": "Move Tilly's one-off art scripts into tested advkit helpers",
+          "detail": "Add state_sprites(), front_strip(), cut_object() to tools/advkit/sprites.py with tests, sharing merge_bg_edit's aligner; rewrite the four scripts as calls; document in tools/advkit/README.md.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "A builder would have to rewrite the state-sprite, strip and cut-out scripts for their own game.",
+          "where": "scripts/build_paint_edits.py, build_chest_lift.py, build_door_rim.py, build_lid_lining.py",
+          "fix": "Add state_sprites(), front_strip(), cut_object() to tools/advkit/sprites.py with tests, sharing merge_bg_edit's aligner; rewrite the four scripts as calls; document in tools/advkit/README.md."
+        },
+        {
+          "title": "Replace the code-patched lid lining with a real painting",
+          "detail": "After she takes the drawing, the lid is sprites/lid_lining.png from build_lid_lining.py (150 lines of code painting over the drawing). In play/shots/049.png the patch shows: a lighter, smeared rectangle where the paper was, with a half-cut star at its top-left edge. That is exactly the 'repair in code' the house rules forbid for a wrong picture, and a builder reading this package learns the wrong method. The mask already exists (backgrounds/edit_masks/chest_closeup_drawing_masked.png, made by build_edit_masks_r3.py). Runbook: attach the mask, paste the prompt, send the result back. The agent merges only the magenta area into backgrounds/chest_closeup.webp with the shared aligner, cuts sprites/lid_lining.png from it, and deletes build_lid_lining.py's painting code.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The empty chest lid is painted over in code, and the patch shows as a smeared box with a cut star.",
+          "where": "Chest close-up after taking the drawing (sprites/lid_lining.png, scripts/build_lid_lining.py)",
+          "fix": "- Owner: one Gemini mask edit (below).\n- Agent: merge only the magenta area, cut lid_lining.png from it, drop the code repair, screenshot the close-up before and after.",
+          "prompt": "Repaint ONLY the solid magenta rectangle of this painting, and keep every other pixel exactly as it is. The magenta covers the inside of a blue wooden toy-chest lid. Paint what is behind it: the same cornflower-blue painted planks running across, with their dark seams lining up with the planks on both sides, and a few scattered yellow five-pointed stars of the same size, shape and spacing as the stars around it, in the same loose gouache brushwork, thin warm-brown ink outline and warm amber lantern light from above. Nothing pinned there: no paper, no drawing, no pins, no marks where something was. No text, no numbers or labels. No magenta left anywhere.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The chest close-up with the drawing masked in magenta",
+              "path": "backgrounds/edit_masks/chest_closeup_drawing_masked.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the picture into this chat as it comes back. The agent aligns it, merges only the magenta area into the chest close-up, cuts the new lid lining sprite and checks it in the game."
+        },
+        {
+          "title": "Loudness check in make.py check",
+          "detail": "Run tools/playthrough/audio_facts.py's measurement in make.py check and fail on a voice off -16, an effect off about -19, or a bed off about -22 by more than 3 dB.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Nothing fails when a bed or effect drifts off its level (the rain bed sat at -26.5 LUFS).",
+          "where": "scripts/make.py check",
+          "fix": "Run tools/playthrough/audio_facts.py's measurement in make.py check and fail on a voice off -16, an effect off about -19, or a bed off about -22 by more than 3 dB."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.6,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Closer: the rain bed and the walk-out's paws and stairs are now audible, and Tilly puts her hands on the lid as the key turns, but the empty lid is still a code patch, the lid pops by crossfade and the climb sheet's pigtails don't match.",
+      "improvements": [
+        {
+          "title": "Repaint the empty chest lid where the drawing was",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "After Tilly takes Grandpa's drawing, the lid shows a blurry, lighter rectangle with smeared and cut-off stars and visible seams: a patch made in code, right at the game's key clue moment.",
+          "where": "Inside the Toy Chest close-up, sprites/lid_lining.png (built by build_lid_lining.py)",
+          "fix": "Owner repaints the masked area in Gemini; the agent merges only the magenta area into chest_closeup.webp's colours with merge_bg_edit.py, cuts a new lid_lining.png, and checks it at full size in the close-up.",
+          "detail": "Step: attach the masked close-up (magenta where the drawing hangs) and paste the prompt. The current lid_lining.png has a soft, washed-out plank texture, a half star at the top edge and ragged notches at its left and right sides; seams show at about x=640 and x=1300 in a 1920 screenshot (play/shots/050.png).",
+          "prompt": "Repaint ONLY the solid magenta rectangle of this painting, and keep every other pixel exactly as it is. Paint what is behind it: the inside of the open toy chest lid, the same blue painted wooden planks running left to right with the same thin dark seams between boards, and a few scattered yellow five-pointed stars of the same size, colour and loose gouache brushwork as the stars around it, so the lid looks like it never had anything pinned to it. Keep the warm lantern glow from the top and the same soft shadows. No paper, no pins, no drawing, no holes, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The close-up with the drawing masked magenta",
+              "path": "backgrounds/edit_masks/chest_closeup_drawing_masked.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the picture into this chat as it is; the agent aligns and merges only the magenta area, rebuilds lid_lining.png and screenshots the close-up."
+        },
+        {
+          "title": "A real half-open lid for the chest pop",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "When the key turns, the chest does not open: an already-open chest fades in inside a glowing blob with a ragged white rectangular halo around it.",
+          "where": "Grandpa's Attic, the toy chest; sprites/chest_lift.png (3 frames, all fully open)",
+          "fix": "Owner paints one half-open lid frame with the existing mask; the agent rebuilds chest_lift as closed → half-open → open (hard cuts, no glow, no feathered edge) and plays chest_open.mp3 on the half frame.",
+          "detail": "extras/x07-lid-00-0.15s.png shows the halo; by 1.05 s the lid is simply open. All three chest_lift frames are the open chest with different glow, so there is no motion at all. A single in-between painting turns it into a pop.",
+          "prompt": "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. The magenta covers the top of the blue star-painted toy chest and the wall behind it. Paint the chest's domed lid lifted only halfway open, tilted up at about 45 degrees on its back hinges, its blue underside just visible, with a warm golden glow spilling out of the gap and the tips of a teddy bear's ears peeking over the front edge. Same loose gouache brushwork, thin warm-brown outlines, amber lantern light from the upper left and lavender shadows as the rest of the room; the wall and shelf behind the lid continue exactly as around the mask. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The attic with the chest top masked magenta",
+              "path": "backgrounds/edit_masks/attic_chest_open_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "Reference: the fully open chest painted earlier",
+              "path": "backgrounds/edit_raw/attic_chest_open.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the picture into this chat; the agent merges the masked area, cuts the half-open frame and rebuilds chest_lift as a three-step pop."
+        },
+        {
+          "title": "Tilly's climb sheet: puffy pigtails, same painted line",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Climbing into Grandpa's chair, Tilly turns into a slimmer girl with one long ponytail and a finer storybook line, then becomes the round-faced puffy-pigtailed Tilly again when she sits.",
+          "where": "Grandpa's Attic, armchair Hand; sprites/tilly_climb.png",
+          "fix": "Re-prompt the climb frames with the idle model sheet and the chair reference attached; the agent keys, aligns on the feet and swaps the sheet.",
+          "detail": "tour/08-pose-climb.png: side profile, single ponytail, thinner outline. The sit and idle sprites have two puffy pigtails with yellow ribbons and a rounder face.",
+          "prompt": "Use the attached sheet's FIRST girl as the exact model: the same 7-year-old girl, same round face with freckles, curly auburn hair in TWO puffy pigtails tied with yellow ribbons, red knitted cardigan over a yellow dress, red-and-white striped socks and brown shoes, same size, same loose gouache painted style and thin warm-brown outline. The second picture shows her true size next to Grandpa's green armchair. Draw her climbing into the chair from its left side, seen from the side facing right, in ONE row of 2 frames evenly spaced with clear blue gaps: Frame 1 standing on tiptoe with both hands on the chair seat, both pigtails visible; Frame 2 one knee up on the seat, pushing herself up. Same size and the same foot line in both frames. Do NOT draw the chair or the room. Background: one solid, flat, pure blue (#0000FF) from edge to edge, no blue anywhere on her, no cast shadow, no floor, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "Model: Tilly idle sheet",
+              "path": "sprites/raw/tilly_idle_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "True size: Tilly next to the chair",
+              "path": "sprites/raw/ref_climb_chair.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys the blue, trims, lines the frames up on the feet and replaces the two climb frames."
+        },
+        {
+          "title": "Grandpa's voice through the door",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Grandpa's only line ('Every good puzzle has a treasure chest, Tilly!') is text only, so the game's second character never speaks.",
+          "where": "Grandpa's Attic, round_door Talk",
+          "fix": "The owner picks Grandpa's voice from a designed set; the agent records the line, adds a muffled from-downstairs filter (low-pass about 2.5 kHz, small room reverb, -20 LUFS) and wires it.",
+          "detail": "Design doc lists this as recording priority 1 and the owner's call. Character reference: the cocoa end screen.",
+          "prompt": "A warm, gentle grandfather in his seventies, soft British-neutral accent, slightly gravelly, smiling as he speaks, calling up a staircase to his granddaughter from the kitchen below: playful and proud, never stern. Line: \"Every good puzzle has a treasure chest, Tilly!\"",
+          "prompt_label": "Prompt (ElevenLabs voice design)",
+          "attach": [
+            {
+              "label": "Grandpa on the cocoa end screen",
+              "path": "closeups/win_cocoa.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Pick one of the designed voices (or say 'agent's choice'); the agent records the line, muffles it and wires it to round_door Talk."
+        },
+        {
+          "title": "Hide Tilly's back foot behind the door rim; let Biscuit go through it",
+          "detail": "Extend door_rim_front's occluding band a few pixels lower, end Biscuit's trot inside the doorway behind it and fade her there.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "On the last walk-out frames a heel shows below the rim lip; Biscuit stops short of the doorway.",
+          "where": "door_rim_front (build_door_rim.py), biscuit_trot.json",
+          "fix": "Extend door_rim_front's occluding band a few pixels lower, end Biscuit's trot inside the doorway behind it and fade her there."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 7.2,
+      "potential": 8.3,
+      "ready": false,
+      "verdict": "Nearly: the agent guide now opens with a build order, an audience preset, true-size references (advkit.refs), voice --report, --showcase and a pose-fit check, so a fresh agent would get a voiced, provable, kid-safe room; it would still hand-time chained beats and need the owner for every painted fix.",
+      "improvements": [
+        {
+          "title": "message.then: effects that run when a line has been said",
+          "detail": "Add message.then (run when the voice or reading time ends; dropped on a room change) so an opening is M(a, then=[M(b, then=[M(c)])]); or make plain lines in one list queue like timed ones and drop the validator's 'cut off' warning.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Chaining beats still needs delay_then with a dummy delay (0.5 s) because two lines in one effect list cut each other off.",
+          "where": "docs/SCENARIO_SCHEMA.md (message), client/src/engine/ScenarioEngine.ts",
+          "fix": "Add message.then (run when the voice or reading time ends; dropped on a room change) so an opening is M(a, then=[M(b, then=[M(c)])]); or make plain lines in one list queue like timed ones and drop the validator's 'cut off' warning."
+        },
+        {
+          "title": "Paint-edit helpers in advkit",
+          "detail": "advkit.sprites.state_sprite(original, edited, mask) -> sprite + anchor, used by build_paint_edits.py; documented in the agent guide's Showcase Recipe.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Every painted state change (an open door, a taken magnet) is a bespoke script.",
+          "where": "tools/advkit/",
+          "fix": "advkit.sprites.state_sprite(original, edited, mask) -> sprite + anchor, used by build_paint_edits.py; documented in the agent guide's Showcase Recipe."
+        },
+        {
+          "title": "Pose-fit exceptions shown, not just listed",
+          "detail": "Have --check render each accepted pose beside the hero ghost into one contact sheet so an agent can look once and confirm.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "metadata.lint.pose_fit accepts a pose on the builder's word.",
+          "where": "tools/preview-hotspots.mjs --pose",
+          "fix": "Have --check render each accepted pose beside the hero ghost into one contact sheet so an agent can look once and confirm."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Give Grandpa a voice (owner: pick a designed voice)",
+    "Record the 49 silent lines (owner: approve credits)",
+    "Repaint the empty chest lid (owner: one Gemini edit)"
+  ],
+  "owner_asks": [
+    "Give Grandpa a voice (Critic). Prompt (ElevenLabs voice design):\nDesign a voice for Grandpa in a children's adventure game: a warm, gentle grandfather in his seventies, soft and a little gravelly, smiling as he speaks, playful and proud, unhurried, with a light chuckle in his voice; neutral English accent; never gruff or spooky. Preview lines: \"Every good puzzle has a treasure chest, Tilly!\" and \"There's my puzzle-solver! First cup's yours, as promised.\"\nThen: Tell the agent which preview you like (or save it and send its name); the agent records both lines with it and installs them.",
+    "Replace the code-patched lid lining with a real painting (Builder). Prompt (Gemini): Attach, in order: 1) The chest close-up with the drawing masked in magenta [backgrounds/edit_masks/chest_closeup_drawing_masked.png].\nRepaint ONLY the solid magenta rectangle of this painting, and keep every other pixel exactly as it is. The magenta covers the inside of a blue wooden toy-chest lid. Paint what is behind it: the same cornflower-blue painted planks running across, with their dark seams lining up with the planks on both sides, and a few scattered yellow five-pointed stars of the same size, shape and spacing as the stars around it, in the same loose gouache brushwork, thin warm-brown ink outline and warm amber lantern light from above. Nothing pinned there: no paper, no drawing, no pins, no marks where something was. No text, no numbers or labels. No magenta left anywhere.\nThen: Drop the picture into this chat as it comes back. The agent aligns it, merges only the magenta area into the chest close-up, cuts the new lid lining sprite and checks it in the game.",
+    "Repaint the empty chest lid where the drawing was (Art and Sound). Prompt (Gemini): Attach, in order: 1) The close-up with the drawing masked magenta [backgrounds/edit_masks/chest_closeup_drawing_masked.png].\nRepaint ONLY the solid magenta rectangle of this painting, and keep every other pixel exactly as it is. Paint what is behind it: the inside of the open toy chest lid, the same blue painted wooden planks running left to right with the same thin dark seams between boards, and a few scattered yellow five-pointed stars of the same size, colour and loose gouache brushwork as the stars around it, so the lid looks like it never had anything pinned to it. Keep the warm lantern glow from the top and the same soft shadows. No paper, no pins, no drawing, no holes, no text, no numbers or labels.\nThen: Drop the picture into this chat as it is; the agent aligns and merges only the magenta area, rebuilds lid_lining.png and screenshots the close-up.",
+    "A real half-open lid for the chest pop (Art and Sound). Prompt (Gemini): Attach, in order: 1) The attic with the chest top masked magenta [backgrounds/edit_masks/attic_chest_open_masked.png]; 2) Reference: the fully open chest painted earlier [backgrounds/edit_raw/attic_chest_open.webp].\nRepaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. The magenta covers the top of the blue star-painted toy chest and the wall behind it. Paint the chest's domed lid lifted only halfway open, tilted up at about 45 degrees on its back hinges, its blue underside just visible, with a warm golden glow spilling out of the gap and the tips of a teddy bear's ears peeking over the front edge. Same loose gouache brushwork, thin warm-brown outlines, amber lantern light from the upper left and lavender shadows as the rest of the room; the wall and shelf behind the lid continue exactly as around the mask. No people, no living creatures, no text, no numbers or labels.\nThen: Drop the picture into this chat; the agent merges the masked area, cuts the half-open frame and rebuilds chest_lift as a three-step pop.",
+    "Tilly's climb sheet: puffy pigtails, same painted line (Art and Sound). Prompt (Gemini): Attach, in order: 1) Model: Tilly idle sheet [sprites/raw/tilly_idle_raw.webp]; 2) True size: Tilly next to the chair [sprites/raw/ref_climb_chair.png].\nUse the attached sheet's FIRST girl as the exact model: the same 7-year-old girl, same round face with freckles, curly auburn hair in TWO puffy pigtails tied with yellow ribbons, red knitted cardigan over a yellow dress, red-and-white striped socks and brown shoes, same size, same loose gouache painted style and thin warm-brown outline. The second picture shows her true size next to Grandpa's green armchair. Draw her climbing into the chair from its left side, seen from the side facing right, in ONE row of 2 frames evenly spaced with clear blue gaps: Frame 1 standing on tiptoe with both hands on the chair seat, both pigtails visible; Frame 2 one knee up on the seat, pushing herself up. Same size and the same foot line in both frames. Do NOT draw the chair or the room. Background: one solid, flat, pure blue (#0000FF) from edge to edge, no blue anywhere on her, no cast shadow, no floor, no text, no numbers or labels.\nThen: Drop the sheet into this chat; the agent keys the blue, trims, lines the frames up on the feet and replaces the two climb frames.",
+    "Grandpa's voice through the door (Art and Sound). Prompt (ElevenLabs voice design): Attach, in order: 1) Grandpa on the cocoa end screen [closeups/win_cocoa.webp].\nA warm, gentle grandfather in his seventies, soft British-neutral accent, slightly gravelly, smiling as he speaks, calling up a staircase to his granddaughter from the kitchen below: playful and proud, never stern. Line: \"Every good puzzle has a treasure chest, Tilly!\"\nThen: Pick one of the designed voices (or say 'agent's choice'); the agent records the line, muffles it and wires it to round_door Talk.",
+    "Record the 49 silent lines in Aspyn: reply 'go' to spend about 5,000 ElevenLabs credits; the agent records, installs and re-checks."
+  ]
+}

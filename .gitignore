@@ -1,0 +1,35 @@
+# Node / Vite
+node_modules/
+client/node_modules/
+client/dist/
+client/.vite/
+/package.json
+/package-lock.json
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+# Env
+.env
+.env.local
+
+# Playthrough harness output (screenshots, logs)
+shots/
+full_log.json
+__pycache__/
+
+# Adventure packages built by tools/pack-scenario.mjs
+/packages/
+playthrough-out/
+
+# agent worktrees (temporary)
+.claude/worktrees/

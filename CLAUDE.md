@@ -1,0 +1,617 @@
+# Adventure Engine — CLAUDE.md
+
+> **ALWAYS keep this file current.** After every structural change, new scenario, architecture decision, tech stack update, or design decision — update this file AND README.md. A new agent should be able to read this and contribute immediately. If you are an AI agent contributing to this project, you MUST update this file when your work changes anything documented here.
+
+---
+
+## What This Project Is
+
+A **JSON-driven point-and-click adventure game engine** — "no-code adventure game builder." Authors write a single JSON file describing views, objects, items, puzzles, and an optional AI antagonist. The engine renders it as a playable Sierra-style adventure game (King's Quest V/VI aesthetic) in the browser.
+
+**The pitch**: Drop a JSON file + background art into a folder, get a fully playable point-and-click adventure. No code required. The JSON format is the product.
+
+---
+
+## North Star (the mission — never lose sight of this)
+
+This is becoming a **development platform for point-and-click adventures**, distributed through **Steam with deep Steam Workshop integration**:
+
+1. **A scenario is a package**: one `scenario.json` plus a folder (or zip/tar) of images and audio. Nothing else. No code, ever, for a new scenario.
+2. **Agent-generatable from scratch**: the docs must be complete enough that an AI agent handed a single file from this repo plus a human's theme prompt ("a haunted lighthouse in 1890s Maine") can produce an entire playable, soft-lock-free scenario on its own: story, rooms, puzzles, JSON, art prompts, audio prompts. Image and audio generation use third-party tools; everything else is the agent.
+3. **Steam Workshop**: players browse, subscribe to and play community scenario packages; authors publish them.
+
+Every change should move toward this: schema-driven features (rule 8), documentation an agent can follow cold, validation tools as the quality gate (`validate-scenario.mjs`, `softlock-search.mjs`), and a package format the engine can load from anywhere (`resolveAsset()`/`setAssetBase()`).
+
+---
+
+## Repository Layout
+
+```
+/
+├── CLAUDE.md                     ← YOU ARE HERE: the project bible for AI agents
+├── README.md                     ← Public-facing overview (KEEP IN SYNC)
+├── ADVENTURE_BUILDER.md          ← The builder's guide (KEEP IN SYNC)
+├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
+├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format
+├── .gitmessage                   ← Commit message template (git config commit.template .gitmessage)
+├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, docs lint, the three validators, build
+├── client/                       ← React 19 + TypeScript + Vite 6: the engine and the player
+│   ├── src/
+│   │   ├── engine/               ← Pure TS, no rendering
+│   │   │   ├── types.ts          ←   Types matching docs/SCENARIO_SCHEMA.md
+│   │   │   ├── ScenarioEngine.ts ←   State machine: load JSON, conditions, effects, clock, patrols, meters, undo
+│   │   │   ├── walkable.ts       ←   Click-to-walk geometry (exact shortest paths)
+│   │   │   ├── introTimeline.ts  ←   Intro cinematic timing
+│   │   │   ├── assetResolver.ts  ←   resolveAsset()/setAssetBase()/registerPackage(): every asset URL goes through here
+│   │   │   ├── lines.ts, wearables.ts ← object.line geometry (traverse.along) and wearables on a sprite set's anchors
+│   │   │   ├── particles.ts      ←   view.particles simulation (seeded, pure; ParticleCanvas.tsx draws it)
+│   │   │   ├── passwords.ts      ←   setting.passwords helpers (code matching, a password's effects, the reached list in localStorage)
+│   │   │   └── *.test.ts         ←   Vitest suites (walk, patrol, vents, v6route, cutscene, clock, pose, hiding, journal, exits, …)
+│   │   ├── components/           ← React UI
+│   │   │   ├── ScenarioPlayer.tsx   ← Game orchestrator: verbs, items, subtitles, HUD, sound, end screen timing
+│   │   │   ├── ScenarioLoader.tsx   ← Splash (title box, click to begin), then the main menu: two doors (Play an adventure → the adventure grid; Build your own → Build page) and Exit
+│   │   │   ├── GalleryLife.tsx      ← The splash painting's quiet life (lighthouse beam and rare lightning, galaxy twinkle, glints, bubbles, fireflies, smoke, candle and lantern flicker), anchored to each painting through the cover crop
+│   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice; cover_video plays on hover)
+│   │   │   ├── BuildMatrix.tsx      ← Build page capability map (genres × building blocks × effects/conditions/patterns)
+│   │   │   ├── GameView.tsx         ← Background, hotspots, sprites, character, camera
+│   │   │   ├── ObjectRunner.tsx     ← move_object runs (a sprite object drawn along its path)
+│   │   │   ├── CharacterSprite.tsx, SpriteObject.tsx (+ glow), TalkOverlayPatch.tsx, Mouth.tsx, TetherLine.tsx, ObjectLineEl.tsx
+│   │   │   ├── CctvFeed.tsx         ← view.cctv feeds and object.screen_feed monitors
+│   │   │   ├── ParticleCanvas.tsx   ← view.particles (back and front canvases inside the camera)
+│   │   │   ├── DialogueOverlay.tsx, PortraitFrame.tsx, CloseupOverlay.tsx, Journal.tsx, EndScreen.tsx
+│   │   │   ├── KeypadWidget.tsx, RhythmWidget.tsx   ← Puzzle widget overlays
+│   │   │   ├── PasswordScreen.tsx   ← setting.passwords: the password screen (card Code button, ☰ Enter a code) and the reveal banner
+│   │   │   ├── IntroCinematic.tsx, IntroSequence.tsx, EyeOpenTransition.tsx, TutorialCoach.tsx, VerbNudge.tsx
+│   │   │   ├── InventoryPanel.tsx, ItemIcon.tsx, AmbientCanvas.tsx, NoiseIndicator.tsx, FitBox.tsx
+│   │   │   ├── DocsViewer.tsx       ← In-app guide reader (?docs=builder|schema|art|hotspots|agent|tools; a top bar under 760 px)
+│   │   │   └── DevPanel.tsx         ← ?dev tools panel
+│   │   ├── App.tsx               ← ScenarioLoader → ScenarioPlayer (unloads a package when the game closes)
+│   │   ├── packageLoader.ts      ← Opens a .zip adventure package (fflate) or a bare scenario.json (+ test)
+│   │   ├── audioBus.ts, fullscreen.ts, itemCursor.ts, cursors.ts, pixelArt.ts
+│   │   ├── talkSignal.ts, talkOverlay.ts (+ test), subtitleBand.ts (+ test), clickAction.ts (+ test: what counts as the same click), screenPower.ts (+ test: a screen_feed's power-on warm-up), heroSheets.ts (+ test: the hero's sheets kept painted while a pose stands in for him)
+│   │   └── App.css
+│   ├── public/
+│   │   ├── scenarios → ../../scenarios   ← Symlink: Vite serves scenario folders
+│   │   ├── guide/                ← Symlinks for the in-app reader: ADVENTURE_BUILDER.md, docs/*.md, AGENT_GUIDE.md (the scenario-builder SKILL.md), TOOLS.md (tools/README.md)
+│   │   ├── menu/                 ← Menu paintings (splash.webp, community.webp, build.webp), the title theme (music/, from tools/make-menu-music.py), UI sounds (sfx/, from tools/make-menu-sfx.py), the owner's originals (source/)
+│   │   └── editor.html           ← Standalone visual editor (/editor.html: hotspots, sprites, shadows, Floor tab with save)
+│   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save endpoint
+│   └── package.json
+├── scenarios/
+│   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
+│   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
+│   ├── tilly-and-the-attic-door/ ← Kids' one-room escape
+│   └── isolation/                ← Pixel-art prison break (floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
+│       (each: scenario.json, design.md, backgrounds/, sprites/, items/, audio/, covers/, scripts/ with make.py + README.md)
+├── docs/
+│   ├── SCENARIO_SCHEMA.md        ← THE schema spec: full JSON reference, patterns
+│   ├── ARCHITECTURE.md           ← Engine architecture (diagrams in docs/images/)
+│   ├── ART_GUIDE.md              ← How to make art: prompts, keying, sizing, placement, pixel-art games
+│   ├── HOTSPOT_POSITIONING_GUIDE.md ← Image pixels → 960x720 hotspots
+│   ├── WALKABLE_AREAS.md         ← Click-to-walk design notes
+│   ├── SPATIAL_MOVEMENT_DESIGN.md ← Deferred spatial-movement design
+│   ├── HISTORY.md                ← The project's build log (everything that used to be "Current State")
+│   └── images/
+├── tools/                        ← Node and Python tools (index: tools/README.md)
+│   ├── validate-scenario.mjs     ← Referential/schema lint (run before every commit that touches a scenario)
+│   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail, --cache, --profile, --emit-skip (+ tools/test/)
+│   ├── pack-scenario.mjs         ← Scenario folder → packages/<id>.zip (validator-gated, PNG/audio compaction)
+│   ├── scenario-files.mjs        ← Which files a scenario references (shared by pack and validator)
+│   ├── new-scenario.mjs          ← Scaffold a winnable one-room scenario (--generated: a script-built package)
+│   ├── puzzle-graph.mjs          ← Main puzzle chain as a Mermaid chart
+│   ├── preview-hotspots.mjs      ← Render a view with hotspots/sprites/floor drawn on (--image, --grid, --floor, --ghosts, --clean; --check [--mask] proves a floor)
+│   ├── check-pixel-art.py        ← Pixel-art games: every picture in whole, flat game pixels (exit 1 if not)
+│   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back; schema docs in step with types.ts; the Build page's numbers counted from BuildMatrix's lists, in step with schema-keys.json (+ tools/test/)
+│   ├── make-menu-music.py, make-menu-sfx.py ← The menu's title theme (mastered from the owner's recording) and UI sounds
+│   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit; + tools/test/lint.test.mjs) and the key map built from types.ts
+│   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
+│   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
+│   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
+│   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, footsteps.cjs (steps vs walk frames), menu.cjs (the menu and splash suite), audio_facts.py, script_dump.py, walkthrough.py
+│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py, runbook.py, walk.py; tests/)
+│   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
+│   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
+│   ├── process-chromakey-sprite.mjs, splice-sprites.mjs ← Sprite keying and splicing
+│   └── generate-voiceover.mjs, generate-intro-speech.mjs ← ElevenLabs TTS batch tools (API key)
+├── reviews/                      ← Review panel results per game component (the three scenarios and `menu`; round-N.json, latest.json) for the dashboard
+├── .claude/skills/
+│   ├── scenario-builder/SKILL.md ← The agent guide to building a scenario (+ examples/snowbound-observatory/)
+│   └── review-dashboard/SKILL.md ← Runs the six-persona panel and refreshes the dashboard
+├── packages/, playthrough-out/   ← Build output (git-ignored)
+└── .gitignore
+```
+
+Each showcase's `scripts/README.md` lists every build script with what it reads and writes; its `make.py` runs them in order.
+
+---
+
+## Self-Maintenance Rules for AI Agents
+
+When you contribute to this project, follow these rules:
+
+1. **Update CLAUDE.md** when you change the repo structure, add/remove files or folders, change the tech stack, make architecture decisions, add scenarios, or change the coordinate system / schema
+2. **Update README.md** when you change anything user-facing: repo structure, getting started instructions, scenario list, roadmap items, tech stack
+3. **Update ADVENTURE_BUILDER.md** when you change anything a scenario author needs to know: schema fields, supported features, verbs, coordinate system, asset formats, registration process
+4. **Update TECHNICAL_DEEP_DIVE.md** when you change engine internals: ScenarioEngine behavior, new condition/effect types, component architecture, rendering pipeline, build config
+5. **Keep the scenario list current** in both CLAUDE.md and README.md when adding or removing scenarios
+6. **Update "Current State"** section below when completing work
+7. **Never let docs drift from reality** — if you see something outdated, fix it
+8. **Everything must be schema-driven** — never hardcode scenario-specific behavior in the engine. All game logic comes from the JSON. A third-party dev must be able to create a complete scenario package without writing code.
+9. **Maintain hotspot positioning accuracy** — when adding or modifying object positions in any scenario JSON: (a) check the actual background image dimensions, (b) apply the correct conversion formula (`json_x = img_x × (960/IMG_W)`, `json_y = img_y × (720/IMG_H)`), (c) validate bounds (`x+w ≤ 960`, `y+h ≤ 720`), (d) verify with debug mode when possible. Position is **top-left corner** of the hotspot box. See ADVENTURE_BUILDER.md "Coordinate System" for the full guide.
+10. **Always trim processed sprite PNGs** — when processing chroma-key sprites: (a) convert webp→png with ImageMagick (`convert in.webp in.png`; node-canvas may not read WebP), (b) run through `tools/process-chromakey-sprite.mjs` with `--padding 0 --threshold 110` (despill is on by default and removes blue/purple edge fringe), (c) for single-frame sprites, additionally run `convert sprite.png -trim +repage sprite.png` to remove any remaining transparent border, (d) update frame_width/frame_height in the JSON to match the trimmed dimensions, (e) check the result composited on both a dark and a light backdrop. Tight bounds ensure proper shadow rendering. Never use padding > 0 unless there's a specific reason.
+11. **Art follows `docs/ART_GUIDE.md`** — backgrounds are painterly gouache; sprites and item icons are **VGA pixel art matching the player character's fidelity** (the most common rejection is "too painterly"). Use the guide's prompt template (pure #0000FF background, no blue in the object, no cast shadow), size with `scale = desired_screen_px / frame_height`, remember sprite `position` is **bottom-center** (plain hotspots are top-left), give crafted items their own combined icon, and screenshot the result in the running game next to the character before calling it done.
+12. **Schema first** — every new capability starts in `docs/SCENARIO_SCHEMA.md` and `client/src/engine/types.ts`, then the engine, then scenario JSON. If something can already be expressed in the schema (it usually can), use it instead of adding engine code. Item IDs are not object IDs: `use_item`/`has_item`/`combinations` take the **item** ID (`severed_neural_tendril`), never the world object that yields it (`neural_tendril_sample`). Item consumption is always explicit (`remove_item`, `consumes: true`); see "Item Consumption" in the schema doc.
+13. **No soft-locks** — before adding any `remove_item`, `consumes: true`, irreversible `set_state`, or one-shot dialogue choice, check every place that item/flag/state is required later. Re-run the validator and the state-space soft-lock search (see "Key Commands") after puzzle changes. The search can't see screen positions, so also keep every required pickup on-screen (the validator warns on off-canvas anchors).
+14. **Rooms that belong together follow the vent-maze recipe** — `docs/ART_GUIDE.md` → "Case Study: The Vent Maze". In short: (1) attach one approved background as a reference image to every prompt AND describe it literally in a style paragraph; (2) place every feature by its hotspot as frame fractions ("from about 20% to 70% down"), including clear floor where the character stands; (3) say "no people, no living creatures (the remains are scenery)" instead of "no characters"; (4) review the raw image with `tools/preview-hotspots.mjs --image` and refit boxes, character spot and light positions to the painting; (5) make interchangeable screens as numbered EDITS of one hero frame ("Keep EVERYTHING identical … change ONLY: 1) 2) 3)") plus an anonymity clause; (6) mirror for right-handed variants (and mirror their hotspots); (7) reuse one hotspot geometry across generic screens; (8) design the layout around the frame classes you have; (9) generate cells/maps/hints from data with scripts; (10) verify with the validator, soft-lock search and a browser walk.
+15. **Never hand-edit duplicate keys into JSON** — when applying editor exports, replace an existing `shadow`/`sprite` block instead of adding a second one. Duplicate keys parse without error and the *last* one silently wins.
+16. **Floors are open floor only** — the player is always drawn over the background, so a `walk_area` that reaches behind a table, pipe, pod or hatch lip makes him look like he is standing on it. Make every floor from a floor mask (`backgrounds/floor_masks/<view>.png`: `advkit.floors.floor_mask_from_painting` flood-fills it from seed points, with `exclude` boxes for furniture top to base; or the owner paints one) and trace it with `walk_area_from_mask` (edges about 14 screen px inside the painted floor, more sideways for a wide stance), leave exits off the floor, and prove every floor with `node tools/preview-hotspots.mjs scenario.json <view> --check --mask <mask> --clean --ghosts` (exit 1 lists every bad spot; every ghost must stand on the floor). Full rule: SCENARIO_SCHEMA → Walkable Areas; method: ART_GUIDE → Floor Masks.
+
+### Commits and branches
+
+- `main` is the default branch. Work on a short-lived branch and merge into `main` by pull request once CI (`.github/workflows/ci.yml`) is green. Never rewrite `main`'s history.
+- Commit messages follow Conventional Commits (`CONTRIBUTING.md`, template `.gitmessage`): `type(scope): imperative summary`, at most 72 characters, and a body wrapped at 72 that says why. Types: `feat fix refactor perf test docs build ci chore`. Scopes: `engine player menu editor tools advkit validator softlock harvest tilly isolation docs repo ci`.
+- Small logical commits. Before pushing, run what CI runs (CONTRIBUTING → Run it); a scenario change also needs the validator and, after a puzzle change, the soft-lock search (rule 13, Key Commands).
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| Frontend | React 19 + TypeScript 5.7 + Vite 6 | DOM rendering (positioned divs on painted backgrounds); a canvas only for ambient lighting |
+| Game engine | TypeScript `ScenarioEngine` | Pure state machine, no rendering; Vitest unit tests (`npm test`) |
+| Packages | fflate 0.8.2 | Unzips adventure packages in the browser |
+| Docs in app | marked | Renders the guides in `DocsViewer` |
+| Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | Validator, soft-lock search, build scripts, browser suites |
+| Pictures | Google Gemini (incl. Nano Banana edits) | Made by the owner from the agent's runbook prompts |
+| Voices and sound effects | ElevenLabs (Eleven v4) | Through the ElevenLabs connector; one take per line |
+
+---
+
+## Architecture
+
+**Today**: a thick client. `ScenarioEngine` runs entirely in the browser: it loads the scenario JSON, keeps all game state (flags, object states, items, view, game clock, meters, patrols, checkpoints, journal), evaluates conditions and applies effects. React renders it. No server is needed to play. Every asset URL is built by `resolveAsset()`, so a scenario plays the same from `/scenarios/<id>/`, a CDN, or a dropped `.zip` package (blob: URLs via `registerPackage()`).
+
+**Later (planned, no code yet)**: a tooling server, likely Spring Boot (validation, playtesting, editor API, save sync); the engine stays client-side. An early multiplayer WebSocket prototype in `server/` was removed in the v0.1.0 tidy-up (it is in git history). Details: `docs/ARCHITECTURE.md`, `TECHNICAL_DEEP_DIVE.md`.
+
+---
+
+## The Scenario JSON Format
+
+The complete spec is `docs/SCENARIO_SCHEMA.md`. Key concepts:
+
+### Coordinate System
+- **960x720 coordinate space**; an object's `position` is the **top-left corner** of its hotspot box. Sprite `position` is **bottom-center** (the feet).
+- Backgrounds can be any resolution (1376x768, 1920x1080 are common), drawn with `object-fit: cover` into a 960x540 viewport (`SCALE_X = 1.0`, `SCALE_Y = 0.75`).
+- **Image → JSON**: `json_x = img_x × (960 / IMG_W)`, `json_y = img_y × (720 / IMG_H)`. **Bounds**: `x + width ≤ 960`, `y + height ≤ 720`.
+
+### Building blocks
+- **Views**: screens (rooms or close-up sub-views with `back_label`), each with a background, objects, optional `walk_area` floor, character placement, sound, lighting, hints.
+- **Objects**: hotspots with interactions; optional `sprite` (animated sheet, shadow, `talk_overlay`, `fade_in`/`fade_out`), `walk_to`, `layer`.
+- **Interactions**: verb + `when` conditions → `then` effects. The **first** matching interaction wins (hints are the opposite: the **last** matching hint wins).
+- **Items** and **combinations** (two items → a new one; `consumes`, `voice`, `then`).
+- **Flags**, **object states**, **phases**, **events** (condition- or clock-triggered, edge-triggered, `one_shot`), **win/lose conditions**.
+
+### Verbs
+No verb buttons. Right-click cycles **look → move → hand → talk** (default look), each with its own pixel-art cursor (`client/src/cursors.ts`). `setting.simple_verbs` adds a smart "auto" verb (Hand if the thing answers to it, an exit if it is one, else Look). Selecting an item and clicking a thing runs `use_item` (item id, never the object id). `hand` falls back to legacy `take`. Every click gets feedback; `setting.fallbacks` (and `view.fallbacks`) give the catch-all lines in the hero's voice.
+
+### Conditions (26 types in the engine)
+`flag_is` (no `value` = `"true"`), `flag_not`, `object_state`, `has_item`, `not_has_item`, `item_count`, `view_is`, `not_in_view`, `phase_is`, `is_hiding`, `not_hiding`, `noise_above`, `noise_below`, `time_after`, `time_before` (game clock), `widget_solved`, `meter_below`, `meter_above`, `cycle_is`, `patrol_near`, `patrol_active`, `pursuer_near`, `checkpoint_is`, `killer_is` (**stub: always false**), and the composites `all_of`, `any_of`. SCENARIO_SCHEMA → Conditions has 23 table rows (meter_below/above share one) plus the two composites; 22 of them work.
+
+### Effects (44 types in the engine)
+- **Words and story**: `message` (`style`: radio, comms, telepathic; `voice`, `spoken`, `lock_input`, `journal`, `portrait`, `position`), `random_message`, `show_dialogue`, `show_closeup`, `play_cutscene` (a named `setting.cutscenes` cinematic; `wake: true` ends a prologue).
+- **State**: `set_flag` (`add`: a counter, e.g. the day number on the status chip), `set_state`, `add_item`, `remove_item`, `transform_item`, `equip_item`, `unequip_item`, `advance_phase`, `add_score`, `conditional_effect`, `delay_then` (`chain`), `sequence` (beats that wait for each other's voices, or fire `at_voice` seconds into one), `trigger_event` (**no-op**).
+- **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `move_object` (run a sprite object along a path: `seconds`/`speed`, `facing`, `hide_at_end`, `fade_out`, `then`; state jumps to the end, the player draws the run), `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path; `from_here` walks him there from wherever he stands, not at all if he is there; `front` occluder, `hide_at_end`, `then`), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`; the pose object's `exit_steps` show him getting out before a walk, presentation only), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
+- **Pressure**: `add_noise`, `set_noise`, `meter_add`, `meter_set`, `meter_transfer`, `set_checkpoint`, `clear_checkpoint`, `pursuer_divert`, `pursuer_reset`, `sense`.
+
+SCENARIO_SCHEMA → Effect Types has 43 rows (`equip_item`/`unequip_item` share one); 42 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) are counted from `TOOLBOX` in `BuildMatrix.tsx`; `node tools/check-docs.mjs` fails if its lists miss a type in `tools/schema-keys.json` or these two counts drift.
+
+### Other systems (each one line; full spec in SCENARIO_SCHEMA)
+- **Puzzle widgets**: `keypad` (glyph, text or colour keys, `reference` picture, never locks) and `rhythm` overlays; other widget types are specified but not rendered.
+- **Walking**: `walk_area` floors, `blocked`, `depth_scale` (vertical or `far_at`/`near_at`), `walk_area_variants`, arrival spots, `walk_in`, footsteps, paced motion, `look_range` (a Look on a small detail from too far walks him into range first; object, view or `setting` default, off unless set, `false` = anywhere), `talk_range` (the same for Talk: he walks up to a person first), `interaction.in_place` (a click answered where he lies, without getting him up) (→ Walkable Areas, Look range, Talk range).
+- **Characters**: sprite sets with per-set frame size, `standup`/`idle`/`walk`/`talk` conventions, `talk_overlay` mouth patches, `mouth` points, `lip_sync`, `talk_facing` (side-on or to camera for his own lines instead of his back), shadows, tether (→ Character Sprite).
+- **Game clock and patrols**: `setting.clock`, `patrols` with warnings, `warn_cue`, hiding, `on_caught` grace (→ Patrols and the game clock).
+- **Vent systems**: meters, cycles (`sync_cycle`, `frame_when`), checkpoints (Restart from…), pursuers, sensing patrols, player actions (→ Meters … Rhythm widget).
+- **Cinematics**: `setting.intro_scenes`, `setting.cutscenes`, `setting.prologue`, `setting.wake`, `enter_camera`, `camera_drift` (→ Intro Cinematic, Cutscenes and a playable prologue).
+- **Who speaks**: `message.speaker`/`show_dialogue.speaker` + `setting.speakers` (each speaker's portrait once, `variants` by condition); `advkit.voice.stamp_speakers` names recorded lines from the voice cues (→ Portraits).
+- **Derived visibility and endings**: `object.visible_with`/`visible_when` (a part that goes with another), `game_over.epilogue` (card parts by condition).
+- **Presentation**: ambient lighting and `lighting_variants`, `view.particles` (shooting stars, twinkles on the painting's own stars, drifting motes, sparks, flashes; regions, `when`, back/front layer, pixel-grid in pixel-art games, still under reduced motion), `view.cctv` and `object.screen_feed` (`power_on`: a dark screen warms up, line, static, picture), portraits, `setting.pixel_art`, subtitles (`subtitle_style` soft/band/box, `message.speaker`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
+- **Hints**: per-view `hints`, progressive, optionally voiced (the top-level timed `hints` array is not read).
+- **Testing**: `setting.dev_skip` buttons under `?dev` only (left out of packages); the soft-lock search can start from them.
+- **Passwords**: `setting.passwords` (`id`, `title`, `code`, `effects` and/or `from_dev_skip`, `reveal_when`): SNES-style codes a player types on an adventure's card (**Code**) or in the ☰ menu (**Enter a code**) to start a fresh game at a milestone, shown to him when he reaches it (banner, pinned in the journal, ☰ → Codes; remembered per adventure in localStorage). Packed (a `from_dev_skip` copied in). The opening is skipped; the effects run as a `dev_skip`'s do (`startFromPassword`). Codes: 4-12 of A-Z and 2-9, matched without case, spaces or hyphens. Every showcase has one per proven milestone (→ Passwords).
+- **Metadata for cards**: `cover` (rooms drawn as played: `advkit.cover.room_as_played`), `cover_video` (the hover loop), `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.
+
+---
+
+## Engine Implementation Status
+
+Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = Isolation), Dec 2026.
+
+### Conditions
+
+| Condition | Engine | Used by |
+|-----------|--------|---------|
+| `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `all_of`, `any_of` | Yes | H T I |
+| `time_after`, `time_before`, `cycle_is`, `patrol_near` | Yes | H I |
+| `not_in_view`, `phase_is`, `meter_above`, `patrol_active`, `pursuer_near` | Yes | H |
+| `is_hiding`, `not_hiding` | Yes | I |
+| `meter_below`, `checkpoint_is`, `widget_solved`, `item_count`, `noise_above`, `noise_below` | Yes | none |
+| `killer_is` | Stub (false) | none |
+
+### Effects
+
+| Effect | Engine | Used by |
+|--------|--------|---------|
+| `message`, `set_flag`, `set_state`, `add_item`, `remove_item`, `show_object`, `hide_object`, `set_view`, `add_score`, `conditional_effect`, `delay_then`, `play_sound`, `start_hiding`, `traverse`, `game_over` | Yes | H T I |
+| `set_animation`, `show_closeup`, `open_widget` | Yes | H T |
+| `visual_cue`, `show_dialogue`, `camera_zoom` | Yes | H I |
+| `set_character`, `transform_item`, `play_animation`, `play_cutscene`, meters (`meter_add/set/transfer`), checkpoints (`set/clear_checkpoint`), `pursuer_divert`, `pursuer_reset`, `sense`, `move_object` (the corridor cat runs off) | Yes | H |
+| `play_pose` | Yes | T |
+| `sequence` | Yes | H |
+| `stop_hiding`, `random_message` | Yes | I |
+| `add_noise`, `set_noise` (noise was cut from The Harvest), `advance_phase`, `equip_item`, `unequip_item` | Yes | none |
+| `trigger_event` | No-op | none |
+
+### Not built yet
+- **Killer AI** (the `killer` block and `killer_is`): specified in SCENARIO_SCHEMA → Killer AI; patrols, pursuers and events cover the danger the live scenarios need.
+- **Inline puzzle widgets** (dial, combination lock, toggle panel, sequence): specified, not rendered.
+- **`trigger_event`**: no-op (condition events run on their own).
+- **Steam / Workshop integration**: the package format works end to end (`pack-scenario.mjs` → Load an adventure file); publishing does not exist yet.
+
+---
+
+## Scenarios
+
+`scenarios/manifest.json` lists the three showcases; the menu shows them on the Play an adventure page with one `AdventureCard` each.
+
+| Scenario | Folder | What it is | Built by |
+|----------|--------|-----------|----------|
+| The Harvest | `scenarios/the-harvest/` | Flagship sci-fi horror (Act 1 playable, under construction) | Hand-written JSON patched by ordered scripts (`scripts/make.py`) |
+| Tilly and the Attic Door | `scenarios/tilly-and-the-attic-door/` | Kids' one-room escape, complete | Generator `scripts/build_scenario.py` |
+| Isolation | `scenarios/isolation/` | Pixel-art prison break, art in, voices in progress | Generator `scripts/build_scenario.py` |
+
+**Retired**: the fourteen older design-era scenarios (no art, old verb mappings, never in the menu) were removed in the v0.1.0 tidy-up; they remain in git history before that release. A reference one-room escape for agents lives in `.claude/skills/scenario-builder/examples/snowbound-observatory/`.
+
+---
+
+## Visual Style
+
+- **Backgrounds** in painterly games (The Harvest, Tilly) are 2D gouache in the style of 1990s Sierra King's Quest V/VI: visible brushstrokes, not photorealistic, 16:9 at 1920x1080, saturated colour even in dark scenes (shadows with blue/purple), one palette per scenario.
+- **Sprites and item icons** are VGA pixel art matching the player character, NOT painterly.
+- **Pixel-art games** (Isolation) are real 1990 VGA pixel art end to end: `setting.pixel_art`, every picture read on its own pixel grid, never averaged or resampled (ART_GUIDE → Pixel-Art Games).
+- Prompt templates, keying, sizing and placement: **`docs/ART_GUIDE.md`**. Every picture prompt ends with "no text, no numbers or labels"; for rooms say "no people, no living creatures" rather than "no characters" (rule 14).
+
+---
+
+## User Preferences
+
+- **Java backend person** with Angular/React frontend experience — stick to this stack
+- Pragmatic about security for POC — client-side state inspection is fine
+- Wants Gemini prompts that work **first try** — be extremely specific about style, palette, lighting
+- **Runbooks are complete and inline, every time** (the owner has had to repeat this): every step of an art or voice runbook stands on its own in the doc. The pictures to attach are embedded right in the step, in the order to attach them: masks, true-size references, room paintings and model sheets are uploaded into the doc. There is one complete, copy-ready prompt, never an opening, middle and closing to stitch together. The step ends with what to do with the result. Never write "the file I sent you", "the picture from Step N" or "attach what it says". When a step needs a picture that doesn't exist yet (an earlier step's result), embed it into that step as soon as it arrives. Keep a runbook to what's left: remove finished steps.
+- Repository should be BEAUTIFUL, POLISHED, ACCURATE, CONSISTENT, ROBUST
+- **Every ask of the owner carries its pictures inline, everywhere** (runbooks, reports, the dashboard, chat replies, review JSON): whenever something needs the owner (a picture, a recording, a choice), the pictures to attach are embedded right there, in the order to attach them, with one complete copy-ready prompt and what to do with the result. Never a bare file path, never "attach the room painting" without the painting. Only ask for what truly needs a human; do everything else first.
+- **Work in parallel by default (owner, Dec 2026)**: keep sub-agents running on everything that is safe in parallel (one owner per file: content/generator, art, audio, each engine feature, docs, read-only reviews and audits), check in about every 40 minutes for newly unblocked work, and route later findings to the agent that owns them. The method is written for every builder's agent in the agent guide, "Work in Parallel: Sub-agents Make It Fast", and the Build page's agent brief points to it.
+- **Next after Isolation (owner, Dec 2026): The Harvest must be built purely on the engine.** It is the showcase, and the Builder persona marked it low (5.8) because so much of it is custom: a 2.4 MB scenario.json part hand-edited and part patched in place by a dozen one-off scripts that must run in order (build_vent_maze_v6, apply_voice_pass, wire_death_sounds, wire_footsteps...), bespoke Python pipelines that live only in its scripts/ folder, and effects no other builder could reproduce from the docs. The goal: every feature the player sees is a documented schema feature (grow the engine where a scripted trick stands in for a missing feature), one generator is the source of truth (like Isolation's build_scenario.py on tools/advkit), reusable pipeline steps move into tools/advkit with tests, and a builder can read FEATURES.md and rebuild any moment from the docs alone. Start by listing every scripted patch and post-processing step and deciding for each: engine feature, advkit helper, or generator declaration. The full migration plan (script inventory, 14 engine proposals, advkit signatures, module layout, ~40 agent-days, first three steps) is `scenarios/the-harvest/ENGINE_PURITY_PLAN.md`. Known trap (fixed Dec 2026): a maze rebuild used to undo about 10 hand edits (vent items, the Keth-Vari's vent lines); they now live in vent_story_v6.py. Done so far (Dec 2026): the first floor and every whole-game part generated (`scripts/first_floor/`); E5-E8 (glow, line, foreground, wearables); no passes after the generators (the voice pass, death sounds and footsteps folded in, G3-G5); `advkit.edits`, `advkit.keying`, `advkit.wiring`.
+- **The dashboard's improvements are cards a human can act on (owner, Dec 2026)**: every "how to raise the score" row on the Adventure Progress dashboard expands into a structured card: what and where, why it raises the score (gain, effort), who does it (agent or owner), its status, and for owner asks the pictures to attach shown inline in order, one complete prompt with a one-click Copy button, and what to do with the result. Never a wall of text, never a bare file path. The review-dashboard skill writes rows in that shape.
+- **One adventure card, everywhere (owner, Dec 2026)**: every adventure (The Harvest, Tilly, Isolation, community ones, packages) is shown with the same reusable card component, the same size and layout, a rich picture, and no special-casing: the showcase is not bigger and has at most a small badge. No separate list view. Any new place that shows adventures reuses that component.
+- **Priority (Dec 2026): Isolation first.** Drive Isolation to completion and the highest rating it can reach: do every panel improvement that's worth doing without the owner, then hand the owner only what needs them, as an inline runbook.
+- **The Adventure Progress dashboard is the single source of truth for asks and ideas (owner, Dec 2026)**: every art or voice ask, and every idea the owner raises that isn't built right away, goes on the dashboard as an improvement card (owner asks with their pictures uploaded and one copy-ready prompt; ideas titled "Big idea: …"), for every scenario, besides any chat reply.
+- **Call the people who make adventures "builders"**, never "developers" (developer means engine work: the `?dev` panel, ARCHITECTURE.md).
+- **Never ship a silent game.** Stand-in music (`tools/chiptune.py`) and effects and beds (`tools/sfx.py`) go in as soon as the rooms exist; real recordings replace them file by file.
+- **When a generated picture is wrong, re-prompt; don't repair it in code.** Scripts are for keying, scaling, aligning and placing art. A wrong picture (painted background, cropped figure, extra scenery, numbers painted on, the wrong object) gets a rewritten prompt in its runbook step.
+- **Building should feel like magic; the human's part is taste, not testing.** The owner supplies pictures, sounds and choices. The agent finds every problem first: it proves the scenario can be finished, audits the script three ways, plays it through in the browser with screenshots of every state, and checks the sound, all before calling it "ready for a first look". Never hand the owner something to debug.
+- **The agent is a black box; the panel decides when it's done.** After building, run the six-persona review panel (Critic, Adventure Veteran, Casual Player, Builder, Art and Sound Director, AI Agent) on a real playthrough for three rounds, fixing between rounds, without the owner. Report with 🟢/🔴 at the top. The panel's work shows live on the Adventure Progress dashboard (https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR): update its rows as each step starts and ends. The Art and Sound Director judges above all whether every sprite looks natural in its space, and lists any sprites the space still needs as owner asks with prompts. The AI Agent (added Dec 2026, owner's request) reviews each scenario as its own next job: how close an agent with one prompt and a few pictures and sounds would get to an 8 first try, where the docs and tools would let it down, and what engine, schema, advkit or validator change would make the next scenario easier (review-dashboard skill, "The AI Agent persona"). Green means every persona says ready and the Critic gives 8 or more. Ask the owner only for pictures or recordings the agent can't make, batched into the report. Full method: the agent guide, "The Review Panel".
+- **Write the lessons down as you go.** Whatever the owner corrects, and every mistake made while building a scenario, goes into the agent guide (`.claude/skills/scenario-builder/SKILL.md`), so the next scenario doesn't repeat it. "Build Scripts: Let Code Line Up the Art" holds the art pipeline lessons from Isolation.
+- **Generators live in the repo.** A scenario's `scripts/build_scenario.py` (or similar) is its JSON's source of truth, committed from day one, never only in a scratch folder.
+- **Adventure Engine and its showcase adventures are free, forever.** When rating or reviewing (critic, player and fan reports), judge them as free games and a free tool: weigh polish, fun and how far a few minutes of effort go, not the content volume expected of a paid release.
+
+---
+
+## Current State (keep updated)
+
+Keep this section to the current truth, a page or two. Record what you did, blow by blow, at the top of **[docs/HISTORY.md](docs/HISTORY.md)** (the build log, newest first), and change this section only when the picture changes.
+
+### The showcases (Dec 2026)
+
+Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`, shown on the Adventure Progress dashboard).
+
+**The Harvest** (`scenarios/the-harvest/`, `metadata.status: "under_construction"`): the flagship sci-fi horror.
+- **Act 1** is the *Outrider*'s pilot, taken from orbit over Earth, escaping a living alien ship.
+  - **The opening** is a playable spacewalk prologue (`intro_spacewalk`, `intro_panel_closeup`), the `abduction` cutscene and the wake-up.
+  - **The first floor** is the Stasis Hold, the corridor hub, Processing Lab, Security Hub, Feeding Station, Morgue, Specimen Archive and Ventilation Shaft.
+  - **The v6 vent maze** "The Colony" has 180 generated screens in three zones: Outer Ducts, the Gut, the Purge Core.
+  - **The Airlock Bay** ends the act at the window over Earth.
+- About 198 Act 1 views and 123 points. The 40 non-`act1` views are drafts of later acts.
+- **Characters:** the hunter-drone patrol and the Curator; the Keth-Vari is telepathic, and its kindness gives the helmet.
+- **Voice:** the pilot is ElevenLabs "Brian", partly voiced. The first floor's main path is voiced (Dec 5 2026, owner's go: 71 takes, one each, Eleven v4, flow `GDohdAZOCU4LhSroxYuP`, cues in `scripts/voice_cues_upstairs.json` under the `cc_`/`pl_`/`lt_`/`sh_`/`mo_`/`sa_`/`vs_`/`combo_` ids): each room's key Looks, the puzzle payoffs, the strap-and-hook combination and the hint nudges (`H(nudge_voice=VO(...))`); Act 1 without the maze went from 87 to 158 of 687 lines voiced. The Keth-Vari conversation is fully voiced (Dec 5 2026): the pilot says each choice aloud (`pilot_keth_*`, `ASK()` in `first_floor/feeding_station.py`) and the Keth-Vari's answer waits for his line (`SEQ`/`BEAT(after_voice=True)`); still silent on it: its two looks and the shard/scalpel lines (480 characters).
+- **Panel round 8:** red, average 7.90 (round 6: 7.42). Critic 8.0, Veteran 8.3 and Casual 7.9 (both ready), Builder 7.9, Art and Sound 7.7, AI Agent 7.6 (re-reviewed; was 7.1). What holds it back is mostly the owner's: voices after the Stasis Hold, the open-vent painting, a leap-and-fall sheet.
+- **Open work:**
+  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; after the wake-up → the shaft is soft-lock-proven in three legs under the corrected event model (`make.py prove`, Dec 5 2026: the wake-up → across the gap 1.68 M states in 41 min, the gap → the override 93 k, the override → the shaft 36; all exhaustive, 0 soft-locked; no shortcut stands in for a state the player reaches); the Curator glimpse's cutscene shows the Stasis Hold live (`feed`), no baked still; the override glow, the grappling line, the hook behind the rail and the helmet are engine features (`sprite.glow`, `object.line` + `traverse.along`, `view.foreground`, wearable `anchor`), not baked art; no pass patches the built file (the voice pass's lines, the death sounds and the Gut's steps are in the generators); the art scripts key and merge edits with `advkit.keying`/`advkit.edits`; sprites lit per room (`sprite_filter`), soft steps on the living floors; the pilot walks on the standard method (`build_walk_v3.py`: four frames a direction; the side row stride, pass, stride, pass from side_try2, the reach frames dropped because they kicked the boot high in front; front and back as they were, "looks great"; `walk_speed` 107 at 6.7 fps, 9 s across the screen (Dec 5 2026: 160 at 12, then 145 at 10, were "a little too fast"; the owner asked for 2/3 of both, then the movement 10% faster), the planted boot sliding about 9 units a step: the owner put pace first; the light-leg stride is the owner's short-step redraw (`side_stride_a`); a pass on the far leg is an owner ask, `ref_pass_pose.png`); the act1 package is 45.0 MB (sprites quantized to 256 colours; budget 46 since the main-path voices, Dec 5 2026) (rounds 7-8, docs/HISTORY.md);
+  - voices for new and reworded lines: the Okafor thread (lab scrawl, both morgue looks, the shaft's bones) and the Stasis patrol warning are voiced (`VO()`/`warn_voice` in `scripts/first_floor/`); still silent: Relay's star count (needs the Relay Control voice id: "Emily" matches many library voices), the hint answers (second person), the remaining flavour lines (Hand/Talk/Move on side things), the cataloguer close-up, the maze-era rooms and the Airlock Bay; Dana (s03b, s12b), the glimpse's pod line and the Curator whisper were installed Dec 5 2026;
+  - the owner's paintings (the open corridor vent, the lab glyph screen);
+  - the side walk is four honest frames (Dec 5 2026: frame 5', the reach on the far leg, from side_try9 + side_try10); a six-frame cycle (a settle on each leg) is the next step up, not a blocker; the front row's frames 2 and 5 lack the knee patch (Gemini's drawing);
+  - floors (Dec 5 2026): every Act 1 walking room outside the v6 grid walks on a floor traced from its floor mask (`scripts/build_floor_masks.py` → `backgrounds/floor_masks/`, `scripts/floors.json`; painterly rooms declare `bounds` where the floor meets wall, pit or furniture base, since colour alone floods up the walls), proved in `make.py check`;
+  - look ranges (Dec 4 2026): 23 first-floor details walk him closer before a Look (`look_range=` in `scripts/first_floor/`, tuned so no usual spot gives a shuffle), the spacewalk and three Warren creatures are `false`;
+  - unreferenced files: done (Dec 7 2026, the owner's call: unused is trash). Old images, alternates, backups, retired takes and the stale v3 walkthrough (`walkthrough.md`, `walkthrough/`, `build_walkthrough_images.py`, `vent_maze_grid.json`) are deleted; what is left is used by `scenario.json`, read by a script, or an owner source.
+
+**Tilly and the Attic Door** (`scenarios/tilly-and-the-attic-door/`): a complete kids' one-room escape.
+- **The puzzle:** a magnet and yo-yo fish a key out of a floor crack, the key opens the toy chest, and Grandpa's drawing gives the colour code for the round door.
+- **Built by** an agent from one prompt, then polished with the owner.
+- **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
+- **Walking (Dec 2026):** on Gus's method: a six-frame cycle from four raw frames, feet planting on frames 0 and 3, `walk_speed` 130, `frame_rate` 7.5 (52 units a step, her art's own stride); `tools/playthrough/footsteps.cjs`: 48 of 48 steps on a plant frame.
+- **Source of truth:** the generator `scripts/build_scenario.py`.
+- **Panel round 11 (Dec 2026):** red, average 7.78 (Critic 7.8, Veteran 8.1, Casual 8.3, Builder 7.9, Art and Sound 7.8, AI Agent 6.8); its fixes are in docs/HISTORY.md.
+- **Panel round 12 (Dec 2026): green**, average 8.22 (Critic 8.1, Veteran 8.3, Casual 8.4, Builder 8.3, Art and Sound 8.2 on its re-review of 3211caf, AI Agent 8.0; all ready). Its agent fixes:
+  - Art and sound: Biscuit's peek is the loaf's own sheet (same scale, eyes open), the loaf keeps her eyes shut with one slow half-blink; `tilly_pet` kneels at the pouf's foot, graded to its shade, with a shadow, and the room name hides while a pose stands in its corner (`cornerCovers`); a kettle whistles downstairs once, a minute in (`make_sfx.py`, a stand-in); the lock with its reference fits 1280x720 and 1366x657 (the slots over both columns, the drawing beside the keys, scaled to fit).
+  - After the re-review: one button per colour (the panel's second yellow and blue recoloured pink and teal on the wall with `advkit.edits.recolour_dot` in `build_paint_edits.py`, and on the keypad); her petting fingers on Biscuit's ear (`tilly_pet` nudge, the loaf 8 units left).
+  - Still the owner's: the shelf reach re-prompted so the magnet shows, real foley, Grandpa's voice, the clue-line voices.
+  - Engine: an `open_widget` in a hushed chain is dropped, so a Look at the door the player has clicked past no longer opens the lock.
+  - Story: Grandpa answers (the CLINK, the door's clue, the win: subtitles until his voice is recorded, `metadata.lint.voice_pending`); the yo-yo on the shelf takes the magnet; six secret giggles (bonus stars, `max_score` 26, counted on the win card).
+  - Tools: `make.py check --strict` fails when RUNBOOK.md drifts (`advkit.runbook --check`); the validator errors on a sprite sheet whose size isn't its frames; `scripts/README.md` maps each moment to its code.
+- **The owner's poses and music (Dec 5 2026):** she stands on the toy chest and takes the magnet off the shelf (no climb-up frame yet: she appears on it) (`tilly_reach_shelf`), kneels against the pouf to scratch Biscuit's ear (`tilly_pet`), both from his sheets via `build_walkout_poses.py`; the attic theme "Attic Door Adventure" (a seamless loop) and the win music "The Secret Round Door" (40 s with the applause, under the end card; the attic theme fades as she walks out) via `scripts/make_music.py`.
+- **Voices (Dec 5 2026):** Aspyn (Eleven v4); 92 of 169 lines voiced, 59 of 131 unique (attic 42/107, close-up 17/24): the seven item answers on the soldiers, the light, the window and the armchair (flow `4Kte05dtqETafiiaTNY7`) are in.
+- **Dec 5 2026:** the owner's empty-lid repaint is in (`backgrounds/edit_raw/chest_closeup_empty_lid.webp`, merged into `sprites/lid_lining.png` by `build_lid_lining.py`); the attic music plays from the very start (owner), fading as she walks out.
+- **With the owner:** Grandpa's voice (three lines), the note and the remaining silent lines (credits), a half-open lid, real foley. All but the foley are one declared runbook: `scripts/runbook.json` → `make.py runbook` (`RUNBOOK.md`, masks and true-size references made fresh).
+
+**Isolation** (`scenarios/isolation/`; the game's title is **Blackmarsh Supermax**, "Black Marsh" for short): a four-room high-max prison break in real VGA pixel art.
+- **Built** cold from the agent guide.
+- **Rooms:** `cell`/`cell_night`, `yard`, `showers` and `chow_hall`, plus the `chase`/`chase_dark` finale.
+- **Gameplay:** a day loop on the `time` and `sched` flags, kites, a bribed guard, a drone drop and a valve-covered padlock; 34 items, 34 points, 11 deaths.
+- **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
+- **Voices:** Gus ("Jerry B."), Preacher, Dunleavy, Kroll and Shoes; 773 of 926 lines voiced (83%, Dec 5 2026). Dialogue lines hold only the speaker's words (with `speaker` and portrait; the narration became sounds); one take to re-record (Gus's whisper to Dunleavy).
+- **Source of truth:** the generator `scripts/build_scenario.py`.
+- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, 6 GB heap and an 8 M cap per segment, two at a time, about 2.5 hours); every segment exhaustive, 0 soft-locked states (Dec 6 2026, after the door visitors, walk-outs and spoken choices): the start → met Preacher 5.85 M states, → kite read 5.86 M, → plan sent 5.98 M (67-82 min each, peak 5.37 GB of the 6 GB heap), then 2.68 M, 206 k, 76 k; 20.6 M states, 2.5 hours. The game grew since Dec 4 (the first three were 1.7-1.8 M), so the cap went from 3 M to 8 M; no new shortcuts.
+- **Panel round 8 (independent, six separate reviewers):** red, average 7.73 (Critic 7.8, Veteran 8.1 ready, Casual 7.6, Builder 7.6, Art and Sound 7.6, AI Agent 7.7 on its re-review, was 6.8; round 7 was self-scored, 7.75).
+- **Round 8 agent fixes (awaiting the panel's re-review):**
+  - One hero at a time: every pose names its sprite as the hiding pose (`_one_hero`), so lying on the bunk then talking into the bowl no longer shows him twice; Kroll's torch kneels him in the dark beside the bowl, as the line says.
+  - The pipe chase is a climax: the valve wheel's roar (`valve_wheel`, `chase_cover`) covers the saw on the padlock; without it one warning stroke, then the Echo Chamber death; Kroll's "Sleep tight" pays off at the gate.
+  - The win card is about people: Abel Tate for a player who thanked him by name, Danny's letter, Shoes's saxophone or his silence; no points remark.
+  - The second book code is a puzzle (pick the book, read the verse in the Bible, count); a near miss before the Kroll insult; the opening locks input from the wake; "Tomorrow: yard/showers" in the status line and a reassurance in the bunk's prompt; Shoes suggests the step-down form; mornings at most three boxes.
+  - Idle life drawn by code (`scripts/build_idle_life.py`: dust, a moth, boots past the door gap, steam, a drip, the boiler glow); `cough_pipe` and three voice clips back on the loudness table; `make.py pack` (21 MB with `--compact-audio`, budget 24); the tour's death, pose, warning and win stops `expect` their state.
+- **Voices (Dec 4 2026):** the cell's new and reworded lines are voiced (Gus's whisper to Dunleavy, the Kroll near miss, Shoes's step-down tip, the Bible book-code lines: 10 clips, 1,405 credits); the cell is 277 of 353 lines voiced, the night cell 262 of 286; still silent there: the hints and the deaths (narration).
+- **Voices (Dec 5 2026, batch 3):** every remaining line of the cast in every room, the item descriptions and the six held takes are in (237 clips, b3_* takes cut by their alignment, 21,860 credits for Isolation in all): cell 297/374, cell_night 276/300, yard 61/78, showers 48/54, chow hall 35/52, chase 44/54, chase_dark 12/14. Still silent: the deaths and hints (narration: who voices them is the owner's call), and Ruiz, Tank and the CO (not cast: two sample voices each wait for the owner's pick). Recorded but waiting on the generator: Gus saying 24 dialogue choices aloud (`audio/voice/ch_*.mp3`, for `CH(say=)`), and "Here's your radio. Fixed." (`c_shoes_face_radio`, held in `voice_cues.json` → `held`: voicing it makes `_chain` refuse the talk, whose `shoes_return()` branches each hold two of Shoes's voiced lines). The package is 29.7 MB with `--compact-audio` against its 24 MB budget: 50 minutes of voice is 24 MB at 64 kbps alone.
+- **Post-passes into the schema (Dec 5 2026):** speakers and portraits (`setting.speakers`, `stamp_speakers`), Shoes's body and the open slot (`visible_with`), the win card (`epilogue`), his back to us (`talk_facing: "side"`); what is left of the generator's passes is `_chain` (talk sequences; `advkit.voice.talk` now has its `beat`/`hold_pose_until_end`), `_one_hero`, the nudges table and the status line.
+- **Open work:** agent: the generator's last post-passes (`_chain` → `voice.queue_lines`); owner: Gus saying his dialogue choices aloud (the choice-voice lint: 25 choices answered aloud while his question is silent; "Here's your radio. Fixed." is already a spoken choice, cue `c_shoes_face_radio`), voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), the empty marsh repainted at the rooms' pixel size (the Dec 5 picture is still on its own coarser grid, so `check-pixel-art.py` fails it; Gus and the drone are sprites over it now), the shower guards and Dunleavy from behind, Tank's portrait.
+- **The owner's Dec 5 pictures and calls:** Ruiz (portrait `portraits/ruiz.png`, writing at Tank's size), Tank standing after the near miss (`tank_stand`, until Gus leaves the hall), Gus raising his arms in the marsh (`gus_king`, `build_marsh.py`; the ending's lines now play in turn before the card); no bunk creaks when he sits or gets up (sounds removed); lying in the bunk at night the blanket and bunk give their prompt without getting him up (`interaction.in_place`); Kroll and Dunleavy have a uniform in the open slot (`kroll_body`, `dunleavy_body`, like `shoes_body`); people are talked to face to face (`talk_range` 60); Tank and Ruiz have shins under the tables (`seated_legs`); Shoes stands behind the counter (cut at the pans, the sneeze guard's rail in front: `view.foreground`). Later the same day: the shower guards are two people (`shower_dunleavy`, `shower_kroll`: own loop and hotspot; Kroll's own sheet is in since Dec 7 2026, also through the food slot); the chip counts the days ("Day 3 · Evening · …", `DayLoop(counter="day")`, never read, so the proof never sees it); the day bunk offers "Sleep, and wake up in the night." or "Sleep right through to morning." (not with the mirror on him before the shakedown); the light under the door with a guard's boots in it shows whenever a knock gets an answer (`door_waiting`); on a yard morning with something to pay him, Dunleavy's own face is at the door window instead of Shoes's (`dunleavy_waiting`, `PAY_DUE`), and the door, window, slot and tray all take the payment; the shower call, yard and chow walk-outs walk him to the door from wherever he is and stop on arrival (`traverse.from_here`; a zero-length traverse used to walk in place forever).
+
+**Menu and splash screen** (game component `menu`, reviewed in addition to the scenarios; `reviews/menu/`): the splash, the two doors and Exit, the adventure grid, the Build page and the guide reader.
+- **Panel round 1 (Dec 5 2026, one reviewer playing the six personas):** red, average 7.62 (Critic 7.6, Veteran 8.1, Casual 7.8, all three ready; Builder 7.4, Art and Sound 7.9 on its re-review, was 7.2; AI Agent 6.9).
+- **Agent work:** The Harvest's name cut to "T" on the phone menu, the door words over the paintings, keyboard focus behind open pages, the Build page's 42 vs 43 numbers and START HERE tab, the guide reader on phones, the agent guide in the reader, a cover hover loop for Tilly (The Harvest and Isolation have none yet), a menu browser suite. Done (Dec 5 2026, owner's ask): the Build page fills the screen and the agent prompt collapses (below).
+- **Owner:** done: the 16:9 gallery splash painting and the title theme "Invitation to Adventure" are the owner's (Major engine systems → Menu).
+
+### Waiting on the owner's go (Dec 2026)
+- **Every recorded voice take is installed** (Dec 5 2026). The Harvest's: glimpse_pod, curator_hold_whisper, Dana's s03b and s12b (flow `GJ71TfreIanOtAvEUos7`). Isolation's six (the win line and five payoff lines: `r_win_line`, `r_chase_*`, `r_mirror_*`), on the owner's go to fill in the voices.
+
+### Major engine systems (one line each; details in SCENARIO_SCHEMA unless noted)
+- **Scenario loading and packages**: manifest discovery, `.zip` packages (`packageLoader.ts`, `registerPackage()`), `pack-scenario.mjs` (ADVENTURE_BUILDER → Packaging and Sharing).
+- **Menu**: a splash (the title in a King's Quest-style box over the owner's 16:9 gallery painting `menu/splash.webp`, full-bleed and sharp, a soft vignette behind the box; a quiet life layer over its paintings (`GalleryLife.tsx`: effects as data in picture pixels, clipped to each frame, drawn through the same cover crop; ~30 fps, paused when hidden, a still glow under reduced motion; `?galleryDemo` brings the lightning every few seconds and exposes `__galleryAt(sec)` for recording); revealed old-title-screen style, strictly in order: block dissolve and palette fade, a self-drawing border, the title within a second, the typed line, and only when the line has finished typing (its own completion, not a timer) "Click anywhere to begin" fades in from nothing; a click finishes the reveal, the next goes on; reduced motion shows it all at once; the first click or key also takes the browser full screen, except under `?dev`/`?framed`), then two doors and Exit (the doors and foot are `inert` under the splash, a page or a notice; focus goes to the Play door after the splash, to a page's first control when it opens, back to its door when it closes); the title theme "Invitation to Adventure" (the owner's, `menu/music/`, fading back in over about 1 s whenever the menu returns from a game: menu audio is never tracked by `audioBus`, whose exit cut runs a tick after the menu mounts; mastered by `tools/make-menu-music.py` to -20 LUFS with a fade-out and 2.5 s gap so `<audio loop>` restarts cleanly, played at 0.28: heard about -31 LUFS, under the UI sounds; a showcase's `metadata.menu_audio` only if it can't load); the Build page's numbers come from `TOOLBOX` in `BuildMatrix.tsx` (`check-docs.mjs` fails if they drift from `schema-keys.json`); UI sounds on every control (`client/src/uiSound.ts`: a quiet hover tick, a harp pluck to select, a whoosh and arpeggio as a door opens, two falling notes back, a harp run on the splash's first click; made by `tools/make-menu-sfx.py` into `client/public/menu/sfx/`); the Play an adventure page, a grid of `AdventureCard`s that fills the screen (`FitBox`); Build page (two ways to build, capability map, guides; each tab scales to fill the screen with `FitBox`, three columns side by side on a desktop, the header grows with CSS `zoom`, a phone scrolls at full size; the agent prompt shows its first lines with Copy prompt and Show full prompt, which opens the whole prompt on one screen in a dialog: columns scaled to fit, its own Copy, Esc or ✕ to close); in-app guide reader; under-construction notice.
+- **Full-screen play**: scaled 16:9 picture, fading HUD, item strip/tab, soft subtitles, journal (J), ☰ menu, F for full screen; `?dev`/`?framed` keep the framed layout.
+- **Click-to-walk**: floors, exact paths, depth scaling, arrival spots, walk-in (→ Walkable Areas; `docs/WALKABLE_AREAS.md`).
+- **Characters**: sprite sets, paced walking, footsteps, lip movement (`talk_overlay`, `talk`, `mouth`; only on his own lines: another `speaker` or a portrait keeps it still, `character.name`, `message.lip_sync`), poses (`play_pose`, `traverse`, hiding poses with `exit_steps`), shadows, tether (→ Character Sprite).
+- **Dialogue and words**: `show_dialogue` with conditional choices, message styles (radio, comms, telepathic), portraits, voice clips, `lock_input`, journal, fallbacks. Timed lines (delays, events, patrol warnings, pose `then`) wait until the line being said has finished; clicks and `message.interrupt` cut in (SCENARIO_SCHEMA → Timed lines wait their turn). Talk is skippable: a click, Esc, Space or Enter skips a line, the same click again is next line, a new action drops the rest of the last action's words but never its effects; `lock_input` chains skip line by line (SCENARIO_SCHEMA → Skipping talk).
+- **Passwords**: `setting.passwords`, a code per milestone: entered from the card or ☰, revealed when reached (`engine/passwords.ts`, `PasswordScreen.tsx`; SCENARIO_SCHEMA → Passwords).
+- **Time and danger**: game clock, timed events, patrols with warnings and grace, hiding, deaths with Undo and Restart from checkpoint, meters, cycles, pursuers, sensing (→ Patrols and the game clock; Meters … Rhythm widget).
+- **Cinematics**: intro scenes, cutscenes, playable prologue, wake staging (its black hold is sound only: no HUD, tips or clicks), camera moves (`enter_camera`, `camera_drift`, `camera_zoom`), `visual_cue` (→ Intro Cinematic; Cutscenes and a playable prologue).
+- **Puzzles**: items, combinations, keypad and rhythm widgets, close-ups, hints (→ Puzzle Widgets; Hints).
+- **Presentation**: ambient lighting and variants, ambient particles (`view.particles`), CCTV feeds and live screens, pixel-art mode, score, end screens with pictures and confetti, music and room sound with fades, autoplay-safe audio (`audioBus.ts`).
+- **Quality tools**: validator, soft-lock search (layered, exact), puzzle graph, hotspot preview, visual editor (Floor tab save), shared playthrough harness, `new-scenario.mjs`, advkit (tools/README.md).
+
+---
+
+## Gotchas and procedures
+
+Know-how gathered while building. Each line was learnt the hard way (details in docs/HISTORY.md).
+
+**Engine and JSON**
+- `game_over` reads `reason` (and `title`), not `message`; the validator flags a `game_over` without `reason`.
+- `flag_is`/`flag_not` with no `value` compare against `"true"`.
+- Interactions are first-match; hints are last-match: put unconditional hints FIRST (the validator warns).
+- A Move whose `set_view`/`game_over` sits in `delay_then` or `play_pose.then` still counts as an exit (`isExit()`).
+- Duplicate JSON keys parse silently and the last wins (rule 15); scripts write canonical `json.dumps(indent=2)`.
+- `response` shorthand can't carry a voice: use `message` effects for anything voiced.
+- A timed line waits for the line being said (its voice or reading time), so never time a `delay_then` to a clip's length; engine tests that check a timed line right after another line must read `getQueuedLines()` or advance fake timers.
+- Item use matches the **item** id; a `use_item` with no `item` field never fires (it once made Act 1 unwinnable).
+- Off-canvas sprite anchors (an editor export once put one at y=-23) make pickups invisible: watch the validator's off-canvas warnings.
+- Ambient lights need numeric `pulse_speed`/`pulse_amount`, or the lighting canvas gets NaN.
+- A walk sheet needs an even number of columns (six by default) with the strides on 0 and `columns/2`: a step plays every `round(columns/2)` frames from the walk's start, so Tilly's old five-column walk put 24 of 42 steps on a settle or pass frame. Check with `tools/playthrough/footsteps.cjs`.
+
+**Scenario JSON from scripts**
+- **Isolation and Tilly**: `scenario.json` is generated by `scripts/build_scenario.py`. Edit the script, never the JSON. `make.py check --strict` fails on drift, and the editor's floor save refuses generated scenarios (`metadata.generated_by`).
+- **The Harvest**: generated in two parts, in `make.py scenario` order: `scripts/first_floor/` (`build_first_floor.py`; the opening is its `opening.py`), then `build_vent_maze_v6.py` + `vent_story_v6.py` (which also patch the seven maze-era views act1_vent_junction … act1_earth_closeup). Use `scripts/make.py`.
+  - Every line is in its final words in the generator that writes it (the pilot's tone: `scripts/voice_guide.md`); deaths declare their own sound and floors their footsteps (`advkit.wiring`). Nothing patches the built file afterwards: the voice pass, `wire_death_sounds.py` and `wire_footsteps.py` are retired.
+  - After any exits change, run `node tools/arrival-spots.mjs … --write` (`make.py maze` does).
+  - `make.py idempotence` proves a rebuild changes nothing on a temp copy and lists drift (a hand edit a rebuild would undo).
+- **The Harvest's opening**: `scripts/first_floor/opening.py` (a module like the rooms; it never reads scenario.json, and `metadata`'s words are hand-owned): its lines wait for each voice (`sequence`), never for a measured clip length, so re-mastering or re-recording a clip re-times nothing.
+- **Voice and changed lines**: a voiced line whose text changes loses its clip.
+  - The Harvest: the first floor's `VO(clip)` (`first_floor/_kit.py`) attaches a clip once it is installed; re-record a reworded line under a new clip name.
+  - Isolation: `build_scenario.py` attaches voices by exact text from `audio/voice/voices.json`.
+- The Harvest's card numbers (screens, paintings, voiced lines, deaths, points) are counted from scenario.json. Recount them when Act 1 changes.
+
+**Art**
+- Never install a Nano Banana edit as is: it re-renders every pixel softer (the Stasis Hold lost ~70% of its sharpness). Make a magenta mask ("repaint ONLY the magenta area") and merge only the edited area into the original with `advkit.edits` (`merge()`; The Harvest's `scripts/merge_bg_edit.py` is its command line). Edits that come back as screenshots, crops or rescaled are aligned by it.
+- Gemini paints prompt numbering ("1) 2) 3)") onto walls as labels: write room prompts as plain sentences and say no numbers or labels.
+- A wrong picture gets a re-prompt in its runbook step, not a code repair (User Preferences).
+- `clean_player_sprites.py` reads `sprites/source/` (never written); re-run `build_talk_sheet.py` and `build_helmet_anchors.py` after it. Keep originals in `source/` whenever a script edits a sheet.
+- Depth, glows, ropes and worn things are engine features, not baked art: `view.foreground` (the painting in front of sprites), `sprite.glow`, `object.line` + `traverse.along`, `wearable.anchor` (SCENARIO_SCHEMA). The Harvest's morgue rail, override button, grappling line and helmet use them.
+- Pixel art (Isolation): find the picture's own grid with `tools/advkit/pixgrid.py` (Isolation keeps its own `scripts/pixgrid.py`, same functions) and read cell centres. Never average or resample, never use non-integer scaling (no `depth_scale`), and crop edits rather than resizing them.
+- Pixel-art games scale with CSS `zoom`, not `transform: scale()`: real GPUs blur a transformed stage, but headless test browsers render in software and look crisp, so screenshots hide the bug.
+- True-size reference pictures attached to pose prompts are the single biggest fix for sprites that don't fit (agent guide, The Showcase Recipe).
+
+**Sound and voice**
+- ElevenLabs: use the connector, not the API key. One take per line. Test a small set before a big batch. Use Eleven v4 with acting cues.
+  - Keep the cues in the scenario's `voice_cues*.json`.
+  - Install takes with `tools/advkit/voice.py` (a takes file → trimmed, -16 LUFS clips and `audio/voice/voices.json`; attach by exact text, `voice.talk` for lines that follow lines, `--report` for what lost its voice), or a scenario's older installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Isolation's `install_voice.py`.
+- Loudness: one table, `tools/advkit/audio.py` `TARGETS` (the agent guide, Sound and Voices): voices -16 LUFS, effects about -18, room beds about -20 alone (about -30 under music, so the music leads), footsteps -24, radio Control lines -25.5, each checked as heard (file LUFS + the player's playback volume) by `python3 tools/advkit/audio.py --check scenario.json`. Master with `advkit.audio.master` (measure → gain → limiter). ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips.
+- Placeholder generators (`make_intro_placeholders.py`, `make_placeholder_assets.py`) never overwrite a real clip.
+- Never ship a silent game: stand-in music and beds go in with the rooms.
+- `.gitignore` once hid `audio/voice/*.mp3`, so finished clips never reached GitHub. The validator now errors on any used file that git ignores.
+
+**Proving and testing**
+- Run the validator before every commit that touches a scenario, and the soft-lock search after any puzzle change (rule 13).
+- What the soft-lock search assumes:
+  - Patrols and pursuers are off.
+  - Cycles sit on their first phase.
+  - Meters are part of the state; `--ignore-meters` is sound only when running out only kills.
+  - Delays apply at once.
+  - Events run after every move, as in the game; whether each has fired is part of the state.
+  - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
+- Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation's six segments are exhaustive under `--max 8000000` with a 6 GB heap and `--jobs 2` (the first three 5.7 M states each, peak 4.35 GB; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked; `--emit-skip` writes route-neutral ones).
+- A proof longer than one run: `--cache` skips segments whose logic is unchanged (rewording, voices and art re-prove nothing), `--time-budget` stops cleanly (no resume), and `--profile`/`--compare` name the variable that grew. Never raise a cap without naming it (agent guide → A proof bigger than one run).
+- `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
+- Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
+- The Harvest's browser suites built on its `scripts/playthrough/lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
+- When the schema grows, add the new effect or condition to `EFFECTS`/`CONDITIONS` in `BuildMatrix.tsx` (and `PLANNED` if it doesn't work yet); the menu's numbers follow, and `check-docs.mjs` says what is missing.
+- The menu has its own browser suite: `node tools/playthrough/menu.cjs [out-dir]` (splash order, doors, keyboard focus, Build tabs, the prompt, the guide reader, phone widths, the theme; exit 1 on a failure).
+
+---
+
+## Links
+
+The claude.ai artifact links below are private to the owner's account; they don't open for anyone else, so never put them in public-facing docs such as README.md.
+
+- **Adventure Progress dashboard** (live; the single source of truth for asks and ideas; one tile per **game component**: the three scenarios and the menu and splash screen): https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR
+- Agent guide: `.claude/skills/scenario-builder/SKILL.md`; review panel: `.claude/skills/review-dashboard/SKILL.md`.
+- The Harvest:
+  - Demo Review and Road to Steam: https://claude.ai/artifact/82KynswwCry6H9nfqSfLPa
+  - Intro and Upstairs Review: https://claude.ai/artifact/7D6RzhtWMWtqgVZLxULgMw
+  - Voice Line Coverage: https://claude.ai/artifact/JqKYh73BYHBCpGNrPkce6K
+  - Item compendium: https://claude.ai/artifact/9Zw5Tx8D9GitG6uGVvZ9Tt
+  - Danger, NPCs and cohesion runbook (planned, not built): https://claude.ai/artifact/Rkhqx4PUmVAJ62ea9GHPd1
+  - Keth-Vari Conversation Audit: https://claude.ai/artifact/Bg4rm4PVMmLYX1xbA5mdpS
+  - Vent maze v6 design: https://claude.ai/artifact/TXbhA8E6UQGPiDsts5uGkS
+  - Vent experiments: https://claude.ai/artifact/YJivYneXFMMHZ27GnUvmtk
+  - Interactive maze map: https://claude.ai/artifact/GQf44LikYYCK5Knym4wD5Y
+  - Vent art runbook (done): https://claude.ai/artifact/JQe264zrFkqZt9GrvpFzgz
+  - Main floor art audit: https://claude.ai/artifact/EjySHGL6gksKUqwvBgYwop
+  - Immersion Audit: https://claude.ai/artifact/8JSJXC4gkyL7wdMTZT9PCJ
+  - Opening evaluations and beat sheet: https://claude.ai/artifact/2XATpinTPuh4rFEWwD5hmh
+  - Opening audit and lines: https://claude.ai/artifact/SiEA3DpzQVEwJeC2DDuUkP
+  - Pilot walk runbook (Black Marsh method, current): https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp
+  - Walk-cycle prompts (old): https://claude.ai/artifact/Kef2CWvJ1L8t5NwdNqTrfe
+- Isolation design doc and runbook: https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN
+- Blackmarsh art runbook (the bunk poses and Kroll's full body, both done): https://claude.ai/artifact/Tf5GLPdW8aG5qNwWQ6ajuK
+- Menus and Tilly four-reviewer review: https://claude.ai/artifact/8FT87WBuBvrSASkkXF1rUd
+- Superseded docs are kept in docs/HISTORY.md: the v5 maze, the old intro brief.
+
+---
+
+## Key Commands
+
+```bash
+# Dev server (menu, games, /editor.html, /?docs=builder); scenarios served at /scenarios/<id>/scenario.json
+cd client && npm run dev            # http://localhost:5173  (?play=<id>, ?dev, ?skipIntro, ?view=<id>, ?framed, ?noPatrols)
+
+# Type check (client/tsconfig.json only has project references, so plain `tsc --noEmit` checks nothing)
+cd client && npx tsc -b
+
+# Unit tests (engine, walking, package loader, subtitles, talk overlays)
+cd client && npm test
+python3 -m pytest tools/advkit                 # advkit build kit
+node --test tools/test/*.test.mjs              # soft-lock search (milestones, hint trail), docs and validator lints
+```
+
+### Validate a scenario (run before every commit that touches scenario.json)
+```bash
+node tools/validate-scenario.mjs scenarios/isolation/scenario.json
+node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
+node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
+node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6 --showcase   # the gate `make.py check` fails on: 0 errors
+```
+Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item` without `item`, object ids used as item ids, unknown item/object/view references, ambient lights missing numeric fields, missing asset files, a line whose voice was recorded for other words (`audio/voice/voices.json`), a `depth_scale` in a pixel-art game, deaths in a `metadata.audience: "young"` game, a bad password (`tools/lint/passwords.mjs`: a code outside 4-12 of A-Z and 2-9, two codes the same, an id twice, a `from_dev_skip` naming no shortcut, no state; its effects and `reveal_when` are checked like any others). Warnings: `dev_skip` milestones but no `setting.passwords`, a password never revealed or starting from a shortcut's tester lines, off-canvas hotspots/sprite anchors, items required but never granted, flags read but never set, unconditional hints after conditional ones, unreferenced files and unused `audio/voice/` clips, voiced lines cut off by the next line, state changes in chained delays, off-grid pixel-art sprites; and the lint modules in `tools/lint/` (tests `node --test tools/test/lint.test.mjs`): unknown keys and effect/condition types (`tools/schema-keys.json`, built from types.ts: run `node tools/lint/schema-keys.mjs` after changing types.ts), exits that answer different verbs, a fair hunt (a hiding spot that answers the patrol or a way out of every room it sweeps, `warn_seconds` ≥ 6, a `patrol_near` hint, a first-catch grace), names used before the hero can know them (opt-in `metadata.lint.reveals`), `play_pose` sprites off the hero's size (20%) or spot (30 units), speakers with no portrait in a game that shows portraits (`metadata.lint.no_portrait` exempts the hero), a face sprite under about 24 units tall or wide whose character speaks a line with no portrait (`face-size`), a character described against what the game shows (opt-in `metadata.lint.characters`: `{keth: {names, objects, forbid: ['four-armed']}}`), sprites not lit like their room (brighter than the painting behind them, or the opposite colour cast, through `sprite_filter`), look ranges once a scenario uses them (small details with none, big things that inherit one), stand spots (`stand-spot`: where he ends up for every Hand/use in a walking view, the engine's own `getApproach`: his figure over a quarter of a sprite at his depth (on the cat), more than 2 figure widths from the hotspot, or facing up as he says his first line with no `set_character` facing before it; summarised per view, `metadata.lint.stand_spot` accepts one; see them with `preview-hotspots.mjs <scenario> <view> --stands`), an animated sprite a click hides with nothing to carry it off (`vanish`: no `move_object`, `play_animation`, sprite `fade_out` or swap; pickups and poses skipped; `metadata.lint.vanish`), a `delay_then` exactly as long as a `traverse`/`play_pose` beside it (`delay-after-pose`: put the effects in the pose's `then`). Grants and flag sets are read from the whole file, so `--exclude` never turns an item granted in a left-out view into "never granted". `--showcase` adds the showcase bar (agent guide → Validate and Prove Solvable), a line that says the room changed when nothing in the room's picture shows it (`words-picture`: change phrases, "goes dark", "swings open", "glows brighter", "is now empty", "has opened", not bare words; a Look or entry line gated on a flag nothing in the picture reads, or an action whose own line says the thing changes while it draws nothing; `metadata.lint.change_words` replaces the phrases, `words_picture` accepts a flag, object or event), and runs `check-pixel-art.py` and `advkit/audio.py --check` as errors (`--no-media` skips them; the loudness pass reads `comms` as the hero's own voice and `radio` as a radio line, and measures clips under 1.2 s looped too), and prints the Showcase Recipe as a pass/fail/by-eye checklist (`tools/lint/showcase-checklist.mjs`) and the item coverage (`tools/lint/item-coverage.mjs`: per item, the things in rooms where it can be held that answer it only with the generic fallback; coverage %, the least-covered items; warns under 70% in a one-room game and on any opt-in `metadata.lint.item_affinity` pair (`{magnet: ['lantern']}`) with no `use_item`; alone: `node tools/lint/item-coverage.mjs <scenario.json> [--views p] [--exclude p] [--all]`; `script_dump.py` ends with the matrix). `--exclude p[,p]` leaves views starting with a prefix out of every scoped check (lints, showcase bar, loudness pass, checklist, item coverage). Also: `python3 tools/check-pixel-art.py <scenario.json>` (pixel-art crispness), `python3 tools/advkit/voice.py --report <scenario.json> [--views p] [--exclude p[,p]]` (voiced/total per room; no `voices.json` needed), `node tools/preview-hotspots.mjs <scenario.json> <view> --check --mask <floor mask>`, `node tools/check-docs.mjs`.
+
+### Rebuild, check and prove a showcase (one command each)
+```bash
+python3 scenarios/isolation/scripts/make.py all                 # art, audio, scenario, check, prove; also: play, check --strict
+python3 scenarios/tilly-and-the-attic-door/scripts/make.py all  # art, audio, scenario, check, prove; also: repro, pack, play, check --strict
+python3 scenarios/the-harvest/scripts/make.py all               # art, audio, first floor (with the opening), maze, check (fails on a showcase error in Act 1 without the v6 maze), prove (not play)
+python3 scenarios/the-harvest/scripts/make.py scenario          # build_first_floor (with the opening) → build_vent_maze_v6 → arrival-spots
+python3 scenarios/the-harvest/scripts/make.py first_floor       # scripts/first_floor/ incl. opening.py (its lines wait for each voice; `audio` masters the clips)
+python3 scenarios/the-harvest/scripts/make.py idempotence       # scenario steps twice on a temp COPY: the 2nd run must change nothing; lists drift
+```
+Each `scripts/README.md` says what every script reads and writes.
+
+### Browser checks (dev server running)
+```bash
+node scenarios/the-harvest/scripts/playthrough/run-all.cjs      # every Harvest suite (regression, intro, alarm, rope, prisoner, features, guard, patrol, walk, vents, full); --package plays the packed zip
+node tools/playthrough/play.cjs <scenario-id> <out-dir>         # shared harness: plays scripts/playthrough/route.json, exits 1 unless it wins
+node tools/playthrough/tour.cjs <scenario-id> <out-dir>         # screenshots of every stop in tour.json
+node tools/playthrough/footsteps.cjs <scenario-id> [view]       # every footstep against the walk frame on screen; exits 1 if one lands off a plant frame
+node tools/check-package-in-browser.cjs packages/<id>.zip       # a package plays from blob: URLs
+node tools/playthrough/menu.cjs [out-dir]                       # the menu and splash: order of the reveal, doors, keyboard, Build page, guide reader, phones
+```
+
+### Art and floors
+```bash
+node tools/preview-hotspots.mjs scenarios/the-harvest/scenario.json act1_vent_junction --out /tmp/junction.png
+node tools/preview-hotspots.mjs scenarios/the-harvest/scenario.json act1_vent_junction --image ~/Downloads/new.webp   # a raw picture before installing it
+node tools/preview-hotspots.mjs scenarios/<id>/scenario.json <view> --clean --ghosts                                 # check a floor (rule 16)
+node tools/arrival-spots.mjs scenarios/the-harvest/scenario.json --views act1 --write                                # after adding or moving doors/floors
+```
+Preview colours: gold = object, blue = nav, green = sprite anchor and box (dashed if hidden), red = character footprint.
+
+### The vent maze (v6) by hand
+`make.py maze` runs these; by hand the order is:
+```bash
+python3 scenarios/the-harvest/scripts/augment_vent_maze_v6.py                                   # only after re-running design_vent_maze_v6.py
+python3 scenarios/the-harvest/scripts/build_vent_maze_v6.py scenarios/the-harvest/scenario.json # regenerates every act1_v6_* view and v6_* object
+node tools/arrival-spots.mjs scenarios/the-harvest/scenario.json --views act1 --write
+cd scenarios/the-harvest && python3 scripts/draw_player_map_v6.py; python3 scripts/build_vent_sprites_v6.py; python3 scripts/make_vent_audio_v6.py   # map, art, stand-in audio when they change
+```
+
+### New scenario, package, puzzle graph
+```bash
+node tools/new-scenario.mjs <id> --title "My Adventure" [--generated]   # scaffold (+ manifest entry)
+node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door         # packages/<id>.zip; --lossy, --compact-audio, --report --list, --budget N
+node tools/pack-scenario.mjs scenarios/the-harvest --views act1 --budget 100
+node tools/puzzle-graph.mjs scenarios/<id>/scenario.json --out puzzle-graph.md   # --all for every step
+```
+
+### Soft-lock analysis
+```bash
+# Exhaustive search with the real engine: soft-locked states, the action that doomed them, shortest win, reachable deaths
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win
+#   --goal flag:x=true | view:<id> | state:<obj>!=<state>   --views <prefix>  --exclude <prefix>  --max N
+#   --from-dev-skip --dev-skip N (start from a setting.dev_skip entry)  --then '<effects JSON>'  --ignore-meters  --no-layers
+#   --goal skip:N (the state dev_skip N sets up)  --fair-keypads (a code only after its clue)  --summary-json <file>
+#   --from-password <id> (start from a setting.passwords state, built as the player gets it: prove a code)
+
+# Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
+#   --cache <file>: skip a segment whose logic fingerprint matches a past exhaustive pass ("cached (proved <date>)"; make.py prove passes it)
+#   --time-budget <s>: stop each segment cleanly (partial report, stats in --summary-json; exit 3 if one ran out of time; no resume)
+#   --profile / --compare <old summary.json>: the variables with the most values, and which grew (name it before raising --max)
+
+# A big proof's helpers (agent guide → A proof bigger than one run)
+node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal flag:x=true --emit-skip "Skip: x"   # a route-neutral dev_skip entry for the goal
+node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win --emit-route route.json          # the shortest win as play.cjs route steps
+
+# Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
+node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones
+```
+The search runs layer by layer over one-way variables (exact, and about 10x less memory than a plain search; `--no-layers` cross-checks it), so time, not memory, is the limit. Three exact reductions are on by default: first-time flags (warnings, first lines, also those said on the way through a door, a choice offered until taken) are folded, open dialogues and keypads are inlined instead of kept as states, and retired variables (a flag, object state or item whose every read that counts is behind a guard that can't come back, or comes back only after a move sets it again) are fixed to one value (`--no-fold`, `--no-inline`, `--no-retire` cross-check them; Isolation's drop day → win went from 1.88 M states to 37.5 k with the first two, 35.8 k with all three, the same answers and shortest win). A day loop's clock (`time`, `sched`) can't be merged exactly: no two states on different days were equivalent in a full bisimulation of an 818 k-state segment (docs/HISTORY.md, Dec 4 2026). Flags nothing reads never enter the state. Moves are also not run twice (partial-order reduction, on by default): a move that commutes with the move that reached a state (the engine's reads and writes are recorded as it runs; neither touches what the other reads or writes, nor the room, a dialogue, an event or a guard) is read off its sibling instead of run. Only the running is skipped, never an edge, so the output is the plain search's line for line; the state count doesn't drop, the time does (Isolation: 52-57% of moves skipped per segment, 22-35% less search time; `--no-por` switches it off, `--check-por` runs the skipped moves too and stops on any mismatch). Events are part of the state, so a one_shot event fires in every branch that reaches it (before Dec 5 2026 every engine shared one record, so it fired in the first branch only); only the bit the engine reads is kept, "fired" for a one_shot event and "trigger held" for a repeatable one (exact; `--keep-event-bits` keeps both: The Harvest's gap → override 181,610 states against 93,322, the same answers). Run it after any change that adds `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, gated navigation or dialogue choices.
+
+The Harvest's milestones (`make.py prove` runs the maze zones):
+```bash
+N="node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --from-dev-skip --ignore-meters"
+$N --then '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_view","view":"act1_vent_junction"}]' --goal view:act1_v6_warren   # Outer Ducts
+$N --dev-skip 1 --goal flag:in_core=true          # the Gut
+$N --dev-skip 2 --goal view:act1_airlock_bay      # the Purge Core
+F="node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6"
+node --max-old-space-size=3500 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6 --ignore-meters \
+  --from-dev-skip --dev-skip 3 --goal skip:4 --max 4000000                       # after the wake-up → across the gap, one leg (exhaustive: 1.68 M states, 0 soft-locked, a 15-action win, ~41 min)
+$F --from-dev-skip --dev-skip 4 --goal flag:security_locks_overridden=true       # across the gap → override (exhaustive, 0 soft-locked)
+$F --from-dev-skip --dev-skip 5 --goal view:act1_ventilation_shaft               # after the override → the shaft (exhaustive, 0 soft-locked)
+```
+Latest results per milestone are in docs/HISTORY.md and the review files.
+
+---
+
+## Roadmap
+
+1. The showcases to green on the review panel (see the dashboard): The Harvest's first-floor generator and engine-purity migration (`scenarios/the-harvest/ENGINE_PURITY_PLAN.md`), Isolation's remaining art and voices, Tilly's last two pictures.
+2. Inline puzzle widgets (dial, combination lock, toggle panel, sequence).
+3. Killer AI state machine (or retire it from the schema in favour of patrols and pursuers).
+4. Steam release and Workshop publishing on top of the package format.
+5. A tooling server, likely Spring Boot (validation, editor API, save sync): planned, not started.

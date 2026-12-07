@@ -1,0 +1,234 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import type { KeypadKey, PuzzleWidget, WidgetSubmitResult } from '../engine/types';
+import { resolveAsset } from '../engine/assetResolver';
+
+interface KeypadWidgetProps {
+  widget: PuzzleWidget;
+  scenarioId: string;
+  onKeyPress: () => void;
+  onSubmit: (entry: string[]) => WidgetSubmitResult;
+  onClose: () => void;
+  /** Plays a key's sound or the fail sound (a setting.sounds key or a file path). */
+  playSound?: (sound: string) => void;
+  /** config.reference's picture when its conditions hold (the player has the clue with them). */
+  referenceImage?: string;
+}
+
+const normalize = (k: string | KeypadKey): KeypadKey => (typeof k === 'string' ? { value: k, label: k } : k);
+
+export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound, referenceImage }: KeypadWidgetProps) {
+  const cfg = widget.config;
+  const keys = (cfg.keys ?? []).map(normalize);
+  const sol = cfg.solution;
+  const length = cfg.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
+  const [entry, setEntry] = useState<string[]>([]);
+  const [pressed, setPressed] = useState<KeypadKey[]>([]);   // the keys themselves (two keys may share a value)
+  const wood = cfg.look === 'wood';
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [flash, setFlash] = useState(false);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [lit, setLit] = useState<{ value: string; seq: number } | null>(null);   // keys sharing the pressed key's value glow together
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const byValue = (v: string) => keys.find((k) => k.value === v);
+
+  // The whole panel always fits the window: with a reference picture on a landscape screen it sits beside the keys
+  // (stacked above them, a 1280x720 laptop cut off the title and the buttons), and whatever is still too big is
+  // scaled down to fit (a phone, a short window).
+  const panelRef = useRef<HTMLDivElement>(null);
+  const landscape = () => typeof window !== 'undefined' && window.innerWidth > window.innerHeight * 1.15;
+  const [wide, setWide] = useState(landscape);
+  const [fit, setFit] = useState(1);
+  useLayoutEffect(() => {
+    const p = panelRef.current;
+    if (!p) return;
+    const measure = () => {
+      setWide(landscape());
+      const s = Math.min(1, (window.innerHeight - 24) / Math.max(1, p.offsetHeight), (window.innerWidth - 24) / Math.max(1, p.offsetWidth));
+      setFit((f) => (Math.abs(f - s) < 0.005 ? f : s));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(p);
+    window.addEventListener('resize', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, [referenceImage]);
+  const side = !!referenceImage && wide;
+
+  const press = (k: KeypadKey) => {
+    if (entry.length >= length) return;
+    onKeyPress();
+    const keySound = k.sound ?? cfg.press_sound;
+    if (keySound) playSound?.(keySound);
+    setLit((l) => ({ value: k.value, seq: (l?.seq ?? 0) + 1 }));
+    const next = [...entry, k.value];
+    setEntry(next);
+    setPressed((p) => [...p, k]);
+    setFeedback(null);
+    if (next.length === length) {
+      setTimeout(() => {
+        const result = onSubmit(next);
+        if (!result.solved) {
+          if (cfg.fail_sound) playSound?.(cfg.fail_sound);
+          setFeedback(result.feedback ?? 'Nothing happens.');
+          setFlash(true);
+          setTimeout(() => { setFlash(false); setEntry([]); setPressed([]); }, 450);
+        }
+      }, 250);
+    }
+  };
+
+  const renderGlyph = (k: KeypadKey | undefined, size: number) =>
+    k?.color ? (
+      <span style={{ width: size * 0.82, height: size * 0.82, borderRadius: '50%', pointerEvents: 'none',
+        background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 28%), ${k.color}`,
+        boxShadow: 'inset 0 -4px 6px rgba(0,0,0,0.28), 0 2px 3px rgba(0,0,0,0.35)', border: '2px solid rgba(60,35,15,0.55)' }} />
+    ) : k?.image ? (
+      <img src={resolveAsset(scenarioId, k.image)} alt={k.label ?? k.value} style={{ width: size, height: size, objectFit: 'contain', pointerEvents: 'none' }} />
+    ) : (
+      <span style={{ fontSize: size * 0.45 }}>{k?.label ?? k?.value}</span>
+    );
+
+  const reference = referenceImage && (
+    <img data-keypad-reference src={resolveAsset(scenarioId, referenceImage)} alt="" style={{ ...styles.reference, ...(side ? styles.referenceSide : {}) }} />
+  );
+  const slots = (
+    <>
+      <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
+        {Array.from({ length }).map((_, i) => (
+          <div key={i} style={{ ...styles.slot, ...(wood ? woodStyles.slot : {}) }}>{entry[i] !== undefined && renderGlyph(pressed[i] ?? byValue(entry[i]), 44)}</div>
+        ))}
+      </div>
+      <div style={styles.feedback}>{feedback ?? '\u00a0'}</div>
+    </>
+  );
+  const grid = (
+    <>
+      <div style={{ ...styles.grid, ...(side ? styles.gridSide : {}), gridTemplateColumns: `repeat(${cfg.columns ?? 4}, 76px)` }}>
+        {keys.map((k, i) => (
+          <button
+            key={`${k.value}-${i}`}
+            title={k.label ?? k.value}
+            aria-label={k.label ?? k.value}
+            data-key={k.value}
+            data-key-lit={lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? lit.seq : undefined}
+            style={{ ...styles.key, ...(wood ? woodStyles.key : {}), ...(hovered === i ? (wood ? woodStyles.keyHover : styles.keyHover) : {}),
+              ...(lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? { animation: `ae-key-twin-${lit!.seq % 2} 0.7s ease-out` } : {}) }}
+            onMouseEnter={() => setHovered(i)}
+            onMouseLeave={() => setHovered(null)}
+            onClick={() => press(k)}
+          >
+            {renderGlyph(k, 56)}
+          </button>
+        ))}
+      </div>
+
+      <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')}</style>
+    </>
+  );
+  const actions = (
+      <div style={styles.actions}>
+        <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
+        <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
+      </div>
+  );
+
+  return (
+    <div style={styles.backdrop} onClick={onClose}>
+      <div ref={panelRef} data-keypad-look={wood ? 'wood' : 'console'} data-keypad-layout={side ? 'side' : 'stack'} data-keypad-fit={fit.toFixed(2)}
+        style={{ ...styles.panel, ...(wood ? woodStyles.panel : {}), ...(fit < 1 ? { transform: `scale(${fit})` } : {}) }} onClick={(e) => e.stopPropagation()}>
+        {cfg.title && <div style={{ ...styles.title, ...(wood ? woodStyles.title : {}) }}>{cfg.title}</div>}
+        {cfg.prompt && <div style={{ ...styles.prompt, ...(wood ? woodStyles.prompt : {}) }}>{cfg.prompt}</div>}
+        {side ? (
+          // the answer slots centred over both columns, then the picture beside the keys (as tall as they are),
+          // then the actions: no empty quarter (round 12 re-review: the picture sat low left, the slots high right)
+          <>
+            {slots}
+            <div style={styles.sideRow}>
+              {reference}
+              {grid}
+            </div>
+            {actions}
+          </>
+        ) : (
+          <>
+            {reference}
+            {slots}
+            {grid}
+            {actions}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const styles: Record<string, CSSProperties> = {
+  reference: { width: '230px', maxWidth: '70vw', margin: '2px 0 12px', borderRadius: '8px', boxShadow: '0 3px 10px rgba(0,0,0,0.4)', pointerEvents: 'none' },
+  // beside the keys (a landscape window): bigger, since it has the panel's height to itself
+  referenceSide: { width: '360px', maxWidth: '34vw', margin: '0', alignSelf: 'center' },
+  sideRow: { display: 'flex', alignItems: 'center', gap: '28px', margin: '4px 0 14px' },
+  gridSide: { margin: '0' },
+  actionIcon: { fontSize: '1.35em', lineHeight: 1, verticalAlign: '-0.12em', marginRight: '4px' },
+  backdrop: {
+    position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.84)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50,
+    // dark enough that only the lock reads (no tip boxes or room detail showing through)
+  },
+  panel: {
+    background: 'radial-gradient(ellipse at 50% 0%, #22302c 0%, #141a18 60%, #0d100f 100%)',
+    border: '2px solid #2f4a42', borderRadius: '14px', padding: '22px 28px 18px',
+    boxShadow: '0 0 50px rgba(80, 220, 190, 0.12), inset 0 0 30px rgba(0, 0, 0, 0.6)',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '380px',
+  },
+  title: { fontFamily: 'Georgia, serif', color: '#c0a030', letterSpacing: '3px', fontSize: '15px', textTransform: 'uppercase' },
+  prompt: { color: '#9fb3ab', fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: '14px', margin: '6px 0 14px', maxWidth: '340px', textAlign: 'center' },
+  display: {
+    display: 'flex', gap: '10px', padding: '10px 14px', borderRadius: '10px',
+    background: '#071311', border: '1px solid #1f3d36', boxShadow: 'inset 0 0 14px rgba(70, 220, 180, 0.15)',
+    transition: 'background 0.15s, box-shadow 0.15s',
+  },
+  displayFail: { background: '#2a0c0c', boxShadow: 'inset 0 0 18px rgba(255, 60, 60, 0.45)' },
+  slot: {
+    width: '54px', height: '54px', borderRadius: '6px', background: 'rgba(40, 80, 70, 0.25)',
+    border: '1px solid #234a40', display: 'flex', alignItems: 'center', justifyContent: 'center',
+  },
+  feedback: { color: '#e07a5f', fontFamily: 'Georgia, serif', fontSize: '19px', minHeight: '26px', margin: '8px 0 6px', textAlign: 'center', maxWidth: '360px', textShadow: '0 1px 2px rgba(0,0,0,0.5)' },
+  grid: { display: 'grid', gap: '10px', margin: '4px 0 14px' },
+  key: {
+    width: '76px', height: '76px', borderRadius: '12px', cursor: 'pointer', padding: 0,
+    background: 'radial-gradient(circle at 40% 30%, #4a4e4c 0%, #2c302f 70%, #1e2120 100%)',
+    border: '1px solid #151817', boxShadow: '0 3px 0 #0b0d0c, inset 0 1px 0 rgba(255,255,255,0.08)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8ff0d6',
+  },
+  keyHover: { boxShadow: '0 3px 0 #0b0d0c, 0 0 14px rgba(110, 240, 200, 0.35), inset 0 1px 0 rgba(255,255,255,0.1)' },
+  actions: { display: 'flex', gap: '12px' },
+  action: {
+    background: 'transparent', color: '#c0a030', border: '1px solid rgba(192,160,48,0.4)', borderRadius: '4px',
+    padding: '6px 14px', fontFamily: 'Georgia, serif', letterSpacing: '1px', cursor: 'pointer',
+  },
+};
+
+/** look: "wood": a warm wooden panel with a cream face, for storybook rooms. */
+const woodStyles: Record<string, CSSProperties> = {
+  panel: {
+    background: 'linear-gradient(180deg, #8a5a34 0%, #6e4426 55%, #5a3620 100%)',
+    border: '3px solid #c9a24a', boxShadow: '0 0 40px rgba(255, 200, 120, 0.18), inset 0 0 24px rgba(40, 20, 5, 0.55)',
+  },
+  title: { color: '#ffe7a8' },
+  prompt: { color: '#f3dcb8' },
+  display: { background: '#e9dcc2', border: '2px solid #a07a3c', boxShadow: 'inset 0 2px 8px rgba(80, 50, 20, 0.35)' },
+  slot: { background: 'rgba(160, 120, 70, 0.18)', border: '1px solid #b8955a' },
+  feedback: { color: '#ffe0a0' },
+  key: {
+    background: 'radial-gradient(circle at 40% 30%, #efe3c8 0%, #d9c7a3 70%, #c4ad84 100%)',
+    border: '1px solid #8c6a3a', boxShadow: '0 3px 0 #4a2e18, inset 0 1px 0 rgba(255,255,255,0.5)', color: '#4a2e18',
+  },
+  keyHover: { boxShadow: '0 3px 0 #4a2e18, 0 0 16px rgba(255, 220, 140, 0.6), inset 0 1px 0 rgba(255,255,255,0.5)' },
+  action: { color: '#ffe7a8', border: '1px solid rgba(255, 231, 168, 0.5)' },
+};

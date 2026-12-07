@@ -1,0 +1,181 @@
+# Blackmarsh Supermax: Design (folder `isolation`)
+
+A four-room prison break in the style of a 1990 VGA adventure: about four in-game days in segregation, a neighbour who
+talks through the toilet, a guard with debts, a drone in the pines, and a steam tunnel to the river. This file is the
+whole design; nothing here lives only somewhere else.
+
+| In this package | What it is |
+| --- | --- |
+| `scenario.json` | The game. Generated: edit `scripts/build_scenario.py`, never the JSON |
+| `walkthrough.md` | The whole escape, step by step and day by day (spoilers), generated from the playthrough route |
+| `puzzle-graph.md` | The main puzzle chain as a Mermaid chart: what each step needs, does and gives |
+| `FEATURES.md` | A learner's map: each thing you see or hear, its id in `scenario.json`, its schema section and the generator function that writes it |
+| `scripts/README.md` | How every file is built, the one-command rebuild (`scripts/make.py`) and the proof commands |
+| `audio/CREDITS.md` | Who made each recording |
+
+## Story
+
+Gus Mulvaney, forty, an elevator mechanic, is doing twelve years for a robbery his kid brother Danny pulled at
+nineteen; Gus was the one with no record to lose. Danny writes every month to say sorry, and Gus never writes back.
+Now Gus starts sixty days in segregation ("the Hole") at Blackmarsh Supermax, a 1911 asylum on the marsh turned prison, in cell
+D-14.
+
+Next door, in D-13, is Abel "Preacher" Tate: thirty-one years inside for being quicker than the law when a man hurt
+his sister. He spent his first six years in D-14 loosening the mortar round its floor grille, and once stoked the
+boiler house as a trusty, so he knows what's under D-Block: the asylum's old steam tunnels, left to the river outfall
+beyond the wall, right to a live boiler. His sister's boy, Birdie, flies a drone for his uncle.
+
+Over about four days Gus:
+1. bails his toilet bowl and talks to Preacher through the pipe;
+2. fishes coded kites under the door and reads them against the Bible (chapter, verse, word);
+3. fixes the trusty Shoes's radio for a book of stamps, or trades it to Ruiz the bookie in the chow hall;
+4. overhears in the showers that Officer Dunleavy owes Ruiz $300, and pays him off to "take a smoke" in the yard;
+5. flashes a mirror at the pines while the yard camera looks at the wall, so Birdie's drone drops a sock of hacksaw
+   blades, a penlight and a map onto the cage roof;
+6. on the last night puts a dummy in his bunk (soap, wet toilet paper and drain hair), cuts the grille while Preacher
+   flushes to cover the noise, survives Sergeant Kroll's torch, and crawls into the tunnel;
+7. goes left, opens the boiler-return valve so its roar covers the saw (the cell's lesson: noise needs cover), saws
+   the padlock while Kroll's two a.m. count finds the dummy asleep ("Sleep tight, Mulvaney"), and walks out into the marsh at dawn, where he holds up Preacher's bread king for the
+   drone's camera: the white side won.
+
+## Characters
+
+| Character | Who | Their moment |
+| --- | --- | --- |
+| Gus Mulvaney | The hero. Wry, tired, decent | The letter to Danny he can't finish; "find my brother and tell him we're even" |
+| Preacher (Abel Tate) | The man next door, through the pipe and in the next yard cage | Why he helps; the white king carried out |
+| Shoes (Darnell Pruitt) | The trusty with the food cart | His radio, and his reaction if it goes to Ruiz; a goodbye butter pat |
+| Officer Dunleavy | Tired, in debt to Ruiz | The bribe, and Kroll's jab in the showers afterwards |
+| Sergeant Kroll | The night shift | His torch on the dummy, the night of the cut |
+| Ruiz | The bookie in the chow hall | Dunleavy's marker, for a radio that plays |
+| Tank | The biggest man in the chow hall | His cornbread, and a word about Preacher |
+
+## Rooms
+
+| View | Role |
+| --- | --- |
+| `cell` | Cell D-14 by day (with `cell_night`, about 75% of play). Morning: the tray and Shoes at the slot, then out to the yard or the showers. Evening after |
+| `cell_night` | The same cell after lights out: Preacher's cover, the dummy, the cut, the way in |
+| `yard` | A rooftop cage, on yard days (day 1 and every other day). The camera sweeps on a `cycles` loop (8 s at the wall, 6 s watching) |
+| `showers` | A shower stall, on shower days: the debt overheard, the soap, the drain hair, the loose mirror |
+| `chow_hall` | Three evenings once the step-down request is approved. Optional: Ruiz (a second way to pay Dunleavy), Tank, and kitchen steel the metal detector catches |
+| `chase_dark`, `chase` | The pipe chase behind the cell: pitch black until the penlight; left to the river, right to the boiler; a valve wheel whose roar covers the saw on the padlock |
+
+Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers, alternating from yard on day 1). The
+bunk moves time on, so every room comes round again and nothing can be missed for good. The chow hall is a second route
+(the marker) and a source of trouble, never the only way. Showers aren't optional: on a shower morning, knocking or heading for the bunk brings Kroll
+to the door (`forced_shower()`), staged so it reads as his doing: the slot bangs, his face fills the window with "Shower,
+Mulvaney. Hands through the slot.", the door clunks and Gus walks to it, and the picture fades while Kroll marches him
+off. Yard and chow are always the player's choice (Dunleavy asks, and "Not today" is an answer).
+
+## The puzzle chain
+
+`puzzle-graph.md` draws it. In words, with the items each step makes:
+
+| Step | Needs | Gives |
+| --- | --- | --- |
+| Bail the bowl | the styrofoam cup from the breakfast tray | a phone to Preacher |
+| A fishing line | blanket thread + a bread pawn from the chess set | the kite from Preacher |
+| Read the kite | the Bible | the plan: write what you need |
+| Read the reply | the Bible again: pick the book (no book is named; a preacher starts at Genesis), Look at the verse, count to the seventh word | light with light: a mirror on a yard day |
+| Write the order | Shoes's pencil, the request form | the order kite, sent on the line (with the spork bent on a bunk edge as a hook) |
+| Fix the radio | Shoes's dead radio + toothpaste (clean the contacts) + butter foil (the snapped tab) | the stamps from Shoes, or Dunleavy's marker from Ruiz |
+| Learn the debt | a shower day: listen at the bars | why Dunleavy can be bought |
+| The bribe | stamps or the marker, through the door on a yard morning | Dunleavy turns his back in the yard |
+| The mirror | the loose shower mirror, unscrewed with the bent spork | the signal |
+| The drop | the mirror at the pines while the camera faces the wall | the sock on the roof |
+| The sock | the hook line through the roof mesh | two hacksaw blades, a penlight, the map |
+| The dummy | wet toilet paper + soap, then drain hair | a head for the bunk |
+| The cut | a blade wrapped in a strip of sheet, Preacher's flushing as cover, the dummy in the bunk | the grille off |
+| The tunnel | the penlight, the map (left), the valve wheel opened for cover, the wrapped blade on the padlock | the marsh at dawn |
+
+## Items, deaths, score
+
+34 items and 7 real combinations: thread + pawn, line + bent spork, radio + toothpaste, cleaned radio + foil, wet paper +
+soap, blank head + hair, blades + sheet strip (four more pairings only answer with a line, such as toilet paper + soap:
+"wet it first").
+
+11 deaths, each warned first and each undone with Undo: Bed Check (on your feet when Kroll's night light comes round), Count Off (an empty bunk at
+the 2 a.m. count), Beep Beep (kitchen steel through the detector), Extended Stay (telling Kroll what you think of him, the second time: the first, Gus thinks better of it),
+Food Fight (Tank's cornbread), Lights Out, Permanently (a spork near the live light), Lights, Camera, Lockdown (flashing
+the mirror while the camera watches), Ring of Steel (sawing with nobody covering the noise), Shakedown (the shower
+mirror down your jumpsuit the morning after it goes missing), Steam Bath (the right-hand tunnel), Echo Chamber (sawing the padlock with no racket to cover it). The win is "Free".
+
+Score: 34 points for the main steps and a few extra kindnesses. The shortest honest route scores 31: giving Shoes's radio
+to Ruiz instead of back to Shoes costs the stamps' three points, and Gus says so before he hands it over. The win card
+is about people, not points: Preacher is "Abel Tate" there if Gus thanked him by name, Danny's letter if it went, and
+Shoes either playing his saxophone through the night shift or pushing his cart in silence ("I still owe that man a band").
+
+## Look and sound
+
+Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini picture's own pixel grid (never
+averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
+the scripts key, align, pixelate and place them (`scripts/README.md`).
+
+Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `build_scenario.py`, 100-220 units, no
+default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
+from across the room walks Gus up to it first. Only the two windows zoom (the slit window and the door's wired glass:
+a close-up on every Look, Shoes at the glass in the morning excepted). Long looks (the door, the slit window, the
+grille, the yard camera, the chase gate) play in full once, then a short line that keeps the clue.
+
+Pictures still needed, from the review panel (steps with prompts and every reference picture inline in the doc at
+https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"; the true-size references are in
+`art_refs/`, made by `scripts/make_art_refs.py`):
+
+- **P1. The ending:** done. The owner's marsh at dawn is the last room (`marsh`) and the win card's picture.
+- **P2. Gus at the end:** crawling out, standing up, holding the bread king up for the drone (5 frames).
+- **P3. Caught:** one death-screen picture, Kroll's flashlight on Gus in the night cell, for every capture death.
+- **P4. The showers:** Dunleavy and Kroll seen from behind, talking money behind the bars (replaces `shower_dunleavy` and `shower_kroll`, today Dunleavy's yard sheet and Kroll's own idle sheet, `sprites/raw/shower_kroll_raw.webp`).
+- **P5. The yard gate:** Dunleavy facing Gus and watching before the bribe, back turned and smoking after.
+- **P6. The drone in flight:** tilted in, hovering, climbing away, with and without the sock (rebuilds `drone_flyin`).
+
+Every room has a bed of room sound. Two are built on real CC0 recordings: OwlStorm's cough down the tier at night and
+FartMuffin's chain-link rattle in the yard. The rest, and every effect, is synthesised by `scripts/make_audio.py` with
+`tools/sfx.py`. The music is five cues written as song files in `audio/songs/` and played by AdLib-style FM voices
+(`tools/chiptune.py`).
+
+Voices (Eleven v4, one take per line, cues in `scripts/voice_cues.json`, installed by `scripts/install_voice.py`): Gus is
+"Jerry B.", Preacher speaks up the pipe with a pipe treatment. 297 clips at -16 LUFS cover the cell by day and night
+almost entirely; the yard, showers, chow hall and tunnel are still mostly unvoiced (532 of 831 lines, 64%:
+`python3 tools/advkit/voice.py --report scenarios/isolation/scenario.json` lists them). Six more takes (the win line
+and five payoff lines) are recorded and wait for the owner's go.
+
+The opening (owner, Dec 2026): the music and the cell's bed play alone on black for 2.8 s (`WAKE_HOLD`, the wake's
+`hold_seconds`; the engine shows no HUD, items, tips or subtitles and takes no clicks while it lasts), then the cell
+fades up over 4 s as Gus's first line starts. Gus's mouth moves only on his own lines (`character.name: "Gus"`): every
+line with another speaker or a portrait keeps it still, and the six clips where he narrates and Preacher or Kroll speaks
+in the same take carry `lip_sync: false`.
+
+Dialogue is only what people say (owner, Dec 2026): every line Dunleavy, Kroll, Shoes, Preacher, Ruiz, Tank or the CO
+speaks holds only their words, with `speaker` set and their portrait (Kroll, Dunleavy, Shoes, Preacher). What the
+narration around it used to tell is a sound (keys and steps going off, `kroll_round`; the slot; `cuffs`, `lighter`,
+`paper_tear` and Shoes's radio, `radio_sax`, stand-ins from `make_audio.py`), or a separate short Gus line where it was
+a clue ("Kroll doesn't take stamps. Kroll takes names.", "He'll come for me when I knock.", "That snapped tab, then.").
+Exchanges are two lines (Gus's own, `speaker: "Gus"`, then theirs). The voiced ones were rebuilt from the speakers'
+own takes (`voice_cues.json` parts; four Gus takes trimmed with `start`/`end`), so nothing new was recorded except one
+line still waiting: Gus's whisper to Dunleavy, "Twenty stamps, a down payment...", recorded as one take with its
+narration (cue `c_cell_door_19`, take `c_cell_door_19_v2`, 90 characters). Gus's first-person quips, reported speech
+in his voice and the decoded kites stay as they are.
+
+## Proof
+
+- `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 0 warnings.
+- The whole game is too big for one soft-lock search, so it is proven in milestones from the `setting.dev_skip`
+  shortcuts, in one command: `python3 scripts/make.py prove` (`softlock-search.mjs --milestones`). Each segment runs
+  from one shortcut to the state of the next, the last one to the win. The latest table is in `scripts/README.md` →
+  "Proving it can be finished". All six segments are exhaustive with 0 soft-locked (6.26 M states in all, Dec 4 2026,
+  under a 3 M cap per segment): the game is proved finishable from every state the player can reach. Before Preacher's answer the shower block's makings stay put
+  (the soap, the hair and the mirror: "no use for one. Yet."), which keeps those segments smaller and the plan clearer.
+- The playthrough (`python3 scripts/make.py play`) plays the whole route from the first line to the win through the
+  real game with no route errors, waiting through every line the player must hear.
+
+## Status
+
+All the art is in, the marsh ending included. The script has had a three-lens audit (story, every line, text against
+logic) and five rounds of the six-persona review panel (results in `reviews/isolation/`, live on the Adventure Progress
+dashboard). Open, all with the owner: voices for the rooms outside the cell, the shower guards and Dunleavy seen from
+behind, real recordings for the synthesised effects. `setting.dev_skip` stays for the proof; `pack-scenario.mjs` leaves
+it out of the package.
+
+The art and sound runbook, with every Gemini prompt that made these pictures, is kept as a doc for the owner:
+https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN (history; this package doesn't need it).

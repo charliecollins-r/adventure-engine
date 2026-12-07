@@ -1,0 +1,228 @@
+import json, os, tempfile, unittest
+try:
+    from . import _path  # noqa: F401
+except ImportError:
+    import _path  # noqa: F401
+from advkit.scenario import *
+
+
+def tiny():
+    return {
+        "id": "t", "setting": {"sounds": {"door_slam": "audio/door.mp3"}},
+        "views": [{"id": "cell", "objects": ["door"], "walk_area": {"points": [[10, 20], [30.5, -4], [1e3, 2]]},
+                   "on_enter": [M("The cell. Again.")]}],
+        "objects": [obj("door", "Door", "Steel.", 10, 10, 100, 200, [
+            I("look", M("Riveted steel, painted green. Café-green.", voice="door_look")),
+            *same_as(I("hand", DLG("\"Out?\"", [CH("Yes.", [M("The door bangs shut behind me."), VIEW("yard", at=(480, 600))]),
+                                              CH("No.", [M("Fine.", sfx="door_slam")])]), [F("morning")]), "talk"),
+            I("use_item", [M("I slide the stamps through.", sfx="slot_clank"), REM("stamps"), SCORE("bribe", 3)],
+              [ANY(F("morning"), HAS("stamps"))], item="stamps"),
+        ])],
+        "combinations": [combo("a", "b", "c", "Tied.", then=[M("The door bangs shut, somewhere.")])],
+        "phases": [{"id": "p", "on_enter": [IF([NF("seen")], [M("First time."), SF("seen")], [M("Again.")])]}],
+    }
+
+
+class HelperShapes(unittest.TestCase):
+    def test_effects_and_conditions(self):
+        self.assertEqual(SF("x"), {"type": "set_flag", "flag": "x", "value": "true"})
+        self.assertEqual(IF([F("a")], [SHOW("o")])["type"], "conditional_effect")
+        self.assertNotIn("else", IF([F("a")], [SHOW("o")]))
+        self.assertEqual(DIE("T", "R")["result"], "lose")
+        self.assertEqual(WIN("T", "R", voice="v.mp3")["voice"], "v.mp3")
+        self.assertEqual(VIEW("y", at=(1, 2))["at"], {"x": 1, "y": 2})
+        self.assertEqual(ALL(F("a"), HAS("b"))["conditions"][1], {"type": "has_item", "item": "b"})
+        p = pose("gus_kneel", 3, [SF("done")])
+        self.assertEqual([e["type"] for e in p], ["start_hiding", "show_object", "delay_then"])
+        self.assertEqual(p[2]["effects"][-1]["flag"], "done")
+        pp = play_pose("tilly_ride", 6, also=["pepper_gone"], then=[SF("rode")])
+        self.assertEqual(pp, {"type": "play_pose", "object": "tilly_ride", "seconds": 6, "also": ["pepper_gone"],
+                              "then": [SF("rode")]})
+        seq = play_pose(steps=[("climb", 0.75), ("sit", 5)], hide_player=False)
+        self.assertEqual(seq["steps"][1], {"object": "sit", "seconds": 5})
+        self.assertIs(seq["hide_player"], False)
+        with self.assertRaises(ValueError):
+            play_pose("a", 1, steps=[("b", 1)])
+
+    def test_message_tags(self):
+        self.assertEqual(M("x", voice="audio/voice/x.mp3")["voice"], "audio/voice/x.mp3")
+        self.assertEqual(M("x", voice="x")["_voice"], "x")
+        self.assertEqual(M("x", sfx="clank")["_sfx"], "clank")
+        self.assertEqual(M("x", style="radio")["style"], "radio")
+
+    def test_interaction_rules(self):
+        self.assertEqual(I("look", M("x"))["when"], [])
+        with self.assertRaises(ValueError):
+            I("use_item", M("x"))
+        with self.assertRaises(ValueError):
+            obj("o", "O", "d", 900, 10, 100, 10)            # off the canvas
+        o = obj("o", "O", "d", 480, 600, 50, 50, sprite=sprite("sprites/o.png", 10, 10), walk_to=(1, 2, "left"))
+        self.assertEqual(o["walk_to"], {"x": 1, "y": 2, "facing": "left"})
+
+    def test_same_as_copies_independently(self):
+        a, b = same_as(I("hand", DLG("p", [CH("c", [SF("x")])]), [F("m")]), "talk")
+        self.assertEqual((a["verb"], b["verb"]), ("hand", "talk"))
+        self.assertEqual(a["then"], b["then"])
+        b["then"][0]["choices"][0]["then"].append(SF("y"))
+        self.assertEqual(len(a["then"][0]["choices"][0]["then"]), 1)
+
+    def test_patch_fails_loudly(self):
+        xs = [{"v": 1}, {"v": 2}]
+        self.assertEqual(patch(xs, lambda x: x["v"] == 2, lambda x: x.update(v=3)), 1)
+        with self.assertRaises(ValueError):
+            patch(xs, lambda x: x["v"] == 99, lambda x: None, what="the toilet patch")
+
+
+class CuePass(unittest.TestCase):
+    def test_cues_tags_and_report(self):
+        s = tiny()
+        cues = Cues().add(says("bangs shut"), "door_slam").add(shows("never_shown"), "padlock")
+        with self.assertRaises(ValueError) as e:
+            cues.apply(s, voice_dir="audio/voice")
+        self.assertIn("padlock", str(e.exception))
+
+        s = tiny()
+        rep = Cues().add(says("bangs shut"), "door_slam").add(shows("never_shown"), "padlock").apply(
+            s, voice_dir="audio/voice", strict=False)
+        self.assertEqual(rep["unmatched"], ["padlock"])
+        # 2 choices x (hand, talk) say "bangs shut" in the dialogue + 1 in the combination
+        self.assertEqual(rep["hits"]["door_slam"], 3)
+        self.assertEqual(rep["sfx_tags"], 3)   # "Fine." on hand and talk, the stamps line
+        self.assertEqual(rep["voice_tags"], 1)
+
+        door = s["objects"][0]
+        look = door["interactions"][0]["then"]
+        self.assertEqual(look[0]["voice"], "audio/voice/door_look.mp3")
+        yes = door["interactions"][1]["then"][0]["choices"][0]["then"]
+        self.assertEqual([e["type"] for e in yes], ["message", "play_sound", "set_view"])
+        use = door["interactions"][3]
+        self.assertEqual(use["then"][1], {"type": "play_sound", "sound": "slot_clank"})
+        self.assertEqual(len(use["when"]), 1)     # conditions untouched
+        self.assertEqual(s["combinations"][0]["then"][1]["sound"], "door_slam")
+        self.assertNotIn("_sfx", dumps(s))
+
+    def test_voice_tag_needs_dir(self):
+        with self.assertRaises(ValueError):
+            Cues().apply({"objects": [obj("o", "O", "d", 0, 0, 1, 1, [I("look", M("x", voice="k"))])]})
+
+    def test_conditions_are_never_cued(self):
+        s = {"objects": [obj("o", "O", "d", 0, 0, 1, 1, [I("look", [M("hi")], [F("x")])])]}
+        rep = Cues().add(effect_is("flag_is", flag="x"), "nope").apply(s, strict=False)
+        self.assertEqual(rep["unmatched"], ["nope"])
+
+
+class JsonFormat(unittest.TestCase):
+    def test_canonical_format(self):
+        s = tiny()
+        Cues().apply(s, voice_dir="audio/voice")
+        txt = dumps(s)
+        self.assertTrue(txt.endswith("}\n"))
+        self.assertIn("[10, 20]", txt)
+        self.assertIn("[30.5, -4]", txt)
+        self.assertIn("[1000.0, 2]", txt)
+        self.assertIn("Café-green", txt)                  # ensure_ascii False
+        self.assertIn('\n  "id": "t"', txt)                # indent 2
+        self.assertEqual(json.loads(txt), s)               # still the same data
+
+    def test_untranslated_tag_refused(self):
+        with self.assertRaises(ValueError):
+            dumps({"x": [M("a", sfx="b")]})
+
+    def test_write_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = write_json({"a": [[1, 2]], "b": "é"}, os.path.join(d, "sub", "scenario.json"))
+            self.assertEqual(open(p, encoding="utf-8").read(), '{\n  "a": [\n    [1, 2]\n  ],\n  "b": "é"\n}\n')
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+# ── staged moments and the smaller effect helpers ──────────────────────────────────────────────────────────────
+def test_seq_and_beat():
+    s = SEQ(BEAT(M("A.", voice="audio/voice/a.mp3")), BEAT([SF("b")], after_voice=True, wait=0.4), in_view=True)
+    assert s == {"type": "sequence", "in_view": True, "beats": [
+        {"effects": [{"type": "message", "text": "A.", "voice": "audio/voice/a.mp3"}]},
+        {"wait": 0.4, "after_voice": True, "effects": [{"type": "set_flag", "flag": "b", "value": "true"}]}]}
+    assert "sequence" in EFFECT_TYPES
+    # a sequence stays in its room unless told otherwise; in_view=False lets it follow the player
+    assert SEQ(BEAT(M("A.")))["in_view"] is True
+    assert SEQ(BEAT(M("A.")), in_view=False)["in_view"] is False
+    assert SEQ(BEAT(M("A.")), in_view="v")["in_view"] == "v"
+    # walk_effects reaches the beats (a cue pass sees lines inside a sequence)
+    seen = []
+    walk_effects({"x": [s]}, lambda effs: seen.extend(e["type"] for e in effs) or effs)
+    assert "message" in seen and "set_flag" in seen
+
+
+def test_small_effect_helpers():
+    assert ZOOM((10, 20), 1.6, 2) == {"type": "camera_zoom", "focus": [10, 20], "zoom": 1.6, "seconds": 2}
+    assert TRAVERSE([(1, 2), (3, 4)], 1.5, "walk") == {"type": "traverse", "path": [[1, 2], [3, 4]], "seconds": 1.5, "sprite_set": "walk"}
+    assert TRAVERSE_ALONG("rope", 4, "climb", grip=24, get_on=[(1, 2)]) == {
+        "type": "traverse", "along": "rope", "seconds": 4, "sprite_set": "climb", "grip": 24, "get_on": [[1, 2]]}
+    assert PLAY_ANIM("x") == {"type": "play_animation", "object": "x"}
+    assert ANIM("x", "none") == {"type": "set_animation", "object": "x", "value": ""}
+    assert ANIM("x", "pulse") == {"type": "set_animation", "object": "x", "value": "pulse"}
+    assert CUE("shake") == {"type": "visual_cue", "cue": "shake"}
+    assert CLOSEUP("c.webp") == {"type": "show_closeup", "image": "c.webp"}
+    assert SET_CHAR(facing="down") == {"type": "set_character", "facing": "down"}
+    assert WIDGET("k") == {"type": "open_widget", "widget": "k"}
+    assert DELAY(1, [], chain=True)["chain"] is True
+    assert NEAR("p") == {"type": "patrol_near", "patrol": "p"}
+    assert AFTER(5) == {"type": "time_after", "seconds": 5} and BEFORE(5)["type"] == "time_before"
+    assert light(0.5, 0.1, 0.3, (1, 2, 3), 0.2, 0.1, 0.2, 0) == {"x": 0.5, "y": 0.1, "radius": 0.3, "color": [1, 2, 3],
+                                                              "pulse_speed": 0.2, "pulse_amount": 0.1, "alpha": 0.2, "phase": 0}
+
+
+class StagingHelpers(unittest.TestCase):
+    def test_beat_at_voice(self):
+        self.assertEqual(BEAT(SF("clink"), at_voice=4.7), {"at_voice": 4.7, "effects": [SF("clink")]})
+        with self.assertRaises(ValueError):
+            BEAT(SF("x"), at_voice=1, after_voice=True)
+
+    def test_prop_and_use_and_animation(self):
+        p = prop("door_open", "The door, open", 422, 478, sprite("sprites/door_open.png", 308, 225, pass_through=True),
+                 visible=False, layer="floor")
+        self.assertEqual(p["position"], {"x": 422, "y": 478})
+        self.assertFalse(p["initially_visible"])
+        self.assertEqual(p["layer"], "floor")
+        self.assertNotIn("interactions", p)
+        self.assertEqual(U("key", M("Click!"))["item"], "key")
+        self.assertEqual(U("key", M("Click!"))["verb"], "use_item")
+        o = obj("crack", "Crack", "A gap.", 1, 2, 3, 4, animation="glimmer")
+        self.assertEqual(o["visual"]["animation"], "glimmer")
+        self.assertNotIn("animation", obj("crack", "Crack", "A gap.", 1, 2, 3, 4)["visual"])
+
+
+class DepthAt(unittest.TestCase):
+    def test_both_forms_like_the_engine(self):
+        vert = {"walk_area": {"depth_scale": {"far_y": 440, "far": 0.64, "near_y": 712, "near": 1}}}
+        self.assertAlmostEqual(depth_at(vert, 440), 0.64)
+        self.assertAlmostEqual(depth_at(vert, 576), 0.82)
+        self.assertAlmostEqual(depth_at(vert, 900), 1.0)            # held beyond near_y
+        line = {"depth_scale": {"far_at": [520, 380], "near_at": [80, 560], "far": 0.75, "near": 1.337}, "scale": 2}
+        self.assertAlmostEqual(depth_at(line, 380, 520), 1.5)
+        self.assertAlmostEqual(depth_at(line, 560, 80), 2.674)
+        scn = {"views": [{"id": "attic", **vert}]}
+        self.assertAlmostEqual(depth_at((scn, "attic"), 700), 0.64 + 260 / 272 * 0.36)
+        self.assertEqual(depth_at({"walk_area": {}}, 500), 1)
+
+
+class SpriteFile(unittest.TestCase):
+    def test_reads_the_frame_size_from_the_picture(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "sprites"))
+            Image.new("RGBA", (1357, 548)).save(os.path.join(d, "sprites", "growth.png"))
+            got = sprite_file("sprites/growth.png", columns=4, frame_rate=2, scale=0.22, root=d, filter="none")
+            # the same dict (and key order) as the hand-written sprite(); a width that isn't a multiple floors
+            want = sprite("sprites/growth.png", 339, 548, columns=4, frame_rate=2, scale=0.22, filter="none")
+            self.assertEqual(got, want)
+            self.assertEqual(list(got), list(want))
+            Image.new("RGBA", (120, 90)).save(os.path.join(d, "sprites", "grid.png"))
+            g = sprite_file("sprites/grid.png", columns=3, rows=2, root=d)
+            self.assertEqual((g["frame_width"], g["frame_height"], g["rows"]), (40, 45, 2))
+            with self.assertRaises(FileNotFoundError):
+                sprite_file("sprites/missing.png", root=d)
+            with self.assertRaises(ValueError):
+                sprite_file("sprites/grid.png", columns=0, root=d)

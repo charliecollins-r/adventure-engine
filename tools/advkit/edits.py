@@ -1,0 +1,194 @@
+"""advkit.edits: merge a generated edit of a painting back into the original, taking ONLY the area meant to change.
+
+Image editors (Nano Banana and the like) hand back the whole picture re-rendered: softer everywhere, often shifted or
+rescaled by a few pixels, sometimes as a game screenshot with interface text, sometimes only a crop. Installing that as
+it is costs the painting its sharpness (The Harvest's Stasis Hold once lost ~70% of it). The method:
+
+    1. the builder paints the area to change #FF00FF on a copy of the painting (a "magenta mask") and asks for the edit
+    2. magenta(mask)                       the area, as a 0/1 uint8 array
+    3. align(orig, edit, keep_outside(area))   a homography from the parts that did NOT change (ORB + RANSAC)
+       warp(edit, H, orig)                 the edit on the original's pixel grid
+    4. weight(area, also=changed_near(...))    what to take: the area grown a little, plus whatever clearly changed
+                                           near it (a pedestal the model drew past the patch), feathered
+    5. blend(orig, edit, weight)           every other pixel keeps the original's paint
+
+merge(orig, edit, region, ...) does 3-5 in one call, with crop placement (`crop_origin`), a light sharpen of the
+edited area and a residual check. Images are OpenCV-style uint8 arrays (BGR or RGB, as long as both match).
+Needs OpenCV and NumPy. For a plain box instead of a mask, advkit.sprites.merge_edit does the simple case.
+
+recolour_dot(img, centre, hue_range, hue) is the one edit made without a model: a small round painted button or gem
+given another colour (its shading, rim and highlight kept), masked to the dot itself. Use it for a fact the painting
+must match exactly (Tilly's lock panel: one button per colour, as the keypad shows); anything bigger is a re-prompt.
+"""
+import cv2
+import numpy as np
+
+__all__ = ["magenta", "keep_outside", "align", "warp", "changed_near", "weight", "blend", "merge", "region_from_mask",
+           "recolour_dot"]
+
+
+def magenta(img):
+    """1 where a mask picture is solid #FF00FF, as uint8 (works for BGR and RGB: red and blue are both high)."""
+    return ((img[..., 2] > 230) & (img[..., 0] > 230) & (img[..., 1] < 30)).astype(np.uint8)
+
+
+def keep_outside(region, margin=30):
+    """255 where a pixel is more than `margin` px from the edited region (what alignment may match on), as uint8."""
+    k = 2 * margin + 1
+    return (cv2.dilate((region > 0).astype(np.uint8), np.ones((k, k), np.uint8)) == 0).astype(np.uint8) * 255
+
+
+def align(orig, edit, keep, crop_origin=None, features=6000, matches=800, reproj=3.0, min_inliers=12):
+    """The homography taking edit pixels to original pixels, matched only on the original's `keep` pixels (uint8 0/255).
+    Returns (H, inliers, matches). With `crop_origin` (x, y) the edit is a crop placed there at about the same scale:
+    matching looks only near it, and if it fails that placement is used as it is. Without one, a failed match raises
+    ValueError (never install an edit that could not be lined up)."""
+    H, W = orig.shape[:2]
+    fallback = None
+    if crop_origin is not None:
+        ox, oy = crop_origin
+        fallback = np.array([[1, 0, ox], [0, 1, oy], [0, 0, 1]], np.float64)
+        win = np.zeros((H, W), np.uint8)
+        h, w = edit.shape[:2]
+        m = 40
+        win[max(0, oy - m):min(H, oy + h + m), max(0, ox - m):min(W, ox + w + m)] = 255
+        keep = cv2.bitwise_and(keep, win)
+    orb = cv2.ORB_create(features)
+    ko, do = orb.detectAndCompute(cv2.cvtColor(orig, cv2.COLOR_BGR2GRAY), keep)
+    ke, de = orb.detectAndCompute(cv2.cvtColor(edit, cv2.COLOR_BGR2GRAY), None)
+    if do is None or de is None or len(ko) < 8 or len(ke) < 8:
+        if fallback is None:
+            raise ValueError('not enough features to align the edit')
+        return fallback, 0, 0
+    ms = sorted(cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(de, do), key=lambda mm: mm.distance)[:matches]
+    if len(ms) < 8:
+        if fallback is None:
+            raise ValueError('not enough matches to align the edit')
+        return fallback, 0, len(ms)
+    src = np.float32([ke[mm.queryIdx].pt for mm in ms]).reshape(-1, 1, 2)
+    dst = np.float32([ko[mm.trainIdx].pt for mm in ms]).reshape(-1, 1, 2)
+    Hm, inl = cv2.findHomography(src, dst, cv2.RANSAC, reproj)
+    if Hm is None or int(inl.sum()) < min_inliers:
+        if fallback is None:
+            raise ValueError(f'could not align the edit ({0 if inl is None else int(inl.sum())} inliers)')
+        return fallback, 0 if inl is None else int(inl.sum()), len(ms)
+    return Hm, int(inl.sum()), len(ms)
+
+
+def warp(edit, Hm, like):
+    """The edit warped onto the pixel grid of `like` (the original), edges replicated."""
+    H, W = like.shape[:2]
+    return cv2.warpPerspective(edit, Hm, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+
+
+def changed_near(orig, edit, box, threshold=70, open_px=0, close_px=15, grow_px=7):
+    """What clearly changed inside `box` (x0, y0, x1, y1, original's pixels): summed |edit - orig| over `threshold`,
+    specks opened away (`open_px`), gaps closed (`close_px`), grown by `grow_px`. A 0/1 uint8 mask the original's size.
+    Use it for the part a model drew past the patch (a pedestal, a raised lid) without taking the whole box."""
+    H, W = orig.shape[:2]
+    x0, y0, x1, y1 = box
+    diff = np.abs(edit.astype(int) - orig.astype(int)).sum(2)
+    ch = np.zeros((H, W), np.uint8)
+    ch[y0:y1, x0:x1] = (diff[y0:y1, x0:x1] > threshold).astype(np.uint8)
+    if open_px:
+        ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, np.ones((open_px, open_px), np.uint8))
+    if close_px:
+        ch = cv2.morphologyEx(ch, cv2.MORPH_CLOSE, np.ones((close_px, close_px), np.uint8))
+    if grow_px:
+        ch = cv2.dilate(ch, np.ones((grow_px, grow_px), np.uint8))
+    return ch
+
+
+def weight(region, also=None, grow_px=9, feather=3.0):
+    """A float32 (h, w) blend weight: the region grown by `grow_px` (the model repaints a little past the edge), joined
+    with `also` (e.g. changed_near()), feathered by a Gaussian of `feather` px."""
+    take = cv2.dilate(region, np.ones((grow_px, grow_px), np.uint8)).astype(np.float32)
+    if also is not None:
+        take = np.maximum(take, also.astype(np.float32))
+    return cv2.GaussianBlur(take, (0, 0), feather)
+
+
+def blend(orig, edit, w):
+    """edit where `w` is 1, the original where it is 0 (w: (h, w) or (h, w, 1) float), as uint8."""
+    if w.ndim == 2:
+        w = w[..., None]
+    return (edit * w + orig * (1 - w)).clip(0, 255).astype(np.uint8)
+
+
+def region_from_mask(mask_img, shape, crop_origin=None):
+    """The edited region (0/1 uint8, the original's size) from a magenta mask picture: a full-size mask (resized with
+    nearest neighbour if needed), or a crop's mask placed at `crop_origin`."""
+    H, W = shape[:2]
+    mg = magenta(mask_img)
+    if crop_origin is not None and mg.shape != (H, W):
+        region = np.zeros((H, W), np.uint8)
+        ox, oy = crop_origin
+        h, w = mg.shape
+        region[oy:oy + h, ox:ox + w] = mg[:H - oy, :W - ox]
+        return region
+    return cv2.resize(mg, (W, H), interpolation=cv2.INTER_NEAREST) if mg.shape != (H, W) else mg
+
+
+def merge(orig, edit, region, crop_origin=None, feather=3.0, grow=6, sharpen=0.0, rect=False):
+    """Align the edit and blend it into orig over `region` ((h, w), 1 = edited). Returns (out, info) with info's
+    inliers, matches, resid (mean difference just outside the region: small when the alignment is right) and
+    homography. `grow` widens the region (px), `feather` softens its edge, `sharpen` (0.3-0.5) applies a light unsharp
+    mask to the edited area only (an edit comes back softer than the painting), `rect` is for a box region (a soft
+    box edge instead of a grown one). A full-size edit that is a game screenshot: interface text at the sides is never
+    matched on. A crop (`crop_origin`): nothing outside the crop's own footprint comes from it."""
+    H, W = orig.shape[:2]
+    region = (region > 0).astype(np.uint8)
+    keep = keep_outside(region)
+    if crop_origin is None:
+        keep[:, :int(0.06 * W)] = keep[:, int(0.94 * W):] = 0    # interface text in game screenshots
+    Hm, inliers, n = align(orig, edit, keep, crop_origin)
+    warped = warp(edit, Hm, orig)
+    if sharpen > 0:
+        blur = cv2.GaussianBlur(warped, (0, 0), 1.2)
+        warped = cv2.addWeighted(warped, 1 + sharpen, blur, -sharpen, 0)
+    if rect:
+        m = cv2.GaussianBlur(region.astype(np.float32), (0, 0), feather)
+        m = np.clip(m * 1.6, 0, 1)
+    else:
+        m = cv2.dilate(region, np.ones((2 * grow + 1, 2 * grow + 1), np.uint8)) if grow > 0 else region
+        m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), feather) if feather > 0 else m.astype(np.float32)
+    if crop_origin is not None:
+        foot = cv2.warpPerspective(np.ones(edit.shape[:2], np.float32), Hm, (W, H), flags=cv2.INTER_NEAREST)
+        m = m * cv2.erode(foot, np.ones((5, 5), np.uint8))
+    out = blend(orig, warped, m)
+    ring = (keep > 0) & (cv2.dilate(region, np.ones((121, 121), np.uint8)) > 0)
+    if crop_origin is not None:
+        ring &= foot > 0
+    resid = float(np.abs(warped.astype(float) - orig.astype(float)).mean(axis=2)[ring].mean()) if ring.any() else -1.0
+    return out, {'inliers': inliers, 'matches': n, 'resid': resid, 'homography': Hm}
+
+
+def recolour_dot(img, centre, hue_range, hue, radius=10, sat=1.0, val=1.0, min_sat=110):
+    """A round painted dot near `centre` (x, y) recoloured to `hue`, RGB uint8 in and out (OpenCV full-range hue,
+    0-255: red 0, yellow ~42, green ~85, teal ~124, blue ~149, purple ~198, pink ~234). The dot is found as the
+    pixels within `radius` whose hue is in `hue_range` (lo, hi) and saturation over `min_sat`; its centre is their
+    mean. The weight is a soft disc of `radius` around that centre: its inside entirely (the highlight goes with it),
+    its rim only where the paint is saturated and of the dot's hue, so the panel around it keeps every pixel.
+    `sat` and `val` scale the dot's saturation and brightness. Returns (out, (x, y, n)): the centre found and how
+    many pixels matched (0 raises: the dot is not where it was said to be)."""
+    lo, hi = hue_range
+    hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV_FULL).astype(np.float32)
+    H, W = img.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    in_hue = (hsv[..., 0] >= lo) & (hsv[..., 0] <= hi)
+    found = (np.hypot(xx - centre[0], yy - centre[1]) <= radius) & in_hue & (hsv[..., 1] > min_sat)
+    n = int(found.sum())
+    if n == 0:
+        raise ValueError(f"no dot of hue {lo}-{hi} near {centre}")
+    ys, xs = np.nonzero(found)
+    x, y = float(xs.mean()), float(ys.mean())
+    d = np.hypot(xx - x, yy - y)
+    near_hue = (hsv[..., 0] >= lo - 10) & (hsv[..., 0] <= hi + 10)
+    rim = np.clip((hsv[..., 1] - (min_sat - 25)) / 30, 0, 1) * near_hue
+    w = np.clip((radius - d) / 2.0, 0, 1) * np.maximum(np.clip((radius - 3.5 - d) / 1.5, 0, 1), rim)
+    out = hsv.copy()
+    out[..., 0] = hue
+    out[..., 1] = np.clip(hsv[..., 1] * sat, 0, 255)
+    out[..., 2] = np.clip(hsv[..., 2] * val, 0, 255)
+    new = cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_HSV2RGB_FULL)
+    return blend(img, new, w.astype(np.float32)), (round(x, 1), round(y, 1), n)

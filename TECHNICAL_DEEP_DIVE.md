@@ -1,0 +1,1269 @@
+# Technical Deep Dive — Adventure Engine Internals
+
+> For engine contributors, not scenario authors. How the engine works from JSON to pixels.
+>
+> For the JSON authoring specification, see [`docs/SCENARIO_SCHEMA.md`](docs/SCENARIO_SCHEMA.md).
+> For how to build a scenario package, see [`ADVENTURE_BUILDER.md`](ADVENTURE_BUILDER.md).
+> For the project overview, see the [`README`](README.md).
+
+<p align="center">
+  <img src="docs/images/dev-panel-objects.webp" width="800" alt="The ?dev layout: hotspot outlines over the Feeding Station and the Objects inspector" />
+  <br />
+  <em>Engine internals exposed under <code>?dev</code>: hotspot outlines, the object state inspector with interaction counts, and the <code>dev_skip</code> shortcuts, all driven by the scenario JSON.</em>
+</p>
+
+---
+
+## Table of Contents
+
+- [Architecture Overview](#architecture-overview)
+- [The ScenarioEngine Class](#the-scenarioengine-class)
+- [Condition System](#condition-system)
+- [Effect System](#effect-system)
+- [Interaction Resolution](#interaction-resolution)
+- [The React Layer](#the-react-layer)
+- [Coordinate System](#coordinate-system)
+- [Audio System](#audio-system)
+- [Hotspot Animation System](#hotspot-animation-system)
+- [Ambient Lighting System](#ambient-lighting-system)
+- [Vite Configuration and Asset Serving](#vite-configuration-and-asset-serving)
+- [Scenario Loading Pipeline](#scenario-loading-pipeline)
+- [Implementation Status](#implementation-status)
+- [Tech Stack](#tech-stack)
+- [Development Guide](#development-guide)
+- [Extending the Engine](#extending-the-engine)
+- [Events and Small Systems](#events-and-small-systems)
+- [Future Systems](#future-systems)
+
+---
+
+## Architecture Overview
+
+The Adventure Engine is a **pure client-side state machine**. No server is required for gameplay. The entire pipeline is:
+
+```
+scenario.json + assets  →  ScenarioEngine (TypeScript)  →  React components  →  playable game
+```
+
+### Three-Layer Model
+
+| Layer | Responsibility | Side Effects |
+|-------|---------------|--------------|
+| **Scenario JSON + Assets** | Define the entire game — views, objects, puzzles, narrative, backgrounds, audio, item icons | Static data |
+| **ScenarioEngine** | State management, condition evaluation, effect application | None (pure state machine, except `setTimeout` for `delay_then`) |
+| **React Components** | Render engine state as interactive UI | DOM updates only |
+
+This separation is strict and intentional:
+
+- **The engine never calls React.** React polls the engine through getter methods after each interaction.
+- **React never mutates engine state directly.** All mutations go through engine methods like `interact()`, `navigateBack()`, `combineItems()`.
+- **The engine has no DOM access.** It can be tested in Node.js without a browser.
+- **Scenarios can be validated without rendering.** Load JSON, construct engine, call methods, assert state.
+- **The renderer can be swapped.** React → Phaser → terminal — without touching game logic.
+
+### Re-render Pattern
+
+The React layer uses a "bump" pattern to avoid converting engine state into React state objects:
+
+```typescript
+// ScenarioPlayer.tsx
+const engineRef = useRef<ScenarioEngine>(new ScenarioEngine(scenario));
+const [, setVersion] = useState(0);
+const bump = useCallback(() => setVersion(v => v + 1), []);
+
+// After every engine call:
+engine.interact(objectId, verb);
+bump(); // forces re-render, components read fresh state from engine getters
+```
+
+This keeps the engine as the single source of truth. Components call `engine.getMessages()`, `engine.getVisibleObjects()`, etc. on every render.
+
+---
+
+## The ScenarioEngine Class
+
+**File:** `client/src/engine/ScenarioEngine.ts` (about 3,000 lines)
+
+The heart of the system: a single TypeScript class with no rendering logic and no DOM access. Its only side effects outside its own state are timers (`delay_then`, `sequence` beats, timed lines).
+
+### Constructor and Initialization
+
+`new ScenarioEngine(scenario, { begin? })`:
+
+1. **Sets the initial view** from `scenario.setting.initial_view` and the first phase (`scenario.phases[0]`), if any
+2. **Copies the initial flags** as a shallow copy (so mutations don't affect the source JSON)
+3. **Builds O(1) lookup indexes**: `objectIndex` (`Map<string, ScenarioObject>`) and `itemIndex` (`Map<string, Item>`)
+4. **Records each object's** `initial_state` and `initially_visible`
+5. **Finds the hero's poses** (every `start_hiding` object and `play_pose` sprite that hides the player), so only one hero is ever on screen
+6. **Fills the meters** (`initial`, else `max`) and **places the pursuers** (`start_distance`)
+7. **Begins the game**: `beginGame()` runs the first phase's `on_enter` once. With a `setting.prologue` (or `begin: false`) the UI calls it when the prologue ends or is skipped
+
+### State Fields
+
+The class keeps about seventy private fields. The ones that define a game state:
+
+| Group | Fields |
+|-------|--------|
+| World | `_currentViewId`, `viewHistory`, `flags`, `objectStates`, `objectVisibility`, `objectAnimations`, `objectPositions`/`objectFlips` (`move_object`), `inventory`, `equippedItems`, `_currentPhaseId` |
+| Hero | `_characterPos` and `posHistory` (his spot per view, restored by Back), `_isHiding`/`_hidePose`, `_characterOverride` (`set_character`), `_traverse`, `_walkIn`, `_lineRider` |
+| Words | `_lines`/`lineQueue` (the line being said and the ones waiting), `voiceWaiters`/`voiceStarters` (`sequence` beats), `journalLog`/`journalPinned`, `_dialoguePrompt`/`_dialogueChoices`/`_dialoguePortrait` |
+| Time and danger | the game clock, `patrolStarted`/`patrolShift`/`patrolSeen`, `meterValues`, `pursuerState`, `cyclePhaseSeen`, `_checkpoint`, the events fired and held, `_noiseLevel` |
+| Puzzles and score | `_activeWidgetId`, `widgetAttempts`, `solvedWidgets`, the score and scored ids, `passwordReveals` |
+| Presentation | `_closeupImage`/`_closeupLayers`, `_pendingSounds`, `_screenCue`, `_cameraZoom`, `_pendingCutscene`, `_transitionSound` |
+
+All state is read through getter methods; arrays come back as copies. `snapshot()` returns everything a player action can change as plain data and `restore()` puts it back (Undo, checkpoints and the soft-lock search all use it).
+
+### Key Public Methods
+
+| Method | Signature | Purpose |
+|--------|-----------|---------|
+| `interact` | `(objectId, verb, itemId?) → InteractionResult` | Primary game action — resolve verb + object + conditions → effects |
+| `navigateToView` | `(viewId) → void` | Push current view to stack and move to new view |
+| `getWalkArea` / `getApproach` / `isExit` | `() → WalkArea \| null`, `(objectId) → StandPoint \| null`, `(objectId) → boolean` | Click-to-walk queries (see Walking) |
+| `setCharacterPosition` | `(pos \| null) → void` | Where the character stands in the current view after a walk |
+| `navigateBack` | `() → void` | Pop view stack and return to previous view |
+| `combineItems` | `(itemA, itemB) → InteractionResult` | Attempt to combine two inventory items |
+| `examineItem` | `(itemId, verb?) → InteractionResult` | Use a verb on an inventory item |
+| `getVisibleObjects` | `() → ScenarioObject[]` | Return objects in the current view that `isObjectShown()`: their own visibility (show/hide), or with `visible_with` their leader's (recursively), and `visible_when`. Derived objects are never written to `objectVisibility`, so the soft-lock search keeps no bit for them and needs no change |
+| `speakerPortrait` | `(speaker) → Portrait \| null` | `setting.speakers[speaker]`: the first `variants` entry whose `when` holds, else `portrait`, named by the key unless it has a `name`. `deliverLine()` frames a line with a `speaker` and no `portrait` with it (and records the portrait's name as the line's speaker, so the talk box doesn't repeat the frame); `show_dialogue` with a `speaker` likewise. `deliverLine()` also calls `turnToTalk()`: with `character.talk_facing` "side"/"camera", a hero line said while `_characterPos.facing` is "up" (not hiding or posing) turns him toward the room's middle or down. Tests: `ScenarioEngine.speakers.test.ts` |
+| `getAvailableVerbs` | `(objectId) → string[]` | Scan interactions to find which verbs have satisfied conditions |
+| `getUsableItems` | `(objectId) → string[]` | Find which inventory items have valid `use_item` interactions on this object |
+| `showMessage` | `(text) → void` | Display an arbitrary message |
+| `dismissMessages` | `() → void` | Clear the current message queue |
+| `decayNoise` | `(amount) → void` | Reduce noise level (used by killer AI timing) |
+| `getMessages` | `() → string[]` | Copy of current message queue |
+| `getInventory` | `() → Item[]` | Full Item objects for items in inventory |
+| `getNoiseLevel` | `() → number` | Current noise level 0-100 |
+| `getGameOverResult` | `() → GameOverResult \| null` | Win/lose state if game is over |
+| `getAmbientText` | `() → string` | Phase-aware ambient text (falls back to setting) |
+| `canGoBack` | `() → boolean` | Whether the view history stack has entries |
+| `getBackLabel` | `() → string \| undefined` | Custom back button text for close-up views |
+| `getHint` | `() → string \| null` | Last matching entry of the current view's `hints` array; an entry with a `nudge` returns the nudge the first time (remembered in `hintsNudged`, kept by snapshots), then its text |
+| `getStatusLine` | `() → string \| null` | The first `setting.status_line` entry whose conditions hold, with `{flag:name}` filled in |
+| `getCharacterPlacement` / `setCharacterOverride` | | Current view's character placement, merged with any `set_character` override |
+| `getCloseupImage` / `dismissCloseup` | | Image set by `show_closeup` |
+| `getDialogue` / `selectDialogueChoice` / `dismissDialogue` | | Branching dialogue opened by `show_dialogue` |
+| `getActiveWidget` / `pressWidgetKey` / `submitWidget` / `closeWidget` / `isWidgetSolved` | | Puzzle widget overlay opened by `open_widget` (see [Puzzle Widgets](#puzzle-widgets-keypad-overlay)) |
+| `getPendingSounds` / `clearPendingSounds` | | Sounds queued by `play_sound`, played by `ScenarioPlayer` |
+| `isGlowing` / `getForeground` / `getLineRider` | `(obj) → boolean`, `(viewId?) → ForegroundMask[]`, `() → string \| null` | Engine-drawn art: whether a sprite's `glow.when` holds; the view's `foreground` masks whose `when` holds; the `line` object the hero is travelling (`traverse.along`) until the route's `seconds` end |
+| `isBusy` | `({lines?}) → boolean` | The game is not at rest: a pending `delay_then`/`later()` timer or `sequence` beat (`pendingWork`), a cutscene, a traverse or walk-in not yet taken, a hero on a line, and (unless `lines: false`) a line being said or queued. The browser harness's `idle()` waits on it plus `window.__uiBusy()` (a walk in progress, input locked, a cinematic up) instead of fixed sleeps; `play.cjs` waits on it before and after every step, a tour stop with `wait_for: "idle"`. Beats waiting for a voice (`after_voice`, `at_voice`) count as `pendingWork`, so they hold it even with `lines: false` (tests: `ScenarioEngine.engineart.test.ts`, isBusy) |
+
+---
+
+## Condition System
+
+Conditions are the gating mechanism. Every interaction has a `when` array of conditions. **All must be true** (implicit AND) for the interaction to fire.
+
+```typescript
+private evaluateConditions(conditions: Condition[]): boolean {
+  if (conditions.length === 0) return true;  // empty = always matches
+  for (const c of conditions) {
+    if (!this.evaluateCondition(c)) return false;
+  }
+  return true;
+}
+```
+
+An empty `when` array always passes — unconditional interactions fire regardless of game state.
+
+### All Condition Types
+
+| Type | Tests | Fields | Status |
+|------|-------|--------|--------|
+| `flag_is` | A flag equals a specific value | `flag`, `value` | Implemented |
+| `flag_not` | A flag does NOT equal a value | `flag`, `value` | Implemented |
+| `object_state` | An object is in a specific state | `object`, `state` | Implemented |
+| `has_item` | Player has an item in inventory | `item` | Implemented |
+| `not_has_item` | Player does NOT have an item | `item` | Implemented |
+| `view_is` | Player is in a specific view | `view` | Implemented |
+| `not_in_view` | Player is NOT in a specific view | `view` | Implemented |
+| `phase_is` | Game is in a specific phase | `phase` | Implemented |
+| `is_hiding` | Player is currently hiding | *(none)* | Implemented |
+| `not_hiding` | Player is NOT hiding | *(none)* | Implemented |
+| `noise_above` | Noise level exceeds threshold | `threshold` | Implemented |
+| `noise_below` | Noise level is below threshold | `threshold` | Implemented |
+| `item_count` | Player has at least N items | `count` | Implemented |
+| `all_of` | Logical AND — all sub-conditions must pass | `conditions[]` | Implemented |
+| `any_of` | Logical OR — at least one sub-condition must pass | `conditions[]` | Implemented |
+| `widget_solved` | A puzzle widget has been solved | `widget` | Implemented |
+| `patrol_near` | A patrol is about to come into, or is in, the player's room | `patrol` | Implemented |
+| `meter_below` / `meter_above` | A meter's value is below / above a threshold | `meter`, `threshold` | Implemented |
+| `cycle_is` | A cycle is in a phase right now | `cycle`, `phase` | Implemented |
+| `patrol_active` | A patrol is mid-sweep anywhere | `patrol` | Implemented |
+| `pursuer_near` | A pursuer is within `threshold` moves | `pursuer`, `threshold` | Implemented |
+| `checkpoint_is` | The saved zone start is this checkpoint | `value` | Implemented |
+| `killer_is` | Killer AI is in a specific state | *(stub)* | **Stub — returns `false`** |
+| `time_after` / `time_before` | Game clock past / before a time | `seconds` | Compares `_clock`; `advanceClock` runs `runEvents()` when any event trigger reads the clock |
+
+### Composite Conditions
+
+`all_of` and `any_of` nest arbitrarily deep:
+
+```json
+{
+  "type": "all_of",
+  "conditions": [
+    { "type": "has_item", "item": "keycard" },
+    {
+      "type": "any_of",
+      "conditions": [
+        { "type": "flag_is", "flag": "hacked_terminal", "value": "true" },
+        { "type": "object_state", "object": "door_panel", "state": "overridden" }
+      ]
+    }
+  ]
+}
+```
+
+*"Player has the keycard AND (has hacked the terminal OR overridden the door panel)."*
+
+Since the top-level `when` array is an implicit AND, `all_of` is mainly useful inside `any_of` for nested logic.
+
+### Default Behavior
+
+Unknown condition types return `true` — the engine fails open, preventing undefined future condition types from breaking existing scenarios.
+
+---
+
+## Effect System
+
+Effects mutate game state. When an interaction matches, its `then[]` array executes in order. The `applyEffects` method returns an array of message strings for display.
+
+### All Effect Types
+
+**Narrative:**
+
+| Type | Fields | Action | Status |
+|------|--------|--------|--------|
+| `message` | `text`; `voice`, `style`, `spoken`, `static`, `lock_input`, `journal`, `portrait`, `position` | Display a line (logged to the journal; `lineStyles`, `topLines` and the lock list are read by `ScenarioPlayer`) | Implemented |
+| `random_message` | `messages[]` | Pick and display a random message from the list | Implemented |
+
+**State Mutation:**
+
+| Type | Fields | Action | Status |
+|------|--------|--------|--------|
+| `set_flag` | `flag`, `value` or `add` | Set a progress flag (defaults to `"true"`); `add` adds a number to the flag's numeric value (a counter; the soft-lock search stops if a condition it needs reads one) | Implemented |
+| `set_state` | `object`, `state` | Change an object's state string | Implemented |
+| `add_item` | `item` | Add item to inventory (no duplicates) | Implemented |
+| `remove_item` | `item` | Remove item from inventory | Implemented |
+| `show_object` | `object` | Make an object visible in its view | Implemented |
+| `hide_object` | `object` | Make an object invisible | Implemented |
+| `move_object` | `object`, `path`, `seconds`/`speed`, `facing`, `hide_at_end`, `fade_out`, `then` | Put the object at the path's end at once: `objectPositions`/`objectFlips` (in `snapshot()`/`restore()`, applied by `placed()` in `getVisibleObjects`, `getApproach`, `getObjectFocus`), and `objectVisibility` false with `hide_at_end`; record an `ObjectMove` (the object as it looks at the end, its view, the path from where it stood, seconds, fade, `startedAt`) unless the object was hidden or `immediateDelays` is on; `then` on `later(seconds)`. `getObjectMoves(viewId?)` lists runs not yet over (and `isBusy()` counts them); `GameView` draws each with `ObjectRunner` (`pointAlong`, `runnerAt`: steady speed, fading over the last `fadeOut` seconds, pass-through, depth-sorted by its feet) in place of the object's sprite, and skips the sprite's own `fade_out` ghost; prefers-reduced-motion draws no runs. The soft-lock search counts `hide_at_end` as a visibility write. Tests: `ScenarioEngine.moveobject.test.ts`, `tools/test/softlock-search.test.mjs` | Implemented |
+| `transform_item` | `item`, `into` | Replace one inventory item with another in-place | Implemented |
+| `equip_item` / `unequip_item` | `item` | Put a held item with a `wearable` definition into (or take it out of) its slot; `CharacterSprite` draws equipped overlays through `engine/wearables.ts` → `placeWearable()`: with `anchor` the overlay's `pivot` goes on the sprite set's `anchors[name][row][column]` point for the current frame (mirrored with him; `back` facing up; no point and no offset = not drawn), otherwise the fixed offset. `add_item` auto-equips when `wearable.auto_equip` is set, and `remove_item` unequips. The Harvest's helmet. Tests: `ScenarioEngine.engineart.test.ts`, `ScenarioEngine.helmet.test.ts` | Implemented |
+
+**Navigation:**
+
+| Type | Fields | Action | Status |
+|------|--------|--------|--------|
+| `set_view` | `view`, `at`?, `sound`? | Navigate to a different view (pushes current to history stack); applies `setting.noise_decay`; records `sound` for `takeTransitionSound()` | Implemented |
+| `add_score` | `points`, `id`? | Add to the score (`getScore()`); with `id` only once (`scoredIds`, in snapshots) | Implemented |
+| `play_animation` | `object` | Show the object and bump `getAnimationRun(id)`; GameView keys the sprite on it, so it restarts | Implemented |
+| `set_character` | `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` | Override the character placement for the rest of the session (e.g. swap to a helmet sprite set). Where he stands (`_characterPos`, recorded at a walk's end) wins over the override in `getCharacterPlacement()`, so a `facing`, `x` or `y` is also written there: he turns at once without moving, until the next walk records a facing (tests: `ScenarioEngine.setcharacter.test.ts`) | Implemented |
+
+**Noise:**
+
+| Type | Fields | Action | Status |
+|------|--------|--------|--------|
+| `add_noise` | `amount` | Increase noise level (clamped to 100) | Implemented |
+| `set_noise` | `amount` | Set noise level to an exact value (clamped 0-100) | Implemented |
+
+**Game Flow:**
+
+| Type | Fields | Action | Status |
+|------|--------|--------|--------|
+| `game_over` | `result` (win/lose), `reason` | End the game with a message (`GameOverResult.text` is `reason` and then every `epilogue` part whose `when` holds, joined with a space); optional `title`, `sound`, `voice` (in full screen the end card waits for the last line, then plays `voice`, kept on `GameOverResult.voice`), `image`/`image_fit` (`GameOverResult.image`/`imageFit`, through `resolveAsset()`, `data-end-image`; the validator checks the file), `celebrate` (`GameOverResult.celebrate`, unset = wins only; `shouldCelebrate()`). The end screen is `components/EndScreen.tsx`: a win (`data-game-over="win"`) is a light warm wash over the room and a cream-and-gold card (`data-win-card`) with the picture framed at its top, the score as a pill and a canvas confetti burst (`Confetti`, `data-confetti="on"|"done"`, 2.6 s, skipped under prefers-reduced-motion); a death (`data-game-over="death"`) is the dark curtain with the picture as backdrop, **Restart from…**/**Undo**/**Restart**/**Main menu**. ScenarioPlayer still decides when it appears (the full-screen card waits for the last line) and plays `voice` then | Implemented |
+| `advance_phase` | `phase` | Move to a new phase, run its `on_enter` effects | Implemented |
+| `start_hiding` | `object`, `at` (optional) | Player enters hiding; shows the `object` pose until hiding ends (`endHiding()` puts it away), stands him at `at`. One hero at a time: the constructor collects `heroPoses` (every `start_hiding` object and `play_pose` step without `hide_player: false`), and `showHeroPose()` (used by `start_hiding`, `playPose()`, and `show_object`/`play_animation` of a hero pose) puts every other hero pose away first; a `start_hiding` with no `object` puts the current `_hidePose` away. A hero pose shown while he isn't hiding starts a pose-only hiding (`_poseOnly`, kept in snapshots) so the character isn't drawn beside it; a `hide_object` of that pose ends it. `play_pose` and `start_hiding` run from outside the scenario (a tour's effects) add their objects to `heroPoses` too. `getHeroPosesShown()` lists those showing (the tour's `heroes` expect). Tests: `ScenarioEngine.pose.test.ts` (one hero on screen at a time). **Getting out** (`object.exit_steps`): `getHidingExit()` reads the hiding pose's steps (sprite objects in this room, sounds resolved) and changes nothing; the player's `startWalk()` reads it before `stopHiding()` (the hiding ends at once, so undo, saves and the soft-lock search see no new state), then shows each step's object in his place (`GameView` `heroStandIn`: drawn as a visible object, the character not drawn; while any pose stands in for him, `GameView` paints each of his sheets as one see-through pixel at his feet at the size he is drawn (`heroSheets.ts` `keptSheets()`, + test), so the frame he comes back in never draws him blank: an unpainted sheet could come back undecoded, and Isolation's opening showed no one for a frame as he stood up, Dec 7 2026), plays its sound, and on the last one starts the walk to the latest click (`exitRef`: a click meanwhile replaces the target; a new hiding, another room, game over or `getEpoch()` changing drops it; `__uiBusy` counts it). Skipped mid-walk and under prefers-reduced-motion. Tests: `ScenarioEngine.hidingexit.test.ts` | Implemented |
+| `stop_hiding` | *(none)* | Player exits hiding | Implemented |
+| `play_pose` | `object`+`seconds` or `steps`, `also`, `hide_player`, `then` | `playPose()`: shows each step's object in turn (with `hide_player` on, as the hiding pose: `_isHiding`, `_hidePose`, so walking or a physical action puts it away through `endHiding()`), each step on `later()` (a timer cancelled by the epoch like `delay_then`; at once under `immediateDelays`). A step that finds the hero no longer hiding in that pose skips the rest; the end hides the last step and `also`, ends the hiding and runs `then` (a voiced line there replaces the lines on screen). `isExit()`/`exitHint()` look into `then`. Tests: `ScenarioEngine.pose.test.ts` | Implemented |
+
+**Presentation:**
+
+| Type | Fields | Action | Status |
+|------|--------|--------|--------|
+| `set_animation` | `object`, `value` | Change or clear (`""`) an object's `visual.animation` | Implemented |
+| `show_closeup` | `image`, `layers` | Show a detail image in a dismissable overlay (`getCloseupLayers()`) | Implemented |
+| `camera_zoom` | `focus`, `zoom`, `seconds` | Push the room's camera in on a point (`takeCameraZoom()`; ScenarioPlayer's `fxCam`, `data-camera-zoom`) | Implemented |
+| `visual_cue` | `cue` (`shake`, `red_pulse`, `flash`, `flicker`, `dim`, `fade_to_black`), `shake`, `color`, `seconds`, `hold`, `fade_back` | Sets the same screen cue as a patrol's `warn_cue` (`takeScreenCue()`); `fade_to_black` carries a `fade` {down, hold, up} | Implemented |
+| `play_cutscene` | `cutscene`, `wake`, `then` | Queue a `setting.cutscenes` cinematic (`getCutscene()`, `finishCutscene()`) | Implemented |
+| `traverse` | `path` or `along` (+ `grip`, `get_on`, `get_off`), `seconds`, `sprite_set`, `facing`, `at`, `then`, `hide_at_end`, `front` | Move the character to the route's end and queue the route (`takeTraverse()`). With `along`, the route is built by `engine/lines.ts` → `lineRoute()` from the object's `line` (from the end nearer `getCharacterPlacement()`, `grip` above the loaded curve), wrapped in `get_on`/`get_off`; `getLineRider()` names the line until `seconds` pass, and `GameView` draws it sinking under him (`fractionAtX`, `linePath` with `load`). The route is drawn at a steady speed, so the engine times the rest itself on `later()`: `front.object` is shown at the fraction of the route's length where the feet first cross `front.from_y`, and `hide_at_end` + `then` run after `seconds` (or length / `walk_speed`). `from_here`: the route is rebuilt as `findPath()` from `getCharacterPlacement()` to the path's last point. A route under `TRAVERSE_MIN_LENGTH` (4 units) is sent as one point with `secs` 0 (no walk frames; `then` at once), and `traverseRef` in ScenarioPlayer draws nothing for a one-point or zero-length route: a zero-length route once ran the locked walk job at speed 0 forever (the walk cycle in place, clicks ignored). Tests: `ScenarioEngine.cuepoints.test.ts`, `ScenarioEngine.traversehere.test.ts` | Implemented |
+| `show_dialogue` | `prompt`, `choices[]` | Open a branching dialogue | Implemented |
+| `open_widget` | `widget` | Open a puzzle widget overlay (`keypad` and `rhythm` are rendered) | Implemented |
+| `play_sound` | `sound` | Queue a sound: a key of `setting.sounds`, or a path in the scenario folder | Implemented |
+
+**Temporal and Conditional:**
+
+| Type | Fields | Action | Status |
+|------|--------|--------|--------|
+| `delay_then` | `seconds`, `effects[]`, `chain` | Run nested effects after a delay via `setTimeout` (cancelled by the epoch; `chain` also by a room change or a newer chain), inside `asTimed()`, so its lines wait their turn (see Timed lines wait their turn, below) | Implemented |
+| `sequence` | `beats[]` (`wait`, `after_voice`, `effects`), `in_view` | `runSequence()`: beat 0 at once; each later beat is scheduled on `later()` (epoch-cancelled; at once under `immediateDelays`). With `after_voice`, it first waits on `voiceWaiters` for the previous beat's clip: ScenarioPlayer calls `engine.voiceEnded(file)` when a clip ends, errors or is refused, and a fallback timer (`min(14, 1.2 + 0.07 × characters)` s) carries on if no report comes. `in_view` drops the remaining beats once the view differs. `at_voice: N`: the beat is armed N s after the line is said, re-armed from `engine.voiceStarted(file)` (`voiceStarters`), and run at once if `voiceEnded` comes first; a later `after_voice` beat keeps waiting on the same clip (`keep_voice`). `isExit()`/`exitHint()` and the neighbour index look into beats. Tests: `ScenarioEngine.sequence.test.ts`, `ScenarioEngine.cuepoints.test.ts` | Implemented |
+| `meter_add` / `meter_set` / `meter_transfer` | `meter`, `amount`/`value`, `to` | Change meters (`changeMeter()`) | Implemented |
+| `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo` | Save or forget a zone start | Implemented |
+| `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` | Move a pursuer | Implemented |
+| `sense` | `radius`, `bonus`, `kinds`, `text` | Name what is within N screens (`sense()`) | Implemented |
+| `conditional_effect` | `when[]`, `then[]`, `else[]` | If/else branching on runtime conditions | Implemented |
+
+**Stub (no-op, pending implementation):**
+
+| Type | Purpose | Status |
+|------|---------|--------|
+| `trigger_event` | Activate a scenario event | No-op (condition-triggered events run automatically) |
+
+### Recursive Effects
+
+Several effect types are recursive — they call `applyEffects` internally:
+
+- **`advance_phase`** — after setting `_currentPhaseId`, runs the new phase's `on_enter` effects
+- **`conditional_effect`** — evaluates `when` conditions, then runs either `then` or `else` effects
+- **`delay_then`** — schedules nested effects via `setTimeout`, which calls `applyEffects` and then `checkGameEndConditions`
+
+This recursion is safe because all three eventually reach leaf effects (`message`, `set_flag`, etc.). There is no cycle detection — scenario authors must ensure no infinite loops.
+
+### The `delay_then` Caveat
+
+`delay_then` is the engine's only side effect beyond internal state mutation. It uses `setTimeout`, which means:
+
+- Delayed effects run **asynchronously** — the interaction that triggered them has already returned
+- Delayed effects push messages directly to `_messages` — but React won't see them until the next `bump()`
+- The engine re-checks win/lose conditions after each delayed batch
+- Scheduled delays are cancelled through the epoch (Undo, restart, cutscene, `cancelDelays()`); `chain` delays also by `chainEpoch`
+
+### Timed lines wait their turn
+
+A `message` that a timer brings must not talk over a line still being said. Effects that run from a timer go through `asTimed(stale, fn)`, which raises `timedDepth` (and stacks a `stale()` test): `delay_then` callbacks, `runSequence` beats that waited, `playPose` `then`, `runEvents`, and the clock's patrol warnings and next-door lines, cycle lines and pursuer lines (`timedLine()`, room-bound), `on_caught` and `on_strike`. In `applyEffects`, a `message` under `timedDepth > 0` goes to `queueLine()` when `isTalking()` or the queue is not empty, unless it has `interrupt: true`, its effect list holds a `game_over`, or `immediateDelays` is on (the soft-lock search). Everything else in the list applies at once.
+
+- **Talking**: every new line (the `_messages` setter or `say()`) sets `talkUntil` to now plus `lineReadingSeconds(text)` (1.2 s + 70 ms a character, at most 14 s; appended lines extend it). A voiced line remembers its clip (`talkVoice`). ScenarioPlayer reports `voiceStarted(file)` when a clip starts, `voiceStopped(file)` when a click's voice cuts it off, and `voiceEnded(file)` when it ends, errors or is refused: the voice keeps `isTalking()` true while it plays (60 s cap), and its end ends the line's reading time at once. Putting the lines away (`dismissMessages`, a click's `_messages = []`) ends it too.
+- **The queue** (`lineQueue`, at most 4, the same text never twice) is checked by `scheduleLineFlush()`: at `talkUntil` (or every second while a voice plays; `voiceEnded` reschedules at once) plus a 0.35 s gap. `flushLines()` drops stale entries (epoch changed, game over, or the `stale()` captured when queued: a newer chain, the room left for room-bound lines or `in_view` sequences), then `deliverLine()` says the next one (a timed voiced line first clears the lines on screen) and calls the change listener, so the player plays its voice.
+- `restore()` and `dispose()` clear the queue and the talking state. Tests: `ScenarioEngine.linequeue.test.ts`.
+
+
+### Skipping talk
+
+Every player action runs inside `asAction()`: `interact`, `combineItems`, `examineItem` and `selectDialogueChoice` take a new chain number (`chainSeq`), make it `playerChain` and set `talkChain` while their effects run (`inChain()`). `noteNewLines` records the line's chain (`lineChain`); `queueLine` stores it with the queued line and `flushLines` delivers it back inside it. `runSequence` captures `talkChain` and runs every later beat (`after_voice`, `at_voice` and `wait` paths) inside it; a chained `delay_then` captures it too (a plain `delay_then` does not: its lines belong to no action). Pending beats and chained delays count in `chainWork` per chain (`isChainBusy()`); `wait` beats register in `hurries`. A `sequence` whose beats say a `lock_input` line (`saysLockedLine`, cached per beats array), or a delivered `lock_input` line, marks its chain staged (`stagedChains`).
+
+- `skipLine(voice?)`: clears the lines, calls `voiceEnded` for the clip the UI stopped (and `talkVoice`/`voicePlaying`), so `after_voice`/`at_voice` beats go on, then runs the player chain's `hurries` that were waiting before the skip (not for a staged chain).
+- `cutTalk()`: hushes `playerChain` (`hushedChains`) unless staged: its queued lines leave the queue for the journal, its `voiceWaiters` run now. In `applyEffects`, a `message`/`random_message` under a hushed chain is logged to the journal and not said (no line, no voice, no `beatSaid`), unless the list ends the game; `runSequence` no longer waits for voices in a hushed chain. Every other effect applies.
+
+`ScenarioPlayer`: `skipTalk(click)` (when `talkingNow()`: a voice playing, a line in its reading time, or `isChainBusy()`) pauses the voice, calls `skipLine(file)`, releases any lock (the next locked line locks again; the engine keeps a staged chain's lines), and plays the next beat's sounds; a click within 300 ms of `lastSayAt` (the last action or voice start) skips nothing. It runs for an empty click (no walk), a subtitle click, a close-up click, a click on the `data-input-locked` layer (falling back to the "listening" ping), and Esc/Space/Enter in a capture-phase key handler (not while a dialogue, widget, cinematic, the journal or the menu is open, nor after game over). `handleObjectClick` keeps `lastAction` (`object|verb|item`): the same action while `isChainBusy()` or its voiced line is still playing (`isSayingLastAction()`) calls `skipTalk`; anything else calls `cutTalk(action)` (`stopVoice()` + `engine.cutTalk()`) before acting, as do a floor walk, a combine and an examine. Tests: `ScenarioEngine.skiptalk.test.ts`.
+### Item Consumption Is Never Implicit
+
+`interact(objectId, 'use_item', itemId)` only selects and runs an interaction; it never touches the inventory on its own. An item leaves the inventory only through a `remove_item` / `transform_item` effect, or through `combineItems()` when the combination has `consumes: true` (which filters *both* inputs out, then pushes `result` if it isn't already held). This is why one item can be a kept tool in one interaction and a spent ingredient in another. Schema-level guidance: [SCENARIO_SCHEMA.md → Item Consumption](docs/SCENARIO_SCHEMA.md#item-consumption-tools-vs-ingredients).
+
+Two engine behaviours scenario tooling must mirror exactly:
+
+- **Visibility defaults to visible.** The constructor copies `initially_visible` as-is, so an object without the field stores `undefined`, and `getVisibleObjects()` hides only objects whose visibility is strictly `false`.
+- **First match wins.** `findMatchingInteraction` returns the first interaction whose verb (and item) match and whose `when` passes, so flags read by an earlier, purely cosmetic interaction still decide whether a later, substantive one fires.
+
+### Puzzle Widgets (keypad overlay)
+
+Engine state: `_activeWidgetId`, `widgetAttempts: Record<id, number>`, `solvedWidgets: Record<id, boolean>`.
+
+- **`open_widget`** sets `_activeWidgetId`.
+- **`getActiveWidget()`** returns the widget definition, and `ScenarioPlayer` renders `KeypadWidget` for it.
+- **The component** keeps the in-progress entry locally, and calls `pressWidgetKey()` per key, which applies `noise_per_interaction`.
+- **`submitWidget(entry)`** runs when the entry reaches `code_length`:
+  - **Correct:** clears `_activeWidgetId`, marks the widget solved, runs `on_solve`, and puts its messages in `_messages`.
+  - **Wrong:** runs `on_fail`, increments the attempt count, runs `on_max_fail` every `max_attempts` and resets the count, and returns the next `fail_text` line for in-widget feedback.
+- **`closeWidget()`** dismisses without side effects.
+- **`widget_solved`** reads `solvedWidgets`.
+
+The soft-lock search models an open widget with three actions: the correct entry, one wrong entry, and close.
+
+### Scenario Validator (`tools/validate-scenario.mjs`)
+
+Static checks for mistakes that parse fine but silently break play. It scans for duplicate keys with its own tokenizer, because `JSON.parse` keeps the last duplicate. It also flags `use_item` interactions with no `item` (because of the first-match rule above they can never fire), object IDs used where item IDs belong, unknown item/object/view references, ambient lights missing numeric fields, missing asset files, and off-canvas hotspots and sprite anchors. `--views <prefix>` scopes the object checks to one act.
+
+### Game Clock and Patrols
+
+`ScenarioEngine` keeps `_clock` (seconds of play). The engine never reads real time: `ScenarioPlayer` runs a `requestAnimationFrame` loop that calls `advanceClock(dt)` (dt capped at 0.25 s) while the player is in control, and stops it for the intro, the wake-up, dialogue, widgets, close-up overlays, game over and a hidden tab. The engine also refuses to advance while `isClockHeld()`: a dialogue or widget is open, a hold is on (`holdClock('voice', …)`, set by the player each frame when `setting.clock.hold_for_voice` and a voice or `lock_input` line is playing), or the view is a close-up and `hold_in_closeups` is set (not a `cctv` view). `restore(snap, { patrolGrace })` (the death screen's Undo passes 15) shifts any patrol due in the player's room within that many seconds (`patrolShift`, part of the snapshot). An `on_caught` that doesn't end the game adds the visit to `patrolSpared`, so it doesn't catch him again that visit. `advanceClock` runs `scenario.patrols`: `patrolStatus()` works out, for the room the player is in, whether a patrol is approaching (within `warn_seconds` of a leg's `enter`) or here (between `enter` and `leave`) in the current or next sweep. On approach it queues `warn_sound` (a `setting.sounds` key or a path) and sets the warning message, once per leg; when it comes in it queues `enter_sound`; when it comes into a room next door to the player's (rooms linked by a Move interaction's `set_view`, either way, indexed on first use) it queues `nearby_sound` once per leg and shows the leg's `nearby_message` (the player's room is `playerRoom()`: a close-up sub-view with `back_label` counts as the room it was opened from); while it is here and the player is neither hiding nor covered by the leg's `safe_when`, a per-patrol timer counts up (at most 0.25 s per call) and at `notice_seconds` runs `on_caught`. It returns true when the UI should redraw (and play pending sounds). `getPatrolSightings()` gives GameView each patrol in the player's room with its position along its `path` (even pace), mirroring and fade; GameView draws it with `SpriteObject` (`passThrough`, scaled by `depth_scale`) and hides the character while `isHiding()`. Hiding ends on any non-LOOK/TALK interaction and when a walk starts (`stopHiding()`). A patrol with `first_after` has no fixed start: the first `advanceClock` at which its `when` holds records the clock in `patrolStarted`, and `patrolFirst()` puts the first sweep `first_after` seconds later (null, so no patrol, until then). The clock and `patrolStarted` are part of `snapshot()`/`restore()`, so Undo after a patrol death rewinds time too. `patrolStatus()` and `getPatrolSightings()` take an optional view id: a security feed (`view.cctv`, drawn by `components/CctvFeed.tsx` inside GameView) asks where patrols are in the room its camera shows. `getVisibleObjects()` and `getWalkArea()` take one too. `CctvFeed` keeps its own camera index, redraws every animation frame (the player's redraw loop only ticks for patrols in his own room), draws the camera room's painting, its visible sprite objects and patrols under a CSS grade, then the overlay, the static on a switch and the camera arrows. `patrolsEnabled = false` (the `?noPatrols` URL parameter) switches patrols off for tools and long browser tests. `time_after`/`time_before` read the same clock, and `advanceClock` runs the events whose triggers read it.
+
+Walk-in (`character.walk_in`): `set_view` with `at` calls `planWalkIn()`, which routes from `at` toward the floor's area centroid with `findPath`, cuts the route at 140 px × `depth_scale` (at least 30 px), puts the character at its end and stores the route; ScenarioPlayer takes it (`takeWalkIn()`, after an interaction and in the engine change listener) and runs it as an ordinary, interruptible walk job with footsteps. `set_view.walk_in: false` skips it.
+
+Delayed effects (`delay_then`, a `sequence` beat) can carry a `traverse`: the engine's change listener in ScenarioPlayer takes it (`takeTraverse()`) and animates it, plays pending sounds and redraws. The Harvest's gap jump is a `sequence`: the line, then (after its voice) the leap (walk pose) and, 0.8 s later, the fall (the `rope` pose, arms up) out of the bottom of the screen, then the death screen.
+
+### Meters, Cycles, Checkpoints, Pursuers and Sensing
+
+All in `ScenarioEngine.ts` (schema: `types.ts` `Meter`, `Cycle`, `Pursuer`, `RhythmConfig`, `PlayerAction`; tests: `ScenarioEngine.vents.test.ts`).
+
+- **Meters**: `meterValues` (initialised from `initial ?? max`) and `meterEmptied`. `changeMeter()` clamps, and gives any `warnings` the value drops past (only while `active_when` holds). The `set_view` effect calls `enterView()`: every meter with `cost_per_move` and `active_when` true is charged (not for views with `back_label`), then the view's `on_enter` effects run, then every pursuer takes a step. `checkMeters()` (start of `checkGameEndConditions()`) runs a meter's `on_empty` once when it is at 0 and active, again only after a refill. `getMeters()` is what the HUD draws.
+- **Cycles** are pure functions of the clock: `getCyclePhase(id)` and `getCycleProgress(id)` (offset, period = sum of phases; `''` while `when` fails). `advanceCycles()` (in `advanceClock`) gives a phase's sound/message on a change, only in the cycle's `views`. `getSpriteFrame(obj)` picks `frame_when`'s first match, else a `sync_cycle` frame; GameView passes it to `SpriteObject` as `fixedFrame`, and the clock loop redraws every frame while `hasCycleSprites()`.
+- **Checkpoints**: `set_checkpoint` stores `{id, label, noUndo, snap}` where `snap` is a `snapshot()` taken with no checkpoint set, so they never nest; snapshots carry the current checkpoint, so Undo restores whichever was set then. `restoreCheckpoint()` restores `snap` and re-sets the checkpoint. The death screen shows **Restart from** and hides Undo when `noUndo`.
+- **Pursuers**: `pursuerState[id] = {distance, humming, hum}`. `pursuerStep()` (per move): outside the zone or `when`, reset to `start_distance`; if it was humming, you left in time (reset to `reset_distance`, `lost_message`); a move with `silent_flag` set costs it nothing (the flag is cleared), else distance - 1; on a strike view with distance ≤ 1 it starts humming. `advancePursuers(dt)` (in `advanceClock`): a humming pursuer loses you if `silent_flag` is set, else strikes after `strike_seconds`.
+- **Sensing patrols**: in `advanceClock`, a stop with `sense` is safe unless the player (`livePos` from `setLivePosition()`, which ScenarioPlayer calls on every pose change; else the placement) is within `radius` of the drawn patrol, moving (if `only_while_moving`), not masked, and outside `walk_area.shadows` (point-in-polygon). `depthScaleAt()` multiplies in `walk_area.scale`; the walk speed also multiplies `walk_area.speed`.
+- **Sense, actions, rhythm, layers**: `sense()` breadth-first searches the exit graph (`isNeighbour`'s index) up to the radius and names the nearest view of each kind with a compass word from `map_xy`. `getActions()`/`runAction()` back the HUD buttons. `getRhythmSetup()` resolves phrases, tempo (slower after `slow_after` failures) and hint; `RhythmWidget.tsx` runs the call and response and calls `finishRhythm(solved)`. `show_closeup` resolves `layers` into `getCloseupLayers()`, drawn by `CloseupOverlay`.
+
+### Soft-Lock Search (`tools/softlock-search.mjs`)
+
+Bundles this engine with esbuild and runs a breadth-first search over every reachable game state, using the real `interact` / `combineItems` / `selectDialogueChoice` / `navigateBack` methods. To keep the state space tractable it tracks only the goal's **cone of influence**: starting from the goal variable, it repeatedly adds every flag, object state, item and visibility read by an interaction group that writes a cone variable or changes the view. Interactions that only touch out-of-cone variables (lore flags, flavour text) are skipped. That projection is sound for reachability, because dropped variables can't change which goal-relevant effects fire. It then computes reverse reachability from goal states and reports every reachable non-terminal state that can no longer win, plus the action that doomed it and a path to it.
+
+```bash
+node tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --goal "state:airlock_override_panel!=locked"
+```
+
+Meters are part of the state (every move can cost them), cycles always read their first phase (the player can wait for an in-breath), patrols and pursuers are off (they run on real time and only kill; checkpoints recover), and `setting.actions` are actions like any other. `--from-dev-skip` starts from the state `setting.dev_skip` sets up, to search one section (the vent maze) on its own; `--from-password <id>` starts from a `setting.passwords` state built exactly as the player gets it (`ScenarioEngine.startFromPassword`).
+
+**Scaling.** Each state is a few dozen packed bytes (varint codes per variable, bit sets for items and visibilities) in byte arenas with their own hash index; the graph lives in typed arrays. The search goes layer by layer over **one-way variables** (a flag or state only ever set to one value, an object only shown or only hidden, an item only gained or only lost): a move never lowers the number of done one-way variables, so a finished layer can't be reached again and its visited set is freed. It is exact: a variable caught going back is dropped and the search restarts, and `--no-layers` cross-checks. `--goal win` stops on any winning `game_over`; `--max` raises the state cap (default 2,000,000); `--exclude` leaves views out. Tests: `node --test tools/test/softlock-search.test.mjs`.
+
+---
+
+## Interaction Resolution
+
+This is the core game loop — what happens when the player clicks an object with a verb selected.
+
+### The `interact()` Method
+
+```typescript
+interact(objectId: string, verb: string, itemId?: string): InteractionResult
+```
+
+**Step 1: Guard checks**
+- If the game is over, return early with "The game is over."
+- Clear the message queue
+- Look up the object by ID from `objectIndex`
+
+**Step 2: Verb translation**
+- If `verb === 'use'` and an `itemId` is provided, translate to `'use_item'`
+
+**Step 3: Find a matching interaction**
+- Search the object's `interactions` array with `findMatchingInteraction`
+- Interactions are checked **in order** — first match wins
+
+**Step 4: Hand→take fallback**
+- If no match was found and verb is `'hand'`, retry with `'take'`
+- This provides backwards compatibility with older scenario JSONs that used `take` instead of `hand`
+
+**Step 5: No match — default feedback**
+- If verb is `'look'` and no look interaction matched: show the object's `description` field (always succeeds)
+- For any other verb: show a KQ5-style default failure message
+
+**Step 6: Response shorthand**
+- If the matched interaction has a `response` string but no `then` effects array (or an empty one), display the response directly
+- This supports a compact format for simple look interactions: `{ "verb": "look", "response": "A heavy wooden door." }`
+
+**Step 7: Apply effects**
+- Run `applyEffects(matched.then)` to mutate game state and collect messages
+- Add any `noise` from the interaction
+- Check win/lose conditions
+
+### `findMatchingInteraction`
+
+```typescript
+private findMatchingInteraction(interactions, verb, itemId?): Interaction | null {
+  for (const interaction of interactions) {
+    if (interaction.verb !== verb) continue;
+    if (verb === 'use_item' && interaction.item !== itemId) continue;
+    if (this.evaluateConditions(interaction.when)) {
+      return interaction;
+    }
+  }
+  return null;
+}
+```
+
+**Order matters** — scenario authors must list more specific interactions before general fallbacks. The first one whose verb matches, whose item matches (for `use_item`), and whose conditions all pass is selected.
+
+### Default Failure Messages (KQ5-style)
+
+Every verb produces feedback, even when nothing happens:
+
+| Verb | Default Message |
+|------|----------------|
+| `look` | Returns the object's `description` field (always succeeds) |
+| `move` | "You can't go that way." |
+| `hand` | "You can't do anything useful with {name} right now." |
+| `take` | "You can't take {name}." |
+| `talk` | "Talking to {name} doesn't accomplish anything." |
+| `use` / `use_item` | "That doesn't seem to work." |
+| *(unknown)* | "Nothing happens." |
+
+A scenario replaces these with its own lines through `setting.fallbacks`, and a view through its own `fallbacks`: `ScenarioEngine.fallbackLine(verb, where)` takes the current view's list for that verb (and `empty`/`self`) first, then the scenario's, then returns null so the engine's line is used. `ScenarioPlayer` asks for `self` lines when a click lands on the player's figure (`onCharacter()`): for empty clicks always, and before an object click only in a view that has its own `fallbacks.self` (clicks otherwise pass through him to the hotspot behind), including during a prologue.
+
+**Sprites fading out.** `GameView` remembers which sprite objects it drew last render. When one with `sprite.fade_out` disappears while the view is unchanged, it keeps drawing it for `fade_out` seconds with the same React key (so its frame keeps animating), a `ae-sprite-out` CSS animation and no pointer events, then drops it; a view change clears the list.
+
+**Full-screen HUD placement.** The subtitle band is raised above a `show_closeup` picture (z 510 over 500) while one is open. The verb label sits 16 px inside the picture's right edge and below Skip intro, and is hidden while an item is selected (the top-centre "Using X" says it). The closed Items tab sits high on the right edge (14% down, under ☰), and the open strip hangs from the same spot, wrapping into more columns before the bottom.
+
+### Win/Lose Checking
+
+After every interaction and delayed effect batch, the engine scans `win_conditions` then `lose_conditions`:
+
+```typescript
+private checkGameEndConditions(): void {
+  if (this._gameOver) return;
+  for (const wc of this.scenario.win_conditions ?? []) {
+    if (wc.conditions && this.evaluateConditions(wc.conditions)) {
+      this._gameOver = { won: true, conditionId: wc.id, text: wc.description };
+      return;
+    }
+  }
+  // same for lose_conditions with won: false
+}
+```
+
+Win conditions are checked first — if both a win and lose condition are true simultaneously, the player wins.
+
+---
+
+## The React Layer
+
+`ScenarioPlayer` orchestrates a set of small components. There is no verb bar or message panel: verbs are chosen with the cursor and lines are drawn by `ScenarioPlayer` itself.
+
+### Component Tree
+
+```
+App
+├── ScenarioLoader (the splash with GalleryLife, then two doors and Exit: Play an adventure → the grid of AdventureCards, Build your own → Build page with BuildMatrix; loads packages via packageLoader)
+│   └── DocsViewer (?docs=…, the guides rendered in the app)
+└── ScenarioPlayer (game orchestrator; full-screen layout for players, framed layout under ?dev / ?framed)
+    ├── IntroCinematic (setting.intro_scenes and play_cutscene, drawn inside the picture: `embedded`; a scene's `feed` mounts CutsceneFeedEl, a live FeedPicture of a room under the canvas, which the frame clears instead of filling black)
+    ├── IntroSequence (paged setting.intro_text, when there is no cinematic and no prologue)
+    ├── Stage (16:9, scaled to the window; CSS `zoom` instead of a transform for setting.pixel_art)
+    │   └── GameView (960x540 picture; enter_camera / camera_drift / camera_zoom transforms around it)
+    │       ├── Background image (view.background_fit, default cover) or labelled boxes when a view has no art
+    │       ├── AmbientCanvas (view.ambient_lighting; lighting_variants)
+    │       ├── ParticleCanvas (view.particles: a "back" canvas over the painting, a "front" one over the sprites)
+    │       ├── SpriteObject (sprite objects: sync_cycle, frame_when, fade_in/out, Mouth / TalkOverlayPatch) and hotspot divs
+    │       ├── CharacterSprite (placement + set_character override + walked position; TetherLine; talk frames from talkSignal)
+    │       ├── CctvFeed (view.cctv) and ScreenFeedEl (object.screen_feed)
+    │       ├── Exit hint pill (setting.exit_hints), back button (view.back_label)
+    │       └── EyeOpenTransition (setting.wake: black, eyes opening, the standup set)
+    ├── HUD pop-overs: clock and meters (top left), status_line chip, actions and ☰ menu (top right), VerbNudge, TutorialCoach,
+    │   Items tab and InventoryPanel strip (right edge), hint "?" and room name (bottom right)
+    ├── Subtitles (soft or band; PortraitFrame beside a line with a portrait)
+    ├── CloseupOverlay (show_closeup + layers), DialogueOverlay (show_dialogue, PortraitFrame), KeypadWidget, RhythmWidget
+    ├── Journal (☰ → Journal, J)
+    ├── PasswordScreen (☰ → Enter a code) and PasswordReveal (a code just reached), setting.passwords
+    ├── EndScreen (game_over: win card with image and Confetti, or the death curtain with Undo / Restart from checkpoint)
+    └── DevPanel (?dev, side by side; framed layout only)
+```
+
+### Walking (click-to-walk)
+
+Views with a `walk_area` let the character walk (spec: `docs/SCENARIO_SCHEMA.md` → Walkable Areas; the original design notes, now historical: `docs/WALKABLE_AREAS.md`). Three layers, each testable on its own:
+
+- **`engine/walkable.ts`** (pure geometry): `isOnFloor`, `nearestFloorPoint`, `segmentOnFloor`, `findPath` (exact shortest path in a polygon with holes: a visibility graph over the outline corners, searched with Dijkstra; vertex-to-vertex visibility is cached per area), `pointAlong`, `depthScaleAt`, `facingFromDelta`, `resolveFacing` (maps a wanted facing onto the rows a sprite set has: `left` mirrors `right`, a missing `up` falls back to sideways), `outlineProblems`, and the look range's `lookDistance` (floor distance divided by the average `depth_scale` at its ends) and `lookStop` (the first point along a path within range, sampled every 2 units then bisected). Points on an outline count as floor. Tests: `walkable.test.ts` (hand-built cases with exact answers, 10,000 random routes checked to stay on the floor, 750 compared with a brute-force grid search).
+- **Engine** (`ScenarioEngine`): `getWalkArea()`, `setCharacterPosition()` / `getCharacterPosition()` (per view; reset on `set_view` unless it has `at`, reset by `navigateToView`, and restored by `navigateBack` from a position stack kept beside the view history, so leaving a close-up puts him back where he stood), `getApproach(objectId)` (stand point from `walk_to` or the floor point nearest the object's bottom-centre, plus a facing toward it), `isExit(objectId)` (any Move interaction that can `set_view` or `game_over`), `getObjectFocus()`, `getLookRange(objectId)` (object, then view, then `setting.look_range`; null for exits, `walk_to: false` and non-walking views) and `getLookApproach(objectId, from?)` (null when the look can run from `from`, else the floor point where his path to `getApproach()` first comes within range, facing the object; `getTalkApproach()` does the same with `talk_range` for a Talk, and `actsInPlace(objectId, verb, item)` says a click while hiding runs where he lies (`interaction.in_place`); null while hiding). `getCharacterPlacement()` merges view placement, `set_character` override and the walked position. Tests: `ScenarioEngine.walk.test.ts`, `ScenarioEngine.lookrange.test.ts`.
+- **UI** (`ScenarioPlayer` + `GameView`): `GameView` reports every click's position in 960x720 space (`onClickPoint`, in the capture phase) and passes empty clicks with their point. `ScenarioPlayer` routes clicks: Look/Talk turn in place and run (a Look with a look range, planned from where he is drawn, mid-walk too, first walks to `getLookApproach()` as an ordinary walk with the look pending, so any click replaces it); Move on a non-exit walks to the click; Hand, items and Move on exits walk to `getApproach()` and run on arrival. The walk controller animates along `findPath()` with `requestAnimationFrame` (speed × depth scale, facing per leg, the sprite set's `walk` set), commits the end position to the engine, then runs the pending interaction; a view change cancels it. In walking views `GameView` draws sprite objects and the character in one layer (`z-index` 4) whose children are sorted by base y; the character only takes clicks when his placement's `object_id` names a real object.
+
+Browser test: `scenarios/the-harvest/scripts/playthrough/walk.cjs` walks to random floor points in every Act 1 walking view (checking the end point and that every animation frame is on the floor) and checks the behaviours above.
+
+### ScenarioPlayer — The Orchestrator
+
+**File:** `client/src/components/ScenarioPlayer.tsx`
+
+Owns all game state coordination:
+
+- `useRef<ScenarioEngine>` — engine instance, stable across renders
+- `activeVerb` — which verb is selected (`'look'` default)
+- `selectedItem` — which inventory item is selected for use
+- `muted` — audio mute state
+- `audioRefs` — array of `HTMLAudioElement` references for ambient audio
+- URL parameters: `?dev` (dev panel + debug + skip intro), `?debug`, `?skipIntro`, `?view=<id>` (start in a view, skipping the intro)
+
+**Key event handlers:**
+
+| Handler | What It Does |
+|---------|-------------|
+| `handleObjectClick` | If item selected → `use_item`. Otherwise → active verb. Plays pending sounds, then `bump()`. |
+| `handleCycleVerb` | Right-click on the viewport cycles look → move → hand → talk and clears the selected item |
+| `handleNavigateBack` | `engine.navigateBack()`, then `bump()` |
+| `handleEmptyClick` | Dismisses messages and shows a verb-specific "nothing there" line. If an item is selected, says it can't be used there and deselects it. |
+| `handleItemSelect` | If different item selected → `combineItems()`. Same item → deselect. No item → select it and show its `description`. |
+| `handleItemExamine` | `engine.examineItem(itemId, 'look')` |
+| `handleHint` | Shows `engine.getHint()` as a message. The "?" button glows (`data-hint-pulse`) after 60 s with no new line or item |
+| `handleDismiss` | `engine.dismissMessages()` |
+| `handleWidgetKey` / `handleWidgetSubmit` / `handleWidgetClose` | Forward keypad input to `pressWidgetKey()` / `submitWidget()` / `closeWidget()` |
+| `handleRestart` | Constructs a new `ScenarioEngine` from the same scenario |
+
+**Intro stand-up convention:** if `character.sprite_sets` contains a set named exactly `standup`, the player is shown in that set (from frame 0) while the eye-open fade plays, and once it has run (`columns / frame_rate` seconds) the override switches to the set named `idle`. Without a `standup` set the character simply appears in its per-view placement.
+
+### GameView — Background and Hotspots
+
+**File:** `client/src/components/GameView.tsx`
+
+Renders the 960x540 viewport:
+
+1. **Background image** — loaded via `resolveAsset(scenarioId, background_file)` with `object-fit: cover` (or `view.background_fit`). An `onError` handler hides broken images, falling back to the scenario's `room_style.background_color`.
+2. **Ambient lighting** — `AmbientCanvas` draws the view's `ambient_lighting` lights on a canvas over the background.
+3. **Object hotspots** — positioned `<div>` elements at scaled coordinates, fully transparent outside debug mode. Objects with a `sprite` are drawn by `SpriteObject` (bottom-center anchored) and are their own click target.
+4. **Navigation vs. regular hotspots** — objects with IDs starting with `nav_` get a higher z-index (2 vs. 1). In debug mode they are outlined red (regular objects gold), with a blue (`#4a90d9`) or gold (`#c0a030`) border on hover.
+5. **Animations** — objects with `visual.animation` get a glint or glow indicator (see [Hotspot Animation System](#hotspot-animation-system)).
+6. **Cursor** — each verb has its own 16x16 pixel-art cursor in gold (`client/src/cursors.ts`: an eye, a walking man, a pointing hand, a speech bubble, a sigil for using an item). While an item is selected the cursor is that item's icon (`client/src/itemCursor.ts`). Under `setting.simple_verbs` the starting verb is "auto" (`smartVerb()`), with no cursor label.
+7. **Back button** — top-left, shown when the view has a `back_label`.
+8. **Room name** — the view's `name` as plain italic text beside the "?" button (`showRoomName`), outside the camera transforms.
+9. **Empty click detection** — clicks that don't hit a hotspot or the back button go to `onEmptyClick`; right-clicks go to `onCycleVerb`.
+
+### InventoryPanel
+
+**File:** `client/src/components/InventoryPanel.tsx`
+
+In full-screen play the items are a strip on the right edge (`vertical`, `data-item-strip`): each icon with its name underneath, the full name flying out on hover. It starts open (pinned); **Items ›** folds it to a small tab (`data-items-tab`) that shows the count and the selected item's icon, opens on hover, click or the I key, and pulses on pickups (`setting.item_tab_pulse`). In the framed layout it is a tray below the picture. Each item shows its `icon_file` image or an `ItemIcon` SVG glyph chosen by its `icon` keyword.
+
+- **Click** — selects the item for use (then click a world object); the cursor becomes the item
+- **Click another item while one is selected** — combines them
+- **Double-click / right-click** — examines the item (calls `onItemExamine`)
+
+### Messages
+
+In full-screen play `ScenarioPlayer` draws lines as subtitles over the bottom of the picture: `setting.subtitle_style` `"soft"` (outlined words, no box, the default), `"band"`, or `"box"` (a Sierra talk box: `styles.fsBoxPanel`, a 70% dark panel with a 3 px double border sized to the text with `fit-content`, the speaker from `engine.getSpeaker()` in gold at its top left unless the portrait frame already names them; under `pixel_art` square corners and a border of 3 × round(stageScale) px); at most `setting.subtitle_max_lines` at once (default 1); they fade after their reading time or their voice, and clicks pass through them. Styled lines (`radio`, `comms`, `telepathic`) get their own look, and a line with a `portrait` gets a `PortraitFrame`. Every line also goes to the journal. In the framed layout the lines sit under the item tray, with the phase's ambient text when idle.
+
+### Overlays
+
+- **`CloseupOverlay`** — the framed image from `show_closeup` (with `layers`); click to dismiss.
+- **`DialogueOverlay`** — the prompt and visible choices from `show_dialogue` (number keys, arrows and Enter work); selecting one calls `selectDialogueChoice()`.
+- **`KeypadWidget`** / **`RhythmWidget`** — puzzle widget overlays opened by `open_widget` (see [Puzzle Widgets](#puzzle-widgets-keypad-overlay)).
+- **`Journal`** — every line shown this game, pinned key lines first.
+- **`EndScreen`** — the game-over screen (`shouldCelebrate()` decides the confetti).
+
+### NoiseIndicator
+
+**File:** `client/src/components/NoiseIndicator.tsx`
+
+A color-coded progress bar showing noise level 0-100:
+
+| Level | Color | Meaning |
+|-------|-------|---------|
+| 0-30 | Green `#44aa44` | Safe |
+| 31-60 | Yellow `#ccaa22` | Caution |
+| 61-80 | Orange `#cc6622` | Danger |
+| 81-100 | Red `#cc2222` | Killer alerted |
+
+### ScenarioLoader
+
+**File:** `client/src/components/ScenarioLoader.tsx`
+
+The main menu:
+
+1. Fetches `scenarios/manifest.json` (a list of scenario folder IDs), then each scenario's metadata.
+2. **The splash**: the title in a King's Quest-style box over the gallery painting (`menu/splash.webp`, with `GalleryLife` over it), revealed in order (block dissolve, border, title, typed line, then "Click anywhere to begin"); a click finishes the reveal, the next goes on. The title theme plays from `menu/music/`, UI sounds from `uiSound.ts`.
+3. **Two doors**: **Play an adventure** (`data-door="community"`: the showcase's cover and `AdventureChip`s for the first adventures) and **Build your own** (`data-door="build"`), and Exit. Enter opens the adventures.
+4. **Play an adventure page** (`openSection('community')` in the code): a grid of `AdventureCard`s (`data-adventure-grid`), the `metadata.showcase` adventure first, then a strip with Steam Workshop (coming soon) and **Load an adventure file** (a package `.zip` or a `scenario.json`, through `openAdventureFile()`; a file can also be dropped anywhere on the page). Play on a card with `metadata.status` shows `ConstructionNotice` first. Enter (not on a button) plays the showcase.
+5. **Build page**: three tabs (Two ways to build, What you can make (`BuildMatrix`), Guides and tools), each scaled to fit with `FitBox`; the agent brief (`AGENT_PROMPT`) shows its first lines with **Copy prompt** and **Show full prompt**. Its numbers (`BUILD_NUMBERS`) are counted from `TOOLBOX` in `BuildMatrix.tsx`.
+6. On the first visit only, `?play=<id>` starts that scenario directly, and the developer parameters `?dev`, `?skipIntro` and `?view` start the first scenario (the test harness relies on this). Leaving a game always returns to the menu.
+
+**Undo last move.** `ScenarioEngine.snapshot()` returns every piece of state a player action can change as plain data, and `restore(snap)` puts it back (delayed `delay_then` effects scheduled before the undo are dropped through an epoch counter). `ScenarioPlayer` takes a snapshot before each interaction, combination, dialogue choice and keypad entry. A lose screen offers **Undo last move** (unless `setting.allow_undo` is false), **Restart** and **Main menu**; a win screen offers **Play again** and **Main menu**. Tests: `ScenarioEngine.undo.test.ts`.
+
+### Data Flow Summary
+
+```
+User clicks object
+  → ScenarioPlayer.handleObjectClick()
+    → engine.interact(objectId, verb, itemId?)
+      → findMatchingInteraction()
+        → evaluateConditions() for each candidate
+      → applyEffects(matched.then)
+        → mutates flags, objectStates, inventory, noiseLevel, messages, etc.
+      → checkGameEndConditions()
+    ← InteractionResult { success, messages, noiseGenerated }
+  → bump()  // force re-render
+  → Components read fresh state from engine getters
+```
+
+---
+
+## Coordinate System
+
+Scenario authors place objects in a **960x720 coordinate space** (origin at top-left). The engine renders into a **960x540 pixel viewport**. Object positions are the **top-left corner** of the hotspot box, not the center.
+
+### Scaling Constants
+
+```typescript
+// GameView.tsx
+const VIEW_WIDTH = 960;
+const VIEW_HEIGHT = 540;
+const COORD_SPACE_W = 960;
+const COORD_SPACE_H = 720;
+const SCALE_X = VIEW_WIDTH / COORD_SPACE_W;   // = 1.0 (no horizontal scaling)
+const SCALE_Y = VIEW_HEIGHT / COORD_SPACE_H;  // = 0.75 (vertical compression)
+```
+
+### Position Mapping
+
+An object at JSON position `(480, 360)` renders at viewport pixel `(480, 270)`. Position is the **top-left corner** of the hotspot div:
+
+```typescript
+function objectHotspotStyle(x, y, w, h, ...): CSSProperties {
+  return {
+    left: `${x * SCALE_X}px`,   // x × 1.0 — no horizontal change
+    top: `${y * SCALE_Y}px`,    // y × 0.75 — vertical compression
+    width: `${w * SCALE_X}px`,  // w × 1.0
+    height: `${h * SCALE_Y}px`, // h × 0.75
+  };
+}
+```
+
+### Background Image Rendering Pipeline
+
+Background images are rendered as an `<img>` element inside the 960x540 viewport div:
+
+```typescript
+// GameView.tsx — background rendering
+<img
+  src={resolveAsset(scenarioId, bgFile)}
+  style={{
+    position: 'absolute',
+    top: 0, left: 0,
+    width: '100%',          // fills viewport width (960px)
+    height: '100%',         // fills viewport height (540px)
+    objectFit: view.background_fit ?? 'cover',  // scale to fill, may crop edges
+    pointerEvents: 'none',
+    zIndex: 0,
+  }}
+/>
+```
+
+`object-fit: cover` means the image scales to completely fill the 960x540 viewport, potentially cropping edges if the aspect ratio doesn't match 16:9. For near-16:9 images (e.g., 1376x768 ≈ 1.79:1), cropping is negligible.
+
+### Image-to-Coordinate Conversion
+
+To convert a pixel position in the source background image to JSON coordinates:
+
+```
+json_x = img_pixel_x × (960 / image_width)
+json_y = img_pixel_y × (720 / image_height)
+json_w = img_pixel_w × (960 / image_width)
+json_h = img_pixel_h × (720 / image_height)
+```
+
+**Current Harvest backgrounds (1376×768)**:
+- X factor: `960 / 1376 ≈ 0.698`
+- Y factor: `720 / 768  ≈ 0.9375`
+
+**1920×1080 images**:
+- X factor: `960 / 1920 = 0.5`
+- Y factor: `720 / 1080 ≈ 0.667`
+
+### Why 960x720
+
+- **Horizontal resolution matches the viewport** — no X scaling needed, positions are pixel-accurate horizontally
+- **4:3 authoring ratio** is more natural for placing objects than 16:9
+- **The 0.75 Y scale** compresses gracefully without distorting hit targets
+- **Background images** use `object-fit: cover` so any resolution works (1376x768 and 1920x1080 most common)
+- **Matches real scenario data** — coordinate ranges across the original 13 design scenarios span x: 50-950, y: 30-720
+
+### Hotspot Rendering and Debug Mode
+
+Hotspots are absolutely-positioned `<div>` elements layered over the background:
+
+**With a background image (normal gameplay)**:
+- **Normal**: fully transparent — invisible overlay on the painted art. Only animation indicators (glimmer/pulse) are visible.
+- **Hovered (debug off)**: no visual change (cursor icon is the only feedback)
+- **Hovered (debug on)**: border and label tooltip appear
+
+**Debug mode** (toggled via the Debug button in the title bar, or `?debug` / `?dev` in the URL):
+- **Nav objects** (`id.startsWith('nav_')`) — red outline, red tint background, z-index 2
+- **Regular objects** — gold outline, gold tint background, z-index 1
+- **On hover** — label showing `visual.label` text below the hotspot
+
+Debug mode is the primary tool for verifying hotspot alignment against background art. The rendering in `GameView.tsx` (`objectHotspotStyle` function) applies debug borders unconditionally when `debugMode` is true.
+
+### Position Validation Checklist (for engine contributors and AI agents)
+
+When reviewing or generating object positions:
+
+1. **Position is top-left corner** — the hotspot box starts at `(x, y)`, it is not centered there
+2. **Bounds check**: `position.x + size.width ≤ 960` and `position.y + size.height ≤ 720`
+3. **Image resolution awareness** — check actual file dimensions before converting; don't assume 1920x1080
+4. **Y-axis compression** — visual position in the viewport is `y × 0.75`, which catches people off guard
+5. **Overlap detection** — objects in the same view shouldn't have hotspots that significantly overlap (z-index only distinguishes nav from non-nav)
+6. **Nav sizing** — doorways and passages typically need generous hotspots (80-200px wide) since players need to find and click them easily
+7. **Minimum clickable size** — hotspots smaller than ~25×20 in the coordinate space become frustrating to click in the compressed viewport
+
+---
+
+## Audio System
+
+**One place to stop it all** (`client/src/audioBus.ts`): installed at startup, it wraps `HTMLMediaElement.prototype.play`, so every sound the game starts (room ambience, music, voices, one-shots, the cinematic's tracks) is tracked without components registering anything; Web Audio filter contexts register with `trackAudioContext()`. `stopAllAudio()` pauses them all and closes the contexts; `{oneShotsOnly: true}` leaves looping tracks playing. `ScenarioPlayer` cuts everything and closes a gate (any later `play()` is refused) when it unmounts (Main menu; a tick later, so the menu's own sounds, marked `data-menu-audio`, pass the gate untracked and its title theme, already started, is never cut), disposes the old engine (`ScenarioEngine.dispose()`: delayed effects stop firing) and cuts everything on Restart, then starts the ambience and music afresh, and cuts one-shots (the death sting) on Undo and Restart from checkpoint. Tests: `scripts/playthrough/regression.cjs` (§5 and §8; `window.__audioSources()` lists what is still playing).
+
+A view's `enter_camera` is a CSS transform on a wrapper around `GameView` (`data-enter-camera`): `translate(tx, ty) scale(z)` with `transform-origin: 0 0`, clamped so the picture always covers the frame, then a transition to `none` over `seconds`; a pointer-down finishes it in 0.45 s. Clicks still map correctly, since `GameView` converts them through its bounding rectangle. With a prologue and no `intro_scenes`, `ScenarioPlayer` enters the prologue's view on mount (`handleIntroComplete`) and holds the room audio (`roomAudioHeld`) until it has, so the start view's ambience never blips. The exit cut is deferred a tick (`pendingExit`) so React's development double-mount does not cut the game's sound.
+
+Room ambience and music fade (`fadeAudio()`, a smoothstep volume ramp on a 40 ms timer): the old tracks fade out and are released, the new ones start at volume 0 and fade in, over 1.2 s normally and 4 s when `roomAudioHeld` has just cleared (after a cinematic, the wake-up). Music fades in over at least 2 s and out over 1.5 s.
+
+**Lip movement.** Only spoken lines move his mouth (`isSpoken()` in `talkSignal.ts`: `spoken`, else a quotation mark in the text; ScenarioPlayer maps each voice clip to its line once). `ScenarioPlayer.playSound()` taps each spoken clip with a Web Audio `AnalyserNode` (`tapLevel()`; for `comms` lines inside `routeVoice()`, before the helmet filter), and `IntroCinematic` does the same for spoken cutscene lines; `startMouth()` every animation frame it turns the clip's RMS level into a mouth openness (fast attack, slower release, quantised to quarters) and writes it to `client/src/talkSignal.ts`, a tiny external store (null when he is silent). `CharacterSprite` reads it with `useSyncExternalStore`, so only the sprite re-renders: while it is set, the current set's `talk` set replaces it and the column is `round(openness × (columns − 1))`. Sprites with a `mouth` spec draw an oval instead (`Mouth.tsx` as a child of the sprite's box, so it follows flips; `IntroCinematic` draws it on the canvas inside the sprite's transform). Without Web Audio the mouth flaps on a timer.
+
+**Switching sets without a flicker.** `CharacterSprite` keeps its animation frame tagged with the set and timing it was counted for. When the set changes (walk to idle), the new set starts at frame 0 in that same render, and the first frame is held for a whole interval. Before this, the idle showed the old count for one render (one of its glance frames), then jumped. Every character sheet is decoded up front (`preloadSheets`), so a switch never waits on a decode.
+
+**Engine-drawn art (glow, lines, foreground).** `SpriteObject` takes a `glow` while `engine.isGlowing(obj)`: a keyframed CSS filter (brightness plus three stacked `drop-shadow`s of the glow colour, from `low` to full over `period`; `glowCss()`), combined with any fade animation. `GameView` draws each visible object's `line` (`ObjectLineEl`) one z step behind its sprite in layered views, and each `engine.getForeground()` mask as a copy of the background `<img>` clipped to the polygon (`clip-path: polygon(...)` in percent of 960x720), at `depthZ(baseline) + 1` when it has a baseline (sorted with the sprites) or `FOREGROUND_Z` (1550, over the character, under front objects) without one.
+
+**Sprite scaling.** `CharacterSprite` draws the sheet (and wearable overlays) with `image-rendering: pixelated` only when its scale (set scale × placement scale × depth) is 1 or more. When the sheet is shrunk it uses `auto`, because nearest-neighbour downsampling drops source pixels unevenly, which gives ragged edges that shimmer between walk frames.
+
+A patrol's `warn_cue` is queued by the engine with its warning (`takeScreenCue()`, drained with the pending sounds): `ScenarioPlayer` jiggles the picture's wrapper (`data-screen-cue`) and lays a pulsing coloured vignette over it for `seconds`. Tethers are drawn by `TetherLine.tsx`, an SVG quadratic from the fixed point to a fraction of the figure's frame (its width, and its outline, scale by `0.4 + 0.6 × depth` with the figure's `depth_scale`, so it thins as he drifts away), used by `CharacterSprite` (placement `tether`) and `SpriteObject` (`sprite.tether`); a bobbing figure's end follows the bob with an SVG `<animate>` of the same period.
+
+Ambient audio is entirely schema-driven. The system supports two levels of audio configuration:
+
+**Scenario-level default** — applies to all views unless overridden:
+
+```json
+{
+  "setting": {
+    "ambient_audio": "audio/ambient_ship.mp3"
+  }
+}
+```
+
+Or multiple layered tracks:
+
+```json
+{
+  "setting": {
+    "ambient_audio": ["audio/ambient_ship.mp3", "audio/ambient_lab.mp3"]
+  }
+}
+```
+
+**Per-view overrides** — each view can specify its own `ambient_audio` that replaces the scenario default when the player enters that room:
+
+```json
+{
+  "id": "morgue",
+  "ambient_audio": [],
+  "background_key": "morgue"
+}
+```
+
+An empty array `[]` means dead silence. When navigating between views with different audio, the engine crossfades — stopping the old tracks and starting the new ones. Views without an `ambient_audio` field inherit the scenario-level default.
+
+**Sound effects** — optional `setting.sounds` object with paths for `room_transition`, `item_pickup`, `intro_voice`, `noise` (any noise jump of 3+) and `combine` (a successful combination; defaults to `item_pickup`). The engine plays these on the corresponding events:
+
+```json
+{
+  "setting": {
+    "sounds": {
+      "room_transition": "audio/door_open_close.wav",
+      "item_pickup": "audio/item_pickup.wav"
+    }
+  }
+}
+```
+
+### Implementation (ScenarioPlayer.tsx)
+
+Audio elements are created and managed in `useEffect` hooks. The ambient audio effect reacts to view changes, comparing the current view's track list against the previous one:
+
+- **Per-view switching**: when the player navigates to a view with different `ambient_audio`, the old tracks are paused and new ones start
+- **Looping**: all ambient tracks loop continuously
+- **Volume**: 0.35 (35%) — ambient, not dominant
+- **Mute toggle**: a Mute/Unmute button appears when any `ambient_audio` is defined
+- **Cleanup**: on unmount, all audio elements are paused and their `src` is cleared
+- **Autoplay**: `.play().catch(() => {})` silently handles browsers that block autoplay
+- **Asset resolution**: all audio paths route through `resolveAsset()` for CDN portability
+
+### Asset Serving
+
+Audio files are served by the Vite middleware plugin from `scenarios/{id}/audio/`. See [Vite Configuration](#vite-configuration-and-asset-serving).
+
+---
+
+## Hotspot Animation System
+
+Objects can have a `visual.animation` property that draws a small animated indicator inside their hotspot div. This is fully schema-driven — any scenario author can add it to any object. (It applies to plain hotspots; objects drawn with a `sprite` don't show it.)
+
+### Supported Animations
+
+| Value | Effect | Duration | Use Case |
+|-------|--------|----------|----------|
+| `"glimmer"` | A four-point white star glint that flashes twice per cycle (`glint-flash` keyframes), placed 30% down / 40% across the hotspot | 8s | Items that glint (glass, metal, crystals) |
+| `"pulse"` | A small green-white glow dot at the hotspot's center whose opacity oscillates 0.3 → 0.7 (`screen-glow` keyframes) | 4s | Electronic displays, holographic screens |
+
+### Schema Usage
+
+```json
+{
+  "visual": {
+    "color": "#2a4a3a",
+    "label": "Broken Pod",
+    "animation": "glimmer"
+  }
+}
+```
+
+### Implementation (GameView.tsx)
+
+CSS keyframes live in one module-level `ANIMATION_KEYFRAMES` string (`glint-flash`, `screen-glow`, plus `room-fade-in` and the dev-panel walkthrough highlight keyframes) and are injected once into `<head>`:
+
+```typescript
+let stylesInjected = false;
+function injectAnimationStyles() {
+  if (stylesInjected) return;
+  stylesInjected = true;
+  const el = document.createElement('style');
+  el.textContent = ANIMATION_KEYFRAMES;
+  document.head.appendChild(el);
+}
+```
+
+Animations **pause on hover** — the indicator is only rendered when `!isHovered`. The `set_animation` effect changes or clears `visual.animation` at runtime, which is how solved objects stop drawing attention.
+
+### Adding New Hotspot Animations
+
+1. Add the `@keyframes` rule to `ANIMATION_KEYFRAMES` in `GameView.tsx`
+2. Add the animation name to the conditional in the hotspot rendering loop
+3. Update `docs/SCENARIO_SCHEMA.md` and `ADVENTURE_BUILDER.md` with the new animation name
+4. Scenario authors can now use it via `visual.animation`
+
+## Ambient Lighting System
+
+Views can have an `ambient_lighting` object that `AmbientCanvas.tsx` draws as soft, pulsing radial glows on a `<canvas>` between the background and the hotspots, giving static backgrounds life. (This replaced the earlier CSS `room_animation` overlays; `room_animation` is still in `types.ts` and in some Harvest views but is no longer rendered.)
+
+### Schema Usage
+
+```json
+{
+  "id": "act1_security_hub",
+  "ambient_lighting": {
+    "lights": [
+      { "x": 0.35, "y": 0.3, "radius": 0.2, "color": [60, 180, 200], "pulse_speed": 0.7, "pulse_amount": 0.35, "alpha": 0.28, "phase": 0 }
+    ]
+  }
+}
+```
+
+`x`/`y` are 0-1 fractions of the viewport, `radius` is a fraction of the viewport's larger side, `color` is `[r, g, b]`, `alpha` is the base opacity, `pulse_speed` (cycles per second) and `pulse_amount` (0-1) shape the breathing, and `phase` offsets lights from one another. `flicker: true` adds a slight shared flicker. Every light needs numeric `pulse_speed` and `pulse_amount`; a missing one produces NaN and breaks the canvas (the validator checks this).
+
+### Implementation
+
+`AmbientCanvas` runs a `requestAnimationFrame` loop. For each light it sums two sine waves (`pulse_speed` and 1.7 × `pulse_speed`), scales `alpha` by `pulse_amount`, applies the flicker multiplier, and fills a radial gradient. The canvas has `pointerEvents: 'none'`. Views without `ambient_lighting` render no canvas.
+
+### Particles (view.particles)
+
+`engine/particles.ts` is the simulation, pure and seeded so it tests without a browser: `resolveEmitter()` fills each kind's defaults (`PARTICLE_DEFAULTS`), turns `region` into a polygon clamped to 960x720 and seeds the emitter from the view id and its index (FNV-1a + mulberry32) unless it sets `seed`. `ParticleSystem.step(dt, active)` advances every emitter (dt clamped to 0.25 s, so a stalled tab doesn't burst); an emitter whose `active[i]` is false (its `when` fails, from `engine.particlesActive(view)`) holds nothing and restarts from `first` when it turns on. A shooting star picks a start point and direction whose whole path, head and tail, stays inside the polygon (it marches along the ray until it leaves), runs `dist / speed` seconds, its tail growing to `length` and its alpha `sin(πp)^0.7`. Twinkles cycle `(0.5 − 0.5 cos)^2` and move while dark; drift motes fade in and out over their life and within 20 units of the region's edge; sparks fall under `gravity`; a flash is two triangle pulses. `anchor: "bright"` emitters wait for `setAnchors(i, points)`: `brightPoints()` keeps a painting's local luminance peaks above `threshold`, and only those inside the region are used (at most 600). Reduced motion: no shooting stars, sparks or flashes; half the twinkles and motes, still (`animates` false, so the renderer draws one frame).
+
+`components/ParticleCanvas.tsx` draws it inside `GameView`, right after `AmbientCanvas`, so the camera transforms carry it: a `back` canvas at z 1 (over the painting, under sprites and the layered depth div at z 4) and a `front` canvas at z 8 (over the sprites and `view.foreground`), each only if some emitter uses that layer. Painted games draw at 1920x1080 (gradients for streaks, halos and flashes, a cross glint on bright twinkles); `setting.pixel_art` games draw on a canvas of the game's own size (one canvas pixel per game pixel, scaled up pixelated by `PIXEL_ART_CSS`) in whole cells with alpha in quarter steps. It reads the painting once (drawn `cover` into 960x540 on an offscreen canvas) for anchored emitters, runs one `requestAnimationFrame` loop for both layers, and stops it on `visibilitychange` while the tab is hidden. Tests: `engine/particles.test.ts`.
+
+---
+
+## Vite Configuration and Asset Serving
+
+**File:** `client/vite.config.ts`
+
+### The `serveScenarios` Plugin
+
+A custom Vite middleware plugin serves scenario assets (JSON, images, audio) from the `scenarios/` directory at the repository root:
+
+```typescript
+function serveScenarios(): Plugin {
+  const scenariosDir = path.resolve(__dirname, '../scenarios');
+  return {
+    name: 'serve-scenarios',
+    configureServer(server) {
+      server.middlewares.use('/scenarios', (req, res, next) => {
+        const filePath = path.join(scenariosDir, decodeURIComponent(req.url || ''));
+        if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          const ext = path.extname(filePath).toLowerCase();
+          const types: Record<string, string> = {
+            '.json': 'application/json',
+            '.webp': 'image/webp',
+            '.png': 'image/png',
+            '.jpg': 'image/jpeg',
+            '.mp3': 'audio/mpeg',
+            '.wav': 'audio/wav',
+            '.ogg': 'audio/ogg',
+          };
+          if (types[ext]) res.setHeader('Content-Type', types[ext]);
+          fs.createReadStream(filePath).pipe(res);
+        } else {
+          next();
+        }
+      });
+    },
+  };
+}
+```
+
+### Why a Plugin (Not Just a Symlink)
+
+The scenario files live outside the `client/` directory (at `scenarios/` in the repo root). The repo also has a symlink (`client/public/scenarios → ../../scenarios`), which works on macOS/Linux but breaks on Windows. The Vite plugin serves the files directly with proper MIME types, so the dev server works either way.
+
+### URL Mapping
+
+| URL Path | Filesystem Path |
+|----------|----------------|
+| `/scenarios/the-harvest/scenario.json` | `scenarios/the-harvest/scenario.json` |
+| `/scenarios/the-harvest/backgrounds/act1_stasis_hold.webp` | `scenarios/the-harvest/backgrounds/act1_stasis_hold.webp` |
+| `/scenarios/the-harvest/audio/ambient_ship_drone.mp3` | `scenarios/the-harvest/audio/ambient_ship_drone.mp3` |
+
+### Production Builds
+
+The plugin only serves the dev server. A production build has no scenario route of its own (only what `public/` carries, which includes the `scenarios` symlink); adventures are meant to travel as packages (`tools/pack-scenario.mjs` → **Load an adventure file**), whose files `registerPackage()` serves as blob: URLs.
+
+### The editor's save endpoint
+
+A second dev-server plugin (`editorSave` in the same file) answers `POST /__editor/walk-area`: the visual editor's Floor tab saves a view's `walk_area` straight into `scenarios/<id>/scenario.json` (indent 2, `[x, y]` pairs on one line), refreshes the arrival spots into that view and returns the validator's findings. It refuses a generated scenario (`metadata.generated_by`, or a `scripts/build_scenario.py`): the floor belongs in the generator.
+
+---
+
+## Scenario Loading Pipeline
+
+### 1. ScenarioLoader Reads the Manifest
+
+On mount, `ScenarioLoader` fetches `scenarios/manifest.json`, then each listed scenario's `scenario.json` to read its metadata for the cards. Failures are caught and shown as error cards.
+
+### 2. User Selects a Scenario
+
+**Play** on a card fetches the full JSON and calls `onLoad(scenario)`. **Load an adventure file** (or a drop) opens a package with `openAdventureFile()`, which registers its files with `assetResolver` before `onLoad`.
+
+### 3. App Switches to ScenarioPlayer
+
+`App.tsx` holds a `selectedScenario` state. When non-null, it renders `ScenarioPlayer` instead of `ScenarioLoader`.
+
+### 4. ScenarioPlayer Constructs the Engine
+
+The `ScenarioEngine` constructor receives the full scenario JSON object and initializes all state. The engine instance is stored in a `useRef` so it survives re-renders.
+
+### 5. Gameplay Begins
+
+After the intro, `setting.wake` stages the opening: `EyeOpenTransition` holds black for `hold_seconds`, then fades (with an optional blink keyframe) over `fade_seconds`; `sounds.intro_voice` starts after `voice_delay`, the `standup` set plays as it ends (or by `wake.stand_by`), and the tutorial starts once the player is standing. While the black hold lasts (`wakeBlack`: the wake is armed, not skipped, and `hold_seconds` since the eyes started opening have not passed), the player hides the HUD (status line, ☰, actions), the items tray, tips and the verb nudge (whose 2.5 s timer starts only after the hold), and a transparent `data-wake-hold` layer swallows clicks; subtitles already wait for `wakeTextReady`. Lip movement: `isSpokenVoice(file)` maps every voiced `{text, voice}` line in the scenario through `heroMouthMoves()` (`talkSignal.ts`, unit-tested in `talkSignal.test.ts`): a line's `lip_sync` boolean wins; radio and telepathic lines never move the mouth; a `speaker` (else a `portrait`) other than `character.name` is someone else's; otherwise `character.lip_sync: "always"` or `isSpoken()`. A clip shared by several lines moves it only if every line is his; a clip no line names (`sounds.intro_voice`) follows `lip_sync: "always"`. If `setting.intro_scenes` is set, `IntroCinematic` plays it first: one 1920x1080 canvas draws the cover-fitted background under an eased camera transform, the sprites (frame, position, scale, rotation and opacity come from the pure `engine/introTimeline.ts`, unit-tested), the lights and the effects every animation frame, with the line text as DOM on top. Lines are sequenced by their voice clip's length (or text length); radio voices go through a Web Audio band-pass, a waveshaper and a crackle noise source. Each line has a token, so a line's safety timer can never end (and restart) the line after it. A small mixer runs in the render loop: music and loops duck under a speaking voice, music crossfades on a track change, a scene's sounds fade out when it ends (a loop shared with the next scene carries on), and cue-placed sounds fire when their cue is reached. Sprites and effects resolve their `cue` against the times each line appeared and the lines finished. `ScenarioPlayer` plays no room ambience while the intro is showing.
+
+**Cutscenes and the prologue.** `play_cutscene` sets `_pendingCutscene` in the engine (or, with `autoCutscenes`, applies its `then` at once: tests and the soft-lock search). `ScenarioPlayer` sees `getCutscene()`, renders `IntroCinematic` with that `setting.cutscenes` entry (no title card), stops room ambience, music and the clock (`cinematicUp`), and on completion calls `finishCutscene()`, which cancels pending `delay_then`s (the epoch) and applies `then`. With `setting.prologue`, the player keeps `prologueActive`/`wakeArmed`/`prologuePlayed`: the intro's natural end runs a `set_view` to the prologue view with a 0.9 s fade; the intro's skip (or the title-bar **Skip intro**) jumps to `initial_view`; a cutscene with `wake: true` (or a skip) calls `startWake()`, which calls `engine.beginGame()` (the first phase's `on_enter`, deferred by the constructor when a prologue exists) and re-arms the `setting.wake` staging. The clock does not run during the prologue. Tutorial tips carry `when` (checked with `engine.checkConditions`) and `prologue: "only"|"if_skipped"`; `nextTip()` skips tips that don't apply, a tip left in another room is passed over when a later one fits, and the coach numbers tips along the player's own route.
+
+**Full-screen play.** `ScenarioPlayer` builds its layout from shared parts (`titleLeft`, `titleRight`, `viewport`, `inventoryPanel`, `messageBlock`, `overlays`). Players get `fullscreen`: a fixed black container, a 16:9 stage of `min(100vw, 100vh·16/9)`, the 960x540 `viewport` scaled into it with a CSS transform (`stageScale`, recomputed on resize; clicks still map correctly because `GameView` converts them as a fraction of its bounding box), and translucent pop-overs over the stage (top cluster, ☰ menu panel, Items tab and tray, a subtitle band for messages). `?dev`/`?framed` render the framed layout around the same parts. Cinematics render inside `viewport` (`IntroCinematic embedded`).
+
+**Voice delivery.** A `message` with `style` records it by text and by voice file (`getLineStyle`). `playSound` treats such a clip as a voice and routes it through Web Audio: `radio` = high-pass 450 Hz, low-pass 3.3 kHz, +6 dB at 1.8 kHz and a waveshaper that grows with `static`; `comms` (the player's helmet mic) = high-pass 170 Hz, low-pass 7 kHz, +3 dB at 2.6 kHz. The message line shows radio lines with a RADIO tag.
+
+**Lines the player must hear.** A voiced `message` with `lock_input: true` is collected once from the scenario (`isLockVoice`, by voice file). When `playSound` starts one, `ScenarioPlayer` sets `inputLocked` and draws a transparent `data-input-locked` layer over the picture (z-index 2500, wait cursor) that swallows mouse-down, click and right-click, so nothing reaches `GameView`. The clip's end releases it 1.2 s later (a following locked line re-locks before that), `stopVoice` releases it at once, and a 30 s guard lets go of a clip that never ends. A click on the layer (after 300 ms) or Esc/Space/Enter skips the locked line (`skipTalk`, which releases the lock as `stopVoice` does); the click never reaches the room (see Skipping talk). **Skip intro** sits above the layer (z-index 2600); the full-screen HUD is outside the picture and stays live.
+
+**Subtitle placement and size.** `message.position: "top"` is remembered per line text (`ScenarioEngine.topLines`, `getLinePosition(text)`); when any shown line is a top line and no widget is open, ScenarioPlayer adds `fsLinesTop` to the full-screen band (`data-lines-top`). `setting.subtitle_scale` multiplies `fsLine` (the subtitle font size, 3% of the stage height), clamped to 0.7–2. `setting.subtitle_max_lines` caps the band to the newest lines (default 1, so a new line replaces the last; `capLines()` in `client/src/subtitleBand.ts`); the band lifts to the top when a figure is under it (`bandAvoids()`; `data-lines-avoid`): by default a play_pose step object being shown (`ScenarioEngine.getPoseFeet()`, its anchor) in the bottom quarter of the picture within the band's width; with `setting.subtitle_avoid: true` also the character's feet (the walk pose, else his position or placement) or a patrol sighting below the band's estimated top edge (`bandCovers()` against `bandTopFraction()` for the lines shown); never with `false`. Full screen shows the selected item as a "Using X" chip at the top centre (`data-using-label`; at the bottom while the lines sit at the top), and the item strip's flyout only on hover. During a prologue the current-verb label sits below the Skip intro button. `setting.item_tab_pulse` (default on): the first time the inventory is non-empty outside a cinematic, the full-screen Items tab gets a 3-cycle `ae-items-pulse` glow (`data-items-pulse`) for 3.2 s, once per game; with `"every"` each new item id (keyed on the joined ids, so re-renders don't restart it) gets a one-cycle pulse and its icon on the tab for 1.5 s (`data-item-arrived`). **Exit hints** (`setting.exit_hints`): GameView shows `data-exit-hint` over the hovered plain hotspot when `ScenarioEngine.exitHint(id)` names a room (the first Move whose `when` holds; a `set_view` found through `delay_then`, the true branch of `conditional_effect` and the first `show_dialogue` choice whose `when` holds; never the current view). **Chained delays**: `delay_then.chain` captures `++chainEpoch`; every `set_view` and every newer chained delay bumps it, and a stale chained timer does nothing. Full screen clears the subtitle band once the end card is up.
+
+**Journal.** The lines on screen live in `_lines`, reached through a private `_messages` accessor: its setter logs every line that wasn't already showing (a multiset difference, so a list rebuilt with carried-over lines doesn't log them twice), and `say()` appends and logs one line. Each `JournalEntry` holds `id`, `text`, `style` (from `lineStyles`), `view` and the game clock; a line identical to the newest entry in the same view only updates its clock. The log is capped at `JOURNAL_MAX` (200, oldest dropped); `message` effects with `journal: true` also go to `journalPinned` (deduped by text, `JOURNAL_PINNED_MAX` 50). Both and the id counter are part of `snapshot()`/`restore()`, so undo and checkpoints (which store a snapshot) roll them back. `getJournal()` returns pinned lines and recent lines newest first, with view names; `hasJournal()` reads `setting.journal`. `ScenarioPlayer` opens `Journal.tsx` (a full-window overlay at z-index 600) from the ☰ menu, the framed layout's button under the message line, or the J key; while it is open the clock loop counts as paused. Tests: `ScenarioEngine.journal.test.ts`.
+
+**Passwords.** `setting.passwords` (SCENARIO_SCHEMA → Passwords). `new ScenarioEngine(scenario, { begin: false })` leaves the game unbegun; `startFromPassword(p)` marks it begun without the first phase's `on_enter` (the opening), runs `passwordEffects()` (the `from_dev_skip` shortcut's effects, then the password's own) through `runEffects()`, the same path as a `dev_skip` button, and counts every password whose `reveal_when` already holds as revealed, without queueing them. After every move `checkGameEndConditions()` calls `checkPasswords()` after the events: a password whose `reveal_when` first holds is added to `passwordsRevealed`, queued for `takePasswordReveals()` and pinned in the journal (`Password for "<title>": <code>`). The revealed set is not in `snapshot()`, so an Undo never takes a code back. `ScenarioPlayer` takes the queue after each render, shows `PasswordReveal` for each, and saves `getRevealedPasswords()` to localStorage (`saveReachedCodes`); its `startPassword` prop (from App, set by the card's code screen) builds the first engine with `freshEngine()` and skips the intro, prologue and wake-up like `?skipIntro`; ☰ → Enter a code calls `restartFrom(password)` (Restart is `restartFrom(null)`). `pack-scenario.mjs` ships passwords with each `from_dev_skip` copied in. The soft-lock search's `--from-password <id>` builds its start with `startFromPassword`, and treats `passwords` like `dev_skip` (not a move; its `reveal_when` reads count as shown-only). Tests: `ScenarioEngine.passwords.test.ts`, `tools/test/lint.test.mjs`, `tools/test/softlock-search-milestones.test.mjs`.
+
+**Traverse.** The `traverse` effect moves the stored character position to the end of its route and queues the route (`takeTraverse()`); `ScenarioPlayer` animates it as a locked walk job at `path length / seconds` (no footsteps, clicks ignored until arrival). `getWalkArea()` returns the first `walk_area_variants` entry whose `when` matches, so a flag can switch the floor. Sprite sets with `anchor: "top"` are drawn hanging from the point. The soft-lock search sets `immediateDelays` so `delay_then` effects apply in the same step.
+
+**Delayed effects redraw the UI.** `delay_then` effects run on a timer, outside any action; when one fires, the engine calls the listener registered with `ScenarioEngine.setChangeListener()` (`ScenarioPlayer` registers its re-render), so a delayed message or game over appears immediately instead of on the next click. The end of a game plays `setting.sounds.death` or `win`, and the music fades out under a death. Otherwise, if `setting.intro_text` is set, `IntroSequence` pages through it first; then the viewport fades in from black (with the `standup` sprite set, if the scenario has one). The engine's initial view is rendered. If the first phase has `on_enter` effects, those fire immediately (e.g., opening narrative message).
+
+---
+
+## Implementation Status
+
+Usage is counted across the three showcase scenarios: **H**arvest, **T**illy, **I**solation.
+
+### Conditions
+
+| Condition | Implemented | Used by |
+|-----------|-------------|---------|
+| `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `all_of`, `any_of` | Yes | H T I |
+| `patrol_near`, `cycle_is`, `time_after` / `time_before` | Yes | H I |
+| `is_hiding`, `not_hiding` | Yes | I |
+| `phase_is`, `not_in_view`, `meter_above`, `patrol_active`, `pursuer_near` | Yes | H |
+| `meter_below`, `checkpoint_is`, `noise_above`, `noise_below`, `item_count`, `widget_solved` | Yes | none yet |
+| `killer_is` | **Stub (returns false)** | none |
+
+### Effects
+
+Every effect type in [SCENARIO_SCHEMA → Effect Types](docs/SCENARIO_SCHEMA.md#effect-types) is implemented except `trigger_event`, which is a no-op (condition-triggered events run on their own). `play_pose` is used by Tilly; `traverse`, `start_hiding`, `camera_zoom` and `visual_cue` by several; the meter, checkpoint, pursuer and `sense` effects by The Harvest's vent maze.
+
+### Major Unimplemented Systems
+
+| System | Notes |
+|--------|-------|
+| Puzzle widgets | `keypad` and `rhythm` overlays implemented; dials, combination locks, toggles and sequence puzzles are specified but not rendered |
+| Killer AI | The `killer` block is specified; patrols, pursuers and sensing patrols cover hunting today |
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Version | Notes |
+|-------|-----------|---------|-------|
+| Frontend | React + TypeScript + Vite | 19 / 5.7 / 6 | React DOM rendering; canvases for ambient lighting, particles and feeds |
+| Engine | TypeScript `ScenarioEngine` | — | Pure state machine, about 3,000 lines; Vitest suites |
+| Rendering | React components + CSS | — | Objects as positioned divs and CSS sprite sheets on painted backgrounds |
+| Packages | fflate | 0.8.2 | Unzips adventure packages in the browser |
+| Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | — | Validator, soft-lock search, build scripts, browser suites |
+| Pictures and voices | Google Gemini (incl. Nano Banana edits); ElevenLabs (Eleven v4) | — | Made from the agent's runbook prompts; see docs/ART_GUIDE.md and the agent guide's Sound and Voices |
+
+---
+
+## Development Guide
+
+### Commands
+
+```bash
+# Frontend dev server
+cd client && npm install && npm run dev    # http://localhost:5173
+
+# Type check
+cd client && npx tsc -b
+
+# Unit tests (Vitest: engine, geometry, package loader)
+cd client && npm test
+
+# Tool tests (soft-lock search, docs and validator lints) and the Python build kit
+node --test tools/test/*.test.mjs
+python3 -m pytest tools/advkit
+```
+
+CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator on the three showcases and `npm run build` on every push and pull request. Branches, pull requests and the commit format: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+### File Map
+
+| File | Purpose |
+|------|---------|
+| `client/src/engine/types.ts` | All TypeScript interfaces matching the JSON schema |
+| `client/src/engine/ScenarioEngine.ts` | Core game engine — state machine |
+| `client/src/components/ScenarioPlayer.tsx` | Top-level game orchestrator |
+| `client/src/components/ScenarioLoader.tsx` | The menu: the splash, two doors (Play an adventure, Build your own) and Exit, the adventure grid (called "community" in the code) with a Steam Workshop placeholder and **Load an adventure file** (a package `.zip` or a `scenario.json`, from the file picker or dropped on the page), the Build page |
+| `client/src/components/GalleryLife.tsx` | The splash painting's quiet life (beam, lightning, twinkles, glints, smoke, flicker), drawn through the cover crop |
+| `client/src/uiSound.ts` | The menu's UI sounds (hover tick, select pluck, door whoosh, back notes) |
+| `client/src/engine/assetResolver.ts` | `resolveAsset()` / `setAssetBase()` — every scenario asset URL. A loaded package (`registerPackage(id, path → blob URL)`) wins for its scenario id; a path it lacks resolves to `/__package-missing/<path>` with a console warning; `unloadPackage()` revokes the URLs (App calls it once the game has unmounted) |
+| `client/src/packageLoader.ts` | `openAdventureFile(file)`: unzips an adventure package with `fflate` (pinned 0.8.2), finds `scenario.json` at the root or in one top folder, checks it parses and has metadata and views, makes a typed `blob:` URL per file and registers them; a bare `scenario.json` opens with no package. Throws `PackageError` with a player-facing message. Tests: `packageLoader.test.ts` |
+| `client/src/components/GameView.tsx` | Viewport rendering, hotspots, animations, verb cursors |
+| `client/src/components/CharacterSprite.tsx` | Player sprite sheet renderer + shadow + wearable overlays |
+| `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects. `roomFilter` (the view's `sprite_filter`) or the sprite's own `filter` is applied as a CSS filter; `CharacterSprite` takes the same `roomFilter` |
+| `client/src/components/AmbientCanvas.tsx` | Canvas ambient lighting (`ambient_lighting`) |
+| `client/src/components/ParticleCanvas.tsx`, `client/src/engine/particles.ts` | Ambient particles (`view.particles`): the renderer and the seeded simulation |
+| `client/src/components/InventoryPanel.tsx` | Inventory item display |
+| `client/src/components/ItemIcon.tsx` | Built-in SVG item icons (by `icon` keyword) |
+| `client/src/components/CloseupOverlay.tsx` | `show_closeup` image overlay |
+| `client/src/components/DialogueOverlay.tsx` | `show_dialogue` choice modal |
+| `client/src/components/KeypadWidget.tsx` | Keypad puzzle widget overlay |
+| `client/src/components/TutorialCoach.tsx` | First-play tips from `setting.tutorial`; `ScenarioPlayer` advances them via `tutorialEvent(trigger)` from its verb, walk, interaction, inventory and hint handlers |
+| `client/src/components/IntroCinematic.tsx` | Animated intro cinematic (`setting.intro_scenes`) |
+| `client/src/engine/introTimeline.ts` | Pure intro timing: line length, camera, sprite state (+ tests) |
+| `client/src/components/IntroSequence.tsx` | Paged intro text |
+| `client/src/components/EyeOpenTransition.tsx` | Fade-from-black on game start |
+| `client/src/components/NoiseIndicator.tsx` | Noise level meter |
+| `client/src/components/DevPanel.tsx` | In-game developer tools (`?dev`) |
+| `client/src/components/AdventureCard.tsx` | The one card every adventure is shown with (cover, badge, title, maker line, tagline, at-a-glance row, Play, About panel); `AdventureChip` is its miniature; `ConstructionNotice` for `metadata.status` |
+| `client/src/components/EndScreen.tsx` | The end screen: a bright win card with the ending's `image` and `Confetti` (`shouldCelebrate()`), or the dark death curtain |
+| `client/src/components/Journal.tsx` | The player's journal overlay (☰ → Journal, J) |
+| `client/src/components/PasswordScreen.tsx` | `setting.passwords`: the password screen (letter tiles, Go, a kind wrong-code line, the codes reached; from a card's **Code** button and ☰ → Enter a code) and `PasswordReveal`, the banner when a code is reached |
+| `client/src/engine/passwords.ts` | Pure password helpers: `normalizeCode`, `codeProblem`, `findPassword`, `passwordEffects` (a `from_dev_skip` shortcut's effects, then its own), `inlinePasswords`, and the per-adventure reached list in localStorage (`loadReachedCodes`/`saveReachedCodes`, behind try/catch) |
+| `client/src/components/PortraitFrame.tsx` | Talking-head portrait beside a subtitle or a dialogue box (`portrait`) |
+| `client/src/components/CctvFeed.tsx` | `view.cctv` security feeds and `object.screen_feed` monitors (`ScreenFeedEl`, sharing `FeedPicture`; GameView keeps a `power_on` screen mounted while its `when` is false, so it sees the moment it comes on and plays `screenPower.ts`'s warm-up; one already on when the room is entered just shows) |
+| `client/src/screenPower.ts` | `powerOnLook(elapsed, seconds)`: the CRT warm-up of a `screen_feed.power_on` (a line across the glass, static, the picture fading in), pure and tested |
+| `client/src/components/RhythmWidget.tsx` | The rhythm widget overlay (long/short presses) |
+| `client/src/components/TetherLine.tsx` | A safety tether from a fixed point to the hero or a sprite |
+| `client/src/components/ObjectRunner.tsx` | `move_object` runs: a sprite object drawn along its path |
+| `client/src/clickAction.ts` | What counts as the same click (skipping talk line by line) |
+| `client/src/engine/hotspotReveal.ts`, `music.ts` | Hotspot reveal markers; which music plays (see [Events and Small Systems](#events-and-small-systems)) |
+| `client/src/components/ObjectLineEl.tsx` | `object.line`: an engine-drawn rope (SVG, crisp edges; outline, colour, twist bands), loaded while he travels it |
+| `client/src/engine/lines.ts`, `wearables.ts` | Line geometry (rest curve, loaded dip, routes) and wearable placement on a sprite set's anchors; pure, tested in `ScenarioEngine.engineart.test.ts` |
+| `client/src/components/Mouth.tsx`, `TalkOverlayPatch.tsx` | Lip movement: the drawn oval mouth (`mouth`) and mouth patches (`talk_overlay`) |
+| `client/src/components/VerbNudge.tsx` | The right-click badge (`setting.verb_nudge`, tutorial style `"nudge"`) |
+| `client/src/components/DocsViewer.tsx` | The guides read in the app (`?docs=builder\|schema\|art\|hotspots\|agent\|tools`), rendered with `marked` |
+| `client/src/components/BuildMatrix.tsx` | The Build page's capability map ("What you can make") |
+| `client/src/components/FitBox.tsx` | Scales menu pages to fit the window without scrolling |
+| `client/src/engine/walkable.ts` | Click-to-walk geometry: floor tests, exact shortest paths, `depthScaleAt()` |
+| `client/src/cursors.ts` | The pixel-art verb cursors (`VERB_ICONS` also feeds the verb nudge) |
+| `client/src/itemCursor.ts` | The selected item's icon as the cursor |
+| `client/src/pixelArt.ts` | `setting.pixel_art`: game-pixel size, grid snapping, whole-pixel stage scale |
+| `client/src/talkSignal.ts`, `talkOverlay.ts` | How open the hero's mouth is while his voice plays; which `talk_overlay` row to draw |
+| `client/src/subtitleBand.ts` | `capLines()` (`subtitle_max_lines`), `bandCovers()` and `bandAvoids()` (`subtitle_avoid`) |
+| `client/src/audioBus.ts` | Tracks every sound the game starts; `stopAllAudio()` for Main menu and Restart |
+| `client/src/fullscreen.ts` | Browser full screen (Play enters it; ☰ and the F key toggle it) |
+| `client/public/editor.html` | Standalone visual editor (`/editor.html`) |
+| `client/src/App.tsx` | Entry point: ScenarioLoader → ScenarioPlayer |
+| `client/src/App.css` | Dark theme base styles |
+| `client/vite.config.ts` | Vite config: the scenario serving plugin and the editor's floor save endpoint |
+| `docs/SCENARIO_SCHEMA.md` | Complete JSON schema specification |
+| `tools/validate-scenario.mjs` | Static scenario lint |
+| `tools/softlock-search.mjs` | Exhaustive soft-lock search over the real engine |
+| `tools/preview-hotspots.mjs` | Render a view with its hotspots, sprite anchors and character drawn on |
+| `tools/pack-scenario.mjs` | Packs a scenario folder into an adventure package (`.zip`), validator-gated |
+| `tools/puzzle-graph.mjs` | The main puzzle chain as a Mermaid chart |
+| `tools/new-scenario.mjs` | Scaffolds a winnable one-room scenario (`--generated` for a script-built one) |
+| `tools/advkit/` | Shared, tested Python build kit (`scenario.py`, `sprites.py`, `keying.py`, `edits.py`, `pixgrid.py`, `floors.py`, `voice.py`, `audio.py`, `wiring.py`, `refs.py`, `cover.py`, `anchors.py`, `runbook.py`, `walk.py`); index in [tools/README.md](tools/README.md) |
+
+---
+
+## Extending the Engine
+
+### Adding a New Condition Type
+
+1. **Add the type string** to `evaluateCondition()` in `ScenarioEngine.ts`:
+   ```typescript
+   case 'my_condition':
+     return /* your boolean check using this.flags, this.inventory, etc. */;
+   ```
+
+2. **Add optional fields** to the `Condition` interface in `types.ts` if your condition needs new parameters.
+
+3. **Document it** in `docs/SCENARIO_SCHEMA.md` under the Conditions section and in ADVENTURE_BUILDER's Conditions Reference; add it to `CONDITIONS` in `client/src/components/BuildMatrix.tsx` and run `node tools/lint/schema-keys.mjs`, then `node tools/check-docs.mjs`.
+
+4. **Test it** — construct a `ScenarioEngine` with a test scenario that uses the condition, call `interact()`, and assert the result.
+
+### Adding a New Effect Type
+
+1. **Add the case** to the effect switch in `applyEffects()` in `ScenarioEngine.ts`:
+   ```typescript
+   case 'my_effect':
+     // mutate state
+     break;
+   ```
+
+2. **Add optional fields** to the `Effect` interface in `types.ts` if your effect needs new parameters.
+
+3. **Document it** in `docs/SCENARIO_SCHEMA.md` (Effect Types) and ADVENTURE_BUILDER's Effects Reference, with every field; add it to `EFFECTS` in `client/src/components/BuildMatrix.tsx` and run `node tools/lint/schema-keys.mjs`, then `node tools/check-docs.mjs` (it fails until all of them agree with `types.ts`).
+
+4. **Test it** in a `ScenarioEngine.<feature>.test.ts` suite, and teach the soft-lock search about any new state it keeps (`tools/softlock-search.mjs`).
+
+### Adding a New UI Component
+
+1. Create the component in `client/src/components/`
+2. Wire it into `ScenarioPlayer.tsx` — read state from engine getters, call engine methods, then `bump()`
+3. If it needs new engine state, add getters to `ScenarioEngine`
+
+### Adding a New Hotspot Animation
+
+1. Add the `@keyframes` CSS to `ANIMATION_KEYFRAMES` in `GameView.tsx`
+2. Add the animation name check in the hotspot rendering loop
+3. Document the animation name in `docs/SCENARIO_SCHEMA.md` under the Visual section
+
+### Adding a New Audio Feature
+
+1. Extend the `Setting` interface in `types.ts` (e.g., `ambient_audio` already supports `string | string[]`)
+2. Handle it in `ScenarioPlayer.tsx`'s audio `useEffect`
+3. Ensure the Vite plugin serves the file type (add MIME mapping if needed)
+
+---
+
+## Events and Small Systems
+
+### Events
+
+`ScenarioEngine.runEvents()` runs at the start of `checkGameEndConditions()`, i.e. after every player action. It evaluates each event's trigger with `evaluateConditions`, fires on a false→true edge (`eventsActive` remembers which triggers were true last time) and records `one_shot` events in `eventsFired`. Effects run through the normal `applyEffect` path, so an event can message, play sounds, set flags, show objects or end the game. Triggers that read the game clock (`time_after`, `time_before`) are also checked from `advanceClock()`, so they fire on time without a player action. `trigger_event` is still a no-op. Tests: `ScenarioEngine.events.test.ts`.
+
+### Hotspot reveal, the verb chip and conditional music
+
+- **Hotspot reveal** (`setting.hotspot_reveal`, default on): `engine/hotspotReveal.ts` `revealMarkers(engine)` lists one marker per visible, clickable object in the view ({id, x, y, exit, name}); it skips `pass_through` sprites, `reveal: false` objects and boxes over half the canvas, and puts a sprite's marker at its visual centre (`y - frame_height × scale / 0.75 / 2`). ScenarioPlayer shows them while Tab is held (Space too, unless a close-up, dialogue, widget or cinematic is open) and for 2.6 s from the ☰ menu; GameView draws gold dots and blue exit circles. Tests: `hotspotReveal.test.ts`.
+- **Verb chip**: GameView's verb label is a gold-on-dark chip keyed by the verb, so it pulses (`ae-verb-chip`) on every change.
+- **Music**: `engine/music.ts` `currentMusic(engine)` returns the view's `music`, else `setting.music` while `setting.music_when` holds (all conditions, via `engine.conditionsHold`), else nothing; ScenarioPlayer re-evaluates it on every engine change and fades between tracks. Tests: `music.test.ts`.
+- **Wake pose**: the `standup` sprite-set override is dropped on any room change (`dropWakePose()`), and the stand-up only plays in the wake room, so a jump to another view never shows him lying down.
+
+---
+
+## Future Systems
+
+### Puzzle Widgets
+
+The `keypad` (`KeypadWidget.tsx`) and `rhythm` (`RhythmWidget.tsx`) overlays are done, opened by `open_widget`. Combination locks, toggle panels, dials and sequence puzzles are specified in SCENARIO_SCHEMA but need their own components.
+
+### Killer AI
+
+An optional AI antagonist with patrol timers, noise-based detection, search behaviours and personality-driven dialogue, specified in SCENARIO_SCHEMA → Killer AI. The `killer_is` condition returns `false`. Patrols, pursuers and sensing patrols cover the danger the live scenarios need; the alternative on the roadmap is to retire the killer block from the schema in their favour.
+
+### Older movement designs
+
+Click-to-walk is built (see [Walking](#walking-click-to-walk)). `docs/WALKABLE_AREAS.md` (the original walking design) and `docs/SPATIAL_MOVEMENT_DESIGN.md` (a larger design: hazard zones, NPC paths, edge exits) are kept as historical notes; neither describes the engine today.
+
+### Multiplayer
+
+There is no multiplayer code today (an early Spring Boot WebSocket prototype was removed in the v0.1.0 tidy-up; it is in git history). The ideas it was meant for:
+- **Competitive**: separate players, shared danger, racing to escape
+- **Cooperative**: shared world, complementary inventory
+- **Asymmetric**: one player controls the antagonist
+
+The engine's serializable state (`snapshot()`) is what a server would synchronize.
+
+---
+
+> **AI Agent Maintenance Rule:** When you modify the engine, add new features, change architecture, or update the tech stack — update this document. A new contributor should be able to read this and understand the entire system.
+
+---
+
+*For the JSON authoring specification, see [`docs/SCENARIO_SCHEMA.md`](docs/SCENARIO_SCHEMA.md).*
+*For how to build a scenario package, see [`ADVENTURE_BUILDER.md`](ADVENTURE_BUILDER.md).*
+*For the project overview, see the [`README`](README.md).*

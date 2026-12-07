@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { DialogueChoice, Portrait } from '../engine/types';
+import { PortraitFrame } from './PortraitFrame';
+
+interface DialogueOverlayProps {
+  prompt: string;
+  choices: DialogueChoice[];
+  onSelect: (index: number) => void;
+  /**
+   * How many screen pixels one picture pixel is (the full-screen stage's scale; 1 in the framed layout).
+   * The text is sized like the subtitles (about 2.2% of the picture's height) and the box about 55% of
+   * the picture's width, so a dialogue reads the same at 1080p as in the 960x540 frame.
+   */
+  scale?: number;
+  /** show_dialogue.portrait: the speaker's talking head, framed beside the box. */
+  portrait?: Portrait;
+  scenarioId?: string;
+  pixelArt?: boolean;
+}
+
+/**
+ * A branching conversation: the prompt, then the choices. Mouse, number keys (1-9) or the arrow keys and
+ * Enter choose. The highlighted choice is gold; the rest are a warm off-white.
+ */
+export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, portrait, scenarioId, pixelArt }: DialogueOverlayProps) {
+  const [active, setActive] = useState<number | null>(null);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const chosen = useRef(false);
+
+  // Keyboard: 1-9 pick a choice at once; arrows move the highlight; Enter or Space picks it.
+  useEffect(() => {
+    chosen.current = false;
+    const pick = (i: number) => { if (chosen.current) return; chosen.current = true; onSelect(i); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const n = Number(e.key);
+      if (Number.isInteger(n) && n >= 1 && n <= choices.length) {
+        e.preventDefault(); e.stopPropagation(); pick(n - 1); return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); e.stopPropagation();
+        setActive((a) => {
+          const d = e.key === 'ArrowDown' ? 1 : -1;
+          const next = a === null ? (d > 0 ? 0 : choices.length - 1) : (a + d + choices.length) % choices.length;
+          buttons.current[next]?.focus();
+          return next;
+        });
+        return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        // a focused button gets its own click from the browser; only handle Enter with nothing focused
+        const focusedChoice = buttons.current.some((b) => b && b === document.activeElement);
+        if (focusedChoice) return;
+        setActive((a) => { if (a !== null) { e.preventDefault(); e.stopPropagation(); pick(a); } return a; });
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [choices, onSelect]);
+
+  // Subtitles are 540 x scale x 2.2%; never smaller than a comfortable 15px.
+  const font = Math.max(15, Math.round(540 * scale * 0.022));
+  const width = Math.round(960 * scale * 0.55);
+
+  return (
+    <div style={styles.backdrop} data-dialogue>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait?.side === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
+      {portrait && scenarioId && <PortraitFrame portrait={portrait} scenarioId={scenarioId} height={Math.round(540 * scale * 0.36)} pixelArt={pixelArt} />}
+      <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; }'}</style>
+      <div style={{ ...styles.panel, width: `min(${Math.max(480, width)}px, 94vw)`, padding: `${Math.round(font * 1.1)}px ${Math.round(font * 1.4)}px` }}>
+        <div style={{ ...styles.prompt, fontSize: `${font}px`, marginBottom: Math.round(font * 0.8), paddingBottom: Math.round(font * 0.7) }}>{prompt}</div>
+        <div style={styles.choices}>
+          {choices.map((choice, i) => {
+            const on = active === i;
+            return (
+              <button
+                key={i}
+                ref={(el) => { buttons.current[i] = el; }}
+                data-choice={i}
+                data-choice-num={choices.length > 1 ? `${i + 1}` : undefined}
+                style={{
+                  ...styles.choiceButton,
+                  fontSize: `${font}px`,
+                  padding: `${Math.round(font * 0.45)}px ${Math.round(font * 0.7)}px`,
+                  ...(on ? styles.choiceHover : {}),
+                }}
+                onMouseEnter={() => setActive(i)}
+                onMouseLeave={() => setActive((a) => (a === i ? null : a))}
+                onFocus={() => setActive(i)}
+                onClick={() => { if (chosen.current) return; chosen.current = true; onSelect(i); }}
+              >
+                <span style={{ ...styles.choiceMarker, color: on ? '#f0c850' : '#8a7448' }}>&rsaquo;</span>
+                <span>{choice.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      </div>
+    </div>
+  );
+}
+
+const styles: Record<string, CSSProperties> = {
+  backdrop: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100vw',
+    height: '100vh',
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 50,
+  },
+  panel: {
+    backgroundColor: 'rgba(16, 12, 6, 0.95)',
+    border: '1.5px solid rgba(192, 160, 48, 0.6)',
+    borderRadius: '8px',
+    boxSizing: 'border-box',
+    boxShadow: '0 8px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(192, 160, 48, 0.12)',
+  },
+  prompt: {
+    fontFamily: '"Georgia", serif',
+    color: '#e8cf86',
+    lineHeight: 1.5,
+    borderBottom: '1px solid rgba(192, 160, 48, 0.3)',
+    textShadow: '0 1px 2px #000',
+  },
+  choices: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+  },
+  choiceButton: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: '0.5em',
+    fontFamily: '"Georgia", serif',
+    color: '#f2e8d2',
+    backgroundColor: 'transparent',
+    borderWidth: 1, borderStyle: 'solid', borderColor: 'transparent',   // not the shorthand: the hover style changes borderColor
+    borderRadius: '4px',
+    cursor: 'pointer',
+    textAlign: 'left' as const,
+    lineHeight: 1.4,
+    textShadow: '0 1px 2px #000',
+    transition: 'color 120ms ease, background-color 120ms ease, border-color 120ms ease',
+  },
+  choiceHover: {
+    color: '#ffd666',
+    backgroundColor: 'rgba(192, 160, 48, 0.14)',
+    borderColor: 'rgba(224, 186, 72, 0.6)',
+  },
+  choiceMarker: {
+    flexShrink: 0,
+  },
+};

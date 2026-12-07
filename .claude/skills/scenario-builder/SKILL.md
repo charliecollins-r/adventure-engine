@@ -1,0 +1,2106 @@
+# Scenario Builder Skill
+
+> Build a complete, plug-and-play scenario package for the Adventure Engine.
+> This skill teaches you everything needed to create background images, sprite sheets, JSON scenario definitions, and all supporting assets from scratch.
+
+---
+
+## Overview
+
+A scenario is a self-contained folder that the engine auto-discovers. No code changes needed. You produce:
+
+1. **Background images** — one per view, Sierra KQ5/KQ6 style
+2. **A `scenario.json`** — the entire game: views, objects, items, puzzles, interactions
+3. **Sprite sheets** (optional) — animated characters/objects
+4. **Audio** (optional) — ambient tracks, sound effects
+5. **Item icons** (optional) — inventory art
+6. **A `design.md`** — story/puzzle design doc with ready-to-paste image generation prompts
+7. **Registration** — add to `scenarios/manifest.json`
+
+**Before you write anything, read "Ground Rules" (right below), "The Showcase Recipe" (after the Fast path) and "Writing the Words" (section 4).** They are the lessons that cost the flagship scenario the most rework.
+
+### Build order for a showcase (each step, its section, and the check that proves it)
+
+This guide is long; this is the path through it. Do the steps in order and don't move on until the check passes.
+
+| # | Step | Where | The check |
+| --- | --- | --- | --- |
+| 1 | Pick the audience and the art style; write them at the top of `design.md` | Ground Rules → Audience; 3. Style: Match the Room | — |
+| 2 | Design on paper, then a playable JSON from a generator committed on day one (`new-scenario.mjs <id> --template showcase --audience young\|all --prompt "<theme>" --hero "<description>" --pronouns he\|she\|they`: a showcase generator on advkit with Tilly's conventions, `make.py` art → pack, a runbook, a route and tour that win; it walks, talks and passes the showcase bar on code-drawn stand-ins before any art exists) | Fast path; ADVENTURE_BUILDER → Building a Big Scenario From Scripts | validator 0 errors; `softlock-search --goal win` 0 soft-locked |
+| 3 | The whole art list at once, with true-size reference pictures and masks you made | 2. The Art List; ART_GUIDE → Reference Pictures at True Size | — |
+| 4 | Install each picture by script; reconcile its *painted facts* with the script; make each walking room's floor mask (`floors.floor_mask_from_painting`, or an owner-painted one) and trace the floor with `floors.walk_area_from_mask` | Checking a Painting; ART_GUIDE → Painted Facts, Floor Masks; Walkable Floors | `preview-hotspots --check --mask --clean --ghosts` exits 0 for every walking room; `check-pixel-art.py` (pixel-art games) |
+| 5 | Poses for every physical action, placed where the hero stands | The Showcase Recipe → Placing a pose | a screenshot of each pose in the game |
+| 6 | Room sound, music, effects (stand-ins first: never a silent game) | Music and Effects From Code | `make.py check` audio facts |
+| 7 | The three-way script audit, then freeze the words | The Human's Part Is Taste, Not Testing | script dump read by three auditors |
+| 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded; validator: no voice cut off |
+| 9 | The card and the cover | The Showcase Recipe → The card | `validate-scenario --showcase` |
+| 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `play.cjs`, `tour.cjs` |
+| 11 | The six-persona panel, three rounds | The Review Panel | 🟢: all ready, Critic 8+ |
+
+More than one room, a day loop, people seen through slits, or a soft-lock search that runs for hours? Add The Big-Game Recipe (after The Showcase Recipe) to these steps.
+
+### Ground Rules (read these first)
+
+1. **Schema first, no code.** Everything is JSON. If you think you need engine code, search `docs/SCENARIO_SCHEMA.md` first: it almost always exists.
+2. **Item IDs are not object IDs.** `has_item`, `use_item`'s `item`, `remove_item` and `combinations` take the **item** ID (`brass_key`), never the world object you picked it up from (`key_on_hook`).
+3. **Consumption is explicit.** Items stay in the inventory until `remove_item` or `consumes: true` removes them.
+4. **No soft-locks.** Before any `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, one-shot dialogue choice or meter drain, check every later place that needs it. The soft-lock search (section 10) is the proof; run it after every puzzle change.
+5. **First match wins for interactions, last match wins for hints.** Put the most specific interaction first. Put a view's unconditional hint *first* in its `hints` list, the specific ones after it.
+6. **Never leave a click silent.** Every object has a `look`; give `hand` and `talk` a line wherever a player will try them. The engine has a fallback, but your own line is always better.
+7. **A death is fair only with a warning.** LOOK at the danger warns first; the `game_over` has a `title`, a `reason` that says what went wrong and hints what to do instead, and Undo brings the player back.
+8. **One file, no duplicate keys.** A key written twice in the same object parses fine and the *last* one silently wins. Edit existing blocks; never append a second `sprite` or `shadow`.
+9. **Hotspots are top-left, sprites are bottom-centre.** Object `position` is the hotspot's top-left corner; a `sprite` and a character placement are anchored at the feet (bottom centre). Everything is in the 960x720 space (section 5).
+10. **Floors are open floor only.** A `walk_area` never reaches behind furniture, or the character looks like he is standing on it (Walkable Floors, section 3).
+11. **Voice needs effects, not `response`.** The `response` shorthand is a plain message. Any line you may voice later should be a `message` effect so it can carry `voice`.
+12. **Validate before you call it done**: 0 validator errors, and the search says the start can win with 0 soft-locked states.
+13. **Never ship a silent, still room**, even a one-room escape. Every room needs (a) room sound: `setting.ambient_audio` (or a view's own), plus `sounds.item_pickup`, `combine` and `win`; (b) a little light that breathes: `ambient_lighting` on the lamp, the window, the clue; and (c) at least two things that move: animated `sprite` objects (a pet that peeks, a flame, rain on glass, a ticking clock hand). Procedural ones need no art: `advkit.sprites` makes the usual ones in one call each from the painting itself (`pulse` a painted light breathing, `flicker` a stuttering tube, `drip`, `motes` dust in a light shaft, `orbit` a moth at a lamp, `steam`, `glow` a light breathing on the floor, `passing_shadow` boots past a lit door gap; `idle_loop(kind, ...)` calls any of them by name, as Isolation's `scripts/build_idle_life.py` does; `idle_sheet` saves the sheet and gives the sprite block and position), or a short script draws frames (Tilly's `scripts/draw_window_rain.py`); purely decorative ones take `pass_through: true` and no interactions. Open sky, air and weather move with `view.particles` and no art at all: a shooting star every 6-12 s across a `region` drawn around open sky only (never over a planet, a ship or a figure), the painting's own stars or city lights twinkling (`anchor: "bright"`; preview the anchor points before trusting them), dust, snow or embers (`drift`), sparks, a flash in a storm cloud; give the first one a `first` a few seconds after the room fades in, keep it faint, and look at it in the running game at 1920x1080 (SCENARIO_SCHEMA → Particles; The Harvest's spacewalk in `first_floor/opening.py`). Ask the human for character sprites (a pet, the player) with Gemini prompts in the design doc. Synthesised sound is fine until real audio exists (Tilly's `scripts/make_ambience.py`).
+14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach. **For young children, turn on `setting.simple_verbs`** (one smart click: Hand when a thing answers to Hand, through it when it is an exit, otherwise Look; right-click still cycles the verbs) and set `verb_nudge: false`: a five-year-old shouldn't have to learn verbs, and a review panel's casual player marked Tilly down for it.
+15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out: one `traverse` into the doorway with `front: {object, from_y}` (the doorway's rim drawn in front of him once his feet pass it), `hide_at_end: true`, and the `game_over` win in its `then` (or in a following pet's `play_pose` `then`), with a `title` and a first-person `reason` and its `voice`. Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death suits a game for older players, as long as Undo brings it straight back and it is never on the way to winning. **Never in a game for young children**: a red end screen punishes curiosity, and a five-year-old doesn't know Undo. Keep the joke as a gag with a sound and play on (Tilly's raisin: she makes a face, puts it back, a sad trombone plays). Tilly and the Attic Door does all of this.
+16. **One way to leave a room, everywhere.** Pick a single rule for ways out and keep it in every room, or players get lost. For a guarded door (a cell, a gate, a counter with a guard), Hand (knock), Talk (ask the guard) and Move (walk up) all do the same thing: the guard asks a yes-or-no question, and yes takes you through. Write it once with `same_as(I("hand", DLG(...)), "talk", "move")`. A door that opens only at some hours says when, through its Look, its guard and a hint. Isolation's owner found knock-to-leave in one room and walk-to-leave in the next confusing.
+17. **Let the room tell the time** when the time of day matters to the puzzles. Use a visible cue that changes with it, not a clock: Isolation's stripe of sun moves across the cell floor from morning to evening (a sprite with `frame_when` on the time flag, plus a `lighting_variants` tint). Point it out once in a Look line.
+18. **A hunter is fair.** Anything that patrols is heard 6 to 9 s before it arrives (`warn_seconds`, a `warn_sound` and a `warn_cue` for players who can't hear), every room it sweeps has a hiding spot (`hiding_spot`) or a way out, the first catch lets the player go (`on_caught` with a grace), the danger is the first thing a hint says, and no timed interruption comes before the opening lines end plus about 60 s of free play (Isolation's first yard call moved from 45 s to 70 s). The validator warns about a swept room with nowhere to go; `--showcase` about short warnings.
+19. **Lines wait for their voice.** One clip plays at a time and a new voice stops the last, so never time the next line from a clip's length by hand. The engine already makes every timed line (a `delay_then`, an event, a patrol warning, a pose's `then`) wait until the line being said has finished, so a short delay never talks over a long clip; only a click, or `"interrupt": true`, cuts a line off. Lines that follow lines still read best in one `sequence` whose beats wait for the voice before them (`after_voice`), built with `advkit.voice.talk()`. A moment *inside* a line (the CLINK as the key comes up, a purr under "Purrrr") is a beat with `at_voice: N`, N a mark kept beside the recording in `audio/voice/marks.json` (`mark = advkit.voice.marks()`, then `BEAT(..., at_voice=mark("floor_crack_4", "CLINK"))`); never a `delay_then` guessed from the clip. Only words belong in anything that can be cut short by leaving the room; flags, items and states run first. The validator warns when a voiced line is cut off by the next one, and when a chained delay holds a state change.
+20. **A hotspot is only the painted thing; stand him where a person would.** Draw the box round the thing itself, not its surroundings; the wall, floor or cupboard around it is a separate `pass_through` object (or nothing), so a click beside it doesn't use it. Give anything he uses or talks at a `walk_to` beside it, on the side a person would use, facing it (a door's handle side, a slot side-on, never up on a toilet or through a bed). After the deed, turn him to the camera if he speaks (`set_character` `facing`): never his back to us while he talks (the owner, Dec 2026, on Isolation's tray and Tilly's shelf).
+
+**Audience.** Pick it first; it changes several settings at once. Set `metadata.audience` so the validator holds you to it.
+
+| Setting | `"young"` (a kids' game: Tilly) | `"all"` (the default) |
+| --- | --- | --- |
+| Deaths | None: a gag with a sound, then play on (the validator errors on a death) | One or two fair, warned Sierra deaths, never on the way to winning |
+| Verbs | `setting.simple_verbs: true`, `verb_nudge: false` | The four verbs; the right-click badge teaches them |
+| Hints | Voiced, with a `nudge` first press on every conditional hint (`H(text, nudge=, voice=, nudge_voice=)`) | A nudge first, then the answer |
+| Words | Short lines, `setting.subtitle_scale` 1.3, the item tip says where the items are | Free |
+| Keypads | Colour keys (`keys[].color`), the clue a picture to notice | Any |
+| Card | `difficulty_rating` 1 to 3 | Honest |
+
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the six-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
+
+**Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
+
+### The Human's Part Is Taste, Not Testing
+
+Building with Adventure Engine should feel like magic: the human brings an idea, the pictures and sounds the runbook asks for, and their taste. **Everything else is the agent's job, and that includes finding every problem before the human does.** Never hand over a scenario for a "first look" that a human has to debug. Isolation was built this way: the owner only followed the runbook and dropped in pictures, and every check below was the agent's.
+
+**Before saying "ready for your first look", the agent has done all of this:**
+1. **Proven it can be finished.** The validator shows 0 errors, and the soft-lock search finishes with 0 soft-locked states, whole or in milestones (Validate and Prove Solvable, section 10).
+2. **Audited the script with fresh eyes**, three ways at once (three sub-agents if you can start them, each handed the script dump and nothing of your conclusions):
+   - **The story:** does it hold together, is it rich? Each character needs a want and a moment, and the hero needs a past that pays off at the end. Do names, numbers and times agree everywhere?
+   - **Every line as it will be read aloud:** voice, repetition, typos, numbers and abbreviations a voice will misread, lines that mix speakers.
+   - **Text against the logic:** lines no player can reach, lines that lie about the game state, a character who knows things they haven't been told, hints that don't match the real solution, deaths that come without a warning.
+
+   Fix what they find, then search for soft-locks again.
+3. **Played it through in the browser** from the title screen to the win, the way a player would, through real clicks (a Playwright script that follows the winning route). Take a screenshot of every room in every state it can be in: day and night, before and after each change, each pose, each person. Look at them all. Also check that every death plays and that Undo comes back from it.
+4. **Checked the sound:** every room has a bed and music, every effect fires at its moment, and the loudness is measured, not guessed.
+5. **Written down what's still a stand-in** (placeholder art, synthesised sound, unvoiced lines), so the human knows what a first look will and won't show.
+
+**Ask the human only for what only a human can give:** pictures and recordings from the tools they have access to, choices of taste (a voice, a tone, an ending), and their reaction. Never ask them to find a bug, check a layout, or test whether a puzzle works. If you are unsure, test it yourself. When something only a human can judge is still open (does the music feel right, is the joke funny), say so plainly, and say what you checked instead.
+
+### The Review Panel: Six Personas, Three Rounds
+
+Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of six personas, fix what they find, and do it three times.** Only then report to the human.
+
+**The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
+
+| Persona | Who they are | What they judge |
+| --- | --- | --- |
+| **The Critic** | Reviews adventure games for a living and expects a lot, because Adventure Engine promises a lot. Has played every Sierra and LucasArts classic and the best modern ones. | Is it actually good? Story, characters, writing, humour, pacing, the ending. Would they recommend it? A score out of 10, with no grade inflation. |
+| **The Adventure Veteran** | A die-hard who loves hard puzzles and hates unfair ones. | Puzzle logic and fairness, clues before the need, deaths warned first, no pixel hunts, no moon logic, every obvious action answered. |
+| **The Casual Player** | Plays in twenty-minute sessions, won't read a manual, quits when stuck or bored. | The first five minutes, knowing what to do next, the hints, frustration points, whether they'd come back tomorrow. |
+| **The Builder** | A builder deciding whether to make their own adventures with this engine. | Does this showcase what the engine can do? Is the package clean (scripts, docs, runbooks)? Could they build something like it? What's missing from the tools? |
+| **The Art and Sound Director** | Ships polished games. | One consistent look (the same pixel scale, palette and light everywhere), animation, sound in every room, loudness, anything that looks or sounds placeholder. Above all, **whether every sprite looks natural in the space it was given**: its size against the hero and the furniture, its perspective and facing, feet or bottom on the floor or seat, lit like the room, hidden behind what is in front of it, nothing floating, clipped or pasted on. Where the space needs more sprites to look right (a body for a face, a second pose, people in an empty room the lines describe), they list them as asks for the human, each with its complete picture prompt. |
+| **The AI Agent** | An AI coding agent that must build an adventure of this quality from one human prompt plus a few pictures and sounds, first try, reading only this repo's docs. | How easy the JSON (or generator) was to get right, and what would trip a fresh agent: docs that are missing, wrong, ambiguous or spread over several files; steps an agent can't verify alone; mistakes the validator and tools don't catch yet; hand-timed or hand-placed work that a helper could do. It proposes concrete changes at the doc, schema, engine, advkit or validator level (a default, a shorthand, a helper, a check, a worked example) that remove whole classes of mistakes, each citing the exact section or file. Its score answers: how close would an agent with a single prompt and the assets get to an 8-rated version of this scenario on the first try? Full brief: the review-dashboard skill, "The AI Agent persona". |
+
+Add personas when a scenario needs them (a parent for a kids' game, a horror fan for a horror game), but never drop the Critic.
+
+**What each persona gets.** They review what a player sees, so give them the playthrough, not just the code:
+- **The playthrough log:** a Playwright run of the winning route through the real game. Every action, the line it printed, and a screenshot after each step.
+- **A tour:** a screenshot of every room in every state (day and night, before and after each change), every pose and person, every death screen and the win.
+- **The script dump:** every line with its location and conditions. The scenario's design doc goes in too.
+- **The game itself**, running locally: they may drive it in Playwright to try things off the main route. The Veteran and the Casual Player should.
+- **The audio:** the file list, and the loudness and length of each file. A persona can't hear, so the Art and Sound Director judges from that list.
+- **For the AI Agent:** the package as a builder gets it (the generator and `scripts/`, `design.md`, the runbooks, the asset folders), the docs it would have to read cold (this guide, `docs/SCENARIO_SCHEMA.md`, `ADVENTURE_BUILDER.md`, `docs/ART_GUIDE.md`, `tools/README.md`, `tools/advkit/README.md`), the validator's output, and the build log (`docs/HISTORY.md`, the scenario's commit history): every fix that was needed while building is a place the docs or tools let an agent down.
+
+Ask each persona for a score out of 10, its top five problems with exact locations and fixes, and a one-line verdict: "ready for a human" or "not yet".
+
+**The three rounds.**
+1. **Round 1:** the panel reviews. Merge the six reports into one list, and drop duplicates. Fix everything you can (script, logic, sprites, sound, hints). Re-run the validator and the soft-lock search.
+2. **Round 2:** regenerate the playthrough and the tour, and run the panel again with the new material. Tell them it is a second round, but not what changed: they find whether the fixes landed. Fix again.
+3. **Round 3:** the same. By now the scores should be up, and the panel should be arguing over taste, not finding bugs.
+
+Keep the human out of these rounds. The only things to ask for are the ones you cannot make yourself: a picture that must be re-generated (give the complete runbook step), or a recording. Batch those asks into the final report rather than stopping to ask.
+
+**The report.** One doc for the human, with the verdict as its first line:
+- 🟢 **Ready for your first look**, or 🔴 **Not ready yet** (🟡 if it is playable but held back by something only the human can supply).
+- Under it: why, in two or three sentences, and each persona's score in round 1, 2 and 3.
+- Then what the human must provide, if anything: each item as a complete runbook step.
+- Then what changed across the rounds, and what is still a stand-in.
+
+Give a green light only when every persona says "ready for a human" and the Critic scores it at least 8. The bar is that the human plays it and is impressed, not that it works.
+
+**Pixel-art check without eyes.** Headless browsers draw in software and hide GPU smoothing: a pixel-art game that looks crisp in your screenshots can look blurry on a player's Windows/Chrome machine. Use `setting.pixel_art` (the engine then scales with CSS `zoom`, not a transform), read every picture on its own grid (`advkit.pixgrid`), and prove it with `python3 tools/check-pixel-art.py <scenario.json>`: every background and sheet drawn in whole, flat game pixels, every sprite scale on the grid. That catches the common causes (averaging, fractional scales, soft edits); a screenshot from the human's own screen is the last check for the rest.
+
+### Work in Parallel: Sub-agents Make It Fast
+
+If your environment lets you start sub-agents, use them from the start, without waiting to be asked. A scenario has many independent jobs: the script, the art pipeline, the sound, engine features, docs, the review panel and the proofs. Done one after another they take a day; in parallel, an afternoon. You coordinate: you split the work, brief each agent, route findings, commit, and keep the human informed. Every so often, check whether something else has become unblocked and start it.
+
+**What is safe to run in parallel.** The rule is **one owner per file**. Two agents writing the same file is how work gets lost.
+
+| Lane | Owns | Runs in parallel with |
+| --- | --- | --- |
+| Content | The scenario's generator (`scripts/build_scenario.py`) and therefore `scenario.json`. One agent only. | Everything else |
+| Art | Sprite and background build scripts and their outputs. It edits `scenario.json` only through small load-patch-write scripts, or hands the values to the content agent. | Content, audio, engine, docs |
+| Audio | Sound recipes, songs, beds, voice clips, `audio/CREDITS.md` | Content, art, engine, docs |
+| Engine | One feature per agent, in `client/src/`: schema doc, types, engine, component, tests | Content, art, audio |
+| Docs and tools | The guides, `tools/` | Everything, unless it touches the same doc |
+| Read-only | Reviews, audits, playthrough and tour capture, plans | Always safe |
+
+- **Read-only work is always safe**: run the six review personas at once, and let an auditor or a material-capture agent run alongside the fixers.
+- **Shared files** that several lanes need, such as `ScenarioPlayer.tsx` or `CLAUDE.md`: brief each agent to check `git diff` first, re-read right before each edit, keep edits small and local, and stage only its own lines.
+- **Generated JSON**: only the generator writes it. If two agents must patch it, each loads, patches only its own keys, writes it straight back and validates. Neither ever writes from a copy it read earlier.
+- Never give two agents the same task. When a later finding belongs to a running agent, send it to that agent instead of starting another.
+
+**A pipeline, not batches.**
+1. Start the six panel reviewers together. Each returns JSON: score, potential score, ready, verdict, and improvements with title, detail, gain, effort and whether the human is needed.
+2. As soon as two or three reviews agree on something, start a fix agent on it. Forward each later review to that fix agent as it lands.
+3. When the fixes land, a capture agent re-records the playthrough, the tour, the script dump and the audio facts for the next round. It also writes a list of each earlier finding as fixed, not fixed, or needs the human, checked against the running game.
+4. Meanwhile, start the jobs nobody is waiting on: a soft-lock proof, a tool the reviews asked for, a docs chapter, the human's runbook with its pictures inline.
+
+**Brief every agent like a colleague who has never seen the project.** The brief is all it knows. Give it:
+- the goal;
+- the files to read first;
+- exactly what it owns and what it must not touch;
+- the other agents working nearby, and how to share with them;
+- the proof to run before it commits: type check, tests, validator, soft-lock search, the playthrough, and screenshots it must look at;
+- the commit rules: only its own files, wait and retry if `.git/index.lock` exists, never commit screenshots or scratch files, and the commit message footer;
+- what to report: commits, what it skipped and why, proof numbers, and asks for the human with complete prompts.
+
+Tell agents not to spend money: credits, paid APIs. They list what needs it, with an estimate, and you ask the human.
+
+**Your job while they work.**
+- Commit agents' in-progress files as checkpoints only when the type check passes and the scenario validates, so nothing is lost if a session ends. Leave scratch files out.
+- Keep a progress page current if the human wants one: what each agent is doing, scores per round, and the improvements and their status.
+- Schedule a check-in every 40 minutes or so to look for newly unblocked work.
+- Pass the human only what needs them, as one batched report or runbook with every picture to attach embedded, in order.
+
+**Traps we hit.**
+- **Hot reload:** browser runs break when another agent edits the client mid-run. The dev server reloads and the game restarts. Make the harness detect a page reload and fail loudly, then re-run.
+- **Memory:** heavy jobs together exhaust it. Big soft-lock searches plus several browsers ran out at 13 GB. Run proofs one at a time, or use milestone proofs.
+- **Mixed commits:** one agent's files get swept into another's checkpoint commit. That's harmless; have each agent confirm its final version is in HEAD rather than re-committing.
+- **Inconsistent ids:** dashboard rows written under two names (`tilly` vs the scenario's real id) split the data. Use the scenario's real id everywhere.
+- **Generator drift:** a generator rebuild can silently undo hand edits made elsewhere. Put every edit in the generator, and check with `make.py check --strict`.
+
+### Fast path: a playable one-room adventure in minutes
+
+A one-room escape needs only sections 4, 7 and 10. Art and audio can come later; the room plays without them.
+
+1. **Design on paper first** (5 to 8 objects): the goal (a door), the puzzle chain that opens it (an item, a combination, a code you read somewhere), one fair death with a warning (none in a game for young children: a harmless gag with a sound instead, Ground Rule 15), and a hint per step. Write it as a short `design.md`.
+   - **Each puzzle step is an idea, not a copy.** The player works out what to do: reads a clue in one place and applies it in another, or sees a use the object wasn't made for (a magnet and a yo-yo string become a fishing rod). A step that only repeats what is in front of them is a chore, not a puzzle. Tilly's balloon lock asks the player to copy Grandpa's drawing key for key; better is a clue that has to be decoded (the balloons' colours in the order of a rhyme on the back, the drawing's balloons tied to the toys they match), so the solve is a small "aha".
+   - **The character the story is about is heard.** Give them at least one voiced line: a note read aloud in their voice, a memory, a call from off-screen. Tilly's story is about Grandpa, and he never speaks; one warm line from downstairs at the win would carry it.
+2. **Start from the showcase template**: `node tools/new-scenario.mjs <id> --title "..." --template showcase --audience young|all --prompt "<theme>" --hero "<description>" --pronouns he|she|they` writes a generator on advkit with a hero, `make.py`, a runbook, a route and a tour that win (the same start as the Build order above). It walks, talks and passes the showcase bar on stand-ins drawn by code before any art exists; replace them file by file as the runbook steps land. `--hero` and `--pronouns` go into every art and voice prompt it writes. Write your room into its `scripts/build_scenario.py`: one view, its objects, items, one `combinations` entry, a `puzzle_widgets` keypad for the code (Keypads and Close-ups below), and a winning `game_over` effect. To read the JSON a generator writes, `.claude/skills/scenario-builder/examples/snowbound-observatory/scenario.json` is the minimal no-hero JSON (no character on screen, so its opening is a paged `intro_text`): one room in house style with a combination, a code read in the room and entered on a keypad, a warned death, a meter with a refill, ordered hints, and the door's locked/unlocked interactions in the right order. The Complete Minimal Example (section 11) is smaller still.
+3. **Leave the art out for now**: no `background_file`, so nothing is missing (No Art Yet below). Put the Gemini prompts in `design.md`.
+4. **Check it**: `node tools/validate-scenario.mjs <path>/scenario.json`, then `node tools/softlock-search.mjs <path>/scenario.json --goal win`. Fix what they report until the validator shows 0 errors and the search says the start can win with 0 soft-locked states.
+5. **Register and play** (section 10). Then add the paintings, re-run the validator, and fit the hotspots to the art (section 5).
+
+Cold-start agents following this path have built validated, provably winnable one-room escapes in about 90 seconds to two minutes.
+
+### The Showcase Recipe: from one prompt to a finished, charming room
+
+Every item below that a machine can check is checked by `node tools/validate-scenario.mjs <scenario.json> --showcase` (pass, fail or by eye, with how; `tools/lint/showcase-checklist.mjs`): run it after each pass.
+
+Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one sentence to a polished showcase with **about 2 to 4 hours of a person's time** (an estimate from the git history: 24 free Gemini pictures and about 8 rounds of feedback) and **under a free month of ElevenLabs credits** (about 4,200 of the 10,000, logged per batch; the voices were made on a paid plan for the licence), with free music and sounds. The agent built the playable game in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way. Follow it and the human only has to answer a few questions, paste a few prompts into Gemini and drop the pictures back in the chat.
+
+**The shape of the work (plan it with the human in this order):**
+1. **Build it playable first** (the Fast path above): JSON, no art, validated and provably winnable. Show them it running.
+2. **Write the whole art list at once** (The Art List, section 2, plus the poses in step 3 here) as numbered steps, each with the picture to attach and the exact prompt. Put it in one doc or the design file, never scattered through chat. Make every mask and every reference picture yourself and hand them to the human as files to attach.
+3. **Give the hero a pose for every physical interaction** that would otherwise do nothing visible: Tilly rides the rocking horse, sits in the armchair, tugs at the locked chest, and walks out through the door at the end. These little moments are what players remember. Each pose is a 4-frame blue-screen sheet of the hero alone (or the hero with the object, when the object moves with them, like a rocking horse).
+4. **Voices** for every line the player hears often, in one chosen voice, one take each (Sound and Voices, section 4). **Record only after the three-way script audit and the first panel round have changed the words**: a reworded line loses its clip. Record the payoffs first (opening, combination, solve, win), then the rest in one batch.
+5. **Room sound, music, footsteps** (free, credited), then **polish passes**: play it, fix what looks pasted on, re-record lines the pictures contradict.
+
+**Reference pictures at true size (the most important trick).** Gemini draws a figure at whatever size the reference shows. Before asking for any pose, composite the hero's real game sprite beside the object at the size the hero is *in the game at that spot* (frame height × `character.scale` × the floor's `depth_scale` there), standing on the same floor line, and attach that picture. Tilly's first ride came back with her as tall as the horse because the reference showed her that size; the true-size reference fixed it (`sprites/raw/ref_pepper_and_tilly_v2.png`, `ref_chest_and_tilly.png`). Also say the ratio in words ("the lid's front edge is at about her shoulder height"). Make it with `advkit.refs.true_size(...)` (reads the size from the JSON), and when the pose is installed, check it with `node tools/preview-hotspots.mjs scenario.json <view> --pose <object id>`: the pose's first frame beside a ghost of the hero where he plays it, heights printed; the two must match.
+
+**What Gemini gets wrong with pose sheets, and the fix in code** (all in Tilly's `scripts/build_sprites.py`):
+- **Facing**: it often draws the other way even when told. Mirror in code (`Image.FLIP_LEFT_RIGHT`) so the hero faces what they're using.
+- **Missing frames**: some frames come back without the hero (two of four horses were empty) or drawn from another angle (the first cat frame). Use the good frames and make extra ones in code (Tilly's "rocked forward" frame is the level frame rotated 9° about the rocker).
+- **Frames as separate figures**: cut them with connected components, not fixed columns (`advkit.sprites.components()` / `frames()`), and match their sizes by area when one comes back bigger.
+- **Line the frames up on the part that must not move**: the feet for standing and walking, the **head** for sitting with swinging legs (`advkit.sprites.cells(frames, anchor="head")`; `align()` for any other anchor), the **hands** for gripping something (so they stay on the lid), the rocker's contact point for a rocking horse. Then bake a loop with an order list (`advkit.sprites.loop(cells, [0, 0, 1, 2, 2, 1, ...])`) about as long as the line spoken over it.
+
+**Placing a pose in the room** (pose sprites are `pass_through` sprite objects, hidden until used):
+- **Stand the hero where a person would really stand to do it**: beside the thing, on the floor next to it, never in front of furniture she would have to lean over; facing the thing. Check the spot (`preview-hotspots --pose`, or a ghost at the `walk_to`) before asking for the pose, because the true-size reference is drawn there. The owner moved Tilly's shelf reach to the back floor, right of the chest (commit 30b6608), after she had been reaching over it.
+- The interaction walks the hero to a spot first (`walk_to`, on the floor), then plays the voiced line with `lock_input: true` and one `play_pose` effect: `{"type": "play_pose", "object": "<pose>", "seconds": <the line's length plus a little>, "then": [...]}`. Never hand-stitch `start_hiding` + `show_object` + `delay_then` [`hide_object`, `stop_hiding`]: that chain gets the timing wrong or forgets `stop_hiding` and loses the hero. Several poses in a row are `steps` (`[{object, seconds}]`); someone else's sheets (a pet following her out) are `steps` with `hide_player: false`; a follow-up line or the win card goes in `then`, not in a separate delay. Put the pose's feet where the hero stands, at the same depth scale, so nothing jumps: size anything that stands on the floor (a pose, a pet's trot) with `advkit.scenario.depth_at((scenario, view_id), y)`, read from the scenario, never a copied formula.
+- Package under 10 MB: `pack-scenario.mjs --compact-audio` and `--lossy-match` on the character sheets only (sprites laid over the painting stay lossless so no seam shows); put the flags in the scenario's `make.py pack`. Make `check --strict` fail when the scripts README leaves out a script.
+- Check contact in a screenshot, not in numbers: hands **on** what they grab (Tilly's hands first floated beside the chest's lid), bottom **on** the seat (she first sat square-on and looked pasted onto the chair; sitting sideways on the blanket fixed it), feet **on** the floor.
+- A move made of several poses that the owner is still drawing (getting out of a bed: lie, elbow, legs off, sit, push up, stand) is a declared list of (pose, seconds, sound) in the generator, and the build skips a pose whose picture hasn't landed (moving its sound on to the next pose), so each picture goes in on its own and the move plays well from the first one. Put every pose's feet, and the spot he stands up on, where the sitting pose's feet are, or every cut jumps; hold the sit and the stand a beat before walking off, never cut from sitting into a stride. Poses on furniture are best asked for as edits of the empty room crop with the hero painted in (true-size pictures of the neighbouring poses attached), cut out against the painting: Isolation's `scripts/build_bed_poses.py`. When the set is good enough, close it: a missing in-between is better left out than waited on (Isolation dropped its sit-up pose, Dec 7 2026).
+- A pose that replaces something painted (a horse that rocks) needs the painting edited to remove it, shown together with the pose (`pepper_gone`).
+- A pose that travels (climbing up into a chair) goes in **one shared box**: draw each frame where it happens (feet on the floor, then knees on the seat, then sitting) in one canvas the size of the whole move. The sprite object then never moves. Play it once with `sprite.loop: false`, and play the reversed sheet to come back down (`advkit.sprites.place_at(frames, anchors, targets, scale)` draws each frame where it happens).
+- A pose where the hero talks: ask Gemini for the same pose four times with four mouths (closed, ah, oh, oo). Keep one frame as the base and blend only the other mouths onto it after lining up the faces by template matching. The result is a `sprite.talk` sheet (Tilly on Pepper: `tilly_ride_talk.png`). When Gemini repeats a figure and the copies overlap, piece one clean copy together from the parts that don't overlap.
+- A creature: let it **lie on** its cushion in a loaf (4 frames: calm, eyes closed, an ear flick, the tail lifting) rather than peek from behind something. A peeking head needs an occluder cut from the painting and still looks pasted on.
+
+**Talking.** A voiced hero's mouth must move: `character.lip_sync: "always"` and a `talk` sprite set. Never use the drawn oval mouth on a painted face (it reads as a smudge). Ask for a 4-frame talking sheet of the hero's idle pose (mouth closed, slightly open, wide "ah", round "oo"), then blend just the mouths onto the idle frame after lining the faces up by template matching, so only the mouth moves: `advkit.sprites.blend_mouths(idle, talk_frames, mouth=(x, y), order=[None, ...])` (it prints nothing and returns each frame's match score: under about 0.6, that frame's face wasn't found). For a pose that replaces the hero (sitting), give its sprite a `talk` sheet the same way (`sprite.talk`, one row per mouth shape) with `advkit.sprites.mouths_onto(pose_sheet, columns, idle, mouths, mouth)`: `tilly_sit_talk.png`. Then **ship mouth patches, not whole sheets**: cut the blended talk sheet down with `advkit.sprites.talk_overlay(sheet, ...)` and set `talk_overlay` on the sprite set or `sprite` (rows are mouth shapes, closed to wide; one `anchor` per column, where the patch's top-left sits in the frame). Tilly's sit sheet went from 3.3 MB to 0.11 MB; keep the full sheet in `sprites/source/`. Check it with `node tools/check-talk-overlay-in-browser.cjs <package.zip>`. Tilly's sit (from `scripts/talk_overlays.json`):
+
+```json
+"talk_overlay": { "file": "sprites/tilly_sit_mouth.png", "frame_width": 89, "frame_height": 51, "shapes": 4, "columns": 11,
+                  "anchor": [[132, 111], [132, 111], [132, 111], [131, 111], [128, 111], [131, 111], [128, 111], [132, 111], [132, 111], [131, 110], [131, 110]] }
+```
+
+**Subtitles that stay out of the way.** When the action happens in the bottom third of the picture (kneeling at a crack, a pickup on the floor), give that line `"position": "top"` so its subtitle sits at the top. For young readers set `setting.subtitle_scale` (Tilly: 1.3). For a classic Sierra look, `setting.subtitle_style: "box"` puts each line in a translucent talk box with a double rule, naming the speaker from `message.speaker`. Subtitles show one line at a time by default (`setting.subtitle_max_lines` is 1: each new line replaces the last; the journal keeps them all), because stacked lines covered the drone that caught The Harvest's pilot in review. Lines said during a `play_pose` near the floor move to the top on their own (the engine keeps the band clear of every pose figure by default; Tilly's fishing line once covered the magnet going down the crack). In a game with patrols, `setting.subtitle_avoid: true` also moves the subtitles to the top whenever he or a patrol stands under them. The Items tab on the right edge pulses on the first pickup (`setting.item_tab_pulse`, default on; `"every"` for a game with many small pickups); say where the items are in `item_tip`. A door that only opens at some hours is invisible as a way out: set `setting.exit_hints: true` so hovering it names where it leads while it would open (Isolation's round-3 reviewers kept knocking on the wrong thing). Chain a conversation's voiced lines with one `sequence` whose beats wait for the voice before them (`after_voice`) and `in_view: true`, so walking out mid-talk drops the rest instead of playing it in the next room: `advkit.voice.talk(*lines)` builds it, with every flag, item and state change in the first beat (only words may be dropped: Isolation once lost the step-down slip, a soft-lock, to a cancelled chain). Never delay a line by the clip lengths before it.
+
+**The opening.** Drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true` in one `sequence` from the first phase's `on_enter`, each line a beat with `after_voice: true` (`advkit.voice.talk`). Only artistic pauses are numbers (`wait`); never compute a delay from a clip's length. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
+
+**A cinematic, playable opening** (The Harvest's, what its log settled; `scenarios/the-harvest/FEATURES.md` section 1):
+- Start playable from the first frame: `setting.prologue` with its own view, the view's `enter_camera` fade-in and pull-out and a slow `camera_drift`. No menu cinematic before it.
+- One physical action ends the prologue (Hand on a panel), not an item puzzle (a bolt driver was added and then removed).
+- Use the message styles to separate voices: `radio` for a far voice, `comms` for a near one, `telepathic` for one in the head. `lock_input` only on the briefing lines the player must hear. Seed one payoff a player can recall later (the star count).
+- End it with `play_cutscene` and `wake: true`: the title card at full strength on the impact, held about 5 s, then `setting.wake` (a blink and `stand_from`).
+- Teach with tutorial tips marked `prologue: "only"` and repeat the basics as `prologue: "if_skipped"`; prefer the nudge badge to tip boxes.
+- A cutscene sprite of the hero must be drawn at the size play left him in (frame height × scale × the floor's depth there); work it out from the JSON, never a copied formula.
+
+**Sound** (credit everything): room ambience (synthesised rain is fine), real music under it from the first beat (`setting.music`, quiet: `music_volume` about 0.2-0.35, under the opening and her voice; gate it with `music_when` only to end it, e.g. as the hero walks out so the win music plays alone: Tilly's theme once waited for the chest, and the owner said to play it from the very beginning), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, a silly sting for the joke, and a sound for every physical action (a creak, a clink, a purr, a note per keypad button with `keys[].sound`, a `fail_sound`; Tilly's `scripts/make_sfx.py` synthesises them all). CC BY sounds need a credit: put it in `metadata.credits` (shown on its adventure card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
+
+**Voices.** One voice for the hero (ElevenLabs Eleven v4 with short acting cues in brackets, one take per line, a small test batch before a big one). Install the takes with `advkit.voice` (a takes file: trim, -16 LUFS, `audio/voice/voices.json`) and attach them in the generator by exact text (`voice.attach`), so a reworded line goes unvoiced rather than saying the old words; `python3 tools/advkit/voice.py --report scenario.json` lists what lost its voice (tools/advkit/README.md → Voices). Re-record a line whenever the pictures change what it describes (Biscuit "peeking" became Biscuit "curled up like a loaf"). Budget about 100 credits per short line.
+
+**Words.** Write `setting.fallbacks` in the hero's voice (empty clicks, clicks on the hero). A clue is something to notice, not the answer printed (the drawing's balloons, not "the code is red, yellow…"). A keypad shows the same buttons, colours and count as the painted panel. Every line describes exactly what is on screen. Add one harmless joke (a gag with a sound in a kids' game, a fair Sierra death for older players), points out of about 20, the voiced payoffs and the walk-out ending (Ground Rule 15).
+
+**The card.** Fill `metadata`: `tagline` (the card's one-line brief description), `difficulty_rating` (1–10), `play_time` (a short range), `rooms` (a number), `credits`, and `setting.max_score` (the card shows it as the points to earn), and for an agent-made showcase `made_by` ("an AI agent"), `made_prompt` (the prompt it came from; the card gets a **Try this prompt** button) and up to six honest `made_stats` with short labels (they sit in the card's **About** panel). Give it a `cover`: a 16:9 collage of two or three rooms with the hero standing in one at his in-game size, made by a `scripts/build_cover.py` that is only a `SPEC` (panels: view, slice centre, hero, state) and `cover_main(SPEC)` from `tools/advkit/cover.py` (ART_GUIDE → Cover Pictures). Draw every room **as played** (`room_as_played()`: every sprite that shows, at its in-game place, size, frame and layer, with the room's lighting), never the bare painting: a cover without the magnet and the yo-yo tells the player they are pickups (owner, on Tilly's card). Look at the result: nothing pickup-like missing, nothing floating. Then give it life: `node tools/cover-video.mjs scenarios/<id>` (dev server on) films the same panels in the game and writes a seamless 6 s loop, and `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` makes the card play it on hover. An empty room sells the game far less well. While it is unfinished, set `status: "under_construction"` and a `status_note`. Every card has the same layout and maker line, so don't try to make yours look different. Leave `showcase` alone: it marks the engine creator's own flagship.
+
+**Verify like a player.** After every picture, install it and take a screenshot in the game at the moment that matters (mid-ride, seated, mid-tug, the opening line). Drive the real UI with clicks (right-click to change verb, click the hotspot) as well as engine shortcuts, because Undo, input locks and walking only happen through the UI. Read the screenshot before trusting a log: a too-narrow filter once hid voices that were playing fine.
+
+**Traps that cost the most time on Tilly:**
+- Pictures pasted into a chat sometimes arrive only as a preview, not a file you can read. Ask the human to resend the file; don't guess at it.
+- Placeholder art left in place reads as broken. Track what is still a stand-in and replace it.
+- A Gemini edit repaints outside its mask (it once painted over a screen it was never asked to touch). Merge only the masked area, plus what clearly belongs to the change, into the original; never install the edit itself (ART_GUIDE → Editing an Approved Painting).
+- A painting rarely matches the prompt's counts and colours (eight buttons, not six). Reconcile its painted facts with the script before recording (ART_GUIDE → Painted Facts). Then rewrite the room's prompt in `design.md` to what was painted, and lay a keypad's keys out as the panel is painted (Tilly's lock, round 11: two players noticed the mismatch). Check it in `make.py check --strict`: `advkit.scenario.check_painted_keypad(design_prompt("design.md", "### 1."), lock)` fails when the prompt no longer names the keypad's key count and colours.
+- A painted thing the player can take (a magnet, a yo-yo) must be painted out of the background and become a sprite, or it stays on the shelf after pickup.
+- (Round 10) **The win card shows the moment, it doesn't report it.** "Grandpa says I'm the best puzzle-solver" summed up a scene the player never saw; "Grandpa hands me the very first cocoa, with marshmallows on top. Biscuit gets her own chair." describes the painting. A voice may read only the card's opening sentence: cut the take in a pause with the takes file's `end` (advkit.voice), and the validator accepts a `game_over` reason that starts with its clip's words.
+- (Round 10) **An item's Look shows and says the same thing.** The drawing's Look showed the front but read the back; the hint "look at the drawing again" then led to the wrong words. Say the front first (its recorded clue line), then turn it over in a second beat.
+- (Round 10) **Show a keypad's reference as soon as the hero holds it** (`reference.when: [has_item]`). Making a young player miss once from memory first was a needless failure. Twin buttons (two yellows) confuse a young player even when the prompt says either works (Tilly round 12): give every button its own colour, recolouring a painted dot with `advkit.edits.recolour_dot` when the painting came back with twins.
+- (Round 10) **Let the aha be the player's.** An event that says the combination right after the second failed try gave the one real idea away; wait (20 s, or the hint ladder) first.
+- (Round 10) **Every line on the winning route of a voiced kids' game is voiced.** A silent line between spoken ones reads as a bug to a child who can't read. The validator now warns (audience `young`: the soft-lock search's shortest win replayed, `metadata.lint.clues` naming the keypad's clue flag); cut or reword a line to a recorded one until it is recorded.
+- (Round 10) **Footsteps match the floor**: rug steps on bare boards read wrong (`sfx.footstep(surface="wood")` now exists). **Levels are checked as heard**: `python3 tools/advkit/audio.py --check scenario.json` (the loudness table in Sound and Voices).
+
+### The Big-Game Recipe (Isolation)
+
+A showcase room grows into a big game (Isolation: four rooms, a day loop, 34 items, 11 deaths, six proof segments) by the same steps, each with its helper and its check. Do the Showcase Recipe first; this adds what a big game needs.
+
+| Step | Helper | The check |
+| --- | --- | --- |
+| A day loop: the time of day and the schedule as flags, doors that open at some hours, a bunk that ends the day | `advkit.scenario.DayLoop` / `day_loop()` | `tools/advkit/tests/test_dayloop.py`; the soft-lock search over the loop |
+| One module per room, one generator the source of truth | a room's view, objects and hints declared with advkit; `build_scenario.py` (or The Harvest's `first_floor/`) merges them | `make.py check --strict` (no drift), `make.py idempotence` |
+| One rule for leaving a room, everywhere (Ground Rule 16) | `same_as(I("hand", DLG(...)), "talk", "move")` | the validator's exit-verbs lint |
+| Pixel art end to end | `setting.pixel_art`, `advkit.pixgrid` (read every picture on its own grid) | `python3 tools/check-pixel-art.py scenario.json` |
+| Floors from masks | `advkit.floors.floor_mask_from_painting`, `walk_area_from_mask` | `preview-hotspots --check --mask --clean --ghosts` per walking room |
+| Portraits for people seen through slits and hatches | `setting.speakers` (each speaker's face, with `variants` by condition; a line names its `speaker`), stamped from the recordings with `advkit.voice.stamp_speakers` | the face-size and speaker-portraits lints |
+| Proved per segment, from `setting.dev_skip` milestones | `make.py prove` | 10. Validate and Prove Solvable (the milestones command and the shortcut rules) |
+| A tour that expects every death and every pose | `tools/playthrough/tour.cjs` stops with `expect` | `tour.cjs` exits 0, `play.cjs` wins |
+| Talk is skippable; `lock_input` only for staged moments (the wake, a pose, a catch) | `advkit.voice.talk()` | a playthrough that clicks through every conversation |
+
+**Budget for the proof.** A day loop multiplies states: Isolation's first three segments are about 5.7 million states each, about an hour each with a 6 GB heap (peak 4.0-4.35 GB), run two at a time; the whole proof is about 2.5 hours. Plan the milestones before the puzzles grow (shortcuts after every eight to ten free pickups), and give each segment heap room above its measured peak.
+
+---
+
+## 1. Package Structure
+
+```
+scenarios/<scenario-id>/
+├── scenario.json          # Game definition (REQUIRED)
+├── design.md              # Story doc + Gemini prompts (recommended)
+├── backgrounds/           # One image per view
+│   ├── main_room.webp     #   1920x1080 recommended, any resolution works
+│   └── closeup_desk.webp
+├── sprites/               # Character/object sprite sheets
+│   ├── character_idle.png
+│   └── character_walk.png
+├── closeups/              # Detail images for show_closeup effect
+│   └── safe_interior.webp
+├── audio/                 # Ambient audio + sound effects
+│   ├── ambient_rain.mp3   #   MP3/WAV/OGG, loops automatically
+│   └── door_open.wav
+├── items/                 # Inventory item icons
+│   └── rusty_key.png
+└── ui/                    # Puzzle widget art (e.g. keypad key images)
+```
+
+The folder name IS the scenario ID. Use kebab-case: `the-haunted-manor`, `escape-from-mars`.
+
+---
+
+## 2. Background Image Generation
+
+### The Art List: ask for everything up front
+
+Before you send the human a single image prompt, write the scenario's **whole art list** from the puzzle chain, show it to them as numbered steps, and then walk them through it in this order. A room that only gets its paintings and nothing else feels flat. The things that change, and the things that move, are what make it feel alive. Asking for them late means re-doing work.
+
+1. **Room paintings**, one per view (the prompt formula below).
+2. **Close-ups** (a drawer, a note, a keypad, a map).
+3. **State art: everything that visibly changes.** Go through every interaction and list each object the player will see change. For each one, pick a method:
+   - **Something taken from a painted spot** (a yo-yo on a horse's ear, a key on a hook). Ask for the room painting *with* it, then for a mask edit that paints it *out*. The edited painting becomes the background, and the item, cut from the original, becomes a sprite that `hide_object` removes on pickup. This is the best choice when the item touches or overlaps other painted things.
+   - **A loose item** (a cup on a table). Ask for the room *without* it, plus a blue-screen sprite of the item.
+   - **Something that opens, breaks or moves** (a door, a lid, a curtain, a smashed vase). Ask for a mask edit showing the *after* state. Cut the changed area out as a sprite, hidden at first and shown with `show_object` when it happens.
+   - You make the masks yourself: a copy of the painting with the area to repaint filled solid magenta (#FF00FF). Send each mask to the human as a file with its prompt: "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. [what to paint]. Match the painting's brushwork, outline and light. No magenta left anywhere."
+4. **Characters and anything alive**: the player character, a pet, an NPC (Ground Rule 13: at least two things that move). Per character, ask for:
+   - an **idle** sheet: 4 frames facing the camera, small changes only (toes, a lean, a head tilt, a blink);
+   - a **walk** sheet: 6 frames, side view facing right (the engine mirrors it for left). Every walk ask attaches `advkit.refs.walk_guide(<frame height>)` next to the true-size reference, and the frames are drawn as the guide shows: the strides on frame 0 and `columns/2`, the planted foot moving back evenly (Walking: the standard method);
+   - for a creature: 4 frames of it lying or sitting on something in the room (a cat in a loaf on its cushion: calm, eyes closed, an ear flick, the tail lifting), not peeking from behind it;
+   - **a pose for every physical interaction** of the hero (riding, sitting, tugging, climbing): see The Showcase Recipe, and always attach a true-size reference.
+5. **Item icons**, one per inventory item, including crafted ones.
+
+**Runbooks are complete and inline.** Put the art list in one doc as numbered steps, and make every step stand on its own:
+- **The pictures to attach are embedded right in the step**, in the order to attach them: masks, true-size references, the approved room painting, model sheets. Upload them into the doc.
+- **One complete, copy-ready prompt per step**: never an opening, middle and closing for the human to stitch together.
+- **What to do with the result**, at the end of the step.
+
+Never write "the file I sent you", "the picture from Step N" or "attach what it says". When a step needs a picture that doesn't exist yet (an earlier step's result), embed it into that step as soon as it arrives. Remove steps once they are done, so the runbook only shows what's left.
+
+**Declare the runbook; don't hand-make it.** List every ask in `scripts/runbook.json` and build it with `tools/advkit/runbook.py` (a showcase's `make.py runbook`; `new-scenario.mjs --generated` starts one with the room's painting): an attachment with `mask` (magenta boxes on a painting) or `ref` (`advkit.refs.true_size` arguments) is made fresh every run, so no ask goes out without its mask or reference; a step drops out once its `done_when` file exists; a `kind: "unvoiced"` step gathers every line with no recording, and every line `voice.py --report` calls reworded (its clip says old words), into one batch of takes with cues. It writes `RUNBOOK.md` (pictures by path), a self-contained HTML page (pictures embedded in attach order, a Copy button on each prompt: publish or send it) and dashboard cards. Tilly's is the example.
+
+**Never number the features in a picture prompt.** Gemini paints the numbers onto the picture. Write each feature as its own sentence instead.
+
+**How to ask.** Send one prompt at a time, numbered and copy-ready. Say exactly what to attach ("attach `backgrounds/attic.webp` as the style reference", "attach the mask I just sent") and what to do with the result ("download it and drop it in this chat"). After each picture arrives, install it, fit or refit the hotspots, and show a screenshot from the game before moving on.
+
+**Every sprite prompt** (characters, creatures, items) attaches an approved room painting as a style reference and ends like this:
+
+> Use the attached painting ONLY as a style reference: match its brushwork, outline and light. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. Exactly N frames in ONE row, evenly spaced with clear blue gaps between them; the subject is the same size and in the same place in every frame (only the described part changes). 16:9.
+
+**What went wrong before, so you can head it off:**
+- Without the word "blue screen" and the hex code, Gemini often returns cream or white. That can't be keyed cleanly: white socks and pale fur vanish along with it.
+- Without the room attached, sprites come back as clean vector "sticker" art, which looks pasted on.
+- Sheets come back as two rows that repeat each other, figures drift in size between frames, a ground line or cast shadow is painted under the feet, or a frame has a glitch (an extra bun of hair). Drop or fix the bad frame, line the rest up on the feet, and erase the ground line.
+- A creature that "peeks from behind something" comes with its own something (a cushion that doesn't match the room's), and even cut out it looks pasted on. Ask for it lying on the room's object instead.
+- An edit re-renders the **whole** picture, slightly softer and shifted. Never install it as is: align it to the original and blend in only the edited area.
+- An edit can reach past its mask (an opened door's leaf swinging over the keypad beside it). Decide whether that's fine (here it was: the door only opens once the code is solved), or ask again.
+
+Worked example, all of it in the repo: `scenarios/tilly-and-the-attic-door/`. Its `design.md` has the prompts; `scripts/build_sprites.py` keys and lines up the character sheets and cuts the peeking cat along its cushion; `scripts/build_paint_edits.py` aligns the two edits, merges only their areas, and cuts out the yo-yo and the open-door sprites.
+
+
+### Art Style
+
+All backgrounds follow the **1990s Sierra On-Line King's Quest V / King's Quest VI** aesthetic:
+
+- **2D gouache illustration** with visible brushstrokes
+- Soft color gradients — NOT photorealistic, NOT 3D rendered
+- **16:9 aspect ratio, 1920x1080** resolution
+- **Low camera angle** — viewed by a small creature at knee-height, looking UP
+- **Saturated colors** even in dark/horror scenes — shadows have visible blue/purple tones
+- Consistent color palette anchored across ALL views in the scenario
+
+### Gemini Prompt Formula (Google Gemini / Nano Banana)
+
+Every prompt has three parts — Opening, Middle, Closing. Use this EXACT structure:
+
+**Opening** (paste verbatim at start of every prompt):
+```
+2D gouache illustration, game background art in the style of 1990s Sierra On-Line
+King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients,
+NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+```
+
+**Middle** (your scene-specific description):
+- Be EXTREMELY specific about what's visible — doors, passages, exits, objects
+- Name exact lighting direction and color temperature
+- Describe the color palette explicitly (e.g., "amber ceiling lights, teal walls, green floor glow")
+- Mention architectural features the player will interact with
+
+**Closing** (paste verbatim at end of every prompt):
+```
+Low camera angle looking UP from knee-height — [describe what that perspective
+means for THIS scene]. Saturated colors despite the dark mood — [name specific
+palette colors]. No text, no UI elements, no characters.
+```
+
+### Prompt Tips That Actually Work
+
+- **Never number the features in a room prompt** ("1) a bunk 2) a shelf"): Gemini paints the numbers onto the wall as labels. Write each feature as its own sentence, and say: "Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture." Sprite sheets that list their frames need the same sentence.
+- If results are too bright/friendly, add: "dark atmosphere, muted colors, unsettling"
+- If results have wrong aspect ratio, re-emphasize "16:9 aspect ratio, 1920x1080"
+- If you get 3D renders, add: "hand-painted, painterly style, lush detailed backgrounds"
+- Always end with "No text, no UI elements, no characters" — Gemini will add UI chrome otherwise
+- Describe ALL doors/passages/exits explicitly — the player needs visual navigation cues
+- Name a consistent color palette across all prompts for the same scenario (e.g., "teal and amber" for all rooms)
+
+### Example Prompt (complete, ready to paste)
+
+```
+2D gouache illustration, game background art in the style of 1990s Sierra On-Line
+King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients,
+NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+
+Interior of a lighthouse keeper's quarters. A round stone room at the top of the
+tower. A brass telescope pointed at a rain-streaked window. A roll-top desk with
+charts and logbooks. An oil lamp flickering on the desk. A spiral staircase
+descending through the floor. A locked medicine cabinet on the wall. Rain hammering
+the windows outside.
+
+Low camera angle looking UP from knee-height — the desk and telescope tower above,
+the spiral staircase is an intimidating descent into shadow. Saturated colors
+despite the stormy mood — warm amber lamplight against cold blue-grey stone walls,
+rain on the windows catching green-blue reflections. No text, no UI elements,
+no characters.
+```
+
+### Rooms That Belong Together (the vent-maze recipe)
+
+When several screens must read as one place (a maze, corridor runs, decks of a ship), follow **`docs/ART_GUIDE.md` → "Case Study: The Vent Maze"**. Every vent screen in The Harvest worked first try with it:
+
+1. **Anchor to one approved background.** Attach it as a reference image to every prompt, and describe it literally in a style paragraph (geometry, materials, named colors, light sources, signature details).
+2. **Place features by their hotspots, as frame fractions.** `x/960`, `y/720` become "from about 20% to 70% down". Do this for every object, every exit, and the clear floor where the character stands.
+3. **Replace "no characters"** with "no people, no living creatures (the remains described above are part of the scenery)". Otherwise skeletons and corpses vanish.
+4. **Preview the raw image against the hotspots** with `node tools/preview-hotspots.mjs <scenario.json> <view> --image new.webp`. Refit the boxes, move the character off holes and focal points, and move the lights onto painted light sources.
+5. **Make interchangeable screens as numbered EDITS of one hero frame:** "Keep EVERYTHING identical … change ONLY: 1) 2) 3)", plus "anonymous, no landmarks". Never fresh prompts.
+6. **Mirror right-handed variants** (`ImageOps.mirror`), and mirror their hotspots: `x → 960−x−w`.
+7. **Reuse one hotspot geometry** in every generic screen.
+8. **Design the layout around the frame classes you have art for**, and generate cells, maps and hints from data. Reference scripts: `scenarios/the-harvest/scripts/build_vent_maze_v6.py`, `draw_player_map_v6.py` (the simpler v3 originals, `build_vent_maze.py` and `draw_vent_map.py`, are retired and readable in git history: `git show 650c745:scenarios/the-harvest/scripts/retired/build_vent_maze.py`).
+9. **Verify** with `tools/validate-scenario.mjs`, `tools/softlock-search.mjs`, and a browser walk with screenshots.
+
+### Image Format
+
+- Save as `.webp` (preferred, smaller files) or `.png`
+- Place in `backgrounds/` subfolder
+- File name should match the `background_file` path in JSON (e.g., `backgrounds/main_room.webp`)
+- Any resolution works — the engine scales to fit with `object-fit: cover`
+
+### Editing a Painting (never install the edit itself)
+
+To remove or add one thing in an approved background (a railing, a pod, a hatch), make a copy with that area filled solid magenta and ask the image tool to "repaint ONLY the magenta area". Image tools re-render every pixel of what they return, a little softer each time, so never install the returned picture whole: merge only the edited area back into the original with `advkit.edits` (`merge(orig, edit, magenta(mask))`: it aligns the edit on the parts that did not change, then blends in only the magenta area; `changed_near()` adds what the model drew just past it). The Harvest's `scripts/merge_bg_edit.py` is its command line, and `build_hub_screens.py`/`build_hub_cover.py` show the steps one by one. Then re-check the hotspots with `tools/preview-hotspots.mjs`.
+
+### Checking a Painting Against Its Hotspots
+
+Before installing a new background, draw your hotspots on it:
+
+```bash
+node tools/preview-hotspots.mjs scenarios/<id>/scenario.json <view> --image path/to/new.webp --out /tmp/check.png
+```
+
+Gold boxes are objects, blue boxes are exits, green marks sprite anchors, red the character's feet. Move the boxes to what was actually painted (things never land exactly where the prompt asked), then install the image and run `--clean --ghosts` to see the character standing at sample spots on the floor.
+
+Then **reconcile the painted facts**: list every countable or coloured thing the script, a widget or a clue relies on (buttons and their colours, balloons and their order, what sits on each shelf) as it was *painted*, and change the JSON and the lines to match, or re-prompt (ART_GUIDE → Painted Facts). Keep the list in `design.md`.
+
+---
+
+## 3. Sprite Sheet Creation
+
+### When You Need Sprites
+
+- **Player character** on backgrounds (optional — many scenarios work without one)
+- **Animated objects** in the world (NPCs, machines, creatures)
+- Characters need: idle pose (1-2 frames), walk cycle (4 frames), and any special animations
+
+### Style: Match the Room
+
+Sprites must look like they belong in the room, and **every sprite matches the hero's fidelity**. Which fidelity depends on the game's art style, picked once and written at the top of `design.md` (ART_GUIDE's opening table): a **Sierra-painted** game (The Harvest) uses **VGA pixel art** for the hero, sprites and icons against painted rooms; a **storybook** game (Tilly) paints the hero, creatures, poses and icons **in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2); a **pixel-art game** (Isolation) draws everything as pixel art on the rooms' own grid (ART_GUIDE → Pixel-Art Games). For the pixel-art route: **Sprites and inventory icons are VGA pixel art** at the same fidelity as the player character: visible pixels, limited palette, crisp dark outlines. The most common reason art gets rejected is "too painterly". The full prompt template, the exact prompts that shipped, and the fix-up recipe for painterly results are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
+
+### Blue Chroma-Key Workflow
+
+**Step 1 — Generate on pure blue.** End every sprite/item prompt with:
+```
+One isolated object centered in a square frame with a generous empty margin. Flat solid pure blue (#0000FF) background, no cast shadow, no floor, no text, no other objects. Absolutely no blue tones anywhere on the object itself.
+```
+(The engine draws its own shadows, so painted shadows double up and break the key. If the object itself must be blue, generate on green #00FF00 and pass `--color 0,255,0`.)
+
+**Step 2 — Key, despill, trim** with the repo tool:
+```bash
+convert input.webp input.png      # node-canvas may not decode WebP
+node tools/process-chromakey-sprite.mjs input.png --cols 1 --padding 0 --threshold 110 --out sprites/thing.png
+# --cols N for an N-frame horizontal strip. Despill is on by default: it neutralises the
+# blue cast on anti-aliased edge pixels (otherwise you get a purple fringe).
+```
+
+**Step 3 — Verify on dark AND light backdrops:**
+```bash
+convert sprites/thing.png -background black -flatten /tmp/dark.png
+convert sprites/thing.png -background white -flatten /tmp/light.png
+```
+Look for fringe, holes keyed through the object, stray specks, and enclosed gaps (an eyelet, between rope loops) that stayed blue.
+
+**Step 4 — Size and place** (details in `docs/ART_GUIDE.md`):
+- `scale = desired_screen_height / frame_height`. The viewport is 960×540; the player figure is about 97px tall on screen. Hand-held pickups are 15–35px.
+- Sprite `position` is the **bottom-center** in 960×720 space (plain hotspots use top-left). Rest it on a surface that matches the object's description.
+- Inventory icon: 326×273 transparent PNG, object fitted into 240×230 and centered. Crafted items get their own combined icon.
+- Screenshot it in the running game (`?dev`) next to the character before you call it done.
+
+### Build Scripts: Let Code Line Up the Art
+
+Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example of the scripts; build yours on the shared kit below instead of copying its helpers.
+
+**Line up a Gemini edit with a scale per axis.** An edit of a painting crop can come back a few percent wider than tall (three of Isolation's four bunk poses, Dec 2026: one scale for both axes left a 5-6 px error and the cut failed); fit x and y scales separately (still no rotation or shear) and the error drops under 1 px (`scenarios/isolation/scripts/build_bed_poses.py` `fit()`).
+
+**Cutting a figure out of an edit: grow to the end, and say what he is not made of.** Taking a pose out of a painting edit by "what changed" starts from a strong core (the jumpsuit) and grows out; a fixed number of growth steps stops short of the head (Isolation's bunk poses lost the top of Gus's head in a V, Dec 2026), so grow geodesically to the end (`scipy.ndimage.binary_propagation` over the changed cells). Then rule out what can't be him: a scenery edge the edit moved by one cell (compare against the 3x3 room cells around), colours he doesn't have (green wall and floor light), and mid grey below his hair. Use one cut for every pose of a move, or each pose brings different scraps and they flicker.
+
+**A cut that leaves his head off is caught only by checking the head, in the frames the player sees.** Isolation's bunk poses (Dec 7 2026) shipped with the top and back of Gus's head shaved off: the cut was limited to a box 16 cells above and 4 beside the changed cells, so hair outside it never came; its "no green" test removed his dark outline wherever the green wall tinted it; and his grey hair was as bright as the wall behind, so the "what changed" test missed it. Every frozen-pose screenshot looked fine at a glance, because a missing hair line reads as a flat haircut at 1x. The fix: grow far (30 cells up, 12 beside), keep green only when it is his outline, then take back every outline, grey hair and skin cell in a box round the topmost skin piece (his face) and fail the build if one is still left off (`head_back()`, `STRICT_HEAD`). The check that catches it: record the real sequence in the browser at real speed (CDP screencast, about 60 frames a second) while logging, every animation frame, which sprite the engine drew, where and with what filter; then compare each frame's figure to that sprite, the top quarter (his head) on its own (`scenarios/isolation/scripts/playthrough/bunk_frames.cjs` + `bunk_frames.py`: a contact sheet per sequence, flagged frames framed red, exit 1; `--self-test` cuts the top fifth off every pose and must be flagged). Look at the pose PNGs at 4x on a dark and a light backdrop too: a shaved head is obvious there. The same recording found a second fault no still could: one frame with no Gus at all as he stood up out of the last pose while talking, because his talk sheet hadn't been painted in 19 seconds and came back undecoded; the engine now keeps his sheets painted while a pose stands in for him (`client/src/heroSheets.ts`).
+
+**A hiding pose says how he gets out of it.** Lying, crouching or sitting poses (`start_hiding` `object`) get `exit_steps` (SCENARIO_SCHEMA → Getting out of a hiding pose), or a click to walk pops him straight into a stride. Derive them from the same declared list as the scripted get-up, so a click mid-way goes on from where he is.
+
+**For a big scenario, read ADVENTURE_BUILDER.md → "Building a Big Scenario From Scripts" first.** It covers when to switch from hand-written JSON to a generator, declaring each object once with advkit, tagging sounds where the line is written, the art scripts, `make.py` (`all`, `art`, `audio`, `scenario`, `check --strict`, `prove`, `play`), the playthrough route and tour, proving the game in milestones from `setting.dev_skip`, the puzzle graph, packaging with `--with-sources`, The Harvest as a half-generated example, and a checklist.
+
+**Growing a scenario that started as hand-written JSON: one module per room.** The Harvest's first floor shows the way (`scenarios/the-harvest/scripts/first_floor/`): each room is a Python module that declares its view, objects and hints with advkit (`stasis_hold.py`, `morgue.py` ...), `game.py` declares the whole-game parts (setting, character, flags, phases), `shared.py` the things several rooms share (patrols, events, widgets) and `_kit.py` the deck's constants (`PAINTED` scale for cut-outs, `LIT_BY_ITSELF`, `SOFT_STEPS`, lighting). `scripts/build_first_floor.py` merges them into scenario.json **by id** (`place()`: replace an entry with the same id in place, append new ones, leave everything else alone), so the hand-owned rest of the file keeps working while rooms move over one by one; `--check` exits 1 when scenario.json differs from the declarations, and `make.py idempotence` proves a rebuild changes nothing. Move a room by declaring it, running `--check` until it reports no difference, then deleting the hand edits.
+
+**Use `tools/advkit`, don't re-invent the helpers.** It is a small, tested Python package (`tools/advkit/README.md`) made from Isolation's and Tilly's scripts:
+- `advkit.scenario`: the JSON helpers (`M`, `SF`, `SHOW`, `DELAY`, `IF`, `DIE`, `DLG`, `CH`, `F`, `HAS`, `I`, `obj`, `item`, `combo`, `H`, `pose`, `sprite`), `same_as` (one dialogue on Hand and Talk), `M(text, sfx=, voice=)` cue tags, `Cues` (sounds on the moments that make them, in one table; it fails when a cue matches nothing), `patch` (a search-and-change that fails when it stops matching) and `write_json` (the canonical format: indent 2, real UTF-8, `[x, y]` on one line).
+- `advkit.keying` (soft chroma keys with despill for painterly sheets: `screen_key`, `key_file`, `drop_specks`), `advkit.edits` (mask edits merged back, above) and `advkit.wiring` (a death's own sound and a floor's footsteps, declared by the generator): lifted from The Harvest's art and sound scripts, which now call them.
+- `advkit.sprites`: the pipeline below as functions with parameters (`keyed`, `soft_key`, `drop_ground_line`, `strip_thin`, `split_touching`, `frames`, `shrink`, `scale_to`, `cells`, `align`, `place_at`, `loop`, `grid`, `palette`, `pixelate`, `snap_to_grid`, `behind`, `lattice`, `merge_edit`, `changed_only`, `decal`: a flat thing (scratches, a rug, a puddle) laid on the floor in the room's perspective from four floor points, so it lies flat the first time).
+- `advkit.pixgrid`: pixel-art games read every picture on its own grid (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`), never averaged; `tools/check-pixel-art.py` proves the result.
+- `advkit.floors`: floor masks made by script (`floor_mask_from_painting`) or painted, `walk_area` floors traced from them (`walk_area_from_mask`), and `check_floor`.
+- `advkit.voice`: install takes, attach by exact text, `talk()` lines that wait for each other, `report()`; `stamp_speakers(scenario, cues, names)` names every recorded line's speaker from the voice it was recorded in.
+- Say it in the schema, not in a post-pass (Isolation, Dec 2026: ~400 lines of guessing passes went): who speaks and their face is `message.speaker` + `setting.speakers` (a night face is a `variants` entry), never a portrait copied onto each line or guessed from quotation marks; an ending that remembers choices is one `game_over` with `epilogue` parts, not a tree of cards; a part that goes with another (a body with a face, an open slot with its tray) is `visible_with`/`visible_when`, not show/hide pairs inserted everywhere; and `character.talk_facing: "side"` keeps his back from the player when he talks after walking up to something.
+- `advkit.sfx`, `advkit.chiptune`: `tools/sfx.py` and `tools/chiptune.py`.
+
+```python
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../tools"))   # in scenarios/<id>/scripts/
+from advkit.scenario import *
+from advkit import sprites as S
+rgb, fg = S.keyed("sprites/raw/hero_walk_raw.webp")
+walk = S.scale_to(S.frames(rgb, S.drop_ground_line(fg), row_height=200, fill_holes=True), 96)
+cells, W, H = S.cells(walk, anchor="head")
+apply = S.palette(cells, 32)                      # one palette for the whole hero
+S.save(S.loop([apply(c) for c in cells], range(len(cells))), "sprites/hero_walk.png")
+```
+If the kit lacks something you need, add it there with a test (`python3 -m pytest tools/advkit`) rather than in your scenario.
+
+**The ground rules for these scripts**
+- **Raw in, game art out.** Save each picture exactly as it arrived under `raw/` (`backgrounds/raw/`, `sprites/raw/`, `backgrounds/edits/`, `audio/source/`) and never write to it. The script writes the finished files. Re-running it is always safe, so you can change a number and rebuild everything.
+- **One script per kind**, each printing the fields the JSON needs (frame size, columns, position, scale):
+  - `build_backgrounds.py` turns the rooms into the game's look. It applies `MERGES` (take only a box from a mask edit) and `ERASE` (paint out something an animated sprite will replace).
+  - `build_state_sprites.py` cuts the after-state of each mask edit into a sprite. With `CHANGED_ONLY` it keeps only the pixels that changed.
+  - `build_<hero>.py` builds the hero's sheets and poses.
+  - `build_people.py` and `build_props.py` handle the other characters and the things that move.
+  - `make_audio.py` builds the room beds and effects.
+- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with the `advkit.scenario` helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`, `write_json`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder.
+  - **Declare at the object; don't patch by search.** Give `obj()` and `I()` parameters (`pose=`, `walk_to=`, `sprite=`, `same_as=`), so each object's whole definition lives in one place. The trap: Isolation's later art rounds changed interactions written earlier by searching for them (`it["when"][0] == ST("toilet", "dry")`, "the first message effect"). Reword a line or reorder a condition and the patch silently stops applying, and nothing fails. If you must patch, assert that every patch matched at least once.
+  - **Layout edits flow back into the generator.** The visual editor refuses to save into a scenario that has `scripts/build_scenario.py` (or `metadata.generated_by`), because the next build would wipe the edit. Draw the floor or move a hotspot in the editor, press **Copy JSON**, and paste the points into the generator.
+- **One command rebuilds and proves it all.** Add `scripts/make.py` (steps `art`, `audio`, `scenario`, `check`, `prove`, `play`), `scripts/README.md` (what each script reads and writes, in order) and `requirements.txt`. Isolation's are the model: `python3 scenarios/isolation/scripts/make.py all`.
+- **Ship the design in the package.** `design.md` is the whole design (story, characters, rooms, the chain, items, deaths, proof, status), never only a link to a doc. Add `puzzle-graph.md` (`node tools/puzzle-graph.mjs scenario.json --out puzzle-graph.md`: the main chain as a Mermaid chart) and `walkthrough.md` (generated from the playthrough route).
+
+**What every sheet goes through** (`advkit.sprites`: `keyed()`, `frames()`, `shrink()`, `cells()`, `palette()`)
+1. **Key the blue.** A pixel is background when `b > 140 and b - r > 90 and b - g > 90`.
+2. **Split the frames** by connected pieces, sorted into rows, then left to right.
+   - Figures that touch: cut at the emptiest column near each even split.
+   - Loose bits that belong to a frame (a smoke puff, a thread, a second hacksaw blade): group them with a dilated mask, or add the small pieces that sit inside a frame's width.
+3. **Drop what Gemini added.**
+   - A ground line: only full-width rows near the bottom. Checking the whole height also catches the fence bar behind the man and cuts him in half.
+   - A prop he leans on: the first run of columns at leg height.
+   - The thin boxes it draws round icons: big, mostly empty pieces.
+   - Something you said not to draw that touches the top edge (a shower head).
+   - A mesh square under an object: a morphological opening removes thin wires and keeps the solid object.
+4. **Scale to one size measured in the game, on the sheet's own pixel grid.** Gemini draws every sheet at its own scale, so measure each sheet: the median frame height maps to a target height (the hero 120 game pixels, a man sitting behind a table 40 to 42 from crown to table edge, a pole 7 pixels wide). Gemini's pixel art is already pixel art on its own grid, so never average it down (BOX, LANCZOS): find the grid, fitting its phase on the whole sheet at the step you need, and read each game pixel at a cell's centre (Isolation's `scripts/pixgrid.py`: `grid_of(sheet, 1 / k)`, then `cells(frame, grid, offset_in_sheet)`). Averaging onto a grid that doesn't line up is exactly what made Isolation blurry the first time.
+5. **Line the frames up** on what must stay still:
+   - a standing figure on its head (top fifth), with its feet on the bottom row;
+   - a camera on its pole;
+   - a sheet where Gemini kept everything in place: fixed equal cells.
+   - Size the cell from the line-up point out to the widest pose on **each** side (`half = max(left, right)`, the cell `2 * half` wide), never `left + right` centred on the point: Isolation's guard raising his baton and the cook lifting his ladle lost an arm that way, and the owner saw it. `tools/check-pixel-art.py` warns about any frame whose figure runs off a top, left or right edge in fill colours; a sprite that touches on purpose (a patch of the painting, a bust, something at the screen's edge) lists those edges in `sprite.edge_ok`.
+6. **Keep the sheet's own colours** (no palette cut: the cells are already flat pixel-art colours), and repaint any blue-tinted fringe dark. Only a sprite that must melt into painted scenery (a face in a door slit) takes the room's colours.
+7. **Loops are columns.** Bake an idle or a smoking loop as a sequence of columns (`[0, 0, 0, 1, 1, 2, 2, 0, 3]`) at 1.5 to 2 fps, so held frames cost nothing.
+
+**Pixel-art scenarios: one grid for everything.** Isolation's rooms are 480×270 game pixels (read on the paintings' own grid) drawn 4× at 1920×1080. Every sprite is built in game pixels and drawn at `scale: 2.0`, so one sprite pixel is one room pixel. Cut state sprites on whole game pixels, read on the room's own grid, and paste props onto them on the same grid. No `depth_scale` in a pixel-art room.
+
+**Making a sprite belong in the painting**
+- **Behind painted scenery:** a man outside a chain-link gate. Paste him in, then copy the painting's own frame and rail pixels back over him and draw the chain-link lattice across him (`gate_structure()` in `build_props.py`). No mask edit needed.
+- **Behind a table or counter:** cut the sprite where the painted edge is. A diner keeps only what is above the table Gemini drew. A cook at the serving line is drawn full height, then cut at the painted counter top so the room hides his legs.
+- **An animated version of something painted** (a camera that turns): paint the original out on the game grid (`ERASE`: refill each row from the flat sky beside it), then put the sprite on the painted pole.
+  - Make it follow a cycle with `sync_cycle`: one column per second of the cycle, so it faces you exactly while the cycle says "watching".
+- **A face-on sprite in a painted opening seen at an angle** (a fan on a side wall): squash it into the opening's box and mask it with an ellipse.
+- **A prop on an existing state sprite** (a tray on the open food slot): composite it into that sprite instead of adding an object.
+- **Poses** (kneeling, crawling, hooking the sock): use a hidden `pass_through` sprite object, `walk_to` first so he walks there, and play it with one `play_pose` effect (`{"type": "play_pose", "object": "<pose>", "seconds": 3, "then": [...]}`; see The Showcase Recipe). Isolation's older `pose()` helper writes the same thing as `start_hiding` + `show_object` + `delay_then`; new code uses `play_pose` (advkit: `play_pose(obj, seconds, then=[...])`). A pose the player leaves when they choose (lying in bed, sitting): `{"type": "start_hiding", "object": "<pose>", "at": {x, y, facing}}` shows it until he walks or does something physical, then he stands up at `at`. Never script your own get-up for that. If another sprite anchors lower and covers the pose, give the pose `layer: "front"`.
+
+**Re-prompt, don't repair.** When the picture itself is wrong, ask Gemini again with a fixed prompt and keep the code for alignment and keying. Examples of a wrong picture: a painted background instead of blue, the figure cut off at the thighs, its own doorway or counter, numbers painted on the wall, the wrong object. What happened on Isolation, and the answer each time:
+
+| What came back | What to do |
+| --- | --- |
+| Gemini wrote the prompt's "1) 2) 3)" on the wall | Re-prompt with features as plain sentences, plus: do NOT draw any numbers, digits, labels or captions |
+| A figure on a blue-grey kitchen background | Re-prompt: "Background: one solid, flat, pure blue (#0000FF) from edge to edge behind both rows and every frame" |
+| A guard cut off at the thighs, leaning on a doorway it drew | Re-prompt: "each drawn as a full figure from the top of the head to the feet… Draw ONLY the people: no counter, no doorway, no table, no wall, no floor" |
+| Facing the wrong way | Mirror it in the script |
+| An extra frame (a third radio) | Use it if it fits (the cleaned radio) or skip it (`None` in the names list) |
+| A side-view walk whose near leg is always in front (it never swings back behind him) | Asked for a whole sheet, Gemini repeats one stride, even with a stick-leg guide; recolouring the far leg does not hide it. Keep its good frames and ask for the missing ones as EDITS: a picture with the good frames drawn and empty slots holding stick legs (light = near leg, dark = far leg), then small follow-up edits for anything it drops (feet). Isolation's `ref_walk_swap.png`, `ref_walk_fix_feet.png`, `ref_walk_pass2.png` |
+| A figure with the right pose but the wrong proportions (a big head, short legs: he looks short in game) | Re-prompt with a true-size guide: the model figure at full height, with lines at the top of the head, the chin and the soles, and "every figure touches these lines" (`sprites/raw/ref_walk_true_size.png`) |
+| Gus lying flat across a slanted bunk | Ask for an edit of a true-size crop of the painted bunk ("add ONLY him… keep everything else identical"), then cut out only what changed (`build_lie_bunk.py`) |
+| The wrong object (a spoon for a bent spork) | Use it as a stand-in, and list a redo as optional in the runbook |
+
+**Check every piece in the running game**, in the state where it appears. Set the flags and the view with `window.__engine.runEffects([...])` in Playwright. Then screenshot the room:
+- hide the verb badge (`[data-nudge-calls]{display:none}`) when it covers the top of the picture;
+- zoom into crops;
+- look at the frames enlarged on a red backdrop, where fringes and stray pixels show.
+
+Pictures can come back fine and still fail in the room. Seen on Isolation: a pose hidden behind another sprite, a camera that never turned, drops that read as dirt on the wall.
+
+**Running the runbook.** Keep one doc with the whole art list as numbered steps:
+- **Each step is complete and inline**: the pictures to attach are uploaded and embedded in order, one copy-ready prompt, and what to do with the result.
+- **The human sends results in batches.** For each batch: read every picture, check it against its step's prompt, build, place, screenshot, commit.
+- **Then edit the doc:** delete the finished steps, embed any new result into the later steps that attach it, and update the intro line and the checklist. If a picture failed, rewrite that step's prompt in place (Step 37 became 37b) and keep its attachments.
+- **Report per batch** what went in, what was fixed in code, and what needs re-prompting.
+
+### Sprite Sheet Layout
+
+Frames are laid out in a grid: columns = frames per animation, rows = directions.
+
+```
+┌─────┬─────┬─────┬─────┐
+│ F0  │ F1  │ F2  │ F3  │  Row 0: direction[0] (e.g., "right")
+├─────┼─────┼─────┼─────┤
+│ F0  │ F1  │ F2  │ F3  │  Row 1: direction[1] (e.g., "down")
+└─────┴─────┴─────┴─────┘
+  columns: 4, rows: 2
+```
+
+**Rules:**
+- Every frame in the sheet must be the SAME pixel dimensions (`frame_width` × `frame_height`)
+- All sprite_sets for one character must share the same frame_width/frame_height
+- Left-facing is handled via CSS `scaleX(-1)` flip — only generate right-facing frames
+- Static sprites (idle poses) use `frame_rate: 0`
+- For subtle idle animation, use a few frames at a low rate (The Harvest's idle is 12 frames at 2fps, mostly the base pose with a breath and a glance; see `docs/ART_GUIDE.md` → "Idle animations for the player character")
+
+### Idle Breathing Animation Trick
+
+Create a 2-frame breathing animation from a single static frame without generating new art:
+
+```bash
+# Frame 1: original
+cp character_frame.png frame1.png
+
+# Frame 2: shift character up by 3px (subtle breathing rise)
+convert character_frame.png -gravity south -chop 0x3 -gravity north -splice 0x3 frame2.png
+
+# Combine into sprite sheet (2 columns × N rows)
+node tools/splice-sprites.mjs frame1.png frame2.png --cols 2 --output character_idle.png
+```
+
+This creates barely perceptible vertical oscillation at 1fps — enough to feel alive without looking twitchy. For a better result (head and shoulders lift, torso stretches, original pixels kept), see `scenarios/the-harvest/scripts/build_player_idle.py`.
+
+### Splicing Separate Frames Into a Sheet
+
+```bash
+# Combine frames into a single sprite sheet PNG
+node tools/splice-sprites.mjs frame1.png frame2.png frame3.png frame4.png \
+  --cols 4 --output walk_cycle.png
+
+# For multi-row sheets (multiple directions), generate each row separately
+# then stack with ImageMagick:
+convert right_row.png down_row.png -append full_sheet.png
+```
+
+### Character Config in JSON
+
+```json
+"character": {
+  "sprite_sets": {
+    "idle": {
+      "file": "sprites/character_idle.png",
+      "columns": 12,
+      "rows": 2,
+      "frame_rate": 2,
+      "directions": ["right", "down"]
+    },
+    "walk": {
+      "file": "sprites/character_walk.png",
+      "columns": 4,
+      "rows": 2,
+      "frame_rate": 6,
+      "directions": ["right", "down"]
+    },
+    "standup": {
+      "file": "sprites/character_standup.png",
+      "columns": 4,
+      "rows": 1,
+      "frame_rate": 3,
+      "directions": ["right"],
+      "loop": false
+    }
+  },
+  "frame_width": 300,
+  "frame_height": 410,
+  "scale": 0.35,
+  "shadow": {
+    "width": 60,
+    "height": 12,
+    "opacity": 0.85,
+    "offset_y": 2
+  }
+}
+```
+
+(These are The Harvest's real values. Its helmet is not another set: it is a `wearable` on the item that follows a `head` point in each set's `anchors`, so one picture covers idle, walk and talk.)
+
+**Sprite set names that mean something:** if a set is named exactly `standup`, the game plays it once (`"loop": false` holds the last frame) during the opening fade-in and then switches to the set named `idle`. Name them that way if you want the intro stand-up; any other names are free.
+
+**Character shadow** renders as a radial-gradient ellipse beneath the sprite's feet. All fields optional — defaults: width = 60% of render width, height = 6px, opacity = 0.6, color = `rgba(0,0,0,0.5)`.
+
+### Per-View Character Placement
+
+Each view that shows the character needs a `character` block:
+
+```json
+{
+  "id": "main_room",
+  "background_file": "backgrounds/main_room.webp",
+  "objects": ["door", "desk"],
+  "character": {
+    "x": 480,
+    "y": 550,
+    "facing": "right",
+    "sprite_set": "idle",
+    "frame": 0
+  }
+}
+```
+
+- Position is in **960×720 coordinate space** (see Coordinate System below)
+- `x, y` = character's **bottom-center anchor point** (feet position)
+- `facing`: `"down"`, `"left"`, `"right"`, or `"up"`
+- Views without a `character` block (like closeup sub-views) show no sprite
+
+---
+
+### Walkable Floors (optional, recommended for main rooms)
+
+To let the player walk in a view, add `"walk_area": { "floor": [[x, y], ...] }` (960x720 space, points in order around the floor; `blocked` outlines for furniture; optional `depth_scale`). The floor is **only open, painted floor**: the character is always drawn over the background, so any spot behind furniture, pipes, pods or a hatch lip makes him look like he is standing on it. Leave furniture out entirely (walk him around it), let doors sit off the floor (a click walks him to the nearest floor point).
+
+**Make floors from a mask; never eyeball one** (Isolation's first floors were too generous and the owner had to draw the cell's himself). Every walking room gets a floor mask, `backgrounds/floor_masks/<view>.png`: the painting with its open floor pure magenta. You make it, with no owner step, in a `scripts/build_floors.py` (Isolation's is the worked example; ART_GUIDE → Floor Masks has the method):
+
+1. **Mask:** `advkit.floors.floor_mask_from_painting(painting, seeds, grid=..., exclude=[...], include=[...], out=mask_png)` flood-fills the floor from a seed on every differently lit patch of it (pixel art: `grid=` reads it on its own pixel grid, so dithering reads as one colour and outlines stop it). Look at the mask once (`preview-hotspots --clean --mask <png>`), and `exclude` what colour can't tell: furniture of the floor's colour **from its top down to its base** (that cuts the floor behind it too), walls of the floor's colour along their foot; `include` floor-level things he may stand on (a drain, a puddle). A night or dark copy of a room reuses the day mask (`save_floor_mask`). Only if the fill can't find the floor at all (a floor painted in the walls' colours with no edge between them), add a runbook step for the owner: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else." The file is the same.
+2. **Floor:** `advkit.floors.walk_area_from_mask(mask, inset=(x, 14))` gives `floor` and `blocked` islands, at least `inset` units inside the mask everywhere: 14 front and back, and sideways about half the hero's stance at his scale (Gus at 2x: 40, so his sandals never stand on a wall). Write the floors into a sidecar (`scripts/floors.json`) that the generator reads; add `depth_scale` in the generator for a painterly game, never in a pixel-art one.
+3. **Prove it** (required for every walking room before a first look):
+
+```bash
+node tools/preview-hotspots.mjs scenario.json <view> --check --mask backgrounds/floor_masks/<view>.png --clean --ghosts --out /tmp/<view>_floor.png
+```
+
+It exits 1 and lists every spot where the floor is not 10 units inside the mask, and every stand point the game needs (the start spot, each `walk_to`, each `set_view` "at" into the view) that is off the floor. A floor that loses a `walk_to` means the mask or the exclude list is too strict: fix those, never the polygon. It prints LOOK notes where the floor reaches under a big object's base, and draws his sprite at sample spots: open the picture and check every figure stands on open floor, never behind furniture. `--floors scripts/floors.json` checks a sidecar floor before the generator has read it. Then run `node tools/arrival-spots.mjs scenario.json --write` so he arrives by the door he came through, and `node tools/validate-scenario.mjs` (it warns about any object he can't reach). Without a mask (a quick test room), pick the points from `node tools/preview-hotspots.mjs scenario.json <view> --grid` or draw them in the editor's **Floor** tab, which shows the player under the mouse, red when off the floor. Close-ups stay without a character and without a floor. Reference: `docs/SCENARIO_SCHEMA.md` → Walkable Areas.
+
+**Small details get a look range** (owner, Dec 2026: "occasionally I'll find one that doesn't really make sense to look at from a distance"). In a walking room, a Look on small print, a label, a code, a tiny item on a shelf or a face behind glass should not read it out from across the room. Give each such object `"look_range": 140` (about 100–160; game units from his feet to its stand point, depth taken into account): a Look from farther away walks him in until he can see it, then the line plays. Big and far things (a window, the sky, a whole machine, a far wall) stay lookable from anywhere: leave them unranged, or write `"look_range": false` when a view or the setting gives a default. Don't fake it with a flag and a "too far to read" line: that's what The Harvest's cataloguer did before the engine could, and it only makes sense there because the readable spot is across a pit. Write the look line for close up ("The tag's etched with..."), since he'll be close when it plays. The validator's look-range lint lists what's left once you start.
+
+**People are talked to face to face, and a lying hero answers where he lies.** `talk_range` (object, view or `setting`, like `look_range`: Isolation uses 60) walks him up to a person before a Talk. While he is hiding in a pose (lying in a bunk), an interaction marked `"in_place": true` (first, with `is_hiding` in its `when`) runs where he lies instead of getting him up: the blanket's or the bunk's own prompt. A walk-out that starts from wherever he stands (a guard's call, a door) is a `traverse` with `from_here: true`: he walks to the route's start, and not at all if he is already there.
+
+### Walking: the standard method (Gus, Isolation)
+
+The owner's verdict on Isolation's Gus: each footstep lands with a foot, and the pace suits the room. Use this method for every walking hero. Gus's builder is `scenarios/isolation/scripts/build_gus.py`; his wiring is `build_scenario.py`'s `character` block and `steps()`; his sounds come from `make_audio.py`'s `steps()`.
+
+This is the one reference for walking heroes; Black Marsh's Gus is the model. Tilly was moved onto it in Dec 2026 (below, "A painted hero on the same method"), and so was The Harvest's pilot (below, "A second painted hero").
+
+**1. Decide the size first.** He stands **120 game pixels tall in a 270-pixel-high picture (about 44%)**. In 960x540 screen pixels that is about 240 px. Every frame of every sheet is scaled to that one height (`TARGET`), measured on the standing figure, never per frame. Pixel art is drawn at a whole-number scale (`scale: 2.0`, one sheet pixel per game pixel). Painted art may use any scale. Rooms without perspective have no `depth_scale`.
+
+**2. Draw a real six-frame side cycle.** Six frames for one full cycle, two foot plants, on frame 0 and frame 3 (`columns/2`, where the footsteps play):
+
+| Frame | Pose |
+|---|---|
+| 0 | Stride, near leg in front (a foot plant) |
+| 1 | Settle onto the near leg |
+| 2 | Pass: on the near leg, the far leg swinging forward |
+| 3 | Stride, far leg in front, near leg behind (a foot plant) |
+| 4 | Settle onto the far leg |
+| 5 | Pass: on the far leg, the near leg swinging forward |
+
+Gemini will not draw a whole sheet with the far leg in front: it took four tries. So make the cycle from **edits**. Take a sheet of the frames that came out right, add empty slots that hold stick-figure legs in the missing poses (`sprites/raw/ref_walk_swap.png`, `ref_walk_pass2.png`), and ask it to draw the figure over the sticks. Then add the missing feet with a second small edit (`ref_walk_fix_feet.png`). Always attach a true-size guide (`ref_walk_true_size.png`: head, chin and sole lines at the model's proportions). Without it the walk came back with a head 25% of his height (the model's is 21%).
+
+Pick each frame with `one(path, index)`, read it on its own pixel grid, and scale it to `TARGET`. `tone_like()` matches a stray frame's colours to the others. `place()` puts each frame in one W x H cell with the **feet on the bottom row and the head still**. The front and back rows can have five frames, spread over six steps by `steps(frames, 6)`. Layout: `gus_walk.png`, 6 columns x 3 rows (right, down, up; left is mirrored), frame 80 x 124.
+
+**3. Set the numbers.**
+
+```json
+"character": {
+  "sprite_sets": {
+    "walk": { "file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"] }
+  },
+  "frame_width": 80, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
+  "footsteps": { "sounds": ["audio/steps/sandal_1.mp3", "audio/steps/sandal_2.mp3", "audio/steps/sandal_3.mp3", "audio/steps/sandal_4.mp3"], "volume": 0.5 }
+}
+```
+
+- **`walk_motion`** stays at its default, `"paced"`. The frames, the movement and the footsteps then run on one clock. He slows a little as each foot plants and speeds up mid-stride (`walk_pulse` 0.6, also the default).
+- **Footsteps play when a foot lands.** A step plays on frame 0 and frame `columns/2`, so twice per cycle, on the two strides. The sound is tied to the frames: lower `frame_rate` and the steps slow with the legs. Never set a separate step `interval`.
+- **Distance per footfall** = `walk_speed × (columns / 2) / frame_rate`. For Gus that is 130 × 3 / 6.5 = **60 units, about a quarter of his on-screen height**. That is what looks right: at `frame_rate` 8 (49 units a step) his feet moved too much for the ground covered (owner).
+- **Tuning order:** set `walk_speed` for the room first, then lower `frame_rate` until the feet stop looking busy. Gus at 130 crosses the cell's floor (about 400 units wide) in about 3 seconds.
+
+**4. Footstep sounds.** Make four clips per surface, slightly different, with `sfx.footstep(surface, i, weight=1.25)` (heavier for a big man). Master them at -24 LUFS (`sfx.save_short`) and play them at `volume: 0.5`, so they sit under the voices and the music. The player varies each step's pitch and volume a little and never repeats the same clip twice in a row. Set the scenario-wide steps in `character.footsteps`, and per-floor sounds in `walk_area.footsteps` (Isolation: tile in the showers, brick in the tunnel, sandals on concrete everywhere else). Real recordings, such as Tilly's rug steps, need cutting into single steps by onset detection first.
+
+**5. Check it.** Two checks, one on the sheet and one in the running game.
+
+- **On the sheet, before you set the numbers**: for each frame, find the feet (the shoe pixels in the bottom fifth of the figure, as blobs) and write down each foot's x from the head line and how high it is off the ground row. The frames with both feet down and the widest spread are the strides: they go on frame 0 and `columns/2`. Then follow the front foot of a stride through the half cycle to the next stride, where it is the back foot: that distance in sheet pixels × the set's `scale` is the art's own stride, and the footfall (`walk_speed × (columns/2) / frame_rate`) should match it, or the planted foot slides (footfall too small: it skates backwards; too big: it skids forwards). Aim the art at about a quarter of the hero's height; if the drawn stride is longer, the drawn stride wins. `advkit.walk.measure(frames)` does this on a keyed row (per frame: the planted sole's x, its move since the frame before, how high the swinging foot is lifted) and `walk.footfall(measures, plants=(0, columns // 2), scale=)` gives the drawn footfall in game units for `walk.numbers()`. Tilly's `build_sprites.py` keeps its measurements beside `WALK_ORDER`.
+- **In the game**: `node tools/playthrough/footsteps.cjs <scenario-id> [view]` (dev server running) walks the hero across the room at full screen three times, logs every footstep sound against the walk frame painted with it, writes `playthrough-out/<id>/footsteps/footsteps.md` (each step's time, frame and distance since the last) and pictures of the hero on the plant frames, and exits 1 if any step lands off frame 0 or `columns/2`. It also prints the footfall in game units against the drawn frame's height (Gus in the yard: 36 of 36 steps on a plant frame, about 57 units a step, 0.23 of his drawn frame). Then watch and listen yourself once: one step per planted foot, no sliding or moonwalking. Every corner of the floor must stay clear of doors and furniture (`preview-hotspots --ghosts`).
+
+The trap Tilly fell into: a **five-column** walk. The engine plays a step every `round(columns/2)` = 3 frames counted from the start of the walk, so with 5 columns the steps landed on frames 0, 3, 1, 4, 2, ...: two in five on a settle or pass frame. Use an even number of columns, six by default.
+
+**A painted hero on the same method (Tilly, Dec 2026).** Her Gemini sheet has six side frames: three strides, a settle (front foot down, back heel up), a pass (standing on one leg, the other knee up) and a second pass with a stray bun of hair. `build_sprites.py` keeps four (stride, settle, pass, stride) and plays them as `WALK_ORDER = [0, 1, 2, 3, 1, 2]`: stride, settle, pass, stride, settle, pass. In profile her two legs look alike (same socks, same shoes), so both halves can share the settle and pass. Measured on the raw sheet: the planted foot moves back about 132 px per half cycle; at `scale` 0.39 that is about 51 units, a third of her 153-unit height (a child's long stride as drawn), so `walk_speed` 130 and `frame_rate` 7.5 give 130 × 3 / 7.5 = 52 units a step, 2.5 steps a second. `footsteps.cjs`: 48 of 48 steps on a plant frame, 0.32 of her drawn frame (the five-column sheet before it: 18 of 42). When a sheet can't make a clean cycle (one stride only, no passing frame), don't fake it in code: ask for the missing poses as edits with stick-leg guides, as Gus's were.
+
+**A second painted hero (The Harvest's pilot, Dec 2026).** `scenarios/the-harvest/scripts/build_walk_v3.py` builds his walk from three of the owner's Gemini sheets (3 x 2 on blue, `sprites/raw/walk_v3/`, references from `build_walk_refs_v3.py`). Lessons:
+- **Check the legs alternate before anything else.** Tell the legs apart by something drawn on one of them (his near trouser leg is lighter, with a knee patch) and follow it through the six frames. His first whole sheet and the stick-leg swap edit both led with the near leg in every frame; a second whole-sheet run alternated them.
+- **Then check every frame is the pose the guide asked for.** That run drew frames 2 and 5 as a second stride with both feet down, where the guide drew a reach (swing foot in the air in front). In six-frame order the planted boot moved back 15, 11, 0, 16, -3 and 6 units a frame, so at any steady speed it skated about 9 units every frame, and the owner said the walk "still isn't making sense ... it looks the worst of all of them". The legs alternating is not enough: **follow the planted boot frame by frame** (the sheet check above) and compare with Gus's, which moves 21-24 units every frame against his 20.
+- **Check which leg carries his weight in every frame, not only at the strides.** Strides that alternate can hide in-betweens that don't: on his side sheet every frame but the far-leg stride stands on the near (lighter) leg, though the stick guide put the far leg under frames 4 and 5. Gemini favours the near leg as the standing one. The owner's edit of the two reach frames (`side_try5.png`) came back with one right (top-right: on the near leg, the far boot swinging forward low) and one on the wrong leg again (bottom-right: on the near leg, the far leg lifting behind, a toe-off that belongs in the other half). Per frame, write down the standing leg (the straight one whose boot is on the ground row, by its colour) next to the boot measurements; a six-frame cycle needs two frames on each leg between the strides, and a frame on the wrong leg can't be reordered into place (mirroring flips the direction, not the legs' colours). Ask for one figure per edit, naming the standing leg by its colour and attaching the stick guide.
+- **When Gemini keeps standing him on the same leg, ask for a copy with the legs swapped, not a new pose.** Two more one-figure edits naming the darker far leg as the standing one (`side_try6.png`, `side_try7.png`) came back on the lighter near leg again: one drew two more far-leg reaches, the other changed nothing (align it and diff the cells before judging: under 4 levels is untouched). It draws a pose it has already drawn well, so ask it to copy that figure exactly and change one attribute: which trouser leg is light with the knee patch and which is dark, with the light leg drawn in front where they overlap.
+- **When the pose is right and only the legs' colours are wrong, ask for a colour-only edit, then merge only the legs.** The swapped-leg reach (frame 5') came back in the right pose with the light leg standing (`side_try9.png`); a Nano Banana edit asking only to swap the trouser colours (`side_try10.png`) got the legs right but re-rendered everything softer and the legs off the sheet's colours (the swinging leg grey-green). `build_walk_v3.py`'s `frame5()` merges only the legs below the hem into the original (`advkit.edits`: align on the unchanged pixels, blend the leg area), then grades each leg by channel gains to the same legs measured on the sheet (interior pixels, outline and patch left out), so the head stays crisp and the trousers match the other frames' mean within 1 level.
+- **Four frames: stride, pass, stride, pass.** The side row is [near-leg stride, pass, far-leg stride, the same pass]: footsteps on columns 0 and 2 (the strides). Measure the planted boot at the sole (its lowest rows) and shift each frame a few pixels (`SIDE_SHIFT`) so it moves back an even 10.0 units a frame. For a while the row was stride, reach, stride, reach (so the standing leg alternated by colour), but both reaches kicked the swinging boot high and far in front (sole 22 px off the floor, shin nearly level), and the owner saw it at once: "that leg sweeps out way too in front of him to look natural". **A natural outline beats the right trouser colour**: the pass (swinging boot tucked beside the standing one, knee bent) reads as walking at game size even when the wrong leg carries him for a frame; a kick never does. When you ask for a reach, ask for the boot low, just off the floor, no further forward than the front of the standing boot's toe.
+- **Choose the pace first, from the screen, then let the legs follow.** Start at **about 9 s across the 960-unit screen for a painted hero about 100 units tall** (`walk_speed` about 107), and change it **10% at a time**. The owner's verdicts on the pilot: 19 s across (`walk_speed` 50) "wayyy too slow", 8 s (120 at 9 fps) "little too slow", 6 s (160 at 12 fps) and then 145 at 10 "a little too fast" (Dec 5 2026), 97 too slow; 107 at 6.7 fps, 9 s across, right. Then set `frame_rate` so the footfall (`walk_speed × (columns/2) / frame_rate`) is near the drawn stride, but with no more than about 3.4 steps a second: quick legs under a crawling body look wrong, and so do legs that run. When the drawn stride is short the planted foot slides, and **pace wins over planted feet**: the pilot's drawn footfall is 19.8 units, so at 107 and 6.7 fps (3.35 steps a second, 32 units a footfall) the boot slides about 12 units a step, which the owner accepted at his size. `advkit.walk.numbers(drawn_footfall_units, columns=4, seconds_across=9.0)` gives `walk_speed`, `frame_rate` and the slide in one call (`numbers(19.8)` is the pilot's 107 and 6.7). Check every speed multiplier the scenario's walk areas carry (`walk_area.speed`, tuned against the old `walk_speed`) and the front and back rows, which share the rate. If the art's stride is far shorter than a quarter of the height, ask for longer strides rather than living with a slide.
+- **Measure the head and torso, not only the height.** Gemini drew each sheet's bottom row with legs about 4% longer than the top row's (head width and head-to-belt the same in all six). One scale per sheet made his head sink and rise once a cycle; scaling each frame to the one height (276 px, the idle's) keeps the head still. Scale per frame only when the body above the hips is the same size in every frame.
+- **Re-run what is built from the sheet**: `clean_player_sprites.py` (it reads the column count from the sheet), `build_talk_sheet.py`, `build_helmet_anchors.py` (the helmet wearable's head point per frame), then the first-floor generator (`first_floor/game.py` declares the walk set).
+
+## 4. JSON Scenario Structure
+
+The complete JSON reference is in `docs/SCENARIO_SCHEMA.md`. Here is the practical guide to building one.
+
+### Root Structure
+
+```json
+{
+  "schema_version": "1.0",
+  "metadata": { ... },
+  "setting": { ... },
+  "character": { ... },
+  "views": [ ... ],
+  "flags": { ... },
+  "items": [ ... ],
+  "combinations": [ ... ],
+  "objects": [ ... ],
+  "puzzle_widgets": [ ... ],
+  "phases": [ ... ],
+  "events": [ ... ],
+  "killer": { ... },
+  "win_conditions": [ ... ],
+  "lose_conditions": [ ... ],
+  "hints": [ ... ],
+  "solution_paths": [ ... ]
+}
+```
+
+Only `schema_version`, `metadata`, `setting`, `views`, `flags`, `items`, and `objects` are required. Everything else is optional. (The top-level `hints` array is the timed form from the schema and isn't read by the engine; put hints on views.)
+
+### Metadata
+
+```json
+"metadata": {
+  "id": "my-scenario",
+  "title": "My Scenario",
+  "description": "A short blurb shown in the scenario picker.",
+  "author": "your-name",
+  "difficulty": "easy|medium|hard|nightmare",
+  "estimated_minutes": 30,
+  "difficulty_rating": 4,
+  "play_time": "20–40 min",
+  "tags": ["horror", "escape", "puzzle"],
+  "version": "1.0"
+}
+```
+
+The `id` MUST match the folder name. Always set `difficulty_rating` (1 to 10, shown as stars on the menu card: 1-2 a child alone, 3-4 a casual player, 5-6 a seasoned adventurer, 7-8 Sierra-hard, 9-10 cruel) and `play_time` (a first play, as a range). Rate honestly from the puzzle chain: steps on the shortest win, how hidden the clues are, deaths.
+
+### Setting
+
+```json
+"setting": {
+  "initial_view": "first_room",
+  "ambient_text": "Text shown when the player is idle.",
+  "room_style": {
+    "background_color": "#1a1a2e",
+    "wall_color": "#16213e",
+    "floor_color": "#0f3460"
+  },
+  "ambient_audio": "audio/ambient.mp3",
+  "intro_text": [
+    "First screen of intro...",
+    "Second screen...",
+    "Third screen — player clicks through these."
+  ],
+  "sounds": {
+    "room_transition": "audio/door.wav",
+    "item_pickup": "audio/pickup.wav",
+    "intro_voice": "audio/narration.mp3"
+  }
+}
+```
+
+- `ambient_audio` can be a string (single track) or array (layered tracks that play simultaneously)
+- `intro_text` array = multi-screen intro the player clicks through before gameplay starts
+- `intro_scenes` = an animated intro cinematic instead (painted scenes, sprites, glows, particles, camera, narration with voice clips, radio lines, music). Worth it for a flagship scenario: show what the player loses before the game takes it away. Full reference: SCENARIO_SCHEMA → "Intro Cinematic"
+- `sounds` paths are relative to the scenario folder. `room_transition`, `item_pickup`, `intro_voice`, `noise` (any noise jump of 3+) and `combine` (a successful combination; defaults to `item_pickup`) play automatically; any other key (e.g. `"discovery"`) can be played with `{ "type": "play_sound", "sound": "discovery" }`
+
+### Views
+
+Views are screens/locations. Each one has a background and a list of which objects appear in it.
+
+```json
+"views": [
+  {
+    "id": "main_room",
+    "name": "Living Room",
+    "background_key": "main_room",
+    "background_file": "backgrounds/main_room.webp",
+    "objects": ["door", "desk", "window", "nav_to_kitchen"],
+    "character": { "x": 480, "y": 550, "facing": "down", "sprite_set": "idle", "frame": 0 },
+    "hints": [
+      { "text": "Try looking at the desk.", "when": [{ "type": "not_has_item", "item": "key" }] }
+    ]
+  },
+  {
+    "id": "desk_closeup",
+    "name": "Desk",
+    "background_key": "desk_closeup",
+    "background_file": "backgrounds/desk_closeup.webp",
+    "objects": ["drawer", "papers"],
+    "back_label": "Step back"
+  }
+]
+```
+
+- `name`: displayed as a subtle room label at bottom-right of viewport
+- `back_label`: shows a "◀ {back_label}" button at top-left that returns to the previous view (use for closeup sub-views)
+- `hints`: per-view progressive hints — engine shows the LAST matching hint (most specific first = least helpful, most specific last = most helpful)
+- An object can appear in multiple views (e.g., the same door seen from both sides)
+
+### Objects
+
+Objects are clickable hotspots. They have a position, size, visual, state, and interactions.
+
+```json
+"objects": [
+  {
+    "id": "wooden_door",
+    "name": "Wooden Door",
+    "description": "A heavy oak door with iron hinges.",
+    "position": { "x": 100, "y": 200 },
+    "size": { "width": 120, "height": 300 },
+    "visual": { "color": "rgba(139, 90, 43, 0.3)", "label": "Door", "animation": "glimmer" },
+    "initial_state": "locked",
+    "initially_visible": true,
+    "interactions": [ ... ]
+  }
+]
+```
+
+- `position`: top-left corner in 960×720 coordinate space
+- `visual.color`: fill color in prototyping mode (no background image); over painted art hotspots are invisible
+- `visual.animation`: `"glimmer"` or `"pulse"` — CSS animation to draw player attention (plain hotspots only; not drawn on objects with a `sprite`)
+- `initially_visible: false` = hidden until a `show_object` effect reveals it
+- Objects referenced by a view's `objects` array are rendered; unreferenced objects exist but are invisible
+
+### The Four Verbs
+
+| Verb | Purpose | JSON verb string |
+|------|---------|------------------|
+| Look | Examine visually. Always safe. | `"look"` |
+| Move | Navigate between rooms. | `"move"` |
+| Hand | Touch, push, pull, open, take. All physical interaction. | `"hand"` |
+| Talk | Speak, listen, read aloud. | `"talk"` |
+| Use Item | Implicit — player selects inventory item, clicks object. | `"use_item"` (with `"item"` field) |
+
+There are no verb buttons: the player right-clicks to cycle look → move → hand → talk. `hand` also falls back to legacy `"take"` interactions.
+
+### Interactions
+
+Interactions follow the pattern: **verb + optional item + conditions → effects**.
+
+```json
+"interactions": [
+  {
+    "verb": "look",
+    "when": [],
+    "then": [
+      { "type": "message", "text": "A rusty iron door. Locked." }
+    ]
+  },
+  {
+    "verb": "hand",
+    "when": [{ "type": "object_state", "object": "door", "state": "locked" }],
+    "then": [
+      { "type": "message", "text": "You rattle the handle. Won't budge." }
+    ]
+  },
+  {
+    "verb": "use_item",
+    "item": "iron_key",
+    "when": [{ "type": "object_state", "object": "door", "state": "locked" }],
+    "then": [
+      { "type": "message", "text": "The key turns with a click." },
+      { "type": "set_state", "object": "door", "state": "unlocked" },
+      { "type": "remove_item", "item": "iron_key" }
+    ]
+  }
+]
+```
+
+**Shorthand** for simple message responses:
+```json
+{ "verb": "look", "response": "A rusty door. Nothing special about it." }
+```
+
+This is equivalent to `"when": [], "then": [{ "type": "message", "text": "..." }]`.
+
+**Interaction matching rules:**
+1. Engine tries verb + conditions in order, returns the FIRST match
+2. Put more specific conditions BEFORE less specific ones
+3. Every object should have at least a `look` interaction (fallback shows `description`)
+4. Every click produces KQ5-style feedback — never leave the player with silence
+
+### Navigation Objects
+
+Navigation between rooms uses `move` verb + `set_view` effect:
+
+```json
+{
+  "id": "nav_to_kitchen",
+  "name": "Kitchen Doorway",
+  "description": "An arched doorway leading to the kitchen.",
+  "position": { "x": 800, "y": 250 },
+  "size": { "width": 100, "height": 300 },
+  "visual": { "color": "rgba(100, 150, 255, 0.15)", "label": "→ Kitchen" },
+  "initial_state": "open",
+  "initially_visible": true,
+  "interactions": [
+    {
+      "verb": "move",
+      "when": [],
+      "then": [{ "type": "set_view", "view": "kitchen" }]
+    },
+    {
+      "verb": "look",
+      "response": "A doorway to the kitchen. You can see tiles on the floor."
+    }
+  ]
+}
+```
+
+Navigation objects (IDs starting `nav_`) sit above regular objects so they stay clickable. Hotspots are invisible in play; in debug mode nav objects are outlined red (blue on hover) and regular objects gold. `visual.label` is the debug hover label, so `"→ Kitchen"` is a handy convention.
+
+### Conditions Reference
+
+| Type | Fields | What it checks |
+|------|--------|----------------|
+| `flag_is` | `flag`, `value` | Flag equals value (defaults to `"true"`) |
+| `flag_not` | `flag`, `value` | Flag does NOT equal value (defaults to `"true"`) |
+| `object_state` | `object`, `state` | Object's current state matches |
+| `has_item` | `item` | Player has this item in inventory |
+| `not_has_item` | `item` | Player does NOT have this item |
+| `view_is` | `view` | Player is in this view |
+| `phase_is` | `phase` | Game is in this phase |
+| `noise_above` | `threshold` | Noise meter > threshold |
+| `noise_below` | `threshold` | Noise meter < threshold |
+| `is_hiding` | — | Player is currently hiding |
+| `not_hiding` | — | Player is NOT hiding |
+| `item_count` | `count` | Player has >= this many items |
+| `not_in_view` | `view` | Player is NOT in this view |
+| `widget_solved` | `widget` | A puzzle widget has been solved |
+| `meter_below` / `meter_above` | `meter`, `threshold` | A meter's value is < / > the threshold |
+| `cycle_is` | `cycle`, `phase` | A `cycles` rhythm is in this phase |
+| `patrol_near` | `patrol` | That patrol is about to come into, or is in, the player's room |
+| `patrol_active` | `patrol` | That patrol is mid-sweep anywhere |
+| `pursuer_near` | `pursuer`, `threshold` | A pursuer is within `threshold` steps |
+| `checkpoint_is` | `value` | The last checkpoint set has this id |
+| `any_of` | `conditions[]` | At least ONE sub-condition is true (OR) |
+| `time_after`, `time_before` | `seconds` | the game clock (seconds of play) is past / still under `seconds`; event triggers with them fire as the clock runs. Gate them with a view or phase |
+| (not implemented) | | `killer_is` (always false): don't use it |
+| `all_of` | `conditions[]` | ALL sub-conditions are true (AND) |
+
+### Effects Reference
+
+| Type | Key Fields | What it does |
+|------|-----------|--------------|
+| `message` | `text`; `voice`, `style`, `lock_input`, `journal`, `portrait`, `position` | Show a line (voiced, radio/comms/telepathic, must-hear, pinned in the journal, with a talking head, subtitle at the top) |
+| `random_message` | `messages[]` | Show one random message from list |
+| `set_flag` | `flag`, `value` | Set a game flag |
+| `set_state` | `object`, `state` | Change an object's state |
+| `add_item` | `item` | Add item to player inventory |
+| `remove_item` | `item` | Remove item from inventory |
+| `set_view` | `view`; `at`, `sound`, `walk_in` | Navigate to a view (`at`: where he arrives; `sound`: this move's transition sound; `walk_in: false`: no walk-in) |
+| `add_noise` | `amount` | Add to noise meter |
+| `set_noise` | `amount` | Set noise to exact value |
+| `show_object` | `object` | Make a hidden object visible |
+| `hide_object` | `object` | Hide a visible object |
+| `set_animation` | `object`, `value` | Set/clear animation on object. Pass `"value": ""` to clear. |
+| `show_closeup` | `image` | Show detail image in overlay |
+| `show_dialogue` | `prompt`, `choices[]` | Show branching dialogue UI |
+| `open_widget` | `widget` | Open a puzzle widget overlay (keypad; see `docs/SCENARIO_SCHEMA.md` → Puzzle Widgets) |
+| `meter_add` | `meter`, `amount` | Add to a meter (negative drains it) |
+| `meter_set` | `meter`, `value` | Set a meter (a number, or `"max"` to refill) |
+| `meter_transfer` | `meter`, `to`, `amount` | Pour one meter into another (as much as fits, or `amount`) |
+| `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo` / — | Save or forget a zone start: the death screen offers **Restart from `text`** |
+| `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` / `pursuer` | Send a pursuer further away / back to its start distance |
+| `sense` | `radius`, `kinds`, `bonus`, `text` | Name what is within `radius` screens, with directions ("Cold air to the north, 2 screens away.") |
+| `game_over` | `result` ("win"/"lose"), `reason`; `title`, `sound`, `voice`, `image`, `celebrate` | End the game. Give a win an `image` (framed on the card, with confetti) and each death its own `sound` |
+| `advance_phase` | `phase` | Move to a new game phase |
+| `start_hiding` | `object`, `at` (optional) | Player starts hiding; `object` shows a lying/sitting pose in his place until he gets up (walking ends it), `at` is where he stands up |
+| `stop_hiding` | — | Player stops hiding |
+| `play_pose` | `object` + `seconds`, or `steps`; `also`, `hide_player`, `then` | Play a pose in the hero's place (riding, sitting, kneeling), then bring him back and run `then`. `steps` plays several in turn (climb up, sit, climb down) |
+| `traverse` | `path` or `along`, `seconds`, `sprite_set`, `facing`, `at`; `from_here`, `front`, `hide_at_end`, `then` | Carry the hero along a fixed route, ignoring the floor (a rope, a leap, out through a door). `from_here` walks him to the route's start from wherever he stands first (not at all if he is there); `along` rides an `object.line` |
+| `move_object` | `object`, `path`, `seconds` or `speed`; `facing`, `hide_at_end`, `fade_out`, `then` | Run a sprite object (a cat, a guard) along a path instead of popping it out of existence |
+| `play_animation` | `object` | Show the object and restart its sprite from the first frame (a one-shot set piece with `sprite.loop: false`) |
+| `sequence` | `beats[]`, `in_view` | A staged moment beat by beat: each beat `{wait, after_voice, at_voice, effects}` waits for the one before (or its voice) |
+| `transform_item` | `item`, `into` | Replace one inventory item with another |
+| `equip_item` / `unequip_item` | `item` | Put on / take off a held item with a `wearable` overlay (drawn on the hero) |
+| `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` | Change character appearance/position |
+| `conditional_effect` | `when[]`, `then[]`, `else[]` | If conditions met → then effects, else → else effects |
+| `delay_then` | `seconds`, `effects[]`, `chain` | Wait N seconds then apply effects; `chain: true` drops it if the room changes first |
+| `visual_cue` | `cue` | A screen cue: `shake`, `red_pulse`, `flash`, `flicker`, `dim`, or `fade_to_black` (`seconds` down, `hold`, `fade_back` up: going to sleep; change the room in a `delay_then` timed inside the hold) |
+| `add_score` | `points`, `id` | Award points once per `id` (set `setting.max_score`) |
+| `play_cutscene` | `cutscene`, `then` | Play a `setting.cutscenes` cinematic |
+| `play_sound` | `sound` | Play a sound effect: a `setting.sounds` key, or a path relative to the scenario folder |
+| `camera_zoom` | `focus` [x, y], `zoom`, `seconds` | Push the room's camera in on a point (and hold) to lead the eye before a cutscene or reveal; it springs back when the room changes or the cutscene ends |
+| `trigger_event` | `event` | A no-op today: don't use it (condition-triggered events run on their own) |
+
+### Items
+
+```json
+"items": [
+  {
+    "id": "rusty_key",
+    "name": "Rusty Key",
+    "description": "An old iron key with teeth worn smooth.",
+    "icon": "key",
+    "icon_file": "items/rusty_key.png",
+    "examine": [
+      {
+        "verb": "look",
+        "when": [],
+        "then": [{ "type": "message", "text": "Stamped on the bow: 'MASTER'." }]
+      }
+    ]
+  }
+]
+```
+
+- `icon`: fallback emoji/text label if no `icon_file`
+- `icon_file`: path to inventory icon image (relative to scenario folder)
+- `examine`: interactions triggered when the player examines the item in inventory
+
+
+**Icons.** `icon` is a built-in icon name: vial, shard, probe, card, crystal, tube, tag, helmet, map, tendril, box, cell, disruptor, chip, flask, beacon, blueprint, weapon, antenna, key, book, badge, rope, knife, wrench, bottle, matches, mirror, compass, gear, coin, lens, scroll, potion, gem, document, note, photo, fire, flashlight. Anything else (an emoji included) shows a plain ◆. For your own art use `icon_file` (a PNG in `items/`; see `docs/ART_GUIDE.md`).
+### Combinations
+
+Craft two items into a new one:
+
+```json
+"combinations": [
+  {
+    "items": ["broken_wire", "battery"],
+    "result": "charged_probe",
+    "consumes": true,
+    "message": "You connect the wire to the battery — it sparks to life."
+  }
+]
+```
+
+### Flags
+
+Key/value string pairs that track progress:
+
+```json
+"flags": {
+  "door_unlocked": "false",
+  "code_discovered": "false",
+  "guard_distracted": "false"
+}
+```
+
+All flag values are strings. Check with `flag_is`/`flag_not`, set with `set_flag`.
+
+### Dialogue Choices
+
+The `show_dialogue` effect pauses the game and shows a conversation box. **A choice is something the hero says.** In a voiced game he says it aloud, first person and voiced, before anyone answers: a choice clicked in silence and answered out loud sounds like half a phone call (The Harvest's Keth-Vari, fixed Dec 2026). So each choice's `then` is one `sequence`: the first beat is the hero saying the label (with every state effect of the choice, so leaving mid-answer never undoes the deed), the second beat is the answer, waiting for his voice (`after_voice`):
+
+```json
+{
+  "type": "show_dialogue",
+  "prompt": "The old man squints at me. \"What do you want?\"",
+  "choices": [
+    { "label": "\"Who made this key?\"",
+      "when": [{ "type": "has_item", "item": "broken_key" }],
+      "then": [ { "type": "sequence", "in_view": true, "beats": [
+        { "effects": [ { "type": "message", "text": "Who made this key?", "voice": "audio/voice/hero_ask_key.mp3" },
+                       { "type": "set_flag", "flag": "knows_locksmith", "value": "true" } ] },
+        { "after_voice": true, "effects": [
+          { "type": "message", "text": "\"Ah, that old thing. The locksmith on Pine Street made it.\"", "speaker": "Old Man", "voice": "audio/voice/oldman_key.mp3" } ] }
+      ] } ] },
+    { "label": "\"Storm coming?\"",
+      "then": [ { "type": "sequence", "in_view": true, "beats": [
+        { "effects": [ { "type": "message", "text": "Storm coming?", "voice": "audio/voice/hero_ask_storm.mp3" } ] },
+        { "after_voice": true, "effects": [
+          { "type": "message", "text": "\"Storm's coming. Best get inside.\"", "speaker": "Old Man", "voice": "audio/voice/oldman_storm.mp3" } ] }
+      ] } ] },
+    { "label": "[Leave]",
+      "then": [ { "type": "message", "text": "I leave him to his squinting.", "voice": "audio/voice/hero_leave.mp3" } ] }
+  ]
+}
+```
+
+In a generator, `advkit.scenario.CH(label, then, say=clip)` builds that sequence: the hero's line (the label without its quotes, or `words=` for an action label such as "[Just nod]" → "I just nod."), the state effects in the first beat, the answer, sounds and staging after his voice. `words=` with no `say=` is a line whose clip isn't recorded yet. The Harvest's Keth-Vari conversation (`first_floor/feeding_station.py`, `ASK()`) is the worked example. Every line stays first person: "I leave him to it", never "You step away." The validator warns (`tools/lint/choice-voice.mjs`) when, in a game with more than half its lines voiced, a choice has another character answer aloud with no voiced hero line before it.
+
+Choices with `when` conditions are hidden if conditions aren't met — the player only sees available options.
+
+### Keypads and Close-ups
+
+A **code puzzle** is a `puzzle_widgets` entry opened by an `open_widget` effect. The code is usually something the player reads elsewhere in the room:
+
+```json
+"puzzle_widgets": [
+  { "id": "door_lock", "widget_type": "keypad", "presentation": "overlay",
+    "config": { "title": "Planet lock", "prompt": "Four brass dials, each engraved with a planet.",
+                "keys": ["Saturn", "Luna", "Mars", "Sol", "Venus", "Jupiter"], "solution": ["Saturn", "Luna", "Mars", "Sol"],
+                "fail_text": ["The dials grind back to the start.", "Nothing. The lock stays cold."] },
+    "on_solve": [ { "type": "set_state", "object": "iron_door", "state": "unlocked" }, { "type": "message", "text": "The bolts slide back." } ],
+    "on_fail": [ { "type": "set_flag", "flag": "tried_lock", "value": "true" } ],
+    "max_attempts": 3,
+    "on_max_fail": [ { "type": "message", "text": "Guessing isn't working. Somewhere in this room, someone wrote the order down." } ] }
+],
+```
+
+…and on the door: `{ "verb": "hand", "when": [ { "type": "object_state", "object": "iron_door", "state": "locked" } ], "then": [ { "type": "open_widget", "widget": "door_lock" } ] }`. The code submits itself once `code_length` keys (default: the solution's length) are pressed. `on_fail` runs after every wrong entry (the in-widget `fail_text` lines cycle as well), `on_max_fail` after every `max_attempts` wrong tries; the keypad never locks the player out. Keep both harmless or recoverable: the soft-lock search does try a wrong entry, so a penalty there that can't be undone is a soft-lock. Keys can be plain strings or `{value, label, image, color}`. Match the keypad to the room: a painted panel of coloured buttons gets colour keys (`"color": "#d8474a"`, one per painted button, same count and order; two keys may share a value, like two yellows) and `"look": "wood"` for a storybook room, so a child can use it without reading. Never let the widget show a different number of buttons than the painting. Swap the door's interaction once it is unlocked (`object_state` or `widget_solved`) so the keypad doesn't reopen. Full reference: SCENARIO_SCHEMA → Puzzle Widgets.
+
+A **close-up** is just another view with `back_label` (the "◀ Desk" button returns to where you came from). Enter it from an object in the room:
+
+```json
+{ "verb": "look", "then": [ { "type": "set_view", "view": "desk_closeup" } ] }
+```
+
+Close-ups have no character placement and cost nothing on meters.
+
+**Code clues and "No text".** Image prompts end with "No text" because generators garble letters. For a code painted in the world (a stencil reading 4173, glyphs on a wall), either ask for the marks explicitly in that one prompt and check them in the result, or paint the area plain and draw the code on top as a small sprite or a close-up you compose yourself. Never let a puzzle depend on text you haven't read in the final image.
+
+### No Art Yet
+
+A scenario plays without any images. Leave `background_file` out of every view (the view shows `setting.room_style` and each object's `visual.color` box), and leave out sprites and `icon_file`s (items show their `icon` text or emoji). The validator only errors on files you name that don't exist. Put a ready-to-paste Gemini prompt for each view in `design.md` (section 9), then add `background_file` once the painting exists and fit the hotspots to it (section 5).
+
+### Pressure and Timers
+
+What works today:
+- **A countdown you spend**: a `meters` entry (`"candle"`, `max` 6, `"style": "bar"`, `warnings`, and `on_empty` with a losing `game_over`), drained by `{ "type": "meter_add", "meter": "candle", "amount": -1 }` on slow or risky actions. `cost_per_move` drains it on every room change instead (it does nothing in a one-room game). SCENARIO_SCHEMA → Meters.
+- **Something on a timer**: `delay_then` (`seconds`, `effects`) for a beat after an action, e.g. a guard arriving 8 s after a noise. Its line waits for any line still being said, so you never need to hand-time it to a clip. Patrols (SCENARIO_SCHEMA → Patrols and the game clock) sweep rooms on a real clock; they need more than one room to be fair.
+- **Escalation by state**: `events` with a `trigger` condition run their `effects` once when it becomes true (SCENARIO_SCHEMA → Events).
+
+A meter with warnings, a death and a refill (from the reference escape):
+
+```json
+"meters": [
+  { "id": "warmth", "label": "Warmth", "max": 6, "style": "bar",
+    "warnings": [ { "at": 3, "message": "My fingers have stopped arguing with me. That's not a good sign." },
+                  { "at": 1, "message": "I can't feel my feet. I need that stove. Now." } ],
+    "on_empty": [ { "type": "game_over", "result": "lose", "title": "Another Fixed Star",
+                    "reason": "You froze stiff beside a perfectly good stove. Warm your hands at it whenever the cold starts talking." } ] }
+],
+```
+
+Drain it with `{ "type": "meter_add", "meter": "warmth", "amount": -1 }` on a one-time step; refill it with `{ "type": "meter_set", "meter": "warmth", "value": "max" }` (HAND the stove).
+
+**Time pressure without soft-locks.** A meter that can run out leaves states where the player is alive but can no longer win, and the search counts those as soft-locked. Pick one of these, on purpose:
+- **Drain only on one-time progress steps** (the first time each puzzle step happens) and keep the total below `max`. The pressure is felt through `warnings`, and the death never actually fires on the winning route.
+- **Give a refill** on a repeatable action (a vent to breathe at, a candle stub to light) so no state is doomed.
+- **Make running out a death, not a doom**: `on_empty` ends the game with a fair `reason`, and Undo or a checkpoint brings the player back. Then search with `--ignore-meters` (sound only when running out can only kill).
+
+Never drain from a keypad's `on_fail`/`on_max_fail`, a `talk`, a `look`, or any action the player can repeat freely, unless a refill covers it.
+
+**Pace the first minutes and keep the scene tidy.** No timed interruption (an event, a guard calling, a patrol) before the opening lines have ended plus about 60 s of free play (Isolation's first yard call moved from 45 s to 70 s); `tools/playthrough/audio_facts.py` and the script dump show when each timed thing fires. And props a scene leaves behind (a tray, a face at the window) are put away when the next person arrives or the scene ends: add it to the "text against the logic" audit.
+
+`time_after`/`time_before` work on the game clock (seconds of play; it stops for dialogue, widgets, death screens and, with `setting.clock.hold_in_closeups`/`hold_for_voice`, close-ups and voiced lines). What does **not** work yet: phase `starts_when` and `lose_conditions[].time_limit`. Don't build on them.
+
+### Set Pieces Without Code
+
+The moments reviewers remember (a rope across a pit, a hook hanging behind a rail, a helmet that bobs as he walks, a button that pulses, a voice line with a CLINK in it, a cutscene on the monitors) are schema features. Never fake them with baked frames, pasted sheets or pixels cut out of a sprite: that is what The Harvest did first and then retired (ENGINE_PURITY_PLAN, T2-T5). Each recipe below is the JSON a generator writes (`advkit.scenario` helpers in brackets), the moment that uses it, and its reference in SCENARIO_SCHEMA. Scripts only write pictures and a small sidecar JSON (where a cut-out sits, a line's ends, the head point per frame) that the generator reads, so no number is copied by hand.
+
+**A glowing control** (`sprite.glow`; The Harvest's emergency override, `first_floor/security_hub.py`). The engine pulses a drop-shadow and brightness while `when` holds; the sprite is the plain picture. SCENARIO_SCHEMA → Object Sprites.
+```json
+"sprite": { "file": "sprites/hub_override_cap.png", "frame_width": 140, "frame_height": 110, "columns": 2, "scale": 0.6977,
+  "filter": "none", "frame_when": [ { "when": [ { "type": "flag_is", "flag": "hub_cover_open" } ], "frame": 1 }, { "when": [], "frame": 0 } ],
+  "glow": { "color": [255, 40, 30], "radius": 16, "period": 1.0, "brightness": 1.8, "low": 0.3,
+            "when": [ { "type": "flag_is", "flag": "terminal_unlocked" }, { "type": "flag_not", "flag": "security_locks_overridden" } ] } }
+```
+
+**A rope he climbs** (`object.line` + `traverse.along`; the grappling line across the Stasis Hold's gap, `first_floor/stasis_hold.py`). The engine draws the strap between `from` and `to` with a `sag`, and it dips under him (`dip`) as he goes. One traverse effect each way: `get_on`/`get_off` are the steps onto and off the line, `grip` lifts the line to his fists on a sprite set anchored at its top (`rope`). The sprite holds only the knot and the hook (`draw_line_ends.py` writes them and `grappling_line.json`). SCENARIO_SCHEMA → Objects (`line`), Effect Types (`traverse`).
+```json
+{ "id": "gap_grappling_line", "initially_visible": false, "position": { "x": 664, "y": 592 }, "size": { "width": 256, "height": 171 },
+  "line": { "from": [553, 550.7], "to": [755, 486], "sag": 13.3, "width": 2, "color": [152, 113, 76], "twist": [86, 63, 45], "outline": [26, 30, 21], "dip": 29 },
+  "interactions": [ { "verb": "hand", "when": [ { "type": "flag_not", "flag": "on_far_ledge" } ], "then": [
+    { "type": "message", "text": "Legs over the line, hand over hand above the pit.", "voice": "audio/voice/line_climb_across.mp3" },
+    { "type": "traverse", "along": "gap_grappling_line", "seconds": 4.2, "sprite_set": "rope", "grip": 24,
+      "get_on": [[500, 525]], "get_off": [[761, 436]], "at": { "x": 742, "y": 486, "facing": "right" } },
+    { "type": "set_flag", "flag": "on_far_ledge" } ] } ] }
+```
+(`TRAVERSE_ALONG("gap_grappling_line", get_on=[(500, 525)], get_off=[(761, 436)], seconds=4.2, sprite_set="rope", grip=24)`.) A plain path (`traverse` with `path`) is for a leap or a fall with no line to follow (the same gap's jump).
+
+**Scenery in front of a sprite** (`view.foreground`; the morgue's rail in front of the carcass hook, `first_floor/morgue.py`). The painting's own pixels inside the polygon are drawn again over sprites and the hero whose feet are above `baseline`, the classic Sierra priority band. Nothing is cut out of the sprite, and moving it never means re-running a script. Trace the polygon on the painting with `tools/preview-hotspots.mjs --image`. SCENARIO_SCHEMA → Views (`foreground`).
+```json
+"foreground": [ { "polygon": [[353.7, 163.1], [362.1, 161.2], [371.9, 166.9], [372.6, 178.1], [354.4, 176.2]], "baseline": 300 } ]
+```
+
+**Something he wears** (`wearable` on a sprite set's `anchors`; the Keth-Vari's helmet, `build_helmet_anchors.py` → `helmet_wearable.json` → `first_floor/shared.py`). One picture (and one for his back) drawn at the head point of whatever frame he shows, so it bobs with the walk and turns with him. `advkit.anchors.head_points(sheet, cols, rows)` measures the points; `equip_item` puts it on. No helmeted copies of the walk and idle sheets. SCENARIO_SCHEMA → Character Sprite (`anchors`), Items (`wearable`).
+```json
+"character": { "sprite_sets": { "walk": { "file": "sprites/character_walk.png", "anchors": { "head": [ [[171.0, 134], [171.0, 137], "… one [x, y] per frame"], "… one row per direction" ] } } } },
+"items": [ { "id": "emergency_suit_helmet", "wearable": { "slot": "head", "anchor": "head", "sprite_file": "sprites/helmet_worn.png", "frame_width": 90, "frame_height": 102,
+  "pivot": [42.3, 13.3], "back": { "sprite_file": "sprites/helmet_worn_back.png", "frame_width": 86, "frame_height": 76, "pivot": [43, 4.2] } } } ]
+```
+Then `{ "type": "equip_item", "item": "emergency_suit_helmet" }` when it is given.
+
+**A staged beat** (`sequence`; the leap across the gap, the Curator sighting). Each beat waits for the one before it: `after_voice` for the voiced line to end, `wait` for a pause, `at_voice: N` for a mark N seconds into the line (keep marks in `audio/voice/marks.json`, never a guess at a clip's length). State changes go in the first beat; `in_view: true` drops the rest if he leaves. Never chain `delay_then` timed to clip lengths. SCENARIO_SCHEMA → Effect Types (`sequence`).
+```json
+{ "type": "sequence", "beats": [
+  { "effects": [ { "type": "message", "text": "I back up, take a run at it and leap.", "voice": "audio/voice/gap_jump.mp3", "lock_input": true } ] },
+  { "after_voice": true, "effects": [ { "type": "traverse", "path": [[500, 714], [575, 626], [660, 616]], "seconds": 0.8, "sprite_set": "walk" } ] },
+  { "wait": 0.8, "effects": [ { "type": "message", "text": "Then I'm not.", "voice": "audio/voice/gap_jump_fall.mp3" } ] } ] }
+```
+(`SEQ(BEAT(M(...)), BEAT(TRAVERSE(...), after_voice=True), BEAT(M(...), wait=0.8))`.) The CLINK at the exact word: Tilly's floor crack, `{ "at_voice": 4.7, "effects": [ { "type": "play_sound", "sound": "audio/sfx/clink.mp3" }, { "type": "add_item", "item": "little_key" } ] }`.
+
+**A pose in his place** (`play_pose`; Tilly fishing at the crack and riding the rocking horse; The Harvest stages its hero with `traverse` and sprite sets instead). An object holding the pose sprite is shown where he stands and he is hidden for `seconds`, or `steps` play several in a row; `also` shows props with it; `then` runs at the end. Pose sprites must match his size and spot (the validator's pose-fit lint). SCENARIO_SCHEMA → Effect Types (`play_pose`).
+```json
+{ "type": "play_pose", "object": "tilly_ride", "seconds": 6.2, "also": ["pepper_gone"] }
+```
+
+**A cutscene, a playable prologue, the wake** (`setting.cutscenes` + `play_cutscene`, `setting.prologue`, `setting.wake`; The Harvest's spacewalk opening, `first_floor/opening.py`, and the Curator on the monitors, `first_floor/game.py`). A cutscene is scenes of a background (or a `feed`: a room of the game live through the CCTV look, so no graded still to bake), timed sprites (`at`, `move`, `cue: "line:2"`; give them the feed's `filter` so they look filmed with the room), sounds and spoken lines; `play_cutscene` plays one and runs `then` after it. A prologue is a playable view before the story proper; `"wake": true` on the cutscene that ends it hands over to the wake-up (`setting.wake`: fade, blink, stand). SCENARIO_SCHEMA → Cutscenes and a playable prologue.
+```json
+"setting": { "prologue": { "view": "intro_spacewalk" },
+  "wake": { "hold_seconds": 0.4, "fade_seconds": 4.2, "voice_delay": 0.5, "stand_from": 2.5, "stand_by": 6.8, "blink": true },
+  "cutscenes": { "curator_glimpse": [ { "feed": { "view": "act1_stasis_hold", "label": "CAM 1 · STASIS HOLD" }, "hold": 13, "transition": "fade",
+    "sprites": [ { "file": "sprites/curator.png", "frame_width": 214, "frame_height": 568, "columns": 13, "frame_rate": 2, "scale": 0.44,
+                   "at": [480, 655], "move": { "to": [300, 660], "seconds": 3.2 }, "cue": "line:2", "fade": 0.8,
+                   "filter": "grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)" } ],
+    "lines": [ { "text": "Huh? The monitors just woke up...", "voice": "audio/voice/glimpse_1.mp3", "pause": 0.5, "spoken": true } ] } ] } }
+```
+And at the moment: `{ "type": "play_cutscene", "cutscene": "abduction", "wake": true, "then": [ { "type": "set_view", "view": "act1_stasis_hold" } ] }`. A live room on a monitor in play (not in a cutscene) is `object.screen_feed` (the Security Hub's three screens).
+
+**Living things leave, they don't vanish** (`move_object`; The Harvest's corridor cat, `first_floor/containment_corridor.py`, the owner's call Dec 2026). A cat, a guard or a rat that leaves while the player watches gets a run sheet and runs off along the floor: hide the sitting sprite, show a hidden `pass_through` run sprite at the same feet and scale, and `MOVE_OBJ(id, path, seconds, facing=, hide_at_end=True, fade_out=)` carries it out (a door, a gap, the edge of the screen). The state jumps to the end at once (Undo and the soft-lock search see it gone); the player draws the run. Fade a figure out with `hide_object` and `sprite.fade_out` only when fading is what it does: a ghost, a hologram, a dream. SCENARIO_SCHEMA → Effect Types (`move_object`).
+```python
+CAT_RUNS_OFF = [HIDE("black_cat"), SHOW("black_cat_run"),
+                MOVE_OBJ("black_cat_run", [(745, 566), (792, 547)], 1.1, facing="right", hide_at_end=True, fade_out=0.35)]
+```
+
+**Face the player after a walk** (`set_character` `facing`; Isolation's breakfast tray, `build_scenario.py`). A walk ends facing the way he walked, often with his back to us. When he talks after using something, turn him: a beat after the deed, `{"type": "set_character", "facing": "down"}` (Isolation's `FACE_US`). Never his back to us while he speaks.
+
+**A screen that warms up** (`object.screen_feed.power_on`; the Security Hub's monitors, `first_floor/security_hub.py`). A monitor whose feed starts when a flag is set comes on like a real tube: a thin bright line, static (`static`: a sheet, frames in one row), then the room fades in, over `seconds` (1.4 by default). Play the power-on sound in the same beat that sets the flag. A screen already on when he walks in just shows. SCENARIO_SCHEMA → Monitors on the wall.
+
+**A fair hunt** (the hunter drone, `first_floor/shared.py`): `warn_seconds` 6 to 9 with a `warn_message`, a hiding spot whose Hand answers while it is near, the first catch forgiven through a flag, and a last-placed hint on `patrol_near`. The validator's fair-hunt lint checks all four.
+```json
+{ "id": "hunter_patrol", "period": 45, "warn_seconds": 9, "warn_message": "A low hum and the tick of jointed legs. Something is coming this way.",
+  "on_caught": [ { "type": "conditional_effect", "when": [ { "type": "flag_not", "flag": "drone_grace" } ],
+    "then": [ { "type": "set_flag", "flag": "drone_grace" }, { "type": "message", "text": "It reads me as a leaking specimen and moves on. That won't work twice." } ],
+    "else": [ { "type": "game_over", "result": "lose", "title": "Caught", "reason": "When the ticking starts, leave the room or hide (your old pod, the archive benches)." } ] } ] }
+```
+
+Sound belongs at the moment too: a death's own clip is declared where the death is written (`advkit.wiring.with_death_sound`, only once the clip exists), and a floor that sounds different gets its `walk_area.footsteps` from the generator (`wiring.set_footsteps`), never from a pass that patches the built file.
+
+### Object Sprites (Animated World Objects)
+
+```json
+{
+  "id": "spinning_globe",
+  "name": "Holographic Globe",
+  "description": "A slowly spinning hologram.",
+  "position": { "x": 400, "y": 300 },
+  "size": { "width": 100, "height": 120 },
+  "visual": { "color": "rgba(100, 200, 255, 0.2)", "label": "Globe" },
+  "initial_state": "active",
+  "initially_visible": true,
+  "sprite": {
+    "file": "sprites/globe.png",
+    "frame_width": 128,
+    "frame_height": 128,
+    "columns": 8,
+    "rows": 1,
+    "frame_rate": 4,
+    "scale": 1.5
+  },
+  "interactions": [ ... ]
+}
+```
+
+Object sprites are bottom-center anchored at the object's position, and the rendered sprite itself is the click target. `size` is only used by the editor for sprite objects (see `docs/ART_GUIDE.md` → Anchoring).
+
+### Writing the Words
+
+Text is most of what the player experiences. The house style (King's Quest V/VI, with lessons from playtesting):
+
+- **The character thinks out loud, in first person.** "Locked. Of course it's locked." not "You see a locked door." Short, wry, a little lighter than the situation. Death screens, hints and tutorial tips are the exception: they talk to the player.
+- **He only names what he knows.** No room names, device names or creature names before he has seen or learned them. A strange machine is "a cabinet humming like a fridge", until something tells him what it is. Use flags (`lab_visited`, `cat_seen`) to change a line once he knows.
+- **No English on alien or ancient things.** A screen on an alien ship shows glyphs and pictures; describe what they look like. A code he can read must be written in something he can read.
+- **Never name the verbs in a spoken line.** Not "HAND it to climb across": "I could climb across."
+- **Every clue survives the joke.** Lines can be funny, but the fact the player needs (the order of the dials, which pipe is hot) must still be plainly in the text.
+- **Every click answers.** LOOK, HAND and TALK on anything a player will try get their own line, even if it is "It's bolted down. Everything here is bolted down." So do the natural wrong-item tries: each early item on each big thing (Tilly's magnet and yo-yo on the door, the window and the chair got their own jokes in round 10; before that they fell to "My magnet isn't for that").
+- **The catch-alls speak in the hero's voice too.** Always write `setting.fallbacks`: a few lines each for hand, talk, move and use_item on things, for clicks on empty space (`empty`), and for clicking the hero (`self`: "That's me! Tilly."). Without them the engine's generic narrator answers ("You grasp at nothing."), which breaks the voice in every scenario. A place where the hero would answer differently (a spacewalk, a dream) gets its own `view.fallbacks`, which wins list by list; its `self` lines also answer clicks on the hero in a prologue, where empty clicks are otherwise silent.
+- **A clue is something to notice, not an answer to read.** The look line on a code clue says where to look ("four balloons in a row, like the buttons on his lock"), not the code itself; the explicit answer belongs in the last hint.
+- **Deaths have bite and a hint.** Sierra-style: a punchline title, then a `reason` that tells the player, kindly, what they should have done ("Maybe find out where that hum is coming from before grabbing it.").
+- **Don't repeat a joke's shape.** Two "Even SHE…" punchlines about the cat within a minute flatten both: vary the second ("Biscuit opens her eyes, looks at me, and closes them again. Very slowly.").
+- **Keep the story consistent.** One backstory, one name per thing, and nothing that contradicts what an earlier room said. Re-read the whole script once at the end.
+
+### Sound and Voices
+
+- **Room sound**: `setting.ambient_audio` (a default) and view `ambient_audio` (per room; `[]` is silence). Tracks fade between rooms by themselves. `setting.music` carries across rooms; view `enter_sound` plays on arrival.
+- **Effects**: `setting.sounds` keys (`item_pickup`, `combine`, `death`, `win`, `room_transition`, plus your own) played by `play_sound`; a `game_over` takes its own `sound`.
+- **Voiced lines**: a `message` with `voice` (a clip path). `style: "radio"`, `"comms"` or `"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken` moves the character's mouth (default: lines with a quotation mark); `lock_input: true` makes clicks wait until a line the player must hear has played.
+- **Making voices** (ElevenLabs through the connector, not an API key): give each line an acting cue ("deadpan, under his breath"), make one take per line, and try a small set before a big batch, because credits run out fast. **Install with `advkit.voice`**: list the takes in a takes file (`take`, `clip`, exact `text`) and run `python3 tools/advkit/voice.py scripts/voice_takes.json`; it trims the silence, masters to -16 LUFS (measure, gain, limiter, then re-measure and re-gain until within ±0.5 LU: `voice.level`; one pass left Isolation's short takes up to 2 LU under the table's floor) and writes `audio/voice/voices.json`. **Attach by exact text** in the generator (`voice.attach(scenario, voices)`), so a reworded line goes unvoiced, never mis-voiced; the validator errors on a line whose clip was recorded for other words. **Lines that follow lines** go through `voice.talk(...)` (a `sequence` that waits for each clip). `voice.py --report scenario.json` prints what is voiced and what lost its voice (tools/advkit/README.md → Voices). Credit the voice service and any CC-licensed sound in `metadata.credits` and a `CREDITS.md`.
+- **Room beds from free recordings**: keep the original in `audio/source/` under its creator's name and number (`cough_owlstorm_151217.wav`) and build the bed in `scripts/make_audio.py` with ffmpeg. A one-shot such as a cough becomes "down the tier" with `highpass` and `lowpass` (duller, thinner), `aecho` (a concrete corridor) and `adelay` to place it in a 30 to 60 s loop. Pitch-shift a second copy so it doesn't repeat exactly, lay it over quiet room tone, fade the loop's ends and master the bed by measuring, applying the gain and limiting (`advkit.audio.master(src, dst, -20)`, or `tools/sfx.py`'s mastering): ffmpeg's one-pass `loudnorm` misses by up to 9 dB on short clips. Levels: the loudness table below. Credit the recording in `metadata.credits` and `audio/CREDITS.md`, even CC0.
+- **No audio yet** is fine: leave the fields out. Name a clip only once it exists (the validator errors on missing files).
+
+**The loudness table** (the one source; every other doc points here; `tools/advkit/audio.py` `TARGETS`). "Heard" is
+the file's loudness plus the gain the player plays it at (20 x log10 of the volume). A level is right when it is right
+as heard: Tilly's rain bed was mastered "right" at -30 and nobody could hear it under music played at 0.2.
+
+| Role | Master the file to | The player plays it at | Heard (checked) |
+| --- | --- | --- | --- |
+| Voice | -16 LUFS | 0.9 | -18 to -15.5 |
+| Radio or comms line | -25.5 | 0.9 | -28 to -24 |
+| Effect (`play_sound`, `setting.sounds`, keypad keys) | about -18 (-23 to -15) | 0.5 | -29 to -21 |
+| Room bed | about -20 alone, about -30 under music | 0.35 | -40 to -28 |
+| Music | -20 to -26 | `music_volume` (default 0.3; about 0.2 to 0.35) | -38 to -28 |
+| Footsteps | -24 (`sfx.save_short`) | their `volume` (0.2 to 0.5) | -42 to -27 (keep steps under everything; the owner halved The Harvest's as too loud) |
+
+Check it: `python3 tools/advkit/audio.py --check scenario.json` measures every sound the game plays and exits 1 when
+one is off the table (put it in `make.py check`, as Tilly does).
+
+**A bed under music starts at the table's under-music level** (about -30), and when the owner judges it, offer two levels in one ask (an A and a B clip, say -25 and -22), not one level per round. Tilly's rain went -30 (unheard), -22, -19 and back to -25 LUFS (heard -34, the owner's call) over four rounds that one A/B ask would have settled.
+
+**A voiced hero moves her mouth.** Which way depends on the hero:
+- **A painted hero, or any face big enough to read** (Tilly): a 4-shape talking sheet blended onto the idle frame and cut down to `talk_overlay` mouth patches (The Showcase Recipe → Talking; `advkit.sprites.talk_overlay`). Never the drawn oval mouth on a painted face: it reads as a smudge.
+- **A small pixel-art hero** (a face a few game pixels across, Isolation's Gus): `mouth` points on the `idle` and `walk` sets (one point per frame column, in frame pixels, at the middle of the closed mouth, plus `width` and `open`): the engine opens a small dark mouth there with the voice's loudness, no art needed. Draw the points on a copy of the sheet and look before you ship them.
+
+Set `character.lip_sync: "always"` when the hero narrates out loud (most first-person heroes); the default moves it only for lines in quotation marks.
+
+
+### Music and Effects From Code
+
+A builder rarely has a composer or a sound library on day one. Don't ship a silent game: **write the stand-ins as code**. Real recordings can replace them later, file by file, at the same paths. Two repo tools do the work. Both need Python 3 with NumPy, and ffmpeg.
+
+**Music: `tools/chiptune.py` renders a song written as JSON.** Its voices are AdLib-style two-operator FM: `bass`, `pluck`, `harmonica`, `lead`, `brass`, `organ`, `pad` and `bell`, plus the drums `kick`, `snare`, `brush` and `hihat`. Keep one file per cue in `audio/songs/`:
+
+```json
+{
+  "_about": "Cell by day: a slow, lonely bass line under a tired harmonica. A minor: Am Am F E | Am Dm E Am.",
+  "tempo": 80, "loop": true, "loudness": -22,
+  "tracks": [
+    { "voice": "bass", "volume": 0.9, "repeat": 2,
+      "notes": "A1:1 E2:1 A2:1 E2:1 | A1:1 E2:1 A2:1 G2:1 | F1:1 C2:1 F2:1 C2:1 | E1:1 B1:1 E2:1 G#1:1 | A1:1 E2:1 A2:1 E2:1 | D2:1 A2:1 D2:1 F2:1 | E1:1 B1:1 E2:1 B1:1 | A1:2 E1:2" },
+    { "voice": "pad", "volume": 0.22, "repeat": 2,
+      "notes": "A3+C4+E4:4 A3+C4+E4:4 F3+A3+C4:4 E3+G#3+B3:4 A3+C4+E4:4 D3+F3+A3:4 E3+G#3+B3:4 A3+C4+E4:4" },
+    { "voice": "harmonica", "volume": 0.5, "pan": 0.2,
+      "notes": "r:32 | r:2 E4:1 A4:1 | C5:2 B4:1 A4:1 | A4:3 r:1 | G#4:2 E4:2 | r:1 E4:1 A4:1 B4:1 | C5:1 D5:1 C5:1 A4:1 | B4:2 G#4:2 | A4:3 r:1" }
+  ]
+}
+```
+
+```bash
+python3 tools/chiptune.py scenarios/<id>/audio/songs/music_cell.json scenarios/<id>/audio/music_cell.mp3
+```
+
+Notes are written `pitch:beats`. `r` is a rest, `x` is a drum hit, `A3+C4+E4` is a chord, and `|` only marks bars for reading. The tool wraps ringing notes round the loop's seam, and sets the loudness exactly (measured, then a gain and a limiter).
+
+How to write a cue that works:
+- **Start from a chord progression of eight bars**, one chord per bar: `Am Am F E | Am Dm E Am` (lonely), `C Am F G` (hopeful), `Am F Dm E` sped up (danger). Every track adds up to the same number of beats.
+- **Bass:** the chord's root on the beat, with the fifth and the octave between.
+- **Pad:** the chord itself as a held note, quietly (volume 0.15 to 0.25).
+- **Melody:** use chord tones on the strong beats and leave rests, so a melody has room to breathe. Bring it in on the second pass (`r:32` first), so the loop doesn't wear out.
+- **Moods:**
+
+  | Mood | Tempo | Instruments |
+  | --- | --- | --- |
+  | Lonely | 70 to 85 | bass, pad, harmonica or lead |
+  | At night | half tempo | bass and one high held note |
+  | Hope | 90 to 100, major key | a `brush` snare on beats 2 and 4 |
+  | Chase | 130 to 150 | bass in eighth notes, `hihat` eighths, `kick` and `snare` |
+  | Win jingle | | 4 to 8 beats with `"loop": false`: a brass arpeggio up to a held tonic, a `bell` on top |
+
+- **One theme for the whole game.** Write it once, then vary it per room (speed, key, instruments), so the score holds together.
+- **Loudness:** music under room sound sits at -22 to -26 LUFS, the win jingle at -16. Set `setting.music` (the default) and view `music` (per room; the same file carries on between rooms without restarting), with `music_volume` about 0.35.
+- **You can't hear it, so check it.** Look at a spectrogram (`ffmpeg -i x.mp3 -lavfi showspectrumpic=s=1200x400:fscale=log:stop=2000 spec.png`) to see the notes. Measure the loudness with `chiptune.loudness(path)`. Then ask the human to listen, and change notes rather than adding layers.
+
+**Effects and room beds: `tools/sfx.py` is a library of recipes.**
+- **Effects:**
+  - `clank()`: slot, latch, tray.
+  - `slam()`: heavy door.
+  - `knock()`: pipes, a wall.
+  - `flush()`, `rasp()` (a saw), `buzz()` (a drone or motor going over), `servo()` (a camera or machine turning), `snap()` (a lock giving) and `drip()`.
+  - `chime()`: pickup.
+  - `brass(notes)`: a score sting going up, a death sting going down, with `vib=`.
+- **Beds:** `hum()`, `wind()`, `hiss()`, `throb()`, `fan()` and `running_water()`.
+- **Putting a bed together:**
+  - `at(sound, start, loop_secs, gain, far=True)` places a one-shot in a loop and wraps it round the seam. `far=True` puts it down a corridor.
+  - `bed()` sums the layers.
+  - `load(path, start, end, pitch)` brings in part of a real recording.
+  - `save(x, path, lufs, loop)` masters it: effects at about -18 LUFS, beds at -30 under music (about -20 in a room with no music; Sound and Voices has the targets).
+
+A scenario's `scripts/make_audio.py` is a short list of these calls. Isolation's (`scenarios/isolation/scripts/make_audio.py`) builds six room beds, eleven effects and five music cues in 25 seconds:
+
+```python
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
+import sfx
+L = 45
+rattle = sfx.load('audio/source/fence_rattle_fartmuffin_571421.mp3', 0.1, 3.2)    # a real CC0 recording, first 3 s
+sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 6, L, gain=0.9)]), 'audio/ambient_yard.mp3', lufs=-30, loop=True)
+sfx.save(sfx.clank(), 'audio/slot_clank.mp3', lufs=-18)
+```
+
+**Wire effects to their moments from the generator, not by hand.** Tag the moment where you write it, `M("I flush. It roars…", sfx="flush")` or `SHOW("drone", sfx="drone_buzz")`, and let the helper add the `play_sound` effect. Isolation started with a cue table that matched words in the text (`says("I flush.")`); it works, but rewording a line silently drops its sound. If you use a table, print every cue that matched nothing on each build. A cycle's phases take a `sound` too (a camera's motor on every turn).
+
+**What a game needs**, room by room: a bed for every view, so no room is silent. Then the moments the player causes (doors, the thing that changes), pickup, score, death and win (`setting.sounds`: `item_pickup`, `score`, `death`, `win`), and one music cue per mood. Write the list into the runbook doc with what is real and what is still a stand-in.
+
+---
+
+## 5. Coordinate System
+
+### The 960×720 Space
+
+All positions in the JSON use a **960×720 coordinate space**. Origin is top-left (0,0).
+
+- Object `position` = **top-left corner** of the clickable hotspot box
+- Character `x, y` = **bottom-center** of the sprite (feet position)
+- The viewport renders at **960×540** pixels
+- Scaling: `SCALE_X = 1.0`, `SCALE_Y = 0.75`
+
+### Converting From Image Pixels to JSON Coordinates
+
+If your background image is 1920×1080:
+
+```
+json_x = image_pixel_x × (960 / 1920) = image_pixel_x × 0.5
+json_y = image_pixel_y × (720 / 1080) = image_pixel_y × 0.667
+```
+
+General formula:
+```
+json_x = image_pixel_x × (960 / IMAGE_WIDTH)
+json_y = image_pixel_y × (720 / IMAGE_HEIGHT)
+```
+
+### Bounds Rule
+
+Every hotspot must fit inside the coordinate space:
+```
+position.x + size.width  ≤ 960
+position.y + size.height ≤ 720
+```
+
+### Positioning Workflow
+
+1. Open the background image in a viewer and note pixel coordinates of each interactive element
+2. Apply the conversion formula
+3. Run the dev server (`cd client && npm run dev`)
+4. Enable debug mode (the **Debug** button in the title bar, or open `http://localhost:5173/?debug`; `?dev` adds the dev panel) — shows colored hotspot outlines. `node tools/preview-hotspots.mjs <scenario.json> <view_id>` draws the same boxes on a PNG without running the game
+5. Adjust positions until hotspots align with the painted art
+6. Navigation hotspots should cover the visible doorway/passage in the art
+
+---
+
+## 6. Ambient Lighting (Optional)
+
+Add dynamic glow effects per view:
+
+```json
+{
+  "id": "lab",
+  "background_file": "backgrounds/lab.webp",
+  "objects": ["..."],
+  "ambient_lighting": {
+    "lights": [
+      {
+        "x": 0.5, "y": 0.3,
+        "radius": 0.2,
+        "color": [0, 255, 100],
+        "pulse_speed": 1.5,
+        "pulse_amount": 0.3,
+        "alpha": 0.15
+      }
+    ],
+    "flicker": true
+  }
+}
+```
+
+- `x, y` are normalized (0-1), NOT 960×720 coordinates
+- `radius` is a fraction of the viewport's larger side (0.1–0.3 is typical)
+- `color` is [R, G, B] (0-255)
+- `pulse_speed`: oscillation frequency (cycles per second)
+- `pulse_amount`: how deep the brightness pulse is (0-1)
+- `alpha`: base opacity of the light overlay
+- `phase` (optional): offset so lights don't pulse in sync
+- `pulse_speed` and `pulse_amount` are required on every light: a missing one turns into NaN and breaks the lighting canvas (`tools/validate-scenario.mjs` flags it)
+
+---
+
+## 7. Win and Lose Conditions
+
+```json
+"win_conditions": [
+  {
+    "id": "escaped",
+    "description": "You escaped the building!",
+    "conditions": [{ "type": "flag_is", "flag": "escaped", "value": "true" }]
+  }
+],
+"lose_conditions": [
+  {
+    "id": "caught",
+    "description": "The guard found you.",
+    "conditions": [{ "type": "flag_is", "flag": "caught", "value": "true" }]
+  }
+]
+```
+
+The engine checks these after every interaction (and after each `delay_then` batch). When one is met, the game shows a win/lose screen with the `description`. Win conditions are checked first. An entry without `conditions` is only documentation.
+
+The other way to end the game is a `game_over` effect on the action itself, which is usually clearer: `{ "type": "game_over", "result": "win", "title": "Free!", "reason": "You step out into the dawn." }`. `title` is the heading, `reason` the text under it, and an optional `sound` replaces `setting.sounds.death`. Every death should have a fair warning first (a LOOK that says it's dangerous) and its `reason` should hint at what to do instead.
+
+---
+
+## 8. Phases (Optional)
+
+Phases divide the game into stages that change world behavior:
+
+```json
+"phases": [
+  {
+    "id": "exploration",
+    "name": "Exploration",
+    "starts_when": [],
+    "on_enter": [
+      { "type": "message", "text": "You begin exploring the house." }
+    ]
+  },
+  {
+    "id": "escape",
+    "name": "Escape",
+    "starts_when": [{ "type": "flag_is", "flag": "alarm_triggered" }],
+    "on_enter": [
+      { "type": "message", "text": "Alarms blare! You need to get out NOW!" }
+    ],
+    "killer_overrides": {
+      "check_interval_seconds": 15,
+      "noise_threshold_investigate": 3
+    }
+  }
+]
+```
+
+The engine starts in the first phase and shows each phase's `ambient_text` while it is active. It does **not** evaluate `starts_when` yet, so move between phases explicitly with `{ "type": "advance_phase", "phase": "escape" }`. `killer_overrides` are for the planned killer AI.
+
+### The `set_character` Effect
+
+Dynamically change the character during gameplay:
+
+```json
+{ "type": "set_character", "sprite_set": "scared", "facing": "left" }
+```
+
+Useful for: changing pose after a scare, switching to a crawling animation in vents, showing a disguise.
+
+---
+
+## 9. Design Doc Format
+
+Create a `design.md` alongside your scenario.json. Structure it like this:
+
+```markdown
+# Scenario Title — Design Documentation
+
+## Story Synopsis
+[2-3 paragraphs: who is the player, where are they, what happened, what's at stake]
+
+## Act Structure (if multi-act)
+| Act | Name | Setting | Views | Duration |
+|-----|------|---------|-------|----------|
+
+## Image Descriptions & Generation Prompts
+
+### How to Use These Prompts
+[Brief tips for the AI image tool you're targeting]
+
+### View 1: `backgrounds/filename.webp` — [Description]
+> **Gemini Prompt**: `[complete ready-to-paste prompt following the formula]`
+
+### View 2: `backgrounds/filename.webp` — [Description]
+> **Gemini Prompt**: `[complete ready-to-paste prompt]`
+
+[... one entry per background]
+```
+
+The key is that every background image has a **ready-to-paste prompt** in the design doc. This makes regenerating or improving images trivial — just copy the prompt and paste into Gemini.
+
+---
+
+## 10. Registration & Testing
+
+### Register Your Scenario
+
+Add your scenario's folder name to `scenarios/manifest.json`:
+
+```json
+["the-harvest", "my-new-scenario"]
+```
+
+### Run and Test
+
+```bash
+cd client
+npm install      # First time only
+npm run dev      # Start dev server at http://localhost:5173
+```
+
+Select your scenario from the picker and play through (with only one ID in the manifest it launches straight away). Hot-reload is active — edit JSON, save, refresh.
+
+### Debug Mode
+
+Click **Debug** in the title bar (or add `?debug` to the URL; `?dev` also opens the dev panel and skips the intro) to toggle debug mode:
+- Shows colored outlines on all hotspot boxes
+- Gold borders = regular objects
+- Red borders = navigation objects (blue on hover)
+- Essential for verifying hotspot alignment with background art
+
+`?view=<view_id>` starts the game in that view.
+
+### Type Check
+
+```bash
+cd client && npx tsc -b
+```
+
+### Validate and Prove Solvable
+
+```bash
+node tools/validate-scenario.mjs scenarios/my-scenario/scenario.json
+node tools/softlock-search.mjs scenarios/my-scenario/scenario.json --goal win
+```
+
+Both take any path, so you can check a package before it is registered or while it lives outside `scenarios/`.
+
+The validator catches duplicate keys, `use_item` without `item`, object IDs used as item IDs, dangling references, missing assets, malformed lights, off-screen pickups and mis-ordered hints. It also catches the first-try mistakes reviews keep finding: a line whose voice was recorded for other words, a voiced line cut off by the next one, state changes inside a chained delay, a pixel-art game off its grid, and deaths in a game for young children (`metadata.audience: "young"`). The soft-lock search explores every reachable state with the real engine and reports any state from which the goal can't be reached.
+
+**The lint checks** (warnings, one module each in `tools/lint/`; each was a first-try mistake a build made by hand):
+
+- **Unknown keys and types.** A key the engine doesn't read (`"walkarea"`, `walk_to` on a view, The Harvest's `room_animation`) or an effect or condition `type` it has no case for does nothing, silently: the warning names the node, says "did you mean …" and groups repeats. The known keys come from `client/src/engine/types.ts` (`tools/schema-keys.json`; after changing types.ts run `node tools/lint/schema-keys.mjs`, and the test fails until you do). Keys only a tool reads (`edge_ok`, `metadata.audience`) are listed in `tools/lint/schema-keys.mjs`.
+- **Exits answer the same verbs.** Players learn doors in the first room. A door that walks through on Hand only, or answers Move only under some conditions (no unconditional Move with a line of its own, "It's locked.") while the others always do, is flagged. A Hand that asks first or changes the story (sleeping in a bunk) is an action, not a door.
+- **A fair hunt** (Ground Rule 18). For every room a patrol sweeps: a hiding spot that answers it (a Hand whose `when` has `patrol_near` on this patrol, first on the object, running `start_hiding`) or a Move out to a room it isn't in by then (its timing is checked), a stop's `safe_when` or a sensing stop; `warn_seconds` of 6 or more; a view hint whose `when` has `patrol_near` (the danger first); and no `game_over` straight in `on_caught` (let the first catch go, like The Harvest's `drone_grace`).
+- **Names the hero can't know yet** (opt-in). `"metadata": {"lint": {"reveals": {"Curator": "curator_glimpsed"}}}`: every line that names the Curator must sit on a path that makes `curator_glimpsed` certain (its `when`, a `conditional_effect`, a choice's `when`, a `set_flag` before it, or every way into its room). The line that introduces the name sets the flag first.
+- **A pose fits where it plays.** A `play_pose` sprite more than 20% off the hero's height where he stands (frame_height × scale against his, times the floor's depth at the `walk_to`), or anchored more than 30 units from the `walk_to` (first and last steps), makes him grow or jump. Check it by eye with `preview-hotspots.mjs --pose`.
+- **Look ranges, across the board** (`tools/lint/look-range.mjs`, quiet until the scenario uses `look_range`). A small detail (60 units or less on both sides) that answers Look in a walking room with no range, a big thing (320 on a side, or a quarter of the picture) that inherits a default, and a range the engine ignores (an exit, `walk_to: false`, only in close-ups).
+
+**The checks to run before a first look** (none needs eyes except the last; put them in the scenario's `make.py check`):
+
+```bash
+node tools/validate-scenario.mjs <scenario.json> --showcase     # + the showcase bar: fallbacks, sounds, music, moving things, lights, card, voiced win and payoffs; runs check-pixel-art.py and audio.py --check (errors)
+node tools/softlock-search.mjs <scenario.json> --goal win      # or in milestones (below)
+python3 tools/advkit/voice.py --report <scenario.json>          # what is voiced; 0 reworded since recording
+python3 tools/check-pixel-art.py <scenario.json>               # pixel-art games: every picture in whole, hard game pixels
+node tools/preview-hotspots.mjs <scenario.json> <view> --check --mask <floor mask> --clean --ghosts   # every walking room
+node tools/check-docs.mjs                                       # when you changed a guide: no retired facts left
+```
+
+`--showcase` warnings are the Ground Rules as checks (6, 13, 15, 18): every one is a thing a reviewer marked down. Fix them or say in the design doc why they don't apply. It also runs the two media checks a screenshot can't make, and their failures are **errors**, so a green showcase gate means they pass: `tools/check-pixel-art.py` in a pixel-art game (Isolation's ending marsh once shipped at 64% flat blocks past a green validator) and `tools/advkit/audio.py --check` (every sound on the loudness table as heard; about a minute). `--no-media` skips them for a quick run. It also prints **the Showcase Recipe as a checklist** (`tools/lint/showcase-checklist.mjs`): pass or fail for every recipe item a machine can check (the opening, poses, idle, an even-cycle walk and talk sets, a look range on small details, a floor mask for every walking view, a Hand on a person or creature that answers with a line plus a sound or pose, mouths for `lip_sync`, a keypad's `reference.when`, the points, the voiced walk-out win (a `traverse` that leaves into the win), music, footsteps, chimes, CC BY credits, the card, the cover and its hover loop; each fail is also a warning), and the items only eyes and ears can judge (contact, the win card against its painting, painted facts, footsteps against the floor, the combination left to the player, the voiced winning route) with how to check each, which become the tour's `expect` stops.
+
+**Dialogue is only what people say (owner, Dec 2026).** A line someone speaks holds only their words, with `message.speaker` set (and their portrait where one exists): never `"Suit yourself." His keys jingle off down the tier.` but `"Suit yourself."` and a sound (keys, a lock, a lighter, a slot clank). What the narration carried goes into the sound, the speaker's own words, or (rarely) a separate short line from the hero. Gus's first-person narration and reported speech in his own voice ("From next door," he said) are fine; so are notes read out. Record each speaker's part as its own take (`voice_cues.json` parts), so a line can later lose its narration by rebuilding the clip from the speaker's takes alone, with no new recording (Isolation's install_voice.py; `start`/`end` trim a take, found with `ffmpeg -af silencedetect`). It also keeps the hero's mouth still on other people's lines (`heroMouthMoves`: a `speaker` or portrait that isn't `character.name`).
+
+**Portraits say who is talking.** In a game that shows portraits, the validator warns on a speaker (a line's `speaker`, else its portrait's `name`) who has a portrait on some lines and not others, or none while the others have one (Ruiz talked bare while Preacher, Kroll and Dunleavy had faces). The hero, a tannoy or a narrator may speak unseen by design: list them in `metadata.lint.no_portrait` (`["Gus"]`).
+
+**Faces big enough to read; one character, one description.** A sprite that is a character's face (its id or name has the word "face") under about 24 units tall or wide warns unless every line that character speaks has a portrait (ART_GUIDE → Pixel-Art Games). And once a character's look is settled by its sprite and its first lines, declare what no line may say about it: `metadata.lint.characters: {"keth": {"names": ["Keth-Vari"], "objects": ["caged_prisoner"], "forbid": ["four-armed", "four hands"]}}` (The Harvest's Keth-Vari is drawn with two long hands upstairs and was "four-armed" in the Warren). Declare it in the generator that writes `metadata`.
+
+**Sprites are lit like their room.** A figure painted in daylight and dropped into a moonlit cell or a dark vent looks pasted on (The Harvest, round 7: only the Art Director's eye caught it). The validator compares every sprite, and the hero over each floor, with the painting around it through the room's `sprite_filter` (or the sprite's `filter`), and warns when it is more than half again as bright or carries the opposite colour cast, one warning per picture with the rooms it happens in. Fix it with the view's `sprite_filter` (`"brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)"` for moonlight), or `filter: "none"` on something that gives off its own light.
+
+**Tour stops prove their moment.** In `tour.json`, a stop named `death-*`, `pose-*` or `win-*` (or with `"kind"`) carries an `expect`: `"game_over": "lose"` and a `"reason"` substring for a death, `"game_over": "win"` for the win, `"pose"` and `"heroes": 1` for a pose (`heroes` counts the character unless he hides plus every pose of his that shows; `"hero_match": "^gus_"` names poses the engine can't know, shown with `show_object`). Without one the tour fails (`--lenient` only warns). A `line` must be said by the stop itself: one left on screen from the load doesn't count. Isolation's round 8 tour passed with a refusal line where a death should be and a double Gus; these catch both. **Stage any state and wait until it shows**: `"dev_skip": N` starts the stop from a milestone, and `"wait_for": "sprite:<object>"` (or `"widget"`, `"dialogue"`, `"closeup"`, `"game_over"`) waits until it is drawn before the shot; every `visible` or `pose` id with a sprite must be drawn in the picture, not only shown by the engine (The Harvest's round 9 shots missed the cat, the drone, the keypad and a death card while the tour reported nothing). The tour is your eyes: a stop that can't prove its picture doesn't count.
+
+**Goals.** `--goal win` (any winning `game_over` effect, or a `win_conditions` entry whose conditions hold) is the one to use. For part of a game: `state:<object>=<state>`, `state:<object>!=<state>`, `flag:<flag>=<value>`, `item:<item>`, `view:<view id prefix>`. Every `game_over` ends a path, so a flag set in the same effects as a win can never be the goal: use `win`. Read the output as: `start state can win: YES`, `SOFT-LOCKED states: 0`, and the shortest win (the action list) as a sanity check of your puzzle chain.
+
+**Big games.** The search stores each state in a few dozen bytes and goes layer by layer: a one-way flag, state, visibility or item (only ever set one way) can never be undone, so once every state with N of them done has been expanded, none can be reached again and that layer's visited set is freed. The result is exactly that of a plain search (every move is checked; a variable caught going back is dropped and the search restarts without it). Progress goes to stderr every million states, and the last line gives the time and peak memory. It stops at 2,000,000 states by default and then says `CAPPED` (only a lower bound: "start state can win: NO" may just mean it ran out of room), so raise the cap for a bigger game: `node --max-old-space-size=12000 tools/softlock-search.mjs … --goal win --max 400000000`. Memory is rarely the limit now (about 100 bytes per state); time is (a few thousand states a second). About two dozen independent pickups multiply the orders a player can do things in, so a four-room game can run to tens of millions of states.
+
+**Prove a big game in milestones, with one command,** when the whole search takes too long:
+1. **Pick milestones at one-way flags** that the rest of the game depends on: the kite read, the order sent, drop day.
+2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day, the room). It is also a testing shortcut in the game (only under `?dev`); `pack-scenario.mjs` leaves it out of the package, so it can stay. A shortcut with no effects stands for the start.
+   **Ship a player password at each milestone too** (`setting.passwords`, SCENARIO_SCHEMA → Passwords): the owner asked for SNES-style codes in every scenario, so a player can start again from any milestone he has reached. One entry per milestone: `id`, a `title` in the game's voice, a themed `code` (4-12 of A-Z and 2-9, no 0 or 1: Isolation `TIN CUP`, Tilly `PEPPER`, The Harvest `KHAR 24`), `from_dev_skip: N` (or the shortcut's effects copied without its "(testing only)" messages), the points earned by then as `add_score` with their ids, and a `reveal_when` (the flag that marks the milestone) so the game shows the code when he gets there. A one-room game with no shortcuts gets codes too: replay the shortest win in the engine and read the state back (flags, object states, shown and hidden objects, glints off, scores by id). Prove each code's state: `--from-password <id> --goal win` (or the milestone segment it copies), and put the cheap ones in `make.py prove`. The validator warns when a game has milestones but no passwords.
+3. **Run `--milestones`.** It puts the shortcuts in play order (a shortcut whose state already holds more of the others' flags comes later; say the order with `--order start,2,1,0` when the guess is wrong, as for The Harvest, whose shortcuts cover the first floor and the maze separately), then searches each segment on its own: from one shortcut to **the state of the next** (`--goal skip:N`: every flag, object state and item that shortcut sets, in its room), and from the last one to `--goal` (default `win`). It prints one table (states, soft-locked, exhaustive, shortest route, seconds, MB per million states) and exits 1 if any segment soft-locks or can't reach its goal, naming the goal facts no explored state ever reached. Each segment runs in its own process with the same heap and options (`--views`, `--exclude`, `--max`, `--ignore-meters`), `--jobs 2` runs two at once.
+
+```bash
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
+node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6 --ignore-meters \
+  --milestones --order 3,4,5 --goal view:act1_ventilation_shaft
+```
+
+**Design the shortcuts so each segment stays under about 2 million states.** A state costs about 300 MB per million in memory in a small segment, but up to about 750 MB per million at the peak of a big day-loop segment (Isolation's 5.7 million-state segments peaked at 4.35 GB; the table prints it per segment), and the search runs one to a few thousand states a second, so 2 million is ten to thirty minutes and a couple of GB. Give every segment a heap with room above its measured peak: one that ends within 5% of `--max-old-space-size` is one game change away from running out. What makes a segment big is the number of independent things a player can do in any order in it: every free pickup or one-way flag doubles it. So put a shortcut after each cluster of about eight to ten free pickups or flags, and right after a choke point (a door that opens once, a trade, a new day). The shortcut's state is the next segment's goal, so set only what a player must have by then: an extra flag or item you add "to be safe" becomes something the previous segment has to prove a player can reach (and a flag only the shortcut ever sets is left out with a note). If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut, then re-run. Put the command in `scripts/make.py prove`, so re-proving after a puzzle change is one command. `--no-layers` turns the layering off (same answer, more memory; useful only to cross-check).
+
+**A day loop needs more than shortcuts.** In a game where the clock or a schedule flag cycles (Isolation's `time` and `sched`: morning, yard, chow, night), every free pickup and one-way flag combines with every hour of every day, and a segment keeps every state in which its goal is not yet met: whatever the player may still put off stays open. Isolation shows the limit. Splitting the start → the kite read at "met Preacher" (a goal three actions in) left both halves over 15 million states, because Preacher can be met on day five after everything else; a first-night split does nothing there, since the kite can be read on the first morning. What did work: (1) gate the makings on knowing the plan (the soap, hair and mirror wait for Preacher's answer: "I've got no use for one. Yet."), which is fair play and cuts whole branches; (2) put shortcuts after a forced turn of the clock that closes the earlier rooms' work (the night after the shower day: 2.5 million, exhaustive); (3) make every shortcut **route-neutral**: a milestone holding the stamps (the radio back to Shoes) made every state on the Ruiz route (the radio to Ruiz) count as soft-locked, 1.6 million false alarms; the shortcut after the bribe ("bribed", which both routes reach) proves clean. Report a capped segment as "bounded, not proved", never as proved, and say what keeps it open. (4) let the search's exact reductions do the rest: a warning or first line the player may or may not have heard yet, and a conversation in progress, are not kept as states (folded first-time flags, inlined dialogues), and a flag, state or item nothing can ask about any more (Preacher's cover once the grille is cut, a per-day flag until the night sets it again) is fixed to one value (retired variables; `--no-fold`, `--no-inline`, `--no-retire` cross-check them). The clock itself is never merged: two days are never equivalent move for move, so no exact reduction can drop them; keep the per-day flags few and reset them all in the move that turns the day, and gate work on the plan, which is what shrinks a day loop. With them every one of Isolation's six segments is exhaustive (Dec 5 2026, the biggest 5.75 million states, about an hour each: the game grew from 1.8 million since Dec 4, so its cap went to 8 million with a 6 GB heap): the whole game proved with 0 soft-locked states. (5) The search also skips running a move again where it commutes with the move that reached the state (partial-order reduction, on by default; the engine's reads and writes are recorded as each move runs): taking the spoon and reading the kite in either order is run once. It keeps every state (so it is exact, and the state count is the same), but about half the moves aren't run: Isolation's segments run 22-35% faster. It doesn't make a day loop smaller, so shortcuts and the design rules above still decide whether a segment fits; `--check-por` runs the skipped moves too and stops on any mismatch, if you ever doubt it.
+
+**A proof bigger than one run.** Isolation's proof takes about 2.5 hours, longer than an agent's turn. Four options keep a big proof inside a run, and keep it honest:
+
+1. **Cache what is already proven: `--milestones --cache <file>`.** Each segment is keyed by a logic fingerprint: the scenario without what no move can depend on (sprites' pictures, positions, floors, lighting, music, cards; words, voices, names and sound ids kept only as "the same as / different from" each other), plus the engine's source files, the search tool itself, the segment's two shortcuts and the options that change what is proved. A segment that matches a past exhaustive, soft-lock-free pass prints `cached (proved <date>)` instead of running; a miss says what changed (`logic`, `engine`, `tool`, `start`, `goal`, `options`). So rewording lines, recording voices or repainting a room re-proves nothing; touching a condition or an effect re-proves every segment (the fingerprint can't tell which segments a change reaches, so it doesn't guess). Keep the file next to the scenario and commit it (`scenarios/isolation/scripts/proof-cache.json`, which `make.py prove` passes). `--hint-trail` doesn't use the cache (every trail needs its search).
+2. **Stop cleanly: `--time-budget <seconds>`** (per segment). A segment out of time reports like a capped one (`OUT OF TIME`, a lower bound, `ok so far (out of time)` in the table) and writes its stats to `--summary-json` (states, expanded, frontier, layers, states per second); `--milestones` exits 3 when a segment ran out of time and none failed. Run the long segments in the background (`run_in_background`), each with a budget that ends before your run does. **It can't resume**: the graph isn't saved, so a stopped segment starts over next time (`--resume` says so). If one segment never fits, split it with a shortcut (point 4).
+3. **Profile before raising `--max`: `--profile`** prints the ten variables with the most distinct values among the stored states (`flag:chow_left 4 values`, `view 7 values`) and the pairs that multiply most (`flag:chow_left × state:vent_grille: 16 combinations of 4 × 4`), and saves all of them in `--summary-json`. **`--compare <older summary.json>`** says which variables grew since then (a whole `--milestones` summary compares segment by segment). **Never raise a cap without naming the variable that grew** and why the game needs it: Isolation's segments went from 1.8 to 5.7 million states between Dec 4 and Dec 5 and the cap was raised, but nobody named what grew. A new free pickup or a per-day flag that isn't reset with the clock is usually the answer, and a design fix (gate it on the plan, reset it with the day) is better than a bigger cap.
+4. **Write the next shortcut from the search: `--goal <g> --emit-skip "<label>"`.** It prints a `setting.dev_skip` entry (one effect a line) setting every tracked variable that holds the same value in every reachable state where the goal is first met, so it is route-neutral by construction. It lists what it left out: route-specific variables (with the values seen: those are the choices a later segment must still allow), retired ones, folded first-time flags, and flags and items outside the search (the goal doesn't depend on them, so only the shortest route's values are known: add the ones the next segment needs). Declare the result in the generator, never by hand in the built JSON. `--emit-route <file>` writes the shortest route to the goal as `tools/playthrough` route.json steps (a starting point for `play.cjs`; with `--from-dev-skip` it starts mid-game, and `--fair-keypads` makes it read the clue first).
+
+```bash
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 \
+  --max 8000000 --jobs 2 --cache scenarios/isolation/scripts/proof-cache.json --time-budget 3000 --profile --summary-json /tmp/iso-proof.json
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones … --compare /tmp/iso-proof-old.json
+node tools/softlock-search.mjs scenarios/isolation/scenario.json --from-dev-skip --dev-skip 0 --goal view:chase --emit-skip "Skip: the chase"
+```
+
+**Check the hint trail.** `--hint-trail [file]` replays the shortest win in a fresh engine and writes a markdown table: for each step, the room, the hint the engine shows at that moment (`getHint`: the last hint whose `when` holds, its nudge first) and the action taken. It warns where the hint is **off-route** (it names none of the objects, items or next room the route uses next), **stale** (the step changed the state, but the same hint still points at the work just done), or missing (**no hint** in a room on the route). With `--milestones` it writes one trail per segment. Each warning is a place a stuck player gets no help: reorder or add a conditional hint (last match wins), then re-run. The route is the shortest one, so a hint that names a different but valid next step can be flagged; read the table before changing a hint. With `--hint-trail` the search enters a keypad code only after its clue (`--fair-keypads`, found from the flags set where the code is shown, or `--clue pad=code_read=true`; `--guess-codes` turns it off), so the trail reads the clue the way a player must.
+
+```bash
+node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2 --hint-trail /tmp/isolation-hints.md
+```
+
+**A day loop keeps a multi-room game soft-lock free.** If rooms open only at certain times (a yard hour, shower day), make time a flag the player moves on (a bunk: lights out, then sleep to the next morning) and repeat the schedule, so every room and every pickup comes round again. Isolation does it with two flags, `time` and `sched`. Declare it with `advkit.scenario.DayLoop` (slots, a rotating schedule, flags put back each day, the status chip; tested to bring every slot-and-day gate round within one cycle): `when()` gates, `to()`/`sleep()`/`next()` move the clock, `bunk()` gives the clock-moving interactions, `gates()` each room's conditions and `status_entries()` the status chip's day plan; `day_loop()` returns all of them in one call (tools/advkit/README.md → A day loop). Isolation's generator declares its loop this way.
+
+**Keypads shortcut the shortest win.** The search already knows every code, so with a keypad its shortest win can go straight to the lock and skip the clue. To prove the clue is reachable, run it again with the clue's flag as the goal (`--goal flag:code_read=true`), or search with `--fair-keypads` (a code only after its clue). Don't gate the keypad on that flag just for the proof: a player who guesses the code should still get in.
+
+**What it does not see.** It tracks only what can affect the goal, so "deaths reachable" lists only deaths that touch the goal's flags, states and items: `deaths reachable (0)` next to a perfectly reachable death off the winning path is normal. Keypads: it tries the correct code, one wrong entry and walking away, so `on_fail` effects are explored (repeated wrong entries count too). Meters are part of its state (`--ignore-meters` leaves them out). Events run after every move as in the game, and whether each has fired is part of the state; an event that ends the game (an alarm) makes what its trigger reads count. Each event costs the state one bit, the one the engine reads: whether a `one_shot` event has fired, whether a repeatable one's trigger held after the last move. Patrols and pursuers are off, and cycles stay on their first phase, so playtest those in the browser. It cannot see screen positions: the validator warns on off-screen pickups, but only a look in the browser shows a hotspot hidden behind a sprite.
+
+### Common Mistakes
+
+| Mistake | Symptom | Fix |
+|---------|---------|-----|
+| Object ID not in view's `objects` array | Object doesn't appear | Add ID to the view |
+| `position.x + size.width > 960` | Object clipped or off-screen | Reduce position or size |
+| `set_view` references non-existent view ID | "View not found" error | Check view ID spelling |
+| `background_file` names a file that doesn't exist yet | Validator error, blank room | Leave `background_file` out until the painting exists (No Art Yet) |
+| `use_item` interaction without `"item"` field | Item use has no effect | Add `"item": "item_id"` |
+| Flag checked before it's set | Condition never true | Initialize in `flags` object |
+| Interaction order wrong | Wrong message shown | Most specific conditions first |
+| Closeup view missing `back_label` | Player stuck | Add `"back_label": "Step back"` |
+| Object ID used where an item ID belongs | `has_item` never true; validator error | Use the item's ID |
+| Unconditional hint listed after specific ones | Specific hints never show | Put the always-true hint first |
+| Meter drained by a repeatable action | Search reports soft-locked states | See Pressure and Timers: one-time drains, a refill, or a fair death |
+| `game_over` with `message` instead of `reason` | Death screen says only "Game over." | Use `title` and `reason` |
+| Second `sprite`/`shadow` key in one object | Your edit is ignored | Edit the existing block |
+
+---
+
+## 11. Complete Minimal Example
+
+This example shows the *structure* (two rooms, an item gate, a win). For tone and the patterns a one-room escape needs, copy the reference escape instead: this one uses the `response` shorthand and second-person lines, which Ground Rule 11 and Writing the Words replace with first-person `message` effects in a real scenario.
+
+A 3-room scenario with 1 puzzle, ready to extend. It validates and plays as written, without any art: add `"background_file": "backgrounds/room_a.webp"` (etc.) to each view once its painting exists.
+
+```json
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "template-scenario",
+    "title": "Template Scenario",
+    "description": "A starting template with 3 rooms and 1 puzzle.",
+    "author": "builder",
+    "difficulty": "easy",
+    "estimated_minutes": 5,
+    "tags": ["template"],
+    "version": "1.0"
+  },
+  "setting": {
+    "initial_view": "room_a",
+    "ambient_text": "A quiet house. Something feels wrong.",
+    "room_style": {
+      "background_color": "#1a1a2e",
+      "wall_color": "#16213e",
+      "floor_color": "#0f3460"
+    }
+  },
+  "views": [
+    {
+      "id": "room_a",
+      "name": "Entrance Hall",
+      "background_key": "room_a",
+      "objects": ["cabinet", "nav_to_room_b"]
+    },
+    {
+      "id": "room_b",
+      "name": "Study",
+      "background_key": "room_b",
+      "objects": ["desk", "locked_door", "nav_back_to_a"]
+    },
+    {
+      "id": "room_c",
+      "name": "Garden",
+      "background_key": "room_c",
+      "objects": ["gate"]
+    }
+  ],
+  "flags": {
+    "has_read_note": "false"
+  },
+  "items": [
+    {
+      "id": "brass_key",
+      "name": "Brass Key",
+      "description": "A small brass key with ornate teeth.",
+      "icon": "key",
+      "examine": [
+        { "verb": "look", "when": [], "then": [{ "type": "message", "text": "Engraved: 'Study'." }] }
+      ]
+    }
+  ],
+  "combinations": [],
+  "objects": [
+    {
+      "id": "cabinet",
+      "name": "Cabinet",
+      "description": "A tall wooden cabinet.",
+      "position": { "x": 150, "y": 200 },
+      "size": { "width": 120, "height": 250 },
+      "visual": { "color": "rgba(139, 90, 43, 0.3)", "label": "Cabinet" },
+      "initial_state": "closed",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "response": "A tall cabinet with a brass handle." },
+        {
+          "verb": "hand",
+          "when": [{ "type": "object_state", "object": "cabinet", "state": "closed" }],
+          "then": [
+            { "type": "message", "text": "You open the cabinet. A brass key falls out." },
+            { "type": "set_state", "object": "cabinet", "state": "open" },
+            { "type": "add_item", "item": "brass_key" }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [{ "type": "object_state", "object": "cabinet", "state": "open" }],
+          "then": [{ "type": "message", "text": "The cabinet is empty." }]
+        }
+      ]
+    },
+    {
+      "id": "nav_to_room_b",
+      "name": "Study Door",
+      "description": "A door to the study.",
+      "position": { "x": 700, "y": 200 },
+      "size": { "width": 100, "height": 300 },
+      "visual": { "color": "rgba(100, 150, 255, 0.15)", "label": "→ Study" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "move", "when": [], "then": [{ "type": "set_view", "view": "room_b" }] },
+        { "verb": "look", "response": "A door leading to the study." }
+      ]
+    },
+    {
+      "id": "nav_back_to_a",
+      "name": "Back to Hall",
+      "description": "The entrance hall.",
+      "position": { "x": 50, "y": 200 },
+      "size": { "width": 80, "height": 300 },
+      "visual": { "color": "rgba(100, 150, 255, 0.15)", "label": "← Hall" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "move", "when": [], "then": [{ "type": "set_view", "view": "room_a" }] },
+        { "verb": "look", "response": "The way back to the entrance hall." }
+      ]
+    },
+    {
+      "id": "desk",
+      "name": "Writing Desk",
+      "description": "A desk with scattered papers.",
+      "position": { "x": 400, "y": 350 },
+      "size": { "width": 180, "height": 120 },
+      "visual": { "color": "rgba(101, 67, 33, 0.3)", "label": "Desk" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "response": "Scattered papers. Nothing interesting." },
+        { "verb": "hand", "response": "You rifle through the papers. Just old bills." }
+      ]
+    },
+    {
+      "id": "locked_door",
+      "name": "Locked Door",
+      "description": "A door to the garden. Locked.",
+      "position": { "x": 750, "y": 200 },
+      "size": { "width": 100, "height": 300 },
+      "visual": { "color": "rgba(100, 150, 255, 0.15)", "label": "Garden?" },
+      "initial_state": "locked",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "move",
+          "when": [{ "type": "object_state", "object": "locked_door", "state": "unlocked" }],
+          "then": [{ "type": "set_view", "view": "room_c" }]
+        },
+        {
+          "verb": "move",
+          "when": [{ "type": "object_state", "object": "locked_door", "state": "locked" }],
+          "then": [{ "type": "message", "text": "The door won't budge. It's locked." }]
+        },
+        { "verb": "look", "response": "A door with a brass keyhole. Leads to the garden." },
+        {
+          "verb": "hand",
+          "when": [{ "type": "object_state", "object": "locked_door", "state": "locked" }],
+          "then": [{ "type": "message", "text": "Locked tight." }]
+        },
+        {
+          "verb": "use_item",
+          "item": "brass_key",
+          "when": [{ "type": "object_state", "object": "locked_door", "state": "locked" }],
+          "then": [
+            { "type": "message", "text": "Click! The key fits perfectly." },
+            { "type": "set_state", "object": "locked_door", "state": "unlocked" },
+            { "type": "remove_item", "item": "brass_key" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "name": "Garden Gate",
+      "description": "The gate to freedom.",
+      "position": { "x": 400, "y": 300 },
+      "size": { "width": 160, "height": 250 },
+      "visual": { "color": "rgba(100, 200, 100, 0.3)", "label": "Gate" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "response": "The garden gate. Sunlight beyond." },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            { "type": "game_over", "result": "win", "reason": "You push open the gate and step into the sunlight. You're free." }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## 12. Checklist — Scenario Package Completeness
+
+Before registering, verify:
+
+- [ ] The art list covers every object that visibly changes (taken, opened, broken) and at least two things that move (a character, a pet, a flame), not just the room paintings
+- [ ] Folder name matches `metadata.id`
+- [ ] Every `background_file` you name exists (leaving it out is fine while there's no art yet)
+- [ ] Every object referenced in a view's `objects[]` exists in the `objects` array
+- [ ] Every `set_view` target exists as a view ID
+- [ ] Every `add_item`/`remove_item`/`has_item` references an item in the `items` array
+- [ ] Every `use_item` interaction has a matching `"item"` field
+- [ ] All hotspots fit within bounds: `x + width ≤ 960`, `y + height ≤ 720`
+- [ ] All flags used in conditions are initialized in the `flags` object
+- [ ] Closeup sub-views have `back_label` so the player can return
+- [ ] Navigation is bidirectional — every room has a way back (unless intentionally one-way)
+- [ ] At least one `game_over` with `"result": "win"` exists (or `win_conditions`)
+- [ ] Every object has at least a `look` interaction
+- [ ] Scenario ID added to `scenarios/manifest.json`
+- [ ] `tools/validate-scenario.mjs` reports 0 errors and `tools/softlock-search.mjs` reports 0 soft-locked states
+- [ ] Design doc with image prompts exists at `design.md`
+- [ ] Every death has a warning first and a `reason` that hints at the way out
+- [ ] Every line is in the character's voice and names only what he has seen (Writing the Words)
+- [ ] With art: hotspots refitted to each painting (`preview-hotspots.mjs --image`), floors made from masks (`floors.floor_mask_from_painting` → `walk_area_from_mask`) and proved with `--check --mask --clean --ghosts`, and one walk through in the browser
+
+---
+
+## Beyond the Basics
+
+Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md section with the full fields and an example.
+
+| You want | Use | Schema section |
+|---|---|---|
+| A voiced line | `message` with `voice` (a clip path); `style: "radio"`/`"comms"`/`"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken: true` moves the player's mouth (default: a quotation mark in the text) | Effect Types |
+| A line the player must hear | `message` with a `voice` and `lock_input: true`: clicks wait until it has played | Effect Types |
+| An opening cinematic or a mid-game cutscene | `setting.intro_scenes`, `setting.cutscenes` + `play_cutscene` (a playable prologue: `setting.prologue`) | Intro Cinematic; Cutscenes and a playable prologue |
+| Walking around the room | `walk_area` (the floor outline), `walk_to` on objects, arrival spots on `set_view.at`, `look_range` on small details, `talk_range` for people, `interaction.in_place` while lying down, `traverse.from_here` for walk-outs | Walkable Areas, Look range, Talk range |
+| A part that goes with another (a body through the slot with the face at the window) | `object.visible_with`, `visible_when` | Objects |
+| An end card that tells what the player did | `game_over.epilogue` (card parts by condition) | Effect Types |
+| Who is talking, with a portrait | `message.speaker` + `setting.speakers` (`variants` by condition) | Portraits |
+| Music and room sound | `setting.ambient_audio`, view `ambient_audio` (`[]` = silence), `setting.music`, view `enter_sound`, `setting.sounds` + `play_sound` | Setting & Views |
+| A hunter on a schedule, a place to hide | `patrols` (with `setting.clock`), objects with `hiding_spot`, the `patrol_near` condition | Patrols and the game clock |
+| Breath, a candle, a countdown | `meters`, `meter_add`/`meter_set` | Meters |
+| A danger you can't see, behind the walls | `pursuers` | Pursuers |
+| Save points inside a hard section | `set_checkpoint` | Checkpoints |
+| Security cameras | view `cctv` | Security feeds |
+| A score | `add_score`, `setting.max_score` | Effect Types |
+| Testing shortcuts while you build | `setting.dev_skip` (left out of packages) | Testing shortcut |
+| Codes a player types to start at a milestone (SNES-style passwords) | `setting.passwords` (shipped; `from_dev_skip`, `reveal_when`) | Passwords |
+
+## References
+
+- **Full JSON Schema**: `docs/SCENARIO_SCHEMA.md` (every field documented)
+- **Architecture**: `docs/ARCHITECTURE.md` (engine internals, data flow diagrams)
+- **Builder Guide**: `ADVENTURE_BUILDER.md` (the builder's reference)
+- **Example Scenario**: `scenarios/the-harvest/` (the flagship: a playable prologue, voiced lines, patrols, meters, a keypad and a rhythm widget, a 180-screen vent maze)
+- **Reference one-room escape**: `.claude/skills/scenario-builder/examples/snowbound-observatory/` (scenario.json + design.md; built cold from this guide in 105 s, validated and proven winnable)
+- **Small examples**: `scenarios/tilly-and-the-attic-door/` (one room, for young players, generated by `scripts/build_scenario.py`) and `scenarios/isolation/` (a four-room pixel-art prison break; `FEATURES.md` maps each feature to its object and script)
+- **Sprite Splicing Tool**: `node tools/splice-sprites.mjs` (combine frames into sheets)

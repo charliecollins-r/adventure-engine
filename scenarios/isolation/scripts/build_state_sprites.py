@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""State sprites from the owner's mask edits (art Steps 6 to 10): the 'after' look of one spot.
+
+Each edit is read on its room's own pixel grid (advkit.pixgrid: one cell's centre per game pixel, never averaged,
+never resampled), then only the changed area is cut out as a sprite
+that the game shows when it happens (show_object), so the room keeps its original paint.
+Prints each sprite's object fields (position = bottom centre in the 960x720 space, scale 0.5).
+Run from the scenario folder after scripts/build_backgrounds.py.
+"""
+import os
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, phase, sample
+
+LOW, OUT = (480, 270), (1920, 1080)          # game pixels; the files are drawn 4x (scale 0.5 in the 960-wide stage)
+RAW = (1376, 768)
+# name: (room's raw picture, edit, box in raw 1376x768 pixels: everything Gemini changed there)
+# food_slot_open_empty is the slot without the tray: build_props.py puts the tray on it as food_slot_open.png
+EDITS = {
+    'grille_open': ('cell_night', 'grille_open_edit', (590, 440, 905, 640)),
+    'dummy_in_bunk': ('cell_night', 'dummy_edit', (75, 400, 525, 625)),
+    'mirror_gone': ('showers', 'mirror_gone_edit', (990, 150, 1110, 400)),
+    'food_slot_open_empty': ('cell_day', 'slot_open_edit', (1035, 335, 1250, 495)),
+    'gate_open': ('chase', 'gate_open_edit', (300, 120, 680, 700)),
+    'spoon_on_table': ('chow_hall', 'chow_spoon_before', (300, 548, 390, 592)),   # the painting before the spoon came out
+}
+# Keep only the pixels that changed (transparent elsewhere), and ignore anything Gemini painted in
+# these raw boxes outside the mask (the gate edit added a floor drain at the bottom left).
+CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)], 'grille_open': []}
+# ...but whole above this game-pixel row: the grille's hole and its frame are kept as painted (only the floor in front,
+# which Gemini re-toned a shade lighter and showed as a box at night, is cut down to the rubble)
+WHOLE_ABOVE = {'grille_open': 197}
+# ...and without the specks: Gemini re-tones single cells all around an edit, and each one that crosses the threshold
+# would show as a dark dot over the room. Pieces of the change smaller than this many cells are dropped.
+MIN_PIECE = {'gate_open': 12}
+
+_grids = {}
+def on_room_grid(room, rgb):
+    """rgb (a raw 1376x768 picture of the room) read on the room's own grid, exactly as build_backgrounds.py places
+    the room's cells on the 480x270 game grid: so a state sprite's pixels land on the room's pixels."""
+    if room not in _grids:
+        raw = np.asarray(Image.open(f'backgrounds/raw/{room}_raw.webp').convert('RGB'))
+        _grids[room] = grid_of(raw)
+    sx, sy, ox, oy = _grids[room]
+    # Gemini re-renders an edit, so its cells can sit a fraction of a cell off the room's: read the edit at its own
+    # cell centres (the phase nearest the room's), keeping the room's cell numbering
+    gray = rgb.astype(float).mean(2)
+    ex, ey = phase(gray, 1, sx), phase(gray, 0, sy)
+    ex -= round((ex - ox) / sx) * sx; ey -= round((ey - oy) / sy) * sy
+    c = sample(rgb, sx, sy, max(ex, 0), max(ey, 0))          # a cell centre just left of/above the edge: read at the edge
+    h, w = min(c.shape[0], LOW[1]), min(c.shape[1], LOW[0])
+    y0, x0 = (LOW[1] - h) // 2, (LOW[0] - w) // 2
+    out = np.zeros((LOW[1], LOW[0], 3), np.uint8)
+    out[y0:y0 + h, x0:x0 + w] = c[:h, :w]
+    to_game = lambda x, y: ((x - ox) / sx + x0, (y - oy) / sy + y0)   # raw pixel -> game pixel
+    return out, to_game
+
+def raw_of(path):
+    return np.asarray(Image.open(path).convert('RGB').crop((0, 0) + RAW))   # Gemini's edits are 1377 wide: crop, never resample
+
+for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
+    e, to_game = on_room_grid(room, raw_of(f'backgrounds/edits/{edit}.webp'))
+    gx0, gy0 = to_game(x0, y0); gx1, gy1 = to_game(x1, y1)
+    gx0, gy0, gx1, gy1 = int(np.floor(gx0)), int(np.floor(gy0)), int(np.ceil(gx1)), int(np.ceil(gy1))
+    alpha = np.full(e.shape[:2], 255, np.uint8)
+    if name in CHANGED_ONLY:
+        base, _ = on_room_grid(room, raw_of(f'backgrounds/raw/{room}_raw.webp'))
+        changed = np.abs(e.astype(int) - base.astype(int)).sum(2) > 60
+        for bx0, by0, bx1, by1 in CHANGED_ONLY[name]:
+            (cx0, cy0), (cx1, cy1) = to_game(bx0, by0), to_game(bx1, by1)
+            changed[int(cy0):int(np.ceil(cy1)), int(cx0):int(np.ceil(cx1))] = False
+        if name in WHOLE_ABOVE:
+            changed = ndimage.binary_dilation(changed, iterations=1)      # the rubble's dark outlines
+            changed[:WHOLE_ABOVE[name]] = True
+        if name in MIN_PIECE:
+            lab, k = ndimage.label(changed, np.ones((3, 3)))
+            size = ndimage.sum(changed, lab, range(1, k + 1))
+            changed = np.isin(lab, 1 + np.flatnonzero(size >= MIN_PIECE[name]))
+        alpha = changed * 255
+    crop = np.dstack([e, alpha])[gy0:gy1, gx0:gx1].astype(np.uint8)
+    img = Image.fromarray(np.repeat(np.repeat(crop, 4, 0), 4, 1), 'RGBA')
+    X0, Y0, X1, Y1 = gx0 * 4, gy0 * 4, gx1 * 4, gy1 * 4
+    # food_slot_open_empty is only an input to build_props.py, so it lives with the other build inputs
+    out = f'sprites/source/{name}.png' if name == 'food_slot_open_empty' else f'sprites/{name}.png'
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    img.save(out)
+    print(f'{name}: frame {X1 - X0}x{Y1 - Y0}, scale 0.5, position ({(X0 + X1) / 4:.1f}, {Y1 / 1.5:.1f}), crop at ({X0}, {Y0})')

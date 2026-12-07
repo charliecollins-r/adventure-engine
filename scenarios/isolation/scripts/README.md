@@ -1,0 +1,98 @@
+# Blackmarsh Supermax (folder `isolation`): build scripts
+
+Everything in this scenario is made by these scripts from the raw material in `backgrounds/raw/`, `backgrounds/edits/`,
+`sprites/raw/` and `audio/source/` (the owner's Gemini pictures and the CC0 recordings, kept exactly as they arrived).
+Re-run them after any change; they always produce the same files. To find which function writes a given moment, see [`FEATURES.md`](../FEATURES.md). `scenario.json` is generated too: **edit
+`build_scenario.py`, never the JSON.**
+
+## One command
+
+```bash
+python3 scenarios/isolation/scripts/make.py all     # everything below except play, in order
+python3 scenarios/isolation/scripts/make.py check   # quick: validator, puzzle graph (after any script change)
+python3 scenarios/isolation/scripts/make.py check --strict   # before committing: did anyone hand-edit a generated file?
+```
+
+`check --strict` writes nothing. It runs the validator, rebuilds `scenario.json`, `puzzle-graph.md` and
+`walkthrough.md` into a temp dir, and compares them with the committed files. On drift it prints a short diff of each
+file and exits 1. The fix is to change the script and rebuild (`make.py scenario check`, or `make.py play` for the
+walkthrough), never to hand-edit the generated file. Without a play log the walkthrough is compared step by step
+(the quoted lines come from a playthrough); with `PLAY_LOG=<play>/log.md` it is compared exactly.
+
+Steps (run in this order whatever order you name them): `art`, `audio`, `scenario`, `check`, `prove`, `pack`, `play [dir]`.
+Install first: `pip install -r scenarios/isolation/requirements.txt`, plus ffmpeg, Node 20+ and (for `play`)
+Playwright with Chromium.
+
+## What each script does
+
+| Step | Script | Reads | Writes |
+| --- | --- | --- | --- |
+| art | `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | `backgrounds/<room>.webp`: 480x270 game pixels read on the painting's own grid (`advkit.pixgrid`), drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces. Every raw picture must be painted at the rooms' pixel size (`advkit.pixgrid.same_grid` against `cell_day_raw.webp`, 3%): one that isn't stops the build with the re-prompt to send, never a grid override. The owner's marsh ending (`ending_marsh_raw.webp`, a coarser 384x214-cell painting) is the one known re-prompt (a warning) and keeps its old grid via `KNOWN_REPROMPT`: 384x216 drawn 5x → `backgrounds/ending_marsh.webp`, which the generator then uses for the `marsh` ending view and the win card. The slit window's close-up (`window_{day,night}_raw.webp`, 2.69 px cells, `PERIOD`) and the door window's (`door_window_{day,night}_raw.webp`, when they come) are a little finer than the rooms (`FINER_CLOSEUPS`, accepted) and are cut to the middle 480x270 cells → `backgrounds/window_*.webp`, `door_window_*.webp`: the generator shows them on Look |
+| art | `build_floors.py` | `backgrounds/<room>.webp` (each walking room, on its 4x grid) | `backgrounds/floor_masks/<view>.png` (the open floor in magenta, flood-filled from seeds by `advkit.floors.floor_mask_from_painting`; furniture cut out by box; the night cell and the dark chase reuse the lit rooms' masks) and `scripts/floors.json` (each view's `walk_area` floor, 40 units in sideways and 14 front and back, for the generator). `--check`: exit 1 on drift or a stand point off a floor; `--compare`: against the floors in scenario.json. Run after `build_backgrounds.py` |
+| art | `build_state_sprites.py` | the rooms' raw pictures and `backgrounds/edits/` | `sprites/<state>.png`: the after-state of each mask edit (an open grille, the dummy, the open gate) |
+| art | `build_gus.py` | `sprites/raw/gus_*` | Gus's sheets: idle, walk, talk and every pose |
+| art | `build_lie_bunk.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_lie_bunk_raw.webp`, `gus_lie_bunk_closed_raw.webp` | `sprites/gus_lie_back.png` (lying along the bunk; frame 1 eyes shut). Run after `build_gus.py` |
+| art | `build_bunk_sit.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_bunk_getup_raw.webp` (the owner's get-up edit; only its bottom-left panel is used) | `sprites/gus_sit_edge.png`: Gus sitting on the bunk's edge, lined up on the painting by SIFT (scale + shift), read on the room's grid; the pose between lying and standing |
+| art | `build_bed_poses.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_bunk_{elbow,swing,push,lift,rise}_raw.webp` (the owner's edits; the set is closed, no runbook) | `sprites/gus_bunk_*.png` (each in-between pose, lined up by SIFT, read on the room's grid and cut out by `cut()`: changed cells grown up to 30 cells above and 12 beside the change so the top and back of his head come too, never green unless it is his outline, then `head_back()` takes back every outline, grey hair and skin cell round his face; the build fails if a cell of his head is still left off (`STRICT_HEAD`); `build_bunk_sit.py` uses the same cut) and `sprites/bed_poses.json` (their frame sizes and anchors; the generator's BED_UP/BED_DOWN skip a pose not listed). `test`: the extractor against the lying edit |
+| art | `build_people.py` | `sprites/raw/preacher_raw`, `faces_raw`, `portraits/raw/ruiz_raw.webp` | Preacher in the yard, the faces at the door window, Ruiz's portrait (`portraits/ruiz.png`, read on its own grid) |
+| art | `build_props.py` | `sprites/raw/*` (props, people, icons) | Dunleavy behind the gate, Dunleavy and Kroll behind the shower bars (`shower_guards`: Kroll from his own sheet `shower_kroll_raw.webp`, keyed with `advkit.keying`, read on its own 5.375 px grid, 133 game px, feet anchored), the camera, drone, sock, tray, shower fan and drips, shelf items, the chow hall people (Ruiz and Tank standing from `chow_people_v2_raw.webp`; Shoes cut at the pans behind the counter), Tank's and Ruiz's shins under the tables (`seated_legs`: Gus's own lower legs, shown only over the painting's floor and far stool), Shoes's, Kroll's (his own sheet) and Dunleavy's uniforms in the open food slot (`*_in_slot.png`), `items/*.png` icons |
+| art | `build_marsh.py` | `sprites/raw/gus_king_raw.webp`, `sprites/source/drone.png`, `backgrounds/ending_marsh.webp` | Gus raising his arms in the marsh (`gus_king.png`, 4 frames), the drone over it (`marsh_drone.png`), and the win card's picture with both pasted in (`backgrounds/ending_marsh_card.webp`) |
+| art | `build_sunbar.py` | the cell painting | `sprites/sunbar.png` (the slit window's sun on the floor: morning, evening) |
+| art | `build_idle_life.py` | `backgrounds/cell_night.webp` (the door gap's own pixels) | idle life drawn by code (`advkit.sprites.idle_loop`) from the rooms' colours, one sprite pixel per game pixel: `sprites/cell_dust.png` (dust in the window light), `door_waiting.png` (the light under the door with a guard's boots in it, shown while a knock gets an answer), `cell_moth.png` (a moth at the bulb, by day), `door_gap.png` (the line under the door at night, darkened by boots going past), `chase_steam.png`, `chase_drip.png`, `chase_glow.png` (the tunnel's steam, a drip, the boiler glow in the dark); prints each anchor |
+| art | `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
+| (refs) | `make_art_refs.py` | the rooms, `sprites/gus_idle.png`, `drone.png`, Dunleavy's raw sheet | `art_refs/ref_p*.png`: true-size reference pictures for the runbook's "Pictures still needed" steps (not used by the game) |
+| (refs) | `build_bunk_refs.py` | `backgrounds/raw/cell_{day,night}_raw.webp`, `sprites/gus_lie_back.png`, `sprites/gus_idle.png` | `sprites/raw/ref_bunk_getup_{day,night}.png`: the true-size 2x2 references the owner's get-up edits were made from (kept for the record; the set is closed) |
+| (runbook) | `make.py runbook` | `scripts/runbooks/*.json` | `scripts/runbooks/<name>.md` through `tools/advkit/runbook.py` (finished steps drop out) |
+| audio | `make_audio.py` | `audio/source/`, `audio/songs/*.json` | room beds (the marsh ending's included), effects and music (no bunk creaks: the owner cut them, Dec 5 2026) (recipes in `tools/sfx.py`, music by `tools/chiptune.py`) |
+| audio | `make_win_applause.py` | `audio/source/` (the win sting, jppi_Stu's CC BY applause) | `audio/win_applause.mp3` |
+| voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS within ±0.5 LU via `advkit.voice.level`, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
+| scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
+| scenario | `passwords.py` (imported by `build_scenario.py`) | the `setting.dev_skip` milestones | `setting.passwords`: one code per proven milestone (TIN CUP, PIPE TALK, LIGHTS OUT, COLD SOAP, YARD BIRD) |
+| check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
+| prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, every one exhaustive, 0 soft-locked (see `design.md` → Proof) |
+| pack | `tools/pack-scenario.mjs --compact-audio --budget 24` | the scenario folder | `packages/isolation.zip` (about 21 MB: voices re-encoded mono 64 kbps, music 128 kbps, PNGs shrunk pixel-identically; the `dev_skip` shortcuts left out); fails over the budget |
+| play | the shared harness `tools/playthrough/` (`play.cjs`, `tour.cjs`, `audio_facts.py`, `script_dump.py`), then `playthrough/walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, every line, `walkthrough.md` |
+| play | `playthrough/bunk_frames.cjs`, then `playthrough/bunk_frames.py` (dev server running) | the running game | every frame Gus is drawn getting in and out of the bunk (the opening, lying down and getting up by day and night, sleep through, a click while lying down), recorded at real speed by screencast with what the engine drew logged per frame (`raw/<sequence>/`); the checker matches each frame's Gus against the sprite the engine drew, head (top quarter) and figure separately, and writes `<sequence>_frames.png` (a flagged frame framed red) and exits 1 on any frame with his head or body missing, no Gus, or two. `--self-test` cuts the top fifth off every bunk pose to prove the check catches it. Black frames (the wake's hold, a fade) and frames with a dialogue up are skipped |
+
+## Proving it can be finished
+
+The whole game is too big for one search (time, not memory, is the limit now), so it is proven in milestones from the
+`setting.dev_skip` shortcuts, in one command (`make.py prove`):
+
+```bash
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
+```
+
+The segments run in play order (the start → 4: met Preacher → 2: kite read → 1: plan sent → 5: shower-day night → 0: drop
+day, Dunleavy paid → the win), each from one shortcut to the state the next one sets (`--goal skip:N`), the last to the
+win; each prints a row: states, soft-locked, exhaustive, shortest route. Shortcuts are route-neutral: drop day starts
+after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 5 2026, with events in the state; each segment searched on its own, the first three with a 4.5 GB heap): every segment exhaustive, 0 soft-locked: the start → met Preacher 5.67 M states (3,472 s, peak 4.03 GB), → kite read 5.68 M (3,585 s, 4.35 GB), → plan sent 5.75 M (3,599 s, 4.34 GB), → shower-day night 2.53 M, → drop day 131 k, → the win 56 k. The game grew since Dec 4 (the first three were 1.7-1.8 M then), so `make.py prove` gives each segment a 6 GB heap and an 8 M cap, two at a time (about 2.5 hours); the cap only catches a change that blows the search up. The search's exact reductions (folded first-time flags and first lines, inlined dialogues, retired variables) keep the day loop's free branches from multiplying.
+
+If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
+(`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.
+
+## The playthrough (what the review panel reads)
+
+With the dev server running (`cd client && npm run dev`): `make.py play <dir>` plays `playthrough/route.json` through
+the real game (every action, line and a screenshot), takes the tour in `playthrough/tour.json`, lists the audio and
+every line, and regenerates `walkthrough.md` from the run. The route must end in the win with 0 route errors (the
+step exits non-zero otherwise).
+
+The harness is the shared one in [`tools/playthrough/`](../../../tools/playthrough/README.md), which documents the
+`route.json` and `tour.json` formats; only the route, the tour and the walkthrough's wording
+(`playthrough/walkthrough.py`) belong to Isolation. The other files in `playthrough/` are thin wrappers, so the old
+commands still work:
+
+```bash
+node tools/playthrough/play.cjs isolation /tmp/iso/play        # = node scenarios/isolation/scripts/playthrough/play.cjs /tmp/iso/play
+node tools/playthrough/tour.cjs isolation /tmp/iso/tour
+python3 tools/playthrough/audio_facts.py isolation /tmp/iso/audio.md
+python3 tools/playthrough/script_dump.py isolation /tmp/iso/script.md
+python3 scenarios/isolation/scripts/playthrough/walkthrough.py /tmp/iso/play/log.md
+```
+
+## Layout edits
+
+The visual editor's Floor tab can't save into this scenario (its JSON is generated): draw the floor in the editor, press
+**Copy JSON**, and put the points in the view's `walk_area` in `build_scenario.py`. (Save is refused for scenarios with a
+generator, because the next build would wipe the edit.)

@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest';
+import { ScenarioEngine } from './ScenarioEngine';
+import { PARTICLE_DEFAULTS, ParticleSystem, brightPoints, inPolygon, regionPolygon, resolveEmitter, resolveEmitters } from './particles';
+import type { ParticleEmitter, Scenario } from './types';
+
+/** view.particles: emitter parsing and defaults, `when` gating, region bounds, determinism, reduced motion. */
+
+const run = (sys: ParticleSystem, seconds: number, active?: boolean[], dt = 1 / 60) => {
+  for (let t = 0; t < seconds; t += dt) sys.step(dt, active);
+};
+
+describe('resolveEmitter', () => {
+  it('fills every default for a kind', () => {
+    const e = resolveEmitter({ kind: 'shooting_star' }, 7)!;
+    expect(e.every).toEqual(PARTICLE_DEFAULTS.shooting_star.every);
+    expect(e.speed).toBe(PARTICLE_DEFAULTS.shooting_star.speed);
+    expect(e.layer).toBe('back');
+    expect(e.first).toBeNull();
+    expect(e.seed).toBe(7);
+    expect(e.bbox).toEqual({ x: 0, y: 0, width: 960, height: 720 });
+  });
+  it('rejects an unknown kind', () => {
+    expect(resolveEmitter({ kind: 'confetti' } as unknown as ParticleEmitter, 1)).toBeNull();
+  });
+  it('reads a number size as [n, n], orders a reversed range and clamps opacity and count', () => {
+    const e = resolveEmitter({ kind: 'drift', size: 3, period: [9, 4], opacity: 2, count: 9999, layer: 'front' }, 1)!;
+    expect(e.size).toEqual([3, 3]);
+    expect(e.period).toEqual([4, 9]);
+    expect(e.opacity).toBe(1);
+    expect(e.count).toBe(200);
+    expect(e.layer).toBe('front');
+  });
+  it('anchor "bright" only for twinkle and flash', () => {
+    expect(resolveEmitter({ kind: 'twinkle', anchor: 'bright' }, 1)!.anchor).toBe('bright');
+    expect(resolveEmitter({ kind: 'drift', anchor: 'bright' }, 1)!.anchor).toBeNull();
+  });
+  it('clamps a region to the picture and falls back to the whole picture when malformed', () => {
+    expect(regionPolygon({ x: 900, y: -20, width: 200, height: 100 })).toEqual([[900, 0], [960, 0], [960, 80], [900, 80]]);
+    expect(regionPolygon([[0, 0], [10, 10]])).toHaveLength(4);
+    expect(regionPolygon(undefined)).toEqual([[0, 0], [960, 0], [960, 720], [0, 720]]);
+  });
+  it('seeds each emitter of a view differently, and the same way every time', () => {
+    const a = resolveEmitters('sky', [{ kind: 'twinkle' }, { kind: 'twinkle' }]);
+    const b = resolveEmitters('sky', [{ kind: 'twinkle' }, { kind: 'twinkle' }]);
+    expect(a[0]!.seed).not.toBe(a[1]!.seed);
+    expect(a.map((e) => e!.seed)).toEqual(b.map((e) => e!.seed));
+  });
+});
+
+describe('ParticleSystem', () => {
+  const box = { x: 100, y: 50, width: 300, height: 150 };
+  it('keeps twinkles and drift inside their region', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'twinkle', region: box, count: 30 }, { kind: 'drift', region: box, speed: 0 }]));
+    run(sys, 20);
+    const ps = sys.particles('back');
+    expect(ps.length).toBeGreaterThan(20);
+    for (const p of ps) {
+      expect(p.x).toBeGreaterThanOrEqual(100 - 6); expect(p.x).toBeLessThanOrEqual(400 + 6);   // drift sways a little
+      expect(p.y).toBeGreaterThanOrEqual(50); expect(p.y).toBeLessThanOrEqual(200);
+    }
+  });
+  it('a shooting star starts and ends inside a polygon region, head and tail', () => {
+    const tri: [number, number][] = [[0, 0], [600, 0], [0, 400]];
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'shooting_star', region: tri, every: [0.5, 0.5], first: 0, length: 60 }]));
+    let seen = 0;
+    for (let i = 0; i < 600; i++) {
+      sys.step(1 / 60);
+      for (const p of sys.particles()) {
+        seen++;
+        expect(inPolygon(tri, p.x, p.y)).toBe(true);
+        expect(inPolygon(tri, p.tx!, p.ty!) || (p.tx === p.x && p.ty === p.y)).toBe(true);
+      }
+    }
+    expect(seen).toBeGreaterThan(50);
+  });
+  it('the first shooting star comes at `first`, then one every [min, max]', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'shooting_star', first: 3, every: [20, 30] }]));
+    run(sys, 2.9);
+    expect(sys.particles()).toHaveLength(0);
+    run(sys, 0.3);
+    expect(sys.particles()).toHaveLength(1);
+    run(sys, 5);
+    expect(sys.particles()).toHaveLength(0);
+  });
+  it('an emitter whose `when` fails shows nothing, and starts afresh (from `first`) once it holds', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'shooting_star', first: 1 }, { kind: 'twinkle', count: 5 }]));
+    run(sys, 3, [false, false]);
+    expect(sys.particles()).toHaveLength(0);
+    run(sys, 0.5, [true, true]);
+    expect(sys.particles().filter((p) => p.kind === 'twinkle')).toHaveLength(5);
+    expect(sys.particles().filter((p) => p.kind === 'shooting_star')).toHaveLength(0);
+    run(sys, 0.6, [true, true]);
+    expect(sys.particles().filter((p) => p.kind === 'shooting_star')).toHaveLength(1);
+  });
+  it('splits particles by layer', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'twinkle', count: 3 }, { kind: 'twinkle', count: 4, layer: 'front' }]));
+    sys.step(0.1);
+    expect(sys.particles('back')).toHaveLength(3);
+    expect(sys.particles('front')).toHaveLength(4);
+  });
+  it('is deterministic: the same emitters and steps give the same particles', () => {
+    const mk = () => new ParticleSystem(resolveEmitters('space', [{ kind: 'drift', count: 6 }, { kind: 'shooting_star', first: 0.5 }, { kind: 'sparks', first: 0 }]));
+    const a = mk(), b = mk();
+    run(a, 4); run(b, 4);
+    expect(a.particles()).toEqual(b.particles());
+  });
+  it('clamps a long frame (a hidden tab coming back)', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'twinkle' }]));
+    sys.step(30);
+    expect(sys.time).toBeCloseTo(0.25);
+  });
+  it('reduced motion: no shooting stars or sparks; half the twinkles and motes, held still', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'shooting_star', first: 0 }, { kind: 'sparks', first: 0 },
+      { kind: 'twinkle', count: 10 }, { kind: 'drift', count: 8, speed: 50 }]), { reducedMotion: true });
+    expect(sys.animates).toBe(false);
+    sys.step(0.05);
+    const before = sys.particles();
+    run(sys, 3);
+    const after = sys.particles();
+    expect(after.filter((p) => p.kind === 'shooting_star' || p.kind === 'sparks')).toHaveLength(0);
+    expect(after.filter((p) => p.kind === 'twinkle')).toHaveLength(5);
+    expect(after).toEqual(before);
+  });
+  it('sparks fall under gravity and fade out', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'sparks', first: 0, every: [50, 50], count: 5, angle: 0, spread: 0, speed: 100, period: [1, 1] }]));
+    sys.step(0.01);
+    sys.step(0.01);
+    const y0 = sys.particles()[0].y;
+    run(sys, 0.5);
+    const p = sys.particles()[0];
+    expect(p.y).toBeGreaterThan(y0);
+    expect(p.alpha).toBeLessThan(0.95 * 0.6);
+    run(sys, 1);
+    expect(sys.particles()).toHaveLength(0);
+  });
+  it('a flash flickers up and dies away', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'flash', first: 0, every: [60, 60], period: [1, 1] }]));
+    const alphas: number[] = [];
+    for (let i = 0; i < 70; i++) { sys.step(1 / 60); alphas.push(sys.particles()[0]?.alpha ?? 0); }
+    expect(Math.max(...alphas)).toBeGreaterThan(0.15);
+    run(sys, 1);
+    expect(sys.particles()).toHaveLength(0);
+  });
+  it('anchor "bright": waits for the painting, then sits only on its bright points inside the region', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'twinkle', anchor: 'bright', count: 6, region: { x: 0, y: 0, width: 200, height: 200 } }]));
+    run(sys, 1);
+    expect(sys.particles()).toHaveLength(0);
+    expect(sys.needsAnchors(0)).toBe(true);
+    sys.setAnchors(0, [[50, 50], [120, 80], [500, 500]]);
+    run(sys, 10);
+    const ps = sys.particles();
+    expect(ps).toHaveLength(6);
+    for (const p of ps) expect([[50, 50], [120, 80]]).toContainEqual([p.x, p.y]);
+  });
+});
+
+describe('brightPoints', () => {
+  it('finds each local bright peak once, in 960x720 space', () => {
+    const w = 8, h = 6;
+    const data = new Uint8ClampedArray(w * h * 4);
+    const set = (x: number, y: number, v: number) => { const i = (y * w + x) * 4; data[i] = data[i + 1] = data[i + 2] = v; data[i + 3] = 255; };
+    set(2, 2, 250); set(3, 2, 200); set(5, 3, 180); set(6, 4, 90);
+    const pts = brightPoints(data, w, h, 150);
+    expect(pts).toEqual([[(2.5 * 960) / w, (2.5 * 720) / h], [(5.5 * 960) / w, (3.5 * 720) / h]]);
+  });
+});
+
+describe('engine: view.particles', () => {
+  const scenario = {
+    schema_version: '1.0', metadata: { id: 'p', title: 'P' }, setting: { initial_view: 'sky' },
+    flags: { storm: 'false' }, items: [], objects: [],
+    views: [{ id: 'sky', background_key: 's', background_file: 's.png', objects: [],
+      particles: [{ kind: 'twinkle' }, { kind: 'flash', when: [{ type: 'flag_is', flag: 'storm' }] }] }],
+  } as unknown as Scenario;
+  it('gates emitters by `when`', () => {
+    const engine = new ScenarioEngine(scenario);
+    expect(engine.particlesActive()).toEqual([true, false]);
+    expect(engine.getParticles().map((e) => e.kind)).toEqual(['twinkle']);
+    engine.runEffects([{ type: 'set_flag', flag: 'storm', value: 'true' }]);
+    expect(engine.getParticles().map((e) => e.kind)).toEqual(['twinkle', 'flash']);
+  });
+});

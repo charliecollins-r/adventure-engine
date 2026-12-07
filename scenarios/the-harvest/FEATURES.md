@@ -1,0 +1,99 @@
+# The Harvest: how the first 20 minutes are built
+
+A learner's map. Each row is something you see or hear in the opening and on the first floor (the upper deck, before
+the vent), with the id to search for in `scenario.json`, the section of [`docs/SCENARIO_SCHEMA.md`](../../docs/SCENARIO_SCHEMA.md)
+that explains the field, and the script that writes it, if any. Where the script column names `first_floor/<module>.py`, the entry is
+declared in `scripts/first_floor/<room>.py` (the game-wide `setting`, character, flags and phases in
+`scripts/first_floor/game.py`; search there or in scenario.json for the id) and written by
+`scripts/build_first_floor.py`; edit it there, never in scenario.json. Every id here was checked against `scenario.json`.
+
+How to look one up: open the game with `?dev` (the framed layout with the dev panel: jump to any view, see every
+hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (what each reads and writes:
+[`scripts/README.md`](scripts/README.md)).
+
+## 1. The opening (about two minutes, playable)
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| The game starts playable in space, no menu cinematic; **Skip intro** in the corner | `setting.prologue` (`{"view": "intro_spacewalk"}`) | Cutscenes and a playable prologue → A playable prologue | `first_floor/opening.py` |
+| Black, then a 12 s fade up close on his helmet, easing out to the whole picture | view `intro_spacewalk` → `enter_camera` (`focus`, `zoom`, `seconds`, `fade_in`, `hold`) | Setting & Views → Views (`enter_camera`) | `first_floor/opening.py` |
+| The picture never sits quite still | view `intro_spacewalk` → `camera_drift` | Setting & Views → Views (`camera_drift`) | `first_floor/opening.py` |
+| He floats anywhere and shrinks toward the satellite (depth along a line, not up the screen) | view `intro_spacewalk` → `walk_area.depth_scale` (`far_at`/`near_at`), `walk_area.motion` | Walkable Areas | `first_floor/opening.py` |
+| A safety tether from LUMEN-7 to his belt | view `intro_spacewalk` → `character.tether`; sprite `tether` on `pn_pilot_open` | Character Sprite | `first_floor/opening.py` |
+| Relay Control on the radio (filtered), him answering on his helmet mic | view `intro_spacewalk` → `on_enter` messages with `style: "radio"` / `"comms"`; objects `sw_lumen_body`, `pn_boards` | Effects → Effect Types (`message`) | `first_floor/opening.py` |
+| Clicks wait until the briefing is heard | `lock_input: true` on those messages (e.g. in `pn_boards`) | Effects → Effect Types (`message`) | `first_floor/opening.py` |
+| The right-click badge teaching the verbs (no tip boxes) | `setting.tutorial.style: "nudge"` | Setting & Views (`tutorial`, `verb_nudge`) | `first_floor/opening.py` |
+| His mouth moves while he talks | sprite sets `eva`, `eva_drift`, `eva_tune` → `mouth`; objects `pn_pilot_open`, `pn_pilot_turn` → `sprite.mouth` | Character Sprite (`mouth`, `lip_sync`) | `first_floor/opening.py` (points in `MOUTH_*`) |
+| Hand on LUMEN-7 opens the panel; the boards are gone | view `intro_panel_closeup`, objects `pn_door_swing`, `pn_boards` | Objects, Object Sprites | `first_floor/opening.py`; art `build_intro_v2_sprites.py`, `gut_panel.py` |
+| The stars go out, the harvester, the beam, the pods (full-screen cutscene) | `play_cutscene` in `pn_boards` → `setting.cutscenes.abduction` (with `wake: true`) | Cutscenes and a playable prologue | `first_floor/opening.py`; sound `make_radio_rock.py`, `make_intro_placeholders.py` |
+| Eyes open with a blink in the Stasis Hold, the wake line, he stands | `setting.wake` (`hold_seconds`, `fade_seconds`, `blink`, `stand_from`, `stand_by`), sprite set `standup` | Setting & Views (`wake`) | `first_floor/opening.py` |
+
+## 2. The Stasis Hold
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| Click to walk; he shrinks up the walkway | view `act1_stasis_hold` → `walk_area` with `depth_scale` (`far_y`/`near_y`) | Walkable Areas | `first_floor/security_hub.py` (check with `tools/preview-hotspots.mjs --clean --ghosts`) |
+| He steps into the fluid to take the tag | object `specimen_tag_hook` → `walk_to` | Walkable Areas | `first_floor/stasis_hold.py` |
+| Hand on the gap: he leaps and falls (a Sierra death with Undo) | object `platform_gap` → `sequence`: the line, then (`after_voice`) the leap `traverse`, the fall, the thud, `game_over` | Effects → Effect Types (`sequence`, `traverse`), Win & Lose Conditions | `first_floor/stasis_hold.py` |
+| Strap + hook = grappling line (items combined in the tray) | `combinations[]`: `restraint_strap` + `carcass_hook` → `grappling_line` (`consumes: true`); straps are `restraint_straps` (lab), hook `morgue_carcass_hook` | Combinations, Item Consumption | `first_floor/stasis_hold.py` |
+| He climbs across hand over hand, the line sinking under him | object `gap_grappling_line` with a `line` (the engine draws the rope; its sprite is only the knot and the hook) → `traverse` with `along: "gap_grappling_line"`, `grip`, `get_on`/`get_off` (sprite set `rope`, `anchor: "top"`); the same effect brings him back | Objects (`line`), Effects (`traverse`), Character Sprite | `first_floor/stasis_hold.py`; line ends and the line's numbers `draw_line_ends.py` (→ `grappling_line.json`), rope sheet `build_rope_sheet.py` |
+| A second floor on the far ledge | view `act1_stasis_hold` → `walk_area_variants` (`when` flag `on_far_ledge`) | Walkable Areas (`walk_area_variants`) | `first_floor/security_hub.py` |
+| The cataloguer's close-up shows the glyph code | view `act1_cataloguer_closeup`, object `specimen_data_plates` (sets `lab_code_known`) | Setting & Views (sub-views, `back_label`) | `first_floor/stasis_hold.py`; keypad glyphs traced by `extract_glyphs.py` |
+
+## 3. The corridor, the lab and the keypad
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| He walks in a few steps through each door | `character.walk_in: true`; arrival spots `set_view.at` | Character Sprite (`walk_in`), Walkable Areas | `tools/arrival-spots.mjs` fills `at` |
+| The corridor's alien status panel changes with the story | objects `breach_panel_green`, `breach_panel_alarm`, `breach_panel_override`; events `breach_panel_red`, `breach_panel_override` | Events, Objects | art `build_breach_panel.py`; JSON by hand |
+| The glyph keypad on the lab terminal | object `lab_terminal_keypad` → `open_widget` → `puzzle_widgets` `lab_terminal_lock` (`on_solve`, `on_fail`, `max_attempts`, `on_max_fail`) | Puzzle Widgets → Overlay Widgets → `keypad` config | `first_floor/shared.py`; keys `extract_glyphs.py` |
+| Brute force summons a drone | `on_max_fail` of `lab_terminal_lock`, object `lab_hunter_drone` | Pattern: noise, guards and hiding | `first_floor/shared.py`; art `build_hunter_drone.py` |
+
+## 4. The Security Hub: the sighting, the monitors, the hunt
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| On the first visit he turns, the monitors wake, the camera pushes in | event `curator_glimpse` (`set_flag curator_glimpsed`, then a `sequence` with `in_view`: `set_character facing`, `camera_zoom`, `play_cutscene`) | Events; Effects → Effect Types (`sequence`, `camera_zoom`) | `first_floor/shared.py` |
+| Back from the feeds, Relay Control breaks through, still counting stars, one short | event `relay_payoff` (`sequence`: the squelch, a `radio` line, his reply) | Events; Effects → Effect Types (`message` `style`) | `first_floor/shared.py` |
+| The CCTV cutscene of the Curator at his empty pod | `setting.cutscenes.curator_glimpse` (played by the same event) | Cutscenes and a playable prologue | `first_floor/game.py`: the scene's `feed` shows `act1_stasis_hold` live through the CCTV look (no baked still), the Curator sprite walks over it in the same grade; Curator `build_curator_sheet.py` |
+| The three wall screens show their rooms live | objects `hub_screen_right`, `hub_screen_center`, `hub_screen_middle` → `screen_feed` (`view`, `focus`, `radius`, `filter`, `when`) | Security feeds (view.cctv) → `object.screen_feed` | `first_floor/security_hub.py`; glass boxes `build_hub_screens.py` (`hub_screens.json`) |
+| Hand on the console opens two/three live cameras with the drone crossing | view `act1_security_cctv` → `cctv` (`cameras`, `overlay`, `static`, `camera_flag`) | Security feeds (view.cctv) | `first_floor/security_hub.py` |
+| Every upstairs room pulses red while the hunt is on | `lighting_variants` on the first-floor views (`when` `curator_glimpsed` and not overridden; the override's strobe after) | Setting & Views → Views (`lighting_variants`) | `first_floor/security_hub.py` |
+| A drone sweeps four rooms every 45 s; a warning, the picture jiggles red, then it catches you | `patrols[]` `hunter_patrol` (`period`, `first_after`, `warn_seconds`, `warn_cue`, `stops[].views`, `safe_when`, `warn_voice`) | Patrols and the game clock | `first_floor/stasis_hold.py` |
+| Hide in your old pod or behind the archive benches | objects `broken_pod`, `archive_benches` (`hiding_spot`, `start_hiding`, `patrol_near`) | Objects (`hiding_spot`); Pattern: noise, guards and hiding | `first_floor/stasis_hold.py` |
+| The armed override glows; the cover flips up, then the button | object `hub_override_lit`: the cover cap as a sprite (`frame_when` `hub_cover_open`) with `glow` while `terminal_unlocked` and not `security_locks_overridden`; `hub_cover_open`, `hub_override_button` | Object Sprites (`glow`, `frame_when`) | `first_floor/security_hub.py`; art `build_hub_cover.py`, `build_hub_override_cap.py` (→ `hub_override_cap.json`) |
+| `Time m:ss` on screen | `setting.clock.show` | Patrols and the game clock | `first_floor/game.py` |
+
+## 5. The Feeding Station and the morgue
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| The Keth-Vari speaks into his head (violet, doubled voice, no mouth) | object `caged_prisoner` → messages with `style: "telepathic"` | Effects → Effect Types (`message` `style`) | `first_floor/security_hub.py` (the vent lines: `vent_story_v6.py`) |
+| Its branching conversation | object `caged_prisoner` → `show_dialogue` (choices with `when`) | Effects (`show_dialogue`) | `first_floor/security_hub.py` |
+| Scratches with the safe duct route, if you promised or fed it | object `prisoner_cage_scratches` | Objects | `first_floor/security_hub.py` |
+| If you promised or fed it, it drops a breathing helmet to you at the vent junction (without one, the Gas Chamber is crossed holding your breath in a lull of the gas's pulse) | object `nav_act1_vent_entry_to_act1_vent_junction` (gift, flag `keth_gave_helmet`); object `nav_act1_vent_gas_to_act1_vent_fan_room` + cycle `v6_gas_pulse` (`cycle_is`) | Effects (`conditional_effect`); Cycles | `vent_story_v6.py` |
+| He wears the helmet: it rides on his head as he breathes, walks and talks | item `emergency_suit_helmet` → `wearable` (`anchor: "head"`, `pivot`, `back` for facing away); sprite sets `idle`, `walk`, `talk` → `anchors.head`; `equip_item` when he puts it on | Character Sprite (Wearables), Effects (`equip_item`) | `first_floor/shared.py`, `first_floor/game.py`; points and pictures `build_helmet_anchors.py` (→ `helmet_wearable.json`) |
+| The carcass hook behind its rail | object `morgue_carcass_hook` (the whole hook); view `act1_morgue` → `foreground` (the painted rail redrawn in front, `baseline`) | Views (`foreground`), Object Sprites | `first_floor/morgue.py` |
+| Hiding in a morgue drawer or behind the chair | objects `morgue_drawers`, `overturned_chair` (`hiding_spot`) | Pattern: noise, guards and hiding | `first_floor/morgue.py` |
+
+## Everywhere
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| His mouth follows his voice on the first floor | sprite set `idle` → `"talk": "talk"` (sheet `sprites/character_talk.png`) | Character Sprite | `build_talk_sheet.py` |
+| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | written in their final words by the generator that owns the line (`first_floor/`, `first_floor/opening.py`, `vent_story_v6.py`; tone: `scripts/voice_guide.md`); clips `install_voice_takes.py`, attached by `VO(clip)` once installed |
+| Each death has its own sound | `game_over.sound` | Win & Lose Conditions | declared at the death: `DIE(..., sound=)` on the first floor, `DEATH_SOUNDS` in `build_vent_maze_v6.py` (`advkit.wiring.with_death_sound`: only a recorded clip, else the generic sting) |
+| Soft steps on living floors (the Gut, the Stasis Hold, the Feeding Station), metal ones elsewhere | `walk_area.footsteps`; `character.footsteps` | Walkable Areas (footsteps) | `GUT_STEPS` in `build_vent_maze_v6.py` (`advkit.wiring.set_footsteps`), `SOFT_STEPS` in `first_floor/_kit.py` |
+| Every line kept in a journal (☰ → Journal, J) | `setting.journal` (default on) | Journal | engine |
+
+Not in this map: the vent maze (180 generated screens, `build_vent_maze_v6.py` and `vent_story_v6.py`; design in
+`vent-maze-design.md` and CLAUDE.md "Vent maze v6").
+
+## Everywhere upstairs
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| **?** gives a nudge in his voice first, the full answer if you ask again | every first-floor view's `hints[]` (`nudge`, `text`, `when`; the last match wins) | Hints | `first_floor/game.py` |
+| Hold Tab to see everything you can click | `setting.hotspot_reveal` (on by default) | Setting & Views → Setting (`hotspot_reveal`); Objects (`reveal`) | engine default |
+| The override frees the Keth-Vari on the hub's middle monitor, then its scratches wait on its cage floor | object `hub_override_button` (Hand, armed) → `sequence` (`camera_zoom` on `hub_screen_middle`, `hide_object caged_prisoner`, `show_object prisoner_cage_scratches`) | Effects → Effect Types (`sequence`); `object.screen_feed` | `first_floor/security_hub.py`; scratches `build_cage_scratches.py` |
+

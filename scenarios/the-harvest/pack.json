@@ -1,0 +1,10 @@
+{
+  "_note": "Read by tools/pack-scenario.mjs on every pack (make.py pack, which make.py check runs, or by hand). The package is Act 1 (the opening, the first floor and the vent maze). Voices go to mono 64 kbps and music to 128 kbps; the sprite sheets are quantized to 256 colours (VGA's own palette size: about 4/255 mean difference on the pilot's walk sheet, 16.4 MB down to 3.5 MB). About 40 MB (44 MB unpacked); make.py check fails above PACK_BUDGET_MB (make.py), which is set just above today's size so the package can only shrink.",
+  "args": [
+    "--views",
+    "act1",
+    "--compact-audio",
+    "--lossy-match",
+    "^sprites/"
+  ]
+}

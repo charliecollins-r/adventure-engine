@@ -1,0 +1,834 @@
+[
+ {
+  "name": "01-attic-start",
+  "effects": [],
+  "wait": 2500,
+  "settle": 0
+ },
+ {
+  "name": "02-attic-after-intro",
+  "effects": [],
+  "wait": 1500
+ },
+ {
+  "name": "03-attic-yoyo-taken",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "add_item",
+    "item": "yoyo"
+   }
+  ]
+ },
+ {
+  "name": "04-attic-magnet-taken",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "add_item",
+    "item": "yoyo"
+   },
+   {
+    "type": "add_item",
+    "item": "magnet"
+   }
+  ]
+ },
+ {
+  "name": "05-attic-rod-made",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "add_item",
+    "item": "magnet_on_string"
+   }
+  ]
+ },
+ {
+  "name": "06-pose-ride",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "rocking_horse",
+    "verb": "hand"
+   }
+  ],
+  "wait": 2500,
+  "expect": {
+   "pose": "tilly_ride",
+   "line": "Giddy-up, Pepper"
+  }
+ },
+ {
+  "name": "07-pose-ride-later",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "rocking_horse",
+    "verb": "hand"
+   }
+  ],
+  "wait": 4500,
+  "expect": {
+   "pose": "tilly_ride",
+   "heroes": 1
+  }
+ },
+ {
+  "name": "08-pose-climb",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "armchair",
+    "verb": "hand"
+   }
+  ],
+  "wait": 2000,
+  "expect": {
+   "pose": "tilly_climb",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "09-pose-sit",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "armchair",
+    "verb": "hand"
+   }
+  ],
+  "wait": 3500,
+  "expect": {
+   "pose": "tilly_sit"
+  }
+ },
+ {
+  "name": "10-pose-climb-down",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "armchair",
+    "verb": "hand"
+   }
+  ],
+  "wait": 10000,
+  "expect": {
+   "pose": "tilly_climb_down",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "11-pose-tug",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toy_chest",
+    "verb": "hand"
+   }
+  ],
+  "wait": 2500,
+  "expect": {
+   "pose": "tilly_tug",
+   "line": "I tug the lid"
+  }
+ },
+ {
+  "name": "12-pose-fish-lowering",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "add_item",
+    "item": "magnet_on_string"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "floor_crack",
+    "verb": "use_item",
+    "item": "magnet_on_string"
+   }
+  ],
+  "wait": 1800,
+  "expect": {
+   "pose": "tilly_fish",
+   "line": "I lower the magnet"
+  }
+ },
+ {
+  "name": "13-pose-fish-key-up",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "add_item",
+    "item": "magnet_on_string"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "floor_crack",
+    "verb": "use_item",
+    "item": "magnet_on_string"
+   }
+  ],
+  "wait": 5600,
+  "expect": {
+   "pose": "tilly_fish",
+   "hidden": [
+    "key_glint"
+   ]
+  }
+ },
+ {
+  "name": "14-attic-key-in-hand",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   },
+   {
+    "type": "add_item",
+    "item": "little_key"
+   }
+  ]
+ },
+ {
+  "name": "15-chest-closeup",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_chest",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "chest_open"
+   },
+   {
+    "type": "set_view",
+    "view": "chest_closeup"
+   }
+  ]
+ },
+ {
+  "name": "16-attic-chest-open",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_chest",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "chest_open"
+   }
+  ]
+ },
+ {
+  "name": "17-keypad-open",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_chest",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "chest_open"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "round_door",
+    "verb": "hand"
+   }
+  ]
+ },
+ {
+  "name": "18-attic-door-open",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_chest",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "chest_open"
+   },
+   {
+    "type": "set_state",
+    "object": "round_door",
+    "state": "unlocked"
+   },
+   {
+    "type": "show_object",
+    "object": "door_open"
+   }
+  ],
+  "wait": 2500
+ },
+ {
+  "name": "19-walking-out",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_chest",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "chest_open"
+   },
+   {
+    "type": "set_state",
+    "object": "round_door",
+    "state": "unlocked"
+   },
+   {
+    "type": "show_object",
+    "object": "door_open"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "round_door",
+    "verb": "move"
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "20-win",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_chest",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "chest_open"
+   },
+   {
+    "type": "set_state",
+    "object": "round_door",
+    "state": "unlocked"
+   },
+   {
+    "type": "show_object",
+    "object": "door_open"
+   },
+   {
+    "type": "add_score",
+    "id": "magnet",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "yoyo",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "rod",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "key",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "chest",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "drawing",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "door",
+    "points": 4
+   },
+   {
+    "type": "set_flag",
+    "flag": "drawing_turned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "round_door",
+    "verb": "move"
+   }
+  ],
+  "wait": 5000,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "win"
+  }
+ },
+ {
+  "name": "21-raisin-line",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "floor_crack",
+    "verb": "hand"
+   }
+  ],
+  "wait": 2500,
+  "expect": {
+   "line": "Ooh, a raisin!",
+   "pose": "tilly_raisin",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "22-raisin-gag",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "set_state",
+    "object": "floor_crack",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "key_glint"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "floor_crack",
+    "verb": "hand"
+   }
+  ],
+  "wait": 20000,
+  "expect": {
+   "line": "Biscuit opens her eyes",
+   "pose": "biscuit_peek"
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "23-pose-pet",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "biscuit_cat",
+    "verb": "hand"
+   }
+  ],
+  "wait": 1000,
+  "expect": {
+   "pose": "tilly_pet",
+   "line": "I scratch Biscuit",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "24-pose-pet-laugh",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "biscuit_cat",
+    "verb": "hand"
+   }
+  ],
+  "wait": 4000,
+  "expect": {
+   "pose": "tilly_pet",
+   "line": "tiny motorboat",
+   "heroes": 1
+  }
+ },
+ {
+  "name": "25-pose-reach-shelf",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toy_shelf",
+    "verb": "hand"
+   }
+  ],
+  "wait": 1200,
+  "expect": {
+   "pose": "tilly_reach_shelf",
+   "line": "I take the magnet",
+   "visible": [
+    "magnet_on_shelf"
+   ],
+   "heroes": 1
+  }
+ },
+ {
+  "name": "26-pose-reach-shelf-magnet",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toy_shelf",
+    "verb": "hand"
+   }
+  ],
+  "wait": 3600,
+  "expect": {
+   "pose": "tilly_reach_shelf",
+   "hidden": [
+    "magnet_on_shelf"
+   ],
+   "heroes": 1
+  }
+ }
+]

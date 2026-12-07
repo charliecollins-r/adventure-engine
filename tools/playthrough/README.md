@@ -1,0 +1,125 @@
+# tools/playthrough: play a scenario like a player, and record it
+
+A route file and a tour file are all a scenario needs to get a full record of itself: a playthrough log with a
+screenshot after every step, a picture of every room in every state, every sound with its measured loudness, and every
+line a player can read. The review panel judges a scenario from these, and `walkthrough.py` turns the route into a
+human walkthrough. Isolation and Tilly and the Attic Door use it; `tools/new-scenario.mjs --generated` sets it up for a
+new scenario.
+
+Needs the dev server (`cd client && npm run dev`, http://localhost:5173) and Playwright with Chromium
+(`npm i -g playwright && npx playwright install chromium`) for the browser tools; Python 3 with NumPy and ffmpeg for
+`audio_facts.py`. Run from anywhere: scenario ids are looked up in `scenarios/<id>/`.
+
+| Tool | Command | Writes |
+| --- | --- | --- |
+| `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors (a step that leaves two heroes on screen, the character and a pose of his or two poses, is one) |
+| `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop; a death, pose or win stop with no `expect` fails, `--lenient` makes it a warning; `--strict` is still accepted and is the default) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
+| `footsteps.cjs` | `node tools/playthrough/footsteps.cjs <id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N] [--viewport WxH] [--base url]` (default: the start view, the clear floor points furthest left and right, 3 crossings, 1920x1080 full screen; picks the Move verb in games without `simple_verbs`) | `<out-dir>/footsteps.md` (every step sound: time, the walk frame painted with it, units since the last step; the footfall against the drawn height) and `plant-<frame>-<n>.png`, default out-dir `playthrough-out/<id>/footsteps`; exits 1 if a step lands off frame 0 or `columns/2`, or none plays |
+| `audio_facts.py` | `python3 tools/playthrough/audio_facts.py <id> <out.md>` | every sound: where it plays, seconds, LUFS, peak; every voice clip with its line; every unvoiced line |
+| `script_dump.py` | `python3 tools/playthrough/script_dump.py <id> <out.md>` | every player-facing line with where it lives and when it shows, counted by kind; then the item × object matrix per room (Y = a `use_item` line of its own, . = the generic fallback only; from `tools/lint/item-coverage.mjs`) |
+| `walkthrough.py` | `python3 tools/playthrough/walkthrough.py <id> [log.md] [--out f] [--intro text] [--people-like obj] [--wait-text text]` | `scenarios/<id>/walkthrough.md` from the route, quoting each step's first line when given a play log |
+
+`route.json` and `tour.json` default to `scenarios/<id>/scripts/playthrough/`. `--base` (or `PLAYTHROUGH_BASE`) points
+at another server. `--settle` is how long the game runs after loading before the first step or a tour stop's state
+(play 3000 ms, tour 2500 ms): a spoken opening on timers needs longer, or its lines land on every picture.
+The game loads with `?play=<id>&noPatrols` (a tour stop can turn patrols on) and the right-click badge is hidden.
+
+`common.cjs` exports `idle(page, {maxMs, lines, still, onPoll})`: it waits until the game is at rest (`window.__engine.isBusy()`:
+no pending delay, sequence beat, traverse, cutscene or line; and `window.__uiBusy()`: no walk, no locked input, no
+cinematic) for `still` ms, instead of a fixed sleep. `lines: false` ignores lines being said; `lines: 'last'` waits for
+lines still waiting their turn but not the one being said (so a screenshot keeps it). `busyReasons(page)` says what
+keeps the game busy. `play.cjs` waits with it before and after every step, and a tour stop with `"wait_for": "idle"`;
+The Harvest's suites use it through `lib.cjs` → `L.idle(g, maxMs)`.
+
+## route.json: the winning route
+
+A JSON list of steps, played in order through the real engine (`window.__engine`), exactly as a player's clicks would
+call it. Each step's lines go in the log; a screenshot is taken after it. Write it in the order a person plays, with
+`note` headings: `walkthrough.py` turns the same file into the walkthrough.
+
+| Step | Fields | What it does |
+| --- | --- | --- |
+| `interact` | `obj`, `verb` (`look`, `hand`, `talk`, `move`, or `use_item` with `item`) | an action on a world object |
+| `choose` | `label` | picks the open dialogue's choice whose label contains this text (case-insensitive) |
+| `combine` | `a`, `b` | combines two items |
+| `examine` | `item`, optional `verb` | looks at (or uses a verb on) an item in the inventory |
+| `back` | | the close-up's back button |
+| `keypad` | `keys` | clicks the open keypad's real buttons (`data-key`), logs what the keypad shows after |
+| `closewidget` | `within` (ms, default 5000) | waits for a puzzle widget to open (one may open a few seconds after a line), then closes it as a player does: its Step away button, else Escape. Nothing open is fine; one that stays open is a route error |
+| `wait` | `ms` (default 3000), optional `text` | stands still (the opening's lines, a pose finishing); logs only new lines |
+| `waitcycle` | `cycle`, `phase`, optional `timeout` (default 20000) | waits for a cycle's phase, as a player watching would |
+| `note` | `text` | a heading in the log and the walkthrough (not a step) |
+
+On any step: `"wait"` (ms at least after it, default 300; then the route waits until the game is at rest, `idle()` with
+`lines: 'last'`, so poses, delays and sequences need no longer wait), `"maxWait"` (the cap on that rest, default 45000),
+`"shot": false` (no screenshot), and for the walkthrough only `"say"` (its wording there; `""` leaves it out).
+A step that can't be taken (no such choice, no dialogue open, no keypad button) is a **route error**, logged and
+counted; a death stops the run. If the page reloads mid-run (the dev server hot-reloads when another file in
+`client/` changes), the game restarts under the route: `play.cjs` says so and fails the run, so run it again. Before and after every step (the first one too) `play.cjs` waits until the game is at rest (`idle()`): nothing timed still to run (a delay, a sequence beat, a pose, a cutscene or traverse), no line holding the picture with `lock_input`, no timed line waiting its turn, no walk or cinematic (an opening's locked sequence can start a moment after load). If the cap passes first (a looping delay), the log says what kept it busy and the route carries on.
+
+```json
+[
+  { "do": "note", "text": "Day 1, morning: the cell" },
+  { "do": "interact", "obj": "tray", "verb": "hand" },
+  { "do": "interact", "obj": "cell_door", "verb": "talk" },
+  { "do": "choose", "label": "Yard" },
+  { "do": "combine", "a": "fishing_line", "b": "bent_spork" },
+  { "do": "waitcycle", "cycle": "camera_sweep", "phase": "away" },
+  { "do": "interact", "obj": "treeline", "verb": "use_item", "item": "steel_mirror", "wait": 2500 }
+]
+```
+
+## tour.json: every room in every state
+
+A JSON list of stops. Each starts from a fresh load, sets up a state with engine effects, optionally takes a few
+steps, and takes one screenshot named after the stop.
+
+| Field | What it does |
+| --- | --- |
+| `name` | the screenshot's file name (`<name>.png`) |
+| `effects` | engine effects run first (`set_view`, `set_flag`, `add_item`, `show_object`...: any effect from SCENARIO_SCHEMA) |
+| `steps` | `interact`, `combine`, `choose`, `examine` or `back` steps run after (an action that kills, a pose); their sounds and voices start at once, as after a click (`window.__playPending`), so a line timed after a voice (`after_voice`, a queued line) lands when it does in the game |
+| `until` | `[cycle, phase]`: advance the game clock until that cycle is in that phase |
+| `advance` | seconds to run the game clock first |
+| `patrols` | `true` loads with patrols on |
+| `tips` | `true` keeps the first-play tips (the items tip) on; off by default, since every stop is handed its items at once and the one-time tip would cover every picture |
+| `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
+| `until_end_card` | `true` waits (up to 30 s) for the end card before the shot; full screen holds it back until the last line has been read |
+| `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" \| "lose" \| true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture). A `line` must be said by the stop: one already on screen from the load is a miss. `heroes` counts the character (unless he hides) plus every pose of his that shows (`start_hiding` objects, `play_pose` steps, and visible objects whose id matches `hero_match` or `--hero-match`): `1` catches a double hero. Every `pose` and `visible` id that has a sprite must also be drawn in the shot (in the page, inside the window, not see-through): an object the engine shows but the screen doesn't is a miss |
+| `kind` | `"death"`, `"pose"` or `"win"` (or a name starting `death-`, `pose-`, `win-`): such a stop needs an `expect` (`game_over`/`reason` for a death or the win, `pose` and `heroes` for a pose). Without one it is a step error (the tour exits 1); `--lenient` makes it a warning |
+| `dev_skip` | `N`: stage the state `setting.dev_skip` N sets up first, then the stop's own `effects` (any milestone, without copying its effects) |
+| `wait_for` | `"sprite:<object>"`, `"widget"` (a keypad or rhythm widget), `"dialogue"`, `"closeup"`, `"game_over"` (the end card) or `"idle"` (the game has come to rest: `idle()` with the words left on screen), or a list: wait, up to `wait_for_ms` (default 10000), until it is drawn before the `wait` and the shot; never drawn is a step error (a keypad stop that shot an empty room, a death stop shot behind its card) |
+| `capture` | `"on_expect"`: shoot as soon as `expect` holds instead of after the whole `wait` (a line or pose that comes and goes): the game is paused from before the stop's steps and stepped 100 ms of game time at a time, checked after each step, up to `wait`, so no moment of 100 ms or more is missed however slow the machine (`wait_for` steps it too; not with `until_end_card`) |
+| `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
+
+```json
+[
+  { "name": "cell-day", "effects": [{ "type": "set_view", "view": "cell" }] },
+  { "name": "cell-night-dummy", "effects": [{ "type": "set_view", "view": "cell_night" },
+      { "type": "show_object", "object": "dummy_in_bunk" }], "wait": 2500 },
+  { "name": "death-gate", "effects": [{ "type": "set_view", "view": "yard" }],
+    "steps": [{ "do": "interact", "obj": "yard_gate", "verb": "hand" }] }
+]
+```
+
+The tour runs the game on Playwright's clock (`page.clock`, at real speed) and pauses it for each shot: `expect`, the
+screenshot and the drawn-sprite check all see the same frozen moment. A screenshot takes half a second or more on a
+busy machine, longer than a short pose step (Tilly's climb into the armchair lasts 0.75 s), so a check made after a
+running-game shot used to fail on a pose the picture did show. Sounds and voices play in real time whatever the clock
+does, so a line timed after a voice can land a little early in game time on an `on_expect` stop.
+
+Cover every view, every state sprite and pose, every death and the win: the tour is what the Art and Sound Director
+judges, and anything not on it goes unseen.
+
+## A scenario's own copy
+
+Keep `route.json` and `tour.json` in `scenarios/<id>/scripts/playthrough/`. A scenario may keep thin wrappers there
+so `node scenarios/<id>/scripts/playthrough/play.cjs <out-dir>` keeps working (Isolation and Tilly do): a wrapper only
+names the scenario and its own settings, for example Tilly's tour waits out her spoken opening:
+
+```js
+const path = require('path');
+const { main } = require('../../../../tools/playthrough/tour.cjs');
+main(['tilly-and-the-attic-door', process.argv[2] || 'tour-out', process.argv[3] || path.join(__dirname, 'tour.json'), '--settle', '20000'])
+  .then((r) => { process.exitCode = r.pageErrors || r.stepErrors ? 1 : 0; });
+```
