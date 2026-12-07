@@ -460,6 +460,8 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 
 ## Links
 
+The claude.ai artifact links below are private to the owner's account; they don't open for anyone else, so never put them in public-facing docs such as README.md.
+
 - **Adventure Progress dashboard** (live; the single source of truth for asks and ideas; one tile per **game component**: the three scenarios and the menu and splash screen): https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR
 - Agent guide: `.claude/skills/scenario-builder/SKILL.md`; review panel: `.claude/skills/review-dashboard/SKILL.md`.
 - The Harvest:

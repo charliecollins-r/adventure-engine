@@ -1,5 +1,7 @@
 # Adventure Engine
 
+[![CI](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml)
+
 **Point-and-click adventures from one JSON file. No code.**
 
 Write a `scenario.json`, drop in your paintings and sounds, and the engine plays it in the browser as a Sierra-style adventure: rooms to walk through, things to look at and pick up, puzzles, voices, cutscenes, danger and a proper ending. Every room, item, puzzle and line of dialogue lives in the JSON. The engine has no scenario-specific code.
@@ -73,7 +75,7 @@ Please set up the Adventure Engine on this computer so I can play it in my brows
 
 1. Check the tools. I need Git and Node.js 20 or newer (npm comes with Node). Run `git --version` and `node --version`. If Node is missing or older than 20, install the current LTS: on macOS with Homebrew (`brew install node`) or nvm, on Windows with `winget install OpenJS.NodeJS.LTS`, on Linux with nvm or the distro's NodeSource package. Python and ffmpeg are NOT needed just to play.
 
-2. Get the code. Clone https://github.com/charliecollins-r/adventure-engine and check out the branch `claude/dreamy-volta-ha3r6v` (it has the latest games). The repository is large (about 1 GB, mostly pictures and sound), so the clone takes a few minutes. If GitHub asks for access, the repository may be private: tell me, and I'll get access from its owner.
+2. Get the code. Clone https://github.com/charliecollins-r/adventure-engine (the default branch, `main`, has the latest games). The repository is large (about 1 GB, mostly pictures and sound), so the clone takes a few minutes. If GitHub asks for access, the repository may be private: tell me, and I'll get access from its owner.
    - Windows only: the project uses symbolic links (client/public/scenarios points to ../../scenarios). Clone with `git clone -c core.symlinks=true ...` after turning on Developer Mode (Settings → System → For developers), or clone inside WSL. If client/public/scenarios turns out to be a small text file instead of a folder link, the games won't load: fix the link.
 
 3. Install and start. In the `client` folder run `npm install`, then `npm run dev`. Leave the server running.
@@ -89,9 +91,7 @@ You need Git and Node 20+.
 
 ```bash
 git clone https://github.com/charliecollins-r/adventure-engine.git
-cd adventure-engine
-git checkout claude/dreamy-volta-ha3r6v
-cd client
+cd adventure-engine/client
 npm install
 npm run dev          # http://localhost:5173
 ```
