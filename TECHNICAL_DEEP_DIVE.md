@@ -1074,7 +1074,7 @@ Every effect type in [SCENARIO_SCHEMA → Effect Types](docs/SCENARIO_SCHEMA.md#
 | Backend | Spring Boot + Java + Maven | 3.3.5 / 21 | Early multiplayer WebSocket prototype; not needed to play |
 | Unused dependency | Phaser | 3.80 (in deps) | Not imported; kept for a possible future renderer |
 | Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | — | Validator, soft-lock search, build scripts, browser suites |
-| Pictures and voices | Google Gemini; ElevenLabs | — | Made from the agent's runbook prompts; see docs/ART_GUIDE.md and the agent guide's Sound and Voices |
+| Pictures and voices | Google Gemini (incl. Nano Banana edits); ElevenLabs (Eleven v4) | — | Made from the agent's runbook prompts; see docs/ART_GUIDE.md and the agent guide's Sound and Voices |
 
 ---
 

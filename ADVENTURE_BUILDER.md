@@ -2393,7 +2393,7 @@ The Adventure Engine's visual style follows the **1990s Sierra On-Line King's Qu
 
 ### Gemini Prompt Formula
 
-For generating backgrounds with Google Gemini, every prompt should follow this pattern:
+For generating backgrounds with Google Gemini (Nano Banana), every prompt should follow this pattern:
 
 **Opening:**
 ```
@@ -2502,7 +2502,7 @@ node tools/splice-sprites.mjs frame1.png frame2.png frame3.png --cols 3 --output
 ### The route the showcases use: the connector and `advkit.voice`
 
 1. **Freeze the words first.** Record after the script audit and the first review round: a line whose words change afterwards loses its clip. Record the payoffs first (the opening, the combination, the solve, the win).
-2. **Record one take per line** through the ElevenLabs connector (its newest speech model, a short acting cue per line, a small test batch before a big one). Keep each raw take untouched under `audio/voice/source/`.
+2. **Record one take per line** through the ElevenLabs connector (Eleven v4, a short acting cue per line, a small test batch before a big one). Keep each raw take untouched under `audio/voice/source/`.
 3. **List the takes in a takes file**, `scripts/voice_takes.json`, each with its file, the clip name and the line's **exact text as the game shows it** (no acting cues):
 
    ```json
