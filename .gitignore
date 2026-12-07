@@ -1,9 +1,3 @@
-# Java / Maven
-server/target/
-*.class
-*.jar
-*.war
-
 # Node / Vite
 node_modules/
 client/node_modules/

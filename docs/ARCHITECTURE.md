@@ -42,8 +42,6 @@ The rules that keep it that way:
 - **The engine has no DOM access**, so it runs in Node: the Vitest suites, the validator and the soft-lock search all load it directly.
 - **Everything is schema-driven.** No scenario-specific behaviour lives in the engine; a new capability is a new schema field (see [Adding a Capability](#adding-a-capability)).
 
-The Spring Boot `server/` is an early multiplayer WebSocket prototype and is not used by the game.
-
 ---
 
 ## Where the Code Lives
@@ -148,5 +146,5 @@ The validator lints the JSON statically, but the soft-lock search (`tools/softlo
 
 - **Inline puzzle widgets** (dial, combination lock, toggle panel, sequence): specified, not rendered. The `keypad` and `rhythm` overlays work.
 - **`trigger_event`**: a no-op; condition-triggered events run on their own.
-- **Multiplayer**: the `server/` prototype only. The engine's serializable state (`snapshot()`) is what a server would synchronize.
+- **Multiplayer**: not started (an early `server/` prototype was removed in v0.1.0). The engine's serializable state (`snapshot()`) is what a server would synchronize.
 - **Steam Workshop publishing**: the package format works end to end; publishing does not exist yet.

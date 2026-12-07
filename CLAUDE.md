@@ -74,7 +74,6 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   └── editor.html           ← Standalone visual editor (/editor.html: hotspots, sprites, shadows, Floor tab with save)
 │   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save endpoint
 │   └── package.json
-├── server/                       ← Spring Boot 3.3.5, Java 21, Maven: an early multiplayer WebSocket prototype (com.kq: session, websocket, model); not used by the game
 ├── scenarios/
 │   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
@@ -154,7 +153,6 @@ When you contribute to this project, follow these rules:
 | Game engine | TypeScript `ScenarioEngine` | Pure state machine, no rendering; Vitest unit tests (`npm test`) |
 | Packages | fflate 0.8.2 | Unzips adventure packages in the browser |
 | Docs in app | marked | Renders the guides in `DocsViewer` |
-| Backend | Spring Boot 3.3.5 + Java 21 + Maven | Early multiplayer WebSocket prototype; not needed to play |
 | Unused dependency | Phaser 3.80 | In `package.json` for a possible future renderer; not imported |
 | Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | Validator, soft-lock search, build scripts, browser suites |
 | Pictures | Google Gemini (incl. Nano Banana edits) | Made by the owner from the agent's runbook prompts |
@@ -166,7 +164,7 @@ When you contribute to this project, follow these rules:
 
 **Today**: a thick client. `ScenarioEngine` runs entirely in the browser: it loads the scenario JSON, keeps all game state (flags, object states, items, view, game clock, meters, patrols, checkpoints, journal), evaluates conditions and applies effects. React renders it. No server is needed to play. Every asset URL is built by `resolveAsset()`, so a scenario plays the same from `/scenarios/<id>/`, a CDN, or a dropped `.zip` package (blob: URLs via `registerPackage()`).
 
-**Later**: Spring Boot as a tooling server (validation, playtesting, editor API, save sync); the engine stays client-side. Details: `docs/ARCHITECTURE.md`, `TECHNICAL_DEEP_DIVE.md`.
+**Later (planned, no code yet)**: a tooling server, likely Spring Boot (validation, playtesting, editor API, save sync); the engine stays client-side. An early multiplayer WebSocket prototype in `server/` was removed in the v0.1.0 tidy-up (it is in git history). Details: `docs/ARCHITECTURE.md`, `TECHNICAL_DEEP_DIVE.md`.
 
 ---
 
@@ -502,9 +500,6 @@ cd client && npx tsc -b
 cd client && npm test
 python3 -m pytest tools/advkit                 # advkit build kit
 node --test tools/test/*.test.mjs              # soft-lock search (milestones, hint trail), docs and validator lints
-
-# Backend prototype (not needed to play)
-cd server && mvn spring-boot:run
 ```
 
 ### Validate a scenario (run before every commit that touches scenario.json)
@@ -609,4 +604,4 @@ Latest results per milestone are in docs/HISTORY.md and the review files.
 2. Inline puzzle widgets (dial, combination lock, toggle panel, sequence).
 3. Killer AI state machine (or retire it from the schema in favour of patrols and pursuers).
 4. Steam release and Workshop publishing on top of the package format.
-5. Spring Boot tooling server (validation, editor API, save sync).
+5. A tooling server, likely Spring Boot (validation, editor API, save sync): planned, not started.

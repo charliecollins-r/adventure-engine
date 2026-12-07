@@ -1071,7 +1071,6 @@ Every effect type in [SCENARIO_SCHEMA → Effect Types](docs/SCENARIO_SCHEMA.md#
 | Engine | TypeScript `ScenarioEngine` | — | Pure state machine, about 3,000 lines; Vitest suites |
 | Rendering | React components + CSS | — | Objects as positioned divs and CSS sprite sheets on painted backgrounds |
 | Packages | fflate | 0.8.2 | Unzips adventure packages in the browser |
-| Backend | Spring Boot + Java + Maven | 3.3.5 / 21 | Early multiplayer WebSocket prototype; not needed to play |
 | Unused dependency | Phaser | 3.80 (in deps) | Not imported; kept for a possible future renderer |
 | Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | — | Validator, soft-lock search, build scripts, browser suites |
 | Pictures and voices | Google Gemini (incl. Nano Banana edits); ElevenLabs (Eleven v4) | — | Made from the agent's runbook prompts; see docs/ART_GUIDE.md and the agent guide's Sound and Voices |
@@ -1095,9 +1094,6 @@ cd client && npm test
 # Tool tests (soft-lock search, docs and validator lints) and the Python build kit
 node --test tools/test/*.test.mjs
 python3 -m pytest tools/advkit
-
-# Backend (not needed for gameplay)
-cd server && mvn spring-boot:run
 ```
 
 ### File Map
@@ -1254,7 +1250,7 @@ Click-to-walk is built (see [Walking](#walking-click-to-walk)). `docs/WALKABLE_A
 
 ### Multiplayer
 
-The Spring Boot `server/` is an early WebSocket prototype, positioned for:
+There is no multiplayer code today (an early Spring Boot WebSocket prototype was removed in the v0.1.0 tidy-up; it is in git history). The ideas it was meant for:
 - **Competitive**: separate players, shared danger, racing to escape
 - **Cooperative**: shared world, complementary inventory
 - **Asymmetric**: one player controls the antagonist

@@ -71,7 +71,7 @@ Hand this to your coding agent (Claude Code, Cursor, Copilot and the like). The 
 ```text
 Please set up the Adventure Engine on this computer so I can play it in my browser. Work through these steps, fix what's missing as you go, and only ask me before installing system software or if something needs my password.
 
-1. Check the tools. I need Git and Node.js 20 or newer (npm comes with Node). Run `git --version` and `node --version`. If Node is missing or older than 20, install the current LTS: on macOS with Homebrew (`brew install node`) or nvm, on Windows with `winget install OpenJS.NodeJS.LTS`, on Linux with nvm or the distro's NodeSource package. Python, Java and ffmpeg are NOT needed just to play.
+1. Check the tools. I need Git and Node.js 20 or newer (npm comes with Node). Run `git --version` and `node --version`. If Node is missing or older than 20, install the current LTS: on macOS with Homebrew (`brew install node`) or nvm, on Windows with `winget install OpenJS.NodeJS.LTS`, on Linux with nvm or the distro's NodeSource package. Python and ffmpeg are NOT needed just to play.
 
 2. Get the code. Clone https://github.com/charliecollins-r/adventure-engine and check out the branch `claude/dreamy-volta-ha3r6v` (it has the latest games). The repository is large (about 1 GB, mostly pictures and sound), so the clone takes a few minutes. If GitHub asks for access, the repository may be private: tell me, and I'll get access from its owner.
    - Windows only: the project uses symbolic links (client/public/scenarios points to ../../scenarios). Clone with `git clone -c core.symlinks=true ...` after turning on Developer Mode (Settings → System → For developers), or clone inside WSL. If client/public/scenarios turns out to be a small text file instead of a folder link, the games won't load: fix the link.
@@ -294,7 +294,6 @@ The engine is a thick client. A pure TypeScript state machine, `ScenarioEngine`,
 | Packages | `fflate` unzips adventure packages in the browser |
 | In-app guides | `marked` renders the Markdown guides |
 | Build scripts | Node 20+ tools and Python 3 (Pillow, NumPy, OpenCV, ffmpeg) for art and sound pipelines; Playwright for the browser suites |
-| Server | `server/` is an early Spring Boot 3.3.5 / Java 21 / Maven prototype (WebSocket game sessions from the project's multiplayer beginnings). The game does not use it; it is the starting point for a future tooling server |
 
 Art in the showcases is painted with Google Gemini (paintings, sprite sheets, icons; Nano Banana for edits) from the agents' prompts and processed by scripts; voices (Eleven v4) and some effects come from ElevenLabs. `phaser` is listed in the client's dependencies for a possible future renderer but is not used.
 
@@ -316,7 +315,6 @@ tools/                  validator, soft-lock search, packager, preview, playthro
 docs/                   schema reference, art guide, hotspot and walking guides, architecture, build log
 .claude/skills/         the agent guide (scenario-builder) and the review-dashboard skill
 reviews/                the six-persona review panel's scores, saved as data
-server/                 Spring Boot prototype, unused by the game
 ADVENTURE_BUILDER.md    the builder's guide
 TECHNICAL_DEEP_DIVE.md  engine internals
 CLAUDE.md               project bible for AI agents
@@ -336,7 +334,7 @@ CLAUDE.md               project bible for AI agents
 - [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
 - [ ] An antagonist AI (`killer_is` is specified but not built), or retiring it in favour of patrols and pursuers
 - [ ] Desktop build for Steam, and Steam Workshop publishing and subscribing
-- [ ] A tooling server (validation, editor API, save sync)
+- [ ] A tooling server (validation, editor API, save sync), planned
 
 ---
 
