@@ -151,23 +151,22 @@ FACE_US = {"type": "set_character", "facing": "down"}   # turn to the camera whe
 # He sits on the bunk's edge with his feet here, and stands up here: the bunk's walk_to, every bunk pose's `at` (so a
 # click to walk gets him up from where he sat), facing us, his back to the bunk.
 BED_SPOT = {"x": 350, "y": 660, "facing": "down"}
-# The in-between poses are the owner's Gemini edits (scripts/runbooks/bed_poses.md), cut out by build_bed_poses.py,
-# which lists the ones that exist in sprites/bed_poses.json: a pose that isn't there yet is simply skipped, so a new
-# picture goes in by dropping its edit in sprites/raw/ and running make.py art.
+# The in-between poses are the owner's Gemini edits, cut out by build_bed_poses.py, which lists them in
+# sprites/bed_poses.json (a pose not listed is skipped). The set is closed (Dec 7 2026, the owner: "no more images
+# from me"): the sit-up with his legs still on the bunk was dropped, elbow → legs over the edge is one step.
 BED_POSES = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
 # (pose, seconds it is held, sound as it starts). Getting up, in order; lying down plays the same poses backwards
 # with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end). Silent by the
 # owner's call (Dec 5 2026: the stand-in creaks "didn't sound right"); only the room's bed plays under it.
 BED_UP = [("gus_bunk_elbow", 0.5, None),           # up on one elbow
-          ("gus_bunk_situp", 0.3, None),           # sits up, legs still on the bunk (runbook bunk_situp: skipped until it lands)
           ("gus_bunk_swing", 0.45, None),          # legs swing off the edge
           ("gus_sit_edge", 1.4, None),             # sits on the edge a moment: tired, in a cell, nowhere to be
           ("gus_bunk_push", 0.4, None),            # leans forward and pushes up off the mattress
-          ("gus_bunk_lift", 0.25, None),           # weight onto his feet, hips lifting (runbook bunk_lift: skipped until it lands)
+          ("gus_bunk_lift", 0.25, None),           # weight onto his feet, hips lifting
           ("gus_bunk_rise", 0.3, None)]            # nearly up
 BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_lift", 0.25, None), ("gus_bunk_push", 0.35, None),
             ("gus_sit_edge", 1.2, None),            # the weight going down onto a two-inch mattress on steel
-            ("gus_bunk_swing", 0.4, None), ("gus_bunk_situp", 0.3, None), ("gus_bunk_elbow", 0.45, None)]
+            ("gus_bunk_swing", 0.4, None), ("gus_bunk_elbow", 0.45, None)]
 STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)
 def _bed_steps(steps):
     """The declared steps whose pose exists, each with the sound it makes (a skipped pose's sound moves on)."""
@@ -1632,7 +1631,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
         ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
-        ("gus_sit_edge", 318, 661.3, 68, 120, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
+        ("gus_sit_edge", 319, 661.3, 67, 122, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
         ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),

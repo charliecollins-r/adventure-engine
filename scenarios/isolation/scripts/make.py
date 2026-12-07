@@ -161,7 +161,6 @@ def play(out=None):
     run([sys.executable, f'{REL}/scripts/playthrough/walkthrough.py', os.path.join(out, 'play', 'log.md')], ROOT)
 
 def runbook():
-    run([sys.executable, 'scripts/build_bed_poses.py', 'refs'], SCN)   # the bunk poses' true-size references
     for spec in sorted(f for f in os.listdir(os.path.join(SCRIPTS, 'runbooks')) if f.endswith('.json')):
         name = spec[:-5]
         run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), f'scripts/runbooks/{spec}',

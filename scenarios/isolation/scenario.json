@@ -42,7 +42,7 @@
       },
       {
         "n": "0",
-        "label": "of ~5,000 build-script lines written by a person"
+        "label": "of ~6,000 build-script lines written by a person"
       }
     ],
     "made_note": "Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
@@ -36851,12 +36851,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 318,
+        "x": 319,
         "y": 661.3
       },
       "size": {
-        "width": 136,
-        "height": 320
+        "width": 134,
+        "height": 325
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -36867,8 +36867,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_sit_edge.png",
-        "frame_width": 68,
-        "frame_height": 120,
+        "frame_width": 67,
+        "frame_height": 122,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -37055,7 +37055,7 @@
       },
       "size": {
         "width": 232,
-        "height": 213
+        "height": 216
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -37067,7 +37067,7 @@
       "sprite": {
         "file": "sprites/gus_bunk_elbow.png",
         "frame_width": 116,
-        "frame_height": 80,
+        "frame_height": 81,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -37195,7 +37195,7 @@
       },
       "size": {
         "width": 116,
-        "height": 301
+        "height": 306
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -37207,7 +37207,7 @@
       "sprite": {
         "file": "sprites/gus_bunk_rise.png",
         "frame_width": 58,
-        "frame_height": 113,
+        "frame_height": 115,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -37220,11 +37220,11 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 351.0,
+        "x": 355.0,
         "y": 674.7
       },
       "size": {
-        "width": 126,
+        "width": 134,
         "height": 314
       },
       "visual": {
@@ -37236,7 +37236,7 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_lift.png",
-        "frame_width": 63,
+        "frame_width": 67,
         "frame_height": 118,
         "columns": 1,
         "rows": 1,
