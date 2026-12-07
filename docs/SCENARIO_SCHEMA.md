@@ -1073,7 +1073,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `transform_item` | `item`, `into` | Replace one inventory item with another, in the same inventory slot. |
 | `trigger_event` | `event` | Manually fire a named event. *(Not implemented yet: no-op.)* |
 | `visual_cue` | `cue`, `shake`?, `color`?, `seconds`? | A screen cue, drawn like a patrol's `warn_cue`: `"shake"` jiggles the picture (2.5 px, with a faint red pulse), `"red_pulse"` pulses red at the edges (2.4 s); `"flash"`, `"flicker"` and `"dim"` give a short pulse (pale, pale, black). `shake` (px), `color` ([r, g, b]) and `seconds` tune it. `"fade_to_black"` fades the whole picture to black over `seconds` (default 1.5), holds it for `hold` (default 0.8) and fades back up over `fade_back` (default 1.2): falling asleep, time passing. Change the room (`set_view`) in a `delay_then` timed inside the hold, so the new room comes up out of the black (Isolation: going to bed). |
-| `show_closeup` | `image`, `layers`? | Show a framed close-up image overlay. `layers: [{image, when?}]` are drawn over it while their conditions hold (map layers: the routes the colony scratched onto your map). Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks to dismiss. For a close-up the player can interact with, use a sub-view with `back_label` instead. |
+| `show_closeup` | `image`, `layers`? | Show a framed close-up image overlay. `layers: [{image, when?}]` are drawn over it while their conditions hold (map layers: the routes the colony scratched onto your map). Path relative to scenario folder (e.g. `"closeups/vent_map_v6.webp"`). Player clicks to dismiss. For a close-up the player can interact with, use a sub-view with `back_label` instead. |
 | `show_dialogue` | `prompt`, `choices`, `portrait`?, `speaker`? | Show a dialogue choice overlay. `portrait` frames the speaker's talking head beside the box (see [Portraits](#portraits)); `speaker` with no `portrait` gets that speaker's `setting.speakers` face. `prompt` is the situation text. `choices` is an array of `{label, when?, then}` objects — each choice has display text, optional conditions (hidden if not met), and effects to apply when selected. See Dialogue Choices section. |
 | `open_widget` | `widget` | Open an overlay puzzle widget (e.g. a `keypad`) by id. See Puzzle Widgets → Overlay Widgets. |
 | `set_view` | `view`, `at`?, `sound`?, `walk_in`? | Switch to a different view (closeup or back to main). `sound` names the transition sound for this move (`null` = silent), overriding the view's `enter_sound`. `walk_in: false`: he appears standing at `at` even when `character.walk_in` is on (a ladder, a fall, a scripted entrance). |
@@ -2710,17 +2710,17 @@ For a small one to read end to end, see the agent guide's reference one-room esc
 "intro_scenes": [
   {
     "background": "intro/backgrounds/intro_taken.webp",
-    "music": "intro/audio/music_intro.mp3",
-    "sound": "intro/audio/sfx_taken.mp3",
+    "music": "intro/audio/music_dread.mp3",
+    "sound": "intro/audio/rumble.mp3",
     "camera": { "from": { "zoom": 1.0 }, "to": { "zoom": 1.14, "y": -60 }, "seconds": 11 },
     "sprites": [
-      { "file": "intro/sprites/eva_tumble.png", "frame_width": 300, "frame_height": 300, "columns": 2, "frame_rate": 2,
+      { "file": "intro/sprites/eva_float_v3.png", "frame_width": 300, "frame_height": 300, "columns": 2, "frame_rate": 2,
         "scale": 0.3, "at": [560, 720], "move": { "to": [575, 170], "scale": 0.08, "seconds": 9 }, "spin": 150 }
     ],
     "ambient_lighting": { "lights": [ { "x": 0.5, "y": 0.13, "radius": 0.3, "color": [230, 255, 170], "alpha": 0.35, "pulse_speed": 0.8, "pulse_amount": 0.25 } ] },
     "effects": [ { "type": "particles", "motion": "rise", "area": [360, 130, 260, 590], "count": 60, "color": [240, 255, 200] } ],
     "lines": [
-      { "text": "It did not attack. It harvested.", "voice": "intro/audio/narr_04.mp3" },
+      { "text": "It did not attack. It harvested.", "voice": "intro/audio/v2/harvest.mp3" },
       { "text": "Outrider, respond. Outrider—", "style": "radio", "static": 0.85 }
     ],
     "hold": 10,
