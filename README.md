@@ -58,7 +58,7 @@ Three adventures ship with the engine, each showing a different side of what a b
   <img src="docs/images/readme-play-isolation.webp" width="32%" alt="Blackmarsh Supermax in play: Gus on his bunk in cell D-14" />
 </p>
 
-Each scenario folder holds its design doc and the build scripts that generate its `scenario.json` (`scripts/make.py` rebuilds, checks and proves it in one command). The Harvest and Blackmarsh Supermax add a feature map for learners (`FEATURES.md`: each moment, the schema section and the script behind it) and a `walkthrough.md`.
+Each scenario folder holds its design doc and the build scripts that generate its `scenario.json` (`scripts/make.py` rebuilds, checks and proves it in one command). The Harvest and Blackmarsh Supermax add a feature map for learners (`FEATURES.md`: each moment, the schema section and the script behind it); Blackmarsh Supermax also has a `walkthrough.md` generated from its winning route.
 
 ---
 

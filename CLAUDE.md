@@ -328,7 +328,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
   - the side walk is four honest frames (Dec 5 2026: frame 5', the reach on the far leg, from side_try9 + side_try10); a six-frame cycle (a settle on each leg) is the next step up, not a blocker; the front row's frames 2 and 5 lack the knee patch (Gemini's drawing);
   - floors (Dec 5 2026): every Act 1 walking room outside the v6 grid walks on a floor traced from its floor mask (`scripts/build_floor_masks.py` → `backgrounds/floor_masks/`, `scripts/floors.json`; painterly rooms declare `bounds` where the floor meets wall, pit or furniture base, since colour alone floods up the walls), proved in `make.py check`;
   - look ranges (Dec 4 2026): 23 first-floor details walk him closer before a Look (`look_range=` in `scripts/first_floor/`, tuned so no usual spot gives a shuffle), the spacewalk and three Warren creatures are `false`;
-  - a keep-or-delete call on unreferenced files.
+  - unreferenced files: done (Dec 7 2026, the owner's call: unused is trash). Old images, alternates, backups, retired takes and the stale v3 walkthrough (`walkthrough.md`, `walkthrough/`, `build_walkthrough_images.py`, `vent_maze_grid.json`) are deleted; what is left is used by `scenario.json`, read by a script, or an owner source.
 
 **Tilly and the Attic Door** (`scenarios/tilly-and-the-attic-door/`): a complete kids' one-room escape.
 - **The puzzle:** a magnet and yo-yo fish a key out of a floor crack, the key opens the toy chest, and Grandpa's drawing gives the colour code for the round door.
