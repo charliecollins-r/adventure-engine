@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The tree is large (pictures and sound); history isn't needed.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # ffmpeg/ffprobe: the validator measures voice clips with ffprobe,
+      # and advkit's voice tests run ffmpeg (they skip without it).
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      # The packages the advkit tests and the validator's Python lints import.
+      - name: Install Python packages
+        run: >-
+          python -m pip install
+          pillow==13.0.0 numpy==2.5.3 opencv-python-headless==5.1.0.95
+          scipy==1.18.1 pytest==9.1.1
+
+      - name: Install client
+        working-directory: client
+        run: npm ci
+
+      # The tools' canvas-based scripts (preview-hotspots and the
+      # sprite-light lint test) import node-canvas from the repo root,
+      # which has no package.json of its own (it is git-ignored).
+      - name: Install node-canvas for the tools
+        run: npm install --no-save --no-package-lock --no-audit --no-fund canvas@3.2.3
+
+      - name: Type check
+        working-directory: client
+        run: npx tsc -b
+
+      - name: Unit tests (engine and player)
+        working-directory: client
+        run: npm test
+
+      - name: Tool tests (soft-lock search, validator and docs lints)
+        run: node --test tools/test/*.test.mjs
+
+      - name: advkit tests
+        run: python -m pytest tools/advkit -q
+
+      - name: Docs drift lint
+        run: node tools/check-docs.mjs
+
+      - name: Validate Isolation
+        run: node tools/validate-scenario.mjs scenarios/isolation/scenario.json
+
+      - name: Validate Tilly and the Attic Door
+        run: node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
+
+      - name: Validate The Harvest (Act 1)
+        run: node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
+
+      - name: Build
+        working-directory: client
+        run: npm run build
+
+      # Not run here: the browser suites (Playwright and a dev server),
+      # the soft-lock proofs (hours and several GB per segment) and the
+      # make.py rebuilds (they need the owners' raw art and audio tools).
