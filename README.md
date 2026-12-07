@@ -119,7 +119,7 @@ Each game shows you a **password** at its milestones. Type it under **Code** on 
 
 There are two routes, and both end in the same kind of folder. The in-app **Build your own** page shows both, with a capability map of every building block, effect and condition, and a ready-made agent brief with a Copy button.
 
-**1. Generate it with your AI agent.** Point a coding agent at this repository and the agent guide, [`.claude/skills/scenario-builder/SKILL.md`](.claude/skills/scenario-builder/SKILL.md). It interviews you about the idea, plans the rooms and puzzles, builds a playable scenario with stand-in art and sound, proves it can be finished, then hands you a runbook of picture prompts (for any image tool) and voice lines. Tilly and Blackmarsh Supermax were made this way.
+**1. Generate it with your AI agent.** Point a coding agent at this repository and the agent guide, [`.claude/skills/scenario-builder/SKILL.md`](.claude/skills/scenario-builder/SKILL.md). It interviews you about the idea, plans the rooms and puzzles, builds a playable scenario with stand-in art and sound, proves it can be finished, then hands you a runbook of picture prompts (for Gemini or any image tool) and voice lines. Tilly and Blackmarsh Supermax were made this way.
 
 **2. Build it by hand.** Start from a scaffold and edit the JSON (the builder's guide walks you through it):
 
@@ -263,7 +263,7 @@ The engine is a thick client. A pure TypeScript state machine, `ScenarioEngine`,
 | Build scripts | Node 20+ tools and Python 3 (Pillow, NumPy, OpenCV, ffmpeg) for art and sound pipelines; Playwright for the browser suites |
 | Server | `server/` is an early Spring Boot 3.3.5 / Java 21 / Maven prototype (WebSocket game sessions from the project's multiplayer beginnings). The game does not use it; it is the starting point for a future tooling server |
 
-Art in the showcases is painted with an image model from the agents' prompts and processed by scripts; voices and some effects come from ElevenLabs. `phaser` is listed in the client's dependencies for a possible future renderer but is not used.
+Art in the showcases is painted with Google Gemini (paintings, sprite sheets, icons; Nano Banana for edits) from the agents' prompts and processed by scripts; voices (Eleven v4) and some effects come from ElevenLabs. `phaser` is listed in the client's dependencies for a possible future renderer but is not used.
 
 ---
 
