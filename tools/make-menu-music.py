@@ -3,7 +3,7 @@
 
     python3 tools/make-menu-music.py      # writes client/public/menu/music/invitation_to_adventure.mp3, prints its loudness
 
-The source (the owner's second take, Dec 5 2026; the first is kept as invitation_to_adventure_v1.mp3) is a 120 s cue
+The source (the owner's second take, Dec 5 2026; the first take is in git history) is a 120 s cue
 that already fades out on its own over its last ~8 s and starts at full strength. Its natural fade is kept; a short
 2 s tail fade catches the very end, 2.5 s of silence follow, and the menu's <audio loop> starts
 it again (a 30 ms fade-in keeps the restart click-free).
