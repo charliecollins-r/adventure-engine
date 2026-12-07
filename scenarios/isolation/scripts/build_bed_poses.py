@@ -159,7 +159,8 @@ def cut(raw, full, keep):
       3. his dark outline added, holes filled, one-cell whiskers along re-toned edges opened off, but the outline cells
          the opening shaved off his own edge put back (the top of his head is only two cells of hair and outline);
       4. never green (Gus has none: it is the wall, or the floor's light between his legs or under his feet), and mid
-         grey only in his top third (hair and stubble; lower down it is the bunk, the mattress or a painted shadow)."""
+         grey only in his top third (hair and stubble; lower down it is the bunk, the mattress or a painted shadow); then the biggest piece and any piece over 3%
+         of it (a foot those tests cut off at the ankle)."""
     sx, sy, ox, oy = grid_of(raw)
     room = sample(raw, sx, sy, ox, oy).astype(int)
     new = sample(full, sx, sy, ox, oy).astype(int)
@@ -195,8 +196,11 @@ def cut(raw, full, keep):
     low[int(ys.min() + 0.3 * (ys.max() - ys.min())):] = True
     grey = (np.abs(r - g) < 16) & (np.abs(g - b) < 16) & (lum > 70) & (lum < 215)
     m = m & ~green & ~(grey & low)
+    # the biggest piece, and any piece over 3% of it: a foot the colour tests cut off at the ankle (gus_bunk_lift's
+    # near foot, Dec 7 2026: sock and sandal on grey floor shadow) stays; specks and a re-toned bunk leg don't
     lab, k = ndimage.label(m)
-    m = lab == 1 + int(np.argmax(ndimage.sum(m, lab, range(1, k + 1))))
+    sizes = ndimage.sum(m, lab, range(1, k + 1))
+    m = np.isin(lab, 1 + np.flatnonzero(sizes >= max(100, 0.03 * sizes.max())))
     m = m | (ndimage.binary_fill_holes(m) & ~green)
     ys, xs = np.nonzero(m)
     t, b_, l, r_ = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1

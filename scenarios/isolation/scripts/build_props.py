@@ -37,6 +37,7 @@ from scipy import ndimage
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.pixgrid import grid_of, cells, phase
+from advkit import keying
 
 UX, UY = 2.0, 720 / 270                       # 960x720 units per game pixel
 
@@ -488,19 +489,31 @@ def drone_flyin():
 # ── Kroll and Dunleavy in the corridor behind the shower bars, the painted gate in front of them ──
 # Each his own sprite, idle loop and hotspot (owner, Dec 5 2026: "Kroll needs his own animation, separate from
 # Dunleavy ... it's hard to click on either one"): Dunleavy in front on the left, looking at his watch (his phone, the
-# lines say) between stretches of standing; Kroll a step behind his shoulder on the right, tapping his baton. Kroll's
-# body is the chow hall CO's (staff sheet row 2) until the owner's own Kroll sheet lands
-# (scripts/runbooks/shower_guards.md).
+# lines say) between stretches of standing; Kroll a step behind his shoulder on the right, tapping his baton. Kroll is
+# the owner's own sheet (sprites/raw/shower_kroll_raw.webp, Dec 7 2026: one row of four on blue: standing still, the
+# baton in his palm, weight on the other foot, head turned a little toward us), keyed with advkit.keying.
 # Their size (owner, Dec 7 2026: "like tiny compared to our main character"): the gate is at the front of the room,
-# so the men just behind it are as near the camera as Gus at his nearest, and grown men: Dunleavy is read on his
-# sheet's OWN grid (5.375 raw px a cell, which makes him 125 game px, Gus is 120), and Kroll is cut from the CO's
-# figure at 132 (a big man; the staff sheet is drawn soft, with no grid of its own, so one cell is read per game pixel
-# at that step). Both are drawn at scale 2.0, one sprite pixel per game pixel, like Gus.
+# so the men just behind it are as near the camera as Gus at his nearest, and grown men: each is read on his sheet's
+# OWN grid (5.375 raw px a cell for both sheets, which makes Dunleavy 125 game px and Kroll 134, a big man; Gus is
+# 120). Both are drawn at scale 2.0, one sprite pixel per game pixel, like Gus.
 BARS_BOX = (390, 100, 480, 270)                # game px region of the gate and the corridor behind it
 SHOWER_GUARDS = {   # who: (cell x0, x1 in game px, feet x, feet y, raw px a game px, frames, loop); Dunleavy in front
     'dunleavy': (404, 460, 433, 267, 5.375, [1, 3], [0] * 10 + [1] * 6 + [0] * 4),
-    'kroll': (446, 480, 469, 264, 364 / 132, [0, 1, 3], [0] * 6 + [1, 1, 0, 0, 1, 1] + [0] * 4 + [2] * 4),
+    # Kroll at 2 fps: mostly still, the baton into his palm and held, a look toward us, the weight on his other foot
+    'kroll': (446, 480, 469, 264, 5.375, [0, 1, 2, 3], [0] * 5 + [1, 1, 1, 0] + [0] * 3 + [3] * 3 + [0] * 2 + [2] * 3),
 }
+KROLL_RAW = 'sprites/raw/shower_kroll_raw.webp'
+def kroll_frames():
+    """Kroll's four frames from the owner's sheet, left to right: (the sheet, [(rgba crop, (y, x) in the sheet)]).
+    A hard key (pixel art: no soft edge; his mirrored lenses lead blue by at most about 12, the screen by 250)."""
+    a = np.asarray(Image.open(KROLL_RAW).convert('RGB')).astype(int)
+    _, alpha = keying.screen_key(a, hard=85, despill=None)
+    comps = components(alpha > 0.5, 20000)
+    assert len(comps) == 4, f'{KROLL_RAW}: {len(comps)} figures, not 4 (re-prompt the runbook step)'
+    return a, [(rgba(a, sl, m), off(sl)) for sl, m in comps]
+def feet_x(f, rows=6):
+    """The middle of his shoes (the bottom rows): where a standing man is planted, whatever his arms and head do."""
+    return np.nonzero((f[-rows:, :, 3] > 0).any(0))[0].mean()
 GUARD_LIGHT = np.array([0.86, 0.94, 0.91])     # the corridor's green light
 def shower_bar_columns(region, y0):
     """The bars' columns in the corridor picture: every column that is the bars' grey (or their black outline) most
@@ -519,7 +532,6 @@ def shower_gate_front(region, x0, y0):
     lock = (xx >= 398) & (xx <= 416) & (yy >= 130) & (yy <= 162)
     return np.broadcast_to(shower_bar_columns(region, y0)[None, :], (h, w)) | cross | lock
 def shower_guards():
-    sa, comps = staff_frames()
     da, dframes = dunleavy_frames()
     x0, y0, x1, y1 = BARS_BOX
     region = room('showers')[y0:y1, x0:x1].astype(int)
@@ -527,8 +539,9 @@ def shower_guards():
     taken = np.zeros(region.shape[:2], bool)                # Dunleavy's pixels: Kroll stands just behind his shoulder
     for who, (cx0, cx1, fx, fy, step, picks, loop) in SHOWER_GUARDS.items():
         if who == 'kroll':
-            raw = [(rgba(sa, sl, m), off(sl), False) for sl, m in [comps[4 + k] for k in picks]]
-            a = sa
+            ka, kframes = kroll_frames()
+            raw = [(kframes[k][0], kframes[k][1], False) for k in picks]
+            a = ka
         else:
             raw = [(dframes[k][0], dframes[k][1], True) for k in picks]
             a = da
@@ -541,8 +554,11 @@ def shower_guards():
                 f = np.ascontiguousarray(f[:, ::-1])
             f[..., :3] = np.clip(f[..., :3].astype(float) * GUARD_LIGHT, 0, 255).astype(np.uint8)
             fs.append(f)
-            heads.append(np.nonzero((f[: f.shape[0] // 10, :, 3] > 0).any(0))[0].mean())   # the head alone, not the shoulders
-        for f, hd in zip(fs, heads):                          # head anchored: the arm moves, the man stays put
+            if who == 'kroll':                                 # feet anchored: his weight shifts and his head turns
+                heads.append(feet_x(f))
+            else:                                              # the head alone, not the shoulders
+                heads.append(np.nonzero((f[: f.shape[0] // 10, :, 3] > 0).any(0))[0].mean())
+        for f, hd in zip(fs, heads):                          # anchored: the arm moves, the man stays put
             cell = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
             paste(cell, f, int(round(fx - fs[0].shape[1] / 2 + heads[0] - hd - x0)), fy - f.shape[0] - y0)
             cell[taken] = 0
@@ -654,9 +670,9 @@ def seated_legs():
         print(f'chow_{name}_legs: frame {f.shape[1]}x{f.shape[0]}, 1 column, position ({(x0 + f.shape[1] / 2) * UX}, {sole * UY:.1f}), scale 2.0')
 
 def guards_in_slot():
-    sa, comps = staff_frames()
-    ksl, km = comps[4]                     # the guard standing still: Kroll's body, as behind the shower bars
-    guard_in_slot('kroll', sa, rgba(sa, ksl, km), off(ksl))
+    ka, kframes = kroll_frames()
+    kroll, kat = kframes[0]                # Kroll standing still, from his own sheet, as behind the shower bars
+    guard_in_slot('kroll', ka, kroll, kat)
     da, dframes = dunleavy_frames()
     dun, dat = dframes[0]
     guard_in_slot('dunleavy', da, dun, dat, mirror=True)

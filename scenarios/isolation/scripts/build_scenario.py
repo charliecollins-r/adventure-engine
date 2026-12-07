@@ -1774,16 +1774,16 @@ add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
         sprite=sp("drone_flyin", 325, 100, 32, 8, loop=False)))
 # Dunleavy and Kroll outside the bars, each his own sprite, idle loop and hotspot (build_props.py shower_guards; owner,
 # Dec 5 2026), grown men at Gus's size or bigger (Dec 7 2026: Dunleavy 125 game px,
-# Kroll 132, Gus 120): a Look names the one you clicked; everything else answers like the bars (Hand/Talk: "Done?")
+# Kroll 133 on his own sheet, Gus 120): a Look names the one you clicked; everything else answers like the bars (Hand/Talk: "Done?")
 add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 864, 712, 84, 333, [
     I("look", M("Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might."), [F("knows_debt"), NF("bribed")]),
     I("look", M("Dunleavy, looking rested. Paid men sleep."), [F("bribed")]),
     *answers_like("shower_bars"),
 ], color=PERSON, sprite=sp("shower_dunleavy", 56, 125, 20, 2)))
-add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 926, 704, 64, 352, [
+add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 926, 704, 64, 355, [
     I("look", M("Kroll, tapping his baton on his palm, staring at me like I owe him money."), [F("knows_debt")]),
     *answers_like("shower_bars"),
-], color=PERSON, sprite=sp("shower_kroll", 34, 132, 20, 2)))
+], color=PERSON, sprite=sp("shower_kroll", 34, 133, 20, 2)))
 
 # contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
 # (not Dunleavy: he stands outside the gate, feet hidden by its bottom rail, and a shadow on the cage floor floated in front of it)
@@ -1891,7 +1891,8 @@ EDGE_OK = {
     "shoes_in_slot": ["top", "left", "right"],     # only what the slot's opening shows of him
     "kroll_in_slot": ["top", "left", "right"], "dunleavy_in_slot": ["top", "left", "right"],
     "drone_flyin": ["top", "right"],               # flies in and out past the frame
-    "shower_dunleavy": ["left", "right"], "shower_kroll": ["left", "right"],   # each cut to his own slice of the corridor
+    "shower_dunleavy": ["left", "right"], "shower_kroll": ["top", "left", "right"],   # each cut to his own slice of the corridor
+                                                   # (Kroll's crown is under the gate's crossbar, drawn in front of him)
     "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
     "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
     "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
