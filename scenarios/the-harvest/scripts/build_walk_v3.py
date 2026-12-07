@@ -27,7 +27,7 @@ Reads the owner's Gemini sheets in sprites/raw/walk_v3/ (runbook https://claude.
 references from build_walk_refs_v3.py): each two rows of three figures on pure blue, read left to right, top row first.
   side_stride_a.png the owner's one-figure redraw of side_try2 frame 0 with a short step (front heel one boot-length
                    ahead, hips centred over the feet); its front boot lands where frame 0's did, so SIDE_SHIFT holds.
-  side_stride_b.png the same ask for frame 3; not used: the feet came back almost together (a pass, not a stride)
+  side_stride_b.png (deleted Dec 7 2026; in git history) the same ask for frame 3; not used: the feet came back almost together (a pass, not a stride)
                    and the trailing leg washed out. try2 frame 3 already has the short, centred step.
   side_try2.png    walking right, as drawn: stride with the near (lighter, knee-patched) leg in front, pass on the near leg,
                    a second stride, stride with the far leg in front, pass on the near leg again, a second stride. Only the
@@ -38,14 +38,14 @@ references from build_walk_refs_v3.py): each two rows of three figures on pure b
   side_try5.png    the owner's edit of side_try2 redrawing frames 2 and 5 as reaches (Dec 2026); frame 2 was used: it is right
                    (on the near leg, the far boot swinging forward low), frame 5 is not (on the near leg again, the far leg
                    lifting behind), so the half cycle after the far-leg stride still has no frame standing on the far leg.
-  side_try6.png    the owner's one-figure edits asking for far-leg (darker) stances (Dec 2026), aligned to side_try5 with
+  side_try6.png    (deleted Dec 7 2026 with side_try7, side_try8, side_try3, side_try4 and front_try1; in git history) the owner's one-figure edits asking for far-leg (darker) stances (Dec 2026), aligned to side_try5 with
   side_try7.png    advkit.edits.align on cells 0, 1, 3; not used. side_try6 changed cells 4 and 5 (and redrew 2 a little) but
                    both still stand on the lighter near leg with the darker far boot forward off the floor (17 and 20 cell
                    px): two more far-leg reaches, the first half's pose. side_try7 changed nothing (cells 4 and 5 within 2-4
                    levels of side_try5). Five asks have now drawn the near leg as the standing one; the next ask copies the
                    good top-right reach and only swaps which trouser leg is which (the report's prompt).
   side_try8.png    that copy-and-swap edit of the whole sheet: it came back as a back view; not used.
-  ref_frame5_guide.png  the one missing frame, 5' (on the darker far leg, the lighter knee-patched near leg swinging
+  ref_frame5_guide.png  (deleted Dec 7 2026 with the pair; in git history) the one missing frame, 5' (on the darker far leg, the lighter knee-patched near leg swinging
   ref_frame5_pair.png   forward low and drawn in front), asked for as ONE figure, not a sheet edit (Dec 2026). The guide
                    is a rough code-made reference, never installed: side_try5's top-right figure (frame 2) in its own
                    cell with the legs split by position, the standing leg darkened into the far band (trouser luminance

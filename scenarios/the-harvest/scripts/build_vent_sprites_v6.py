@@ -1,9 +1,8 @@
 """Turn the vents art runbook's raw pictures into game sprite sheets and item icons (idempotent).
 
-Each raw picture is a blue-screen (green for the Curator's hand) Gemini image with several poses laid out in a
+Each raw picture is a blue-screen Gemini image with several poses laid out in a
 grid. This keys the backdrop out (with despill, like tools/process-chromakey-sprite.mjs), cuts out each pose, and
-lays the poses side by side in one row of equal cells, every pose on the cell's bottom edge (or its left edge for
-the hand, whose shoulder must stay put). Prints each sheet's frame size for scenario.json.
+lays the poses side by side in one row of equal cells, every pose on the cell's bottom edge. Prints each sheet's frame size for scenario.json.
 
 Usage (from scenarios/the-harvest): python3 scripts/build_vent_sprites_v6.py
 """
@@ -104,9 +103,6 @@ def main():
     # the gassed worker: two poses side by side, drawn upright: lay it on its side (legs up, head left)
     k = key(load('vesk_sick.png'))
     sheet([f.rotate(90, expand=True) for f in poses(k, components(k))], 'sprites/vesk_sick.png')
-    # the Curator's hand: green screen, 4 frames stacked, the shoulder on the left edge
-    k = key(load('curator_hand.png'), green=True)
-    sheet(poses(k, components(k, min_area=1500)), 'sprites/curator_hand.png', anchor='left')
     # cold fold: one pose
     k = key(load('cold_fold.png'))
     sheet(poses(k, components(k)), 'sprites/cold_fold.png', anchor='center')
