@@ -1095,6 +1095,8 @@ node --test tools/test/*.test.mjs
 python3 -m pytest tools/advkit
 ```
 
+CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator on the three showcases and `npm run build` on every push and pull request. Branches, pull requests and the commit format: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ### File Map
 
 | File | Purpose |

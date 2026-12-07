@@ -278,6 +278,8 @@ python3 -m pytest tools/advkit       # advkit tests
 node tools/check-docs.mjs            # the docs haven't drifted from the schema
 ```
 
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these, the validator on all three showcases and the production build on every push and pull request. To contribute, see [`CONTRIBUTING.md`](CONTRIBUTING.md): branches, pull requests into `main` and the commit format.
+
 Each showcase rebuilds, checks and proves itself with one command, for example `python3 scenarios/isolation/scripts/make.py all` (each `scripts/README.md` lists what every script reads and writes).
 
 ---
@@ -318,6 +320,7 @@ reviews/                the six-persona review panel's scores, saved as data
 ADVENTURE_BUILDER.md    the builder's guide
 TECHNICAL_DEEP_DIVE.md  engine internals
 CLAUDE.md               project bible for AI agents
+CONTRIBUTING.md         how to run the checks, branches and pull requests, the commit format
 ```
 
 ---

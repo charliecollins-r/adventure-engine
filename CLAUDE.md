@@ -32,6 +32,9 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── README.md                     ← Public-facing overview (KEEP IN SYNC)
 ├── ADVENTURE_BUILDER.md          ← The builder's guide (KEEP IN SYNC)
 ├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
+├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format
+├── .gitmessage                   ← Commit message template (git config commit.template .gitmessage)
+├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, docs lint, the three validators, build
 ├── client/                       ← React 19 + TypeScript + Vite 6: the engine and the player
 │   ├── src/
 │   │   ├── engine/               ← Pure TS, no rendering
@@ -142,6 +145,12 @@ When you contribute to this project, follow these rules:
 14. **Rooms that belong together follow the vent-maze recipe** — `docs/ART_GUIDE.md` → "Case Study: The Vent Maze". In short: (1) attach one approved background as a reference image to every prompt AND describe it literally in a style paragraph; (2) place every feature by its hotspot as frame fractions ("from about 20% to 70% down"), including clear floor where the character stands; (3) say "no people, no living creatures (the remains are scenery)" instead of "no characters"; (4) review the raw image with `tools/preview-hotspots.mjs --image` and refit boxes, character spot and light positions to the painting; (5) make interchangeable screens as numbered EDITS of one hero frame ("Keep EVERYTHING identical … change ONLY: 1) 2) 3)") plus an anonymity clause; (6) mirror for right-handed variants (and mirror their hotspots); (7) reuse one hotspot geometry across generic screens; (8) design the layout around the frame classes you have; (9) generate cells/maps/hints from data with scripts; (10) verify with the validator, soft-lock search and a browser walk.
 15. **Never hand-edit duplicate keys into JSON** — when applying editor exports, replace an existing `shadow`/`sprite` block instead of adding a second one. Duplicate keys parse without error and the *last* one silently wins.
 16. **Floors are open floor only** — the player is always drawn over the background, so a `walk_area` that reaches behind a table, pipe, pod or hatch lip makes him look like he is standing on it. Make every floor from a floor mask (`backgrounds/floor_masks/<view>.png`: `advkit.floors.floor_mask_from_painting` flood-fills it from seed points, with `exclude` boxes for furniture top to base; or the owner paints one) and trace it with `walk_area_from_mask` (edges about 14 screen px inside the painted floor, more sideways for a wide stance), leave exits off the floor, and prove every floor with `node tools/preview-hotspots.mjs scenario.json <view> --check --mask <mask> --clean --ghosts` (exit 1 lists every bad spot; every ghost must stand on the floor). Full rule: SCENARIO_SCHEMA → Walkable Areas; method: ART_GUIDE → Floor Masks.
+
+### Commits and branches
+
+- `main` is the default branch. Work on a short-lived branch and merge into `main` by pull request once CI (`.github/workflows/ci.yml`) is green. Never rewrite `main`'s history.
+- Commit messages follow Conventional Commits (`CONTRIBUTING.md`, template `.gitmessage`): `type(scope): imperative summary`, at most 72 characters, and a body wrapped at 72 that says why. Types: `feat fix refactor perf test docs build ci chore`. Scopes: `engine player menu editor tools advkit validator softlock harvest tilly isolation docs repo ci`.
+- Small logical commits. Before pushing, run what CI runs (CONTRIBUTING → Run it); a scenario change also needs the validator and, after a puzzle change, the soft-lock search (rule 13, Key Commands).
 
 ---
 
