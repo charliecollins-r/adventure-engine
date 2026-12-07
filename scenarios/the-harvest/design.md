@@ -15,7 +15,7 @@ Act 1 is the way out. Steal a scalpel-edged probe, cut a strap, unhook a carcass
 | Part | Where | What happens | Read more |
 |---|---|---|---|
 | The opening | `intro_spacewalk`, `intro_panel_closeup`, cutscene `abduction` | A playable spacewalk and radio banter, the empty panel, the stars going out, the beam, the wake-up | [`FEATURES.md`](FEATURES.md) |
-| The first floor | Stasis Hold, corridor, lab, Security Hub (+ CCTV), Feeding Station, morgue, archive | Probe, strap and hook, the gap, the glyph code, the sighting and the hunt, the Keth-Vari, the override, the alarm escape | [`act1-level-design.md`](act1-level-design.md), [`walkthrough.md`](walkthrough.md) |
+| The first floor | Stasis Hold, corridor, lab, Security Hub (+ CCTV), Feeding Station, morgue, archive | Probe, strap and hook, the gap, the glyph code, the sighting and the hunt, the Keth-Vari, the override, the alarm escape | [`act1-level-design.md`](act1-level-design.md) |
 | The vent maze | `act1_v6_*` (180 screens) | Breath, Wardens, the Vesk court, the Queen's vow, the Purge Core, the airlock window | [`vent-maze-design.md`](vent-maze-design.md) |
 
 **Difficulty**: Hard | **Play time**: Act 1, a few hours (not timed yet) | **Built**: Act 1 only; Acts 2-5 below are a draft.
@@ -38,7 +38,7 @@ Five acts. Fifty views. Thirty patterns. Multiple endings — from selfish escap
 | 4 | **The Dead City** | Planet — Civilization ruins interior | 10 | Echoes + The Watcher | ~120 min |
 | 5 | **The Nexus** | Planet core — Convergence harvesting heart | 10 | All + The Convergence | ~120 min |
 
-> **As built** (`scenario.json`): Acts 2–5 have 10 views each as designed. Act 1 grew to 30 views: 9 rooms, 3 interactive close-ups (cataloguer specimens, lab terminal, security console), and an 18-screen vent maze. Only Act 1 is playable and has art. The JSON has 6 win conditions; the hidden 7th ending (Resonance, in `deep-design.md`) is not in it yet. This document is the original design; for Act 1 as it actually plays, see [`act1-level-design.md`](act1-level-design.md), [`vent-maze-design.md`](vent-maze-design.md) and [`walkthrough.md`](walkthrough.md).
+> **As built** (`scenario.json`): Acts 2–5 have 10 views each as designed. Act 1 grew to 30 views: 9 rooms, 3 interactive close-ups (cataloguer specimens, lab terminal, security console), and an 18-screen vent maze. Only Act 1 is playable and has art. The JSON has 6 win conditions; the hidden 7th ending (Resonance, in `deep-design.md`) is not in it yet. This document is the original design; for Act 1 as it actually plays, see [`act1-level-design.md`](act1-level-design.md) and [`vent-maze-design.md`](vent-maze-design.md).
 
 ---
 

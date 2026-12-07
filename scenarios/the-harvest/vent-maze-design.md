@@ -29,7 +29,7 @@ Character standing spot in the generic cells: `(560, 650)` on left-handed frames
 
 ## Maze Graph (v3)
 
-Run `python3 scripts/retired/design_vent_maze.py` (v3, retired) to print the current layout (ASCII, north up, ☠ = purge). The walkthrough's `walkthrough/vent_maze_route.webp` draws it with the way out in gold. Cells are named by column letter and row number (`A1`…`G7`, view `act1_vent_maze_a1` etc.); the special rooms keep their names (`J`, `GAS`, `FAN`, `EXIT`, `COLL`, `ENTRY`).
+Run `python3 scripts/retired/design_vent_maze.py` (v3, retired) to print the current layout (ASCII, north up, ☠ = purge). Cells are named by column letter and row number (`A1`…`G7`, view `act1_vent_maze_a1` etc.); the special rooms keep their names (`J`, `GAS`, `FAN`, `EXIT`, `COLL`, `ENTRY`).
 
 > The v2 notes below (cells, map, names) describe the previous 13-cell layout and are kept for history; the conventions (fixed compass, nav box geometry, character spots, frames) are unchanged in v3.
 

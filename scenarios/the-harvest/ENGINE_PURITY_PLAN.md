@@ -122,9 +122,7 @@ Four independent loudness implementations in this folder (plus Isolation's fifth
 ### 1d. Analysis, one-off, data
 
 `make.py` (orchestrator), `design_vent_maze_v6.py` + `augment_vent_maze_v6.py` (layout search → grid; run once),
-`draw_vent_map_v6.py` (designer map), `sim_breath.py` (experiment, done), `build_walkthrough_images.py` (**still reads
-the retired v3 `vent_maze_grid.json`**, so the walkthrough's maze diagram is stale), data: `vent_maze_v6_grid.json`,
-`vent_maze_grid.json` (v3, only for the walkthrough), `voice_pass.json`, `voice_cues_intro.json`,
+`draw_vent_map_v6.py` (designer map), `sim_breath.py` (experiment, done), data: `vent_maze_v6_grid.json`, `voice_pass.json`, `voice_cues_intro.json`,
 `voice_cues_upstairs.json`, `hub_screens.json`, `hub_button_glow*.json`; `playthrough/*.cjs` (11 browser suites).
 
 ---
@@ -323,7 +321,7 @@ document them. The validator warns on unknown keys (a schema key list, so new ha
 | G8 | **Acts 2-5 out of the shipped file**: `drafts/acts2-5.json` (or a `later_acts.py` that writes only to drafts). Also remove the tendril object and item, or gate them. This shrinks the file about 10% and removes most `response` shorthands and old-style events | S-M |
 | G9 | `max_score`, arrival spots: computed in the generator (call the tool) until E2/E3 land | S |
 | G10 | `make.py prove`: add the first-floor milestones (`--dev-skip 3/4/5`); `make.py art/audio`: add `build_tag_code.py` and `make_room_beds.py`; README rows for both | S |
-| G11 | `build_walkthrough_images.py` reads the v6 grid (or drops the maze diagram) | S |
+| G11 | ~~`build_walkthrough_images.py` reads the v6 grid~~ done Dec 7 2026: the stale v3 walkthrough, its images and the script are deleted | - |
 | G12 | `gut_panel.py` → a mask edit request (owner) + K3 merge; `build_breach_panel` green state → a repainted background | S (+ owner art) |
 
 ---
