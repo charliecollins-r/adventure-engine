@@ -447,7 +447,7 @@ When several screens must read as one place (a maze, corridor runs, decks of a s
 5. **Make interchangeable screens as numbered EDITS of one hero frame:** "Keep EVERYTHING identical … change ONLY: 1) 2) 3)", plus "anonymous, no landmarks". Never fresh prompts.
 6. **Mirror right-handed variants** (`ImageOps.mirror`), and mirror their hotspots: `x → 960−x−w`.
 7. **Reuse one hotspot geometry** in every generic screen.
-8. **Design the layout around the frame classes you have art for**, and generate cells, maps and hints from data. Reference scripts: `scenarios/the-harvest/scripts/build_vent_maze_v6.py`, `draw_player_map_v6.py` (the simpler v3 originals are in `scripts/retired/`: `build_vent_maze.py`, `draw_vent_map.py`).
+8. **Design the layout around the frame classes you have art for**, and generate cells, maps and hints from data. Reference scripts: `scenarios/the-harvest/scripts/build_vent_maze_v6.py`, `draw_player_map_v6.py` (the simpler v3 originals, `build_vent_maze.py` and `draw_vent_map.py`, are retired and readable in git history: `git show 650c745:scenarios/the-harvest/scripts/retired/build_vent_maze.py`).
 9. **Verify** with `tools/validate-scenario.mjs`, `tools/softlock-search.mjs`, and a browser walk with screenshots.
 
 ### Image Format

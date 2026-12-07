@@ -506,7 +506,7 @@ Win conditions are checked first — if both a win and lose condition are true s
 
 ## The React Layer
 
-`ScenarioPlayer` orchestrates a set of small components. `VerbBar.tsx` and `MessagePanel.tsx` still exist in `components/` but are no longer rendered: verbs are chosen with the cursor and messages are drawn by `ScenarioPlayer` itself.
+`ScenarioPlayer` orchestrates a set of small components. There is no verb bar or message panel: verbs are chosen with the cursor and lines are drawn by `ScenarioPlayer` itself.
 
 ### Component Tree
 
@@ -1149,7 +1149,6 @@ cd server && mvn spring-boot:run
 | `client/src/components/DocsViewer.tsx` | The guides read in the app (`?docs=builder\|schema\|art\|hotspots\|agent\|tools`), rendered with `marked` |
 | `client/src/components/BuildMatrix.tsx` | The Build page's capability map ("What you can make") |
 | `client/src/components/FitBox.tsx` | Scales menu pages to fit the window without scrolling |
-| `client/src/components/VerbBar.tsx`, `MessagePanel.tsx` | Older verb bar and message panel, not currently rendered |
 | `client/src/engine/walkable.ts` | Click-to-walk geometry: floor tests, exact shortest paths, `depthScaleAt()` |
 | `client/src/cursors.ts` | The pixel-art verb cursors (`VERB_ICONS` also feeds the verb nudge) |
 | `client/src/itemCursor.ts` | The selected item's icon as the cursor |
