@@ -159,13 +159,15 @@ BED_POSES = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json")
 # with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end). Silent by the
 # owner's call (Dec 5 2026: the stand-in creaks "didn't sound right"); only the room's bed plays under it.
 BED_UP = [("gus_bunk_elbow", 0.5, None),           # up on one elbow
+          ("gus_bunk_situp", 0.3, None),           # sits up, legs still on the bunk (runbook bunk_situp: skipped until it lands)
           ("gus_bunk_swing", 0.45, None),          # legs swing off the edge
           ("gus_sit_edge", 1.4, None),             # sits on the edge a moment: tired, in a cell, nowhere to be
           ("gus_bunk_push", 0.4, None),            # leans forward and pushes up off the mattress
+          ("gus_bunk_lift", 0.25, None),           # weight onto his feet, hips lifting (runbook bunk_lift: skipped until it lands)
           ("gus_bunk_rise", 0.3, None)]            # nearly up
-BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_push", 0.35, None),
+BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_lift", 0.25, None), ("gus_bunk_push", 0.35, None),
             ("gus_sit_edge", 1.2, None),            # the weight going down onto a two-inch mattress on steel
-            ("gus_bunk_swing", 0.4, None), ("gus_bunk_elbow", 0.45, None)]
+            ("gus_bunk_swing", 0.4, None), ("gus_bunk_situp", 0.3, None), ("gus_bunk_elbow", 0.45, None)]
 STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)
 def _bed_steps(steps):
     """The declared steps whose pose exists, each with the sound it makes (a skipped pose's sound moves on)."""

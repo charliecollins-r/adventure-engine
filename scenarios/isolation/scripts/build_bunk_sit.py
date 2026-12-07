@@ -19,6 +19,7 @@ from scipy import ndimage
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.pixgrid import grid_of, sample
+from build_bed_poses import cut
 
 CROP = (0, 280, 720, 768)          # the reference panels' crop of the raw painting (build_bunk_refs.py)
 RAW = 'backgrounds/raw/cell_day_raw.webp'
@@ -58,52 +59,9 @@ covered = (warped != [255, 0, 255]).any(2)
 full = raw.copy()
 full[y0:y1, x0:x1][covered] = warped[covered]
 
-sx, sy, ox, oy = grid_of(raw)
-room = sample(raw, sx, sy, ox, oy).astype(int)       # the room's cells, as build_backgrounds.py reads them
-new = sample(full, sx, sy, ox, oy).astype(int)
-diff = np.abs(room - new).sum(2)
-
-# Gus: the cells that changed a lot inside the panel, left of KEEP_X, joined up, holes filled, the biggest piece
-gx0, gy0 = int((x0 - ox) / sx) + 1, int((y0 - oy) / sy) + 1
-gx1 = int((x0 + KEEP_X - ox) / sx)
-gy1 = int((y0 + ty + s * (py1 - py0) - oy) / sy) - 1
-# Gemini re-tones the bunk and mattress around him a little, so the core is what changed a lot (his jumpsuit, skin,
-# hair and sandals against grey steel), grown back out only over cells that changed somewhat
-box = np.zeros(diff.shape, bool)
-box[gy0:gy1, gx0:gx1] = True
-core = box & (diff > 160)
-core = ndimage.binary_opening(ndimage.binary_closing(core, iterations=1), iterations=1)
-lab, k = ndimage.label(core)
-big = 1 + int(np.argmax(ndimage.sum(core, lab, range(1, k + 1))))
-m = ndimage.binary_fill_holes(ndimage.binary_closing(lab == big, iterations=2))
-# his head (grey hair, skin) differs less from the green wall: grow up and sideways inside the body's box, over cells
-# that changed clearly, never down into the re-toned floor light
-ys, xs = np.nonzero(m)
-near = np.zeros(diff.shape, bool)
-near[max(ys.min() - 14, 0):ys.max() + 1, xs.min() - 3:xs.max() + 4] = True
-for _ in range(14):
-    m = ndimage.binary_fill_holes(m | (ndimage.binary_dilation(m) & box & near & (diff > 55)))
-m = ndimage.binary_opening(m, iterations=1)          # no one-cell lines along re-toned edges
-# the top of his head: grey hair against the green wall sits above what the 14 steps reach, so grow on up, only over
-# the columns his head already fills (a mortar line that changed must not pull in a stripe of wall)
-ys, xs = np.nonzero(m)
-top = ys.min()
-hx = xs[ys <= top + 3]
-head = np.zeros(diff.shape, bool)
-head[max(top - 16, 0):top + 4, hx.min() - 3:hx.max() + 4] = True
-for _ in range(16):
-    m = ndimage.binary_fill_holes(m | (ndimage.binary_dilation(m) & head & (diff > 55)))
-# his dark outline closes the head: add the outline cells that touch it, then fill what they enclose
-lum = new.mean(2)
-for _ in range(16):
-    m = m | (ndimage.binary_dilation(m) & head & (lum < 75) & (diff > 40))
-m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=2))
-m = ndimage.binary_opening(m, iterations=1)
-ys, xs = np.nonzero(m)
-t, b, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-spr = np.zeros((b - t, r - l, 4), np.uint8)
-spr[..., :3] = new[t:b, l:r]
-spr[..., 3] = m[t:b, l:r] * 255
+# Gus: the cells that changed inside the panel, left of KEEP_X (build_bed_poses.cut: the same cut as the other bunk
+# poses, so his head, outline and edges are read the same way in every pose of the get-up)
+spr, (ax, ay) = cut(raw, full, (x0, y0, x0 + KEEP_X, int(y0 + ty + s * (py1 - py0)) - 3))
 Image.fromarray(spr).save(OUT)
 h, w = spr.shape[:2]
-print(f'wrote {OUT} {w}x{h}; anchor (bottom centre, 960x720): {((l + r) / 2) * 2:.1f}, {b * 720 / 270:.1f}')
+print(f'wrote {OUT} {w}x{h}; anchor (bottom centre, 960x720): {ax:.1f}, {ay:.1f}')

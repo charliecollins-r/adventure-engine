@@ -34,7 +34,7 @@ CROP = (0, 280, 720, 768)        # the bunk crop of the raw painting (build_bunk
 REFS = 'scripts/runbooks/bed_poses'
 INDEX = 'sprites/bed_poses.json'
 
-# The poses, in the order he gets up (lying down plays them backwards). `raw`: the owner's edit; `keep`: where in
+# The poses (BED_UP in build_scenario.py sets the order he gets up in; lying down plays them backwards). `raw`: the owner's edit; `keep`: where in
 # raw-painting px Gus can be (x0, y0, x1, y1), so a re-toned wall or a second figure Gemini adds can't be taken for him.
 POSES = [
     {"name": "gus_bunk_elbow", "raw": "sprites/raw/gus_bunk_elbow_raw.webp", "keep": (40, 330, 600, 700),
@@ -45,11 +45,17 @@ POSES = [
      "pose": "leaning forward over his knees, pushing up off the mattress"},
     {"name": "gus_bunk_rise", "raw": "sprites/raw/gus_bunk_rise_raw.webp", "keep": (80, 280, 640, 768),
      "pose": "nearly standing, knees still bent, one hand leaving his knee"},
+    # two more in-betweens for the two biggest jumps left (Dec 2026 review): elbow → legs over the edge, and pushing up
+    # → nearly standing. Skipped until their edits land (runbook steps bunk_situp, bunk_lift).
+    {"name": "gus_bunk_situp", "raw": "sprites/raw/gus_bunk_situp_raw.webp", "keep": (40, 300, 600, 700),
+     "pose": "sitting up on the mattress, body upright and turning toward us, legs still along the bunk"},
+    {"name": "gus_bunk_lift", "raw": "sprites/raw/gus_bunk_lift_raw.webp", "keep": (60, 280, 640, 768),
+     "pose": "weight forward onto his feet, hips just lifting off the mattress, hands on his knees"},
 ]
 
 # true-size references: where each existing pose stands, in 960x720 (bottom-centre anchors, as the game places them)
 LIE = ('sprites/gus_lie_back.png', 113, 70, 0, (197, 570.7))     # frame 0, eyes open
-SIT = ('sprites/gus_sit_edge.png', 74, 123, 0, (318, 661.3))
+SIT = ('sprites/gus_sit_edge.png', 68, 120, 0, (318, 661.3))
 STAND = ('sprites/gus_idle.png', 80, 124, 0, (350, 660))          # row 0: facing us, where his feet were sitting (BED_SPOT)
 
 
@@ -74,11 +80,25 @@ def refs():
     grid = grid_of(np.asarray(raw.convert('RGB')))
     crop = raw.crop(CROP)
     crop.convert('RGB').save(f'{REFS}/bunk_empty.png')
-    for name, spec in (('lying', LIE), ('sitting', SIT), ('standing', STAND)):
+    have = json.load(open(INDEX)) if os.path.exists(INDEX) else {}
+    specs = [('lying', LIE), ('sitting', SIT), ('standing', STAND)]
+    specs += [(n.replace('gus_bunk_', ''), (v['file'], v['frame_width'], v['frame_height'], 0, tuple(v['anchor'])))
+              for n, v in have.items()]
+    panels = {}
+    for name, spec in specs:
         p = crop.copy()
         im, at = frame(spec)
         paste(p, im, at, grid)
+        panels[name] = p
         p.convert('RGB').save(f'{REFS}/gus_{name}.png')
+    # how getting up plays now: every pose that exists, in BED_UP order, on the bunk (the right half of the crop)
+    order = ['lying', 'elbow', 'situp', 'swing', 'sitting', 'push', 'lift', 'rise', 'standing']
+    shown = [panels[n].crop((20, 110, 700, 488)) for n in order if n in panels]
+    w, h = shown[0].size
+    strip = Image.new('RGB', (w * len(shown), h))
+    for i, p in enumerate(shown):
+        strip.paste(p.convert('RGB'), (i * w, 0))
+    strip.resize((strip.width // 2, strip.height // 2), Image.NEAREST).save(f'{REFS}/now_getting_up.png')
     # the model sheet: his idle front and side frames on pure blue, 4x, for his face, build and outfit
     idle = Image.open('sprites/gus_idle.png').convert('RGBA')
     sheet = Image.new('RGBA', (2 * 80 + 24, 124 + 16), (0, 0, 255, 255))
@@ -107,10 +127,16 @@ def fit(ref, pic):
     return sx, sy, tx, ty, err, len(s_)
 
 
-def extract(raw, edit, keep):
-    """Gus from an edit of the painting: (sprite RGBA, anchor in 960x720). The edit is lined up on the painting, read on
-    the room's grid, and the cells that changed inside `keep` are his: a strong core (jumpsuit, skin and sandals against
-    grey steel and green wall), grown out over cells that changed clearly, holes filled, the biggest piece."""
+def near_diff(room, new):
+    """The smallest difference between each new cell and the room cells around it (3x3). A scenery edge the edit moved
+    by one cell is not a change; Gus is (nothing next to him in the room is orange, skin or his outline)."""
+    H, W = room.shape[:2]
+    pad = np.pad(room, ((1, 1), (1, 1), (0, 0)), mode='edge')
+    return np.min([np.abs(new - pad[dy:dy + H, dx:dx + W]).sum(2) for dy in (0, 1, 2) for dx in (0, 1, 2)], axis=0)
+
+
+def line_up(raw, edit):
+    """The edit lined up on the raw painting (nearest neighbour, outside the edit stays the painting)."""
     s, s_y, tx, ty, err, n = fit(raw, edit)
     print(f'  edit → painting: scale {s:.4f} x {s_y:.4f}, shift ({tx:.1f}, {ty:.1f}), median error {err:.2f} px over {n} matches')
     if err >= 3:
@@ -121,10 +147,24 @@ def extract(raw, edit, keep):
     covered = (warped != [255, 0, 255]).any(2)
     full = raw.copy()
     full[covered] = warped[covered]
+    return full
+
+
+def cut(raw, full, keep):
+    """Gus from the painting with him painted in (`full`, lined up on `raw`): (sprite RGBA, anchor in 960x720). Both are
+    read on the room's grid, and the cells that changed inside `keep` (raw px x0, y0, x1, y1) are his:
+      1. a strong core (jumpsuit and skin against grey steel and green wall), the biggest piece;
+      2. grown out to the end over cells that changed clearly (geodesic: his grey hair and the top of his head are
+         far from the core; a fixed number of growth steps stopped there and cut a V out of his head, Dec 2026);
+      3. his dark outline added, holes filled, one-cell whiskers along re-toned edges opened off, but the outline cells
+         the opening shaved off his own edge put back (the top of his head is only two cells of hair and outline);
+      4. never green (Gus has none: it is the wall, or the floor's light between his legs or under his feet), and mid
+         grey only in his top third (hair and stubble; lower down it is the bunk, the mattress or a painted shadow)."""
     sx, sy, ox, oy = grid_of(raw)
     room = sample(raw, sx, sy, ox, oy).astype(int)
     new = sample(full, sx, sy, ox, oy).astype(int)
     diff = np.abs(room - new).sum(2)
+    nd = near_diff(room, new)
     box = np.zeros(diff.shape, bool)
     kx0, ky0, kx1, ky1 = keep
     box[max(int((ky0 - oy) / sy), 0):int((ky1 - oy) / sy), max(int((kx0 - ox) / sx), 0):int((kx1 - ox) / sx)] = True
@@ -138,21 +178,37 @@ def extract(raw, edit, keep):
     ys, xs = np.nonzero(m)
     near = np.zeros(diff.shape, bool)
     near[max(ys.min() - 16, 0):ys.max() + 2, max(xs.min() - 4, 0):xs.max() + 5] = True
-    for _ in range(16):                     # out over what changed clearly, never far from the body
-        m = ndimage.binary_fill_holes(m | (ndimage.binary_dilation(m) & box & near & (diff > 55)))
+    changed = box & near & (diff > 55) & (nd > 45)
+    m = ndimage.binary_fill_holes(ndimage.binary_propagation(m, mask=m | changed))
     lum = new.mean(2)
+    outline = box & near & (lum < 75) & (diff > 40) & (nd > 30)
     for _ in range(4):                      # his dark outline
-        m = m | (ndimage.binary_dilation(m) & box & near & (lum < 75) & (diff > 40))
+        m = m | (ndimage.binary_dilation(m) & outline)
     m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=2))
-    m = ndimage.binary_opening(m, iterations=1)   # no one-cell lines along re-toned edges
+    before = m
+    m = ndimage.binary_opening(m, iterations=1)   # no one-cell lines along re-toned edges...
+    m = m | (ndimage.binary_dilation(m) & before & (changed | outline))   # ...but his own edge back
+    r, g, b = new[..., 0], new[..., 1], new[..., 2]
+    green = (g - np.maximum(r, b) > 6) | ((g - b > 25) & (g > r - 12))
+    ys, xs = np.nonzero(m)
+    low = np.zeros(m.shape, bool)
+    low[int(ys.min() + 0.3 * (ys.max() - ys.min())):] = True
+    grey = (np.abs(r - g) < 16) & (np.abs(g - b) < 16) & (lum > 70) & (lum < 215)
+    m = m & ~green & ~(grey & low)
     lab, k = ndimage.label(m)
     m = lab == 1 + int(np.argmax(ndimage.sum(m, lab, range(1, k + 1))))
+    m = m | (ndimage.binary_fill_holes(m) & ~green)
     ys, xs = np.nonzero(m)
-    t, b, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    spr = np.zeros((b - t, r - l, 4), np.uint8)
-    spr[..., :3] = new[t:b, l:r]
-    spr[..., 3] = m[t:b, l:r] * 255
-    return spr, (round((l + r) / 2 * 2, 1), round(b * 720 / 270, 1))
+    t, b_, l, r_ = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    spr = np.zeros((b_ - t, r_ - l, 4), np.uint8)
+    spr[..., :3] = new[t:b_, l:r_]
+    spr[..., 3] = m[t:b_, l:r_] * 255
+    return spr, (round((l + r_) / 2 * 2, 1), round(b_ * 720 / 270, 1))
+
+
+def extract(raw, edit, keep):
+    """Gus from an edit of the painting: (sprite RGBA, anchor in 960x720)."""
+    return cut(raw, line_up(raw, edit), keep)
 
 
 def build(poses=POSES, out_dir='sprites', index=INDEX):

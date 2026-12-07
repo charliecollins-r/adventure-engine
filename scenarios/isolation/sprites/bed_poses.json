@@ -1,37 +1,37 @@
 {
   "gus_bunk_elbow": {
     "file": "sprites/gus_bunk_elbow.png",
-    "frame_width": 120,
-    "frame_height": 82,
+    "frame_width": 116,
+    "frame_height": 80,
     "anchor": [
-      204.0,
-      573.3
+      208.0,
+      570.7
     ]
   },
   "gus_bunk_swing": {
     "file": "sprites/gus_bunk_swing.png",
-    "frame_width": 75,
-    "frame_height": 120,
+    "frame_width": 74,
+    "frame_height": 119,
     "anchor": [
-      297.0,
-      656.0
+      298.0,
+      653.3
     ]
   },
   "gus_bunk_push": {
     "file": "sprites/gus_bunk_push.png",
-    "frame_width": 69,
-    "frame_height": 124,
+    "frame_width": 67,
+    "frame_height": 123,
     "anchor": [
-      313.0,
-      674.7
+      315.0,
+      672.0
     ]
   },
   "gus_bunk_rise": {
     "file": "sprites/gus_bunk_rise.png",
-    "frame_width": 60,
+    "frame_width": 58,
     "frame_height": 113,
     "anchor": [
-      354.0,
+      356.0,
       661.3
     ]
   }

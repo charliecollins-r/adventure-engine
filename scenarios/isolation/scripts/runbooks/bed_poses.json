@@ -1,7 +1,7 @@
 {
- "title": "Isolation: Gus getting in and out of his bunk (four in-between poses)",
+ "title": "Isolation: Gus getting in and out of his bunk (in-between poses)",
  "root": "../..",
- "intro": "The game opens on Gus lying on his bunk; during the second line he gets up. Today that is three pictures with hard cuts: lying, sitting on the edge, standing. These four in-between poses make it a real move (up on an elbow, legs swinging off, pushing up, nearly standing), and lying down plays the same four backwards. Each step is ONE Gemini edit of the empty bunk painting with Gus painted in at the size and place the other pictures show: that is how his lying and sitting poses were made, and why they sit in the room so well. The steps don't depend on each other: do them in any order, and each one goes into the game as soon as it lands (the build skips the ones still missing). Rebuild this page with `python3 scenarios/isolation/scripts/make.py runbook`; a finished step drops out by itself.",
+ "intro": "The game opens on Gus lying on his bunk; during the second line he gets up, and at night he lies back down the same way backwards. Today that is seven pictures: lying, up on an elbow, legs over the edge, sitting on the edge, pushing up, nearly standing, standing (the strip in each step). Two jumps are still too big and read as a pop: from the elbow straight to sitting upright with the legs off the edge, and from pushing up off the mattress straight to nearly standing a step to the right. One in-between for each makes it a move. Each step is ONE Gemini edit of the empty bunk painting with Gus painted in at the size and place the poses either side of it show: that is how all his bunk poses were made, and why they sit in the room so well. The steps don't depend on each other: do them in any order, and each one goes into the game as soon as it lands (the build skips the ones still missing). Rebuild this page with `python3 scenarios/isolation/scripts/make.py runbook`; a finished step drops out by itself.",
  "steps": [
   {
    "id": "bunk_elbow",
@@ -27,7 +27,7 @@
      "path": "scripts/runbooks/bed_poses/gus_model_sheet.png"
     },
     {
-     "label": "How getting up plays now: lying, sitting 1.4 s, standing 0.6 s facing us, walking off (hard cuts between)",
+     "label": "How getting up plays now, pose by pose: lying, up on an elbow, legs over the edge, sitting 1.4 s, pushing up, nearly standing, standing",
      "path": "scripts/runbooks/bed_poses/now_getting_up.png",
      "role": "now"
     }
@@ -60,7 +60,7 @@
      "path": "scripts/runbooks/bed_poses/gus_model_sheet.png"
     },
     {
-     "label": "How getting up plays now: lying, sitting 1.4 s, standing 0.6 s facing us, walking off (hard cuts between)",
+     "label": "How getting up plays now, pose by pose: lying, up on an elbow, legs over the edge, sitting 1.4 s, pushing up, nearly standing, standing",
      "path": "scripts/runbooks/bed_poses/now_getting_up.png",
      "role": "now"
     }
@@ -93,7 +93,7 @@
      "path": "scripts/runbooks/bed_poses/gus_model_sheet.png"
     },
     {
-     "label": "How getting up plays now: lying, sitting 1.4 s, standing 0.6 s facing us, walking off (hard cuts between)",
+     "label": "How getting up plays now, pose by pose: lying, up on an elbow, legs over the edge, sitting 1.4 s, pushing up, nearly standing, standing",
      "path": "scripts/runbooks/bed_poses/now_getting_up.png",
      "role": "now"
     }
@@ -126,7 +126,7 @@
      "path": "scripts/runbooks/bed_poses/gus_model_sheet.png"
     },
     {
-     "label": "How getting up plays now: lying, sitting 1.4 s, standing 0.6 s facing us, walking off (hard cuts between)",
+     "label": "How getting up plays now, pose by pose: lying, up on an elbow, legs over the edge, sitting 1.4 s, pushing up, nearly standing, standing",
      "path": "scripts/runbooks/bed_poses/now_getting_up.png",
      "role": "now"
     }
@@ -134,6 +134,72 @@
    "prompt": "Edit the first picture: paint one man into it, in this pose: almost standing, between the third picture's pose (standing straight, facing us) and a man pushing up off the bunk's edge: his sandals planted exactly where the third picture has them, knees still bent a little, his upper body leaning slightly forward and coming upright, his left hand still on his left knee, the right arm starting to hang loose. His hips are clear of the bunk, in front of its edge. Facing us. The man is Gus from the pictures: a heavy-set man in his forties, short grey hair, a grey stubble beard, an orange prison jumpsuit with short sleeves, hairy forearms, white socks and black rubber sandals. Keep EVERYTHING else in the first picture exactly as it is, pixel for pixel: the bunk, the folded grey blanket, the pillow, the shelves, the green brick wall, the vent, the floor and the light on it, the size and framing. Same picture size, no zoom, no crop, no border. Draw him in the same 1990 VGA pixel-art style as the room and as he looks in the other pictures: the same chunky pixel size (one of his pixels the size of one of the room's pixels), the same dark outline, the same flat shading. He is exactly as big as in the other pictures. Only this one man, no second figure, no other people. No cast shadow on the wall, no text, no numbers, no labels.",
    "result": "Save the picture Gemini gives back, as it is (no cropping, no resizing), as `sprites/raw/gus_bunk_rise_raw.webp` (or drop it in the chat and say which step it is). Then, from scenarios/isolation, `python3 scripts/build_bed_poses.py && python3 scripts/make.py scenario check`: build_bed_poses.py lines it up on the painting, cuts Gus out on the room's pixel grid and the generator adds the pose to the bunk sequence by itself. If he comes back the wrong size, cropped, doubled, or the room is changed, ask again with the same prompt (re-prompt; don't fix it in code).",
    "done_when": "sprites/raw/gus_bunk_rise_raw.webp"
+  },
+  {
+   "id": "bunk_situp",
+   "kind": "picture",
+   "title": "Sitting up, legs still on the bunk",
+   "why": "Between up on one elbow and legs over the edge: today he goes from propped on an elbow straight to sitting upright with his legs off the bunk, the biggest pop in the get-up.",
+   "tool": "Gemini, a Nano Banana edit",
+   "attach": [
+    {
+     "label": "The empty bunk (paint him into this one)",
+     "path": "scripts/runbooks/bed_poses/bunk_empty.png"
+    },
+    {
+     "label": "Gus up on one elbow, at his exact size in the game (the pose before)",
+     "path": "scripts/runbooks/bed_poses/gus_elbow.png"
+    },
+    {
+     "label": "Gus with his legs swinging off the edge, at his exact size in the game (the pose after)",
+     "path": "scripts/runbooks/bed_poses/gus_swing.png"
+    },
+    {
+     "label": "Gus's model sheet (front and side)",
+     "path": "scripts/runbooks/bed_poses/gus_model_sheet.png"
+    },
+    {
+     "label": "How getting up plays now, pose by pose: lying, up on an elbow, legs over the edge, sitting 1.4 s, pushing up, nearly standing, standing",
+     "path": "scripts/runbooks/bed_poses/now_getting_up.png",
+     "role": "now"
+    }
+   ],
+   "prompt": "Edit the first picture: paint one man into it, in this pose: exactly halfway between the second picture (up on one elbow) and the third picture (sitting up with his legs swinging off the edge): he has pushed himself up to sitting on the mattress, his upper body upright and starting to turn toward us, both hands flat on the mattress behind his hips, his hips about halfway between where the second and third pictures put them, his legs still lying along the bunk toward the blanket end, knees a little bent, just starting to swing round toward the near edge. His head is about as high as in the third picture. The man is Gus from the pictures: a heavy-set man in his forties, short grey hair, a grey stubble beard, an orange prison jumpsuit with short sleeves, hairy forearms, white socks and black rubber sandals. Keep EVERYTHING else in the first picture exactly as it is, pixel for pixel: the bunk, the folded grey blanket, the pillow, the shelves, the green brick wall, the vent, the floor and the light on it, the size and framing. Same picture size, no zoom, no crop, no border. Draw him in the same 1990 VGA pixel-art style as the room and as he looks in the other pictures: the same chunky pixel size (one of his pixels the size of one of the room's pixels), the same dark outline, the same flat shading. He is exactly as big as in the other pictures, his whole head inside the picture with its grey hair and dark outline. Only this one man, no second figure, no other people. No cast shadow on the wall or the floor, no text, no numbers, no labels.",
+   "result": "Save the picture Gemini gives back, as it is (no cropping, no resizing), as `sprites/raw/gus_bunk_situp_raw.webp` (or drop it in the chat and say which step it is). Then, from scenarios/isolation, `python3 scripts/build_bed_poses.py && python3 scripts/make.py scenario check`: build_bed_poses.py lines it up on the painting, cuts Gus out on the room's pixel grid and the generator adds the pose to the bunk sequence by itself. If he comes back the wrong size, cropped, doubled, or the room is changed, ask again with the same prompt (re-prompt; don't fix it in code).",
+   "done_when": "sprites/raw/gus_bunk_situp_raw.webp"
+  },
+  {
+   "id": "bunk_lift",
+   "kind": "picture",
+   "title": "Weight onto his feet, hips lifting off",
+   "why": "Between pushing up and nearly standing: today he goes from hunched on the edge straight to almost upright a step to the right, a pop. This is the moment his weight goes onto his feet.",
+   "tool": "Gemini, a Nano Banana edit",
+   "attach": [
+    {
+     "label": "The empty bunk (paint him into this one)",
+     "path": "scripts/runbooks/bed_poses/bunk_empty.png"
+    },
+    {
+     "label": "Gus leaning forward to push up off the bunk, at his exact size in the game (the pose before)",
+     "path": "scripts/runbooks/bed_poses/gus_push.png"
+    },
+    {
+     "label": "Gus nearly standing beside the bunk, at his exact size in the game (the pose after)",
+     "path": "scripts/runbooks/bed_poses/gus_rise.png"
+    },
+    {
+     "label": "Gus's model sheet (front and side)",
+     "path": "scripts/runbooks/bed_poses/gus_model_sheet.png"
+    },
+    {
+     "label": "How getting up plays now, pose by pose: lying, up on an elbow, legs over the edge, sitting 1.4 s, pushing up, nearly standing, standing",
+     "path": "scripts/runbooks/bed_poses/now_getting_up.png",
+     "role": "now"
+    }
+   ],
+   "prompt": "Edit the first picture: paint one man into it, in this pose: exactly halfway between the second picture (leaning forward over his knees, pushing up off the mattress) and the third picture (nearly standing, facing us): his weight has gone forward onto his feet, his hips have just lifted clear of the mattress edge, knees deeply bent, both hands pushing on his knees, his upper body leaning forward over his feet, starting to turn toward us. His sandals are planted between where the second and third pictures put them, flat on the floor; his head is a little lower than in the third picture. The man is Gus from the pictures: a heavy-set man in his forties, short grey hair, a grey stubble beard, an orange prison jumpsuit with short sleeves, hairy forearms, white socks and black rubber sandals. Keep EVERYTHING else in the first picture exactly as it is, pixel for pixel: the bunk, the folded grey blanket, the pillow, the shelves, the green brick wall, the vent, the floor and the light on it, the size and framing. Same picture size, no zoom, no crop, no border. Draw him in the same 1990 VGA pixel-art style as the room and as he looks in the other pictures: the same chunky pixel size (one of his pixels the size of one of the room's pixels), the same dark outline, the same flat shading. He is exactly as big as in the other pictures, his whole head inside the picture with its grey hair and dark outline. Only this one man, no second figure, no other people. No cast shadow on the wall or the floor, no text, no numbers, no labels.",
+   "result": "Save the picture Gemini gives back, as it is (no cropping, no resizing), as `sprites/raw/gus_bunk_lift_raw.webp` (or drop it in the chat and say which step it is). Then, from scenarios/isolation, `python3 scripts/build_bed_poses.py && python3 scripts/make.py scenario check`: build_bed_poses.py lines it up on the painting, cuts Gus out on the room's pixel grid and the generator adds the pose to the bunk sequence by itself. If he comes back the wrong size, cropped, doubled, or the room is changed, ask again with the same prompt (re-prompt; don't fix it in code).",
+   "done_when": "sprites/raw/gus_bunk_lift_raw.webp"
   }
  ]
 }

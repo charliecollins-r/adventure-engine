@@ -36249,8 +36249,8 @@
         "y": 661.3
       },
       "size": {
-        "width": 148,
-        "height": 328
+        "width": 136,
+        "height": 320
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -36261,8 +36261,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_sit_edge.png",
-        "frame_width": 74,
-        "frame_height": 123,
+        "frame_width": 68,
+        "frame_height": 120,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -36440,12 +36440,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 204.0,
-        "y": 573.3
+        "x": 208.0,
+        "y": 570.7
       },
       "size": {
-        "width": 240,
-        "height": 218
+        "width": 232,
+        "height": 213
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -36456,8 +36456,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_elbow.png",
-        "frame_width": 120,
-        "frame_height": 82,
+        "frame_width": 116,
+        "frame_height": 80,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -36488,12 +36488,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 297.0,
-        "y": 656.0
+        "x": 298.0,
+        "y": 653.3
       },
       "size": {
-        "width": 150,
-        "height": 320
+        "width": 148,
+        "height": 317
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -36504,8 +36504,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_swing.png",
-        "frame_width": 75,
-        "frame_height": 120,
+        "frame_width": 74,
+        "frame_height": 119,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -36532,12 +36532,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 313.0,
-        "y": 674.7
+        "x": 315.0,
+        "y": 672.0
       },
       "size": {
-        "width": 138,
-        "height": 330
+        "width": 134,
+        "height": 328
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -36548,8 +36548,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_push.png",
-        "frame_width": 69,
-        "frame_height": 124,
+        "frame_width": 67,
+        "frame_height": 123,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -36568,11 +36568,11 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 354.0,
+        "x": 356.0,
         "y": 661.3
       },
       "size": {
-        "width": 120,
+        "width": 116,
         "height": 301
       },
       "visual": {
@@ -36584,7 +36584,7 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_rise.png",
-        "frame_width": 60,
+        "frame_width": 58,
         "frame_height": 113,
         "columns": 1,
         "rows": 1,
