@@ -10,6 +10,11 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+### Dec 7 2026: Isolation: the shower guards and Dunleavy at grown-man size
+- **Shower guards** (owner: "like tiny compared to our main character"): Dunleavy 102 → 125 game px (read on his yard sheet's own grid, 5.375 raw px a cell), Kroll 104 → 132 (the CO stand-in, a big man), Gus 120; feet at the corridor floor by the gate (y 267/264), so their faces sit under the gate's crossbar; the crossbar and lock box are now put back in front of them as well as the bars; each frame anchored on the head (the baton frames used to jump the body sideways); hotspots refitted (`build_props.py shower_guards`, `build_scenario.py`).
+- **Yard Dunleavy** 115 → 125 game px on the same native grid (`DUN_STEP`), so he is one size in both rooms.
+- **Runbook** `scripts/runbooks/shower_guards.json`: the 5x47 face slivers replaced by `portraits/kroll.png` and `portraits/dunleavy.png`; the true-size picture now shows Gus beside the bars at his size; the prompt names Kroll's look from his portrait (brush cut, mirrored aviators, moustache: the stand-in is a bald older man who reads as a second Dunleavy) and asks for the new heights.
+
 ### Dec 7 2026: Repo cleanup: stale docs, pictures and unused files
 - **Docs**: README rewritten against the code; ARCHITECTURE.md cut to a short, current overview; TECHNICAL_DEEP_DIVE, SCENARIO_SCHEMA, ADVENTURE_BUILDER, tools/README and the agent guide checked against the code (8 effect types added to the agent guide); WALKABLE_AREAS and SPATIAL_MOVEMENT_DESIGN marked historical.
 - **Pictures**: every image linked from every markdown file audited (49); every stale one re-shot from the running app (splash, doors, Play an adventure grid, Build page, one in-game shot per showcase, dev panel, editor) or rebuilt; 16 unused images deleted (`docs/images/` 34.8 to 1.7 MB). The `?dev` Objects tab and the editor's narration scan no longer crash on objects with no interactions.

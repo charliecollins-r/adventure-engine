@@ -1630,7 +1630,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
         ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
-        ("gus_sit_edge", 318, 661.3, 74, 123, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
+        ("gus_sit_edge", 318, 661.3, 68, 120, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
         ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),
@@ -1771,16 +1771,17 @@ add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
 ], visible=False, color=PERSON,
         sprite=sp("drone_flyin", 325, 100, 32, 8, loop=False)))
 # Dunleavy and Kroll outside the bars, each his own sprite, idle loop and hotspot (build_props.py shower_guards; owner,
-# Dec 5 2026): a Look names the one you clicked; everything else answers like the bars (Hand/Talk: "Done?")
-add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 854, 706.7, 76, 288, [
+# Dec 5 2026), grown men at Gus's size or bigger (Dec 7 2026: Dunleavy 125 game px,
+# Kroll 132, Gus 120): a Look names the one you clicked; everything else answers like the bars (Hand/Talk: "Done?")
+add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 864, 712, 84, 333, [
     I("look", M("Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might."), [F("knows_debt"), NF("bribed")]),
     I("look", M("Dunleavy, looking rested. Paid men sleep."), [F("bribed")]),
     *answers_like("shower_bars"),
-], color=PERSON, sprite=sp("shower_dunleavy", 46, 108, 20, 2)))
-add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 926, 706.7, 68, 293, [
+], color=PERSON, sprite=sp("shower_dunleavy", 56, 125, 20, 2)))
+add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 926, 704, 64, 352, [
     I("look", M("Kroll, tapping his baton on his palm, staring at me like I owe him money."), [F("knows_debt")]),
     *answers_like("shower_bars"),
-], color=PERSON, sprite=sp("shower_kroll", 34, 110, 20, 2)))
+], color=PERSON, sprite=sp("shower_kroll", 34, 132, 20, 2)))
 
 # contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
 # (not Dunleavy: he stands outside the gate, feet hidden by its bottom rail, and a shadow on the cage floor floated in front of it)

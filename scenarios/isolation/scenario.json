@@ -40026,12 +40026,12 @@
       "name": "Dunleavy",
       "description": "Dunleavy, outside the bars.",
       "position": {
-        "x": 854,
-        "y": 706.7
+        "x": 864,
+        "y": 712
       },
       "size": {
-        "width": 76,
-        "height": 288
+        "width": 84,
+        "height": 333
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -40504,8 +40504,8 @@
       ],
       "sprite": {
         "file": "sprites/shower_dunleavy.png",
-        "frame_width": 46,
-        "frame_height": 108,
+        "frame_width": 56,
+        "frame_height": 125,
         "columns": 20,
         "rows": 1,
         "frame_rate": 2,
@@ -40523,11 +40523,11 @@
       "description": "Kroll, outside the bars.",
       "position": {
         "x": 926,
-        "y": 706.7
+        "y": 704
       },
       "size": {
-        "width": 68,
-        "height": 293
+        "width": 64,
+        "height": 352
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -40979,7 +40979,7 @@
       "sprite": {
         "file": "sprites/shower_kroll.png",
         "frame_width": 34,
-        "frame_height": 110,
+        "frame_height": 132,
         "columns": 20,
         "rows": 1,
         "frame_rate": 2,

@@ -94,7 +94,8 @@ def room(name):
     return np.asarray(Image.open(f'backgrounds/{name}.webp').convert('RGB'))[2::4, 2::4]
 
 # ── Step 25: Dunleavy smoking behind the gate ──
-DUN_H = 115                                   # game px, feet to crown: he stands just outside the gate
+DUN_STEP = 5.375                              # raw px a game px: his sheet's own grid, which makes him 125 game px, a
+                                              # grown man beside Gus's 120 (owner, Dec 7 2026), the size he is in the showers
 DUN_LOOP = [0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 0, 0, 3, 3, 3, 3]   # lift, puff, breathe out, the watch
 GATE = (22, 62, 86, 263)                      # the gate panel area in game px (x0, y0, x1, y1)
 DUN_FEET = (54, 238)                          # bottom-centre of his feet, game px (hidden behind the bottom rail)
@@ -136,8 +137,7 @@ def dunleavy_frames():
 
 def dunleavy():
     a, raw = dunleavy_frames()
-    k = DUN_H / np.median([f.shape[0] for f, _ in raw])
-    frames = [np.ascontiguousarray(shrink(f, a, k, at)[:, ::-1]) for f, at in raw]   # face away from the yard
+    frames = [np.ascontiguousarray(shrink(f, a, 1 / DUN_STEP, at)[:, ::-1]) for f, at in raw]   # face away from the yard
     gx0, gy0, gx1, gy1 = GATE
     W, H = gx1 - gx0, gy1 - gy0
     bg = room('yard')
@@ -485,59 +485,79 @@ def drone_flyin():
     save(np.concatenate(frames, axis=1), 'drone_flyin')
     print(f'drone_flyin: frame {W}x{H}, {len(frames)} columns, position ({(x0 + x1) / 2 * UX}, {y1 * UY:.1f}), scale 2.0, 8 fps')
 
-# ── Kroll and Dunleavy in the corridor behind the shower bars, the painted bars in front of them ──
+# ── Kroll and Dunleavy in the corridor behind the shower bars, the painted gate in front of them ──
 # Each his own sprite, idle loop and hotspot (owner, Dec 5 2026: "Kroll needs his own animation, separate from
-# Dunleavy ... it's hard to click on either one"): Dunleavy on the left, looking at his watch (his phone, the lines
-# say) between stretches of standing; Kroll on the right tapping his baton. Each cell is his own slice of the
-# corridor, so the two never overlap. Kroll's body is the chow hall CO's (staff sheet row 2) until the owner's own
-# Kroll sheet lands (scripts/runbooks/shower_guards.md).
-BARS_BOX = (390, 125, 480, 265)                # game px region of the bars and the corridor behind them
-SHOWER_GUARDS = {   # who: (cell x0, x1 in game px, feet x, feet y, height, frames, loop); Dunleavy in front, Kroll beside him
-    'dunleavy': (404, 450, 428, 259, 102, [1, 3], [0] * 10 + [1] * 6 + [0] * 4),
-    'kroll': (446, 480, 466, 259, 104, [0, 1, 3], [0] * 6 + [1, 1, 0, 0, 1, 1] + [0] * 4 + [2] * 4),
+# Dunleavy ... it's hard to click on either one"): Dunleavy in front on the left, looking at his watch (his phone, the
+# lines say) between stretches of standing; Kroll a step behind his shoulder on the right, tapping his baton. Kroll's
+# body is the chow hall CO's (staff sheet row 2) until the owner's own Kroll sheet lands
+# (scripts/runbooks/shower_guards.md).
+# Their size (owner, Dec 7 2026: "like tiny compared to our main character"): the gate is at the front of the room,
+# so the men just behind it are as near the camera as Gus at his nearest, and grown men: Dunleavy is read on his
+# sheet's OWN grid (5.375 raw px a cell, which makes him 125 game px, Gus is 120), and Kroll is cut from the CO's
+# figure at 132 (a big man; the staff sheet is drawn soft, with no grid of its own, so one cell is read per game pixel
+# at that step). Both are drawn at scale 2.0, one sprite pixel per game pixel, like Gus.
+BARS_BOX = (390, 100, 480, 270)                # game px region of the gate and the corridor behind it
+SHOWER_GUARDS = {   # who: (cell x0, x1 in game px, feet x, feet y, raw px a game px, frames, loop); Dunleavy in front
+    'dunleavy': (404, 460, 433, 267, 5.375, [1, 3], [0] * 10 + [1] * 6 + [0] * 4),
+    'kroll': (446, 480, 469, 264, 364 / 132, [0, 1, 3], [0] * 6 + [1, 1, 0, 0, 1, 1] + [0] * 4 + [2] * 4),
 }
 GUARD_LIGHT = np.array([0.86, 0.94, 0.91])     # the corridor's green light
-def shower_bar_columns(region):
+def shower_bar_columns(region, y0):
     """The bars' columns in the corridor picture: every column that is the bars' grey (or their black outline) most
-    of the way down, below the crossbar; a one-column gap (a bar's highlight) is closed. The tiles behind are greener."""
-    band = region[30:135]
+    of the way down, below the crossbar (game rows 155-260); a one-column gap (a bar's highlight) is closed. The tiles
+    behind are greener."""
+    band = region[155 - y0:260 - y0]
     bar = (np.median(band[..., 1] - band[..., 0], 0) < 37) | ((band.sum(2) < 80).mean(0) > 0.5)
     bar[1:-1] |= bar[:-2] & bar[2:]
     return bar
+def shower_gate_front(region, x0, y0):
+    """True where the painted gate is in front of the men: its bars, the crossbar (it slopes down to the right, about
+    126-131 at the stile and 131-138 at the frame's edge, outlines included) and the lock box on the stile."""
+    h, w = region.shape[:2]
+    yy, xx = np.mgrid[y0:y0 + h, x0:x0 + w]
+    cross = (yy >= 125 + (xx - 399) * 5 / 81) & (yy <= 132 + (xx - 399) * 7 / 81)
+    lock = (xx >= 398) & (xx <= 416) & (yy >= 130) & (yy <= 162)
+    return np.broadcast_to(shower_bar_columns(region, y0)[None, :], (h, w)) | cross | lock
 def shower_guards():
     sa, comps = staff_frames()
     da, dframes = dunleavy_frames()
     x0, y0, x1, y1 = BARS_BOX
     region = room('showers')[y0:y1, x0:x1].astype(int)
-    front = np.broadcast_to(shower_bar_columns(region)[None, :], region.shape[:2])   # whole bars, not their outlines
+    front = shower_gate_front(region, x0, y0)
     taken = np.zeros(region.shape[:2], bool)                # Dunleavy's pixels: Kroll stands just behind his shoulder
-    for who, (cx0, cx1, fx, fy, size, picks, loop) in SHOWER_GUARDS.items():
+    for who, (cx0, cx1, fx, fy, step, picks, loop) in SHOWER_GUARDS.items():
         if who == 'kroll':
             raw = [(rgba(sa, sl, m), off(sl), False) for sl, m in [comps[4 + k] for k in picks]]
             a = sa
         else:
             raw = [(dframes[k][0], dframes[k][1], True) for k in picks]
             a = da
-        k = size / raw[0][0].shape[0]
         cells, mine = [], np.zeros(region.shape[:2], bool)
+        heads = []
+        fs = []
         for img, at, mirror in raw:
-            f = shrink(img, a, k, at)
+            f = shrink(img, a, 1 / step, at)
             if mirror:
                 f = np.ascontiguousarray(f[:, ::-1])
             f[..., :3] = np.clip(f[..., :3].astype(float) * GUARD_LIGHT, 0, 255).astype(np.uint8)
+            fs.append(f)
+            heads.append(np.nonzero((f[: f.shape[0] // 10, :, 3] > 0).any(0))[0].mean())   # the head alone, not the shoulders
+        for f, hd in zip(fs, heads):                          # head anchored: the arm moves, the man stays put
             cell = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
-            paste(cell, f, int(round(fx - f.shape[1] / 2 - x0)), fy - f.shape[0] - y0)
+            paste(cell, f, int(round(fx - fs[0].shape[1] / 2 + heads[0] - hd - x0)), fy - f.shape[0] - y0)
             cell[taken] = 0
             him = cell[..., 3] > 0
             mine |= him
-            cell[him & front, :3] = region[him & front].astype(np.uint8)   # the painted bars in front of him
+            cell[him & front, :3] = region[him & front].astype(np.uint8)   # the painted gate in front of him
             cells.append(cell[:, cx0 - x0:cx1 - x0])                       # his own slice of the corridor
         taken |= mine
         top = min(np.nonzero(c[..., 3].any(1))[0].min() for c in cells)
-        cells = [c[top:] for c in cells]
+        bottom = fy - y0                                                    # the cell ends at his feet (the anchor)
+        cells = [c[top:bottom] for c in cells]
         save(np.concatenate([cells[i] for i in loop], axis=1), f'shower_{who}')
         H, W = cells[0].shape[:2]
-        print(f'shower_{who}: frame {W}x{H}, {len(loop)} columns, position ({(cx0 + cx1) / 2 * UX}, {y1 * UY:.1f}), scale 2.0')
+        print(f'shower_{who}: frame {W}x{H}, {len(loop)} columns, position ({(cx0 + cx1) / 2 * UX}, {fy * UY:.1f}), '
+              f'scale 2.0, {max(f.shape[0] for f in fs)} game px tall')
 
 # ── Shoes through the open food slot: his white T-shirt fills the slot's opening while he stands at the door ──
 # The slit window shows his face (build_people.py: his hair from game y 68, his shirt collar from y 97), so he is

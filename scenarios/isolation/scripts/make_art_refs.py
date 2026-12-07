@@ -75,7 +75,7 @@ def main():
     save(r, 'ref_p4_guards_true_size')
 
     r = room('yard')
-    put(r, dunleavy_plain(bp.DUN_H), *bp.DUN_FEET)
+    put(r, dunleavy_plain(125), *bp.DUN_FEET)
     gus_at(r, 430, 640)
     save(r, 'ref_p5_dunleavy_true_size')
 
