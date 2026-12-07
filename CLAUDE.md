@@ -153,7 +153,6 @@ When you contribute to this project, follow these rules:
 | Game engine | TypeScript `ScenarioEngine` | Pure state machine, no rendering; Vitest unit tests (`npm test`) |
 | Packages | fflate 0.8.2 | Unzips adventure packages in the browser |
 | Docs in app | marked | Renders the guides in `DocsViewer` |
-| Unused dependency | Phaser 3.80 | In `package.json` for a possible future renderer; not imported |
 | Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | Validator, soft-lock search, build scripts, browser suites |
 | Pictures | Google Gemini (incl. Nano Banana edits) | Made by the owner from the agent's runbook prompts |
 | Voices and sound effects | ElevenLabs (Eleven v4) | Through the ElevenLabs connector; one take per line |

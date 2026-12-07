@@ -295,7 +295,7 @@ The engine is a thick client. A pure TypeScript state machine, `ScenarioEngine`,
 | In-app guides | `marked` renders the Markdown guides |
 | Build scripts | Node 20+ tools and Python 3 (Pillow, NumPy, OpenCV, ffmpeg) for art and sound pipelines; Playwright for the browser suites |
 
-Art in the showcases is painted with Google Gemini (paintings, sprite sheets, icons; Nano Banana for edits) from the agents' prompts and processed by scripts; voices (Eleven v4) and some effects come from ElevenLabs. `phaser` is listed in the client's dependencies for a possible future renderer but is not used.
+Art in the showcases is painted with Google Gemini (paintings, sprite sheets, icons; Nano Banana for edits) from the agents' prompts and processed by scripts; voices (Eleven v4) and some effects come from ElevenLabs.
 
 ---
 
