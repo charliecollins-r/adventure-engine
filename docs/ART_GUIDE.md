@@ -34,7 +34,7 @@ The single most common rejection in review was a sprite whose fidelity didn't ma
 
 ## Background Prompts
 
-Generator: Google Gemini image models (Imagen / "Nano Banana"). Output 16:9, 1920×1080 or 1376×768.
+Generator: Google Gemini image generation and editing. Output 16:9, 1920×1080 or 1376×768.
 
 Every prompt **opens** with:
 
@@ -61,7 +61,7 @@ Full background workflow and more examples: `.claude/skills/scenario-builder/SKI
 
 ## Sprite and Item Prompts
 
-Generator: Gemini image ("Nano Banana 2" worked well). Square 1:1 output (1024×1024).
+Generator: Gemini image generation. Square 1:1 output (1024×1024).
 
 ### The template
 
@@ -269,7 +269,7 @@ Tilly's first ride came back with her as tall as the rocking horse because the r
 
 ## Editing an Approved Painting (masks, never the edit itself)
 
-A Gemini ("Nano Banana") edit re-renders **every** pixel a little softer and sometimes repaints outside what it was asked to change (The Stasis Hold lost about 70% of its sharpness; Tilly's attic once lost a screen it was never asked to touch). So:
+A Gemini edit re-renders **every** pixel a little softer and sometimes repaints outside what it was asked to change (The Stasis Hold lost about 70% of its sharpness; Tilly's attic once lost a screen it was never asked to touch). So:
 
 1. **Make a mask yourself:** the original painting with the area to change filled pure magenta (#FF00FF). Attach the original and the mask, and say "Repaint ONLY the magenta area: <what goes there>. Keep everything else exactly as it is: same size, same framing."
 2. **Merge, don't install:** take only the masked area (feathered a little) from the edit and paste it into the original. `advkit.sprites.merge_edit(original, edit, box)` does a box; `advkit.edits.merge(original, edit, magenta(mask))` takes a magenta mask and also aligns an edit that came back rescaled, cropped or as a screenshot (`scenarios/the-harvest/scripts/merge_bg_edit.py` is its command line). In a pixel-art game, crop the edit to the original's size (never resample) and read it on the room's grid.

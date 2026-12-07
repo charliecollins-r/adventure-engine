@@ -1434,7 +1434,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_sitting": { ..., "walk": "walk_limp" }`). `character.walk_speed` sets the speed (default 150).
 - **Talking, subtitles and the journal**: see [Words on Screen](#words-on-screen) and [Poses and Staging](#poses-and-staging).
 
-Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
+Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). The original design notes ([docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md)) are historical: where they differ, the schema wins.
 
 ### Breath, rhythms, checkpoints and hunters *(implemented)*
 
@@ -1585,7 +1585,7 @@ Named events triggered by conditions. Each has an `id`, a `trigger` (any conditi
                { "type": "play_sound", "sound": "curator" } ] }
 ```
 
-**Noise, guards and hiding** is the main use today: loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/SCENARIO_SCHEMA.md` → "Pattern: noise, guards and hiding".
+**Noise, guards and hiding** is one recipe (none of the showcases uses noise today: The Harvest cut it, and its danger is patrols and pursuers): loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/SCENARIO_SCHEMA.md` → "Pattern: noise, guards and hiding".
 
 ### View Hints
 
@@ -1830,7 +1830,7 @@ npm install      # First time only
 npm run dev      # Start dev server at http://localhost:5173
 ```
 
-Select your scenario from the list and play through (if the manifest lists only one scenario, it launches straight away, with no list). The dev server hot-reloads — edit your JSON, save, and the browser updates. Add `?view=<view_id>` to the URL to start in a specific view, or `?skipIntro` to skip the opening narration.
+Click through the splash, open **Play an adventure** and press **Play** on your adventure's card (or go straight to it with `?play=<id>`). The dev server hot-reloads — edit your JSON, save, and the browser updates. Add `?view=<view_id>` to the URL to start in a specific view, or `?skipIntro` to skip the opening narration.
 
 ### Type-Check
 
@@ -1883,7 +1883,7 @@ If a package can't be opened, a message says why: no `scenario.json` (or one bur
 node tools/check-package-in-browser.cjs packages/my-first-escape.zip          # or --drop to drag it in
 ```
 
-It loads the package through the Community page in a real browser (Playwright) and checks that the first room's painting, the sprites and the room sound all come from the package, that nothing is fetched from `/scenarios/`, and that there are no failed requests or page errors. It saves a screenshot: look at it.
+It loads the package through the Play an adventure page in a real browser (Playwright) and checks that the first room's painting, the sprites and the room sound all come from the package, that nothing is fetched from `/scenarios/`, and that there are no failed requests or page errors. It saves a screenshot: look at it.
 
 ---
 
@@ -2393,7 +2393,7 @@ The Adventure Engine's visual style follows the **1990s Sierra On-Line King's Qu
 
 ### Gemini Prompt Formula
 
-For generating backgrounds with Google Gemini (Imagen 3), every prompt should follow this pattern:
+For generating backgrounds with Google Gemini, every prompt should follow this pattern:
 
 **Opening:**
 ```
@@ -2502,7 +2502,7 @@ node tools/splice-sprites.mjs frame1.png frame2.png frame3.png --cols 3 --output
 ### The route the showcases use: the connector and `advkit.voice`
 
 1. **Freeze the words first.** Record after the script audit and the first review round: a line whose words change afterwards loses its clip. Record the payoffs first (the opening, the combination, the solve, the win).
-2. **Record one take per line** through the ElevenLabs connector (Eleven v4, a short acting cue per line, a small test batch before a big one). Keep each raw take untouched under `audio/voice/source/`.
+2. **Record one take per line** through the ElevenLabs connector (its newest speech model, a short acting cue per line, a small test batch before a big one). Keep each raw take untouched under `audio/voice/source/`.
 3. **List the takes in a takes file**, `scripts/voice_takes.json`, each with its file, the clip name and the line's **exact text as the game shows it** (no acting cues):
 
    ```json

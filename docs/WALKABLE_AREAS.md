@@ -1,7 +1,10 @@
-# Walkable Areas & Click-to-Walk — Design
+# Walkable Areas & Click-to-Walk — Design (historical)
 
-> **Status: implemented.** Schema reference: [SCENARIO_SCHEMA.md → Walkable Areas](SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). The Harvest's Act 1 rooms and vent screens all have floors.
-> This replaces the walking parts of [SPATIAL_MOVEMENT_DESIGN.md](SPATIAL_MOVEMENT_DESIGN.md) with a much smaller design that fits the engine as it exists today (React/CSS rendering, the root `character` block, per-view placements, `set_character`).
+> **Historical design note.** This is the design walking was built from, kept for its reasoning. It no longer describes the engine in every detail, and where it differs, [SCENARIO_SCHEMA.md → Walkable Areas](SCENARIO_SCHEMA.md#walkable-areas-click-to-walk) is the reference. What changed since it was written:
+> - **Floors are traced from floor masks**, not drawn by hand: `backgrounds/floor_masks/<view>.png` → `advkit.floors.walk_area_from_mask`, proved with `node tools/preview-hotspots.mjs <scenario> <view> --check --mask <mask>` ([ART_GUIDE → Floor Masks](ART_GUIDE.md#floor-masks-the-floor-he-may-stand-on)). The JSON still holds a polygon; the mask is where it comes from.
+> - **Look and Talk can walk him closer first**: `look_range` and `talk_range` (object, view or `setting`), so "Look/Talk never walk" below is no longer true. An `interaction.in_place` click while hiding runs where he lies.
+> - **More floor features**: `walk_area_variants`, `depth_scale` with `far_at`/`near_at`, `footsteps`, `motion`, `speed`, `shadows` (for sensing patrols), arrival spots (`set_view` `at`, `tools/arrival-spots.mjs`), `walk_in`, `traverse` (`along`, `from_here`).
+> - The visual editor's Floor tab saves a floor straight into the scenario on the dev server (generated scenarios refuse it: the floor belongs in the generator).
 
 ## The idea in one paragraph
 
