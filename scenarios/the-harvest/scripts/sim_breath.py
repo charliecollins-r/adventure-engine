@@ -3,8 +3,8 @@
 They know the west half from the escapee's map (cells + folds), not the torn half. Every screen costs a breath;
 folds and air rooms refill; a breathing duct must be left on the in-breath (success p_ok, else blown back = 1 breath).
 careful: only explores a frontier screen if it can still reach known air after it; reckless: explores until low."""
-import json, random, collections, statistics
-G = json.load(open('/home/user/kings-quest-multiplayer/scenarios/the-harvest/scripts/vent_maze_v6_grid.json'))
+import json, random, collections, statistics, os
+G = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vent_maze_v6_grid.json')))
 D = {'N': (0, 1), 'S': (0, -1), 'E': (1, 0), 'W': (-1, 0)}
 cells = {tuple(map(int, k.split(','))): v for k, v in G['cells'].items()}
 Z2 = range(G['zones']['2'][0], G['zones']['2'][1] + 1)

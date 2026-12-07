@@ -44,7 +44,7 @@ const WRONG = ['spiral', 'trident', 'eyehook', 'twinbranch'];
   await bruteForce(); await L.dismiss(g);
   await L.A(g, 'hand', 'lab_startup_display'); await g.p.waitForTimeout(800);
   const end = await page();
-  if (!/caught/i.test(end) || !/pins you to the terminal/.test(end)) { fail('no "Caught" game over'); console.log(end.slice(0, 900)); await L.shot(g, '/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/caught'); } else ok('touching the guarded terminal: caught');
+  if (!/caught/i.test(end) || !/pins you to the terminal/.test(end)) { fail('no "Caught" game over'); console.log(end.slice(0, 900)); await L.shot(g, require('path').join(require('os').tmpdir(), 'guard-caught')); } else ok('touching the guarded terminal: caught');
 
   console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL GUARD TESTS PASSED');
   await g.b.close(); process.exit(failures ? 1 : 0);
