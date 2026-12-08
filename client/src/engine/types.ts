@@ -712,6 +712,9 @@ export interface WalkArea {
 export interface PoseStep {
   object: string;
   seconds: number;
+  /** A sound as this step shows (a setting.sounds key or a file): the creak as the lid lifts, on the step itself
+   *  instead of a delay_then timed beside the pose. */
+  sound?: string;
 }
 
 /** sequence: one beat of a staged moment. It runs after the previous beat: first, when `after_voice` is true, once the
@@ -876,6 +879,9 @@ export interface Effect {
   also?: string[];
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
   hide_player?: boolean;
+  /** play_pose: objects the pose stands in for (the sleeping cat while her peek plays): hidden as it starts and shown
+   *  again as it ends, before `then`. Only those showing at the start; presentation for the length of the pose. */
+  instead_of?: string[];
   /** visual_cue: "shake" (the picture jiggles), "red_pulse" (a red glow pulses at the edges), "flash", "flicker",
    *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it.
    *  "fade_to_black": the whole picture fades to black over `seconds` (default 1.5), stays black for `hold`
@@ -1023,6 +1029,10 @@ export interface ObjectSprite {
   sync_cycle?: string;
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */
   frame_when?: { when: Condition[]; frame: number }[];
+  /** Sounds on frames: {"3": "mrrp"} plays that sound (a setting.sounds key or a file) each time frame 3 shows, in
+   *  step with the sheet whatever its frame_rate (a purr on the peek's frame, a clunk as the lid lands). Frames count
+   *  along the row from 0. Presentation only: nothing in the game state waits for it. */
+  frame_sounds?: Record<string, string>;
   /** true: clicks go through the picture to whatever is behind it (a figure in the foreground of a close-up). */
   /** A small pickup's click pad: at least this many 960x720 units wide and tall, centred on the sprite. */
   hit_min?: number;

@@ -43,6 +43,11 @@ class HelperShapes(unittest.TestCase):
         self.assertIs(seq["hide_player"], False)
         with self.assertRaises(ValueError):
             play_pose("a", 1, steps=[("b", 1)])
+        # instead_of (hidden for the pose, back after) and a sound on a step, instead of hand-timed delays
+        peek = play_pose(steps=[("peek", 0.3), ("peek_b", 0.5, "mrrp")], hide_player=False, instead_of=["loaf"])
+        self.assertEqual(peek["steps"], [{"object": "peek", "seconds": 0.3}, {"object": "peek_b", "seconds": 0.5, "sound": "mrrp"}])
+        self.assertEqual(peek["instead_of"], ["loaf"])
+        self.assertEqual(play_pose("lid", 0.8, sound="creak")["steps"], [{"object": "lid", "seconds": 0.8, "sound": "creak"}])
 
     def test_message_tags(self):
         self.assertEqual(M("x", voice="audio/voice/x.mp3")["voice"], "audio/voice/x.mp3")

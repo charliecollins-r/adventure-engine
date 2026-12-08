@@ -1703,12 +1703,16 @@ export class ScenarioEngine {
   /** play_pose: show each step's sprite object in turn (in the hero's place while he hides, unless hide_player is
    *  false), the `also` objects for the whole pose, then put everything away, bring him back and run `then`. If he
    *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs. */
-  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[] }): string[] {
+  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[] }): string[] {
     for (const o of run.also) this.objectVisibility[o] = true;
-    const show = (o: string) => {
+    // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
+    const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
+    for (const o of stoodIn) this.objectVisibility[o] = false;
+    const show = (o: string, sound?: string) => {
       if (run.hero) { this._isHiding = true; this.showHeroPose(o); this._hidePose = o; }
       this.objectVisibility[o] = true;
       this._posing.add(o);
+      if (sound) this._pendingSounds.push(this.scenario.setting.sounds?.[sound] ?? sound);
     };
     const still = (o: string) => !run.hero || (this._isHiding && this._hidePose === o);
     const out: string[] = [];
@@ -1716,6 +1720,7 @@ export class ScenarioEngine {
       this.objectVisibility[last] = false;
       this._posing.delete(last);
       for (const o of run.also) this.objectVisibility[o] = false;
+      for (const o of stoodIn) this.objectVisibility[o] = true;
       if (run.hero && this._hidePose === last) this.endHiding();
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
       out.push(...this.asTimed(null, () => this.applyEffects(run.then)));
@@ -1726,12 +1731,12 @@ export class ScenarioEngine {
         if (i + 1 < run.steps.length && still(cur)) {
           this.objectVisibility[cur] = false;
           this._posing.delete(cur);
-          show(run.steps[i + 1].object);
+          show(run.steps[i + 1].object, run.steps[i + 1].sound);
           step(i + 1);
         } else finish(cur);
       });
     };
-    show(run.steps[0].object);
+    show(run.steps[0].object, run.steps[0].sound);
     step(0);
     return out;
   }
@@ -2711,7 +2716,7 @@ export class ScenarioEngine {
         case 'play_pose': {
           const steps: PoseStep[] = e.steps?.length ? e.steps : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }] : [];
           if (e.hide_player !== false) for (const st of steps) this.heroPoses.add(st.object);   // one run from outside the scenario (a test, a tour)
-          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [] }));
+          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [] }));
           break;
         }
 

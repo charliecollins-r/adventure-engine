@@ -235,3 +235,46 @@ describe('one hero on screen at a time', () => {
     expect(e.getHeroPosesShown()).toEqual(['lie']);
   });
 });
+
+describe('play_pose instead_of and step sounds', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  /** Biscuit asleep in her loaf; a click plays her peek in its place (two sheets, a mrrp on the second), then the
+   *  loaf is back. A hidden thing named in instead_of stays hidden. */
+  const cat = () => {
+    const s = scenario();
+    s.views[0].objects.push('loaf', 'peek', 'peek_b', 'gone');
+    s.setting.sounds = { mrrp: 'audio/sfx/mrrp.mp3' };
+    s.objects.push(
+      obj('loaf', [{ verb: 'hand', when: [], then: [{ type: 'play_pose', hide_player: false, instead_of: ['loaf', 'gone'],
+        steps: [{ object: 'peek', seconds: 0.5 }, { object: 'peek_b', seconds: 0.5, sound: 'mrrp' }],
+        then: [{ type: 'set_flag', flag: 'peeked', value: 'true' }] }] }]) as never,
+      obj('peek', [], false) as never, obj('peek_b', [], false) as never, obj('gone', [], false) as never);
+    return s;
+  };
+
+  it('hides what the pose stands in for, and shows it again as it ends, before then', () => {
+    const e = new ScenarioEngine(cat());
+    e.interact('loaf', 'hand');
+    expect(visible(e, 'loaf')).toBe(false);
+    expect(visible(e, 'peek')).toBe(true);
+    expect(e.getPendingSounds()).toEqual([]);
+    vi.advanceTimersByTime(500);
+    expect(visible(e, 'peek_b')).toBe(true);
+    expect(e.getPendingSounds()).toEqual(['audio/sfx/mrrp.mp3']);   // on the step, not a delay timed beside it
+    vi.advanceTimersByTime(500);
+    expect(visible(e, 'peek_b')).toBe(false);
+    expect(visible(e, 'loaf')).toBe(true);
+    expect(visible(e, 'gone')).toBe(false);                          // only what was showing comes back
+    expect(e.getFlags().peeked).toBe('true');
+  });
+
+  it('under immediate delays (the soft-lock search) the pose leaves the room as it found it', () => {
+    const e = new ScenarioEngine(cat());
+    e.immediateDelays = true;
+    e.interact('loaf', 'hand');
+    expect(visible(e, 'loaf')).toBe(true);
+    expect(visible(e, 'peek') || visible(e, 'peek_b')).toBe(false);
+  });
+});

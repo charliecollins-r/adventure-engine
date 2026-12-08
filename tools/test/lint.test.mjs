@@ -700,3 +700,25 @@ test('sprite sheets: size against frames (objects, cutscenes, talk sheets) and d
   assert.match(r.stdout, /object side sprite: frame_width 150, columns 2, but its sidecar side\.json says frame_width 100, columns 3/);
   assert.equal(r.status, 1);
 });
+
+// Sounds on a sheet's frames and on a pose's steps, instead of delays timed by hand beside them (Tilly round 12)
+test('frame_sounds and pose step sounds: a frame the sheet has, a sound that exists', () => {
+  const d = mkdtempSync(join(tmpdir(), 'framesnd-'));
+  writeFileSync(join(d, 'creak.mp3'), '');
+  const sc = clone(BASE);
+  sc.setting.sounds = { mrrp: 'creak.mp3' };
+  const spr = { file: 'cat.png', frame_width: 10, frame_height: 10, columns: 4, rows: 1, frame_rate: 4, scale: 1 };
+  sc.objects.push(obj('cat', [{ verb: 'hand', when: [], then: [{ type: 'play_pose', hide_player: false, instead_of: ['cat', 'ghost'],
+    steps: [{ object: 'peek', seconds: 1, sound: 'mrrp' }, { object: 'peek', seconds: 1, sound: 'nope.mp3' }] }] }],
+  { sprite: { ...spr, frame_sounds: { 2: 'mrrp', 3: 'creak.mp3', 7: 'mrrp', 1: 'missing.mp3' } } }),
+  obj('peek', [], { initially_visible: false, sprite: spr }));
+  sc.views[0].objects.push('cat', 'peek');
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  assert.match(r.stdout, /object cat sprite frame_sounds: frame "7" is not one of its 4 frames/);
+  assert.match(r.stdout, /frame_sounds\["1"\].*missing file missing\.mp3/);
+  assert.doesNotMatch(r.stdout, /frame "2"|frame "3"|frame_sounds\["[23]"\]/);
+  assert.match(r.stdout, /play_pose on unknown object "ghost"/);
+  assert.match(r.stdout, /play_pose step "peek" sound "nope\.mp3" is neither/);
+  assert.doesNotMatch(r.stdout, /sound "mrrp"/);
+});

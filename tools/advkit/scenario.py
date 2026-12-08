@@ -316,20 +316,25 @@ def pose(obj_id, seconds, after=()):
     `seconds` put it away and bring him back, then run `after`. Give the object `walk_to` so he walks there first."""
     return [dict(START_HIDING), SHOW(obj_id), DELAY(seconds, [HIDE(obj_id), dict(STOP_HIDING), *after])]
 
-def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True):
+def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True, instead_of=(), sound=None):
     """The play_pose effect (one effect instead of pose()'s start_hiding/show/delay_then chain): show the hidden
     pass_through sprite object `obj_id` in the hero's place for `seconds`, or several in turn with
-    steps=[(obj, seconds), ...]; `also` are shown for the whole pose (the empty floor under a horse); `then` runs when
-    it ends. hide_player=False keeps the hero drawn (someone else's sequence of sheets: a cat trotting off)."""
+    steps=[(obj, seconds), ...] or [(obj, seconds, sound), ...] (a sound as that step shows: the creak as the lid
+    lifts); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and
+    shown again after (the sleeping cat while her peek plays); `then` runs when it ends. hide_player=False keeps the
+    hero drawn (someone else's sequence of sheets: a cat trotting off). sound= with obj_id: a sound as it shows."""
     if (obj_id is None) == (steps is None):
         raise ValueError("play_pose: give obj_id and seconds, or steps")
     e = {"type": "play_pose"}
-    if steps is None:
+    if steps is None and sound is None:
         e.update(object=obj_id, seconds=seconds)
     else:
-        e["steps"] = [{"object": o, "seconds": t} for o, t in steps]
+        rows = [(obj_id, seconds, sound)] if steps is None else steps
+        e["steps"] = [{"object": s[0], "seconds": s[1], **({"sound": s[2]} if len(s) > 2 and s[2] else {})} for s in rows]
     if also:
         e["also"] = list(also)
+    if instead_of:
+        e["instead_of"] = list(instead_of)
     if not hide_player:
         e["hide_player"] = False
     if then:

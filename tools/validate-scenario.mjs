@@ -153,7 +153,9 @@ function effs(es, ctx) {
     if (e.type === 'play_pose') {   // the pose objects (steps or object), and the ones shown alongside (also)
       const ps = [...(e.steps || []).map((p) => p.object), ...(e.object ? [e.object] : []), ...(e.also || [])];
       if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
-      for (const o of ps) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
+      for (const o of [...ps, ...(e.instead_of || [])]) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
+      for (const st of e.steps || []) if (st.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
+        errors.push(`${ctx}: play_pose step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
     }
     if (e.type === 'move_object') {   // a sprite object running along a path (feet points, 960x720; off-canvas is fine)
       const o = s.objects.find((x) => x.id === e.object);
@@ -394,6 +396,12 @@ for (const o of s.objects) {
   if (o.sprite) {
     asset(o.sprite.file, `object ${o.id} sprite`);
     checkSheet(o.sprite, `object ${o.id} sprite`);
+    // frame_sounds: a frame the sheet has, a sound that exists (a setting.sounds key or a file)
+    for (const [f, snd] of Object.entries(o.sprite.frame_sounds || {})) {
+      const n = (o.sprite.columns || 1);
+      if (!/^\d+$/.test(f) || +f >= n) errors.push(`object ${o.id} sprite frame_sounds: frame "${f}" is not one of its ${n} frames (0-${n - 1})`);
+      if (!s.setting?.sounds?.[snd]) asset(snd, `object ${o.id} sprite frame_sounds["${f}"] (not a setting.sounds key either)`);
+    }
     checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
