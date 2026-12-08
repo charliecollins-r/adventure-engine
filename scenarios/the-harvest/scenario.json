@@ -5171,7 +5171,7 @@
       ],
       "background_key": "act1_morgue",
       "background_file": "backgrounds/act1_morgue.webp",
-      "sprite_filter": "brightness(0.82) saturate(0.8)",
+      "sprite_filter": "brightness(0.82) saturate(0.7)",
       "foreground": [
         {
           "polygon": [
@@ -5817,7 +5817,7 @@
       ],
       "background_key": "act1_ventilation_shaft",
       "background_file": "backgrounds/act1_ventilation_shaft.webp",
-      "sprite_filter": "brightness(0.8) sepia(0.2)",
+      "sprite_filter": "brightness(0.65) sepia(0.2)",
       "hints": [
         {
           "text": "The ventilation shaft branches ahead. Someone escaped this way before you.",
@@ -5922,7 +5922,6 @@
     {
       "id": "act1_vent_junction",
       "name": "Vent Junction",
-      "background": "vent_junction",
       "background_file": "backgrounds/act1_vent_junction.webp",
       "objects": [
         "junction_markings",
@@ -20295,7 +20294,6 @@
     {
       "id": "act1_vent_gas_chamber",
       "name": "Gas-Filled Passage",
-      "background": "vent_gas",
       "background_file": "backgrounds/maze/maze_gas_chamber.webp",
       "objects": [
         "gas_source",
@@ -20405,7 +20403,6 @@
     {
       "id": "act1_vent_fan_room",
       "name": "The Purge Heart",
-      "background": "vent_fan",
       "background_file": "backgrounds/maze/maze_purge_heart.webp",
       "objects": [
         "vent_fan",
@@ -20513,7 +20510,6 @@
     {
       "id": "act1_vent_collapsed",
       "name": "Collapsed Section",
-      "background": "vent_collapsed",
       "background_file": "backgrounds/act1_vent_collapsed.webp",
       "objects": [
         "collapse_debris",
@@ -20613,7 +20609,6 @@
     {
       "id": "act1_vent_exit",
       "name": "Exit Passage",
-      "background": "vent_exit",
       "background_file": "backgrounds/act1_vent_exit.webp",
       "objects": [
         "exit_viewport",
@@ -21090,7 +21085,6 @@
       "name": "Security Feeds",
       "objects": [],
       "background_key": "act1_security_cctv",
-      "background_color": "#020806",
       "back_label": "Step back",
       "enter_sound": null,
       "cctv": {
@@ -21148,7 +21142,7 @@
       ],
       "background_key": "act1_specimen_archive",
       "background_file": "backgrounds/act1_specimen_archive.webp",
-      "sprite_filter": "brightness(0.82) saturate(0.85)",
+      "sprite_filter": "brightness(0.82) saturate(0.7)",
       "hints": [
         {
           "text": "The archive holds the Choir's records of every species they've collected. The data crystals and reading device are worth a look.",
@@ -21396,7 +21390,6 @@
       ],
       "background_key": "act1_airlock_bay",
       "background_file": "backgrounds/act1_airlock_bay.webp",
-      "room_animation": "breathe",
       "hints": [
         {
           "text": "An airlock bay. Look around: the clamps, the viewport, the override panel.",

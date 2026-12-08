@@ -69,7 +69,6 @@ act1_security_cctv = {
     "name": "Security Feeds",
     "objects": [],
     "background_key": "act1_security_cctv",
-    "background_color": "#020806",
     "back_label": "Step back",
     "enter_sound": None,
     "cctv": {

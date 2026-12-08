@@ -33,7 +33,7 @@ act1_specimen_archive = {
     ],
     "background_key": "act1_specimen_archive",
     "background_file": "backgrounds/act1_specimen_archive.webp",
-    "sprite_filter": "brightness(0.82) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
+    "sprite_filter": "brightness(0.82) saturate(0.7)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF); saturate 0.7: at 0.85 he read warm in the cool room (sprite-light lint)
     "hints": [
         H("The archive holds the Choir's records of every species they've collected. The data crystals and reading device are worth a look.",
           nudge="A library, if libraries kept people instead of books.", nudge_voice=VO("sa_nudge_library")),

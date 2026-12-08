@@ -34,7 +34,7 @@ act1_morgue = {
     ],
     "background_key": "act1_morgue",
     "background_file": "backgrounds/act1_morgue.webp",
-    "sprite_filter": "brightness(0.82) saturate(0.8)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
+    "sprite_filter": "brightness(0.82) saturate(0.7)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF); saturate 0.7: at 0.8 he read warm in the cool room (sprite-light lint)
     # the painted rail stands in front of the carcass hook's ring: the painting's own rail pixels are drawn again over
     # anything hung behind it (outline traced from the rail's warm pixels around the ring; the hero never goes behind)
     "foreground": [{
