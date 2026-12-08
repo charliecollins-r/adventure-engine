@@ -69,3 +69,42 @@ test('item coverage: anything it cannot prove stays counted (conservative)', () 
   assert.ok(!spentBefore(s).has('magnet'));
   assert.ok(spentBefore(s).has('key'));
 });
+
+test('item coverage: an object fallback naming {item} half-covers every item; people under half warn in any game', async () => {
+  const { check, format, PERSON_MIN } = await import('../lint/item-coverage.mjs');
+  const talk = { verb: 'talk', when: [], then: [{ type: 'message', text: 'Move along.', speaker: 'Kroll' }] };   // someone else speaks: a person
+  const s = {
+    setting: { initial_view: 'yard' },
+    items: ['spoon', 'soap', 'cash'].map((id) => ({ id, name: id, description: '', icon: '', examine: [] })),
+    views: [{ id: 'yard', objects: ['bench', 'guard', 'prisoner'] }, { id: 'cell', objects: ['bunk'] }],
+    objects: [
+      obj('bench', [{ verb: 'hand', when: [], then: [{ type: 'add_item', item: 'spoon' }, { type: 'add_item', item: 'soap' }, { type: 'add_item', item: 'cash' }, { type: 'set_view', view: 'cell' }] }]),
+      { ...obj('guard', [talk, { verb: 'use_item', item: 'cash', when: [], then: [] }]), fallbacks: { use_item: ['"Keep your {item}, inmate."'] } },
+      { ...obj('prisoner', [talk]), fallbacks: { use_item: ['"Not interested."'] } },   // no {item}: not counted
+      obj('bunk', [look, { verb: 'talk', when: [], then: [{ type: 'message', text: '"Night, bunk."', speaker: 'Gus' }] }]),   // the hero talks to it: not a person
+    ],
+    character: { name: 'Gus' },
+  };
+  const cv = coverage(s);
+  const guard = cv.items.flatMap((r) => r.pairs).filter((p) => p.object === 'guard');
+  assert.deepEqual(guard.map((p) => [p.covered, p.half]).sort(), [[false, true], [false, true], [true, false]]);
+  assert.equal(cv.half, 2);
+  assert.equal(cv.covered, 1);
+  // guard: cash 1 + spoon 0.5 + soap 0.5 = 2/3; prisoner 0/3; bunk 0/3 → (1 + 1) / 9
+  assert.equal(cv.ratio, 2 / 9);
+  const persons = Object.fromEntries(cv.persons.map((r) => [r.object, r.ratio]));
+  assert.deepEqual(persons, { guard: 2 / 3, prisoner: 0 });
+  assert.equal(cv.oneRoom, false);
+  const ws = check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /1 person\(s\) answer under 50% .*prisoner \(0% of 3\)/);
+  assert.ok(PERSON_MIN === 0.5);
+  assert.match(format(cv), /2 half/);
+  // metadata.lint.people names one the rule can't see
+  s.metadata = { lint: { people: ['bunk'] } };
+  assert.match(check(s)[0], /2 person\(s\).*bunk/);
+  delete s.metadata;
+  // the prisoner gets an {item} line: half of every item, exactly the bar
+  s.objects.find((o) => o.id === 'prisoner').fallbacks.use_item.push('"A {item}? What would I do with a {item}?"');
+  assert.deepEqual(check(s), []);
+});

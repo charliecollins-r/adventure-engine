@@ -73,6 +73,9 @@ export interface Metadata {
     /** An item id → the object ids it should answer with its own use_item, not the generic fallback
      *  (tools/lint/item-coverage.mjs warns on a pair with none), e.g. {"magnet": ["lantern"]}. */
     item_affinity?: Record<string, string[]>;
+    /** Object ids that are people for the item-coverage lint's person check (over those found from Talk: a dialogue
+     *  or a line with someone else's `speaker`): each should answer half the items tried on him (tools/lint/item-coverage.mjs). */
+    people?: string[];
   };
 }
 
@@ -1181,6 +1184,13 @@ export interface ScenarioObject {
   sprite?: ObjectSprite;
   shadow?: CharacterShadow;
   interactions: Interaction[];
+  /** This object's own catch-all lines for a verb (or an item) it has no interaction for, in the voice of whoever
+   *  answers: a guard who answers any item offered in his own words instead of the scenario-wide generic. Verb pools
+   *  only (look, move, hand, talk, use_item; no `empty`/`self`/`combine`). Each pool wins over the view's and the
+   *  scenario's `fallbacks`. `{object}` = this object's name, `{item}` = the held item's name (both lower case; a line
+   *  with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
+   *  See SCENARIO_SCHEMA → Fallback lines. */
+  fallbacks?: FallbackPools;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
   /** Walking views: how close (game units, from his feet to this object's stand point) the hero must be to Look at

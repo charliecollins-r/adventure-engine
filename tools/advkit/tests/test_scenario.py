@@ -139,6 +139,20 @@ class JsonFormat(unittest.TestCase):
             self.assertEqual(open(p, encoding="utf-8").read(), '{\n  "a": [\n    [1, 2]\n  ],\n  "b": "é"\n}\n')
 
 
+class ObjectFallbacks(unittest.TestCase):
+    def test_obj_takes_fallbacks(self):
+        o = obj("kroll", "Officer Kroll", "A wall in a uniform.", 10, 10, 50, 120, [I("talk", M("Move along."))],
+                fallbacks={"use_item": ['"Keep your {item}, inmate."'], "hand": '"Hands off."'})
+        self.assertEqual(o["fallbacks"], {"use_item": ['"Keep your {item}, inmate."'], "hand": ['"Hands off."']})
+        self.assertNotIn("fallbacks", obj("o", "O", "d", 0, 0, 1, 1))
+
+    def test_bad_fallbacks_refused(self):
+        with self.assertRaises(ValueError):
+            obj("o", "O", "d", 0, 0, 1, 1, fallbacks={"self": ["x"]})     # view/setting only
+        with self.assertRaises(ValueError):
+            obj("o", "O", "d", 0, 0, 1, 1, fallbacks={"use_item": []})
+
+
 if __name__ == "__main__":
     unittest.main()
 

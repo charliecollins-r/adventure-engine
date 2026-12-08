@@ -421,13 +421,16 @@ def same_as(interaction, *verbs):
 NAV_COLOR = "rgba(100,150,255,0.30)"
 
 def obj(id, name, desc, x, y, w, h, interactions=(), state="default", visible=True, color="rgba(180,160,120,0.35)",
-        label=None, walk_to=None, sprite=None, animation=None, **extra):
+        label=None, walk_to=None, sprite=None, animation=None, fallbacks=None, **extra):
     """A world object. x, y, w, h are the hotspot's TOP-LEFT corner and size in the 960x720 space.
 
     A sprite object's `position` is instead its BOTTOM-CENTRE anchor (pass sprite= and give x, y as that anchor).
     walk_to=(x, y, facing) or a dict is where the player stands to use it. color/label draw the box when the room has
     no painting yet, so a scenario is playable before the art. animation="glimmer" makes the hotspot sparkle until an
-    ANIM(id) stops it. Anything else (layer=, hiding_spot=, screen_feed=...) passes through.
+    ANIM(id) stops it. fallbacks={"use_item": [...], "hand": "..."} are the object's own catch-all lines for a verb
+    or item it has no interaction for (a guard answering any item in his own voice; `{item}` and `{object}` are filled
+    in), winning over the view's and setting.fallbacks; see fallback_pools(). Anything else (layer=, hiding_spot=,
+    screen_feed=...) passes through.
     """
     if sprite is None and not (x >= 0 and y >= 0 and x + w <= 960 and y + h <= 720):
         raise ValueError(f"{id}: hotspot ({x}, {y}, {w}x{h}) runs off the 960x720 canvas")
@@ -442,8 +445,27 @@ def obj(id, name, desc, x, y, w, h, interactions=(), state="default", visible=Tr
         d["walk_to"] = walk_to
     if sprite is not None:
         d["sprite"] = sprite
+    if fallbacks:
+        d["fallbacks"] = fallback_pools(fallbacks, where=id)
     d.update(extra)
     return d
+
+FALLBACK_VERBS = ("look", "move", "hand", "talk", "use_item")
+
+def fallback_pools(pools, where="fallbacks"):
+    """An object's `fallbacks`: verb -> list of lines (a single string is one line). Verb pools only: look, move,
+    hand, talk, use_item (an object has no `empty`, `self` or `combine`). `{object}` = the object's name and `{item}` =
+    the held item's, both lower case; a line with `{item}` is used only with an item in hand. A Look with no
+    interaction still says the object's description, so a `look` pool there is rarely heard."""
+    out = {}
+    for verb, lines in pools.items():
+        if verb not in FALLBACK_VERBS:
+            raise ValueError(f"{where}: fallbacks has unknown key {verb!r} (an object takes {', '.join(FALLBACK_VERBS)})")
+        lines = [lines] if isinstance(lines, str) else list(lines)
+        if not lines or not all(isinstance(x, str) and x.strip() for x in lines):
+            raise ValueError(f"{where}: fallbacks.{verb} needs one or more non-empty lines")
+        out[verb] = lines
+    return out
 
 def U(item_id, then, when=None, **kw):
     """Using an inventory item on the object: I("use_item", ..., item=item_id). `item_id` is the ITEM id, never the

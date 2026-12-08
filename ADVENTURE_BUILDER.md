@@ -630,6 +630,7 @@ Objects are everything the player can see and interact with — furniture, doors
 | `initially_visible` | boolean | Yes | Whether visible at game start. Hidden objects can be revealed with `show_object` effects. |
 | `visible_with`, `visible_when` | string, Condition[] | No | A part that goes with another: shown exactly while that object is shown (and `visible_when` holds), never by show/hide of its own. Blackmarsh's open slot follows the tray; Shoes's body follows his face while breakfast is in the slot. |
 | `hiding_spot` | boolean | No | If `true`, the player can hide here (used with killer AI). Default `false`. |
+| `fallbacks` | object | No | This thing's own catch-all lines per verb (`look`, `move`, `hand`, `talk`, `use_item`), `{object}` and `{item}` filled in; they win over the room's and the scenario's. See "Your hero's catch-all lines". |
 | `interactions` | array | Yes | What happens when the player interacts. See [Interactions](#interactions). |
 
 ### Object States
@@ -1489,7 +1490,18 @@ Settings for the subtitles, all in `setting`:
 }
 ```
 
-A view can have its own `fallbacks` (the same shape), which win over the scenario's in that room. Its `self` lines also answer a click on the hero during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
+A thing can have its own too: an object's `fallbacks` (verb lists only) win over the room's and the scenario's, so a guard or a prisoner answers any item offered in his own voice instead of the hero's generic shrug:
+
+```json
+"fallbacks": {
+  "use_item": ["Kroll eyes the {item}. \"Put that away before I make it evidence.\""],
+  "hand": ["\"Touch me again, Gus. Go on.\""]
+}
+```
+
+A line with `{item}` is used only when an item is in hand; a Look with nothing written still says the thing's `description`. Give every person in your game one: `validate-scenario.mjs --showcase` (its item coverage) warns on a person (a thing whose Talk opens a dialogue or speaks with someone else's `speaker`; `metadata.lint.people` adds more) who answers under half the items tried on him with anything but the generic line.
+
+A view can have its own `fallbacks` (the same shape as the scenario's), which win over the scenario's in that room. Its `self` lines also answer a click on the hero during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
 
 ### Poses and Staging
 

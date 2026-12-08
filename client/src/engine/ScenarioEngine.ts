@@ -30,7 +30,7 @@ import type {
   Pursuer,
   RhythmConfig,
   PlayerAction,
-  CharacterShadow, Password } from './types';
+  CharacterShadow, Password, Fallbacks, FallbackPools } from './types';
 
 /** A patrol unit walking through the room the player is in, for the UI to draw. */
 export interface PatrolSighting {
@@ -1129,7 +1129,7 @@ export class ScenarioEngine {
         this._messages = [obj.description];
         return { success: true, messages: [obj.description], noiseGenerated: 0 };
       }
-      const msg = this.getDefaultFailMessage(verb, obj.name, itemId ? this.scenario.items.find((i) => i.id === itemId)?.name : undefined);
+      const msg = this.getDefaultFailMessage(verb, obj.name, itemId ? this.scenario.items.find((i) => i.id === itemId)?.name : undefined, obj.fallbacks);
       this._messages = [msg];
       return {
         success: false,
@@ -3017,19 +3017,25 @@ export class ScenarioEngine {
     return line.replace(/\bYour\b/g, 'My').replace(/\byour\b/g, 'my').replace(/\bYou\b/g, 'I').replace(/\byou\b/g, 'me');
   }
 
-  private getDefaultFailMessage(verb: string, objectName: string, itemName?: string): string {
-    const own = this.fallbackLine(verb === 'use' ? 'use_item' : verb, undefined, objectName, itemName);
+  private getDefaultFailMessage(verb: string, objectName: string, itemName?: string, objectFallbacks?: FallbackPools): string {
+    const own = this.fallbackLine(verb === 'use' ? 'use_item' : verb, undefined, objectName, itemName, objectFallbacks);
     return own ?? this.narrate(this.defaultFailLine(verb, objectName));
   }
 
   /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
-   *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character. */
-  fallbackLine(verb: string, where?: 'empty' | 'self', objectName = '', itemName = ''): string | null {
-    // The current view's own `fallbacks` win, pool by pool, over the scenario's `setting.fallbacks`.
-    const fbs = [this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks, this.scenario.setting.fallbacks];
+   *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character.
+   *  `objectFallbacks`: the clicked object's own `fallbacks` (verb pools), which win over the view's and the scenario's.
+   *  `{object}` and `{item}` are filled in at every level (lower case); an `{item}` line needs an item in hand. */
+  fallbackLine(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools): string | null {
+    // Pool by pool: the object's own `fallbacks`, then the current view's, then the scenario's `setting.fallbacks`.
+    const fbs: (Fallbacks | FallbackPools | undefined)[] = [
+      where ? undefined : objectFallbacks,
+      this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks,
+      this.scenario.setting.fallbacks,
+    ];
     let pool: string[] | undefined;
     for (const fb of fbs) {
-      const pools = fb ? (where ? fb[where] : fb) : undefined;
+      const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = pools?.[verb as keyof typeof pools] as string[] | undefined;
       const usable = itemName ? p : p?.filter((l) => !l.includes('{item}'));
       if (usable?.length) { pool = usable; break; }
