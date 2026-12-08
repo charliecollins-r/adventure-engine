@@ -668,3 +668,35 @@ test('passwords: the validator checks their references and fails on a bad code',
   assert.match(out, /"bad": code "B0B"/);
   assert.notEqual(r.status, 0);
 });
+
+// A sprite sheet against its declared frames, its talking sheet and its sidecar: a sheet rebuilt with one more
+// frame than the JSON says plays every frame sliced (the AI Agent's probe: tilly_tug, 6120x561 = 340 x 18, declared
+// as 300 x 20, passed silently before)
+test('sprite sheets: size against frames (objects, cutscenes, talk sheets) and drift from the sidecar', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sheet-'));
+  const png = (name, w, h) => {   // the header is all the validator reads
+    const b = Buffer.alloc(33);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
+    b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'ascii'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20);
+    writeFileSync(join(d, name), b);
+  };
+  png('tug.png', 6120, 561); png('ok.png', 680, 200); png('ok_talk.png', 680, 600); png('bad_talk.png', 600, 600); png('cut.png', 400, 100);
+  png('side.png', 300, 100);
+  writeFileSync(join(d, 'side.json'), JSON.stringify({ file: 'side.png', frame_width: 100, frame_height: 100, columns: 3, frame_rate: 6 }));
+  const sc = clone(BASE);
+  const spr = (file, fw, fh, columns, extra = {}) => ({ file, frame_width: fw, frame_height: fh, columns, rows: 1, frame_rate: 6, scale: 1, ...extra });
+  sc.objects.push(obj('tug', [], { sprite: spr('tug.png', 300, 561, 20) }),
+    obj('ok', [], { sprite: spr('ok.png', 340, 200, 2, { talk: { file: 'ok_talk.png', rows: 3 } }) }),
+    obj('mouth', [], { sprite: spr('ok.png', 340, 200, 2, { talk: { file: 'bad_talk.png', rows: 3 } }) }),
+    obj('side', [], { sprite: spr('side.png', 150, 100, 2) }));
+  sc.views[0].objects.push('tug', 'ok', 'mouth', 'side');
+  sc.setting.cutscenes = { c: [{ hold: 1, lines: [{ text: 'Hm.' }], sprites: [{ file: 'cut.png', frame_width: 100, frame_height: 100, columns: 3, frame_rate: 4, scale: 1, at: [480, 600] }] }] };
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  assert.match(r.stdout, /ERROR\s+object tug sprite: tug\.png is 6120x561, but 20 column\(s\) x 1 row\(s\) of 300x561 frames is 6000x561/);
+  assert.doesNotMatch(r.stdout, /object ok sprite/);
+  assert.match(r.stdout, /ERROR\s+object mouth sprite\.talk: bad_talk\.png is 600x600/);
+  assert.match(r.stdout, /ERROR\s+cutscene c scene #1 sprite #1: cut\.png is 400x100, but 3 column\(s\)/);
+  assert.match(r.stdout, /object side sprite: frame_width 150, columns 2, but its sidecar side\.json says frame_width 100, columns 3/);
+  assert.equal(r.status, 1);
+});
