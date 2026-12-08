@@ -1323,8 +1323,9 @@ DRONE_LOOP = [(560, 150), (610, 128), (715, 118), (820, 130), (865, 160), (815, 
 ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH else []), LINE_OUT),
                     BEAT_(*LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
 AT_GATE = (330, 606, "up")
-ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2]), [336, 592], [342, 578]], "seconds": 1.3, "sprite_set": "walk", "facing": "up"},
-          DELAY(1.3, [START_HIDING, SF("escaped")]), DELAY(2.4, ([VIEW("marsh")] if MARSH else []) + ESCAPE_LINES)]
+# through the gate, then into the dark: the walk's own `then`, so it stays in step if the walk's seconds change
+ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2]), [336, 592], [342, 578]], "seconds": 1.3, "sprite_set": "walk", "facing": "up",
+           "then": [START_HIDING, SF("escaped"), DELAY(1.1, ([VIEW("marsh")] if MARSH else []) + ESCAPE_LINES)]}]
 
 add(obj("chase_dark", "Darkness", "Pitch black.", 0, 0, 960, 720, [
     I("hand", [M("I fumble the penlight out of my sock pocket."), *light_up()], [HAS("penlight")]),
@@ -1507,19 +1508,21 @@ def ruiz_choices():
         CH("\"Never mind.\"", [M("\"Mm.\"", speaker="Ruiz")]),
     ]
 
+# in front of his table, side-on to him, clear of the guard at the counter (the floor nearest Ruiz put Gus over him)
+AT_RUIZ = (700, 600, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),
     I("talk", DLG("\"Our business is done, D-14. Enjoy your evening.\"", ruiz_choices()[3:]), [F("marker_given")]),
     I("talk", DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())),
     I("use_item", ruiz_takes_radio(), [NF("marker_given")], item="fixed_radio"),
-], color=PERSON, sprite=sp("chow_ruiz", 64, 58)))   # writing in his notebook, at Tank's size (build_props.py people_v2)
+], color=PERSON, sprite=sp("chow_ruiz", 64, 58), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
 # Their shins and sandals under the tables (build_props.py seated_legs), so they read as sitting, not as busts on the
 # table top (owner, Dec 5 2026); shown with the man (visible_with), answering like him
 for _who, _x, _y in (("tank", 131, 640), ("ruiz", 891, 634.7)):
     add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, 74, 67,
             copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", 37, 25, pass_through=True),
-            visible_with=_who))
+            visible_with=_who, **({"walk_to": AT_RUIZ} if _who == "ruiz" else {})))
 
 add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 97, [
     I("look", M("A wall clock in a cage. Twenty minutes per meal. The minute hand moves like it's on step-down too.")),
@@ -2353,5 +2356,11 @@ _total = sum(_scores(scenario, {}).values())
 assert scenario["setting"]["max_score"] == _total, f"max_score {scenario['setting']['max_score']} != the points on offer, {_total}"
 # the hero speaks without a frame by design (the player is looking at him)
 scenario["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
+# stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
+# he cut behind the bowl (it is in the wall behind him, not under his feet)
+scenario["metadata"]["lint"]["stand_spot"] = {
+    "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
+    "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
+}
 write_json(scenario, OUT)
 print("objects", len(objects), "items", len(items), "views", len(views))
