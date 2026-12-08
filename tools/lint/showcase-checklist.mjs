@@ -71,8 +71,16 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
   // four, playing), and something for his voice to move (a talk set, talk_overlay patches or mouth points)
   const walkSet = sets.walk, idleSet = sets.idle || sets.standup;
   const talks = Object.values(sets).some((ss) => ss && (ss.talk || ss.talk_overlay || ss.mouth)) || !!ch.talk_overlay;
-  const heroMiss = [!idleSet && 'an idle set', !(walkSet && (walkSet.columns || 0) >= 4 && (walkSet.columns % 2 === 0) && walkSet.frame_rate > 0) && 'a walk set (columns even, at least 4, with a frame_rate)', !talks && 'a talk set or mouths'].filter(Boolean);
-  row(!heroMiss.length, 'The hero walks, idles and talks (idle, walk on the standard cycle, a talk set or mouths)', `character.sprite_sets lacks ${heroMiss.join(', ')} (advkit.sprites.standin_hero draws a stand-in of all three)`);
+  // An owner's decision that his mouth never moves stands in for the talk set: metadata.lint.hero_talk says why
+  // ("owner: no mouth movement, faces camera") and character.talk_facing "camera" turns him to us for his lines,
+  // so his face shows while he speaks. The row passes with that reason shown.
+  const heroTalk = md.lint && typeof md.lint.hero_talk === 'string' && md.lint.hero_talk.trim() ? md.lint.hero_talk.trim() : '';
+  const talkWaived = !talks && !!heroTalk && ch.talk_facing === 'camera';
+  const heroMiss = [!idleSet && 'an idle set', !(walkSet && (walkSet.columns || 0) >= 4 && (walkSet.columns % 2 === 0) && walkSet.frame_rate > 0) && 'a walk set (columns even, at least 4, with a frame_rate)', !talks && !talkWaived && 'a talk set or mouths'].filter(Boolean);
+  const HERO_ROW = 'The hero walks, idles and talks (idle, walk on the standard cycle, a talk set or mouths)';
+  const talkFix = !talks && heroTalk && ch.talk_facing !== 'camera' ? ' (metadata.lint.hero_talk waives the talk set only with character.talk_facing "camera")' : '';
+  if (!heroMiss.length && talkWaived) rows.push({ status: 'pass', item: HERO_ROW, detail: `no talk set, by decision (metadata.lint.hero_talk): ${heroTalk}; he faces the camera for his lines (talk_facing "camera")` });
+  else row(!heroMiss.length, HERO_ROW, `character.sprite_sets lacks ${heroMiss.join(', ')} (advkit.sprites.standin_hero draws a stand-in of all three)${talkFix}`);
 
   // 3. Puzzles: the clue is shown once it is held, the points add up to about 20
   for (const w of s.puzzle_widgets || []) {
@@ -179,5 +187,5 @@ export function format(rows) {
   const mark = { pass: '[pass]', fail: '[FAIL]', manual: '[look]' };
   const n = (k) => rows.filter((r) => r.status === k).length;
   return [`Showcase checklist (agent guide → The Showcase Recipe): ${n('pass')} pass, ${n('fail')} fail, ${n('manual')} to check by eye`,
-    ...rows.map((r) => `  ${mark[r.status]} ${r.item}${r.detail ? `\n         ${r.status === 'manual' ? 'how' : 'fix'}: ${r.detail}` : ''}`)];
+    ...rows.map((r) => `  ${mark[r.status]} ${r.item}${r.detail ? `\n         ${({ manual: 'how', pass: 'why' })[r.status] || 'fix'}: ${r.detail}` : ''}`)];
 }

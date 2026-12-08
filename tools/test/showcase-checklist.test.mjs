@@ -37,6 +37,23 @@ test('the hero walks, idles and talks: an idle set, a walk on an even cycle, mou
   assert.match(status(s, /walks, idles and talks/).detail, /walk set/);
 });
 
+test('the hero talks with no mouths when the owner decided so (metadata.lint.hero_talk + talk_facing camera)', () => {
+  const s = room();
+  s.metadata.lint = { hero_talk: 'owner: no mouth movement, faces camera' };
+  let r = status(s, /walks, idles and talks/);
+  assert.equal(r.status, 'fail');                                 // the reason alone isn't enough: he must face us
+  assert.match(r.detail, /talk_facing "camera"/);
+  s.character.talk_facing = 'camera';
+  r = status(s, /walks, idles and talks/);
+  assert.equal(r.status, 'pass');
+  assert.match(r.detail, /owner: no mouth movement, faces camera/);
+  s.character.sprite_sets.walk.columns = 5;                     // the decision covers the mouth, not the walk
+  assert.equal(status(s, /walks, idles and talks/).status, 'fail');
+  s.character.sprite_sets.walk.columns = 6;
+  s.metadata.lint.hero_talk = '  ';                              // an empty reason is no decision
+  assert.equal(status(s, /walks, idles and talks/).status, 'fail');
+});
+
 test('small details make him walk closer: checked even before the scenario uses look_range', () => {
   const s = room();
   const r = status(s, /walk closer to look/);

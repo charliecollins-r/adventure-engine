@@ -176,6 +176,45 @@ test('pose fit: a pose drawn at the wrong size, and one anchored away from the w
   assert.ok(has(poseFit.check(s), /sit \(100 tall\).*hero is 50 tall/));
 });
 
+test('pose fit: the legacy pose chain (start_hiding of a sprite, or start_hiding then show_object) is checked like play_pose', () => {
+  const s = clone(BASE);
+  s.character = { frame_width: 100, frame_height: 200, scale: 0.5, sprite_sets: { idle: { file: 'x.png', columns: 1, rows: 1 } } };
+  const sprite = (fh, scale) => ({ file: 'p.png', frame_width: 100, frame_height: fh, columns: 1, rows: 1, frame_rate: 1, scale });
+  s.objects.push(obj('lie', [], { position: { x: 300, y: 720 }, initially_visible: false, sprite: sprite(200, 1) }));     // 200: twice his size
+  s.objects.push(obj('kneel', [], { position: { x: 420, y: 720 }, initially_visible: false, sprite: sprite(200, 0.5) }));  // 120 units off
+  s.objects.push(obj('spot', [], { position: { x: 300, y: 700 } }));                                                      // no sprite: a hiding spot
+  s.views[0].objects.push('lie', 'kneel', 'spot');
+  const host = s.objects[3];
+  host.walk_to = { x: 300, y: 720 };
+  // start_hiding naming the pose sprite itself
+  host.interactions.push({ verb: 'hand', when: [], then: [{ type: 'start_hiding', object: 'lie', at: { x: 300, y: 720 } }] });
+  let w = poseFit.check(s);
+  assert.ok(has(w, /lie \(200 tall\).*hero is 100 tall \(\+100%\)/), w.join('\n'));
+  s.metadata = { ...(s.metadata || {}), lint: { pose_fit: { lie: 'drawn lying down, cropped to the figure' } } };
+  assert.deepEqual(poseFit.check(s), []);
+  // start_hiding a plain spot, then show_object of the pose sprite in the same list, chained in a delay
+  host.interactions = host.interactions.filter((it) => it.verb !== 'hand');
+  host.interactions.push({ verb: 'hand', when: [], then: [{ type: 'start_hiding', object: 'spot' }, { type: 'show_object', object: 'kneel' },
+    { type: 'delay_then', seconds: 1, effects: [{ type: 'stop_hiding' }, { type: 'hide_object', object: 'kneel' }] }] });
+  w = poseFit.check(s);
+  assert.ok(has(w, /kneel anchored at \(420, 720\), 120 units from/), w.join('\n'));
+  // a show_object with no start_hiding before it is a prop, not a pose
+  host.interactions[host.interactions.length - 1].then.shift();
+  assert.deepEqual(poseFit.check(s), []);
+  // getting up out of hiding (a branch on is_hiding): the first pose may be anywhere (he is already hidden); the last
+  // must stand at its start_hiding's at, where he gets up
+  s.objects.push(obj('rise', [], { position: { x: 600, y: 720 }, initially_visible: false, sprite: sprite(200, 0.5) }));
+  s.views[0].objects.push('rise');
+  s.metadata.lint.pose_fit = {};
+  host.interactions = host.interactions.filter((it) => it.verb !== 'hand');
+  host.interactions.push({ verb: 'hand', when: [], then: [{ type: 'conditional_effect', when: [{ type: 'is_hiding' }], then: [
+    { type: 'start_hiding', object: 'kneel', at: { x: 600, y: 720 } },
+    { type: 'delay_then', seconds: 0.5, effects: [{ type: 'start_hiding', object: 'rise', at: { x: 600, y: 720 } }] }] }] });
+  assert.deepEqual(poseFit.check(s), []);
+  host.interactions[host.interactions.length - 1].then[0].then[1].effects[0].at = { x: 500, y: 720 };
+  assert.ok(has(poseFit.check(s), /rise anchored at \(600, 720\), 100 units from the start_hiding at of lamp's hand \(500, 720\)/), poseFit.check(s).join('\n'));
+});
+
 test('lint() runs every check and never throws', () => {
   assert.deepEqual(lint(clone(BASE)), []);
   const w = lint({ ...clone(BASE), objects: null });
@@ -593,6 +632,30 @@ test('delay after a pose: a delay_then as long as a traverse or play_pose beside
   gate.interactions[0].then = [{ type: 'traverse', path: [[330, 606]], seconds: 1.3, then: [{ type: 'set_flag', flag: 'out', value: 'true' }] },
     { type: 'delay_then', seconds: 2.4, effects: [] }];
   assert.deepEqual(check(sc), []);
+});
+
+test('delay after a pose: a legacy start_hiding pose chain timed to its sheet by hand', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  sc.objects.push(obj('swing', [], { initially_visible: false, sprite: { file: 's.png', columns: 4, rows: 1, frame_rate: 8 } }),   // 0.5 s
+    obj('sit', [], { initially_visible: false, sprite: { file: 't.png', columns: 1, rows: 1, frame_rate: 0 } }),
+    obj('spot', []));
+  sc.views[0].objects.push('swing', 'sit', 'spot');
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // Blackmarsh's bunk: start_hiding the swing, 0.5 s later (its 4 frames at 8 fps) the next pose
+  lamp.interactions = [{ verb: 'hand', when: [], then: [{ type: 'start_hiding', object: 'swing' },
+    { type: 'delay_then', seconds: 0.5, effects: [{ type: 'start_hiding', object: 'sit' }] }] }];
+  assert.ok(has(check(sc), /lamp hand: delay_then 0.5 s beside a start_hiding pose swing of 0.5 s \(its sheet\)/), check(sc).join('\n'));
+  // start_hiding a plain spot, then the show_object of the sheet: the same
+  lamp.interactions[0].then = [{ type: 'start_hiding', object: 'spot' }, { type: 'show_object', object: 'swing' },
+    { type: 'delay_then', seconds: 0.5, effects: [{ type: 'stop_hiding' }] }];
+  assert.ok(has(check(sc), /start_hiding pose swing of 0.5 s/));
+  // a still pose has no length of its own: nothing to drift from
+  lamp.interactions[0].then = [{ type: 'start_hiding', object: 'sit' }, { type: 'delay_then', seconds: 0.5, effects: [{ type: 'stop_hiding' }] }];
+  assert.deepEqual(check(sc), []);
+  // a sound partway through the legacy pose's sheet is timed by hand too
+  lamp.interactions[0].then = [{ type: 'start_hiding', object: 'swing' }, { type: 'delay_then', seconds: 0.25, effects: [{ type: 'play_sound', sound: 'creak' }] }];
+  assert.ok(has(check(sc), /sound timed by hand: 1 .*lamp hand: creak 0.25 s into swing/), check(sc).join('\n'));
 });
 
 test('sound timed by hand: a delay_then that only plays a sound partway through a sheet belongs on its frame', async () => {

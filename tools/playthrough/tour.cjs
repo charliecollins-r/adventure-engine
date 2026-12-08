@@ -14,8 +14,9 @@
 //   "settle": ms after load before the state is set (0 catches the opening itself),
 //   "patrols": true (load with patrols on), "tips": true (keep the first-play tips on; off by default, since every
 //   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
-//   "until_end_card": true or seconds (wait, up to 30 s or that many, for the end card ([data-game-over]) before the
-//   shot: full screen holds it back until the last line has been read; an ending told in several voiced lines needs more),
+//   "until_end_card": true or seconds (wait, up to 90 s or that many in all, while a voice still plays or a line is
+//   being said or waits its turn, then for the end card ([data-game-over]) before the shot: full screen holds the card
+//   back until the last line has been read, so an ending told in several voiced lines takes as long as its voices),
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
 //   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" } (checked at the moment
 //   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
@@ -206,9 +207,19 @@ async function main(argv) {
       if (why) r.bad.push(`wait_for ${w}: ${why}`);
     }
     if (stop.until_end_card) {
-      const secs = typeof stop.until_end_card === 'number' ? stop.until_end_card : 30;
-      await page.waitForSelector('[data-game-over]', { timeout: secs * 1000 })
-        .catch(() => r.bad.push(`until_end_card: no end card within ${secs} s`));
+      // The card waits for the ending's last line to be read, so first wait while a voice is still playing (or a line
+      // is being said, waits its turn, or timed work is pending), then for the card itself; both within the cap
+      const secs = typeof stop.until_end_card === 'number' ? stop.until_end_card : 90;
+      const t0 = Date.now();
+      const talking = () => page.evaluate(() => {
+        const e = window.__engine;
+        if (document.querySelector('[data-game-over]')) return false;
+        return !!(e && ((e.isTalking && e.isTalking()) || (e.getQueuedLines && e.getQueuedLines().length) || e.isBusy({ lines: false })));
+      });
+      while (Date.now() - t0 < secs * 1000 && await talking()) await page.waitForTimeout(200);
+      const left = Math.max(1000, secs * 1000 - (Date.now() - t0));
+      await page.waitForSelector('[data-game-over]', { timeout: left })
+        .catch(() => r.bad.push(`until_end_card: no end card within ${secs} s (voices and lines ended after ${((Date.now() - t0 - left) / 1000).toFixed(1)} s)`));
     }
     const ex = stop.expect;
     const check = () => page.evaluate(({ x, before, said, heroMatch }) => {

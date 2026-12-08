@@ -11,7 +11,8 @@
 // Exits 1 if the route had errors or ended anywhere but a win.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
-//   {"do": "choose", "label": "words from the choice"}                         a dialogue choice
+//   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
+//                                                                              a label prefix, else the one label containing it)
 //   {"do": "combine", "a": "item", "b": "item"}
 //   {"do": "examine", "item": "kite"}
 //   {"do": "back"}                                                             the close-up's back button
@@ -35,6 +36,37 @@ async function rest(page, log, maxMs, onPoll = null) {
   if (await idle(page, { maxMs, lines: 'last', onPoll })) return true;
   log.push(`*(still busy after ${Math.round(maxMs / 1000)} s: ${(await busyReasons(page)).join(', ') || 'unknown'}; acting anyway)*`, '');
   return false;
+}
+
+/** Which of a dialogue's choices a route's `choose` step names: an exact label first (case and spacing aside), then
+ *  a choice `id`, then a label that starts with the words, then (for older routes) the one label that contains them.
+ *  `choices` is a list of {label, id?}. Returns {index} or {error, closest} (the nearest labels, best first). */
+function pickChoice(choices, want) {
+  const norm = (t) => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const w = norm(want.label ?? want.id);
+  const labels = choices.map((c) => norm(c.label));
+  let i = labels.indexOf(w);
+  if (i < 0 && (want.id ?? want.label) != null) i = choices.findIndex((c) => c.id != null && norm(c.id) === norm(want.id ?? want.label));
+  if (i < 0 && w) i = labels.findIndex((l) => l.startsWith(w));
+  if (i < 0 && w) { const hits = labels.map((l, k) => (l.includes(w) ? k : -1)).filter((k) => k >= 0); if (hits.length === 1) i = hits[0]; }
+  if (i >= 0) return { index: i };
+  const closest = choices.map((c) => ({ label: c.label, d: distance(w, norm(c.label).slice(0, Math.max(w.length, 1) + 8)) }))
+    .sort((a, b) => a.d - b.d).slice(0, 3).map((c) => c.label);
+  return { error: `choice not found: "${want.label ?? want.id}"; closest is ${closest.map((l) => `"${l}"`).join(', ') || '(no choices)'}`, closest };
+}
+
+/** Levenshtein distance (small strings: dialogue labels). */
+function distance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]; row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = t;
+    }
+  }
+  return row[b.length];
 }
 
 const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]';
@@ -73,6 +105,17 @@ async function main(argv) {
   log.push(`**Start** in \`${opening.view}\`: ${opening.messages.join(' ') || '(no line)'}`, '');
   await page.screenshot({ path: path.join(out, 'shots', '000-start.png') });
 
+  // A close-up (show_closeup) stays up until the player's next click closes it (CloseupOverlay's onClose). The route
+  // acts through the engine, not clicks, so once a step's lines have shown and its shot is taken, close it the same
+  // way (engine.dismissCloseup + a re-render); otherwise it would cover every later screenshot.
+  const closeCloseup = async () => {
+    const was = await page.evaluate(() => {
+      const e = window.__engine; const img = e.getCloseupImage && e.getCloseupImage();
+      if (!img) return null;
+      e.dismissCloseup(); window.__bump && window.__bump(); return img;
+    });
+    if (was) { log.push(`*(closes the close-up ${path.basename(was)})*`, ''); await page.waitForTimeout(200); }
+  };
   let n = 0, failures = 0;
   let lastLogged = opening.messages.slice();   // a line still on screen from the step before isn't logged twice
   const fresh = (ms) => { const o = ms.filter((m) => !lastLogged.includes(m)); lastLogged = ms.slice(); return o; };
@@ -80,7 +123,7 @@ async function main(argv) {
   // prefix is answered with that choice before the next step (a route that answers on purpose without a step each)
   let answers = {};
   const ACTS = new Set(['interact', 'combine', 'examine', 'back']);
-  for (const step of route) {
+  for (let step of route) {
     n += 1;
     const sid = String(n).padStart(3, '0');
     if (step.do === 'answers') { answers = { ...answers, ...(step.map || {}) }; n -= 1; continue; }
@@ -94,13 +137,13 @@ async function main(argv) {
       let open = await state();
       const key = open.dialogue && Object.keys(answers).find((k) => open.dialogue.prompt.toLowerCase().startsWith(k.toLowerCase()));
       if (key) {
-        const picked = await page.evaluate((label) => {
-          const e = window.__engine; const d = e.getDialogue();
-          const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(label.toLowerCase())) : -1;
-          if (i < 0) return null;
-          const l = d.choices[i].label; e.selectDialogueChoice(i); window.__bump && window.__bump(); return l;
-        }, answers[key]);
-        log.push(`*(answers "${open.dialogue.prompt}" with ${picked ? `"${picked}"` : 'nothing: no such choice'})*`, '');
+        const offered = await page.evaluate(() => { const d = window.__engine.getDialogue(); return d ? d.choices.map((c) => ({ label: c.label, id: c.id })) : []; });
+        const pick = pickChoice(offered, { label: answers[key] });
+        const picked = pick.error ? null : await page.evaluate((i) => {
+          const e = window.__engine; const l = e.getDialogue().choices[i].label;
+          e.selectDialogueChoice(i); window.__bump && window.__bump(); return l;
+        }, pick.index);
+        log.push(`*(answers "${open.dialogue.prompt}" with ${picked ? `"${picked}"` : `nothing: ${pick.error}`})*`, '');
         if (!picked) failures += 1;
         await page.waitForTimeout(900);
         open = await state();
@@ -132,6 +175,7 @@ async function main(argv) {
       log.push('');
       if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
       if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
+      await closeCloseup();
       continue;
     }
     if (step.do === 'closewidget') {
@@ -177,6 +221,12 @@ async function main(argv) {
       if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
       continue;
     }
+    if (step.do === 'choose') {
+      const offered = await page.evaluate(() => { const d = window.__engine.getDialogue(); return d ? d.choices.map((c) => ({ label: c.label, id: c.id })) : null; });
+      const pick = offered ? pickChoice(offered, { label: step.label, id: step.id }) : null;
+      if (pick && pick.error) console.error(`step ${sid}: ${pick.error}`);
+      step = { ...step, index: pick ? (pick.error ? -1 : pick.index) : undefined, pickError: pick && pick.error };
+    }
     const result = await page.evaluate((s) => {
       const e = window.__engine;
       e.dismissMessages();
@@ -189,9 +239,8 @@ async function main(argv) {
         else if (s.do === 'choose') {
           const d = e.getDialogue();
           if (!d) return { error: 'no dialogue open' };
-          const i = d.choices.findIndex((c) => c.label.toLowerCase().includes(s.label.toLowerCase()));
-          if (i < 0) return { error: `no choice containing "${s.label}" in: ${d.choices.map((c) => c.label).join(' | ')}` };
-          e.selectDialogueChoice(i);
+          if (s.index == null || s.index < 0) return { error: s.pickError || `choice not found: "${s.label ?? s.id}"` };
+          e.selectDialogueChoice(s.index);
           r = {};
         } else return { error: `unknown step "do": ${JSON.stringify(s.do)}` };
       } catch (err) { return { error: String(err) }; }
@@ -237,6 +286,7 @@ async function main(argv) {
     log.push('');
     if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
     if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
+    await closeCloseup();
   }
   const end = await state();
   log.push('', `**End:** view \`${end.view}\`, score ${end.score}, ${end.over ? `game over (${end.over.result})` : 'still playing'}.`);
@@ -249,7 +299,7 @@ async function main(argv) {
   return { failures: failures + reloads, pageErrors: errors.length, reloads, won: !!(end.over && end.over.result === 'win') };
 }
 
-module.exports = { main };
+module.exports = { main, pickChoice };
 if (require.main === module) {
   main(process.argv.slice(2)).then((r) => { process.exitCode = r.failures || !r.won ? 1 : 0; })
     .catch((e) => { console.error(e); process.exit(1); });

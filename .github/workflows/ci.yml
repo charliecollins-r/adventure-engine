@@ -79,10 +79,21 @@ jobs:
       - name: Validate The Harvest (Act 1)
         run: node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 
+      # The generated showcases: the validator and the showcase bar, then
+      # scenario.json (and Blackmarsh's puzzle graph and the walkthrough's
+      # steps) rebuilt in a temp dir and compared with the committed files.
+      # No dev server: the walkthrough is checked without a play log.
+      - name: Blackmarsh check --strict (showcase bar, no drift)
+        run: python scenarios/blackmarsh/scripts/make.py check --strict
+
+      - name: Tilly and the Attic Door check --strict (loudness, floor, no drift)
+        run: python scenarios/tilly-and-the-attic-door/scripts/make.py check --strict
+
       - name: Build
         working-directory: client
         run: npm run build
 
       # Not run here: the browser suites (Playwright and a dev server),
       # the soft-lock proofs (hours and several GB per segment) and the
-      # make.py rebuilds (they need the owners' raw art and audio tools).
+      # make.py art and audio rebuilds (they need the owners' raw art and
+      # audio tools).
