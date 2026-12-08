@@ -595,6 +595,24 @@ test('delay after a pose: a delay_then as long as a traverse or play_pose beside
   assert.deepEqual(check(sc), []);
 });
 
+test('sound timed by hand: a delay_then that only plays a sound partway through a sheet belongs on its frame', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  sc.objects.push(obj('peek', [], { initially_visible: false, sprite: { file: 'p.png', columns: 6, rows: 1, frame_rate: 8 } }),
+    obj('still', [], { initially_visible: false, sprite: { file: 's.png', columns: 1, rows: 1, frame_rate: 0 } }));
+  sc.views[0].objects.push('peek', 'still');
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // Tilly's peek: hide the loaf, show the peek, a mrrp 0.3 s in
+  lamp.interactions = [{ verb: 'hand', when: [], then: [{ type: 'show_object', object: 'peek' },
+    { type: 'delay_then', seconds: 0.3, effects: [{ type: 'play_sound', sound: 'mrrp' }] }] }];
+  assert.ok(has(check(sc), /sound timed by hand: 1 .*lamp hand: mrrp 0.3 s into peek/), check(sc).join('\n'));
+  lamp.interactions[0].then[0].object = 'still';                                     // a still picture: nothing to drift from
+  assert.deepEqual(check(sc), []);
+  lamp.interactions[0].then[1].effects.push({ type: 'set_flag', flag: 'x', value: 'true' });   // not only a sound
+  lamp.interactions[0].then[0].object = 'peek';
+  assert.deepEqual(check(sc), []);
+});
+
 // A sprite sheet whose picture doesn't match its frames (frame_width x columns, frame_height x rows): the agent panel's
 // probe, tilly_tug's 6120x561 sheet (18 frames of 340) declared as 20 frames of 300, passed the validator 0/0
 test('validator: a sprite sheet that does not match its declared frames is an error', () => {

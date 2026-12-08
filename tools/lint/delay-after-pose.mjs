@@ -3,6 +3,10 @@
 // apart, and a skipped or interrupted pose still waits the full time. Put the effects in the pose's own `then`, which
 // runs when the pose ends (SCENARIO_SCHEMA → traverse, play_pose). A play_pose with steps counts the steps' seconds
 // together. Effects that should run partway through a pose are not caught (their seconds differ).
+//
+// A sound timed by hand: a delay_then that only plays a sound, beside a play_pose or the show_object or
+// play_animation of an animated sprite in the same list ("the mrrp is 0.3 s into the peek"), drifts the moment the
+// sheet or its frame rate changes. Put the sound on the frame (sprite.frame_sounds) or on the pose step (its `sound`).
 import { children, list } from './util.mjs';
 
 const same = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 0.01;
@@ -22,14 +26,19 @@ function lists(es, out = []) {
 
 export function check(s, ctx = {}) {
   const prefix = ctx.prefix || '';
-  const found = [];
+  const found = [], sounds = [];
+  const objOf = new Map((s.objects || []).map((o) => [o.id, o]));
+  const animated = (id) => { const sp = objOf.get(id)?.sprite; return !!sp && (sp.columns || 1) * (sp.rows || 1) > 1 && sp.frame_rate > 0; };
   const scan = (es, where) => {
     for (const l of lists(es)) {
       const poses = l.filter((e) => e && (e.type === 'traverse' || e.type === 'play_pose') && poseSeconds(e) > 0);
+      const sheet = l.find((e) => e && (e.type === 'play_pose' || ((e.type === 'show_object' || e.type === 'play_animation') && animated(e.object))));
       for (const d of l) {
         if (d?.type !== 'delay_then') continue;
         const p = poses.find((e) => same(poseSeconds(e), d.seconds));
         if (p) found.push(`${where}: delay_then ${d.seconds} s beside a ${p.type} of ${poseSeconds(p)} s`);
+        else if (sheet && (d.effects || []).length && d.effects.every((x) => x?.type === 'play_sound'))
+          sounds.push(`${where}: ${d.effects.map((x) => x.sound).join(', ')} ${d.seconds} s into ${sheet.type === 'play_pose' ? 'a play_pose' : sheet.object}`);
       }
     }
   };
@@ -43,6 +52,8 @@ export function check(s, ctx = {}) {
   for (const it of s.items || []) for (const x of it.examine || []) scan(x.then, `item ${it.id}`);
   for (const c of s.combinations || []) scan(c.then, `combination ${(c.items || []).join('+')}`);
   for (const [id, c] of Object.entries(s.setting?.cutscenes || {})) scan(c?.then, `cutscene ${id}`);
-  if (!found.length) return [];
-  return [`delay after a pose: ${found.length} delay_then(s) wait exactly as long as a traverse or play_pose beside them; put those effects in the pose's own "then" (it runs when the pose ends, and stays in step if the pose's seconds change): ${list(found, 6)}`];
+  const out = [];
+  if (found.length) out.push(`delay after a pose: ${found.length} delay_then(s) wait exactly as long as a traverse or play_pose beside them; put those effects in the pose's own "then" (it runs when the pose ends, and stays in step if the pose's seconds change): ${list(found, 6)}`);
+  if (sounds.length) out.push(`sound timed by hand: ${sounds.length} delay_then(s) only play a sound partway through a sheet or pose beside them; put the sound on its frame (sprite.frame_sounds: {"3": "mrrp"}) or on the pose step (steps[].sound), so it stays in step if the sheet changes: ${list(sounds, 6)}`);
+  return out;
 }
