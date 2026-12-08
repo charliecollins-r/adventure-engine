@@ -4115,7 +4115,7 @@
       ],
       "volume": 0.5
     },
-    "talk_facing": "side"
+    "talk_facing": "camera"
   },
   "cycles": [
     {
@@ -42019,7 +42019,13 @@
                                                                           ],
                                                                           "seconds": 1.5,
                                                                           "sprite_set": "walk",
-                                                                          "facing": "right"
+                                                                          "facing": "right",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "set_character",
+                                                                              "facing": "down"
+                                                                            }
+                                                                          ]
                                                                         }
                                                                       ]
                                                                     }

@@ -2115,8 +2115,9 @@ scenario["setting"]["speakers"] = {
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
 }
-# his own lines: said side-on rather than with his back to us when he has walked up to something (the engine turns him)
-scenario["character"]["talk_facing"] = "side"
+# his own lines: said to the camera rather than with his back to us, or side-on with a still mouth (his talk frames
+# face the camera only), so his mouth moves on every line of his (the owner, Dec 8 2026); the engine turns him
+scenario["character"]["talk_facing"] = "camera"
 
 # Recorded lines: audio/voice/voices.json (exact line text -> clip, written by scripts/install_voice.py from
 # scripts/voice_cues.json) puts `voice` on every message with that text. A reworded line simply goes unvoiced.
@@ -2270,8 +2271,9 @@ _no_beats(scenario)
 # through the wall, on its own. One sequence, each beat waiting for the line before it (no clip lengths in here).
 # (only if he's still lying there: a click to walk gets him up sooner, and then this does nothing)
 # getting up goes through the bunk poses (BED_UP), he stands a moment where he sat, then walks off
+# he turns to us at the end of the walk: the third line has started by then, and his talking frames face the camera
 GETUP = get_up([{"type": "traverse", "path": [[BED_SPOT["x"], BED_SPOT["y"]], [430, 662], [510, 660]], "seconds": 1.5,
-                 "sprite_set": "walk", "facing": "right"}])
+                 "sprite_set": "walk", "facing": "right", "then": [{"type": "set_character", "facing": "down"}]}])
 _cough = M(INTRO_COUGH)
 if INTRO_COUGH in VOICES: _cough["voice"] = VOICES[INTRO_COUGH]
 _lights, _danny, *_day = _OPENING
