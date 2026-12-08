@@ -2006,13 +2006,11 @@ scenario = {
         ],
     },
     "character": {
-        "name": "Gus",   # his own lines (message.speaker "Gus") move his mouth; anyone else's never do
+        "name": "Gus",   # his own lines carry message.speaker "Gus"; his mouth never moves (no talk set: the owner, Dec 8 2026)
         "sprite_sets": {
-            "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"], "talk": "talk"},
+            "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"]},
             "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"]},
-            "talk": {"file": "sprites/gus_talk.png", "columns": 4, "rows": 1, "frame_rate": 0, "directions": ["down"]},
         },
-        "lip_sync": "always",
         "frame_width": 80, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
         "shadow": {"width": 52, "height": 10, "opacity": 0.55, "offset_y": -2},
     },
@@ -2115,8 +2113,7 @@ scenario["setting"]["speakers"] = {
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
 }
-# his own lines: said to the camera rather than with his back to us, or side-on with a still mouth (his talk frames
-# face the camera only), so his mouth moves on every line of his (the owner, Dec 8 2026); the engine turns him
+# his own lines: said to the camera rather than with his back to us (the engine turns him; his mouth never moves)
 scenario["character"]["talk_facing"] = "camera"
 
 # Recorded lines: audio/voice/voices.json (exact line text -> clip, written by scripts/install_voice.py from

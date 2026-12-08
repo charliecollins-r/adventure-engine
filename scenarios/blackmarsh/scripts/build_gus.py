@@ -10,7 +10,6 @@ every sheet is drawn at scale 2.0 and lands pixel-exact on the backgrounds.
 Writes (run from the scenario folder):
   sprites/gus_idle.png   12 columns x 3 rows (down, right, up): a baked idle loop
   sprites/gus_walk.png    6 columns x 3 rows (right, down, up)
-  sprites/gus_talk.png    4 columns x 1 row (down): mouth closed, oo, open, wide
   sprites/gus_kneel_bail.png, gus_kneel_talk.png   kneeling at the toilet (faces right)
   sprites/gus_lie_back.png, gus_lie_side.png       lying on the bunk (head to the right, on the pillow)
   sprites/gus_saw.png                              kneeling at the grille from behind, sawing (4 frames)
@@ -32,7 +31,6 @@ LIE = 115             # lying length, head to toe
 PAD = 2
 IDLE_LOOP = [0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 3]
 WALK_STEPS = 6        # the side walk's 6 frames; the front and back rows' 5 frames are spread over 6 steps
-TALK_ORDER = [0, 3, 1, 2]   # closed, oo, slightly open, wide: from the sheet's closed, slight, wide, oo
 
 def frames(path, count=None):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)
@@ -173,7 +171,6 @@ sheets = {
     'gus_walk': grid([[place(f, W, H) for f in steps(walk_r, WALK_STEPS)],
                       [place(f, W, H) for f in steps(walk_d, WALK_STEPS)],
                       [place(f, W, H) for f in steps(walk_u, WALK_STEPS)]]),
-    'gus_talk': grid([[place(talk[i], W, H) for i in TALK_ORDER]]),
 }
 KW, KH = max(f.shape[1] for f in kneel) + 2 * PAD, max(f.shape[0] for f in kneel) + PAD
 sheets['gus_kneel_bail'] = grid([[place(kneel[i], KW, KH, 'left') for i in (0, 1)]])     # lean in, scoop

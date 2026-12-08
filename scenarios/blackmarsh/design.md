@@ -142,9 +142,9 @@ and five payoff lines) are recorded and wait for the owner's go.
 
 The opening (owner, Dec 2026): the music and the cell's bed play alone on black for 2.8 s (`WAKE_HOLD`, the wake's
 `hold_seconds`; the engine shows no HUD, items, tips or subtitles and takes no clicks while it lasts), then the cell
-fades up over 4 s as Gus's first line starts. Gus's mouth moves only on his own lines (`character.name: "Gus"`): every
-line with another speaker or a portrait keeps it still, and the six clips where he narrates and Preacher or Kroll speaks
-in the same take carry `lip_sync: false`.
+fades up over 4 s as Gus's first line starts. He gets off the bunk, walks toward the tray and turns to face us. Gus's
+mouth never moves (owner, Dec 8 2026: his talking frames faced the camera only, so side-on he talked with a still face;
+a still mouth everywhere reads better than a mouth that moves only sometimes), so he has no talk set.
 
 Dialogue is only what people say (owner, Dec 2026): every line Dunleavy, Kroll, Shoes, Preacher, Ruiz, Tank or the CO
 speaks holds only their words, with `speaker` set and their portrait (Kroll, Dunleavy, Shoes, Preacher). What the
