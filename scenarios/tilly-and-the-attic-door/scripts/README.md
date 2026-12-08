@@ -95,8 +95,9 @@ front of her once her feet pass it), `hide_at_end` and `then`.
 No delay is timed to a recording. A beat that follows a line is a `sequence` beat with `after_voice` (the lock opens,
 the close-up comes, the sad trombone plays once her line is said); a beat inside a line uses `at_voice`, a mark kept
 in `audio/voice/marks.json` (the key comes up at the CLINK, the purr under "Purrrr"); an event's line simply waits its
-turn. The `delay_then`s left time sounds to the art (the lid's puff, the cushion, the paws under the trot) and the
-opening's fade.
+turn. Sounds timed to the art sit on the sheet's own frame (`sprite.frame_sounds`: the lid's puff on `chest_lift`,
+the cushion on `tilly_climb`, the paws on `biscuit_trot_a`, the mrrp on `biscuit_peek`), and Biscuit's peek is a
+`play_pose` with `instead_of: ["biscuit_loaf"]`; the `delay_then`s left time the opening's fade and the lid's swap.
 
 ## Moments and how they're built
 

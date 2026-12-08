@@ -1400,16 +1400,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.4,
-              "effects": [
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/paw_pats.mp3"
-                }
-              ]
             }
           ]
         },
@@ -1654,16 +1644,6 @@
                       ]
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.4,
-              "effects": [
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/paw_pats.mp3"
                 }
               ]
             }
@@ -2477,36 +2457,17 @@
                       "seconds": 0.0,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "biscuit_loaf"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "biscuit_peek"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 0.75,
-                          "effects": [
+                          "type": "play_pose",
+                          "steps": [
                             {
-                              "type": "play_sound",
-                              "sound": "audio/sfx/mrrp.mp3"
+                              "object": "biscuit_peek",
+                              "seconds": 3.0
                             }
-                          ]
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 3.0,
-                          "effects": [
-                            {
-                              "type": "show_object",
-                              "object": "biscuit_loaf"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "biscuit_peek"
-                            }
-                          ]
+                          ],
+                          "instead_of": [
+                            "biscuit_loaf"
+                          ],
+                          "hide_player": false
                         }
                       ]
                     }
@@ -2606,36 +2567,17 @@
                       "seconds": 0.4,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "biscuit_loaf"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "biscuit_peek"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 0.75,
-                          "effects": [
+                          "type": "play_pose",
+                          "steps": [
                             {
-                              "type": "play_sound",
-                              "sound": "audio/sfx/mrrp.mp3"
+                              "object": "biscuit_peek",
+                              "seconds": 3.0
                             }
-                          ]
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 3.0,
-                          "effects": [
-                            {
-                              "type": "show_object",
-                              "object": "biscuit_loaf"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "biscuit_peek"
-                            }
-                          ]
+                          ],
+                          "instead_of": [
+                            "biscuit_loaf"
+                          ],
+                          "hide_player": false
                         }
                       ]
                     }
@@ -2874,16 +2816,6 @@
                         {
                           "type": "play_sound",
                           "sound": "audio/chest_open.mp3"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 0.3,
-                          "effects": [
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/sfx/sparkle.mp3"
-                            }
-                          ]
                         },
                         {
                           "type": "show_object",
@@ -3346,16 +3278,6 @@
               "text": "I climb into Grandpa's big chair. My feet don't even reach the floor!",
               "voice": "audio/voice/armchair_1.mp3",
               "lock_input": true
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.6,
-              "effects": [
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/cushion.mp3"
-                }
-              ]
             },
             {
               "type": "play_pose",
@@ -4341,7 +4263,10 @@
         "frame_rate": 6,
         "scale": 0.6977,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "frame_sounds": {
+          "2": "audio/sfx/sparkle.mp3"
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -4487,7 +4412,10 @@
         "frame_rate": 4,
         "scale": 0.19,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "frame_sounds": {
+          "3": "audio/sfx/mrrp.mp3"
+        }
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -4728,7 +4656,10 @@
         "frame_rate": 8,
         "scale": 0.5,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "frame_sounds": {
+          "3": "audio/sfx/paw_pats.mp3"
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -4818,7 +4749,10 @@
         "frame_rate": 5,
         "scale": 0.274,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "frame_sounds": {
+          "3": "audio/sfx/cushion.mp3"
+        }
       },
       "initial_state": "default",
       "initially_visible": false
