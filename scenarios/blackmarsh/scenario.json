@@ -4246,6 +4246,43 @@
           "nudge": "Days end. You decide when."
         },
         {
+          "text": "Nothing more today. Lie on the bunk to pass the night.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            }
+          ],
+          "nudge": "Days end. You decide when."
+        },
+        {
+          "text": "Mornings, use the door: yard or showers, depending on the day.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            }
+          ],
+          "nudge": "Some things only happen outside this cell."
+        },
+        {
           "text": "Breakfast came with more than breakfast. Take the tray.",
           "when": [
             {
@@ -4734,26 +4771,6 @@
           "nudge": "Blades for the bolts, sure. And after the bolts? Preacher knows this building."
         },
         {
-          "text": "Shakedown tomorrow. Stash the mirror before you sleep: somewhere Kroll won't look. Behind the toilet, say.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "mirror_taken",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "shakedown_done",
-              "value": "true"
-            },
-            {
-              "type": "has_item",
-              "item": "steel_mirror"
-            }
-          ],
-          "nudge": "Kroll's tossing cells for a mirror. Where in here does nobody ever look?"
-        },
-        {
           "text": "The mirror's behind the toilet. Hand the toilet to fish it out.",
           "when": [
             {
@@ -4786,22 +4803,6 @@
           "nudge": "One thing you've never managed to write. Tonight you can."
         },
         {
-          "text": "Nothing more today. Lie on the bunk to pass the night.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "time",
-              "value": "evening"
-            },
-            {
-              "type": "flag_is",
-              "flag": "order_sent",
-              "value": "true"
-            }
-          ],
-          "nudge": "Days end. You decide when."
-        },
-        {
           "text": "Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.",
           "when": [
             {
@@ -4831,6 +4832,26 @@
             }
           ],
           "nudge": "That slip in the morning was good news. Evenings, the door."
+        },
+        {
+          "text": "Shakedown tomorrow. Stash the mirror before you sleep: somewhere Kroll won't look. Behind the toilet, say.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "mirror_taken",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "shakedown_done",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "steel_mirror"
+            }
+          ],
+          "nudge": "Kroll's tossing cells for a mirror. Where in here does nobody ever look?"
         },
         {
           "text": "Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk; then lie down and let the lights go out.",
@@ -4886,27 +4907,6 @@
             }
           ],
           "nudge": "Tonight's the night. Let the day end."
-        },
-        {
-          "text": "Mornings, use the door: yard or showers, depending on the day.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "time",
-              "value": "morning"
-            },
-            {
-              "type": "flag_not",
-              "flag": "went_out",
-              "value": "true"
-            },
-            {
-              "type": "flag_is",
-              "flag": "order_sent",
-              "value": "true"
-            }
-          ],
-          "nudge": "Some things only happen outside this cell."
         },
         {
           "text": "That's Dunleavy's face at the door window, not Shoes. Use the stamps or Ruiz's marker on him (or the window, or the slot) before you go out.",
