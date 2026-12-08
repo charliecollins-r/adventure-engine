@@ -129,8 +129,9 @@ PET_S = round(PET["columns"] / PET["fps"], 2)
 REACH = TROT["reach_shelf"]
 REACH_S = round(REACH["columns"] / REACH["fps"], 2)
 def BISCUIT_PEEKS(after=0.0):
-    return [DELAY(after, [HIDE("biscuit_loaf"), SHOW("biscuit_peek"), DELAY(0.75, [SOUND("audio/sfx/mrrp.mp3")]),   # as her eyes open
-                          DELAY(PEEK_S, [SHOW("biscuit_loaf"), HIDE("biscuit_peek")])])]
+    # the peek plays in the loaf's place (instead_of) and the loaf comes back after; her "mrrp" is on the peek's
+    # frame where her eyes open (sprite.frame_sounds), not a delay timed beside it
+    return [DELAY(after, [play_pose(steps=[("biscuit_peek", PEEK_S)], hide_player=False, instead_of=["biscuit_loaf"])])]
 # The card shows the moment in the painting (the cocoa, the cookies, Biscuit on her own chair) instead of summing it
 # up. Her voice says the first sentence (win_cocoa: the head of the win_1 take, scripts/voice_takes.json).
 WIN_SAID = "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me."
@@ -161,7 +162,6 @@ WALK_OUT = [
                                           else TROT["seconds"] + 0.3) - seg["start"], 3))
                      for i, seg in enumerate(TROT["segments"])],
               hide_player=False, then=[IF([F("drawing_turned")], [WIN_CARD], [WIN_CARD_NOTE])]),
-    DELAY(0.4, [SOUND("audio/sfx/paw_pats.mp3")]),        # Biscuit's paws, under the trot (a sound, timed to the art)
 ]
 
 ASK_GRANDPA = SAY("Grandpa! Is there a clue?")
@@ -314,7 +314,7 @@ toy_chest = obj(
             SS("toy_chest", "open"), REM("little_key"),
             # her hands on the lid as the key turns (the tug pose, briefly), then the lid pops
             play_pose("tilly_tug", 1.0),
-            DELAY(0.8, [SOUND("audio/chest_open.mp3"), DELAY(0.3, [SOUND("audio/sfx/sparkle.mp3")]),
+            DELAY(0.8, [SOUND("audio/chest_open.mp3"),
                         SHOW("chest_lift"), DELAY(0.85, [SHOW("chest_open"), HIDE("chest_lift")])]),
             ANIM("toy_chest", "glimmer"), SCORE("chest", 2)),
             BEAT(VIEW("chest_closeup"), after_voice=True, wait=0.3), in_view=False), [ST("toy_chest", "locked")]),
@@ -372,7 +372,6 @@ armchair = obj(
         I("hand", [
             # (the recorded words, armchair_1: trimmed after "floor!"; the full take is in audio/voice/source/)
             SAY("I climb into Grandpa's big chair. My feet don't even reach the floor!", "armchair_1", lock=True),
-            DELAY(0.6, [SOUND("audio/sfx/cushion.mp3")]),
             play_pose(steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]),
             GIGGLE("chair"),
         ]),
@@ -432,7 +431,8 @@ attic_art = [
     prop("key_glint", "The key glinting in the crack", 388.6, 668.4, spr=art("key_glint", 34, 47), layer="floor"),
     prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 196)),
     prop("chest_lift", "The toy chest lid popping open", 150.7, 478.1, visible=False,
-         spr=art("chest_lift", 310, 196, 3, 6, loop=False)),   # pops open in a puff of light (no fade: no ghosting)
+         spr=art("chest_lift", 310, 196, 3, 6, loop=False,
+                 frame_sounds={"2": "audio/sfx/sparkle.mp3"})),   # the puff of light, on the lid's last frame   # pops open in a puff of light (no fade: no ghosting)
     prop("pepper_gone", "The empty spot where Pepper stands", 631.0, 543.8, visible=False,
          spr=art("pepper_gone", 347, 295), layer="floor"),
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
@@ -444,7 +444,9 @@ attic_art = [
     # the loaf's own frames in the loaf's place and size (build_sprites.py), so only her eyes change when it swaps in
     prop("biscuit_peek", "Biscuit opening her eyes to look", *PEEK["position"], visible=False,
          spr=art("biscuit_peek", PEEK["frame_width"], PEEK["frame_height"], PEEK["columns"], PEEK["fps"],
-                 scale=PEEK["scale"], loop=False), shadow=LOAF_SHADOW),
+                 scale=PEEK["scale"], loop=False,
+                 frame_sounds={str(round(0.75 * PEEK["fps"])): "audio/sfx/mrrp.mp3"}),   # as her eyes open
+         shadow=LOAF_SHADOW),
     prop("tilly_reach_shelf", "Tilly on the toy chest, reaching up to the shelf", *REACH["position"], visible=False,
          spr=art("tilly_reach_shelf", REACH["frame_width"], REACH["frame_height"], REACH["columns"], REACH["fps"],
                  scale=REACH["scale"], loop=False)),
@@ -463,9 +465,13 @@ attic_art = [
          spr=art("tilly_raisin", 386, 332, 7, 2, scale=0.29, loop=False)),
     *[prop(TROT_SEGS[i], "Biscuit trotting after Tilly", *seg["position"], visible=False,
            spr=art(TROT_SEGS[i], seg["frame_width"], seg["frame_height"], seg["columns"], TROT["fps"],
-                   scale=TROT["scale"], loop=False)) for i, seg in enumerate(TROT["segments"])],
+                   scale=TROT["scale"], loop=False,
+                   # Biscuit's paws, on the trot's own frame as she lands off the pouf
+                   **({"frame_sounds": {"3": "audio/sfx/paw_pats.mp3"}} if i == 0 else {})))
+      for i, seg in enumerate(TROT["segments"])],
     prop("tilly_climb", "Tilly climbing into the armchair", 783.0, 598.6, visible=False,
-         spr=art("tilly_climb", 519, 703, 4, 5, scale=0.274, loop=False)),
+         spr=art("tilly_climb", 519, 703, 4, 5, scale=0.274, loop=False,
+                 frame_sounds={"3": "audio/sfx/cushion.mp3"})),   # the cushion as she lands on it
     prop("tilly_climb_down", "Tilly climbing down from the armchair", 783.0, 598.6, visible=False,
          spr=art("tilly_climb_down", 519, 703, 4, 5, scale=0.274, loop=False)),
 ]

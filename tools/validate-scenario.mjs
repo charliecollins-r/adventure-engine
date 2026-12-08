@@ -153,7 +153,9 @@ function effs(es, ctx) {
     if (e.type === 'play_pose') {   // the pose objects (steps or object), and the ones shown alongside (also)
       const ps = [...(e.steps || []).map((p) => p.object), ...(e.object ? [e.object] : []), ...(e.also || [])];
       if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
-      for (const o of ps) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
+      for (const o of [...ps, ...(e.instead_of || [])]) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
+      for (const st of e.steps || []) if (st.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
+        errors.push(`${ctx}: play_pose step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
     }
     if (e.type === 'move_object') {   // a sprite object running along a path (feet points, 960x720; off-canvas is fine)
       const o = s.objects.find((x) => x.id === e.object);
@@ -222,6 +224,25 @@ function checkSheet(sp, ctx, fallback = {}) {
   const cols = sp.columns || 1, rows = sp.rows || 1;
   if (Math.abs(size[0] / cols - fw) > 1 || Math.abs(size[1] / rows - fh) > 1)
     errors.push(`${ctx}: ${sp.file} is ${size[0]}x${size[1]}, but ${cols} column(s) x ${rows} row(s) of ${fw}x${fh} frames is ${fw * cols}x${fh * rows}: every frame plays sliced (set frame_width/frame_height, columns and rows from the sheet the art script wrote)`);
+  // its talking sheet (sprite.talk): the same columns and frame size, one row per mouth shape
+  if (sp.talk?.file && /\.png$/i.test(sp.talk.file)) {
+    asset(sp.talk.file, `${ctx}.talk`);
+    const ts = pngSize(sp.talk.file), tr = sp.talk.rows || 1;
+    if (ts && (Math.abs(ts[0] / cols - fw) > 1 || Math.abs(ts[1] / tr - fh) > 1))
+      errors.push(`${ctx}.talk: ${sp.talk.file} is ${ts[0]}x${ts[1]}, but ${cols} column(s) x ${tr} row(s) of ${fw}x${fh} frames is ${fw * cols}x${fh * tr} (a talking sheet has the sprite's columns and frame size, one row per mouth shape)`);
+  }
+  checkSidecar(sp, ctx);
+}
+// The sheet's sidecar (sprites/<name>.json beside sprites/<name>.png, written by advkit.sprites.save_sheet or
+// run_sheet): the art script's own numbers. A sprite block that says otherwise was copied by hand and has drifted.
+function checkSidecar(sp, ctx) {
+  const side = sp.file.replace(/\.png$/i, '.json');
+  if (!existsSync(join(dir, side))) return;
+  let m;
+  try { m = JSON.parse(readFileSync(join(dir, side), 'utf8')); } catch { return; }
+  if (!m || typeof m !== 'object' || Array.isArray(m) || (m.file && m.file !== sp.file)) return;
+  const off = ['frame_width', 'frame_height', 'columns', 'rows'].filter((k) => typeof m[k] === 'number' && (sp[k] ?? (k === 'columns' || k === 'rows' ? 1 : undefined)) !== m[k]);
+  if (off.length) warnings.push(`${ctx}: ${off.map((k) => `${k} ${sp[k] ?? 'unset'}`).join(', ')}, but its sidecar ${side} says ${off.map((k) => `${k} ${m[k]}`).join(', ')}: build the block from the sidecar (advkit.scenario.sheet), never from numbers copied off a script's output`);
 }
 function checkTalkOverlay(t, base, ctx) {
   if (!t) return;
@@ -316,6 +337,7 @@ for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
     asset(sp.file, `${ctx} sprite #${j + 1}`);
     for (const k of ['frame_width', 'frame_height', 'columns', 'frame_rate', 'scale']) if (typeof sp[k] !== 'number') errors.push(`${ctx} sprite #${j + 1}: missing numeric "${k}"`);
     if (!Array.isArray(sp.at) || sp.at.length !== 2) errors.push(`${ctx} sprite #${j + 1}: "at" must be [x, y]`);
+    checkSheet(sp, `${ctx} sprite #${j + 1}`);
     (sp.frames || []).forEach(f => { if (f >= sp.columns) errors.push(`${ctx} sprite #${j + 1}: frame ${f} is past column ${sp.columns - 1}`); });
   });
   (sc.ambient_lighting?.lights || []).forEach((l, j) => {
@@ -374,6 +396,12 @@ for (const o of s.objects) {
   if (o.sprite) {
     asset(o.sprite.file, `object ${o.id} sprite`);
     checkSheet(o.sprite, `object ${o.id} sprite`);
+    // frame_sounds: a frame the sheet has, a sound that exists (a setting.sounds key or a file)
+    for (const [f, snd] of Object.entries(o.sprite.frame_sounds || {})) {
+      const n = (o.sprite.columns || 1);
+      if (!/^\d+$/.test(f) || +f >= n) errors.push(`object ${o.id} sprite frame_sounds: frame "${f}" is not one of its ${n} frames (0-${n - 1})`);
+      if (!s.setting?.sounds?.[snd]) asset(snd, `object ${o.id} sprite frame_sounds["${f}"] (not a setting.sounds key either)`);
+    }
     checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
@@ -853,7 +881,7 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
 
 // the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
 if (showcase) {
-  const rows = showcaseChecklist(sScoped, { dir, prefix });
+  const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0 });
   console.log(formatChecklist(rows).join('\n') + '\n');
   const fails = rows.filter((r) => r.status === 'fail');
   if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);

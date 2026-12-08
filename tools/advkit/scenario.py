@@ -26,7 +26,7 @@ __all__ = [
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "light", "depth_at",
+    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "design_prompt", "check_painted_keypad", "check_painted_hotspots",
@@ -316,20 +316,25 @@ def pose(obj_id, seconds, after=()):
     `seconds` put it away and bring him back, then run `after`. Give the object `walk_to` so he walks there first."""
     return [dict(START_HIDING), SHOW(obj_id), DELAY(seconds, [HIDE(obj_id), dict(STOP_HIDING), *after])]
 
-def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True):
+def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True, instead_of=(), sound=None):
     """The play_pose effect (one effect instead of pose()'s start_hiding/show/delay_then chain): show the hidden
     pass_through sprite object `obj_id` in the hero's place for `seconds`, or several in turn with
-    steps=[(obj, seconds), ...]; `also` are shown for the whole pose (the empty floor under a horse); `then` runs when
-    it ends. hide_player=False keeps the hero drawn (someone else's sequence of sheets: a cat trotting off)."""
+    steps=[(obj, seconds), ...] or [(obj, seconds, sound), ...] (a sound as that step shows: the creak as the lid
+    lifts); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and
+    shown again after (the sleeping cat while her peek plays); `then` runs when it ends. hide_player=False keeps the
+    hero drawn (someone else's sequence of sheets: a cat trotting off). sound= with obj_id: a sound as it shows."""
     if (obj_id is None) == (steps is None):
         raise ValueError("play_pose: give obj_id and seconds, or steps")
     e = {"type": "play_pose"}
-    if steps is None:
+    if steps is None and sound is None:
         e.update(object=obj_id, seconds=seconds)
     else:
-        e["steps"] = [{"object": o, "seconds": t} for o, t in steps]
+        rows = [(obj_id, seconds, sound)] if steps is None else steps
+        e["steps"] = [{"object": s[0], "seconds": s[1], **({"sound": s[2]} if len(s) > 2 and s[2] else {})} for s in rows]
     if also:
         e["also"] = list(also)
+    if instead_of:
+        e["instead_of"] = list(instead_of)
     if not hide_player:
         e["hide_player"] = False
     if then:
@@ -515,6 +520,36 @@ def sprite_file(path, columns=1, rows=1, frame_rate=0, scale=1.0, root=None, **k
     if w < columns or h < rows:
         raise ValueError(f"sprite_file: {path} is {w}x{h}, too small for {columns}x{rows} frames")
     return sprite(path, w // columns, h // rows, columns=columns, rows=rows, frame_rate=frame_rate, scale=scale, **kw)
+
+def sheet(path, root=None, at=False, **overrides):
+    """sprite() from the sheet's sidecar (advkit.sprites.save_sheet or run_sheet wrote it beside the picture):
+    sheet("sprites/tilly_tug.png") reads sprites/tilly_tug.json, so the frame size, columns, rows, frame rate and
+    scale are the art script's own numbers, never copied off its printout. overrides win (loop=False, scale=0.4).
+    root is the scenario folder (default: the current directory). at=True returns (block, position) with the
+    sidecar's anchor as {"x", "y"} (an object's position: a sprite stands on its bottom-centre)."""
+    base = root or os.getcwd()
+    full = path if os.path.isabs(path) else os.path.join(base, path)
+    side = os.path.splitext(full)[0] + ".json"
+    if not os.path.exists(side):
+        raise FileNotFoundError(f"sheet: {side} not found (write it with advkit.sprites.save_sheet)")
+    with open(side, encoding="utf-8") as f:
+        meta = json.load(f)
+    missing = [k for k in ("frame_width", "frame_height") if not isinstance(meta.get(k), (int, float))]
+    if missing:
+        raise ValueError(f"sheet: {side} has no {', '.join(missing)}")
+    rel = meta.get("file") or os.path.relpath(full, base).replace(os.sep, "/")
+    nums = ("frame_width", "frame_height", "columns", "rows", "frame_rate", "scale")
+    extra = {k: v for k, v in meta.items() if k not in nums + ("file", "anchor", "order")}
+    block = sprite(rel, meta["frame_width"], meta["frame_height"], columns=meta.get("columns", 1),
+                   rows=meta.get("rows", 1), frame_rate=meta.get("frame_rate", 0), scale=meta.get("scale", 1.0),
+                   **extra)
+    block.update(overrides)
+    if not at:
+        return block
+    if not meta.get("anchor"):
+        raise ValueError(f"sheet: {side} has no anchor (save_sheet(..., anchor=[x, y]))")
+    x, y = meta["anchor"]
+    return block, {"x": round(x), "y": round(y)}
 
 def depth_at(area, y, x=0.0):
     """The engine's depthScaleAt(): how big the hero is drawn (x his sprite scale) with his feet at (x, y) on a view's

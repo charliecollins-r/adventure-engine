@@ -18,11 +18,13 @@ const allEffects = (s) => {
   return deep(out);
 };
 
-export function checklist(s, { dir = '.', prefix = '' } = {}) {
+export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {}) {
   const st = s.setting || {}, md = s.metadata || {}, ch = s.character || {};
   const rows = [];
   const row = (ok, item, detail = '') => rows.push({ status: ok ? 'pass' : 'fail', item, detail: ok ? '' : detail });
   const manual = (item, detail) => rows.push({ status: 'manual', item, detail });
+  // a row about something the scope leaves out (the win in a scope that doesn't hold it): neither pass nor fail
+  const outOfScope = (item, detail) => rows.push({ status: 'manual', item, detail: `out of scope: ${detail}` });
   const effects = allEffects(s);
   const objOf = Object.fromEntries((s.objects || []).map((o) => [o.id, o]));
   const sets = ch.sprite_sets || {};
@@ -85,7 +87,12 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
 
   // 4. The ending: a walk-out, a title, a first-person line with its voice
   const wins = effects.filter((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
-  row(wins.some((e) => e.title && e.voice), 'The win has a title and a voiced first-person line (Ground Rule 15)', 'give the winning game_over a title, a reason in the hero\'s words and its voice');
+  // in a scope (--views/--exclude) with no win in it (one act of several, the maze alone), the ending rows are
+  // about rooms the scope leaves out: say so instead of failing them
+  const winOut = scoped && !wins.length;
+  const WIN_ROW = 'The win has a title and a voiced first-person line (Ground Rule 15)';
+  if (winOut) outOfScope(WIN_ROW, 'no winning game_over in the views in scope; check it on the whole game');
+  else row(wins.some((e) => e.title && e.voice), WIN_ROW, 'give the winning game_over a title, a reason in the hero\'s words and its voice');
   // the win follows a traverse that leaves: one with hide_at_end or front, or one followed (in its own then or the
   // same effect list) by a set_view to the ending, in an action that wins (Blackmarsh's gate: traverse, then the tunnel)
   const winsIn = (es) => deep(es).some((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
@@ -96,9 +103,11 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
   };
   const lists = [...(s.objects || []).flatMap((o) => (o.interactions || []).map((it) => it.then || [])),
     ...(s.events || []).map((e) => e.effects || []), ...(s.combinations || []).map((c) => c.then || [])];
-  row(lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
+  const WALK_ROW = 'The hero walks out at the end (a traverse that leaves, then the win: hide_at_end, front, or a set_view to the ending)';
+  if (winOut) outOfScope(WALK_ROW, 'no winning game_over in the views in scope');
+  else row(lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
     || effects.some((e) => e.type === 'play_pose' && deep(e.then || []).some((x) => x.type === 'game_over')),
-  'The hero walks out at the end (a traverse that leaves, then the win: hide_at_end, front, or a set_view to the ending)', 'walk him out through the doorway before the win card (traverse with hide_at_end and the win in its then)');
+  WALK_ROW, 'walk him out through the doorway before the win card (traverse with hide_at_end and the win in its then)');
 
   // Small details make him walk closer to look: a small thing (SMALL units or less on both sides) that answers Look in
   // a walking view needs a range in effect (its own, its view's or setting.look_range), or look_range: false on
@@ -122,6 +131,24 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
 
   // 5. Sound
   row(!!st.music || (s.views || []).some((v) => v.music), 'Music (setting.music; tools/chiptune.py stands in)', 'add setting.music');
+  if (st.music && Array.isArray(st.music_when) && st.music_when.length) {
+    // music_when evaluated on the opening state: flags as setting up, no items held
+    const flagAt = (f) => String((s.flags || {})[f] ?? 'false');
+    const holds = (c) => {
+      if (!c || typeof c !== 'object') return true;
+      switch (c.type) {
+        case 'flag_is': return flagAt(c.flag) === String(c.value ?? 'true');
+        case 'flag_not': return flagAt(c.flag) !== String(c.value ?? 'true');
+        case 'has_item': return false;
+        case 'not_has_item': return true;
+        case 'all_of': return (c.conditions || []).every(holds);
+        case 'any_of': return (c.conditions || []).some(holds);
+        default: return true;   // anything else (a view, the clock): not judged here
+      }
+    };
+    row(st.music_when.every(holds), 'The music plays from the first beat (music_when only ends it or changes it)',
+      'setting.music_when holds the theme back at the start; start it with the room, under the opening, and gate it only to end it (e.g. [flag_not walking_out]: Tilly\'s theme once waited for the chest, and the owner said to play it from the very beginning)');
+  }
   row(!!(ch.footsteps || (s.views || []).some((v) => v.walk_area?.footsteps)), 'Footsteps (character.footsteps)', 'add character.footsteps (sfx.footstep or steps cut from a recording)');
   const snd = st.sounds || {};
   const missing = ['item_pickup', 'combine', 'score', 'win'].filter((k) => !snd[k]);

@@ -47,7 +47,7 @@ __all__ = [
     "load_rgb", "load_rgba", "save", "key_blue", "keyed", "soft_key", "despill", "warm_edges",
     "drop_ground_line", "strip_thin", "split_touching", "components", "rgba", "frames", "crop_to_content",
     "mirror", "outline", "shrink", "scale_to", "head_x", "feet_xy", "top_xy", "pole_x", "place", "cells",
-    "align", "place_at", "paste", "grid", "loop", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
+    "align", "place_at", "paste", "grid", "loop", "save_sheet", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
     "upscale", "behind", "lattice", "merge_edit", "changed_only", "align_edit", "feather_box", "state_sprite",
     "talk_overlay", "blend_mouths", "mouths_onto", "mouth_mask", "face_box", "room_colour", "shade_to",
     "pulse", "flicker", "FLICKER", "drip", "motes", "orbit", "steam", "glow", "passing_shadow", "idle_loop",
@@ -409,6 +409,43 @@ def loop(cell_list, order):
     """Loops are columns: bake an idle or smoking loop as a sequence of columns ([0, 0, 0, 1, 0, 2, 2, 0]) played at
     1.5 to 2 fps, so held frames cost nothing and the engine just plays the row."""
     return np.concatenate([cell_list[i] for i in order], axis=1)
+
+def save_sheet(cells, out, frame_rate=0, scale=None, anchor=None, file=None, **extra):
+    """Save a sheet and its sidecar, so the generator never holds a number an art script measured.
+
+    cells    equal-size RGBA cells: one row (a list of arrays) or rows of them (a list of lists: one row per
+             direction or mouth shape).
+    out      the sheet's path ("sprites/tilly_tug.png"); the sidecar is the same path with .json.
+    frame_rate, scale, anchor (where the sprite stands in game units: [x, y], its bottom-centre) and extra keys
+             (loop=False, order=[...]) are written as given; None is left out.
+    file     the sheet's path inside the scenario (default "sprites/<out's name>").
+
+    The sidecar is {file, frame_width, frame_height, columns, rows, frame_rate, scale?, anchor?, ...}; read it back
+    with advkit.scenario.sheet(). The validator warns when a sprite block disagrees with its sidecar. Returns it."""
+    import json, os
+    rows = [list(r) for r in cells] if len(cells) and isinstance(cells[0], (list, tuple)) else [list(cells)]
+    if not rows[0]:
+        raise ValueError("save_sheet: no cells")
+    h, w = np.asarray(rows[0][0]).shape[:2]
+    for r in rows:
+        if len(r) != len(rows[0]):
+            raise ValueError(f"save_sheet: every row needs {len(rows[0])} cells, one has {len(r)}")
+        for c in r:
+            if np.asarray(c).shape[:2] != (h, w):
+                sh = np.asarray(c).shape
+                raise ValueError(f"save_sheet: every cell must be {w}x{h}, one is {sh[1]}x{sh[0]}")
+    save(grid(rows), out)
+    meta = {"file": file or f"sprites/{os.path.basename(out)}", "frame_width": int(w), "frame_height": int(h),
+            "columns": len(rows[0]), "rows": len(rows), "frame_rate": frame_rate}
+    if scale is not None:
+        meta["scale"] = scale
+    if anchor is not None:
+        meta["anchor"] = [round(float(v), 1) for v in anchor]
+    meta.update({k: v for k, v in extra.items() if v is not None})
+    with open(os.path.splitext(out)[0] + ".json", "w") as fh:
+        json.dump(meta, fh, indent=2)
+        fh.write("\n")
+    return meta
 
 def steps(frame_list, n):
     """Spread frames over n steps (5 walk frames into a 6-step row, keeping the sheet's columns equal)."""

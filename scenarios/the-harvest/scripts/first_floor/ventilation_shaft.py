@@ -22,7 +22,7 @@ act1_ventilation_shaft = {
     ],
     "background_key": "act1_ventilation_shaft",
     "background_file": "backgrounds/act1_ventilation_shaft.webp",
-    "sprite_filter": "brightness(0.8) sepia(0.2)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
+    "sprite_filter": "brightness(0.65) sepia(0.2)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF); 0.65: at 0.8 he, the bones and the hatch were 80-115% brighter than the dark shaft (sprite-light lint)
     "hints": [
         H("The ventilation shaft branches ahead. Someone escaped this way before you.",
           nudge="Someone came through here before me. In a hurry.", nudge_voice=VO("vs_nudge_before")),

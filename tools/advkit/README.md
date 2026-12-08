@@ -21,8 +21,8 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 
 | Module | What it is |
 | --- | --- |
-| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; `sprite_file` (a sprite block whose frame size is read from the picture); the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a day loop (`DayLoop`, `day_loop`) |
-| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`); a stand-in hero drawn by code (`standin_hero(height=240, out_dir=, columns=6)`: idle, walk on the standard cycle, talk, plus a sidecar) |
+| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; `sprite_file` (a sprite block whose frame size is read from the picture); `sheet` (a sprite block, and with `at=True` the position, from the sheet's sidecar); the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a day loop (`DayLoop`, `day_loop`) |
+| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); sheets saved with their sidecar (`save_sheet(cells, out, frame_rate=, scale=, anchor=)`: the PNG plus `<name>.json`, which `scenario.sheet()` reads); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`); a stand-in hero drawn by code (`standin_hero(height=240, out_dir=, columns=6)`: idle, walk on the standard cycle, talk, plus a sidecar) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness; `same_grid(raw, reference_raw, tol=0.03)` -> `(ok, period, ref_period)`, the install gate (a picture painted at another pixel size gets a re-prompt, never a grid override) |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
 | `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards; in a pixel-art game every picture prompt ends with the grid ("<W> x <H> game pixels, each a clean square block; match the attached room's pixel size exactly"). `coverage(scenario, runbook)` / `--coverage scripts/runbook.json [scenario.json] [--strict]`: every item icon, `play_pose` sprite, speaker with silent lines and room painting still on a stand-in (a path with "standin" or "placeholder") or missing that no step owns (by its text, a voice step's `speaker`, or a step's `covers`: `item:<id>`, `pose:<object>`, `voice:<speaker>`, `painting:<view>`); an `unvoiced` step with `speaker` gathers only that character's lines (`"hero"`: lines with none), and one with no line left drops out |
@@ -51,8 +51,8 @@ returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra sch
 | `ADD(item)` `REM(item)` | `HAS(item)` `NHAS(item)` | `item(id, name, desc, look, icon=, icon_file=)` |
 | `SHOW(obj)` `HIDE(obj)` | `INV(view)` view_is, `NOT_IN(view)` | `combo(a, b, result, message, consumes=True, then=)` |
 | `VIEW(view, at=(x, y))` | `ANY(*c)` `ALL(*c)` | `H(text, when=, nudge=, voice=, nudge_voice=)` hint (voices may reuse a clip whose words match) |
-| `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)`; `sprite_file(path, columns, rows, fps, scale, root=, **kw)` reads fw, fh from the PNG |
-| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=, say=, words=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=)` |
+| `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)`; `sprite_file(path, columns, rows, fps, scale, root=, **kw)` reads fw, fh from the PNG; `sheet(path, root=, at=False, **kw)` reads everything from its sidecar |
+| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=, say=, words=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=, instead_of=, sound=)` |
 | `DIE(title, reason)` `WIN(title, reason)` `SOUND(key)` `ANIM(obj, anim)` | | `START_HIDING` `STOP_HIDING` |
 | `U(item, then, when=)` use_item shorthand | | `prop(id, name, x, y, sprite, visible=)` a sprite-only scenery object |
 | `BEAT(*effects, after_voice=, wait=, at_voice=)` a `sequence` beat | | `depth_at(area, y, x=)` the floor's `depth_scale` at a spot (walk_area, view, or (scenario, view_id)) |
@@ -76,7 +76,9 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
 - `play_pose("tilly_ride", 6.2, also=["pepper_gone"], then=[...])` is the `play_pose` effect: a hidden
   `pass_through` pose sprite in the player's place for 6.2 s, then it is put away, he is back and `then` runs.
   `steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]` plays poses in turn;
-  `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot). Prefer it for new work.
+  `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot); `instead_of=["biscuit_loaf"]`
+  hides what the pose stands in for and brings it back after; a step `(obj, seconds, sound)` (or `sound=`) plays a
+  sound as it shows. Prefer it for new work; a sound on a looping sheet's frame is the sprite's `frame_sounds`.
 - `CH(label, then, say=clip)` is a choice the hero says aloud: a `SEQ` whose first beat is his line (the label without
   quotes, or `words=` for an action label like "[Just nod]") with the choice's state effects, and whose second beat
   (`after_voice`) holds the answer, sounds and staging. `words=` without `say=` is a line not recorded yet. Without
@@ -401,7 +403,9 @@ and `voice.say_seconds(text, voices)` falls back to the engine's reading time fo
 
 **4. Check.** `python3 tools/advkit/voice.py --report scenario.json` (or `voice.report(scenario, voices)`) prints how
 many lines are voiced, which were reworded since recording, which could be attached and which clips nothing uses;
-put it in the scenario's `make.py check`. **Freeze the words before recording:** record after the script audit and the
+put it in the scenario's `make.py check`. `--payoff` (or `voice.payoff(scenario)`) lists the unvoiced lines said as
+the player scores, dies, wins or opens a phase: the batch to record first. `talk()` refuses a conditional line whose
+condition a deed at or after it changes (the deed runs as the talk starts and would turn the line to its other branch). **Freeze the words before recording:** record after the script audit and the
 first panel round, payoffs first (opening, combination, solve, win), the rest in one batch.
 
 ## Sound and music

@@ -37,6 +37,8 @@ interface SpriteObjectProps {
   fadingOut?: number;
   /** sprite.glow, when its `when` holds (the engine decides): a halo and brightening that swell and fade. */
   glow?: SpriteGlow;
+  /** sprite.frame_sounds: called with the sound (a setting.sounds key or a file) each time its frame shows. */
+  onFrameSound?: (sound: string) => void;
 }
 
 /** sprite.glow as CSS: keyframes between the dim and the bright look, on top of the sprite's own filter. */
@@ -79,6 +81,7 @@ export function SpriteObject({
   fixedFrame,
   fadingOut,
   glow,
+  onFrameSound,
 }: SpriteObjectProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
@@ -117,6 +120,15 @@ export function SpriteObject({
   const screenX = snap(x * scaleX);
   const screenY = snap(y * scaleY);
   const shownFrame = fixedFrame ?? currentFrame;
+  // sprite.frame_sounds: a sound each time its frame shows (once per showing: a repeat render, or React's dev
+  // double effect, is not a new frame)
+  const soundedFrame = useRef(-1);
+  useEffect(() => {
+    if (soundedFrame.current === shownFrame) return;
+    soundedFrame.current = shownFrame;
+    const s = sprite.frame_sounds?.[String(shownFrame)];
+    if (s && onFrameSound) onFrameSound(s);
+  }, [shownFrame]); // eslint-disable-line react-hooks/exhaustive-deps
   const bgX = -(shownFrame * fw);
   const sheetW = columns * fw * scale;
   const sheetH = rows * fh * scale;

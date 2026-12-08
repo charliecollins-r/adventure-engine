@@ -1,7 +1,7 @@
 // The guides carry no retired facts (tools/check-docs.mjs): a fact someone retired must not come back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findRetired, RETIRED, schemaDrift, buildNumbersDrift } from '../check-docs.mjs';
+import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift } from '../check-docs.mjs';
 
 test('the retired-facts patterns catch what they retire', () => {
   const samples = ['S.pixelate(rgb, low=(384, 216), out=(1920, 1080))', 'each room at 384x216 game pixels', 'run the five review personas',
@@ -43,4 +43,15 @@ test('a type missing from the capability map, or a number typed in, is caught', 
   assert.ok(out.some((l) => /BUILD_NUMBERS/.test(l)), out.join('\n'));
   assert.ok(out.some((l) => /CLAUDE\.md: "Effect Types has 43/.test(l)), out.join('\n'));
   assert.ok(!out.some((l) => /CONDITIONS:/.test(l)), out.join('\n'));
+});
+
+test('the clone URL on the Build page and in the README is the repository package.json names', () => {
+  assert.deepEqual(repoDrift(), []);
+  const pkg = { repository: { type: 'git', url: 'https://github.com/owner/adventure-engine.git' } };
+  const texts = {
+    'ScenarioLoader.tsx': "const REPO = 'https://github.com/owner/adventure-engine';\n1. Clone https://github.com/owner/old-name (branch main).",
+    'README.md': '[![CI](https://github.com/owner/adventure-engine/actions/workflows/ci.yml/badge.svg)]\ngit clone https://github.com/owner/adventure-engine.git',
+  };
+  assert.deepEqual(repoDrift({ pkg, texts }), ["ScenarioLoader.tsx: github.com/owner/old-name, but client/package.json's repository is github.com/owner/adventure-engine"]);
+  assert.match(repoDrift({ pkg: {}, texts })[0], /no "repository"/);
 });

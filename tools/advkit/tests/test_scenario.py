@@ -43,6 +43,11 @@ class HelperShapes(unittest.TestCase):
         self.assertIs(seq["hide_player"], False)
         with self.assertRaises(ValueError):
             play_pose("a", 1, steps=[("b", 1)])
+        # instead_of (hidden for the pose, back after) and a sound on a step, instead of hand-timed delays
+        peek = play_pose(steps=[("peek", 0.3), ("peek_b", 0.5, "mrrp")], hide_player=False, instead_of=["loaf"])
+        self.assertEqual(peek["steps"], [{"object": "peek", "seconds": 0.3}, {"object": "peek_b", "seconds": 0.5, "sound": "mrrp"}])
+        self.assertEqual(peek["instead_of"], ["loaf"])
+        self.assertEqual(play_pose("lid", 0.8, sound="creak")["steps"], [{"object": "lid", "seconds": 0.8, "sound": "creak"}])
 
     def test_message_tags(self):
         self.assertEqual(M("x", voice="audio/voice/x.mp3")["voice"], "audio/voice/x.mp3")
@@ -226,3 +231,34 @@ class SpriteFile(unittest.TestCase):
                 sprite_file("sprites/missing.png", root=d)
             with self.assertRaises(ValueError):
                 sprite_file("sprites/grid.png", columns=0, root=d)
+
+
+class Sheet(unittest.TestCase):
+    """save_sheet() writes a sheet and its sidecar; sheet() builds the sprite block from it, so a generator never
+    holds a number an art script measured (Tilly's literals once drifted from rebuilt sheets)."""
+
+    def test_sidecar_round_trip(self):
+        import numpy as np
+        from PIL import Image
+        from advkit.sprites import save_sheet
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "sprites"))
+            cell = np.zeros((561, 340, 4), np.uint8)
+            meta = save_sheet([cell] * 18, os.path.join(d, "sprites", "tug.png"), frame_rate=6, scale=0.4,
+                              anchor=(512.26, 640), loop=False)
+            self.assertEqual(meta, {"file": "sprites/tug.png", "frame_width": 340, "frame_height": 561, "columns": 18,
+                                    "rows": 1, "frame_rate": 6, "scale": 0.4, "anchor": [512.3, 640.0], "loop": False})
+            self.assertEqual(Image.open(os.path.join(d, "sprites", "tug.png")).size, (6120, 561))
+            block = sheet("sprites/tug.png", root=d)
+            self.assertEqual(block, sprite("sprites/tug.png", 340, 561, columns=18, frame_rate=6, scale=0.4, loop=False))
+            block, pos = sheet("sprites/tug.png", root=d, at=True, scale=0.5)
+            self.assertEqual((block["scale"], pos), (0.5, {"x": 512, "y": 640}))
+            # rows of cells: one row per mouth shape
+            meta = save_sheet([[cell[:10, :20]] * 3] * 2, os.path.join(d, "sprites", "talk.png"))
+            self.assertEqual((meta["columns"], meta["rows"]), (3, 2))
+            with self.assertRaises(ValueError):
+                save_sheet([cell, cell[:10]], os.path.join(d, "sprites", "bad.png"))
+            with self.assertRaises(FileNotFoundError):
+                sheet("sprites/none.png", root=d)
+            with self.assertRaises(ValueError):
+                sheet("sprites/talk.png", root=d, at=True)   # no anchor in its sidecar

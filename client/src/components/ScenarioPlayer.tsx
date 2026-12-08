@@ -2418,6 +2418,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           onEmptyClick={handleEmptyClick}
           onCycleVerb={handleCycleVerb}
           onNavigateBack={handleNavigateBack}
+          onFrameSound={(s) => playSound(scenario.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
           heroStandIn={standIn}

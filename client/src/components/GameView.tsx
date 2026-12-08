@@ -30,6 +30,8 @@ interface GameViewProps {
   onEmptyClick?: (point: { x: number; y: number }) => void;
   onCycleVerb?: () => void;
   onNavigateBack?: () => void;
+  /** sprite.frame_sounds: a sound (a setting.sounds key or a file) as its frame shows. */
+  onFrameSound?: (sound: string) => void;
   /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
   onClickPoint?: (point: { x: number; y: number }) => void;
   /** While walking: position, facing and sprite set that override the engine's placement. */
@@ -200,6 +202,7 @@ export function GameView({
   onEmptyClick,
   onCycleVerb,
   onNavigateBack,
+  onFrameSound,
   onClickPoint,
   characterPose,
   heroStandIn = null,
@@ -356,6 +359,7 @@ export function GameView({
       layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(at?.y ?? obj.position.y)) : undefined}
       fixedFrame={engine.getSpriteFrame(obj)}
       glow={engine.isGlowing(obj) ? obj.sprite!.glow : undefined}
+      onFrameSound={obj.sprite!.frame_sounds ? onFrameSound : undefined}
     />
   );
   const runnerEls = moves.map((m) => (

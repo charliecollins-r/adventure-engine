@@ -94,3 +94,27 @@ test('the walk-out: a traverse that leaves, then the win (hide_at_end, or a set_
   s.objects[0].interactions[1].then.push({ type: 'delay_then', seconds: 1, effects: [{ type: 'set_view', view: 'end' }, win] });
   assert.equal(status(s, /walks out at the end/).status, 'pass');
 });
+
+test('a scope with no win in it lists the ending rows as out of scope, not as fails', () => {
+  const s = room();
+  s.objects[0].interactions[1].then = [{ type: 'set_view', view: 'next_act' }];   // this part of the game doesn't end it
+  const rows = checklist(s, { dir: tmpdir(), prefix: 'room' });
+  for (const re of [/win has a title/, /walks out at the end/]) {
+    const r = rows.find((x) => re.test(x.item));
+    assert.equal(r.status, 'manual');
+    assert.match(r.detail, /^out of scope/);
+  }
+  assert.equal(status(s, /win has a title/).status, 'fail');                     // the whole game: still a fail
+});
+
+test('the music plays from the first beat: a music_when that holds it back at the start fails', () => {
+  const s = room();
+  s.setting.music = 'audio/theme.mp3';
+  s.flags = { chest_open: 'false', walking_out: 'false' };
+  s.setting.music_when = [{ type: 'flag_is', flag: 'chest_open' }];
+  assert.equal(status(s, /first beat/).status, 'fail');
+  s.setting.music_when = [{ type: 'flag_not', flag: 'walking_out' }];              // Tilly: it ends as she walks out
+  assert.equal(status(s, /first beat/).status, 'pass');
+  delete s.setting.music_when;
+  assert.equal(status(s, /first beat/), undefined);                                // ungated: nothing to judge
+});

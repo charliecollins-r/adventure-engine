@@ -595,6 +595,24 @@ test('delay after a pose: a delay_then as long as a traverse or play_pose beside
   assert.deepEqual(check(sc), []);
 });
 
+test('sound timed by hand: a delay_then that only plays a sound partway through a sheet belongs on its frame', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  sc.objects.push(obj('peek', [], { initially_visible: false, sprite: { file: 'p.png', columns: 6, rows: 1, frame_rate: 8 } }),
+    obj('still', [], { initially_visible: false, sprite: { file: 's.png', columns: 1, rows: 1, frame_rate: 0 } }));
+  sc.views[0].objects.push('peek', 'still');
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // Tilly's peek: hide the loaf, show the peek, a mrrp 0.3 s in
+  lamp.interactions = [{ verb: 'hand', when: [], then: [{ type: 'show_object', object: 'peek' },
+    { type: 'delay_then', seconds: 0.3, effects: [{ type: 'play_sound', sound: 'mrrp' }] }] }];
+  assert.ok(has(check(sc), /sound timed by hand: 1 .*lamp hand: mrrp 0.3 s into peek/), check(sc).join('\n'));
+  lamp.interactions[0].then[0].object = 'still';                                     // a still picture: nothing to drift from
+  assert.deepEqual(check(sc), []);
+  lamp.interactions[0].then[1].effects.push({ type: 'set_flag', flag: 'x', value: 'true' });   // not only a sound
+  lamp.interactions[0].then[0].object = 'peek';
+  assert.deepEqual(check(sc), []);
+});
+
 // A sprite sheet whose picture doesn't match its frames (frame_width x columns, frame_height x rows): the agent panel's
 // probe, tilly_tug's 6120x561 sheet (18 frames of 340) declared as 20 frames of 300, passed the validator 0/0
 test('validator: a sprite sheet that does not match its declared frames is an error', () => {
@@ -667,4 +685,58 @@ test('passwords: the validator checks their references and fails on a bad code',
   assert.match(out, /setting.passwords\[0\] reveal_when: condition on unknown view "nowhere"/);
   assert.match(out, /"bad": code "B0B"/);
   assert.notEqual(r.status, 0);
+});
+
+// A sprite sheet against its declared frames, its talking sheet and its sidecar: a sheet rebuilt with one more
+// frame than the JSON says plays every frame sliced (the AI Agent's probe: tilly_tug, 6120x561 = 340 x 18, declared
+// as 300 x 20, passed silently before)
+test('sprite sheets: size against frames (objects, cutscenes, talk sheets) and drift from the sidecar', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sheet-'));
+  const png = (name, w, h) => {   // the header is all the validator reads
+    const b = Buffer.alloc(33);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
+    b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'ascii'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20);
+    writeFileSync(join(d, name), b);
+  };
+  png('tug.png', 6120, 561); png('ok.png', 680, 200); png('ok_talk.png', 680, 600); png('bad_talk.png', 600, 600); png('cut.png', 400, 100);
+  png('side.png', 300, 100);
+  writeFileSync(join(d, 'side.json'), JSON.stringify({ file: 'side.png', frame_width: 100, frame_height: 100, columns: 3, frame_rate: 6 }));
+  const sc = clone(BASE);
+  const spr = (file, fw, fh, columns, extra = {}) => ({ file, frame_width: fw, frame_height: fh, columns, rows: 1, frame_rate: 6, scale: 1, ...extra });
+  sc.objects.push(obj('tug', [], { sprite: spr('tug.png', 300, 561, 20) }),
+    obj('ok', [], { sprite: spr('ok.png', 340, 200, 2, { talk: { file: 'ok_talk.png', rows: 3 } }) }),
+    obj('mouth', [], { sprite: spr('ok.png', 340, 200, 2, { talk: { file: 'bad_talk.png', rows: 3 } }) }),
+    obj('side', [], { sprite: spr('side.png', 150, 100, 2) }));
+  sc.views[0].objects.push('tug', 'ok', 'mouth', 'side');
+  sc.setting.cutscenes = { c: [{ hold: 1, lines: [{ text: 'Hm.' }], sprites: [{ file: 'cut.png', frame_width: 100, frame_height: 100, columns: 3, frame_rate: 4, scale: 1, at: [480, 600] }] }] };
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  assert.match(r.stdout, /ERROR\s+object tug sprite: tug\.png is 6120x561, but 20 column\(s\) x 1 row\(s\) of 300x561 frames is 6000x561/);
+  assert.doesNotMatch(r.stdout, /object ok sprite/);
+  assert.match(r.stdout, /ERROR\s+object mouth sprite\.talk: bad_talk\.png is 600x600/);
+  assert.match(r.stdout, /ERROR\s+cutscene c scene #1 sprite #1: cut\.png is 400x100, but 3 column\(s\)/);
+  assert.match(r.stdout, /object side sprite: frame_width 150, columns 2, but its sidecar side\.json says frame_width 100, columns 3/);
+  assert.equal(r.status, 1);
+});
+
+// Sounds on a sheet's frames and on a pose's steps, instead of delays timed by hand beside them (Tilly round 12)
+test('frame_sounds and pose step sounds: a frame the sheet has, a sound that exists', () => {
+  const d = mkdtempSync(join(tmpdir(), 'framesnd-'));
+  writeFileSync(join(d, 'creak.mp3'), '');
+  const sc = clone(BASE);
+  sc.setting.sounds = { mrrp: 'creak.mp3' };
+  const spr = { file: 'cat.png', frame_width: 10, frame_height: 10, columns: 4, rows: 1, frame_rate: 4, scale: 1 };
+  sc.objects.push(obj('cat', [{ verb: 'hand', when: [], then: [{ type: 'play_pose', hide_player: false, instead_of: ['cat', 'ghost'],
+    steps: [{ object: 'peek', seconds: 1, sound: 'mrrp' }, { object: 'peek', seconds: 1, sound: 'nope.mp3' }] }] }],
+  { sprite: { ...spr, frame_sounds: { 2: 'mrrp', 3: 'creak.mp3', 7: 'mrrp', 1: 'missing.mp3' } } }),
+  obj('peek', [], { initially_visible: false, sprite: spr }));
+  sc.views[0].objects.push('cat', 'peek');
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  assert.match(r.stdout, /object cat sprite frame_sounds: frame "7" is not one of its 4 frames/);
+  assert.match(r.stdout, /frame_sounds\["1"\].*missing file missing\.mp3/);
+  assert.doesNotMatch(r.stdout, /frame "2"|frame "3"|frame_sounds\["[23]"\]/);
+  assert.match(r.stdout, /play_pose on unknown object "ghost"/);
+  assert.match(r.stdout, /play_pose step "peek" sound "nope\.mp3" is neither/);
+  assert.doesNotMatch(r.stdout, /sound "mrrp"/);
 });
