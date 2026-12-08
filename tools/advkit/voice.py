@@ -36,6 +36,8 @@ Checks (`report`): which lines are voiced, which are not, which `voice` now poin
 
 CLI (from a scenario folder):  python3 <path to tools>/advkit/voice.py scripts/voice_takes.json [--force]
                                python3 <path to tools>/advkit/voice.py --report scenario.json [--views p] [--exclude p[,p]]
+                                   [--payoff]   (also list the unvoiced lines said as the player scores, dies, wins
+                                   or opens a phase: the batch to hand the owner first)
                                python3 <path to tools>/advkit/voice.py --write-map scenario.json   (voices.json from
                                the lines' own voice fields, for a scenario that never kept one)
 Needs ffmpeg (install, master, seconds).
@@ -227,6 +229,57 @@ def _split(e):
     return None, e
 
 
+_READS = {"flag_is": "flag", "flag_not": "flag", "object_state": "object", "has_item": "item",
+          "not_has_item": "item", "item_count": "item"}
+_WRITES = {"set_flag": ("flag", "flag"), "set_state": ("object", "object"), "add_item": ("item", "item"),
+           "remove_item": ("item", "item"), "transform_item": ("item", "item")}
+
+
+def _reads(conds, out):
+    for c in conds or []:
+        if isinstance(c, dict):
+            if c.get("type") in _READS:
+                k = _READS[c["type"]]
+                out.add((k, c.get(k)))
+            _reads(c.get("conditions"), out)
+    return out
+
+
+def _writes(node, out):
+    if isinstance(node, dict):
+        kind = _WRITES.get(node.get("type"))
+        if kind:
+            out.add((kind[0], node.get(kind[1])))
+            if node.get("type") == "transform_item":
+                out.add(("item", node.get("into") or node.get("to")))
+        for v in node.values():
+            _writes(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _writes(v, out)
+    return out
+
+
+def _guard(effects):
+    """talk() runs every deed when the talk starts, so a conditional line said later must not read what a deed at or
+    after it changes: its words would take the other branch from the one the player was promised (the deed it shares
+    a branch with, or a later one, has already run). Raises ValueError naming the line and what it reads."""
+    for i, e in enumerate(effects):
+        if not (isinstance(e, dict) and e.get("type") == "conditional_effect"):
+            continue
+        words, _ = _split(e)
+        if words is None:
+            continue
+        read = _reads(e.get("when"), set())
+        clash = read & _writes(effects[i:], set())
+        if clash:
+            line = next((x.get("text") for x in words.get("then", []) + words.get("else", []) if x.get("type") == "message"), "")
+            what = ", ".join(f"{k} {v}" for k, v in sorted(clash, key=str))
+            raise ValueError(f"talk(): the line \"{line[:60]}\" reads {what}, which a deed in this talk changes when "
+                             f"the talk starts, before the line is said: it would take the other branch. Read it "
+                             f"before the talk (split the talk there), or set it after the last line.")
+
+
 def beat(line, seconds, sound=None):
     """Mark a voiced line for talk(): a real silence of `seconds` before it (after the line before it ends), with
     `sound` (a setting.sounds key: a cough down the pipe) played in that silence. Returns the line. Build-only keys,
@@ -254,6 +307,8 @@ def talk(*effects, gap=0.4, in_view=True, lock=False, hold_pose_until_end=False)
     the rest (the engine keeps every deed). lock=True sets lock_input on every voiced line but the last, for a staged
     moment the player must hear whole.
     beat(line, seconds, sound): a later line waits that much longer, with a sound in the silence (a cough).
+    A conditional line whose condition reads a flag, state or item that a deed at or after it changes raises
+    ValueError: the deed would run first and turn the line to its other branch (split the talk there instead).
     hold_pose_until_end=True: a delay_then that ends a pose (stop_hiding: kneeling at the pipe) moves to a last beat
     after the final line, and the talk follows him out of the room (in_view off) so the pose always ends.
 
@@ -267,6 +322,7 @@ def talk(*effects, gap=0.4, in_view=True, lock=False, hold_pose_until_end=False)
             if isinstance(e, dict):
                 e.pop("_beat", None), e.pop("_beat_sound", None)
         return list(effects)
+    _guard(effects)
     pose_end = [e for e in effects if hold_pose_until_end and _pose_end(e)]
     beats, deeds = [[]], []
     for e in effects:
@@ -503,6 +559,61 @@ def coverage(scenario, prefix="", exclude=None):
     return rows
 
 
+PAYOFF = {"add_score": "scores", "advance_phase": "opens a phase", "game_over": None}
+
+
+def _effect_list(x):
+    return isinstance(x, list) and any(isinstance(e, dict) and isinstance(e.get("type"), str) for e in x)
+
+
+def _types_deep(node, out):
+    if isinstance(node, dict):
+        if isinstance(node.get("type"), str):
+            out.add(node["type"] if node["type"] != "game_over" else
+                    "win" if str(node.get("result", "")).lower() == "win" else "death")
+        for v in node.values():
+            _types_deep(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _types_deep(v, out)
+    return out
+
+
+def payoff(scenario):
+    """The unvoiced lines the player hears at a payoff, the batch to record first: every line said in an action that
+    scores (add_score), opens a phase (advance_phase), kills or wins (game_over), and the death and win cards' own
+    words. An action is an effect list as a whole (an interaction's then, an event's effects, a choice's then), so a
+    line in a branch beside the score counts. Returns [{"text", "why"}] in file order, each text once, where why is
+    "scores", "opens a phase", "death" or "win" (several joined with ", ")."""
+    out, seen = [], set()
+    names = {"add_score": "scores", "advance_phase": "opens a phase", "death": "death", "win": "win"}
+
+    def note(text, why):
+        if isinstance(text, str) and text.strip() and text not in seen and why:
+            seen.add(text)
+            out.append({"text": text, "why": ", ".join(why)})
+
+    def visit(node, why):
+        if _effect_list(node):
+            t = _types_deep(node, set())
+            why = sorted(set(why) | {names[k] for k in t if k in names})
+            for e in node:
+                visit(e, why)
+        elif isinstance(node, dict):
+            if node.get("type") == "message" and not node.get("voice"):
+                note(node.get("text"), why)
+            elif node.get("type") == "game_over" and not node.get("voice"):
+                note(node.get("reason"), ["win" if str(node.get("result", "")).lower() == "win" else "death"])
+            for k, v in node.items():
+                if k not in ("when", "conditions", "trigger"):
+                    visit(v, why if isinstance(node.get("type"), str) else [])
+        elif isinstance(node, list):
+            for v in node:
+                visit(v, why)
+    visit(scenario, [])
+    return out
+
+
 def print_report(r, log=print):
     log(f"voices: {r['voiced']} lines voiced, {r['unvoiced']} not; {len(r['reworded'])} reworded since recording, "
         f"{len(r['could_attach'])} could be attached, {len(r['unused'])} clips unused")
@@ -547,6 +658,11 @@ def main(argv):
             r["unused"] = report(scn, voices)["unused"]   # a clip is unused only if no line anywhere plays it
             print(f"scope: views {prefix or ''}*{f', not {exclude}*' if exclude else ''} (their objects, hints, entry lines and events)")
         print_report(r)
+        if "--payoff" in argv:
+            pay = payoff(scoped(scn, prefix, exclude))
+            print(f"payoff lines not voiced (scored, a death, a win, a new phase: record these first): {len(pay)}")
+            for x in pay:
+                print(f"  [{x['why']}] {x['text'][:100]}")
         rows = coverage(scn, prefix, exclude)
         if rows:
             tv, tt = sum(x[1] for x in rows), sum(x[2] for x in rows)

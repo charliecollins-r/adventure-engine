@@ -401,7 +401,9 @@ and `voice.say_seconds(text, voices)` falls back to the engine's reading time fo
 
 **4. Check.** `python3 tools/advkit/voice.py --report scenario.json` (or `voice.report(scenario, voices)`) prints how
 many lines are voiced, which were reworded since recording, which could be attached and which clips nothing uses;
-put it in the scenario's `make.py check`. **Freeze the words before recording:** record after the script audit and the
+put it in the scenario's `make.py check`. `--payoff` (or `voice.payoff(scenario)`) lists the unvoiced lines said as
+the player scores, dies, wins or opens a phase: the batch to record first. `talk()` refuses a conditional line whose
+condition a deed at or after it changes (the deed runs as the talk starts and would turn the line to its other branch). **Freeze the words before recording:** record after the script audit and the
 first panel round, payoffs first (opening, combination, solve, win), the rest in one batch.
 
 ## Sound and music

@@ -114,6 +114,21 @@ class Talk(unittest.TestCase):
         self.assertEqual(beats[-1], {"after_voice": True, "effects": [{"type": "stop_hiding"}]})
         self.assertFalse(any(k.startswith("_beat") for m in (a, b, c) for k in m))
 
+    def test_refuses_a_deed_that_turns_a_later_line(self):
+        # every deed runs as the talk starts, so a later line that reads what a deed at or after it sets would take
+        # the other branch (the guard Blackmarsh's _chain kept by hand)
+        from advkit.scenario import SF, NF
+        a = [M("Here's your radio.", voice="audio/voice/a.mp3"), M("Fixed.", voice="audio/voice/f.mp3")]
+        b = IF([NF("radio_back")], [M("Thanks, kid.", voice="audio/voice/b.mp3"), SF("radio_back")],
+               [M("You again.", voice="audio/voice/c.mp3")])
+        with self.assertRaisesRegex(ValueError, r"reads flag radio_back"):
+            voice.talk(a, b)
+        with self.assertRaisesRegex(ValueError, r"Thanks, kid"):
+            voice.talk(a, IF([NF("radio_back")], [M("Thanks, kid.", voice="audio/voice/b.mp3")]), SF("radio_back"))
+        # a deed before the line it turns ran first anyway: allowed
+        seq = voice.talk(SF("radio_back"), a, IF([NF("radio_back")], [M("Thanks, kid.", voice="audio/voice/b.mp3")]))
+        self.assertEqual(seq[0]["type"], "sequence")
+
 
 class StampSpeakers(unittest.TestCase):
     def test_names_from_the_cues(self):
@@ -193,6 +208,29 @@ class Report(unittest.TestCase):
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("act1_hold: 1/3", out.stdout)
             self.assertNotIn("act1_x_maze", out.stdout)
+
+    def test_payoff_lines_first(self):
+        # the unvoiced lines said as the player scores, dies, wins or opens a phase: the batch to record first
+        from advkit.scenario import SCORE, DIE, WIN, IF, F
+        act = lambda *es: {"interactions": [{"verb": "hand", "then": list(es)}]}
+        scn = {"objects": [
+            {"id": "lock", **act(M("It clicks open!"), SCORE("lock", 3), M("Voiced.", voice="audio/voice/v.mp3"))},
+            {"id": "pit", **act(IF([F("rope")], [M("I climb down.")], [DIE("Splat", "I fell.")]))},
+            {"id": "door", **act(M("Out!"), WIN("Free", "I'm out.", voice="audio/voice/out.mp3"),
+                                 {"type": "advance_phase"})},
+            {"id": "lamp", **act(M("Just a lamp."))}]}
+        got = {x["text"]: x["why"] for x in voice.payoff(scn)}
+        self.assertEqual(got, {"It clicks open!": "scores", "I climb down.": "death", "I fell.": "death",
+                               "Out!": "opens a phase, win"})
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "scenario.json")
+            with open(path, "w") as f:
+                json.dump(scn, f)
+            here = os.path.dirname(os.path.abspath(__file__))
+            out = subprocess.run(["python3", os.path.join(here, "..", "voice.py"), "--report", path, "--payoff"],
+                                 capture_output=True, text=True)
+            self.assertIn("payoff lines not voiced", out.stdout)
+            self.assertIn("[scores] It clicks open!", out.stdout)
 
 
 if __name__ == "__main__":

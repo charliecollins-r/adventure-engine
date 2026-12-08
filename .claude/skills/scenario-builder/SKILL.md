@@ -32,7 +32,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 5 | Poses for every physical action, placed where the hero stands | The Showcase Recipe → Placing a pose | a screenshot of each pose in the game |
 | 6 | Room sound, music, effects (stand-ins first: never a silent game) | Music and Effects From Code | `make.py check` audio facts |
 | 7 | The three-way script audit, then freeze the words | The Human's Part Is Taste, Not Testing | script dump read by three auditors |
-| 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded; validator: no voice cut off |
+| 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded (`--payoff`: the unvoiced payoff lines to record first); validator: no voice cut off |
 | 9 | The card and the cover | The Showcase Recipe → The card | `validate-scenario --showcase` |
 | 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `play.cjs`, `tour.cjs` |
 | 11 | The six-persona panel, three rounds | The Review Panel | 🟢: all ready, Critic 8+ |
