@@ -1509,7 +1509,9 @@ export interface CharacterConfig {
   lip_sync?: 'spoken' | 'always';
   /** Which way he turns to say his own line while he stands with his back to us (facing up, after walking to a
    *  thing): "side" (toward the middle of the room), "camera" (down), or "as_is" (default: he stays as he stands).
-   *  A pose, hiding or a set_character facing in the same click win. */
+   *  "camera" also turns him to the camera from a side his sprite set has no talking frames for (a talk set drawn
+   *  facing down only), so his mouth moves on every line of his. A pose, hiding or a set_character facing in the
+   *  same click win. */
   talk_facing?: 'side' | 'camera' | 'as_is';
 }
 

@@ -951,16 +951,35 @@ export class ScenarioEngine {
     return { ...pic, name: pic.name ?? speaker! };
   }
 
-  /** character.talk_facing: he says his own line facing the camera or side-on instead of with his back to us. */
+  /** character.talk_facing: he says his own line facing the camera or side-on instead of with his back to us.
+   *  "camera" also turns him from a side his sprite set has no talking frames for, so his mouth always moves. */
   private turnToTalk(e: Effect): void {
     const how = this.scenario.character?.talk_facing;
-    if (!how || how === 'as_is' || !this._characterPos || this._characterPos.facing !== 'up') return;
+    if (!how || how === 'as_is' || !this._characterPos) return;
+    const placed = this.getCharacterPlacement();
+    const now = this._characterPos.facing ?? placed?.facing ?? 'down';
+    const set = placed?.frame === undefined ? placed?.sprite_set : undefined;
+    const mute = how === 'camera' && now !== 'up' && now !== 'down' && !this.mouthMoves(set, now) && this.mouthMoves(set, 'down');
+    if (now !== 'up' && !mute) return;
     if (this._isHiding || this._posing.size || e.style === 'radio' || e.style === 'telepathic') return;
     const hero = this.scenario.character?.name?.trim().toLowerCase();
     const who = e.speaker ?? (e.portrait === undefined ? undefined : typeof e.portrait === 'string' ? '' : e.portrait.name ?? '');
     if (who !== undefined && (!hero || who.trim().toLowerCase() !== hero)) return;
     const facing = how === 'camera' ? 'down' : this._characterPos.x < 480 ? 'right' : 'left';
     this._characterPos = { ...this._characterPos, facing };
+  }
+
+  /** Can the hero's sprite set move his mouth facing this way (a talk_overlay, a talk set or mouth points drawn for
+   *  it)? The same rules CharacterSprite draws by: a left facing uses the right-facing art, mirrored. */
+  private mouthMoves(setName: string | undefined, facing: Facing): boolean {
+    const sets = this.scenario.character?.sprite_sets;
+    const set = setName ? sets?.[setName] : undefined;
+    if (!set) return false;
+    const f = facing === 'left' ? 'right' : facing;
+    const covers = (dirs: Facing[] | undefined, dflt: Facing[]) => (dirs ?? dflt).includes(f) || (facing === 'left' && (dirs ?? dflt).includes('left'));
+    if (set.talk_overlay) return covers(set.talk_overlay.directions, ['down', 'left', 'right']);
+    if (set.talk) { const t = sets?.[set.talk]; return !!t && covers(t.directions, ['down', 'left', 'right', 'up']); }
+    return !!set.mouth && f !== 'up';
   }
 
   private logLine(text: string, pin?: boolean): void {

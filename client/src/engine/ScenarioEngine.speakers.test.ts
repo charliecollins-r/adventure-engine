@@ -96,6 +96,25 @@ describe('character.talk_facing', () => {
     say(e, { text: 'A shelf.' });
     expect(e.getCharacterPlacement()?.facing).toBe('down');
   });
+  it('"camera" turns him from a side his talk set has no frames for, but not from one it has', () => {
+    const sets = (dirs: string[]) => ({ idle: { file: 'i.png', columns: 1, rows: 3, directions: ['down', 'right', 'up'], talk: 'talk' },
+      talk: { file: 't.png', columns: 4, rows: dirs.length, directions: dirs } });
+    let e = make({ talk_facing: 'camera', sprite_sets: sets(['down']) });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+    say(e, { text: 'Another day.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('down');
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'left' });
+    say(e, { text: '"Lights out."', speaker: 'Kroll' });
+    expect(e.getCharacterPlacement()?.facing).toBe('left');
+    e = make({ talk_facing: 'camera', sprite_sets: sets(['down', 'right']) });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'left' });
+    say(e, { text: 'Another day.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('left');
+    e = make({ talk_facing: 'side', sprite_sets: sets(['down']) });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+    say(e, { text: 'Another day.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('right');
+  });
   it("leaves him be for someone else's line, a side facing, or with no talk_facing", () => {
     let e = make({ talk_facing: 'side' });
     e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });
