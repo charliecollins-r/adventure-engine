@@ -769,6 +769,11 @@
  },
  {
   "do": "choose",
+  "label": "Tank says thanks",
+  "wait": 2600
+ },
+ {
+  "do": "choose",
   "label": "Thank you, Preacher",
   "wait": 1200
  },

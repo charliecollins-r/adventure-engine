@@ -35,8 +35,16 @@ Over about four days Gus:
 6. on the last night puts a dummy in his bunk (soap, wet toilet paper and drain hair), cuts the grille while Preacher
    flushes to cover the noise, survives Sergeant Kroll's torch, and crawls into the tunnel;
 7. goes left, opens the boiler-return valve so its roar covers the saw (the cell's lesson: noise needs cover), saws
-   the padlock while Kroll's two a.m. count finds the dummy asleep ("Sleep tight, Mulvaney"), and walks out into the marsh at dawn, where he holds up Preacher's bread king for the
+   the padlock as Preacher's flushing finally stops far above and Kroll's two a.m. count finds the dummy asleep
+   ("Sleep tight, Mulvaney"), and walks out into the marsh at dawn, where he holds up Preacher's bread king for the
    drone's camera: the white side won.
+
+"Sleep tight, Mulvaney" is a motif: Kroll says it at the door on the first lights out, to the dummy under his torch
+the night of the cut, and once more, faint through the brick, as the padlock drops ("Sleep tight yourself,
+Sergeant."). Birdie is foreshadowed too: on the first yard visit, about 20 s in, a drone crosses far over the pines
+(`yard_drone`, the marsh ending's sheet run by `move_object`), and Preacher in the next cage: "Hear that, son?
+Patient boy." Asked "What's the plan?" through the pipe, Preacher always points at the next real step, Dunleavy's
+debt included (what he's short of, what pays it, where to put it).
 
 ## Characters
 
@@ -48,7 +56,7 @@ Over about four days Gus:
 | Officer Dunleavy | Tired, in debt to Ruiz | The bribe, and Kroll's jab in the showers afterwards |
 | Sergeant Kroll | The night shift | His torch on the dummy, the night of the cut |
 | Ruiz | The bookie in the chow hall | Dunleavy's marker, for a radio that plays |
-| Tank | The biggest man in the chow hall | His cornbread, and a word about Preacher |
+| Tank | The biggest man in the chow hall | His cornbread, and a word about Preacher: passed on in the goodbye ("Tank says thanks. For his first year."), and on the win card |
 
 ## Rooms
 
@@ -103,8 +111,15 @@ mirror down your jumpsuit the morning after it goes missing), Steam Bath (the ri
 
 Score: 34 points for the main steps and a few extra kindnesses. The shortest honest route scores 31: giving Shoes's radio
 to Ruiz instead of back to Shoes costs the stamps' three points, and Gus says so before he hands it over. The win card
-is about people, not points: Preacher is "Abel Tate" there if Gus thanked him by name, Danny's letter if it went, and
-Shoes either playing his saxophone through the night shift or pushing his cart in silence ("I still owe that man a band").
+is about people, not points: Preacher is "Abel Tate" there if Gus thanked him by name, Danny's letter if it went, Tank
+if Gus passed his thanks on, and Shoes either playing his saxophone through the night shift or pushing his cart in
+silence ("I still owe that man a band").
+
+People answer what is held up to them: the likely items have their own lines (the kite and the reply on Preacher, the
+stamps on Ruiz, the radio on Tank and Preacher, the king on Preacher), and every person has an object `fallbacks.use_item`
+line in his own voice for the rest (`PEOPLE_FALLBACKS`). The radio offered to Ruiz by hand asks first, as the talk does.
+If the first morning's yard call comes before the tray is taken, Shoes leaves the cup, spork and foil ("Keep 'em,
+D-14. Nobody counts plastic."), so the first puzzle is never a day away.
 
 ## Look and sound
 
@@ -131,7 +146,8 @@ https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"
 
 Every room has a bed of room sound. Two are built on real CC0 recordings: OwlStorm's cough down the tier at night and
 FartMuffin's chain-link rattle in the yard. The rest, and every effect, is synthesised by `scripts/make_audio.py` with
-`tools/sfx.py`. The music is five cues written as song files in `audio/songs/` and played by AdLib-style FM voices
+`tools/sfx.py`, among them the six o'clock count siren far across the water as the
+game ends (`siren_distant`), a hand on the yard's chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). The music is five cues written as song files in `audio/songs/` and played by AdLib-style FM voices
 (`tools/chiptune.py`).
 
 Voices (Eleven v4, one take per line, cues in `scripts/voice_cues.json`, installed by `scripts/install_voice.py`): Gus is
@@ -159,12 +175,16 @@ in his voice and the decoded kites stay as they are.
 
 ## Proof
 
-- `node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json`: 0 errors, 0 warnings.
+- `node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json --showcase`: 0 errors. Its warnings are accepted
+  owner asks: Tank has no portrait yet, the choice-voice lint (Gus's spoken choices, recorded or to record), unvoiced
+  payoff lines (Ruiz is not cast; the reworded penlight and gate lines wait for takes), and no cover hover loop. The CO is
+  a voice past the detector (`metadata.lint.no_portrait`).
 - The whole game is too big for one soft-lock search, so it is proven in milestones from the `setting.dev_skip`
   shortcuts, in one command: `python3 scripts/make.py prove` (`softlock-search.mjs --milestones`). Each segment runs
   from one shortcut to the state of the next, the last one to the win. The latest table is in `scripts/README.md` →
-  "Proving it can be finished". All six segments are exhaustive with 0 soft-locked (6.26 M states in all, Dec 4 2026,
-  under a 3 M cap per segment): the game is proved finishable from every state the player can reach. Before Preacher's answer the shower block's makings stay put
+  "Proving it can be finished". All six segments are exhaustive with 0 soft-locked (Dec 6 2026: 5.85 M, 5.86 M,
+  5.98 M, 2.68 M, 206 k and 76 k states, 20.6 M in all, about 2.5 hours under an 8 M cap per segment, a 6 GB heap,
+  `--jobs 2`): the game is proved finishable from every state the player can reach. Before Preacher's answer the shower block's makings stay put
   (the soap, the hair and the mirror: "no use for one. Yet."), which keeps those segments smaller and the plan clearer.
 - The playthrough (`python3 scripts/make.py play`) plays the whole route from the first line to the win through the
   real game with no route errors, waiting through every line the player must hear.
@@ -174,8 +194,8 @@ in his voice and the decoded kites stay as they are.
 All the art is in, the marsh ending included. The script has had a three-lens audit (story, every line, text against
 logic) and five rounds of the six-persona review panel (results in `reviews/blackmarsh/`, live on the Adventure Progress
 dashboard). Open, all with the owner: voices for the rooms outside the cell, the shower guards and Dunleavy seen from
-behind, real recordings for the synthesised effects. `setting.dev_skip` stays for the proof; `pack-scenario.mjs` leaves
-it out of the package.
+behind, real recordings for the synthesised effects. `setting.dev_skip` holds the milestones: the proof and the passwords
+start there, so it stays; `pack-scenario.mjs` leaves the buttons out of the package and copies each password's state in.
 
 The art and sound runbook, with every Gemini prompt that made these pictures, is kept as a doc for the owner:
 https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN (history; this package doesn't need it).

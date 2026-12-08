@@ -3,7 +3,7 @@
 | File | Source | Licence |
 | --- | --- | --- |
 | `ambient_cell_night.mp3` (the coughs) | "Cough (3)" by OwlStorm, https://freesound.org/s/151217/ (original in `source/cough_owlstorm_151217.wav`) | CC0 |
-| `ambient_yard.mp3` (the fence rattling) | "shaking chain link fence vibration" by FartMuffin, https://freesound.org/s/571421/ (original in `source/fence_rattle_fartmuffin_571421.mp3`; the first 3 seconds are used) | CC0 |
+| `ambient_yard.mp3` (the fence rattling), `fence_rattle.mp3` | "shaking chain link fence vibration" by FartMuffin, https://freesound.org/s/571421/ (original in `source/fence_rattle_fartmuffin_571421.mp3`; the first 3 seconds are used) | CC0 |
 | `voice/*.mp3` (the cast's lines) | Generated with ElevenLabs (elevenlabs.io), Eleven v4, on a paid plan: Gus in the voice "Jerry B.", Preacher (Abel Tate) in "Brother Wayne Hudson", Dunleavy in "Rory - New England Male", Kroll in "Admiral Action - Military Man", Shoes in "Nate". One take per line; raw takes in `voice/source/`, prompts and acting cues in `scripts/voice_cues.json`, built by `scripts/install_voice.py` (trimmed, -16 LUFS; Preacher's pipe treatment added there) | ElevenLabs paid-plan commercial licence |
 
 Everything else is a synthesised stand-in made by `scripts/make_audio.py`: the room tone, wind, hum, drips, steam and

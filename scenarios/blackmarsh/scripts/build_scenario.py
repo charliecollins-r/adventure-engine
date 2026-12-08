@@ -207,6 +207,7 @@ def get_up(then=()):
 WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
     IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
     SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
+    SF("heard_sleep_tight"),   # Kroll's "Sleep tight" at the door is the first lights out's only (LIGHTS_OUT)
     VIEW("cell"),
     # caught with the mirror on him: the shakedown comes first, one line, and the death card follows straight on
     IF([F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")],
@@ -217,11 +218,15 @@ WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedul
 # matter in the morning are put back, so a day's leftovers never split the rest of it in two (the soft-lock proof
 # counts every combination of flags; this halves it more than once). ate_chow likewise only matters in the evening,
 # and at lights out the door is done for the day whether he went out or not (went_out).
+SLEEP_TIGHT = "\"Sleep tight, Mulvaney.\""   # Kroll's words: the first lights out, the torch on the dummy, the gate (one clip)
 MORNING_OVER = [SS("tray", "eaten"), SF("slip_day", "old"), SF("shoes_paying", "false")]
 LIGHTS_OUT = [
     *DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
     VIEW("cell_night"), LIE,   # the room comes up with him already lying there
     M("Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."),
+    # the first night, Kroll passes the door with the words he says at the end (the motif: the torch on the bunk, the gate)
+    # (the flag is set at the next wake, WAKE: a deed beside the line would run before the talk reads it)
+    IF([NF("heard_sleep_tight")], [M(SLEEP_TIGHT, sfx="kroll_round", speaker="Kroll")]),
     IF([F("mirror_taken"), NF("shakedown_done")], [
         M("Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.")]),
 ]
@@ -350,7 +355,7 @@ def into_the_wall(verbs, when=()):
 
 # ── the tunnel lights up ──
 def light_up():
-    return [M("Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."),
+    return [M("Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left one a rusted valve wheel stencilled BOILER RETURN. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."),
             SF("chase_lit"), SCORE("lit", 1), VIEW("chase")]
 
 def wet_fingers_warning(spork):
@@ -362,7 +367,6 @@ def wet_fingers_warning(spork):
 # with the dummy in the bunk it takes the light while Gus kneels in the dark beside the bowl (the picture matches the
 # words: the panel's round 8); without it, the line still warns him to cover the bunk. A beat of the saw's sequence,
 # after its lines, so the saw pose has ended before he moves.
-SLEEP_TIGHT = "\"Sleep tight, Mulvaney.\""
 def kroll_torch():
     return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(
         BEAT_(SOUND("kroll_round"), SHOW("kroll_face"),
@@ -485,7 +489,7 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("use_item", pose("gus_slot", 3) + shoes_return(), item="fixed_radio"),
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\"", sfx="slot_clank"), item="broken_radio"),
     I("use_item", [M("\"Getting there? It still don't play.\"", sfx="slot_clank"), M("That snapped tab, then.")], item="cleaned_radio"),
-    I("hand", M("I wave. He waves back with a ladle.")),
+    I("hand", M("I wave. He waves back with a ladle.", sfx="pipe_knock")),   # his ladle taps the glass
 ], visible=True, color=PERSON, sprite=sp("face_shoes", 5, 47, 10, 2, hit_min=60), walk_to=AT_DOOR,
     visible_when=[NOT_PAY_DUE]))   # Dunleavy's face takes the window while he's due to be paid (dunleavy_waiting)
 
@@ -816,6 +820,19 @@ add(obj("grille_hole", "Hole in the Wall", "A black square into the crawlspace."
     I("talk", M("\"Anybody down there?\" Just the river, very far off.")),
 ], visible=False, color=NAV, sprite=sp("grille_open", 440, 284, scale=0.5, filter="none"), walk_to=AT_GRILLE))
 
+def goodbye_choices():
+    """Gus's goodbye to Preacher (Grille's off): the two answers, offered again after Tank's thanks is passed on."""
+    return [
+        CH("\"Come with me.\"", [
+            BEAT(M("\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\""), 1.3, "cough_pipe"),
+            M("\"...Go on. Tell the river I said hello.\"", sfx="flush")]),
+        CH("\"Thank you, Preacher.\"", [
+            SF("called_abel"),
+            M("\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\""),
+            BEAT(M("\"Go on.\""), 1.2),
+            M("\"Tell the river I said hello.\"", sfx="flush")]),
+    ]
+
 def stand_up(choice):
     """A dialogue answer that ends the kneeling-at-the-bowl pose."""
     choice["then"] = [HIDE("gus_kneel_talk"), STOP_HIDING] + choice["then"]
@@ -848,15 +865,14 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
             BEAT(M("\"Then what are you still doing talking to a toilet, son?\""), 1.6, "cough_pipe"),
             SF("goodbye_said"),
             DLG("Thirty-one years on the other end of that pipe. I owe him more than a goodbye.", [
-                CH("\"Come with me.\"", [
-                    BEAT(M("\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\""), 1.3, "cough_pipe"),
-                    M("\"...Go on. Tell the river I said hello.\"", sfx="flush")]),
-                CH("\"Thank you, Preacher.\"", [
-                    SF("called_abel"),
-                    M("\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\""),
-                    BEAT(M("\"Go on.\""), 1.2),
-                    M("\"Tell the river I said hello.\"", sfx="flush")]),
-            ])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
+                CH("Tank says thanks. For his first year.", [
+                    SF("thanks_passed"),
+                    M("\"That boy. Ate my cornbread for twelve months.\"", speaker="Preacher"),
+                    M("A pause down the pipe.", sfx="cough_pipe"),
+                    M("\"Tell him... no. He knows.\"", speaker="Preacher"),
+                    DLG("Thirty-one years on the other end of that pipe. I owe him more than a goodbye.", goodbye_choices())],
+                   [F("tank_fed"), NF("thanks_passed")]),
+                *goodbye_choices()])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
         # two choices with the same words, one talk each (a talk's branch says one voiced line at most): the first
         # time he asks, the white king too
         CH("Cover me tonight. I'm cutting the grille.", [
@@ -877,8 +893,14 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
             ([F("kite_received"), NF("kite_read")], [M("\"Read my kite against the Good Book. Chapter, verse, word. You got time.\"")]),
             ([F("kite_received"), F("kite_read"), NF("order_sent")], [M("\"Write what you need, son. Know what's in your way first, and what's under it. And a man can borrow a pencil, if he's friendly with the cart.\"")]),
             ([F("kite_received"), F("kite_read"), F("order_sent"), NF("reply_read")], [M("\"My answer's in numbers, same as before. Count careful.\"")]),
-            ([F("kite_received"), F("kite_read"), F("order_sent"), F("reply_read"), NF("bribed")], [M("\"Dunleavy looks away for a living, son. Find out what he's short of. Guards gossip in the showers like old women.\"")]),
-            ([F("kite_received"), F("kite_read"), F("order_sent"), F("reply_read"), F("bribed"), NF("sock_got")], [M("\"Birdie's patient. That camera's lazy. And you're the clever one, son.\"")]),
+            # Dunleavy: what he's short of, then what pays it, then where to put it (PAY_WITH: what the game takes)
+            ([F("kite_received"), F("kite_read"), F("order_sent"), F("reply_read"), NF("bribed"), NF("knows_debt"), NOT(PAY_WITH)], [M("\"Dunleavy looks away for a living, son. Find out what he's short of. Guards gossip in the showers like old women.\"")]),
+            ([F("kite_received"), F("kite_read"), F("order_sent"), F("reply_read"), NF("bribed"), F("knows_debt"), NOT(PAY_WITH)],
+             [M("\"Three hundred to Ruiz, and Friday coming. A scared man takes stamps or music, son. Find him one or the other.\"", speaker="Preacher")]),
+            ([F("kite_received"), F("kite_read"), F("order_sent"), F("reply_read"), NF("bribed"), PAY_WITH],
+             [M("\"Then put it in his hand on a yard morning. A paid man smokes slow.\"", speaker="Preacher")]),
+            ([F("kite_received"), F("kite_read"), F("order_sent"), F("reply_read"), F("bribed"), NF("sock_got")],
+             [M("\"Yard. Sun. That mirror. Mind the lazy eye on the pole.\"", speaker="Preacher")]),
             ([F("kite_received"), F("kite_read"), F("order_sent"), F("reply_read"), F("bribed"), F("sock_got")], [
                 M("\"You got the sock? Then it's a matter of nerve, son. And me, flushing like a fool. And when you're down there: left. Always left.\""),
                 M("\"I stoked that boiler house as a trusty, years back. They never shut the right side off. Too cheap, and too scared.\"")]))],
@@ -897,6 +919,9 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     I("use_item", M("It's already dry."), item="styrofoam_cup"),
     I("use_item", M("I am not flushing my only roll of toilet paper. It has a destiny."), item="toilet_paper"),
     I("use_item", M("Down the pipe? Preacher said the line, and he'd know."), item="order_kite"),
+    I("use_item", M("\"That's my own hand, son. You've got the Good Book. Count.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="kite"),
+    I("use_item", M("\"A preacher starts at the beginning, son.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="reply_kite"),
+    I("use_item", M("\"Not yet. Hold it up when you're out.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="white_king"),
 ], state="full", walk_to=(560, 612, "right")))
 
 add(obj("sink", "Sink", "The little steel sink on top of the toilet unit.", 604, 326, 74, 44, [
@@ -1109,6 +1134,11 @@ add(obj("sock_on_roof", "Sock", "A knotted grey sock on the mesh roof.", 465, 77
     I("use_item", M("I can't reach it with a spork. If I tied it to a line, though..."), item="bent_spork"),
 ], visible=False, color=ITEMC, walk_to=UNDER_ROOF, sprite=sp("sock_on_roof", 29, 27)))
 
+# far over the treeline, right to left, dipping behind the pines (bottom centre, 960x720); the marsh ending's drone sheet
+DRONE_GLIMPSE = [(560, 196), (330, 206), (240, 226)]
+add(obj("yard_drone", "Drone", "Something small and black, far over the pines.", 790, 200, 84, 35, [], visible=False, color=PERSON,
+        sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
+
 def yard_preacher_dlg(prompt):
     return DLG(prompt, speaker="Preacher", choices=[
         CH("Tell me about the camera.", [M("\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\"")]),
@@ -1119,11 +1149,15 @@ def yard_preacher_dlg(prompt):
 add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 881, 586.7, 150, 400, [
     I("look", M("Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."), [F("met_preacher")]),
     I("look", M("An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.")),
-    I("hand", M("I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.")),
+    I("hand", M("I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.", sfx="fence_rattle")),
     I("talk", M("\"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\"", speaker="Preacher"), [NF("met_preacher")]),
     I("talk", [SF("yard_met"), yard_preacher_dlg("\"So that's the face that goes with the voice.\"")], [NF("yard_met")]),
     I("talk", yard_preacher_dlg("\"Son.\"")),
     I("use_item", M("\"Not at me, son. At the trees. And not while that thing's looking.\"", speaker="Preacher"), item="steel_mirror"),
+    I("use_item", M("\"That's my own hand, son. You've got the Good Book. Count.\"", speaker="Preacher"), [F("met_preacher")], item="kite"),
+    I("use_item", M("\"A preacher starts at the beginning, son.\"", speaker="Preacher"), [F("met_preacher")], item="reply_kite"),
+    I("use_item", M("\"Not yet. Hold it up when you're out.\"", speaker="Preacher"), [F("met_preacher")], item="white_king"),
+    I("use_item", M("\"Pretty. That's Shoes's, ain't it?\"", speaker="Preacher"), [F("met_preacher")], item="fixed_radio"),
 ], color=PERSON, sprite=sp("preacher", 41, 108, 13, 1.5)))
 
 add(obj("yard_drain", "Drain Grate", "A small iron drain in the cage floor.", 440, 606, 87, 52, [
@@ -1146,9 +1180,16 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
 
 V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",
-     "dandelion", "basketball", "sock_on_roof", "gus_mirror", "gus_hook", "drone_flyin"],
+     "dandelion", "basketball", "sock_on_roof", "gus_mirror", "gus_hook", "drone_flyin", "yard_drone"],
     on_enter=[IF([F("bribed"), F("order_sent"), NF("sock_got")], [SOUND("padlock_snap"), DELAY(0.6, [SOUND("lighter")]), DELAY(1.6, [M("\"Twenty minutes. I smoke slow.\"", speaker="Dunleavy")])],
-                 [M("Dunleavy locks the gate behind me and leans on the fence outside, watching.")])],
+                 [M("Dunleavy locks the gate behind me and leans on the fence outside, watching.")]),
+              # the first visit, about 20 s in: Birdie's drone crosses far over the treeline (foreshadowing the drop)
+              # (a plain delay, not a chained one: it only ever shows and moves the drone, and only if he's still out here;
+              # the flag is read nowhere else, so the proof folds it: a first-time line)
+              IF([NF("drone_glimpsed")], [SF("drone_glimpsed"), DELAY(20, [IF([INV("yard")], [
+                  SHOW("yard_drone"), MOVE_OBJ("yard_drone", DRONE_GLIMPSE, 6.5, facing="left", hide_at_end=True, fade_out=0.8),
+                  M("A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.", sfx="drone_buzz"),
+                  M("\"Hear that, son? Patient boy.\"", speaker="Preacher")])])])],
     hints=[
     H("Fresh air. Preacher's in the next cage; talk to him. And watch that camera."),
     H("Nobody outside knows to look for you yet. Get word to Preacher first.", [NF("order_sent")]),
@@ -1182,6 +1223,7 @@ add(obj("shower_bars", "Bars", "The stall's barred door, and the guards outside.
         CH("Not yet.", [M("\"Two minutes. Wash, don't talk.\"", speaker="Kroll")]),
     ])), "talk", "move"),
     *[I("use_item", M("With Kroll standing right beside him? Not a chance."), item=x) for x in ("stamp_book", "ruiz_marker")],
+    bend_spork("I jam the handle between two bars and lean."),
 ], color=NAV, label="Bars (back)"))
 
 add(obj("shower_head", "Shower", "A push-button shower head.", 430, 80, 100, 300, [
@@ -1191,6 +1233,7 @@ add(obj("shower_head", "Shower", "A push-button shower head.", 430, 80, 100, 300
 ]))
 
 add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
+    bend_spork("I jam the handle in the drain grate and lean."),
     I("look", M("A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the colour of mine."), [NF("hair_taken")]),
     I("look", M("A drain. Clean, now. You're welcome, Blackmarsh.")),
     # before Preacher's answer Gus has no plan, so he leaves the shower block's makings where they are (it keeps the
@@ -1226,7 +1269,8 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
     I("hand", M("One screw holds it. My fingernails won't turn it. I need something flat and stiff.")),
     I("talk", M("\"Mirror, mirror, on the wall...\" It wobbles. That's as far as it gets.")),
     I("use_item", M("The spork's too flimsy straight. If it were folded double, it'd make a decent screwdriver."), item="spork"),
-    *[I("use_item", M("That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet."),
+    *[I("use_item", [M("That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet."),
+                     M("Once Preacher's told me what he has in mind, it'll still be hanging here next shower day.")],
         [NF("reply_read")], item=x) for x in ("bent_spork", "hook_line")],
     *[I("use_item", [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
                      M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."),
@@ -1285,6 +1329,7 @@ def win_card():
         {"when": [F("called_abel")], "text": "Abel Tate won" + WIN_TAIL},
         {"when": [NF("called_abel")], "text": "Preacher won" + WIN_TAIL},
         {"when": [F("letter_sent")], "text": "Danny's letter went out in the morning mail."},
+        {"when": [F("thanks_passed")], "text": "In the chow hall, Tank never got Preacher's answer. He already knew."},
         {"when": [F("radio_returned")], "text": "On D-tier, a tinny saxophone played Shoes through the night shift."},
         {"when": [NF("radio_returned")], "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."},
     ], **({"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
@@ -1295,7 +1340,8 @@ LINE_OUT = M("I crawl out of the outfall pipe into the reeds and the cold. The s
 KING_LINE = M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.")
 LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.")
 BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.")
-SIREN_LINE = M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.")
+SIREN_LINE = M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+               sfx="siren_distant")   # make_audio.py: a distant two-tone wail with a long tail
 def read_s(m):   # the engine's reading time for an unvoiced line (lineReadingSeconds in ScenarioEngine.ts)
     return min(14, 1.2 + len(m["text"]) * 0.07)
 def in_turn(lines, last):
@@ -1323,6 +1369,8 @@ DRONE_LOOP = [(560, 150), (610, 128), (715, 118), (820, 130), (865, 160), (815, 
 ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH else []), LINE_OUT),
                     BEAT_(*LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
 AT_GATE = (330, 606, "up")
+GATE_BREATH = ("Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out."
+               " I don't look back. I look back anyway.")
 # through the gate, then into the dark: the walk's own `then`, so it stays in step if the walk's seconds change
 ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2]), [336, 592], [342, 578]], "seconds": 1.3, "sprite_set": "walk", "facing": "up",
            "then": [START_HIDING, SF("escaped"), DELAY(1.1, ([VIEW("marsh")] if MARSH else []) + ESCAPE_LINES)]}]
@@ -1364,6 +1412,9 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
     # Under the valve's roar the saw goes unheard; without it, one warning stroke, then the death.
     I("use_item", [M("The blade bites into rust. Ten minutes, and the padlock's shackle drops into the dark with a clank. The gate groans open."),
                    SS("left_gate", "open"), SHOW("gate_open"), SCORE("padlock", 1),
+                   # a breath before the marsh: Preacher's flushing stops; then Kroll, far above, finds the dummy
+                   M(GATE_BREATH),
+                   M("Far up the crawlspace, faint through the brick, Kroll's keys stop at D-14. His torch finds the hair from the drain."),
                    M(SLEEP_TIGHT, sfx="kroll_round", speaker="Kroll"), M("\"Sleep tight yourself, Sergeant.\"", speaker="Gus")],
       [ST("left_gate", "locked"), F("chase_cover")], item="wrapped_blade"),
     I("use_item", [M("The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.", sfx="saw_rasp"),
@@ -1437,7 +1488,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
 
 add(obj("serving_line", "Serving Line", "The steam table, and Shoes behind it.", 331, 298, 412, 204, [
     I("look", M("The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.")),
-    I("hand", M("I take a tray. Chili mac. It's mostly mac. The chili is a rumour.")),
+    I("hand", M("I take a tray. Chili mac. It's mostly mac. The chili is a rumour.", sfx="tray_clank")),
     I("talk", RANDOM(
         "Shoes: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
         "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
@@ -1473,11 +1524,14 @@ add(obj("left_table", "Steel Table", "A steel table bolted to the floor.", 0, 51
 
 add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 113, [
     I("look", M("Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.")),
-    I("hand", M("I am not touching Tank. Nobody touches Tank.")),
-    I("talk", [M("\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank"), SF("tank_told")], [F("tank_fed"), NF("tank_told")]),
+    I("hand", M("I am not touching Tank. Nobody touches Tank.", sfx="tray_clank")),
+    I("use_item", M("Tank looks at it, looks at me, goes back to his cornbread."), item="fixed_radio"),   # his spoon comes down on the tray: a warning
     I("talk", M("Tank nods. We're square."), [F("tank_fed")]),
     I("talk", DLG("\"That your cornbread?\"", [
-        CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."), SF("tank_fed")]),
+        # his word about Preacher comes with the cornbread (Preacher's goodbye offers Tank's thanks on tank_fed alone,
+        # so the proof carries one bit for Tank, not two)
+        CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."), SF("tank_fed"),
+                                             M("\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank")]),
         # the near miss: Tank gets up (tank_stand, below) and stays on his feet, glaring, until Gus leaves the hall
         CH("\"Get your own.\"", [SF("tank_standing"), M("\"...Kidding. Obviously.\"", speaker="Gus"), DELAY(0.1, [M("\"Next time, new man.\"", speaker="Tank")]),
                                   SF("tank_warned")], [NF("tank_warned")]),
@@ -1495,15 +1549,19 @@ def ruiz_takes_radio():
             M("\"Dunleavy's marker. Paid in full. Tell him who paid it.\"", sfx="paper_tear", speaker="Ruiz"),
             REM("fixed_radio"), ADD("ruiz_marker"), SF("marker_given")]
 
+def ruiz_radio_confirm():
+    """Giving Ruiz the radio costs Shoes his (and the stamps' points): asked first, by talk or by hand."""
+    return DLG("Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?", [
+        CH("Give Ruiz the radio.", ruiz_takes_radio()),
+        CH("Not yet. Shoes first, maybe.", [M("I keep the radio in my pocket. Ruiz doesn't even look up.")])])
+
 def ruiz_choices():
     return [
         CH("\"Any of the guards on your books?\"", [M("\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"", speaker="Ruiz"), SF("knows_debt"), SCORE("debt", 2)], [NF("knows_debt")]),
         CH("\"What would it take to clear Dunleavy's marker?\"", [M("\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"", speaker="Ruiz"),
                                                                  M("\"What Dunleavy does then is between him and his conscience. And you.\"", speaker="Ruiz")], [F("knows_debt"), NF("marker_given")]),
         # the trade costs Shoes his radio (and the stamps' three points): Gus says so before it's done, so it's a choice
-        CH("\"Here. It plays.\"", [DLG("Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?", [
-            CH("Give Ruiz the radio.", ruiz_takes_radio()),
-            CH("Not yet. Shoes first, maybe.", [M("I keep the radio in my pocket. Ruiz doesn't even look up.")])])], [HAS("fixed_radio"), NF("marker_given")]),
+        CH("\"Here. It plays.\"", [ruiz_radio_confirm()], [HAS("fixed_radio"), NF("marker_given")]),
         CH("\"Heard anything about birds over the yard?\"", [M("\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"", speaker="Ruiz")]),
         CH("\"Never mind.\"", [M("\"Mm.\"", speaker="Ruiz")]),
     ]
@@ -1515,7 +1573,8 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),
     I("talk", DLG("\"Our business is done, D-14. Enjoy your evening.\"", ruiz_choices()[3:]), [F("marker_given")]),
     I("talk", DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())),
-    I("use_item", ruiz_takes_radio(), [NF("marker_given")], item="fixed_radio"),
+    I("use_item", ruiz_radio_confirm(), [NF("marker_given")], item="fixed_radio"),
+    I("use_item", M("\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"", speaker="Ruiz"), item="stamp_book"),
 ], color=PERSON, sprite=sp("chow_ruiz", 64, 58), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
 # Their shins and sandals under the tables (build_props.py seated_legs), so they read as sitting, not as busts on the
 # table top (owner, Dec 5 2026); shown with the man (visible_with), answering like him
@@ -1548,7 +1607,8 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",
                   "character": {"x": 718, "y": 640, "facing": "up", "sprite_set": "idle"}, "objects": ["gus_king", "marsh_drone"], "hints": [],
-                  "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24}}
+                  "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24},
+                  "sprite_filter": "brightness(0.72) saturate(0.8) sepia(0.25)"}   # first light: the sprites as dim and warm as the dawn
 views = [V[v] for v in ("cell", "cell_night", "yard", "showers", "chase_dark", "chow_hall", "chase") + (("marsh",) if MARSH else ())]
 
 
@@ -1614,7 +1674,7 @@ flags = {f: "false" for f in ["eyes_shut", "shoes_paying", "went_out", "cover", 
          "radio_given", "radio_returned", "knows_debt", "bribed", "signal_sent", "drone_dropped", "sock_got", "tray_kept", "thread_taken",
          "strip_taken", "soap_taken", "pawn_taken", "hair_taken", "mirror_taken", "chase_lit"]}
 flags.update(DAY.flags())   # time and sched (went_out and cover are already in, false)
-flags.update({f: "false" for f in ("yard_met", "crawl_warned", "tank_warned", "escaped", "tank_told", "shoes_heard", "shoes_bye")})
+flags.update({f: "false" for f in ("yard_met", "crawl_warned", "tank_warned", "escaped", "shoes_heard", "shoes_bye")})
 flags.update({"chow_privilege": "false", "chow_left": "3", "ate_chow": "false", "spoon_gone": "false", "tank_fed": "false", "marker_given": "false"})
 flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made")})
 flags.update({f: "false" for f in ("kroll_jab_warned", "reply_book", "padlock_warned", "chase_cover", "called_abel")})
@@ -1770,19 +1830,19 @@ add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 138, 280, an
 # the drone flies in from the treeline, hovers, drops the sock and leaves (32 frames at 8 fps, one-shot)
 add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
     I("look", M("A black quadcopter, buzzing like a wasp. Birdie's bird.")),
-    I("hand", M("Gone before I can even reach up.")),
+    I("hand", M("Gone before I can even reach up.", sfx="drone_buzz")),
     I("talk", M("\"Thank you!\" I whisper. It's already going.")),
 ], visible=False, color=PERSON,
         sprite=sp("drone_flyin", 325, 100, 32, 8, loop=False)))
 # Dunleavy and Kroll outside the bars, each his own sprite, idle loop and hotspot (build_props.py shower_guards; owner,
 # Dec 5 2026), grown men at Gus's size or bigger (Dec 7 2026: Dunleavy 125 game px,
 # Kroll 133 on his own sheet, Gus 120): a Look names the one you clicked; everything else answers like the bars (Hand/Talk: "Done?")
-add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 864, 712, 84, 333, [
+add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 830, 712, 84, 333, [
     I("look", M("Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might."), [F("knows_debt"), NF("bribed")]),
     I("look", M("Dunleavy, looking rested. Paid men sleep."), [F("bribed")]),
     *answers_like("shower_bars"),
 ], color=PERSON, sprite=sp("shower_dunleavy", 56, 125, 20, 2)))
-add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 926, 704, 64, 355, [
+add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 892, 704, 64, 355, [
     I("look", M("Kroll, tapping his baton on his palm, staring at me like I owe him money."), [F("knows_debt")]),
     *answers_like("shower_bars"),
 ], color=PERSON, sprite=sp("shower_kroll", 34, 133, 20, 2)))
@@ -1808,7 +1868,9 @@ LIGHT = {
     "cell_night": {"lights": [L(0.39, 0.25, 0.1, (170, 200, 255), 0.26, 0.11, 0.35),                         # floodlight in the slit, clouds across it
                               L(0.48, 0.8, 0.3, (150, 180, 255), 0.16, 0.09, 0.45, 2.0),                    # its stripe on the floor
                               L(0.885, 0.865, 0.09, (255, 214, 130), 0.3, 0.33, 0.65, 0.5),                 # the yellow line under the door: the tier lamp, people passing
-                              L(0.876, 0.31, 0.05, (205, 222, 255), 0.26, 0.8, 0.55, 1.2)]},                # the tier's night lamp buzzing in the door slit
+                              L(0.876, 0.31, 0.05, (205, 222, 255), 0.26, 0.8, 0.55, 1.2),                  # the tier's night lamp buzzing in the door slit
+                              L(0.62, 0.46, 0.11, (160, 190, 255), 0.13, 0.07, 0.25, 0.9),                  # floodlight spill on the shelf and the sink
+                              L(0.5, 0.65, 0.09, (150, 180, 255), 0.12, 0.06, 0.3, 2.6)]},                  # and on the grille at the foot of the wall
     "yard": {"lights": [L(0.5, 0.08, 0.5, (255, 246, 215), 0.1, 0.05, 0.3),                                 # overcast sun, clouds passing
                         L(0.5, 0.32, 0.25, (230, 240, 210), 0.06, 0.09, 0.4, 1.5)]},
     "showers": {"lights": [L(0.5, 0.3, 0.35, (230, 240, 255), 0.14, 0.18, 0.45),                            # steam rolling
@@ -1946,7 +2008,7 @@ scenario = {
         # before you start anything"; the engine keeps the HUD, tips and clicks away during the hold), then the cell fades
         # up over 4 s (the owner found the quick fade abrupt) as Gus's first line starts (the opening's sequence, below)
         "wake": {"hold_seconds": WAKE_HOLD, "fade_seconds": 4.0},
-        # TEMPORARY testing shortcuts (remove before release); the soft-lock proof starts from them
+        # milestones: the proof and the passwords start here; keep them (setting.passwords builds on them, scripts/passwords.py)
         # drop day with Dunleavy already paid: the stamps (the radio back to Shoes) and Ruiz's marker (the radio to Ruiz) both
         # end in "bribed", so the milestone holds on either route (a shortcut holding the stamps made every Ruiz state look stuck)
         "dev_skip": [{"label": "Skip: drop day, Dunleavy paid", "effects": [
@@ -2028,13 +2090,17 @@ scenario = {
     "combinations": combinations,
     "objects": objects,
     # The first morning, if he hasn't gone out yet: Dunleavy stops at the door and says the door is how you leave.
-    # 70 s in, so a new player has time to look around and take the tray first; Shoes takes the tray when Dunleavy comes
-    # (a new tray comes every morning, so nothing is lost for good)
+    # 70 s in, so a new player has time to look around and take the tray first; Shoes takes the tray when Dunleavy comes,
+    # and if it was never taken he leaves the cup, spork and foil (the cup bails the bowl: the first puzzle)
     # (not while he's kneeling or lying down; a line still being said finishes first: lines wait their turn)
     "events": [{"id": "yard_call", "one_shot": True, "trigger": ALL(
         {"type": "time_after", "seconds": 70}, {"type": "time_before", "seconds": 900}, INV("cell"), MORNING, YARD_DAY, NOT_OUT,
         {"type": "not_hiding"}),
-        "effects": [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank")]),
+        "effects": [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank"),
+                    # what the tray gives (its first Hand), so a player who looked around first loses nothing
+                    IF([NF("tray_kept")], [ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"),
+                        M("Shoes slides the cup and spork back through the slot."),
+                        M("\"Keep 'em, D-14. Nobody counts plastic.\"", speaker="Shoes")])]),
                     HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("kroll_round"),
                     M("\"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\"",
                       speaker="Dunleavy"),
@@ -2090,7 +2156,7 @@ scenario["setting"]["sounds"] = {
     "item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "score": "audio/score.mp3", "death": "audio/death.mp3", "win": "audio/win_applause.mp3",
     **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "cough_pipe", "saw_rasp", "drone_buzz",
                                       "camera_servo", "padlock_snap", "kroll_round", "door_clunk", "valve_roar",
-                                      "radio_sax", "cuffs", "lighter", "paper_tear")}}
+                                      "radio_sax", "cuffs", "lighter", "paper_tear", "fence_rattle", "tray_clank", "siren_distant")}}
 
 # Effects are sfx= tags on the lines that make them. These sounds belong to a thing appearing instead:
 # breakfast clanks through the slot whenever the tray comes back; the padlock snaps as the gate swings open.
@@ -2354,8 +2420,41 @@ def _scores(node, out):
     return out
 _total = sum(_scores(scenario, {}).values())
 assert scenario["setting"]["max_score"] == _total, f"max_score {scenario['setting']['max_score']} != the points on offer, {_total}"
+# People answer what's held up to them in their own voice (object fallbacks: an item nobody wrote a line for)
+_KROLL = {"use_item": ["Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""],
+          "hand": ["I keep my hands where Kroll can see them. It's the only thing he likes about me."]}
+_DUNLEAVY = {"use_item": ["Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""],
+             "hand": ["Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""]}
+_SHOES = {"use_item": ["Shoes squints at the {item}. \"Can't eat it, can't play it. Keep it, D-14.\""]}
+_PREACHER = {"use_item": ["\"A {item}? Son, I've had thirty-one years to want things. That ain't one of them.\""]}
+_TANK = {"use_item": ["Tank looks at the {item}. Then at me. Then back at his cornbread. The cornbread wins."]}
+_RUIZ = {"use_item": ["Ruiz doesn't look up from his notebook. \"A {item} is not music, D-14.\""]}
+_CO = {"use_item": ["The CO taps his wand on his palm. \"Whatever that {item} is, it goes back to your cell with you.\""]}
+PEOPLE_FALLBACKS = {
+    **{o: _KROLL for o in ("kroll_body", "kroll_face", "kroll_day_face", "shower_kroll")},
+    **{o: _DUNLEAVY for o in ("dunleavy_body", "dunleavy_face", "dunleavy_waiting", "dunleavy_waiting_body", "dunleavy_smoke", "shower_dunleavy")},
+    **{o: _SHOES for o in ("shoes_face", "shoes_body", "chow_shoes")},
+    "preacher_yard": _PREACHER,
+    # the pipe is Preacher's phone, but the bowl is a bowl: Gus's own line, whatever the water's doing
+    "toilet": {"use_item": ["Drop the {item} down the bowl? In here the plumbing keeps everything. Including grudges."]},
+    **{o: _TANK for o in ("tank", "tank_stand", "tank_legs")},
+    **{o: _RUIZ for o in ("ruiz", "ruiz_legs")},
+    "chow_guard": _CO,
+    # Preacher's work and his wall
+    "chess_set": {"use_item": ["The {item} on Preacher's board? He'd call it cheating. He'd be right."]},
+    "left_wall": {"use_item": ["I tap the wall with the {item}. Preacher taps back. Neither of us knows what it means."]},
+}
+for _o in objects:
+    if _o["id"] in PEOPLE_FALLBACKS and "fallbacks" not in _o:
+        _o["fallbacks"] = kit.fallback_pools(copy.deepcopy(PEOPLE_FALLBACKS[_o["id"]]), where=_o["id"])
+assert {o["id"] for o in objects} >= set(PEOPLE_FALLBACKS), set(PEOPLE_FALLBACKS) - {o["id"] for o in objects}
+
 # the hero speaks without a frame by design (the player is looking at him)
 scenario["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
+scenario["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed
+scenario["metadata"]["lint"]["hero_talk"] = "owner: no mouth movement, Gus faces camera (Dec 8 2026)"
+# Ruiz is not cast yet (two sample voices wait for the owner's pick): his lines, payoffs included, ship as subtitles
+scenario["metadata"]["lint"]["voice_pending"] = {"Ruiz": "not cast: the owner picks his voice from two samples"}
 # stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
 # he cut behind the bowl (it is in the wall behind him, not under his feet)
 scenario["metadata"]["lint"]["stand_spot"] = {

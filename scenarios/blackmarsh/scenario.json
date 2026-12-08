@@ -37,7 +37,7 @@
         "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
-        "n": "8",
+        "n": "9",
         "label": "review rounds by an AI panel"
       },
       {
@@ -48,8 +48,13 @@
     "made_note": "Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
     "lint": {
       "no_portrait": [
-        "Gus"
+        "Gus",
+        "CO"
       ],
+      "hero_talk": "owner: no mouth movement, Gus faces camera (Dec 8 2026)",
+      "voice_pending": {
+        "Ruiz": "not cast: the owner picks his voice from two samples"
+      },
       "stand_spot": {
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
         "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him"
@@ -4007,7 +4012,10 @@
       "radio_sax": "audio/radio_sax.mp3",
       "cuffs": "audio/cuffs.mp3",
       "lighter": "audio/lighter.mp3",
-      "paper_tear": "audio/paper_tear.mp3"
+      "paper_tear": "audio/paper_tear.mp3",
+      "fence_rattle": "audio/fence_rattle.mp3",
+      "tray_clank": "audio/tray_clank.mp3",
+      "siren_distant": "audio/siren_distant.mp3"
     },
     "pixel_art": {
       "width": 480,
@@ -5427,6 +5435,34 @@
             "pulse_speed": 0.8,
             "pulse_amount": 0.55,
             "phase": 1.2
+          },
+          {
+            "x": 0.62,
+            "y": 0.46,
+            "radius": 0.11,
+            "color": [
+              160,
+              190,
+              255
+            ],
+            "alpha": 0.13,
+            "pulse_speed": 0.07,
+            "pulse_amount": 0.25,
+            "phase": 0.9
+          },
+          {
+            "x": 0.5,
+            "y": 0.65,
+            "radius": 0.09,
+            "color": [
+              150,
+              180,
+              255
+            ],
+            "alpha": 0.12,
+            "pulse_speed": 0.06,
+            "pulse_amount": 0.3,
+            "phase": 2.6
           }
         ]
       },
@@ -5495,6 +5531,34 @@
                 "pulse_speed": 0.8,
                 "pulse_amount": 0.55,
                 "phase": 1.2
+              },
+              {
+                "x": 0.62,
+                "y": 0.46,
+                "radius": 0.11,
+                "color": [
+                  160,
+                  190,
+                  255
+                ],
+                "alpha": 0.13,
+                "pulse_speed": 0.07,
+                "pulse_amount": 0.25,
+                "phase": 0.9
+              },
+              {
+                "x": 0.5,
+                "y": 0.65,
+                "radius": 0.09,
+                "color": [
+                  150,
+                  180,
+                  255
+                ],
+                "alpha": 0.12,
+                "pulse_speed": 0.06,
+                "pulse_amount": 0.3,
+                "phase": 2.6
               },
               {
                 "x": 0.875,
@@ -5577,7 +5641,8 @@
         "sock_on_roof",
         "gus_mirror",
         "gus_hook",
-        "drone_flyin"
+        "drone_flyin",
+        "yard_drone"
       ],
       "on_enter": [
         {
@@ -5632,6 +5697,70 @@
               "type": "message",
               "text": "Dunleavy locks the gate behind me and leans on the fence outside, watching.",
               "voice": "audio/voice/y3_072.mp3"
+            }
+          ]
+        },
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "drone_glimpsed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "drone_glimpsed",
+              "value": "true"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 20,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "yard"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "yard_drone"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "yard_drone",
+                      "path": [
+                        [560, 196],
+                        [330, 206],
+                        [240, 226]
+                      ],
+                      "seconds": 6.5,
+                      "facing": "left",
+                      "hide_at_end": true,
+                      "fade_out": 0.8
+                    },
+                    {
+                      "type": "message",
+                      "text": "A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "drone_buzz"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Hear that, son? Patient boy.\"",
+                      "speaker": "Preacher"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -6515,6 +6644,7 @@
         "zoom": 1.03,
         "seconds": 24
       },
+      "sprite_filter": "brightness(0.72) saturate(0.8) sepia(0.25)",
       "ambient_audio": "audio/ambient_marsh.mp3",
       "music": "audio/music_escape.mp3"
     }
@@ -6552,7 +6682,6 @@
     "crawl_warned": "false",
     "tank_warned": "false",
     "escaped": "false",
-    "tank_told": "false",
     "shoes_heard": "false",
     "shoes_bye": "false",
     "chow_privilege": "false",
@@ -7193,44 +7322,27 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chase_lit",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "lit",
-                      "points": 1
-                    },
-                    {
-                      "type": "set_view",
-                      "view": "chase"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Of course. The penlight.",
-                      "voice": "audio/voice/r_chase_penlight_of_course.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
-                      "voice": "audio/voice/r_chase_hole_1.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "Of course. The penlight.",
+              "voice": "audio/voice/r_chase_penlight_of_course.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left one a rusted valve wheel stencilled BOILER RETURN. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."
+            },
+            {
+              "type": "set_flag",
+              "flag": "chase_lit",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "lit",
+              "points": 1
+            },
+            {
+              "type": "set_view",
+              "view": "chase"
             }
           ]
         },
@@ -13788,6 +13900,10 @@
               "type": "message",
               "text": "I wave. He waves back with a ladle.",
               "voice": "audio/voice/c_shoes_face_11.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "pipe_knock"
             }
           ]
         }
@@ -13868,7 +13984,12 @@
         }
       ],
       "look_range": 180,
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Shoes squints at the {item}. \"Can't eat it, can't play it. Keep it, D-14.\""
+        ]
+      }
     },
     {
       "id": "food_slot",
@@ -16391,7 +16512,12 @@
           "object": "tray",
           "state": "full"
         }
-      ]
+      ],
+      "fallbacks": {
+        "use_item": [
+          "Shoes squints at the {item}. \"Can't eat it, can't play it. Keep it, D-14.\""
+        ]
+      }
     },
     {
       "id": "kroll_body",
@@ -16446,7 +16572,15 @@
           "object": "tray",
           "state": "full"
         }
-      ]
+      ],
+      "fallbacks": {
+        "use_item": [
+          "Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""
+        ],
+        "hand": [
+          "I keep my hands where Kroll can see them. It's the only thing he likes about me."
+        ]
+      }
     },
     {
       "id": "dunleavy_body",
@@ -16501,7 +16635,15 @@
           "object": "tray",
           "state": "full"
         }
-      ]
+      ],
+      "fallbacks": {
+        "use_item": [
+          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+        ],
+        "hand": [
+          "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
+        ]
+      }
     },
     {
       "id": "door_gap",
@@ -17333,6 +17475,11 @@
                           "type": "set_flag",
                           "flag": "ate_chow",
                           "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "heard_sleep_tight",
+                          "value": "true"
                         },
                         {
                           "type": "set_view",
@@ -18727,6 +18874,34 @@
                                   "type": "conditional_effect",
                                   "when": [
                                     {
+                                      "type": "flag_not",
+                                      "flag": "heard_sleep_tight",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Sleep tight, Mulvaney.\"",
+                                      "speaker": "Kroll",
+                                      "voice": "audio/voice/c_vent_grille_23.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "kroll_round"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.5,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
                                       "type": "flag_is",
                                       "flag": "mirror_taken",
                                       "value": "true"
@@ -19080,6 +19255,11 @@
                           "type": "set_flag",
                           "flag": "ate_chow",
                           "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "heard_sleep_tight",
+                          "value": "true"
                         },
                         {
                           "type": "set_view",
@@ -20071,6 +20251,11 @@
                           "value": "false"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "heard_sleep_tight",
+                          "value": "true"
+                        },
+                        {
                           "type": "set_view",
                           "view": "cell"
                         },
@@ -20862,6 +21047,11 @@
                           "value": "false"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "heard_sleep_tight",
+                          "value": "true"
+                        },
+                        {
                           "type": "set_view",
                           "view": "cell"
                         },
@@ -21491,6 +21681,11 @@
                           "type": "set_flag",
                           "flag": "ate_chow",
                           "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "heard_sleep_tight",
+                          "value": "true"
                         },
                         {
                           "type": "set_view",
@@ -22820,6 +23015,34 @@
                                   "type": "conditional_effect",
                                   "when": [
                                     {
+                                      "type": "flag_not",
+                                      "flag": "heard_sleep_tight",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Sleep tight, Mulvaney.\"",
+                                      "speaker": "Kroll",
+                                      "voice": "audio/voice/c_vent_grille_23.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "kroll_round"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.5,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
                                       "type": "flag_is",
                                       "flag": "mirror_taken",
                                       "value": "true"
@@ -23173,6 +23396,11 @@
                           "type": "set_flag",
                           "flag": "ate_chow",
                           "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "heard_sleep_tight",
+                          "value": "true"
                         },
                         {
                           "type": "set_view",
@@ -24162,6 +24390,11 @@
                           "type": "set_flag",
                           "flag": "ate_chow",
                           "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "heard_sleep_tight",
+                          "value": "true"
                         },
                         {
                           "type": "set_view",
@@ -25462,7 +25695,12 @@
           ]
         }
       ],
-      "look_range": 170
+      "look_range": 170,
+      "fallbacks": {
+        "use_item": [
+          "The {item} on Preacher's board? He'd call it cheating. He'd be right."
+        ]
+      }
     },
     {
       "id": "request_form",
@@ -27757,6 +27995,176 @@
                               "prompt": "Thirty-one years on the other end of that pipe. I owe him more than a goodbye.",
                               "choices": [
                                 {
+                                  "label": "Tank says thanks. For his first year.",
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "thanks_passed",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "\"That boy. Ate my cornbread for twelve months.\"",
+                                      "speaker": "Preacher"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "A pause down the pipe."
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "cough_pipe"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "\"Tell him... no. He knows.\"",
+                                      "speaker": "Preacher"
+                                    },
+                                    {
+                                      "type": "show_dialogue",
+                                      "prompt": "Thirty-one years on the other end of that pipe. I owe him more than a goodbye.",
+                                      "choices": [
+                                        {
+                                          "label": "\"Come with me.\"",
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Come with me.\"",
+                                                      "speaker": "Gus",
+                                                      "voice": "audio/voice/ch_pipe_come_with_me.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "play_sound",
+                                                      "sound": "cough_pipe"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 1.3,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\"",
+                                                      "voice": "audio/voice/c_toilet_12.mp3",
+                                                      "speaker": "Preacher"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"...Go on. Tell the river I said hello.\"",
+                                                      "voice": "audio/voice/c_toilet_13.mp3",
+                                                      "speaker": "Preacher"
+                                                    },
+                                                    {
+                                                      "type": "play_sound",
+                                                      "sound": "flush"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "\"Thank you, Preacher.\"",
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Thank you, Preacher.\"",
+                                                      "speaker": "Gus",
+                                                      "voice": "audio/voice/ch_pipe_thank_you_preacher.mp3"
+                                                    },
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "called_abel",
+                                                      "value": "true"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\"",
+                                                      "voice": "audio/voice/c_toilet_14.mp3",
+                                                      "speaker": "Preacher"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 1.7,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Go on.\"",
+                                                      "voice": "audio/voice/c_toilet_14b.mp3",
+                                                      "speaker": "Preacher"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Tell the river I said hello.\"",
+                                                      "voice": "audio/voice/c_toilet_15.mp3",
+                                                      "speaker": "Preacher"
+                                                    },
+                                                    {
+                                                      "type": "play_sound",
+                                                      "sound": "flush"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "tank_fed",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "thanks_passed",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
                                   "label": "\"Come with me.\"",
                                   "then": [
                                     {
@@ -28465,6 +28873,34 @@
                       "type": "flag_not",
                       "flag": "bribed",
                       "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    },
+                    {
+                      "type": "all_of",
+                      "conditions": [
+                        {
+                          "type": "not_has_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "not_has_item",
+                              "item": "stamp_book"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "knows_debt",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -28472,39 +28908,173 @@
                   "label": "What's the plan?",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"What's the plan?\"",
+                      "speaker": "Gus",
+                      "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Three hundred to Ruiz, and Friday coming. A scared man takes stamps or music, son. Find him one or the other.\"",
+                      "speaker": "Preacher"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_received",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "order_sent",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "reply_read",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "bribed",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    },
+                    {
+                      "type": "all_of",
+                      "conditions": [
                         {
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
-                            }
-                          ]
+                          "type": "not_has_item",
+                          "item": "ruiz_marker"
                         },
                         {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
+                          "type": "any_of",
+                          "conditions": [
                             {
-                              "type": "message",
-                              "text": "\"Birdie's patient. That camera's lazy. And you're the clever one, son.\"",
-                              "voice": "audio/voice/c_toilet_24.mp3",
-                              "speaker": "Preacher"
+                              "type": "not_has_item",
+                              "item": "stamp_book"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "knows_debt",
+                              "value": "true"
                             }
                           ]
                         }
-                      ],
-                      "in_view": true
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "What's the plan?",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"What's the plan?\"",
+                      "speaker": "Gus",
+                      "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Then put it in his hand on a yard morning. A paid man smokes slow.\"",
+                      "speaker": "Preacher"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_received",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "order_sent",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "reply_read",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "bribed",
+                      "value": "true"
+                    },
+                    {
+                      "type": "any_of",
+                      "conditions": [
+                        {
+                          "type": "has_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "all_of",
+                          "conditions": [
+                            {
+                              "type": "has_item",
+                              "item": "stamp_book"
+                            },
+                            {
+                              "type": "flag_is",
+                              "flag": "knows_debt",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "What's the plan?",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"What's the plan?\"",
+                      "speaker": "Gus",
+                      "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Yard. Sun. That mirror. Mind the lazy eye on the pole.\"",
+                      "speaker": "Preacher"
                     }
                   ],
                   "when": [
@@ -28960,12 +29530,86 @@
               "voice": "audio/voice/c_toilet_35.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kite",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toilet",
+              "state": "dry"
+            },
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"That's my own hand, son. You've got the Good Book. Count.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "reply_kite",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toilet",
+              "state": "dry"
+            },
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"A preacher starts at the beginning, son.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "white_king",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toilet",
+              "state": "dry"
+            },
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not yet. Hold it up when you're out.\"",
+              "speaker": "Preacher"
+            }
+          ]
         }
       ],
       "walk_to": {
         "x": 560,
         "y": 612,
         "facing": "right"
+      },
+      "fallbacks": {
+        "use_item": [
+          "Drop the {item} down the bowl? In here the plumbing keeps everything. Including grudges."
+        ]
       }
     },
     {
@@ -29423,7 +30067,12 @@
             }
           ]
         }
-      ]
+      ],
+      "fallbacks": {
+        "use_item": [
+          "I tap the wall with the {item}. Preacher taps back. Neither of us knows what it means."
+        ]
+      }
     },
     {
       "id": "sunbar",
@@ -30703,6 +31352,39 @@
       }
     },
     {
+      "id": "yard_drone",
+      "name": "Drone",
+      "description": "Something small and black, far over the pines.",
+      "position": {
+        "x": 790,
+        "y": 200
+      },
+      "size": {
+        "width": 84,
+        "height": 35
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Drone"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/marsh_drone.png",
+        "frame_width": 42,
+        "frame_height": 13,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true,
+        "edge_ok": [
+          "top"
+        ]
+      }
+    },
+    {
       "id": "preacher_yard",
       "name": "Preacher",
       "description": "An old man in the next cage.",
@@ -30757,6 +31439,10 @@
               "type": "message",
               "text": "I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.",
               "voice": "audio/voice/y3_052.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "fence_rattle"
             }
           ]
         },
@@ -31129,6 +31815,78 @@
               "voice": "audio/voice/y3_055.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kite",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"That's my own hand, son. You've got the Good Book. Count.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "reply_kite",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"A preacher starts at the beginning, son.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "white_king",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not yet. Hold it up when you're out.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Pretty. That's Shoes's, ain't it?\"",
+              "speaker": "Preacher"
+            }
+          ]
         }
       ],
       "sprite": {
@@ -31146,7 +31904,12 @@
         "opacity": 0.45,
         "offset_y": -2
       },
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "\"A {item}? Son, I've had thirty-one years to want things. That ain't one of them.\""
+        ]
+      }
     },
     {
       "id": "yard_drain",
@@ -31753,6 +32516,25 @@
               "voice": "audio/voice/s3_082.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I jam the handle between two bars and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
+            }
+          ]
         }
       ]
     },
@@ -31829,6 +32611,25 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I jam the handle in the drain grate and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -32223,6 +33024,10 @@
               "type": "message",
               "text": "That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet.",
               "voice": "audio/voice/s3_100.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Once Preacher's told me what he has in mind, it'll still be hanging here next shower day."
             }
           ]
         },
@@ -32241,6 +33046,10 @@
               "type": "message",
               "text": "That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet.",
               "voice": "audio/voice/s3_100.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Once Preacher's told me what he has in mind, it'll still be hanging here next shower day."
             }
           ]
         },
@@ -32564,44 +33373,27 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chase_lit",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "lit",
-                      "points": 1
-                    },
-                    {
-                      "type": "set_view",
-                      "view": "chase"
-                    },
-                    {
-                      "type": "message",
-                      "text": "I fumble the penlight out of my sock pocket.",
-                      "voice": "audio/voice/r_chase_penlight_fumble.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
-                      "voice": "audio/voice/r_chase_hole_1.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "I fumble the penlight out of my sock pocket.",
+              "voice": "audio/voice/r_chase_penlight_fumble.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left one a rusted valve wheel stencilled BOILER RETURN. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."
+            },
+            {
+              "type": "set_flag",
+              "flag": "chase_lit",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "lit",
+              "points": 1
+            },
+            {
+              "type": "set_view",
+              "view": "chase"
             }
           ]
         },
@@ -32615,44 +33407,27 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chase_lit",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "lit",
-                      "points": 1
-                    },
-                    {
-                      "type": "set_view",
-                      "view": "chase"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Black. I can't see my own hand. Good thing that sock had a light in it.",
-                      "voice": "audio/voice/r_chase_dark_black.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
-                      "voice": "audio/voice/r_chase_hole_1.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "Black. I can't see my own hand. Good thing that sock had a light in it.",
+              "voice": "audio/voice/r_chase_dark_black.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left one a rusted valve wheel stencilled BOILER RETURN. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."
+            },
+            {
+              "type": "set_flag",
+              "flag": "chase_lit",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "lit",
+              "points": 1
+            },
+            {
+              "type": "set_view",
+              "view": "chase"
             }
           ]
         },
@@ -32723,8 +33498,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
-              "voice": "audio/voice/r_chase_hole_1.mp3"
+              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left one a rusted valve wheel stencilled BOILER RETURN. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."
             },
             {
               "type": "set_flag",
@@ -32824,8 +33598,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
-              "voice": "audio/voice/r_chase_hole_1.mp3"
+              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left one a rusted valve wheel stencilled BOILER RETURN. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."
             },
             {
               "type": "set_flag",
@@ -33126,6 +33899,10 @@
                                               "type": "message",
                                               "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
                                               "voice": "audio/voice/t3_172.mp3"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "siren_distant"
                                             }
                                           ]
                                         },
@@ -33167,6 +33944,16 @@
                                                     }
                                                   ],
                                                   "text": "Danny's letter went out in the morning mail."
+                                                },
+                                                {
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "thanks_passed",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
                                                 },
                                                 {
                                                   "when": [
@@ -33283,6 +34070,16 @@
                                                   "when": [
                                                     {
                                                       "type": "flag_is",
+                                                      "flag": "thanks_passed",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                },
+                                                {
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
                                                       "flag": "radio_returned",
                                                       "value": "true"
                                                     }
@@ -33387,6 +34184,16 @@
                                                   "when": [
                                                     {
                                                       "type": "flag_is",
+                                                      "flag": "thanks_passed",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                },
+                                                {
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
                                                       "flag": "radio_returned",
                                                       "value": "true"
                                                     }
@@ -33474,6 +34281,16 @@
                                                     }
                                                   ],
                                                   "text": "Danny's letter went out in the morning mail."
+                                                },
+                                                {
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "thanks_passed",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
                                                 },
                                                 {
                                                   "when": [
@@ -33640,6 +34457,10 @@
                                               "type": "message",
                                               "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
                                               "voice": "audio/voice/t3_172.mp3"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "siren_distant"
                                             }
                                           ]
                                         },
@@ -33681,6 +34502,16 @@
                                                     }
                                                   ],
                                                   "text": "Danny's letter went out in the morning mail."
+                                                },
+                                                {
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "thanks_passed",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
                                                 },
                                                 {
                                                   "when": [
@@ -33797,6 +34628,16 @@
                                                   "when": [
                                                     {
                                                       "type": "flag_is",
+                                                      "flag": "thanks_passed",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                },
+                                                {
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
                                                       "flag": "radio_returned",
                                                       "value": "true"
                                                     }
@@ -33901,6 +34742,16 @@
                                                   "when": [
                                                     {
                                                       "type": "flag_is",
+                                                      "flag": "thanks_passed",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                },
+                                                {
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
                                                       "flag": "radio_returned",
                                                       "value": "true"
                                                     }
@@ -33988,6 +34839,16 @@
                                                     }
                                                   ],
                                                   "text": "Danny's letter went out in the morning mail."
+                                                },
+                                                {
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "thanks_passed",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
                                                 },
                                                 {
                                                   "when": [
@@ -34117,6 +34978,14 @@
                       "type": "add_score",
                       "id": "padlock",
                       "points": 1
+                    },
+                    {
+                      "type": "message",
+                      "text": "Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. I look back anyway."
+                    },
+                    {
+                      "type": "message",
+                      "text": "Far up the crawlspace, faint through the brick, Kroll's keys stop at D-14. His torch finds the hair from the drain."
                     }
                   ]
                 },
@@ -34969,6 +35838,10 @@
               "type": "message",
               "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumour.",
               "voice": "audio/voice/h3_123.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
             }
           ]
         },
@@ -35375,33 +36248,21 @@
               "type": "message",
               "text": "I am not touching Tank. Nobody touches Tank.",
               "voice": "audio/voice/h3_141.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
             }
           ]
         },
         {
-          "verb": "talk",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "tank_fed",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "tank_told",
-              "value": "true"
-            }
-          ],
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [],
           "then": [
             {
               "type": "message",
-              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
-              "speaker": "Tank"
-            },
-            {
-              "type": "set_flag",
-              "flag": "tank_told",
-              "value": "true"
+              "text": "Tank looks at it, looks at me, goes back to his cornbread."
             }
           ]
         },
@@ -35442,6 +36303,11 @@
                       "type": "set_flag",
                       "flag": "tank_fed",
                       "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+                      "speaker": "Tank"
                     }
                   ]
                 },
@@ -35537,7 +36403,12 @@
           "value": "true"
         }
       ],
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Tank looks at the {item}. Then at me. Then back at his cornbread. The cornbread wins."
+        ]
+      }
     },
     {
       "id": "tank_stand",
@@ -35577,33 +36448,21 @@
               "type": "message",
               "text": "I am not touching Tank. Nobody touches Tank.",
               "voice": "audio/voice/h3_141.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
             }
           ]
         },
         {
-          "verb": "talk",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "tank_fed",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "tank_told",
-              "value": "true"
-            }
-          ],
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [],
           "then": [
             {
               "type": "message",
-              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
-              "speaker": "Tank"
-            },
-            {
-              "type": "set_flag",
-              "flag": "tank_told",
-              "value": "true"
+              "text": "Tank looks at it, looks at me, goes back to his cornbread."
             }
           ]
         },
@@ -35644,6 +36503,11 @@
                       "type": "set_flag",
                       "flag": "tank_fed",
                       "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+                      "speaker": "Tank"
                     }
                   ]
                 },
@@ -35739,7 +36603,12 @@
           "value": "true"
         }
       ],
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Tank looks at the {item}. Then at me. Then back at his cornbread. The cornbread wins."
+        ]
+      }
     },
     {
       "id": "ruiz",
@@ -35982,31 +36851,64 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
-              "voice": "audio/voice/r_ruiz_2.mp3"
-            },
+              "type": "show_dialogue",
+              "prompt": "Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?",
+              "choices": [
+                {
+                  "label": "Give Ruiz the radio.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
+                      "voice": "audio/voice/r_ruiz_2.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+                      "speaker": "Ruiz"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "paper_tear"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "fixed_radio"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "ruiz_marker"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet. Shoes first, maybe.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I keep the radio in my pocket. Ruiz doesn't even look up.",
+                      "voice": "audio/voice/h3_147.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
             {
               "type": "message",
-              "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+              "text": "\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"",
               "speaker": "Ruiz"
-            },
-            {
-              "type": "play_sound",
-              "sound": "paper_tear"
-            },
-            {
-              "type": "remove_item",
-              "item": "fixed_radio"
-            },
-            {
-              "type": "add_item",
-              "item": "ruiz_marker"
-            },
-            {
-              "type": "set_flag",
-              "flag": "marker_given",
-              "value": "true"
             }
           ]
         }
@@ -36030,7 +36932,12 @@
         ]
       },
       "look_range": 220,
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Ruiz doesn't look up from his notebook. \"A {item} is not music, D-14.\""
+        ]
+      }
     },
     {
       "id": "tank_legs",
@@ -36070,33 +36977,21 @@
               "type": "message",
               "text": "I am not touching Tank. Nobody touches Tank.",
               "voice": "audio/voice/h3_141.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
             }
           ]
         },
         {
-          "verb": "talk",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "tank_fed",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "tank_told",
-              "value": "true"
-            }
-          ],
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [],
           "then": [
             {
               "type": "message",
-              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
-              "speaker": "Tank"
-            },
-            {
-              "type": "set_flag",
-              "flag": "tank_told",
-              "value": "true"
+              "text": "Tank looks at it, looks at me, goes back to his cornbread."
             }
           ]
         },
@@ -36137,6 +37032,11 @@
                       "type": "set_flag",
                       "flag": "tank_fed",
                       "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+                      "speaker": "Tank"
                     }
                   ]
                 },
@@ -36228,7 +37128,12 @@
         ]
       },
       "visible_with": "tank",
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Tank looks at the {item}. Then at me. Then back at his cornbread. The cornbread wins."
+        ]
+      }
     },
     {
       "id": "ruiz_legs",
@@ -36471,31 +37376,64 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
-              "voice": "audio/voice/r_ruiz_2.mp3"
-            },
+              "type": "show_dialogue",
+              "prompt": "Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?",
+              "choices": [
+                {
+                  "label": "Give Ruiz the radio.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
+                      "voice": "audio/voice/r_ruiz_2.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+                      "speaker": "Ruiz"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "paper_tear"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "fixed_radio"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "ruiz_marker"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet. Shoes first, maybe.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I keep the radio in my pocket. Ruiz doesn't even look up.",
+                      "voice": "audio/voice/h3_147.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
             {
               "type": "message",
-              "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+              "text": "\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"",
               "speaker": "Ruiz"
-            },
-            {
-              "type": "play_sound",
-              "sound": "paper_tear"
-            },
-            {
-              "type": "remove_item",
-              "item": "fixed_radio"
-            },
-            {
-              "type": "add_item",
-              "item": "ruiz_marker"
-            },
-            {
-              "type": "set_flag",
-              "flag": "marker_given",
-              "value": "true"
             }
           ]
         }
@@ -36521,7 +37459,12 @@
         ]
       },
       "visible_with": "ruiz",
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Ruiz doesn't look up from his notebook. \"A {item} is not music, D-14.\""
+        ]
+      }
     },
     {
       "id": "chow_clock",
@@ -37279,6 +38222,14 @@
           "left",
           "right"
         ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+        ],
+        "hand": [
+          "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
+        ]
       }
     },
     {
@@ -37314,6 +38265,14 @@
           "left",
           "right"
         ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""
+        ],
+        "hand": [
+          "I keep my hands where Kroll can see them. It's the only thing he likes about me."
+        ]
       }
     },
     {
@@ -37348,6 +38307,14 @@
           "top",
           "left",
           "right"
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""
+        ],
+        "hand": [
+          "I keep my hands where Kroll can see them. It's the only thing he likes about me."
         ]
       }
     },
@@ -39046,7 +40013,15 @@
           "value": "true"
         }
       ],
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+        ],
+        "hand": [
+          "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
+        ]
+      }
     },
     {
       "id": "dunleavy_waiting_body",
@@ -39398,7 +40373,15 @@
           "object": "tray",
           "state": "full"
         }
-      ]
+      ],
+      "fallbacks": {
+        "use_item": [
+          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+        ],
+        "hand": [
+          "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
+        ]
+      }
     },
     {
       "id": "spoon_on_table",
@@ -39822,7 +40805,15 @@
           }
         ]
       },
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+        ],
+        "hand": [
+          "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
+        ]
+      }
     },
     {
       "id": "camera_head",
@@ -40248,6 +41239,10 @@
               "type": "message",
               "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumour.",
               "voice": "audio/voice/h3_123.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
             }
           ]
         },
@@ -40337,7 +41332,12 @@
         "frame_rate": 1.5,
         "scale": 2.0
       },
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Shoes squints at the {item}. \"Can't eat it, can't play it. Keep it, D-14.\""
+        ]
+      }
     },
     {
       "id": "chow_guard",
@@ -40679,7 +41679,12 @@
         "opacity": 0.45,
         "offset_y": -2
       },
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "The CO taps his wand on his palm. \"Whatever that {item} is, it goes back to your cell with you.\""
+        ]
+      }
     },
     {
       "id": "drone_flyin",
@@ -40719,6 +41724,10 @@
               "type": "message",
               "text": "Gone before I can even reach up.",
               "voice": "audio/voice/y3_069.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "drone_buzz"
             }
           ]
         },
@@ -40754,7 +41763,7 @@
       "name": "Dunleavy",
       "description": "Dunleavy, outside the bars.",
       "position": {
-        "x": 864,
+        "x": 830,
         "y": 712
       },
       "size": {
@@ -41228,6 +42237,25 @@
               "voice": "audio/voice/s3_082.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I jam the handle between two bars and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
+            }
+          ]
         }
       ],
       "sprite": {
@@ -41243,14 +42271,22 @@
           "right"
         ]
       },
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+        ],
+        "hand": [
+          "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
+        ]
+      }
     },
     {
       "id": "shower_kroll",
       "name": "Kroll",
       "description": "Kroll, outside the bars.",
       "position": {
-        "x": 926,
+        "x": 892,
         "y": 704
       },
       "size": {
@@ -41702,6 +42738,25 @@
               "voice": "audio/voice/s3_082.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I jam the handle between two bars and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
+            }
+          ]
         }
       ],
       "sprite": {
@@ -41718,7 +42773,15 @@
           "right"
         ]
       },
-      "talk_range": 60
+      "talk_range": 60,
+      "fallbacks": {
+        "use_item": [
+          "Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""
+        ],
+        "hand": [
+          "I keep my hands where Kroll can see them. It's the only thing he likes about me."
+        ]
+      }
     }
   ],
   "events": [
@@ -41783,6 +42846,44 @@
             {
               "type": "play_sound",
               "sound": "slot_clank"
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "tray_kept",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "add_item",
+                  "item": "styrofoam_cup"
+                },
+                {
+                  "type": "add_item",
+                  "item": "spork"
+                },
+                {
+                  "type": "add_item",
+                  "item": "butter_foil"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tray_kept",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "Shoes slides the cup and spork back through the slot."
+                },
+                {
+                  "type": "message",
+                  "text": "\"Keep 'em, D-14. Nobody counts plastic.\"",
+                  "speaker": "Shoes"
+                }
+              ]
             }
           ]
         },

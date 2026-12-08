@@ -82,6 +82,9 @@ EFFECTS = {   # file: (recipe, loudness)
     'cuffs':        (lambda: cuffs(), -19),           # cuffs on at the slot before the walk to the yard
     'lighter':      (lambda: lighter(), -20),         # Dunleavy lights his cigarette at the yard gate
     'paper_tear':   (lambda: paper_tear(), -20),      # Ruiz tears the marker out of his notebook
+    'tray_clank':   (lambda: sfx.clank(0.72, 0.5), -19),   # a tray set down hard on a steel table (the chow hall)
+    'fence_rattle': (lambda: sfx.load(FENCE, 0.1, 1.5), -19),   # a hand on the yard's chain-link (Preacher's fence)
+    'siren_distant': (lambda: siren_distant(), -22),  # the six o'clock count siren, far across the marsh (the ending)
 }
 
 def radio_sax():
@@ -114,6 +117,28 @@ def paper_tear():
     secs = 0.7
     rip = sfx.noise(secs, 900, 7000) * (0.4 + 0.6 * sfx.np.abs(sfx.noise(secs, None, 40)))
     return rip * sfx.np.clip(sfx.t(secs) / 0.05, 0, 1) * sfx.np.clip((secs - sfx.t(secs)) / 0.15, 0, 1)
+
+def siren_distant(secs=6.0):
+    """A prison siren a mile off across the water: a slow two-tone wail (a sine with a few soft harmonics gliding between
+    two pitches, wavering), heavily low-passed, then a long reverb tail (decaying, spread echoes) and a fade."""
+    np = sfx.np
+    tt = sfx.t(secs)
+    lo, hi, period = 560.0, 760.0, 2.4                       # two tones, a slow up-and-down wail
+    glide = 0.5 - 0.5 * np.cos(2 * np.pi * tt / period)      # 0..1..0 each period
+    f = lo + (hi - lo) * glide + 6 * np.sin(2 * np.pi * 5.5 * tt)   # the motor's waver
+    ph = 2 * np.pi * np.cumsum(f) / sfx.SR
+    tone = np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)
+    env = np.clip(tt / 0.8, 0, 1) * np.clip((secs - 1.2 - tt) / 1.5, 0, 1)   # swells in, dies before the tail
+    dry = sfx.band(tone * env, 250, 1100)                     # far away: the highs gone
+    out = np.zeros(len(dry) + int(2.0 * sfx.SR))
+    rng = np.random.default_rng(7)
+    for d in np.linspace(0.0, 1.9, 24):                       # a long, diffuse tail over the water
+        s0 = int((d + rng.uniform(0, 0.04)) * sfx.SR)
+        out[s0:s0 + len(dry)] += dry * (0.55 * np.exp(-d / 0.7) if d else 1.0)
+    out = sfx.band(out, 200, 900)
+    n = int(secs * sfx.SR)
+    out = out[:n] * np.clip((secs - sfx.t(secs)) / 1.0, 0, 1)
+    return out
 
 def effects():
     for name, (make, lufs) in EFFECTS.items():
