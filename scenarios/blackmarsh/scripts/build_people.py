@@ -57,20 +57,25 @@ LOOP = [0, 0, 0, 1, 0, 0, 0, 2, 2, 0, 0, 3, 3]
 # a few pixels above the fence's base line (the dark diagonal, about y = 218 + 0.8 (x - 418) in game px), which is what
 # puts him on the far side of it. The scenario places the sprite's bottom-centre at PREACHER_FEET (x 2, y 8/3: units).
 PREACHER_FEET = (440, 220)                     # game px
+# His head stays readable (the bright wires once made his face, beard and glasses a lattice): the top HEAD_BOX game px
+# of each frame (hair to chin) are left clear, like Dunleavy's face behind the gate. Drawing the wires there at the
+# fence's darker value was tried (Dec 8 2026) and still hid his eyes and glasses at 22 px a head.
+HEAD_BOX = 22
 def fence_over(frames):
     yard = np.asarray(Image.open('backgrounds/yard.webp').convert('RGB'))[2::4, 2::4]
     x0, y0 = PREACHER_FEET[0] - W // 2, PREACHER_FEET[1] - H
     bg = yard[y0:y0 + H, x0:x0 + W].astype(int)
     lum = bg.sum(2)
     smooth = ndimage.median_filter(lum, size=5)
-    wire = (lum - smooth) > 70                         # the wires' bright highlights only (their dark outlines would bury him)
-    xx = np.arange(W)[None, :] + x0
-    wire &= np.broadcast_to(xx > 401, wire.shape)       # right of the corner post: the side fence only
+    side = np.broadcast_to(np.arange(W)[None, :] + x0 > 401, lum.shape)   # right of the corner post: the side fence only
+    wire = ((lum - smooth) > 70) & side                # the wires' bright highlights only (their dark outlines would bury him)
     out = []
     for f in frames:
         c = f.copy()
         him = c[..., 3] > 0
-        c[him & wire, :3] = bg[him & wire]
+        top = int(np.nonzero(him.any(1))[0].min())
+        head = np.zeros_like(him); head[top:top + HEAD_BOX] = True
+        c[him & wire & ~head, :3] = bg[him & wire & ~head]
         out.append(c)
     return out
 cells_ = fence_over([cell(pf[i]) for i in range(len(pf))])

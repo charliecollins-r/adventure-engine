@@ -9,6 +9,9 @@ first one, in git history as ending_marsh_raw_v1.webp), so the people in it are 
                             held high. Keyed off its blue, read on the sheet's own grid (about 3.56 raw px a cell) at
                             KING_STEP raw px a game pixel (one sprite pixel per game pixel, scale 2.0), cut at the water
                             (CUT, his knees) so he stands in the marsh; the frames share his hanging left arm's column.
+                            A broken waterline crosses his shins (WATERLINE: the painting's own water highlight, a ripple
+                            a little wider than his legs) with a short darker reflection under it, so the cut never
+                            reads as a dead-straight edge.
   sprites/marsh_drone.png   the drone over the marsh: its two rotor frames (sprites/source/drone.png, made by
                             build_props.py) without the sock it carried into the yard.
   backgrounds/ending_marsh_card.webp   the win card's picture: the marsh with Gus (arms down) and the drone pasted at their
@@ -46,6 +49,50 @@ def king_frames():
     body = [int(np.nonzero(c[-1, :, 3])[0].mean()) for c in cells[:1]][0]   # his body's centre on the bottom row
     return cells, W, H, body
 
+def water_colours():
+    """The painting's water highlight and its darker reflection tone: the commonest colours of the brightest and the
+    darker part of the open grey water under him (reeds and the orange sky left out)."""
+    m = np.asarray(Image.open('backgrounds/ending_marsh.webp').convert('RGB'))[805:1080, 200:1900].reshape(-1, 3)
+    m = m[(np.abs(m[:, 0].astype(int) - m[:, 2]) < 30) & (m.sum(1) > 200)]        # grey water, not reeds or sky
+    lum = m.astype(int).sum(1)
+    def commonest(px):
+        v, n = np.unique(px, axis=0, return_counts=True)
+        return v[n.argmax()]
+    return commonest(m[lum >= np.percentile(lum, 99.5)]), commonest(m[lum <= np.percentile(lum, 15)])
+
+# The waterline across his shins, in game px. Along it, column by column (each pattern repeats, the same on every frame
+# so he doesn't shimmer as the king goes up): LEVEL lifts the surface a row ('+') or drops it ('-') around the line
+# LINE rows above the sheet's bottom, so the cut wobbles over 3 rows; GAPS ('x') leaves his leg showing through the
+# highlight; REFLECT draws the darker reflection one ('1') or two ('2') rows under the surface. Below the surface his
+# leg is cleared (the water behind shows). Beside his legs the highlight runs on RIPPLE px as a broken ring.
+LINE, RIPPLE = 3, 3
+LEVEL   = '00+0-00+-00+00-0+00-'
+GAPS    = '.....x......x.....x.'
+REFLECT = '2112.1221.12112.1212'
+RING    = 'hh.h.hh.h.'            # beside the legs: highlight dashes
+def waterline(cells):
+    hi, dark = water_colours()
+    out = []
+    for c in cells:
+        c = c.copy()
+        H, W = c.shape[:2]
+        legs = np.nonzero(c[H - 1, :, 3])[0]
+        lx0, lx1 = legs.min(), legs.max()
+        for x in range(max(0, lx0 - RIPPLE), min(W - 1, lx1 + RIPPLE) + 1):
+            i = x % len(LEVEL)
+            y = H - 1 - LINE - {'+': 1, '0': 0, '-': -1}[LEVEL[i]]
+            if lx0 <= x <= lx1:
+                if GAPS[i] != 'x' or c[y, x, 3] == 0:
+                    c[y, x] = (*hi, 255)
+                c[y + 1:, x] = 0
+                for k in range(0 if REFLECT[i] == '.' else int(REFLECT[i])):
+                    if y + 1 + k < H:
+                        c[y + 1 + k, x] = (*dark, 255)
+            elif RING[(x - lx0) % len(RING)] == 'h':
+                c[y, x] = (*hi, 255)
+        out.append(c)
+    return out
+
 def drone_frames():
     sheet = np.asarray(Image.open('sprites/source/drone.png').convert('RGBA'))
     fw = sheet.shape[1] // 2
@@ -54,6 +101,7 @@ def drone_frames():
 
 if __name__ == '__main__':
     cells, W, H, body = king_frames()
+    cells = waterline(cells)
     sheet = np.concatenate(cells, axis=1)
     Image.fromarray(sheet, 'RGBA').save('sprites/gus_king.png')
     # the anchor is the sheet's bottom centre: shift so his body (not the cell) stands at GUS_AT
