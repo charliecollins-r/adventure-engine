@@ -337,7 +337,7 @@
  },
  {
   "do": "choose",
-  "label": "Sleep till lights out",
+  "label": "Sleep, and wake up in the night.",
   "wait": 4800
  },
  {
@@ -545,7 +545,7 @@
  },
  {
   "do": "choose",
-  "label": "Sleep till lights out",
+  "label": "Sleep, and wake up in the night.",
   "wait": 4800
  },
  {
@@ -705,7 +705,7 @@
  },
  {
   "do": "choose",
-  "label": "Sleep till lights out",
+  "label": "Sleep, and wake up in the night.",
   "wait": 4800
  },
  {
