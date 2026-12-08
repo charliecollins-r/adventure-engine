@@ -289,9 +289,9 @@ A showcase room grows into a big game (Blackmarsh: four rooms, a day loop, 34 it
 | Pixel art end to end | `setting.pixel_art`, `advkit.pixgrid` (read every picture on its own grid) | `python3 tools/check-pixel-art.py scenario.json` |
 | Floors from masks | `advkit.floors.floor_mask_from_painting`, `walk_area_from_mask` | `preview-hotspots --check --mask --clean --ghosts` per walking room |
 | Portraits for people seen through slits and hatches | `setting.speakers` (each speaker's face, with `variants` by condition; a line names its `speaker`), stamped from the recordings with `advkit.voice.stamp_speakers` | the face-size and speaker-portraits lints |
-| Proved per segment, from `setting.dev_skip` milestones | `make.py prove` | 10. Validate and Prove Solvable (the milestones command and the shortcut rules) |
+| Proved per segment, from `setting.dev_skip` milestones | `make.py prove`: `softlock-search.mjs --milestones` with `--cache` (a segment whose logic is unchanged is skipped), `--time-budget` (each segment stops cleanly) and `--profile --summary-json` (which variable grew); shortcuts written with `--emit-skip` (route-neutral) and the route seeded with `--emit-route` | 10. Validate and Prove Solvable (the milestones command and the shortcut rules) and A proof bigger than one run |
 | A tour that expects every death and every pose | `tools/playthrough/tour.cjs` stops with `expect` | `tour.cjs` exits 0, `play.cjs` wins |
-| Talk is skippable; `lock_input` only for staged moments (the wake, a pose, a catch) | `advkit.voice.talk()` | a playthrough that clicks through every conversation |
+| Talk is skippable; `lock_input` only for staged moments (the wake, a pose, a catch) | `advkit.voice.talk()` (`beat()` for a silence with a sound in it, `hold_pose_until_end`; it refuses a deed that would turn a later line's branch), never a post-pass over the built file | a playthrough that clicks through every conversation |
 
 **Budget for the proof.** A day loop multiplies states: Blackmarsh's first three segments are about 5.7 million states each, about an hour each with a 6 GB heap (peak 4.0-4.35 GB), run two at a time; the whole proof is about 2.5 hours. Plan the milestones before the puzzles grow (shortcuts after every eight to ten free pickups), and give each segment heap room above its measured peak.
 
