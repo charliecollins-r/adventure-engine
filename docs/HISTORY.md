@@ -10,6 +10,16 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+### Dec 8 2026: The AI Agent persona's tool and docs asks
+The panel's AI Agent reviews (The Harvest, Tilly, the menu, Blackmarsh round 8) asked for tools that catch what it got wrong. Done:
+- **Validator:** talk sheets and cutscene sprites are checked against their PNG like object sheets; a sheet whose `sprites/<name>.json` sidecar disagrees with the block warns; `frame_sounds` and pose-step sounds are checked; the delay-after-pose lint also warns on a `play_sound` timed by hand beside a pose or animated sheet; with `--views`/`--exclude` the win and walk-out checklist rows say "out of scope" instead of failing; a new checklist row checks the music plays from the first beat (`music_when` true at the start).
+- **Engine:** `sprite.frame_sounds` (a sound when a frame shows), a `play_pose` step's `sound`, and `play_pose.instead_of` (objects hidden while the pose stands in, back after). Schema, types, engine, a Vitest suite, `schema-keys.json`.
+- **advkit:** `sprites.save_sheet` writes the sidecar, `scenario.sheet` builds the block from it (the generator never holds a measured number); `play_pose(instead_of=, sound=)`; `voice.py --payoff` lists unvoiced scored, death, win and phase lines (The Harvest's `make.py check` prints it: 51); `voice.talk` refuses a deed that changes a later line's condition.
+- **Docs:** `check-docs.mjs` checks every clone URL names `client/package.json`'s repository; the agent guide's sidecar rule, pose sounds, and the Big-Game Recipe's proof and talk tools.
+- **Tilly:** the prop sounds (Biscuit's mrrp and paw pats, the chest's sparkle, the cushion) ride on frames, the peek is a `play_pose ... instead_of` the loaf; no hand-timed delays left. Proofs exhaustive, 0 soft-locked; showcase 0/0.
+- **The Harvest:** the morgue, specimen archive and shaft light the pilot like their paintings (`sprite_filter`); dead view keys removed. Showcase gate 13 → 6 warnings.
+- Files: `tools/validate-scenario.mjs`, `tools/lint/{showcase-checklist,delay-after-pose}.mjs`, `tools/check-docs.mjs`, `tools/advkit/{sprites,scenario,voice}.py`, `client/src/engine/{types,ScenarioEngine}.ts`, `client/src/components/{SpriteObject,GameView,ScenarioPlayer}.tsx`, Tilly's and The Harvest's generators, the guides.
+
 ### Dec 7 2026: Release tidy-up for v0.1.0 (branch `cleanup/v0.1.0`)
 - **Removed:** `archive/` (the fourteen design-era scenarios: no art, old verb mappings, never in the menu; nothing read them), `server/` (the unused Spring Boot multiplayer WebSocket prototype; the Java and Maven lines left `.gitignore`), and the unused `phaser` dependency (`client/package.json`, lockfile). All three remain in git history; a tooling server stays on the roadmap as a plan.
 - **README for engineers:** a CI badge; the quick start (agent prompt and manual commands) uses the default branch `main` instead of checking out a working branch. CLAUDE.md's Links now say the claude.ai artifact links are private to the owner.
