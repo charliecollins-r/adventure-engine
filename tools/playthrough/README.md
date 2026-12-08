@@ -40,7 +40,7 @@ call it. Each step's lines go in the log; a screenshot is taken after it. Write 
 | Step | Fields | What it does |
 | --- | --- | --- |
 | `interact` | `obj`, `verb` (`look`, `hand`, `talk`, `move`, or `use_item` with `item`) | an action on a world object |
-| `choose` | `label` | picks the open dialogue's choice whose label contains this text (case-insensitive) |
+| `choose` | `label` | picks the open dialogue's choice by exact label, then choice id, then label prefix, then the one label that contains the words; a miss prints the closest labels |
 | `combine` | `a`, `b` | combines two items |
 | `examine` | `item`, optional `verb` | looks at (or uses a verb on) an item in the inventory |
 | `back` | | the close-up's back button |
@@ -84,7 +84,7 @@ steps, and takes one screenshot named after the stop.
 | `patrols` | `true` loads with patrols on |
 | `tips` | `true` keeps the first-play tips (the items tip) on; off by default, since every stop is handed its items at once and the one-time tip would cover every picture |
 | `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
-| `until_end_card` | `true` waits (up to 30 s) for the end card before the shot; full screen holds it back until the last line has been read |
+| `until_end_card` | `true` waits for voices and timed lines to finish, then (up to 90 s in all, or the stop's own number of seconds) for the end card before the shot; full screen holds it back until the last line has been read |
 | `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" \| "lose" \| true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture). A `line` must be said by the stop: one already on screen from the load is a miss. `heroes` counts the character (unless he hides) plus every pose of his that shows (`start_hiding` objects, `play_pose` steps, and visible objects whose id matches `hero_match` or `--hero-match`): `1` catches a double hero. Every `pose` and `visible` id that has a sprite must also be drawn in the shot (in the page, inside the window, not see-through): an object the engine shows but the screen doesn't is a miss |
 | `kind` | `"death"`, `"pose"` or `"win"` (or a name starting `death-`, `pose-`, `win-`): such a stop needs an `expect` (`game_over`/`reason` for a death or the win, `pose` and `heroes` for a pose). Without one it is a step error (the tour exits 1); `--lenient` makes it a warning |
 | `dev_skip` | `N`: stage the state `setting.dev_skip` N sets up first, then the stop's own `effects` (any milestone, without copying its effects) |

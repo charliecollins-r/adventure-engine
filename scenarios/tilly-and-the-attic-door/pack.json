@@ -1,4 +1,4 @@
 {
-  "_note": "Read by tools/pack-scenario.mjs on every pack (make.py pack or by hand). Her painted character sheets are drawn at about a quarter of their size, so 256 colours don't show there; the state sprites laid over the painting stay pixel-identical so no seam shows. Voices go to mono 64 kbps and the music to 128 kbps. About 9.7 MB with the 800 px hover loop (covers/cover_live.*), under the 10 MB budget (about 17 MB as the files are; measured Dec 5 2026).",
+  "_note": "Read by tools/pack-scenario.mjs on every pack (make.py pack or by hand). Her painted character sheets are drawn at about a quarter of their size, so 256 colours don't show there; the state sprites laid over the painting stay pixel-identical so no seam shows. Voices go to mono 48 kbps (pack-scenario's --compact-audio default since Dec 8 2026) and the music to 128 kbps. About 9.7 MB with the 800 px hover loop (covers/cover_live.*), under the 10 MB budget (about 17 MB as the files are; measured Dec 5 2026).",
   "args": ["--compact-audio", "--lossy-match", "^sprites/(tilly|biscuit)_", "--budget", "10"]
 }
