@@ -14,8 +14,8 @@
 //   "settle": ms after load before the state is set (0 catches the opening itself),
 //   "patrols": true (load with patrols on), "tips": true (keep the first-play tips on; off by default, since every
 //   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
-//   "until_end_card": true (wait, up to 30 s, for the end card ([data-game-over]) before the shot: full screen holds
-//   it back until the last line has been read),
+//   "until_end_card": true or seconds (wait, up to 30 s or that many, for the end card ([data-game-over]) before the
+//   shot: full screen holds it back until the last line has been read; an ending told in several voiced lines needs more),
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
 //   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" } (checked at the moment
 //   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
@@ -206,8 +206,9 @@ async function main(argv) {
       if (why) r.bad.push(`wait_for ${w}: ${why}`);
     }
     if (stop.until_end_card) {
-      await page.waitForSelector('[data-game-over]', { timeout: 30000 })
-        .catch(() => r.bad.push('until_end_card: no end card within 30 s'));
+      const secs = typeof stop.until_end_card === 'number' ? stop.until_end_card : 30;
+      await page.waitForSelector('[data-game-over]', { timeout: secs * 1000 })
+        .catch(() => r.bad.push(`until_end_card: no end card within ${secs} s`));
     }
     const ex = stop.expect;
     const check = () => page.evaluate(({ x, before, said, heroMatch }) => {

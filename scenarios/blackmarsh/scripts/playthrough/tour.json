@@ -948,7 +948,7 @@
     "label": "All of it"
    }
   ],
-  "until_end_card": true,
+  "until_end_card": 60,
   "wait": 1500,
   "expect": {
    "game_over": "lose",
@@ -1000,7 +1000,7 @@
     "verb": "hand"
    }
   ],
-  "until_end_card": true,
+  "until_end_card": 60,
   "wait": 1500,
   "expect": {
    "game_over": "lose",
@@ -1090,7 +1090,7 @@
     "item": "wrapped_blade"
    }
   ],
-  "until_end_card": true,
+  "until_end_card": 60,
   "wait": 1500,
   "expect": {
    "game_over": "lose",
@@ -1146,7 +1146,7 @@
     "item": "bent_spork"
    }
   ],
-  "until_end_card": true,
+  "until_end_card": 60,
   "wait": 1500,
   "expect": {
    "game_over": "lose",
@@ -1264,7 +1264,7 @@
    "camera_sweep",
    "watching"
   ],
-  "until_end_card": true,
+  "until_end_card": 60,
   "wait": 1500,
   "expect": {
    "game_over": "lose",
@@ -1345,7 +1345,7 @@
     "label": "Done. Walk me back."
    }
   ],
-  "until_end_card": true,
+  "until_end_card": 60,
   "wait": 1500,
   "expect": {
    "game_over": "lose",
@@ -1387,7 +1387,7 @@
     "label": "Get your own"
    }
   ],
-  "until_end_card": true,
+  "until_end_card": 60,
   "wait": 1500,
   "expect": {
    "game_over": "lose",
@@ -1485,7 +1485,7 @@
     "verb": "move"
    }
   ],
-  "until_end_card": true,
+  "until_end_card": 60,
   "wait": 1500,
   "expect": {
    "game_over": "lose",
@@ -1644,7 +1644,7 @@
    }
   ],
   "wait": 1500,
-  "until_end_card": true,
+  "until_end_card": 60,
   "expect": {
    "game_over": "lose",
    "reason": "Echo Chamber"
@@ -1882,7 +1882,7 @@
    }
   ],
   "wait": 40000,
-  "until_end_card": true,
+  "until_end_card": 60,
   "expect": {
    "game_over": "win",
    "reason": "Free"
@@ -1920,7 +1920,7 @@
   "patrols": true,
   "advance": 40,
   "wait": 2500,
-  "until_end_card": true,
+  "until_end_card": 60,
   "expect": {
    "game_over": "lose",
    "reason": "Bed Check"
@@ -1976,7 +1976,7 @@
    }
   ],
   "wait": 14000,
-  "until_end_card": true,
+  "until_end_card": 60,
   "expect": {
    "game_over": "lose",
    "reason": "Shakedown"
