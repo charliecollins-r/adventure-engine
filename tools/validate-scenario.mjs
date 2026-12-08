@@ -873,7 +873,7 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
 
 // the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
 if (showcase) {
-  const rows = showcaseChecklist(sScoped, { dir, prefix });
+  const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0 });
   console.log(formatChecklist(rows).join('\n') + '\n');
   const fails = rows.filter((r) => r.status === 'fail');
   if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);
