@@ -711,7 +711,7 @@ export interface WalkArea {
 }
 
 /** Where the character stands (feet, bottom-center) and which way he faces. */
-/** play_pose: one pose in a sequence: a hidden pass_through sprite object and how long it shows. */
+/** play_pose (and start_hiding's way in): one pose in a sequence: a hidden pass_through sprite object and how long it shows. */
 export interface PoseStep {
   object: string;
   seconds: number;
@@ -851,7 +851,11 @@ export interface Effect {
    *  if a newer chained delay is scheduled, so a conversation's later lines never turn up in another room. Default false. */
   chain?: boolean;
   /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
-   *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose. */
+   *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose.
+   *  start_hiding: the way into the hiding pose, the same shape (sit on the edge, swing the legs up): each shown in his
+   *  place in turn, as a hiding pose itself (a click to walk gets him up from it with its own exit_steps), then the
+   *  pose `object` and `then`. The hiding and `at` start at once. See SCENARIO_SCHEMA → Getting into and out of a
+   *  hiding pose. */
   steps?: PoseStep[];
   /** sequence: the beats, in order (see SequenceStep). */
   beats?: SequenceStep[];
@@ -904,7 +908,8 @@ export interface Effect {
   messages?: string[];
   when?: Condition[];
   /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse and move_object:
-   *  effects when the route ends (after its `seconds`). */
+   *  effects when the route ends (after its `seconds`). start_hiding: effects once he is in the pose (after its
+   *  `steps`; at once without them), and only if he is still hiding in it then (a walk or a newer hiding drops them). */
   then?: Effect[];
   else?: Effect[];
   sprite_set?: string;
@@ -1213,7 +1218,7 @@ export interface ScenarioObject {
   /** A hiding pose (a start_hiding `object`): how he gets out of it when the player clicks to walk away. The player
    *  shows each step's pose in his place in turn, then he walks from start_hiding's `at`. Presentation only: the
    *  hiding ends at once, as without it; clicks during it change where he walks; reduced motion skips it. See
-   *  SCENARIO_SCHEMA → Getting out of a hiding pose. */
+   *  SCENARIO_SCHEMA → Getting into and out of a hiding pose. */
   exit_steps?: ExitStep[];
 }
 

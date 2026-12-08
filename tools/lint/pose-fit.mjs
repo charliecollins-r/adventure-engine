@@ -8,7 +8,7 @@
 // Compare the two side by side with: node tools/preview-hotspots.mjs <scenario.json> <view> --pose <pose ids>
 //
 // The legacy pose chain counts as a pose too: a start_hiding whose `object` is a sprite object (the hero hidden and
-// that sprite shown in his place: lying in the bunk), or a start_hiding followed in the same effect list by the
+// that sprite shown in his place: lying in the bunk; its `steps`, the way in, before it), or a start_hiding followed in the same effect list by the
 // show_object of a sprite object. All the legacy poses an interaction plays (a chain of them nested in delays) are
 // checked like one play_pose's steps: each for its size, the first and last for where they stand: the first at the
 // walk_to (where he stood; skipped when the chain starts while he already hides, is_hiding: getting up out of the
@@ -26,8 +26,10 @@ export function legacyPoses(es, objOf, out = [], hidden = false) {
   const isSprite = (id) => !!(id && objOf[id]?.sprite);
   es.forEach((e, i) => {
     if (e?.type !== 'start_hiding') return;
-    const objects = [];
-    if (isSprite(e.object)) { out.push({ start: e, objects: [e.object], list: es, hidden }); return; }
+    // its way in (start_hiding.steps) first: the poses he passes through on the way into it, in play order
+    const objects = (e.steps || []).map((st) => st?.object).filter((id) => isSprite(id));
+    if (isSprite(e.object)) { out.push({ start: e, objects: [...objects, e.object], list: es, hidden }); return; }
+    if (objects.length) { out.push({ start: e, objects, list: es, hidden }); return; }
     // a hiding spot with no sprite of its own: the sprite shown next in the same list stands in for him (a sprite
     // shown after a start_hiding that already has its pose is someone else: a face at the door window)
     for (const x of es.slice(i + 1)) {

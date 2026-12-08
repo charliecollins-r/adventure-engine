@@ -658,6 +658,40 @@ test('delay after a pose: a legacy start_hiding pose chain timed to its sheet by
   assert.ok(has(check(sc), /sound timed by hand: 1 .*lamp hand: creak 0.25 s into swing/), check(sc).join('\n'));
 });
 
+test('delay after a pose: a delay_then as long as start_hiding\'s way in (steps) belongs in its then', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  sc.objects.push(obj('sit', [], { initially_visible: false, sprite: { file: 't.png', columns: 1, rows: 1, frame_rate: 0 } }),
+    obj('lie', [], { initially_visible: false, sprite: { file: 'l.png', columns: 1, rows: 1, frame_rate: 0 } }));
+  sc.views[0].objects.push('sit', 'lie');
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // Blackmarsh's fall_asleep: lie down (0.6 + 0.4 s), then eyes shut 1 s later, timed by hand
+  lamp.interactions = [{ verb: 'hand', when: [], then: [
+    { type: 'start_hiding', object: 'lie', steps: [{ object: 'sit', seconds: 0.6 }, { object: 'sit', seconds: 0.4 }] },
+    { type: 'delay_then', seconds: 1, effects: [{ type: 'set_flag', flag: 'eyes_shut', value: 'true' }] }] }];
+  assert.ok(has(check(sc), /lamp hand: delay_then 1 s beside a start_hiding of 1 s/), check(sc).join('\n'));
+  // the fix: start_hiding's own then
+  lamp.interactions[0].then = [{ type: 'start_hiding', object: 'lie', steps: [{ object: 'sit', seconds: 0.6 }, { object: 'sit', seconds: 0.4 }],
+    then: [{ type: 'set_flag', flag: 'eyes_shut', value: 'true' }] }];
+  assert.deepEqual(check(sc), []);
+});
+
+test('validator: start_hiding steps name pose objects with seconds', () => {
+  const d = mkdtempSync(join(tmpdir(), 'enter-'));
+  const sc = clone(BASE);
+  sc.objects.push(obj('sit', [], { initially_visible: false }));
+  sc.views[0].objects.push('sit');
+  sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [{ type: 'start_hiding',
+    steps: [{ object: 'nobody', seconds: 1 }, { object: 'sit', seconds: 0 }, { object: 'sit', seconds: 0.5, sound: 'nope.mp3' }] }] }];
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  const out = r.stdout + r.stderr;
+  assert.match(out, /start_hiding step on unknown object "nobody"/);
+  assert.match(out, /start_hiding step "sit" needs "seconds" above 0/);
+  assert.match(out, /start_hiding step "sit" sound "nope.mp3" is neither/);
+  assert.match(out, /start_hiding step "sit" has no sprite/);
+});
+
 test('sound timed by hand: a delay_then that only plays a sound partway through a sheet belongs on its frame', async () => {
   const { check } = await import('../lint/delay-after-pose.mjs');
   const sc = clone(BASE);

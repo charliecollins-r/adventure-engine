@@ -17,6 +17,7 @@ export function check(s, ctx = {}) {
   const shown = new Set(), poses = new Set();
   const scan = (es) => { for (const e of deep(es)) {
     if (e.type === 'show_object') shown.add(e.object);
+    if (e.type === 'start_hiding') { if (e.object) poses.add(e.object); for (const st of e.steps || []) poses.add(st.object); }
     if (e.type === 'play_pose') { if (e.object) poses.add(e.object); for (const st of e.steps || []) poses.add(st.object); for (const a of e.also || []) poses.add(a.object ?? a); }
   } };
   for (const o of s.objects || []) for (const i of o.interactions || []) scan(i.then);

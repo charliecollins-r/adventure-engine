@@ -21,7 +21,7 @@ import re
 __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
-    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose",
+    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose", "lie_down", "steps_seconds",
     "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
@@ -340,6 +340,50 @@ def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_play
     if then:
         e["then"] = list(then)
     return e
+
+def _pose_steps(steps):
+    """[(obj, seconds), (obj, seconds, sound), {"object": ..., ...}, ...] → the steps' JSON shape (PoseStep)."""
+    out = []
+    for st in steps:
+        if isinstance(st, dict):
+            out.append(dict(st))
+        else:
+            out.append({"object": st[0], "seconds": st[1], **({"sound": st[2]} if len(st) > 2 and st[2] else {})})
+    for st in out:
+        if not st.get("object") or not (st.get("seconds") or 0) > 0:
+            raise ValueError(f"pose step needs an object and seconds above 0: {st}")
+    return out
+
+def lie_down(pose_id=None, steps=(), then=(), at=None):
+    """start_hiding with its way in (SCENARIO_SCHEMA → Getting into and out of a hiding pose): he hides at once (and
+    stands at `at` when he gets up: (x, y), (x, y, facing) or a dict), each of `steps` ((obj, seconds[, sound]) or
+    dicts, the same shape as play_pose steps) shows in his place in turn, then the hiding pose `pose_id` (None: out of
+    sight), then `then`, only if he is still hiding in it. Instead of a nest of start_hiding + delay_then +
+    IF(is_hiding) timed in hand-counted seconds: what comes "once he is lying" goes in `then`.
+
+        lie_down("gus_lie_back", [("gus_sit_edge", 0.6, "bunk_creak"), ("gus_bunk_swing", 0.4)],
+                 then=[SF("eyes_shut")], at=(300, 610, "down"))
+    """
+    e = {"type": "start_hiding"}
+    if pose_id:
+        e["object"] = pose_id
+    if at is not None:
+        if isinstance(at, dict):
+            e["at"] = dict(at)
+        else:
+            e["at"] = {"x": at[0], "y": at[1], **({"facing": at[2]} if len(at) > 2 and at[2] else {})}
+    if steps:
+        e["steps"] = _pose_steps(steps)
+    if then:
+        e["then"] = list(then)
+    return e
+
+def steps_seconds(effect):
+    """How long a pose effect takes before its `then`: a play_pose's seconds (its steps' together) or a start_hiding's
+    way in (its steps' together; 0 without). Never time a delay_then to it: put the effects in the pose's `then`."""
+    if effect.get("steps"):
+        return round(sum(st.get("seconds", 0) for st in effect["steps"]), 6)
+    return effect.get("seconds", 0) if effect.get("type") == "play_pose" else 0
 
 # ── conditions ───────────────────────────────────────────────────────────────────────────────────────────────────
 def F(flag, value="true"):

@@ -130,6 +130,8 @@ export class ScenarioEngine {
   private _isHiding: boolean;
   /** start_hiding.object: the pose shown in his place while he hides (put away when hiding ends). */
   private _hidePose: string | null = null;
+  /** Counts start_hiding effects: a way in (start_hiding.steps) goes on only while no newer one has begun. */
+  private _hideRun = 0;
   /** The hiding is only a pose shown by show_object/play_animation (he wasn't hiding): hiding that pose ends it. */
   private _poseOnly = false;
   /** The play_pose step objects being shown right now (getPoseFeet: the subtitles keep clear of them). */
@@ -306,6 +308,7 @@ export class ScenarioEngine {
       if (!x || typeof x !== 'object') return;
       const e = x as { type?: string; object?: string; steps?: PoseStep[]; hide_player?: boolean };
       if (e.type === 'start_hiding' && e.object) this.heroPoses.add(e.object);
+      if (e.type === 'start_hiding') for (const st of e.steps ?? []) if (st?.object) this.heroPoses.add(st.object);
       if (e.type === 'play_pose' && e.hide_player !== false) {
         for (const st of e.steps ?? []) if (st?.object) this.heroPoses.add(st.object);
         if (!e.steps?.length && e.object) this.heroPoses.add(e.object);
@@ -489,7 +492,7 @@ export class ScenarioEngine {
             if (d) return d;
           }
         }
-        const d = dest(e.effects) ?? (e.type === 'play_pose' ? dest(e.then) : null);   // delay_then, or after a pose
+        const d = dest(e.effects) ?? (e.type === 'play_pose' || e.type === 'start_hiding' ? dest(e.then) : null);   // delay_then, or after a pose or a way into hiding
         if (d) return d;
         for (const b of e.beats ?? []) { const db = dest(b.effects); if (db) return db; }   // a sequence's beats
       }
@@ -1700,6 +1703,42 @@ export class ScenarioEngine {
     return out;
   }
 
+  /** start_hiding with `steps`: the way into a hiding pose. Each step's sprite object is shown in his place in turn
+   *  (a hiding pose itself while it shows, so a click to walk gets him up from it with its own exit_steps), then the
+   *  hiding pose (`object`; none: he is out of sight) and `then`. It goes on only while he is still hiding in the
+   *  step it showed and no newer start_hiding has begun (`run`): a walk, a physical action, stop_hiding, a play_pose
+   *  or another hiding ends it, and `then` never runs. On later() like play_pose, so at once in the soft-lock search. */
+  private enterHiding(run: number, steps: PoseStep[], pose: string | null, then: Effect[]): string[] {
+    const out: string[] = [];
+    const still = (o: string) => run === this._hideRun && this._isHiding && this._hidePose === o;
+    const show = (st: PoseStep) => {
+      this.showHeroPose(st.object);
+      this._posing.add(st.object);
+      if (st.sound) this._pendingSounds.push(this.scenario.setting.sounds?.[st.sound] ?? st.sound);
+    };
+    const settle = (last: string) => {
+      this._posing.delete(last);
+      if (pose) this.showHeroPose(pose);
+      else { this.objectVisibility[last] = false; this._hidePose = null; }
+      // a line after the way in waits for the line being said, like play_pose's `then`
+      if (then.length) out.push(...this.asTimed(null, () => this.applyEffects(then)));
+    };
+    const step = (i: number) => {
+      const cur = steps[i].object;
+      this.later(steps[i].seconds, () => {
+        if (!still(cur)) { this._posing.delete(cur); return; }
+        if (i + 1 < steps.length) {
+          this._posing.delete(cur);
+          show(steps[i + 1]);
+          step(i + 1);
+        } else settle(cur);
+      });
+    };
+    show(steps[0]);
+    step(0);
+    return out;
+  }
+
   /** play_pose: show each step's sprite object in turn (in the hero's place while he hides, unless hide_player is
    *  false), the `also` objects for the whole pose, then put everything away, bring him back and run `then`. If he
    *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs. */
@@ -2668,15 +2707,26 @@ export class ScenarioEngine {
           }
           break;
 
-        case 'start_hiding':
+        case 'start_hiding': {
           this._isHiding = true;
           this._poseOnly = false;
+          const run = ++this._hideRun;
           if (e.object) this.heroPoses.add(e.object);
           if (e.at) this._characterPos = { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) };
+          const steps = (e.steps ?? []).filter((st) => st?.object);
+          for (const st of steps) this.heroPoses.add(st.object);
+          if (steps.length) {
+            // the way in (sit on the edge, swing the legs up): each step's pose in his place in turn, then the
+            // hiding pose itself and `then` (SCENARIO_SCHEMA → Getting into and out of a hiding pose)
+            messages.push(...this.enterHiding(run, steps, e.object ?? null, e.then ?? []));
+            break;
+          }
           // a new hiding replaces the last one: its pose, or (no object: he is out of sight) the pose he was in
           if (e.object) this.showHeroPose(e.object);
           else if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._posing.delete(this._hidePose); this._hidePose = null; }
+          if (e.then?.length) messages.push(...this.applyEffects(e.then));
           break;
+        }
 
         case 'stop_hiding':
           this.endHiding();

@@ -49,6 +49,25 @@ class HelperShapes(unittest.TestCase):
         self.assertEqual(peek["instead_of"], ["loaf"])
         self.assertEqual(play_pose("lid", 0.8, sound="creak")["steps"], [{"object": "lid", "seconds": 0.8, "sound": "creak"}])
 
+    def test_lie_down(self):
+        # the way into a hiding pose: steps like play_pose's, then once he is in it, at where he gets up
+        e = lie_down("lying", [("sit", 0.6, "creak"), ("swing", 0.4)], then=[SF("eyes_shut")], at=(300, 610, "down"))
+        self.assertEqual(e, {"type": "start_hiding", "object": "lying", "at": {"x": 300, "y": 610, "facing": "down"},
+                             "steps": [{"object": "sit", "seconds": 0.6, "sound": "creak"}, {"object": "swing", "seconds": 0.4}],
+                             "then": [SF("eyes_shut")]})
+        self.assertEqual(steps_seconds(e), 1.0)
+        # bare: just start_hiding; dict steps and a dict at pass through
+        self.assertEqual(lie_down(), {"type": "start_hiding"})
+        d = lie_down("crouch", [{"object": "duck", "seconds": 0.3}], at={"x": 1, "y": 2})
+        self.assertEqual(d["steps"], [{"object": "duck", "seconds": 0.3}])
+        self.assertEqual(d["at"], {"x": 1, "y": 2})
+        self.assertNotIn("then", d)
+        self.assertEqual(lie_down("p", at=(5, 6))["at"], {"x": 5, "y": 6})
+        with self.assertRaises(ValueError):
+            lie_down("lying", [("sit", 0)])
+        self.assertEqual(steps_seconds(play_pose("a", 2)), 2)
+        self.assertEqual(steps_seconds(START_HIDING), 0)
+
     def test_message_tags(self):
         self.assertEqual(M("x", voice="audio/voice/x.mp3")["voice"], "audio/voice/x.mp3")
         self.assertEqual(M("x", voice="x")["_voice"], "x")

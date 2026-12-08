@@ -157,6 +157,15 @@ function effs(es, ctx) {
       for (const st of e.steps || []) if (st.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
         errors.push(`${ctx}: play_pose step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
     }
+    if (e.type === 'start_hiding') {   // the way in (steps): pose objects like play_pose steps
+      for (const st of e.steps || []) {
+        if (!objIds.has(st?.object)) errors.push(`${ctx}: start_hiding step on unknown object "${st?.object}"`);
+        else if (!s.objects.find((x) => x.id === st.object)?.sprite) warnings.push(`${ctx}: start_hiding step "${st.object}" has no sprite (nothing is drawn in his place)`);
+        if (!(st?.seconds > 0)) errors.push(`${ctx}: start_hiding step "${st?.object}" needs "seconds" above 0`);
+        if (st?.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
+          errors.push(`${ctx}: start_hiding step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
+      }
+    }
     if (e.type === 'move_object') {   // a sprite object running along a path (feet points, 960x720; off-canvas is fine)
       const o = s.objects.find((x) => x.id === e.object);
       if (!o) errors.push(`${ctx}: move_object on unknown object "${e.object}"`);

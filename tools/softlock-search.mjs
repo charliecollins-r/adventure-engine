@@ -542,7 +542,7 @@ if (!args.includes('--no-fold')) {
   const scanPose = (x) => {
     if (Array.isArray(x)) { x.forEach(scanPose); return; }
     if (!x || typeof x !== 'object') return;
-    if (x.type === 'start_hiding' && x.object) poseObjs.add(x.object);
+    if (x.type === 'start_hiding') { if (x.object) poseObjs.add(x.object); for (const st of x.steps || []) poseObjs.add(st.object); }
     if (x.type === 'play_pose') { if (x.object) poseObjs.add(x.object); for (const st of x.steps || []) poseObjs.add(st.object); for (const a of x.also || []) poseObjs.add(a); }
     for (const y of Object.values(x)) if (y && typeof y === 'object') scanPose(y);
   };
@@ -562,7 +562,8 @@ if (!args.includes('--no-fold')) {
       case 'delay_then': return (e.effects || []).every(neutral);
       case 'conditional_effect': return (e.then || []).every(neutral) && (e.else || []).every(neutral);
       // hiding is not part of the search's state; only the poses it shows or puts away could be
-      case 'start_hiding': case 'stop_hiding': return !heroPoseInCone;
+      case 'start_hiding': return !heroPoseInCone && (e.then || []).every(neutral);   // its then runs at once here
+      case 'stop_hiding': return !heroPoseInCone;
       case 'play_pose': return !heroPoseInCone && (e.then || []).every(neutral);
       case 'move_object': return (!e.hide_at_end || !coneVisSet.has(e.object)) && (e.then || []).every(neutral);
       default: return false;
