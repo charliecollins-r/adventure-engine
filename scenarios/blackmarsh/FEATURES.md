@@ -31,8 +31,8 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
 | Morning, evening, night; yard and shower days alternate | flags `time`, `sched` | Flags | `stand_up()`, the bunk in section 2 |
-| The top-left line says the day, the hour and the next goal ("Day 3 · Evening · Tomorrow: showers · Write what you need"; no day plan on the escape night) | `setting.status_line` | Setting & Views (`status_line`) | `TIMES`, `GOALS` and `STATUS_LINE` before the scenario dict: advkit `status_line()` (times × goals, the day counter in front) |
-| The door says when it opens; Dunleavy calls yard hour if you wait | object `cell_door` (`DOOR_LOOK` lines); `events.yard_call` | Events (`time_after`) | section 2, section 5 |
+| The top-left line says the day, the hour and the next goal ("Day 3 · Evening · Tomorrow: showers · Write what you need"; finer in the middle, the mirror and Dunleavy's debt in either order; "Who's coughing next door?" at the start; no day plan on the escape night) | `setting.status_line` | Setting & Views (`status_line`) | `TIMES`, `GOALS` and `STATUS_LINE` before the scenario dict: advkit `status_line()` (times × goals, the day counter in front) |
+| The door says when it opens; Dunleavy calls yard hour if you wait (never during, or within 20 s of, Preacher's first pipe talk) | object `cell_door` (`DOOR_LOOK` lines); `events.yard_call`, flag `on_the_pipe` | Events (`time_after`) | section 2, section 5 |
 | Kroll's shakedown at breakfast; the night count (warns first, the bunk must look slept in) | `_morning_lines()`, `SHAKEDOWN_DEATH`; `patrols` (`kroll_round` warning, `safe_when` bunk `dummy`) | Patrols and the game clock | section 6, section 5 |
 | Every new line in his own voice when nothing answers | `setting.fallbacks` | Setting & Views (`fallbacks`) | section 5 |
 | People answer any item held up to them in their own voice (Kroll, Dunleavy, Shoes, Preacher, Tank, Ruiz, the CO) | `fallbacks` on objects (`shower_kroll`, `dunleavy_smoke`, `tank`, ...) | Objects (`fallbacks`) | `PEOPLE_FALLBACKS` near the end of the generator (advkit `fallback_pools`) |
@@ -42,9 +42,9 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
 | Talking to Preacher through the pipe | object `toilet` dialogues | Effects → `show_dialogue` | section 2 (cell) |
-| The kite and its reply, decoded with the Bible (pinned in the Journal) | items `kite`, `reply_kite`, `order_kite`; `journal: true` | Journal | `decode_kite()`, `decode_reply()` |
+| The kite and its reply, decoded with the Bible (pinned in the Journal): every word up to the ninth a choice, a wrong count free | items `kite`, `reply_kite`, `order_kite`; `journal: true` | Journal | `decode_kite()`, `decode_reply()`, `count_reply()` |
 | The fishing line, the hook, fishing the sock off the roof | combinations `fishing_line`, `hook_line`; object `sock_on_roof` | Combinations | section 3; `hook_the_sock()` |
-| The request form and the chow hall's three evening trips | object `request_form`; flag `chow_left` | Effects → `show_dialogue` | `order_choice()` |
+| The request form (its menu comes back after each thing written, "Nothing more." ends it) and the chow hall's three evening trips | object `request_form`; flag `chow_left` | Effects → `show_dialogue`, `sequence` | `form_menu()`, `order_choice()`, `AFTER()` |
 | Ruiz the bookie, the radio, Dunleavy's marker | objects `ruiz`, `tank`; items `cleaned_radio`, `fixed_radio` | Combinations | `ruiz_choices()`, `ruiz_takes_radio()` |
 | Tank: a near miss first, then a fair death | object `tank` (flag `tank_warned`) | Effects → `game_over` | chow hall section |
 | The bribe, the drone drop | `bribe()`; object `drone_flyin` | Effects | section 1 |
@@ -55,6 +55,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | Preacher's plan, one answer per stage (what Dunleavy's short of, what pays it, where to put it) | the toilet's "What's the plan?" choices, each with its own `when` | Effects → `show_dialogue` (choice `when`) | the `What's the plan?` list in the toilet's talk |
 | Kroll's "Sleep tight, Mulvaney.": the first lights out, the torch on the dummy, and Gus picturing it at the gate | `SLEEP_TIGHT` lines (one clip) | Effects → `message` | `LIGHTS_OUT`, `kroll_torch()`, the gate's wrapped-blade answer |
 | The tunnel's racket: the valve wheel roars so the padlock can be sawn (one warning stroke without it) | object `valve_wheel`; flags `chase_cover`, `padlock_warned` | Effects → `set_flag`, `game_over` | `valve_wheel`, `left_gate` |
+| Preacher felt to the end: Kroll on his old cell (the first shower walk), his tiring flushing as the tunnel lights, gone under the valve's roar | `views.showers.on_enter`, `views.chase.on_enter` (first-time flags `heard_old_cell`, `heard_flushing`); `valve_wheel` | Effects → `sequence` | section 2 (showers, chase) |
 | The dark pipe chase, the penlight, the way out | views `chase_dark`, `chase`; objects `chase_hole`, `left_gate` | Effects → `traverse` | `enter_chase()`, `light_up()`, `ESCAPE` |
 
 ## 4. Sound and voices

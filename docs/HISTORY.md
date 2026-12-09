@@ -10,6 +10,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+### Dec 9 2026: Blackmarsh round 11 (green, 8.05) and its agent fixes
+The six-persona panel rated Blackmarsh green in round 11 (average 8.05). Its agent-doable improvements are in, with no voiced line reworded (new lines are silent until the next voice batch):
+- **Yard call:** Dunleavy's call waits until 20 s after Preacher's first pipe talk (`on_the_pipe`, cleared by a delay at the talk's end; always false in the proof). The Bible got a `walk_to` (a stand-spot finding: a Look from the door stopped Gus on the open grille).
+- **Status chip:** finer middle goals (a shower mirror, what Dunleavy wants, the $300, pay him at the door; mirror and debt in either order) and "Who's coughing next door?" at the start.
+- **Book codes:** every word up to the ninth is a choice, a wrong count is free, and the reply's prompt quotes Genesis 1:3.
+- **Near misses:** Kroll in the showers answers stamps, the marker and the spork himself; butter foil and the penlight at the treeline (the foil at the camera).
+- **Request form:** the menu comes back after each thing written, with "Nothing more." (`form_menu()`; route updated).
+- **Story (the Critic):** Kroll on Preacher's old cell (first shower walk), Preacher's flushing tiring as the tunnel lights and lost under the valve's roar, Gus rereading Danny's letter, Preacher's "Your brother's a lucky man"; "thirty-one years" kept for the name and the win only (silent uses reworded). `AFTER()` waits on a line's voice once recorded, its reading time until then.
+- **Sound:** the showers, chow hall and marsh play their own cues; the win is the jingle alone (the applause, its script and sources removed).
+- **Checks:** accepted warnings live in `metadata.lint.accept` (make.py's `ACCEPTED` removed); `check --strict` passes; route-check wins (score 31).
+- Files: `scenarios/blackmarsh/scripts/{build_scenario,make}.py`, `scripts/playthrough/route.json`, `scenario.json`, `walkthrough.md`, `puzzle-graph.md`, `design.md`, `FEATURES.md`, `audio/CREDITS.md`.
+
 ### Dec 9 2026: The round 10 AI Agent persona's tool and engine asks
 The agent persona found four traps an agent copying Blackmarsh would fall into; each is now a tool or engine feature:
 - **Engine: `after_voice` waits an unvoiced line's reading time.** A beat after an unvoiced line ran at once, so the marsh ending spaced its lines with `read_s()`, a Python copy of `lineReadingSeconds`. `runSequence` now waits the previous beat's unvoiced lines' reading time (`beatUnvoiced`, `readingWaiters`), skippable like a voiced wait (a skip of the line on screen, or a new action cutting the chain); a beat that said nothing is not waited for. SCENARIO_SCHEMA → `sequence`, types.ts, the deep dive; tests in `ScenarioEngine.sequence.test.ts`.

@@ -121,7 +121,15 @@ People answer what is held up to them: the likely items have their own lines (th
 stamps on Ruiz, the radio on Tank and Preacher, the king on Preacher), and every person has an object `fallbacks.use_item`
 line in his own voice for the rest (`PEOPLE_FALLBACKS`). The radio offered to Ruiz by hand asks first, as the talk does.
 If the first morning's yard call comes before the tray is taken, Shoes leaves the cup, spork and foil ("Keep 'em,
-D-14. Nobody counts plastic."), so the first puzzle is never a day away.
+D-14. Nobody counts plastic."), so the first puzzle is never a day away. The call never cuts into Preacher's first
+pipe conversation: it waits until 20 s after its last line (`on_the_pipe`, always false in the proof, which runs
+delays at once).
+
+The book codes are counted, not guessed (round 11): each offers every word of its verse up to the ninth, a wrong count
+is free, and the reply's count prompt quotes Genesis 1:3 itself. The pencil on the request form brings its menu back
+after each thing written (the order, the step-down request, the letter) with "Nothing more." to end it. Preacher is
+felt to the end: Kroll names his old cell on the first shower walk, the lit tunnel carries his tiring flushing, and
+the valve's roar swallows it. The "thirty-one years" refrain is kept for his name and the win; elsewhere, "a lifetime".
 
 ## Look and sound
 
@@ -149,7 +157,7 @@ https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"
 Every room has a bed of room sound. Two are built on real CC0 recordings: OwlStorm's cough down the tier at night and
 FartMuffin's chain-link rattle in the yard. The rest, and every effect, is synthesised by `scripts/make_audio.py` with
 `tools/sfx.py`, among them the six o'clock count siren far across the water as the
-game ends (`siren_distant`), a hand on the yard's chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). The music is five cues written as song files in `audio/songs/` and played by AdLib-style FM voices
+game ends (`siren_distant`), a hand on the yard's chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). The music is seven cues and the win jingle (every room has its own; the marsh, a dawn cue played once) written as song files in `audio/songs/` and played by AdLib-style FM voices
 (`tools/chiptune.py`).
 
 Voices (Eleven v4, one take per line, cues in `scripts/voice_cues.json`, installed by `scripts/install_voice.py`): Gus is
