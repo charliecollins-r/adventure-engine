@@ -925,7 +925,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     I("use_item", M("\"That's my own hand, son. You've got the Good Book. Count.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="kite"),
     I("use_item", M("\"A preacher starts at the beginning, son.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="reply_kite"),
     I("use_item", M("\"Not yet. Hold it up when you're out.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="white_king"),
-], state="full", walk_to=(560, 612, "right")))
+], state="full", walk_to=(590, 612, "right")))
 
 add(obj("sink", "Sink", "The little steel sink on top of the toilet unit.", 604, 326, 74, 44, [
     I("use_item", M("The sink runs three seconds at a time. It's the bowl where the water's in the way."), item="styrofoam_cup"),
@@ -1690,8 +1690,8 @@ flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known"
 # ═════════════════════════════════════════════════════════════════════════
 # ── Gus's poses: shown in his place while they play (see pose()); hotspot = the sprite's screen size ──
 for oid, x, y, w, h, cols, fps, scale, extra in [
-        ("gus_kneel_bail", 598, 612, 65, 95, 2, 2, 2.0, {}),
-        ("gus_kneel_talk", 598, 612, 65, 95, 1, 0, 2.0, {}),
+        ("gus_kneel_bail", 590, 612, 65, 95, 2, 2, 2.0, {}),
+        ("gus_kneel_talk", 590, 612, 65, 95, 1, 0, 2.0, {}),
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
         ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),

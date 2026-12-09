@@ -29601,7 +29601,7 @@
         }
       ],
       "walk_to": {
-        "x": 560,
+        "x": 590,
         "y": 612,
         "facing": "right"
       },
@@ -37534,7 +37534,7 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 598,
+        "x": 590,
         "y": 612
       },
       "size": {
@@ -37564,7 +37564,7 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 598,
+        "x": 590,
         "y": 612
       },
       "size": {
