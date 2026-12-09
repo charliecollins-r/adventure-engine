@@ -1700,7 +1700,7 @@
     "item": "wrapped_blade"
    }
   ],
-  "wait": 20000,
+  "wait": 45000,
   "capture": "on_expect",
   "expect": {
    "line": "Sleep tight yourself, Sergeant",

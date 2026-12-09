@@ -60,7 +60,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 
 ## Day 1: the yard
 
-- Look at the **Camera**. *Right now it's pointed straight at me. Whatever I do next, I don't do it now.*
+- Look at the **Camera**. *A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing…*
 - Look at the **Treeline**. *Past the wall and the razor wire: a dark line of pines and the flat marsh. Somewhere in there, if Preacher's right, Birdie is waiting.*
 - Look at **Preacher**. *Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.*
 - Talk to **Preacher**.
@@ -106,11 +106,10 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use your hand on the **Cell Door**.
 - Say: *"Coming."* *Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a…*
 - Look at the **Serving Line**. *The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.*
-- Talk to the **Serving Line**. *Shoes: "Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel."*
+- Talk to the **Serving Line**. *Shoes: "Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants."*
 - Look at **Tank**. *Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.*
 - Talk to **Tank**.
 - Say: *"It's your cornbread"* *I slide it over. Tank nods once. In here that's a friendship. I'll take it.*
-- Talk to **Tank**. *Tank nods. We're square.*
 - Look at **Ruiz**. *Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him…*
 - Talk to **Ruiz**.
 - Say: *"What would it take"* *"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out."*
@@ -125,7 +124,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, night: making a head
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep, and wake up in the night."* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
+- Say: *"Sleep, and wake up in the night."* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
 - Use the **Toilet Paper** on the **Sink**. *I soak the roll under the tap till it's a grey sludge that holds its shape. Papier-mâché, Hole edition.*
 - Combine the **Wet Paper** with the **Soap**. *I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.*
 - Combine the **Blank Head** with the **Hair**. *I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.*
@@ -175,7 +174,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Look at the **Floor Grille**. *The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door.*
 - Talk to the **Toilet**.
 - Say: *"Grille's off"* *"Grille's off, Preacher."*
-- Say: *"Tank says thanks"* *"That boy. Ate my cornbread for twelve months."*
+- Say: *"Tank, in the chow hall"* *"That boy. Ate my cornbread for twelve months."*
 - Say: *"Thank you, Preacher"* *"Thank you, Preacher."*
 - Use your hand on the **Floor Grille**. *I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.*
 - Use the **Pencil Stub** on the **Request Form**.
