@@ -2,545 +2,521 @@
   "scenario": "blackmarsh",
   "title": "Blackmarsh Supermax",
   "date": "2026-12-09",
-  "commit": "2e6f596",
-  "round": 10,
-  "status": "red",
-  "average": 7.78,
-  "why": "Average 7.78. The Veteran (8.2) and Builder (7.9) say ready; the Critic 7.8, Casual 7.6, Art and Sound 7.4 and AI Agent 7.8 do not. Five of six hit the same bug: the first password banner never closed, covering the top of every screen to the win (fixed in b939fe2). The rest is agent work: Gus walking into rooms on top of people, three recorded lines that lost their voice to rewording, a few loose lines (Preacher's plan, the gate's Kroll beat, the Genesis clue), the bunk on hand-timed delays. The owner's part: the marsh repaint, the climax and round-9 voice batch, Ruiz and Tank casting, a recorded main theme and finale.",
+  "commit": "9481bd8",
+  "round": 11,
+  "status": "green",
+  "average": 8.05,
+  "why": "All six personas say ready and the Critic gives 8.1, so Blackmarsh meets the bar. What remains is the owner's: the empty marsh at the rooms' pixel size, the climax and chow-hall voices (ElevenLabs credits), a recorded theme and dawn cue, and Tank's portrait.",
   "personas": [
     {
       "persona": "critic",
-      "score": 7.8,
-      "potential": 8.6,
-      "ready": false,
-      "verdict": "The writing is now Sierra-good: Preacher-to-Abel, Danny's letter, Tank's cornbread and the bread king make a warm, funny, earned ending. But a password banner stuck over every screen from Day 1 to the marsh, and a climax that has Gus overhear a whisper through a tunnel roar he just started, stop me handing it over today.",
+      "score": 8.1,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes, I'd recommend it today. For its size it is a well-written Sierra-style prison break. The voice is dry and specific ('It doesn't fight back', 'Nobody reads the rule book'). The death cards are proper Sierra comedy, and the ending pays off three people (Abel, Danny, Shoes) rather than a score. It falls short of the best of the genre in two ways: Kroll is a uniform rather than a villain, and the finale is one quiet room where the tension is mostly told after the fact.",
       "improvements": [
         {
-          "title": "Unstick the password banner (it covers the whole game, the ending included)",
-          "detail": "In the playthrough the TIN CUP reveal ('Day one: the voice in the pipe has a name') appears on Day 1 morning and is still on screen at the top centre in shots 046 (cell), 100 (chow hall), 168 (the gate, under 'Sleep tight yourself, Sergeant.') and 169 (the marsh finale). The cause is in client/src/components/PasswordScreen.tsx, PasswordReveal: `useEffect(() => { const t = setTimeout(onDone, 9000); ... }, [onDone])`. ScenarioPlayer.tsx line 2178 passes `onDone={() => setRevealQueue((q) => q.slice(1))}`, a new function on every render, so the 9-second timer restarts on every re-render and never fires while the game is live. The queue also never moves on, so PIPE TALK, LIGHTS OUT, COLD SOAP and YARD BIRD are never shown. Fix: keep onDone in a ref and start the timer once per reveal id (`useEffect(..., [])`, or useCallback in ScenarioPlayer). Also hold reveals while a lock_input chain, a dialogue or a game_over is on screen, so a code never lands on the goodbye or the win. Add a check to tour.cjs/play.cjs that fails if `[data-code-reveal]` is still present 12 s after it appears.",
-          "gain": 0.3,
+          "title": "Give Kroll one personal scene before the escape night",
+          "detail": "Kroll is the game's antagonist and its last line ('Sleep tight yourself, Sergeant') rests on him, but he has about eight spoken lines and none of them is about Gus. He says 'Showers today, D-Block', 'Shower, Mulvaney. Hands through the slot', 'Two minutes. Wash, don't talk', the shakedown line, and 'Sleep tight' twice. The best Sierra and LucasArts villains are personal. Add one beat on the shower walk (step 081, where 'Kroll walks me down the tier himself'), shown once: 'Preacher's old cell, Mulvaney. Four years he scratched at that grille. I watched him do it. I'll watch you.' This sets up the grille and the near miss and makes 'Sleep tight' a duel. Optionally add one line at the shakedown after 'I just can't prove it yet': 'Old man next door's been humming again. Funny. He only hums when somebody's up to something.' Keep the existing beats.",
+          "gain": 0.2,
           "effort": "S",
           "needs_owner": false,
-          "summary": "A blue 'PASSWORD TIN CUP' box sits over the top of every screen from the first morning to the final shot in the marsh.",
-          "where": "client/src/components/PasswordScreen.tsx (PasswordReveal) and client/src/components/ScenarioPlayer.tsx line 2178; seen in play/shots 046, 100, 168, 169.",
-          "fix": "Make the reveal's timer independent of re-renders (ref or useCallback), so it closes after 9 s and the next code can show. Don't show reveals during dialogues, locked chains or the ending, and add a browser check that a reveal goes away."
+          "summary": "Kroll never says anything about Gus himself, so the final 'Sleep tight yourself, Sergeant' lands on a near-stranger.",
+          "where": "showers walk-out (cell_door hand on a shower morning, build_scenario.py ~line 272) and the shakedown morning (~line 151)",
+          "fix": "Add one Kroll line on the shower walk tying him to Preacher's grille, and optionally one at the shakedown, each once per game. Re-run the validator and route check."
         },
         {
-          "title": "Make the gate's 'Sleep tight' something Gus imagines, not something he hears",
-          "detail": "At the padlock (left_gate.use_item[wrapped_blade], chase_cover=true), Gus has just opened the valve: 'a long wet roar fills the tunnel. Under it, nobody hears a thing.' The next lines are 'Far up the crawlspace, faint through the brick, Kroll's keys stop at D-14. His torch finds the hair from the drain.' and Kroll's whispered 'Sleep tight, Mulvaney.' He can't hear a whisper a hundred feet up through that roar, and he can't see the torch at all. It also repeats the sawing near miss almost word for word from ten minutes earlier ('The torch... across the hair from the drain... \"Sleep tight, Mulvaney.\"'). Rewrite it in Gus's imagination so the callback lands as a grin, not a continuity slip. Draft: beat 1 'Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. I look back anyway.' Beat 2 'Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping.' Beat 3 (Gus, softly) 'Sleep tight, Mulvaney.' Beat 4 'Sleep tight yourself, Sergeant.' Edit it in scripts/build_scenario.py. This drops Kroll's voiced clip from this beat; Gus's 'Sleep tight yourself, Sergeant.' keeps its clip.",
+          "title": "Make Preacher's flushing a felt clock in the pipe chase",
+          "detail": "The finale (chase_dark, then chase) has a map, a valve, a padlock and a choice of turning, but nothing pushes the player along. The one pressure the story has built, an old man flushing 'till my arm falls off', is only reported once the gate is open ('the flushing stops'). Narrate it while the player works, as flavour with no timer and no soft-lock. On entering the lit chase: 'Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.' After the valve: 'The roar swallows everything. I can't hear the flushing any more. I hope that's the valve.' The existing 'the flushing stops. An old man's arm finally gave out' then lands as the end of a thread instead of news.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Gus hears Kroll whisper and sees his torch a hundred feet away, right after a roar he says drowns out everything.",
-          "where": "chase: left_gate use_item wrapped_blade (chase_cover) beats, scenarios/blackmarsh/scripts/build_scenario.py.",
-          "fix": "Change the Kroll beat into Gus picturing the bed check ('Right about now, Kroll's torch is walking across my bunk...'), with Gus mouthing 'Sleep tight, Mulvaney' himself before his reply."
+          "summary": "The finale feels calm: the old man straining above you is only mentioned once you're already safe.",
+          "where": "chase view on_enter and valve_wheel hand (build_scenario.py ~lines 1440-1500)",
+          "fix": "Add two flavour lines that track Preacher's flushing as the player crosses the tunnel. They change no state, so the proof is untouched."
         },
         {
-          "title": "Give Preacher's plan branches a lead-in",
-          "detail": "Playthrough step 119: Gus asks 'What's the plan?' and Preacher opens with 'Then put it in his hand on a yard morning. A paid man smokes slow.' 'Then' answers a question nobody asked, and 'it' names nothing (the branch fires for the Ruiz marker or for stamps once the debt is known). The sibling branch 'Three hundred to Ruiz, and Friday coming...' is fine. Draft for build_scenario.py line ~904: '\"You've got what Dunleavy's short of. I can hear it in your voice. Put it in his hand on a yard morning, son. A paid man smokes slow.\"' All three of these new branch answers are silent while the 'What's the plan?' beat before them is voiced, so the voice drops out mid-exchange. Voice them with the next batch.",
-          "gain": 0.07,
+          "title": "Cut the 'thirty-one years' refrain to two or three uses",
+          "detail": "On the winning route 'thirty-one years' is said 6 times. Preacher uses it for his sentence, for 'Why help me?' and for 'nobody's called me it'. The goodbye prompt, the win card and the chess-set look use it too, and the Bible near-miss line has it as well. A refrain that strong should be saved for the moments that count: 'Abel. Name's Abel. Thirty-one years, and nobody's called me it.' and the win card. Reword the rest. 'What are you in for?': 'A man hurt my sister, son. I was quicker than the law. Still would be.' 'Why help me?': 'I'm too old to crawl and too stubborn to die in here without winning something.' Goodbye prompt: 'Half my life on the other end of that pipe. I owe him more than a goodbye.' Chess look: 'A lifetime of patience in thirty-two pieces.' Note that some of these are voiced, so a reword drops the clip until re-recorded. Reword the silent ones first, and hold the voiced ones for the next voice batch.",
+          "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Preacher answers 'What's the plan?' with a sentence that starts in the middle of a thought he never said.",
-          "where": "toilet.talk > What's the plan? (has ruiz_marker / stamps branch), build_scenario.py around line 904.",
-          "fix": "Reword it so it opens by naming what Gus holds, then put it in the next voice batch with the other two new branch answers."
+          "summary": "Preacher's 'thirty-one years' is repeated so often that the one time it matters ('nobody's called me it') loses its punch.",
+          "where": "build_scenario.py lines 711, 734, 893/901, 942, 949 (keep 857 and the win card)",
+          "fix": "Reword four or five of the uses, keeping the name reveal and the win card. List any voiced lines changed for the next voice batch."
         },
         {
-          "title": "Let Preacher ask Gus why he's in, and make the two men mirror",
-          "detail": "Preacher's 'What are you in for?' gives the game's best backstory ('A man hurt my sister, son. I was quicker than the law.'), but he never asks back. Gus's own story (he took the fall for Danny's robbery) exists only in the opening narration and the self-look, so the letter ('You were nineteen and I was the one with nothing to lose. We're even.') arrives cold for anyone who clicked through the opening. Both men are doing time for family, which is the theme waiting to be said once. Add beat 4 to that answer: Preacher: '\"And you, son? Sixty days in the Hole ain't for parking tickets.\"' Gus: '\"My kid brother's robbery. He was nineteen. I had no record to lose.\"' Preacher, a pause: '\"Family. Lord. It's the same sentence, son, just a different judge.\"' The letter then pays off something the player has heard said aloud.",
-          "gain": 0.12,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Preacher tells his story but never asks Gus his, so the Danny letter at the end lands without its setup.",
-          "where": "toilet.talk > What are you in for? (cell and cell_night), build_scenario.py.",
-          "fix": "Add a short exchange where Preacher asks back and Gus names Danny, with Preacher's line about family. The lines can stay silent until the next voice batch, or go into it."
-        },
-        {
-          "title": "Record the round-9 lines at the payoffs",
-          "detail": "The climax and the plan now switch between voiced and silent lines: the gate's 'the flushing stops... I look back anyway' and the Kroll beat (rewritten per the gate improvement above), Preacher's three new plan answers, and the new Preacher/Gus exchange about Danny. A silent line between two voiced ones in the finale reads as a mistake. Record them as one batch with the cast's existing voices (Gus is 'Jerry B.'; Preacher's voice id is in scenarios/blackmarsh/voice_cues.json), one take each, Eleven v4. Install them with tools/advkit/voice.py, and check them with `python3 tools/advkit/voice.py --report scenarios/blackmarsh/scenario.json --payoff`.",
-          "gain": 0.12,
+          "title": "Decide who narrates the deaths and hints, then record them",
+          "detail": "The eleven death cards are the funniest writing in the game ('Tank got his own cornbread, and then he got yours', 'the escape plan grew a beard'), and they play in silence right after heavily voiced scenes. Sierra's narrator was a character in its own right. The simplest choice is Gus's own voice in hindsight, since the cards are already in second person; a dry narrator is the other. Either beats silence. This is the owner's decision on the voice.",
+          "gain": 0.15,
           "effort": "M",
           "needs_owner": true,
-          "summary": "In the escape's last minute some lines are spoken and some suddenly aren't.",
-          "where": "chase (left_gate beats), toilet.talk plan branches and the new Danny exchange; scenarios/blackmarsh/voice_cues.json.",
-          "fix": "Once the rewrites above are in, run one small voice batch through the ElevenLabs connector with the owner's go, then install and re-run the payoff report.",
-          "prompt": "Eleven v4, one take each. GUS (voice 'Jerry B.', tired, dry, quiet, a man of forty in a brick tunnel): [quiet, heavy] Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. I look back anyway. / [half a smile] Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping. / [whispered, mocking Kroll] Sleep tight, Mulvaney. / [flat, honest] My kid brother's robbery. He was nineteen. I had no record to lose. PREACHER (his cast voice, old, warm, Southern, through a pipe): [knowing] You've got what Dunleavy's short of. I can hear it in your voice. Put it in his hand on a yard morning, son. A paid man smokes slow. / [low, practical] Three hundred to Ruiz, and Friday coming. A scared man takes stamps or music, son. Find him one or the other. / [brisk] Yard. Sun. That mirror. Mind the lazy eye on the pole. / [curious, gentle] And you, son? Sixty days in the Hole ain't for parking tickets. / [a pause, then soft] Family. Lord. It's the same sentence, son, just a different judge.",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "summary": "The death screens are the game's best jokes and nobody reads them aloud.",
+          "where": "every game_over (lose) card and the hint answers",
+          "fix": "Owner picks the narrator voice. The agent then batches the 11 unique death texts in Eleven v4, one take each, and attaches them with game_over.voice.",
+          "prompt": "Eleven v4, voice: a dry, warm, middle-aged American male narrator in the style of a 1990 Sierra adventure narrator, amused but never mocking, unhurried. [deadpan] Read each line as a closing remark, with a small pause before the last sentence, which is the advice. Example line: \"Food Fight. You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.\"",
+          "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Approve the batch. The agent installs the takes with tools/advkit/voice.py (they attach by exact text) and re-runs the --payoff report."
+          "result": "Pick the voice from the test take and tell the agent. It records all 11 deaths with that voice and installs them with tools/advkit/voice.py."
         },
         {
-          "title": "Make the White King icon read as a chess piece",
-          "detail": "In the marsh (play/shots 169, tour/win-marsh.png) the item strip's 'White King' is a purple outlined diamond, like a gem. It's the object the whole ending hinges on ('hold it up so the drone's camera can see it. The white side won'), and the chess set on the shelf is drawn as real bread pieces. Gus's raised hand in the marsh also shows only a tiny pale stub. A bread-coloured king with a little cross on top, in the same pixel style as the shelf's pieces, makes the last image read.",
-          "gain": 0.05,
+          "title": "Cast Ruiz, Tank and the chow-hall CO",
+          "detail": "The chow hall holds the game's moral choice: Shoes's radio goes to Ruiz to clear Dunleavy's marker. Yet the two men at its centre are silent while Shoes, Dunleavy, Kroll and Preacher are fully voiced. Ruiz is written with real presence ('My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.'), and the silence makes him read like a sign. Two sample voices each already wait for the owner's pick.",
+          "gain": 0.1,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The bread chess king that ends the game looks like a purple jewel in the item strip.",
-          "where": "items: white_king icon; scenarios/blackmarsh/items/.",
-          "fix": "Re-prompt the icon as a pixel-art bread chess king matching the shelf's chess set, key it, and install it at the existing icon size.",
-          "prompt": "A single chess king piece hand-moulded from dried prison bread, off-white and slightly lumpy, with a small cross on top and a pencil-lead smudge on its base. VGA pixel art, 1990 Sierra style, hard pixel edges, a limited palette, matching the bread chess set on the cell shelf. Centred, filling the frame, on a pure #0000FF background with no blue in the object and no cast shadow. No text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini)",
-          "attach": [
-            {
-              "label": "The cell, with the bread chess set on the shelf (match its pieces)",
-              "path": "backgrounds/cell_day.webp",
-              "role": "attach"
-            }
-          ],
-          "result": "Save it to scenarios/blackmarsh/items/source/. The agent keys it, snaps it to the game's pixel grid and installs it as the white_king icon."
+          "summary": "Ruiz and Tank are silent in the scene where the game's one real choice is made.",
+          "where": "chow_hall: ruiz, tank, chow_guard",
+          "fix": "Owner picks one voice each from the existing samples. The agent records their lines (one take each) and installs them.",
+          "prompt": "Eleven v4. Ruiz: a soft-spoken, precise Latino man in his fifties, prison bookmaker, never raises his voice, faintly amused, every word priced. [quiet, measured] \"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\" Tank: a huge, slow-spoken Black man in his thirties, deep and gentle, few words. [low, simple] \"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Tell the agent which sample voice is Ruiz, which is Tank and which is the CO. It records the rest of their lines and installs them."
+        },
+        {
+          "title": "Let the escape night's last cell scene breathe before the crawl",
+          "detail": "After 'Tell the river I said hello' the route goes straight to lifting the grille, writing Danny's letter, sliding it under the door ('I'll see it into the mail sack myself, son') and crawling. The letter scene is the emotional peak of Gus's own story, and it plays as one more use-item. Give the letter a beat of its own. After writing it: 'I read it twice. Three lines. Two years and one night.' After Preacher takes it, a pause, then: 'Your brother's a lucky man, son. Go on, now.' Small change, real payoff.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Writing to Danny, which Gus has avoided all game, passes as quickly as picking up toilet paper.",
+          "where": "request_form use_item pencil_stub ('A letter to Danny. Tonight, I can finish it.', build_scenario.py ~line 770) and danny_letter on door_gap",
+          "fix": "Add one reflective line after the letter is written and one line from Preacher after it goes under the door, both flavour. New lines stay silent until the next voice batch."
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 8.2,
-      "potential": 8.8,
+      "score": 8.4,
+      "potential": 8.9,
       "ready": true,
-      "verdict": "Yes, I'd hand it to an adventure fan today: every death is warned once before it lands, clues come before you need them, and the day loop always comes back round. What keeps it from a 9 is mostly polish: the first password banner never goes away and sits over the yard camera you have to watch, one new Preacher line starts mid-thought, the Genesis choice has no clue before you pick, and a couple of teases never pay off.",
+      "verdict": "Yes, I'd hand it to an adventure fan today. Every round-10 note landed: the password banner is gone from the yard, Preacher's plan line names the door window, the Genesis clue sits in the prompt, the spoon and pie tin close their own doors, the night bunk warns about the mirror, and the hacksaw gets an answer on every door, gate, cage and bar. All 11 deaths give one warning before they land, and the day loop always comes back round. A few things keep it from a 9: the two book-code counts can be won by guessing one in three, the status chip names the next goal outright, and a handful of small wording slips are left.",
       "improvements": [
         {
-          "title": "Make the password banner close itself",
-          "detail": "In the playthrough the TIN CUP banner ('Day one: the voice in the pipe has a name') shows from step 15 to step 169 (the marsh) on every screen: the cell, showers, chow hall, night cell, yard and pipe chase. In the yard (play/shots/133.png) it covers the top of the camera on its pole, and that camera is the timing puzzle. Because of the queue, no later milestone code ever gets revealed. Cause: client/src/components/ScenarioPlayer.tsx:2178 passes `onDone={() => setRevealQueue((q) => q.slice(1))}`, which is a new function on every render. PasswordReveal's `useEffect(..., [onDone])` (PasswordScreen.tsx:112) therefore resets its 9 s timer on every render, and the walk loop re-renders every frame (setPose in the rAF tick). Fix: give it a stable callback (`useCallback`, or a ref inside PasswordReveal), and add a test that the banner is gone 9 s after it appears while the hero walks. You could also move it below the top HUD strip so it never covers a puzzle object.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The first password banner stays on screen for the whole game, covering the yard camera and holding back every later code.",
-          "where": "client/src/components/ScenarioPlayer.tsx line 2178; PasswordScreen.tsx PasswordReveal",
-          "fix": "Pass PasswordReveal a stable onDone (useCallback or a ref) so its 9-second timer isn't reset on every render. Add a test where the hero walks while the banner is up."
-        },
-        {
-          "title": "Fix Preacher's 'Then put it in his hand' line",
-          "detail": "Night cell, talk to the toilet, 'What's the plan?' while you hold Ruiz's marker or the stamps (play log step 119). Gus asks 'What's the plan?' and Preacher answers 'Then put it in his hand on a yard morning. A paid man smokes slow.' The 'Then' points back to nothing, so it reads like a missing line. It also doesn't say where to hand it over (the door window, which the cell hint explains). Its sibling, 'Three hundred to Ruiz, and Friday coming...' (script_dump 1275), is also unvoiced, so Preacher's own branch is the one part of his talk that goes silent. Draft words: \"You got what Dunleavy's short of? Good. Yard morning, his face'll be at your door window instead of Shoes's. Put it in his hand right there. A paid man smokes slow.\" Then voice both lines in Preacher's voice with the next batch.",
+          "title": "Make the book-code count matter",
+          "detail": "Cell, kite or reply kite on the Bible (play log steps 24-25 and 42-46). Kite 1's prompt tells you the book ('Only the Psalms run to 124') and quotes the whole verse. It then offers three words, and a wrong pick ('escaped') only says 'I count again' at no cost. The reply works the same way: the prompt asks 'Where would a preacher start?', the choice reads 'The first page: Genesis.', and then there are four words. So the game's signature puzzle can be won by guessing without counting at all. Keep the clue and the gentle failure, but make the count the answer. Option A (S): offer the verse's words up to the ninth as choices, so a guess is one in nine ('Our / soul / is / escaped / as / a / bird / out / of'). Option B (M): use a keypad with text keys and the verse as its `reference`: 'Type the seventh word.' A keypad never locks, so it stays fair. Keep the recount line as the answer to a wrong word.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "One of Preacher's plan answers starts with 'Then...' as if a line were missing, and doesn't say where to pay Dunleavy.",
-          "where": "toilet.talk > What's the plan? (bribe-ready branch), scripts/build_scenario.py",
-          "fix": "Reword it so it stands on its own and names the door window on a yard morning, then queue both bribe-branch lines for Preacher's voice."
+          "summary": "Both Bible decodes can be solved by guessing one in three or four, so the counting puzzle doesn't have to be done.",
+          "where": "bible.use_item[kite] and bible.use_item[reply_kite] dialogues, scenarios/blackmarsh/scripts/build_scenario.py",
+          "fix": "List all the verse's words up to the ninth as choices, or swap the choice for a keypad with text keys that shows the verse as its reference, so the player has to count. Keep the free recount on a wrong answer."
         },
         {
-          "title": "Hint at Genesis before the book choice",
-          "detail": "Reply kite on the Bible: 'Every book in here has a chapter one. Which book?' Psalms / Genesis / Revelation. Nothing before this choice points to Genesis. The clue ('Preacher starts at the beginning') only comes as the penalty line after you pick Revelation, or in the hint. Wrong picks cost nothing, so it isn't unfair, but it's guesswork in a game whose other puzzles are earned. Add the clue one step earlier. In Preacher's 'What's the plan?' answer while the reply is unread (script_dump 1264): \"My answer's in numbers, same as before. Start where the Good Book starts, son. Count careful.\" Or in the reply kite's examine line: \"...Chapter, verse, word, like before. No book this time. A preacher would start at the beginning.\"",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Picking Genesis for Preacher's answer is a guess until you've already guessed wrong.",
-          "where": "reply_kite examine, toilet.talk 'What's the plan?' (order sent, reply unread)",
-          "fix": "Put 'start at the beginning' into Preacher's pipe answer or the reply kite's Look, before the three-book choice."
-        },
-        {
-          "title": "Close the spoon and pie-tin teases",
-          "detail": "Chow hall. The pie tins: 'so shiny you could signal a ship with one. Which is a thought.' The spoon: 'Preacher did his mortar with one of these.' Both promise a use (the signal, the grille mortar), but neither item can ever leave the hall: the detector kills you (after a warning). A veteran reads both lines as the designer pointing, and will spend chow visits trying to smuggle them. Keep them as temptations, but let the second line close the door. Pie tin hand: \"...The detector by the door is going to love this. Besides, Preacher's man answers light with light, and I've got a mirror coming.\" (or '...I'll need something I can get past a detector'). Spoon hand: \"...Preacher's already done the mortar. What that grille wants now is a hacksaw.\"",
+          "title": "Let a player hide the next goal in the status chip",
+          "detail": "The chip at the top left names the next step all game. Examples: 'A line under the door' (shot 015), 'A mirror, and Dunleavy looking away' (shot 124), 'Signal the pines on a yard day' (shots 125, 134). It is good for a casual player. For a veteran it is a walkthrough that is always on, and it gives away the mirror and the bribe before the showers have shown either one. Keep it on by default, but add an option in the ☰ menu: 'Show the next goal: on/off', remembered per adventure, with the day and time staying on. Make it schema-driven: a `setting.status_goal_toggle` (or keep the GOALS part of `status_line` separate) so every scenario gets the option. Another way: make the middle goals vaguer ('Light with light', 'Somebody has to look away') and keep the plain ones for hints.",
           "gain": 0.1,
-          "effort": "S",
+          "effort": "M",
           "needs_owner": false,
-          "summary": "Two chow-hall lines hint that the spoon and pie tin are the answer, but they can never be used.",
-          "where": "chow_hall dish_cart.look/hand, left_table.hand",
-          "fix": "Keep the items, but add a second line that says why they're not the plan, pointing back to the real solutions (the mirror, the hacksaw)."
+          "summary": "The status chip names the next solution step all game, which takes the discovery out of it for experienced players.",
+          "where": "STATUS_LINE / GOALS in build_scenario.py; the HUD status chip and ☰ menu in ScenarioPlayer.tsx",
+          "fix": "Add a ☰ option that hides the goal part of the chip (day and time stay), declared in the schema so any scenario can offer it. Or reword the middle goals as clues instead of instructions."
         },
         {
-          "title": "Remind him of the mirror before 'Sleep till morning'",
-          "detail": "The day bunk sensibly hides 'Sleep right through to morning' while the shower mirror is down his jumpsuit before the shakedown. The night bunk prompt ('Lights out. The bunk.') still offers 'Sleep till morning' with no reminder, and that choice is the Shakedown death. The only warning is the whisper beat that plays as the lights go out, which can be a whole night's work earlier. When he holds the mirror and the shakedown hasn't happened, change the prompt to: \"Lights out. The bunk. Kroll's shaking the cell down at breakfast, and that mirror's still down my jumpsuit.\" Keep the death, so a player who ignores it still learns.",
-          "gain": 0.1,
+          "title": "Give the shower guards their own item answers",
+          "detail": "Showers. Stamps or Ruiz's marker used on Kroll himself (shower_kroll.use_item[stamp_book]/[ruiz_marker], script_dump 2475-2478) gives Dunleavy's line, 'With Kroll standing right beside him? Not a chance.' That reads wrong when you just clicked on Kroll. The spork on Kroll also says 'I jam the handle between two bars and lean', as if you had clicked the bars. Draft for Kroll with the stamps or marker: \"Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying.\" Draft for Kroll with the spork: \"Wave a spork at Sergeant Kroll? I'd like to keep my teeth.\" Leave the bars and Dunleavy lines as they are.",
+          "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "At night, 'Sleep till morning' is one click from the Shakedown death, with no reminder that you still hold the mirror.",
-          "where": "cell_night bunk.hand dialogue prompt",
-          "fix": "Add a conditional prompt line that names the mirror and the breakfast shakedown, the same way the day bunk already guards against it."
+          "summary": "Offering Kroll the payment gets a line written for Dunleavy ('With Kroll standing right beside him?').",
+          "where": "showers: shower_kroll use_item stamp_book / ruiz_marker / spork, build_scenario.py",
+          "fix": "Give shower_kroll its own lines for the payment items and the spork instead of the copies from the bars and Dunleavy."
         },
         {
-          "title": "Answer the obvious hacksaw tries",
-          "detail": "Item x object matrix: wrapped_blade and hacksaw_blade answer only the vent grille, sheet, gate and padlock. Using them on the cell door, door window, food slot, yard gate, cage roof or shower bars gets 'I try it. Nothing. Wrong tool, Gus.' A veteran will try sawing the bars in the yard and the showers. Draft: cell door/window/slot \"Half an inch of riveted steel, ten feet from Kroll's desk? The grille's the soft spot, and Preacher already did half the work.\"; yard gate/cage roof \"Saw the cage in broad daylight with Dunleavy right there? Tonight, through the wall.\"; shower bars \"Kroll's on the other side of these. Not here.\"",
-          "gain": 0.1,
+          "title": "Drop the false urgency in Dunleavy's first yard call",
+          "detail": "Day 1, about a minute in (shot 015), Dunleavy breaks in right after Preacher's first pipe talk: \"Yard's open, D-14. You get an hour outside today, but only if you go now.\" Nothing closes the yard, though: the door offers it all morning. 'Only if you go now' pushes a careful player out before the thread-and-pawn line, the kite and the order. Those are the morning's real work, and the first yard visit has nothing to do anyway. Draft: \"Yard's open, D-14. Your hour's there this morning whenever you knock.\" Re-record it in the next voice batch, or keep the old clip until then. The day-loop reassurance ('whatever I miss comes round again') is only said at the bunk. Repeating a few words of it in the cell door's yard-morning Look would help too: '...If I want my hour of sky, I knock. Today or the next yard day.'",
+          "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Trying the hacksaw on the obvious bars and doors gets only a generic 'wrong tool' line.",
-          "where": "cell_door, door_window, food_slot, yard_gate, cage_roof, shower_bars use_item[hacksaw_blade|wrapped_blade]",
-          "fix": "Add one in-character use_item answer per group (cell door, yard cage, shower bars) that points back to the grille."
+          "summary": "Dunleavy says the yard is 'only if you go now', but it stays open all morning, and the false hurry pulls players away from the real puzzle.",
+          "where": "event yard_call (cell, Day 1 morning), build_scenario.py",
+          "fix": "Reword the call so it doesn't threaten a deadline that doesn't exist, and add 'or the next yard day' to the door's yard-morning Look."
+        },
+        {
+          "title": "Answer the other shiny things at the pines",
+          "detail": "Yard. Preacher's reply says 'He answers light with light', and the dish cart's Look says the pie tins could 'signal a ship'. So a veteran will try every shiny thing on the treeline. The butter foil (if he still has it) and the penlight (on a later yard day, if he has it) get only the generic 'That doesn't go with that.' (matrix: yard, butter_foil and penlight on treeline '.'). Drafts: foil on treeline or camera: \"A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished.\" Penlight on treeline: \"A penlight against the sun? Birdie answers daylight. I need a mirror.\"",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Trying the foil or the penlight as the 'light with light' signal gets only the generic catch-all line.",
+          "where": "yard: treeline and yard_camera use_item butter_foil / penlight, build_scenario.py",
+          "fix": "Add short bespoke lines for the foil and the penlight on the treeline (and the foil on the camera) that point to a flat, polished mirror."
         }
       ]
     },
     {
       "persona": "casual",
-      "score": 7.6,
+      "score": 7.9,
       "potential": 8.6,
-      "ready": false,
-      "verdict": "Nearly. The first five minutes are friendly: Preacher tells you to bail the bowl, the hints answer every question, and the status line always says what's next. But the day-one password banner never goes away, so 'TIN CUP' covers the top of the screen for the whole game, including the yard camera you're told to watch. I wouldn't hand it to a friend until that's fixed.",
+      "ready": true,
+      "verdict": "Yes, I'd recommend it today. It's a warm, funny, fair three-day escape: the status chip and the hint ladder always say what's next, and every death warns you first. A few direction slips in the first ten minutes (a false 'go now', a count with no verse on screen, one goal that covers half the game) cost it the last half point.",
       "improvements": [
         {
-          "title": "Make the password banner go away (and show the later codes)",
-          "detail": "Proof: in play/shots, the 'PASSWORD · TIN CUP · Day one: the voice in the pipe has a name' banner first appears at step 015. It is still there at 024, 030, 054 (the yard, covering the camera), 094 (Day 2 chow hall), 126, 135 (Day 3 drone, over the camera), 151 (the night saw) and 169 (the marsh at the win). The cause is in client/src/components/PasswordScreen.tsx: PasswordReveal runs `useEffect(() => { const t = setTimeout(onDone, 9000); ... }, [onDone])`. ScenarioPlayer.tsx line ~2178 passes onDone as a new inline arrow on every render (`onDone={() => setRevealQueue((q) => q.slice(1))}`), so each re-render restarts the 9-second timer and the banner never times out. It only goes if the player happens to click on it. Because the queue never moves past the first code, the other four codes (PIPE TALK, LIGHTS OUT, COLD SOAP, YARD BIRD) are never shown at all. Fix: keep onDone in a ref inside PasswordReveal so the effect runs once on mount (deps []), or wrap the callback in useCallback in ScenarioPlayer. Add a Vitest/RTL test where the parent re-renders every 500 ms and the banner still closes after 9 s. Also move the banner off the playfield's top centre, for example under the status chip at the top left, so a fresh code never covers the yard camera or the cell light.",
-          "gain": 0.4,
+          "title": "Drop the false 'only if you go now' and stop the yard call cutting into Preacher",
+          "detail": "Morning one, about 70 s in (event yard_call), Dunleavy says: \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" In the playthrough (step 015, shot 015.png) it lands right after Preacher's first scene, straight after \"Then make a line, son... I'll tie something on.\" So a new player gets two orders at once, and the urgent one is false: the event's window is time_before 900, but the door stays open all morning and the bunk says 'whatever I miss comes round again'. A casual player drops the line puzzle and runs to the yard with nothing to do there. Fix: (1) add a trigger condition so it doesn't fire while Preacher is talking or in the 20 s after his first scene (e.g. flag_not met_preacher_just, or put it in that scene's sequence after the last beat); (2) reword it without the false clock: \"Yard's open, D-14. Your hour's there all morning. Knock when you want it.\" A reworded line loses its clip, so it needs a re-take; keep the old line until the new take is in, or mark it voice_pending.",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The 'TIN CUP' password box covers the top of the screen from the first conversation to the final win, and the later codes never appear.",
-          "where": "client/src/components/PasswordScreen.tsx (PasswordReveal), client/src/components/ScenarioPlayer.tsx (revealQueue); every room",
-          "fix": "Stop the 9-second timer from resetting on each re-render: read onDone through a ref, or memoise it. Add a test where the parent re-renders and the banner still closes. Move the banner clear of the scene's top centre."
+          "summary": "Right after Preacher asks for a fishing line, a guard says to go to the yard 'only if you go now', which isn't true and pulls you away from the puzzle.",
+          "where": "cell, event yard_call (scripts/build_scenario.py around line 2150)",
+          "fix": "Hold the event until Preacher's first scene has finished, and reword it so the yard sounds open all morning. Then re-record the line in Dunleavy's voice in the next batch."
         },
         {
-          "title": "Give Preacher's 'What's the plan?' answers about the debt their setup",
-          "detail": "At step 119 (Day 2 night, Ruiz's marker in hand) Gus asks 'What's the plan?' (voiced). Preacher answers only: \"Then put it in his hand on a yard morning. A paid man smokes slow.\" Opening with 'Then' and an unexplained 'it' reads like a missing line. A casual player won't know that 'it' means Ruiz's page or the stamps, or that 'his' means Dunleavy. The sister branch (\"Three hundred to Ruiz, and Friday coming...\") is fine. Rewrite the line in build_scenario.py (it is unvoiced, so no clip is lost): \"You got Dunleavy's debt in your pocket, son? Then put it in his hand at your door, on a yard morning. A paid man smokes slow.\" For the stamps route: \"Stamps for Dunleavy? Then put them in his hand at your door, on a yard morning. A paid man smokes slow.\" Also say 'at your door': the bribe happens at the door window, and both the hint and this line should point there.",
+          "title": "Split the status chip's long middle goal into steps",
+          "detail": "GOALS in build_scenario.py (line ~2028): from reply_read until bribed, the chip reads \"A mirror, and Dunleavy looking away\" for the biggest stretch of the game: the shower mirror, overhearing the debt, the radio repair, Ruiz in the chow hall, the payment at the door window. On Day 2 evening in the chow hall (shot 094.png) it still says that, when the real next step is Ruiz. Before met_preacher there's no goal at all, so the first chip a player sees is 'Yard day: knock to go out' (000-start.png), which also points at the yard instead of the coughing wall. Add entries, furthest first: [F('mirror_taken'), F('knows_debt'), any_of(has ruiz_marker, has stamp_book)] -> \"Pay Dunleavy at the door, yard morning\"; [F('knows_debt')] -> \"Dunleavy owes $300: find the money\"; [F('mirror_taken')] -> \"Find out what Dunleavy wants\"; [F('reply_read')] -> \"A mirror from the showers\"; and an opening goal [] -> \"Who's coughing next door?\". These are separate flags, so 'furthest reached wins' needs the order checked (the mirror and the debt can come in either order).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "For most of the middle of the game the top-left goal says the same vague thing, and at the very start it gives no goal at all.",
+          "where": "Status chip: GOALS in scenarios/blackmarsh/scripts/build_scenario.py",
+          "fix": "Add three or four finer goals for the mirror, the debt, the money and paying at the door, plus an opening goal pointing at the wall. Then check the chip on each tour stop."
+        },
+        {
+          "title": "Show the Genesis verse in the second count prompt",
+          "detail": "The first kite's prompt prints the verse (\"Our soul is escaped as a bird...\" The seventh word is...), so counting is easy. The reply kite's second prompt (bible.use_item[reply_kite] with reply_book) only says \"Genesis 1:3, underlined. The seventh word is...\" and offers said/there/light/God. The verse only appears in bible.look or bible.hand. A player who picks Genesis and uses the kite again (the natural move; step 043 even says 'I'll read the verse, then count') has nothing on screen to count. The hint covers it, but only on the hint ladder. Fix: put the verse in the prompt: \"Genesis 1:3, underlined: 'And God said, Let there be light: and there was light.' The seventh word is...\". Or answer the Genesis choice with the verse itself and open the count right away, as the Psalm does.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Preacher's plan line about paying Dunleavy starts with 'Then put it in his hand', and nothing says what 'it' is or whose hand.",
-          "where": "toilet.talk > What's the plan? (branch with ruiz_marker or stamp_book), scenarios/blackmarsh/scripts/build_scenario.py",
-          "fix": "Reword the line so it names the marker or stamps, Dunleavy, and the door window. Draft words are in the detail."
+          "summary": "The second book-code puzzle asks you to count to the seventh word but doesn't show the verse.",
+          "where": "cell: bible.use_item[reply_kite] {reply_book=true} dialogue prompt",
+          "fix": "Put the verse's text in the word-choice prompt, as the first kite's prompt does."
         },
         {
-          "title": "Voice the crafting payoffs, Preacher's new lines and the gate climax",
-          "detail": "Gus is voiced almost everywhere, so the silent moments stand out. audio_facts.md lists the unvoiced lines. Every successful combination is silent: the fishing line, the hook, the radio clean and fix, the soap head, the hair, the wrapped blade. Those are the 'aha' beats a casual player remembers most. So are Preacher's round-9 lines: the Tank goodbye ('That boy. Ate my cornbread for twelve months.' / 'Tell him... no. He knows.'), the plan branches, and his replies to the kite and the white king. The two narration lines at the padlock climax are silent too ('Above me, faint through a hundred feet of pipe, the flushing stops...' and 'Far up the crawlspace... Kroll's keys stop at D-14...'), which drops the voice right before 'Sleep tight, Mulvaney.' This is about 20 lines for Gus (Jerry B.) and Preacher, both already cast. The agent can generate them with the ElevenLabs connector (Eleven v4, one take each, cues in scripts/voice_cues.json) and install them with advkit.voice once the owner says go.",
-          "gain": 0.2,
+          "title": "Cast and voice the chow hall (Ruiz, Tank, the CO)",
+          "detail": "The chow hall is where the bribe is actually solved (Ruiz's 'Bring me music', 'Paid in full'), and it's the one room where the people go silent after two rooms of full voice. It reads like an unfinished room. The two sample voices for each are waiting on the owner's pick. Ruiz has the most weight: dry, quiet, a bookkeeper's menace.",
+          "gain": 0.15,
           "effort": "M",
           "needs_owner": true,
-          "summary": "The best moments go quiet: every successful combination, Preacher's goodbye about Tank, and the last beats before the gate opens have no voice.",
-          "where": "Combination lines (combine *), toilet.talk (Tank goodbye, plan branches), left_gate.use_item[wrapped_blade] narration",
-          "fix": "On the owner's go, record the ~20 listed lines with the cast voices (one take each) and install them with advkit.voice.",
-          "prompt": "Go-ahead for the Blackmarsh voice batch: record the ~20 silent lines for Gus (Jerry B.) and Preacher listed in audio_facts.md under 'Lines with no voice clip' (the combinations, Preacher's Tank goodbye and plan replies, and the two padlock-climax narration lines), Eleven v4, one take each, with the acting cues in scripts/voice_cues.json.",
-          "prompt_label": "Decision (voice batch go-ahead)",
-          "attach": [],
-          "result": "Reply 'go'. The agent records, installs and re-checks loudness; nothing else is needed from you."
+          "summary": "In the chow hall the people who matter most to the plan have no voices, after a game full of voiced characters.",
+          "where": "chow_hall: ruiz, tank, tank_stand, metal_detector (the CO)",
+          "fix": "The owner picks a voice for each of the three, then the agent records their lines (one take each, Eleven v4) and installs them with advkit.voice.",
+          "prompt": "Ruiz, the inmate bookmaker of Blackmarsh Supermax: a man in his late fifties, Latino American, quiet and precise, never raises his voice, dry amusement under every word, a bookkeeper who makes threats sound like interest rates. Slow, low, close to the mic, clean diction. Sample line: \"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
+          "prompt_label": "Prompt (ElevenLabs voice design)",
+          "attach": [
+            {
+              "label": "Ruiz's portrait (his look, for casting)",
+              "path": "portraits/ruiz.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Save the voice you like (or pick one of the two samples already made) and say which voice is Ruiz; do the same for Tank and the CO. The agent records and wires their lines."
         },
         {
-          "title": "Cast Ruiz and Tank",
-          "detail": "The chow hall is the one room where the whole conversation goes silent. Ruiz's offer ('Clear it? Ha. My cell is quiet as a coffin... Bring me music') and payoff ('Dunleavy's marker. Paid in full.') carry the bribe plot. Tank's cornbread kindness ('Your neighbour. The old man. Took care of me my first year.') sets up Preacher's goodbye. All of them are subtitles only, between Shoes's voiced lines. CLAUDE.md says two sample voices each are waiting on the owner's pick. That pick is the only thing blocking this.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "In the chow hall, Ruiz and Tank speak only in text while everyone around them talks.",
-          "where": "chow_hall: ruiz.talk, ruiz.use_item[*], tank.talk",
-          "fix": "The owner picks one of the two sample voices for each; the agent then records and installs their lines.",
-          "prompt": "Pick a voice for Ruiz (quiet, precise bookmaker in reading glasses) and one for Tank (huge, few words, gentle under it) from the two samples each that are waiting, so their chow hall lines can be recorded.",
-          "prompt_label": "Decision (casting)",
-          "attach": [],
-          "result": "Reply with the two picks. The agent records every Ruiz and Tank line (one take each) and installs them."
-        },
-        {
-          "title": "Drop 'Tomorrow: showers' on the escape night",
-          "detail": "Shot 151 (Day 3 night, sawing the grille) shows the status line 'Day 3 · Night · Tomorrow: showers · Out through the wall, tonight'. On the night you leave, 'Tomorrow: showers' undercuts the goal next to it and makes a casual player wonder whether something must wait for morning. Once the sock is got (or the dummy is in the bunk), hide the 'Tomorrow' part of the DayLoop status line in build_scenario.py and keep only 'Out through the wall, tonight'.",
+          "title": "Keep the request form open after a choice",
+          "detail": "Writing on the form takes three pencil-on-form uses in a row (steps 033, 036, 038): the order, then the step-down request, then the letter to Danny. Each closes the menu with one line, and the player has to pick the pencil from the items and click the pad again. The step-down request is the one the game needs, and it's easy to miss because the menu has already closed. Fix: after the order or the step-down request, return to the same menu (\"Anything else while the pencil's sharp?\") with the remaining options, so the player sees the rest without re-using the item.",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "On the night you break out, the status line still says 'Tomorrow: showers'.",
-          "where": "Status line (DayLoop) in scenarios/blackmarsh/scripts/build_scenario.py; cell_night",
-          "fix": "Leave out 'Tomorrow: …' once sock_got is true, so the line reads only 'Out through the wall, tonight'."
+          "summary": "Each line you write on the request form closes the menu, so you redo the pencil click three times and might miss the step-down request.",
+          "where": "cell: request_form.use_item[pencil_stub] dialogue",
+          "fix": "Chain the remaining options back into the same dialogue after each written choice, with 'Nothing more.' to close."
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 7.9,
-      "potential": 8.6,
+      "score": 8.1,
+      "potential": 8.7,
       "ready": true,
-      "verdict": "Yes, I'd hand this to a builder today. There is one generator, one make.py, `check --strict` passes and catches drift, the six milestones are proved, and FEATURES.md maps each moment to its code. What holds it back: round 9's rewording quietly cost three recorded clips and no gate failed, README's accepted-warnings note is out of date, and FEATURES.md is missing round 9's features.",
+      "verdict": "Yes, I'd hand this to a builder today. There is one generator, `make.py check --strict` passes, it now fails on any warning not on the accepted list, it catches drift, the route check runs in CI, and FEATURES.md maps each moment to its code. What keeps it from great: the docs again lag the code by one round (the hover loop, the route bug and the package size), nothing shows whether the Dec 6 proof still covers today's logic, and the generator reuses advkit's helper names with different signatures.",
       "improvements": [
         {
-          "title": "Win back the three voiced lines that round 9's rewording silenced",
-          "detail": "The validator (--showcase) now reports 3 unused clips and 9 unvoiced payoff lines. Round 9 reworded lines that already had takes, so voices.json no longer matches them by exact text. (1) r_chase_hole_1: the penlight's first look in chase_dark now has 'and up on the left one a rusted valve wheel stencilled BOILER RETURN' added. It is a payoff line and it is said 3 times, so that is the biggest loss. Fix: restore the recorded text exactly ('Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, ... an orange glow.') and put the valve wheel in a second line after it: 'Up on the left pipe, a rusted valve wheel. Stencilled: BOILER RETURN.' The second line can be voiced later. (2) h3_142 'Tank nods. We're square.' became 'Tank nods once. In here that's a friendship. I'll take it.' in the cornbread choice (build_scenario.py:1534). Fix: keep the recorded sentence as its own M() and add the new words as a second line. (3) c_toilet_24, Preacher's \"Birdie's patient. That camera's lazy. And you're the clever one, son.\", is no longer said anywhere: put it back where it was or delete the clip and its cue. Then rerun the validator until it shows 0 unused clips.",
-          "gain": 0.25,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Three lines that had recorded voices are silent again because round 9 changed their words.",
-          "where": "scripts/build_scenario.py: the chase_dark penlight look, the Tank cornbread choice (line 1534), Preacher's pipe talk; audio/voice/r_chase_hole_1.mp3, h3_142.mp3, c_toilet_24.mp3",
-          "fix": "Restore each recorded sentence exactly and add the new words as a separate following line (voiced later), or retire the clip and its cue. Rebuild and confirm the validator lists no unused clips."
-        },
-        {
-          "title": "Make check --strict fail on any warning that isn't on the accepted list",
-          "detail": "scripts/README.md says the check step has '3 warnings today, all accepted ... Any other warning is a bug to fix'. Today the --showcase validator prints 5 warnings: the 3 accepted ones (Tank portrait, choice voice, CO) plus 3 unused clips plus 9 unvoiced payoff lines. `make.py check --strict` still prints 'All steps passed' and exits 0. The rule is written down but nothing enforces it, which is how the round-9 voice loss got in. Fix: keep an ACCEPTED_WARNINGS list in make.py (a regex per warning kind, each with its owner-ask reason), have the validator print --summary-json or machine-readable warning ids, and make --strict exit 1 on any warning outside the list. The same idea belongs in the agent guide so every generated scenario gets it.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The build check says everything passed even though new warnings appeared that the docs call bugs.",
-          "where": "scenarios/blackmarsh/scripts/make.py (check step); tools/validate-scenario.mjs output",
-          "fix": "Keep an accepted-warnings list with reasons in make.py, parse the validator's warnings, and make --strict fail on anything new. Document the pattern in SKILL.md → Validate and Prove Solvable."
-        },
-        {
-          "title": "Bring scripts/README.md's check row up to date",
-          "detail": "The 'check' row still says the showcase bar is '(--showcase, being added ...)', but it has shipped and runs today. It also counts '3 warnings today' when the validator prints 5, and doesn't mention the one standing showcase error (ending_marsh's pixel grid, which make.py downgrades to a warning). Rewrite the row: 'Runs the validator with --showcase. 0 errors except ending_marsh.webp's pixel grid (an owner re-prompt, downgraded by make.py). Accepted warnings: Tank's portrait, the CO, the silent \"Not yet.\" choices, and the cover hover loop until it is made. Any other warning fails --strict.' Also fix the build_gus row ('idle, walk, talk and every pose'): Gus has no talk set by the owner's decision, so either drop 'talk' or explain that the talk frames are built but unused.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The build-scripts guide describes the checks as they were two rounds ago.",
-          "where": "scenarios/blackmarsh/scripts/README.md (check row, build_gus row)",
-          "fix": "Rewrite both rows to match what make.py check and build_gus.py actually do today."
-        },
-        {
-          "title": "Add round 9's features to FEATURES.md",
-          "detail": "FEATURES.md is the learner's map, and the features a builder will most want to copy from round 9 aren't in it. Missing: the people answering any item in their own voice (object.fallbacks via PEOPLE_FALLBACKS + kit.fallback_pools, near the end of the generator; schema: object fallbacks); Kroll's 'Sleep tight' motif paid off at the gate (a setup/payoff pattern across rooms); Preacher's branching plan; the yard drone recon; the night cell's light pools; Tank's cornbread kindness; the status line built as GOALS x times with the day counter. Its row on 'Every new line in his own voice when nothing answers' names only setting.fallbacks; extend it to object.fallbacks and say that people answer in their own voice.",
+          "title": "Show in check whether the Dec 6 proof still covers today's logic",
+          "detail": "design.md says the game is 'proved finishable from every state' and quotes the Dec 6 2026 run (5.85 M, 5.86 M, 5.98 M, 2.68 M, 206 k, 76 k states). Since then scenario.json has had 12 commits (rounds 9-10 added Preacher's Danny question, the Genesis clue, the book choice, the spoon and pie-tin door closes and the night bunk's mirror reminder), and scripts/proof-cache.json still holds only Dec 6 fingerprints. A builder can't tell whether the proof is current without a 2.5-hour run. tools/softlock-search.mjs already computes logicFingerprint() in milliseconds. Add a `--cache-status` mode, used with --milestones and --cache, that only fingerprints each segment and prints 'proven (Dec 6) / stale (logic changed)'. Have `make.py check` print one line such as 'proof: 3 of 6 segments still proven, 3 stale since Dec 6: run make.py prove', and make `check --strict` warn when any segment is stale. Then design.md's 'proved' claim is checked by a tool rather than taken on trust. Put the same pattern in the agent guide's 'A proof bigger than one run'.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The map of how the game is built doesn't show the newest features, so a builder can't find or copy them.",
-          "where": "scenarios/blackmarsh/FEATURES.md",
-          "fix": "Add a row per round-9 feature with its id, schema section and generator function; extend the fallbacks row to object.fallbacks."
+          "summary": "Nothing shows whether the soft-lock proof from Dec 6 still covers the game as it is now.",
+          "where": "tools/softlock-search.mjs (--cache); scenarios/blackmarsh/scripts/make.py check; scripts/proof-cache.json; design.md → Proof",
+          "fix": "Add a fingerprint-only `--cache-status` to the soft-lock search and print its one-line result from make.py check. Make --strict warn on stale segments, and update design.md's Proof section with the next full run."
         },
         {
-          "title": "Make the card's hover loop",
-          "detail": "The showcase checklist has one failure: no metadata.cover_video. Tilly has one; Blackmarsh and The Harvest don't, so on the Play grid the pixel-art showcase is the card that stays still on hover. tools/cover-video.mjs films the cover's panels live in the game. Run it once the dev server is free (not during the proof), add it as a make.py step (e.g. `make.py cover`), and wire the result in build_scenario.py's metadata.",
-          "gain": 0.1,
+          "title": "Fix the docs that still list the hover loop and route bug as open, and fail strict on a dead accepted warning",
+          "detail": "Commit 9481bd8 made the hover loop (covers/cover_live.webm/.mp4; the checklist now passes 17 of 17), but four places still call it open. (1) make.py ACCEPTED_WARNINGS line 55 still accepts 'A hover loop for the card', which no longer matches anything. (2) The check row in scripts/README.md says the accepted warnings include 'the card's hover loop (agent: tools/cover-video.mjs when a dev server is free)'. (3) design.md:182 says 'and no cover hover loop'. (4) CLAUDE.md's Blackmarsh 'Open work' lists the hover loop and 'the route's stale talk shoes_face … route-check.mjs fails on it, so CI does too', but e5873cc/fe7a244 fixed that route and route-check now passes. CLAUDE.md also gives three package sizes that disagree: '29.7 MB … against its 24 MB budget', 'make.py pack (21 MB with --compact-audio, budget 24)', while make.py says 24.3 MB with PACK_BUDGET_MB 25.3. CLAUDE.md's Gotchas also say 'the first three 5.7 M states each, peak 4.35 GB', while the Dec 6 run was 5.85-5.98 M and 5.37 GB. Fix all of these to match the code. Then have `check --strict` also fail when an ACCEPTED_WARNINGS entry matched no warning ('stale accepted warning: … remove it'), so the list can't go stale again.",
+          "gain": 0.12,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Blackmarsh's card doesn't come alive on hover the way Tilly's does.",
-          "where": "scenario.json metadata.cover_video; scripts/make.py; tools/cover-video.mjs",
-          "fix": "Film the loop with tools/cover-video.mjs, set metadata.cover_video in the generator, and add a make.py step so it can be rebuilt."
+          "summary": "The build notes still say the card's hover loop and a route bug are unfinished, and give three different package sizes.",
+          "where": "scenarios/blackmarsh/scripts/make.py (ACCEPTED_WARNINGS); scripts/README.md (check row); design.md line 182; CLAUDE.md (Blackmarsh Open work, Voices batch 3 package size, round 8 pack line, Gotchas → Proving)",
+          "fix": "Remove the hover-loop entry and the done route item, and give one package size (24.3 MB of 25.3) and one set of proof numbers everywhere. Make --strict fail on accepted-warning entries that matched nothing."
         },
         {
-          "title": "Wire Gus's recorded choices and give the 'Not yet.' exits a spoken line",
-          "detail": "The choice-voice lint flags 16 choices where Gus is silent but someone answers aloud. Most are the 'Not yet.' way out at yard_gate (Dunleavy answers) and shower_bars (Kroll answers). CH() already picks up audio/voice/ch_* clips by exact text (24 are recorded), so the remaining 16 have no take. Agent part: check that every ch_* clip is matched (rerun voice.py --report), and change the 'Not yet.' exits so no one answers aloud after a silent choice, or so they reuse an existing Gus clip. Owner part: record the 'Not yet.' line once in Jerry B.'s voice and let CH(say=) wire it.",
+          "title": "Split build_scenario.py into room modules like The Harvest's first_floor/",
+          "detail": "build_scenario.py is one 2,379-line file. Its docstring promises six sections, but a builder who wants to copy 'the chow hall' or 'the bunk' has to scroll through everything. FEATURES.md points to sections by number ('section 2', 'section 5'), which don't exist as anything you can search for. The Harvest moved to scripts/first_floor/ with a module per room and a _kit.py, and that layout is easier to learn from. Proposed layout: scripts/scenario/_kit.py (the local pose/CH/sp/item, NOT/ZOOM/ARRIVE), shared.py (the day loop, bunk moves, walk_out, morning lines), cell.py, yard.py, showers.py, chase.py, chow_hall.py, items.py, setting.py (speakers, sounds, passwords, status line), with build_scenario.py assembling them. Keep the output byte-identical (check --strict proves it) and point FEATURES.md's 'Built by' column at module:function instead of section numbers.",
           "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "When Gus backs out of a talk, the guard answers out loud but Gus himself says nothing.",
-          "where": "scripts/build_scenario.py: yard_gate and shower_bars dialogues; tools/advkit CH()",
-          "fix": "Reuse one recorded Gus 'Not yet.' for every exit, or end those choices without a voiced answer, until the owner records it."
-        },
-        {
-          "title": "Split the 2,358-line generator into room modules like The Harvest's first_floor/",
-          "detail": "build_scenario.py is clean and commented, but it is one 2,358-line file: shared moments, 8 rooms, items, art wiring, setting, sound, then fix-ups after the build (status_line multiplied by GOALS, PEOPLE_FALLBACKS stamped over the objects, metadata.lint). A builder copying 'how the chow hall works' has to read the whole file. Move each room into scripts/rooms/<view>.py (as The Harvest's scripts/first_floor/ does), keep build_scenario.py as the assembler, and move the fallbacks into each person's own obj(fallbacks=) call so nothing patches objects after they are built. `check --strict` already proves the output is byte-identical, so the split carries no risk.",
-          "gain": 0.15,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The one script that builds the whole game is too long for a newcomer to find their way around.",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py",
-          "fix": "Split it by room into a scripts/rooms/ package, keep an assembler, declare fallbacks on each person's obj(), and confirm with check --strict that nothing changed."
+          "summary": "The whole game is written in one 2,400-line file, so it's hard to find and copy one room or one trick.",
+          "where": "scenarios/blackmarsh/scripts/build_scenario.py; FEATURES.md 'Built by' column",
+          "fix": "Move each room and the shared moments into their own modules with the same functions. Confirm scenario.json is unchanged with check --strict, and update FEATURES.md to name file:function."
         },
         {
-          "title": "Re-paint the marsh ending at the rooms' pixel size",
-          "detail": "The --showcase validator's only error is backgrounds/ending_marsh.webp: 62.7% flat 4x4 blocks, because it was painted on a coarser 384x214 grid (build_backgrounds.py KNOWN_REPROMPT). The win screen shows it: the sky's dithering and Gus's figure use different pixel sizes. A builder running the showcase bar on the showcase gets an error, which undercuts the 'the validator is the gate' message.",
-          "gain": 0.1,
+          "title": "Stop redefining advkit helpers under the same names with different signatures",
+          "detail": "build_scenario.py does `from advkit.scenario import *` and then redefines several imported names with different meanings. `lie_down(then=())` at line 205 replaces advkit's `lie_down(pose_id=None, steps=(), then=(), at=None)`. `answers_like(at)` at line 1821 (a plain deepcopy of another object's interactions) replaces advkit's `answers_like(own, copied)`, which CLAUDE.md recommends for avoiding shadowed-line warnings. pose, CH and item are also wrapped under their own names. A builder who reads tools/advkit/README.md and then this generator will call the wrong signature. Fix: give the local variants their own names (bm_pose, bunk_lie_down, copy_answers, bm_item), or call kit.lie_down/kit.answers_like directly where the advkit version is enough. Also add a test to tools/advkit/tests that warns when a scenario generator redefines a name exported by advkit.scenario.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The game's script uses the shared toolkit's function names for different functions, which misleads anyone learning from it.",
+          "where": "scenarios/blackmarsh/scripts/build_scenario.py lines 39-66, 205, 1821",
+          "fix": "Rename the local wrappers or use advkit's own functions, rebuild, and confirm with check --strict that nothing changed."
+        },
+        {
+          "title": "Document the advkit helpers that came out of Blackmarsh",
+          "detail": "Several helpers that FEATURES.md and CLAUDE.md name have no entry in tools/advkit/README.md: `lie_down` (0 mentions; it is how the bunk's start_hiding.steps/then are built), `answers_like` (0), `fallback_pools` (0; the source of every person's 'in his own voice' item answers), and `from_here` walk-outs (0 in advkit's README). Only SKILL.md mentions lie_down and answers_like, once each. Add a short section for each under 'Writing the scenario: advkit.scenario': the signature, what JSON it writes, and a 3-line example taken from Blackmarsh (the bunk, Dunleavy answering like the gate, PEOPLE_FALLBACKS). The marsh ending's `in_turn()` pattern (beats that wait with after_voice, including an unvoiced line's reading time) could be promoted to advkit.voice too.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Some of the shared helpers this game relies on aren't explained in the toolkit's guide.",
+          "where": "tools/advkit/README.md; scenarios/blackmarsh/scripts/build_scenario.py (in_turn, line 1384)",
+          "fix": "Add a signature, the JSON it produces and a short example for lie_down, answers_like and fallback_pools. Consider moving in_turn into advkit.voice with a test."
+        },
+        {
+          "title": "Repaint the empty marsh at the rooms' pixel size so the showcase passes its own pixel check",
+          "detail": "Every make.py check prints '1 picture(s) fail' from check-pixel-art.py: backgrounds/ending_marsh is painted on a coarser grid (384x214 cells, drawn 5x) than the rooms (480x270, drawn 4x), and build_backgrounds.py keeps it through KNOWN_REPROMPT. It shows on the win card, where the marsh's pixels are visibly bigger than Gus's sprite on top of it. For a builder, the showcase failing its own quality tool, with make.py downgrading the failure to a warning, is the one place the package isn't clean. Gus (gus_king) and the drone are already sprites, so the new picture must be the empty marsh.",
+          "gain": 0.05,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The final marsh painting uses chunkier pixels than every other room, and it is the validator's one error.",
-          "where": "backgrounds/ending_marsh.webp (from backgrounds/raw/ending_marsh_raw.webp); the marsh view and the win card",
-          "fix": "The owner re-prompts the painting at the rooms' pixel size with the cell painting attached as the pixel reference; build_backgrounds.py then drops KNOWN_REPROMPT and the validator goes to 0 errors.",
-          "prompt": "Edit the second picture so its pixel art matches the FIRST picture exactly: the same pixel size (each art pixel the same number of screen pixels as in the first picture, 480 by 270 art pixels across the whole frame), the same hard-edged 1990 VGA pixel art, flat colours, no anti-aliasing, no soft gradients, ordered dithering only where the first picture uses it. Keep EVERYTHING in the second picture's composition identical: the rusty outflow pipe on the left with water trickling out, the reeds and cattails, the flat dawn marsh water, the prison wall, fence and watchtower with its light beam on the right horizon, the peach-to-grey dawn sky. Change ONLY the pixel size, so it reads as the same game as the first picture. No people, no living creatures, no drone. No text, no numbers or labels.",
+          "summary": "The ending's marsh painting uses bigger pixels than every other room, so the game fails its own pixel-art check.",
+          "where": "backgrounds/raw/ending_marsh_raw.webp → backgrounds/ending_marsh.webp (the marsh view and the win card)",
+          "fix": "The owner makes the picture below. The agent puts it at backgrounds/raw/ending_marsh_raw.webp, drops KNOWN_REPROMPT from build_backgrounds.py, runs make.py art scenario check and confirms check-pixel-art.py passes.",
+          "prompt": "Redraw the FIRST picture (a dawn marsh with a rusted outfall pipe, reeds, still water and a distant prison wall with a guard tower) as authentic 1990 VGA pixel art on EXACTLY the same pixel grid as the SECOND picture: the same size of square game pixels (the second picture is 480 by 270 game pixels across the whole frame), hard pixel edges, no anti-aliasing, no soft gradients, a limited 256-colour palette, dithering for the sky. Keep the composition of the first picture identical: the pipe and its trickle bottom-left, the reeds, the water across the middle, the wall and tower on the right horizon, the pink-and-grey dawn sky. The marsh is EMPTY: no people, no living creatures, no drone, nothing in the sky but clouds. 16:9, landscape, the whole frame filled edge to edge. No text, no numbers or labels.",
           "prompt_label": "Prompt (Gemini)",
           "attach": [
             {
-              "label": "The cell, for its pixel size (attach first)",
-              "path": "backgrounds/raw/cell_day_raw.webp",
+              "label": "The marsh to redraw (composition)",
+              "path": "backgrounds/raw/ending_marsh_raw.webp",
               "role": "attach"
             },
             {
-              "label": "The current marsh painting to redo (attach second)",
-              "path": "backgrounds/raw/ending_marsh_raw.webp",
+              "label": "The cell: the pixel size to match",
+              "path": "backgrounds/raw/cell_day_raw.webp",
               "role": "attach"
             }
           ],
-          "result": "Save it as backgrounds/raw/ending_marsh_raw.webp (replacing the old one), remove ending_marsh from KNOWN_REPROMPT in build_backgrounds.py, and run make.py art scenario check."
+          "result": "Save it as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp (replacing the old one) and tell the agent. It rebuilds the art and checks that the new picture is on the rooms' grid."
+        },
+        {
+          "title": "Give the card's hover loop a make.py step and a row in scripts/README.md",
+          "detail": "covers/cover_live.webm/.mp4 were filmed once by hand with tools/cover-video.mjs (commit 9481bd8). build_cover.py's docstring mentions it, but neither make.py nor the 'What each script does' table in scripts/README.md does. A builder who repaints a room has no command that remakes the loop, so it goes stale without anyone noticing. Add `make.py cover` (dev server required, like `play`): it runs `node tools/cover-video.mjs scenarios/blackmarsh` with the panels from build_cover.py. Add a README row: 'cover | tools/cover-video.mjs | the running game, build_cover.py's panels | covers/cover_live.webm/.mp4 (metadata.cover_video)'.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "There is no build command that remakes the card's moving preview after the art changes.",
+          "where": "scenarios/blackmarsh/scripts/make.py; scripts/README.md (What each script does)",
+          "fix": "Add a cover step to make.py that calls tools/cover-video.mjs, and document it in the scripts table."
         }
       ]
     },
     {
       "persona": "art_sound",
-      "score": 7.4,
-      "potential": 8.6,
-      "ready": false,
-      "verdict": "Not yet. The rooms, people and poses now look like one coherent 1990 VGA game, and the beds, valve roar and Preacher's pipe voice carry it well. But in a real play a password banner covers the top of every screen from day one to the escape, Gus walks into the yard and the chow hall standing on top of the basketball and the CO, the win scene is still on a different pixel grid, and the emotional climax at the gate is silent.",
+      "score": 7.8,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "Yes, I'd hand it to a player today. Round 10's two visible problems are fixed: the password banner is gone from the play shots by the yard and the chase, and every walk-out lands Gus at the door clear of the CO and the basketball (play 127/132/134). Gus, the guards, Shoes behind the sneeze guard, Preacher behind the mesh and the poses all sit naturally on one grid. Three things keep it below an 8.5, and an agent can do none of them alone: the last screen and the win card are still on a coarser pixel grid than Gus and the drone; the gate climax is the one silent stretch in an 80%-voiced game; and one 48 s chiptune loop covers the cell, showers and chow hall, while the chase loop plays under the dawn and applause plays over the win.",
       "improvements": [
         {
-          "title": "Make the password banner leave after 9 seconds",
-          "detail": "In the playthrough the 'PASSWORD · TIN CUP · Day one: the voice in the pipe has a name' banner first shows at step 015 and is still on screen at step 169 in the pipe chase. It hides the top-centre of every painting: the yard camera, the chow-hall clock, the shower head, the chase pipes. The tour shows the same thing with LIGHTS OUT. Cause: ScenarioPlayer.tsx line 2178 renders <PasswordReveal onDone={() => setRevealQueue(q => q.slice(1))}/> with an inline arrow, so onDone is a new function on every render. PasswordScreen.tsx line 112 has useEffect(() => setTimeout(onDone, 9000), [onDone]), so every re-render (a walk frame, a line, a click) restarts the 9-second timer and it never runs out while the game is busy. Later codes queued behind it never show either. Fix: keep the latest onDone in a ref and start the timer once on mount (deps [] or [code]), or wrap onDone in useCallback. Add a Vitest test or a menu/tour check that the banner is gone 10 s after a reveal while the player keeps clicking.",
-          "gain": 0.35,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "A big blue password box covers the top of the screen for nearly the whole game instead of going away after a few seconds.",
-          "where": "client/src/components/PasswordScreen.tsx (PasswordReveal, line 112); client/src/components/ScenarioPlayer.tsx line 2178",
-          "fix": "Keep onDone in a ref so re-renders don't restart the reveal timer (or memoise it with useCallback). Test that the banner closes after 9 s during play and that the next queued code then shows."
-        },
-        {
-          "title": "Give every walk-out an arrival spot so Gus doesn't land on people",
-          "detail": "Every walk-out set_view to yard, chow_hall and showers has no 'at' (e.g. {\"type\":\"set_view\",\"view\":\"chow_hall\",\"sound\":\"door_clunk\"}), so Gus keeps the cell door's x (AT_DOOR 750). Play shot 094: he arrives in the chow hall at x≈750, right in front of the CO (chow_guard at 764), covering the guard from the belt down. He then talks to Tank (098/099) from across the room, standing between the guard and Ruiz. Play shot 056: he arrives in the yard at the far right, with the basketball jammed behind his calves, next to Preacher's fence, instead of at the gate he came through on the left. Fix in build_scenario.py: pass at= to each walk-out VIEW(). Yard: just inside the gate, about (230, 650, 'right'). Chow hall: in front of the kitchen door, about (300, 670, 'right'), clear of Tank's table. Showers: inside the bars, about (760, 650, 'left'). Then move AT_RUIZ (700, 600) left of the CO's 705-823 span, about (640, 660, 'right'), so talking to Ruiz never stands Gus in front of the guard. Check that talk_range really walks him to Tank. Verify with preview-hotspots --stands for chow_hall and yard, and add a tour stop for each room's first frame after a walk-out.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Walking into the yard or the chow hall, Gus pops up standing on the basketball or right in front of the guard instead of at the door he came through.",
-          "where": "scripts/build_scenario.py: walk_out([VIEW(...)]) for yard, chow_hall and showers; AT_RUIZ; chow_hall view",
-          "fix": "Add an explicit at=(x, y, facing) at each room's entrance to every walk-out set_view. Move Ruiz's talk spot off the CO. Prove it with preview-hotspots --stands and a tour stop per arrival."
-        },
-        {
-          "title": "Record the climax and the new round-9 lines",
-          "detail": "The emotional payoff of the whole game is silent. These lines show as subtitles only (audio_facts 'Lines with no voice clip'): left_gate.use_item[wrapped_blade] 'Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. I look back anyway.' and 'Far up the crawlspace, faint through the brick, Kroll's keys stop at D-14. His torch finds the hair from the drain.'; chase_dark.hand (reworded for the valve wheel, so it lost r_chase_hole_1.mp3); Preacher's new lines ('That boy. Ate my cornbread for twelve months.', 'Tell him... no. He knows.', 'Hear that, son? Patient boy.', 'Then put it in his hand on a yard morning. A paid man smokes slow.', 'Yard. Sun. That mirror. Mind the lazy eye on the pole.'); the yard drone line; the seven combine lines; the spork fold lines. Eleven takes on disk are now unused because their text changed (r_chase_hole_1, r_left_gate_1, r_win_line, t3_170-173, k3_night_feet, h3_142, shower_call_3, c_toilet_24). Once the new takes are in, delete or re-attach those (the owner's rule: unused is trash). Ruiz and Tank are still uncast: pick their voices in the same session.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "The best moment in the game, Preacher's flushing stopping as the gate opens, plays in silence after hours of voiced lines.",
-          "where": "chase (left_gate, chase_dark.hand), cell_night (toilet.talk), yard (on_enter), combinations; scripts/voice_cues.json",
-          "fix": "Record the lines below in one ElevenLabs session (Eleven v4, one take each), install them with install_voice.py so they attach by exact text, then remove the stale unused clips.",
-          "prompt": "ElevenLabs, Eleven v4, one take per line, mono. GUS (voice 'Jerry B.'): low, tired, dry Boston-Irish convict, close to the mic, never theatrical. [hushed, out of breath, a catch in the throat on 'anyway'] \"Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. I look back anyway.\" [whispered, frozen still] \"Far up the crawlspace, faint through the brick, Kroll's keys stop at D-14. His torch finds the hair from the drain.\" [quiet, taking it in, slow] \"Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left one a rusted valve wheel stencilled BOILER RETURN. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.\" [low, wry] \"A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\" [matter-of-fact, working with his hands] \"I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.\" \"I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds.\" \"I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though.\" \"I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears.\" \"I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.\" \"I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.\" \"I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.\" \"I jam the handle between two bars and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint.\" PREACHER (voice 'Brother Wayne Hudson'): an old Southern preacher, warm, slow, worn, speaking softly into a toilet pipe. [fond, a smile in it] \"That boy. Ate my cornbread for twelve months.\" [starts to say something, thinks better of it, very soft] \"Tell him... no. He knows.\" [quiet pride] \"Hear that, son? Patient boy.\" [conspiratorial] \"Then put it in his hand on a yard morning. A paid man smokes slow.\" [counting it off, gentle] \"Yard. Sun. That mirror. Mind the lazy eye on the pole.\"",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-          "attach": [],
-          "result": "Download each take named after its first words and put them in scenarios/blackmarsh/audio/voice/source/. Tell the agent to install them; Preacher's pipe treatment is added by install_voice.py."
-        },
-        {
-          "title": "Repaint the marsh ending at the rooms' pixel size",
-          "detail": "The last thing the player sees is the one picture off the game's grid. check-pixel-art.py: 'FAIL backgrounds/ending_marsh.webp: 62.7% of its 4x4 blocks are one flat colour'. The marsh came back on a coarser grid (about 5 raw pixels a cell), so its reeds, pipe and fence are chunkier than Gus (gus_king, 2.0 scale) and the drone drawn over it (win-marsh.png, win-end-card.png). The card picture ending_marsh_card.webp has the same problem. Per ART_GUIDE → Pixel-Art Games this is a re-prompt, not a regrid. Keep the composition that works: the outfall pipe on the left, the reflection, the tower and fence on the right, dawn sky, open water at lower right for Gus.",
-          "gain": 0.25,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "The final dawn scene is drawn with bigger, blockier pixels than every other room and than Gus standing in it.",
-          "where": "backgrounds/ending_marsh.webp and backgrounds/ending_marsh_card.webp (view marsh, the win card)",
-          "fix": "Re-prompt the marsh at the yard's pixel size with the yard and the current marsh attached. The agent then reads it on its own grid with build_backgrounds.py, re-fits Gus's waterline and the drone, and re-runs check-pixel-art.py.",
-          "prompt": "Recreate the attached marsh scene (picture 2) as 1990 VGA pixel art at EXACTLY the same pixel size and style as the attached prison yard (picture 1). Every pixel must be as small as the yard's pixels: a 480x270 game screen shown at 1920x1080, so each game pixel is a hard-edged square about 4 screen pixels wide, never bigger. Use flat colours with no gradients, no anti-aliasing, no blur, and ordered dithering only where the yard uses it. Keep the composition of picture 2: a rusty outfall pipe in the left third, mouth facing the viewer, a thin stream running from it into the water; tall reeds and cattails in the left foreground and along the bank; a calm marsh stretching to the right with a mirror-still reflection; far right on the horizon, a low grey prison wall with razor wire and one guard tower throwing a pale searchlight cone; a dawn sky, slate blue at the top and peach-orange at the horizon. Leave the lower right quarter as open, shallow, flat water with nothing in it (a man will stand waist-deep there, about 45% of the frame high). No people, no living creatures, no drone, no birds. No text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini)",
-          "attach": [
-            {
-              "label": "Picture 1: the yard, for the pixel size and style",
-              "path": "backgrounds/yard.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Picture 2: the current marsh, for the composition",
-              "path": "backgrounds/ending_marsh.webp",
-              "role": "attach"
-            }
-          ],
-          "result": "Save it as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp (replacing the old one) and tell the agent. It rebuilds ending_marsh.webp and the card from it and checks the grid."
-        },
-        {
-          "title": "Show Kroll's torch beam in the near miss",
-          "detail": "The near miss is the game's tensest beat, and nothing on screen shows it. Line: 'Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.' (tour cell-night-kroll-near-miss.png, r4-kroll-torch-between-saws.png, night-kroll-flashlight.png). No beam is drawn: the cell looks the same as any other night moment. A code-drawn torch would fit the existing sunbar.png technique (a see-through light sprite): a pale-yellow cone from the door window, moved with move_object from the window across the bunk to the dummy's hair over about 3 seconds, held for 'Sleep tight', then faded (fade_out). Put it in the same sequence beat as the line, and play the same move in the gate scene's 'His torch finds the hair' line if cell_night is shown. Build it in scripts/build_idle_life.py or a sibling, as pixel-grid light on 2.0 scale, and check it with check-pixel-art.py (see-through on purpose).",
-          "gain": 0.15,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "Kroll's flashlight sweeps across the bunk in the words, but no light ever moves on screen.",
-          "where": "cell_night: vent_grille.use_item[wrapped_blade] near-miss sequence; door window",
-          "fix": "Draw a translucent torch-cone sprite in code and run it with move_object from the door window across the bunk to the pillow, timed to the line, then fade it out."
-        },
-        {
-          "title": "Record a real main theme for the cell days",
-          "detail": "music_cell.mp3 (48 s FM chiptune stand-in) is the default music and also plays in the showers and the chow hall, so most of the game's hours sit on one placeholder loop. Every room bed is a synthesized stand-in too, but the beds sit about 9 dB under the music, so the theme is what the player hears. A recorded main theme gives the biggest lift per ask. Keep the night cell's sparser cue and the yard's lighter one as they are until this lands.",
+          "title": "Repaint the empty marsh at the rooms' pixel size",
+          "detail": "The finale (marsh view) and the win card picture (ending_marsh_card.webp) are drawn on a 5x cell grid, while every other room and every sprite uses the 480x270 grid. In tour/win-marsh.png the sky's dither bands, the reeds and the pipe are visibly chunkier than Gus's back and the drone, which sit on the finer grid. So the last thing the player sees looks pasted together. check-pixel-art.py already fails on it, and ART_GUIDE says a picture on another grid is a re-prompt, never a GRID override. Gus (gus_king), the drone and the waterline are sprites already, so only the empty painting needs redoing. build_marsh.py then rebuilds the card.",
           "gain": 0.2,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The music in the cell, showers and chow hall is one short stand-in chiptune loop.",
-          "where": "audio/music_cell.mp3 (setting.music; cell, showers, chow_hall)",
-          "fix": "Record a looping main theme in the game's period style; the agent masters it to the loudness table and swaps it in at the same path.",
-          "prompt": "Instrumental loop for a 1990 Sierra-style prison-break adventure game, played under dialogue in a concrete isolation cell. Mood: patient, wry, quietly defiant, a little lonely, never action-movie. Sound: an early-90s AdLib / Sound Blaster FM synth palette (Roland MT-32 also fine): a muted bass ostinato, a soft electric-piano or vibraphone lead, a lonely harmonica or slide-guitar countermelody hinting at old gospel blues, light brushed percussion. Key: a minor key with one major lift. Tempo: about 76 BPM. Length: 90 seconds, a seamless loop (the last bar runs back into the first), no intro, no fade, no big climax. Sparse enough to sit under spoken lines. No vocals.",
-          "prompt_label": "Prompt (music generator)",
-          "attach": [],
-          "result": "Save the take as scenarios/blackmarsh/audio/source/music_cell_owner.wav (or .mp3) and tell the agent. It masters it to -22 LUFS, checks the loop point, and replaces audio/music_cell.mp3."
+          "summary": "The last screen and the win picture look blockier than the hero standing in them.",
+          "where": "backgrounds/ending_marsh.webp (marsh view) and backgrounds/ending_marsh_card.webp (win card)",
+          "fix": "The owner re-prompts the empty marsh at the rooms' pixel size with the prompt below. The agent then reads it on its own grid (build_backgrounds.py), re-runs build_marsh.py for the card, and proves it with check-pixel-art.py and a zoomed crop next to Gus.",
+          "prompt": "Redraw the first attached picture exactly: the same composition, the same rusty outfall pipe on the left pouring into the water, the same reeds and cattails, the same flat marsh water with the prison wall and watchtower (searchlight beam) on the far right reflected in it, the same dawn sky going from grey-blue at the top to peach and orange at the horizon. Change ONLY the pixel size: draw it as real 1990 VGA adventure-game pixel art on exactly the same pixel grid as the second attached picture (the prison yard). The whole image is 480 game pixels wide and 270 tall, every game pixel one hard square block of a single colour, the same block size as the yard's chain-link and razor wire, with no anti-aliasing, no blur and no soft gradients (use ordered dithering for the sky like the yard does). Keep the same 16:9 framing and the same open water in the lower right where a man will stand waist-deep. No people, no living creatures, no drone, no birds. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The empty marsh as it is now (composition to keep)",
+              "path": "backgrounds/raw/ending_marsh_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The yard: the pixel size and dithering to match",
+              "path": "backgrounds/yard.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Save the picture as backgrounds/raw/ending_marsh_raw.webp (the old one stays in git history) and tell the agent. It runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py, which must pass."
         },
         {
-          "title": "Record a finale cue for the pipe chase and the dawn",
-          "detail": "music_escape.mp3 (29 s stand-in) plays in the dark tunnel, the lit chase and the marsh alike, then the owner's applause sting plays under the card. The finale has three moods, tension in the tunnel and release and grief at dawn, and one short loop serves all three. A recorded escape cue that resolves into a quiet dawn theme would carry the Preacher goodbye and the 'white side won' moment. Keep the applause sting (the owner's pick).",
-          "gain": 0.15,
+          "title": "Voice the climax at the gate and the valve wheel",
+          "detail": "The emotional payoff is still subtitles only. The audio facts list these as having no clip: the three left_gate.use_item[wrapped_blade] beats after the padlock drops ('Above me, faint through a hundred feet of pipe, the flushing stops...', 'Right about now, Kroll's torch is walking across my bunk...', 'I can hear him say it... \"Sleep tight, Mulvaney.\"') and chase_dark.hand ('Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.'). In a game where Gus speaks 80% of his lines, the one moment the whole story builds to goes silent. These four takes matter more than anything else left in the voice batch.",
+          "gain": 0.2,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The tense tunnel and the tearful dawn ending share the same short stand-in loop.",
-          "where": "audio/music_escape.mp3 (chase_dark, chase, marsh)",
-          "fix": "Record a two-part finale cue: the agent loops part A in the tunnel and plays part B once in the marsh, with music_when on the marsh view.",
-          "prompt": "Two-part instrumental finale for a 1990 Sierra-style prison-break adventure game, early-90s AdLib/FM synth palette (MT-32 also fine), no vocals. PART A, 'The Pipe Chase', 60 seconds, a seamless loop: a low pulsing bass at about 96 BPM, ticking hi-hat like dripping pipes, a tense minor-key synth string figure, rising unease, never frantic, sparse enough to sit under spoken lines. PART B, 'Dawn Over the Marsh', 45 seconds, plays once and does not loop: it starts from Part A's key, the pulse drops away, and a lone harmonica or slide-guitar plays a slow gospel-tinged melody (a nod to an old preacher's hymn) over warm sustained pads; it opens into a major key, bittersweet and free, and ends on a held chord fading over the last 6 seconds.",
-          "prompt_label": "Prompt (music generator)",
+          "summary": "At the most emotional moment, when the gate opens and Gus thinks of Preacher and Kroll, the hero suddenly stops talking.",
+          "where": "chase view: left_gate.use_item[wrapped_blade] (3 lines); chase_dark.hand (1 line)",
+          "fix": "The owner records four takes in Gus's voice. The agent adds the cues to scripts/voice_cues.json, installs the takes with scripts/install_voice.py (trim, -16 LUFS) and attaches them by exact text. Check with voice.py --report --payoff.",
+          "prompt": "ElevenLabs, model Eleven v4, voice \"Jerry B.\" (Gus Mulvaney: a tired, wry Boston mechanic in his forties, speaking low in a brick tunnel at night). One take per line, exactly these words:\n1. [quiet, listening upward, a catch in his throat] Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. [long pause] I look back anyway.\n2. [low, picturing it, the ghost of a smile] Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping.\n3. [wry, then a flat drawl imitating the guard, softly] I can hear him say it, plain as if he was down here: \"Sleep tight, Mulvaney.\"\n4. [whispered, squinting into the dark] Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.",
+          "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Save the two parts as scenarios/blackmarsh/audio/source/music_chase_owner.wav and music_dawn_owner.wav and tell the agent. It masters them, loops Part A in chase_dark/chase, plays Part B once in the marsh before the applause card, and credits them."
+          "result": "Download the four takes as r11_gate_1.mp3, r11_gate_2.mp3, r11_gate_3.mp3 and r11_valve.mp3 into scenarios/blackmarsh/audio/voice/source/ and tell the agent. It installs and attaches them."
+        },
+        {
+          "title": "Give the showers, chow hall and dawn their own stand-in music; drop the applause",
+          "detail": "The view map in build_scenario.py (lines 2185-2188) gives showers and chow_hall the cell's music_cell.mp3. One 48 s loop covers half the game's rooms, so the shower block and the noisy chow hall feel the same as solitary. The marsh plays music_escape (a 29 s chase loop) under a still, released dawn. The win sound is the brass jingle with stadium applause mixed under it (make_win_applause.py), which is an odd note for a lone man in a marsh at sunrise. Fix with tools/chiptune.py, no owner needed. (1) audio/songs/music_chow.json: A minor, 104 bpm, walking bass and a clattery hi-hat, busier, 60 s loop. (2) music_showers.json: sparse, 70 bpm, bell and pad with long echo for the tiles, 60 s loop. (3) music_dawn.json: 66 bpm, the cell theme's melody slowed and resolved to A major on a soft pad and bell, about 40 s, not looping. Play it in the marsh and through the card, and remove the applause from the win sound. Also lengthen music_escape to about 60 s with a B section so the chase doesn't cycle twice while the gate lines play. Master at -22 LUFS like the others, credit them, and re-check with audio.py --check.",
+          "gain": 0.12,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The same short tune plays in the cell, the showers and the chow hall, a chase loop plays over the peaceful dawn, and applause plays at the end.",
+          "where": "scripts/build_scenario.py (view → music map, setting.sounds.win); audio/songs/; scripts/make_audio.py; scripts/make_win_applause.py",
+          "fix": "Write three new chiptune songs (chow, showers, dawn) and a longer escape loop. Wire them per view, use the dawn cue for the marsh and the win, and drop the applause."
+        },
+        {
+          "title": "Record a real main theme",
+          "detail": "music_cell.mp3 is the stand-in FM chiptune that defines the game's mood. It plays at the start, in the cell for most of the game, and until the showers and chow hall get their own (above). A recorded theme is the most-heard piece of sound in the game, so it is where real music pays off most. The beds (-30 LUFS, heard about -39) already sit well under music heard at about -31, so it drops straight in.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The music the player hears most is a placeholder chiptune.",
+          "where": "audio/music_cell.mp3 (setting.music; the cell, and showers and chow hall until they get their own)",
+          "fix": "The owner generates the theme. The agent masters it to -22 LUFS as a seamless loop with advkit.audio.master, replaces audio/music_cell.mp3 and credits it in audio/CREDITS.md and metadata.credits.",
+          "prompt": "Instrumental main theme for a 1990s-style point-and-click prison-break adventure, \"Blackmarsh Supermax\": a wry, patient man counting days in solitary in a 1911 asylum on a marsh, with an old preacher talking to him through the pipes. Mood: melancholy, dry humour, stubborn hope, never action-movie. Instruments: a slow blues harmonica lead, muted electric guitar with light tremolo, upright bass, brushed snare, and in the middle section a soft distant church organ playing a hymn-like phrase. Key A minor, 72 BPM, 4/4. Length 90 seconds, a seamless loop: the last bar leads straight back into the first, with no fade-out, no ending and no reverb tail. No vocals, no lyrics. It plays quietly under spoken dialogue, so keep the mid-range sparse and avoid sudden loud peaks.",
+          "prompt_label": "Prompt (ElevenLabs Music)",
+          "attach": [],
+          "result": "Download the MP3 as scenarios/blackmarsh/audio/source/music_cell_recorded.mp3 and tell the agent. It masters the loop, replaces audio/music_cell.mp3 and credits it."
+        },
+        {
+          "title": "Cast Ruiz, Tank and the CO so the chow hall talks",
+          "detail": "The chow hall is the one room where most of the speaking cast is silent. Every Ruiz line (the marker, 'Bring me music and I'll tear the page out'), Tank's ('Next time, new man.', 'Your neighbour. The old man...') and the CO's 'Bell's soon. Eat.' have no clip (audio_facts, no-voice list), while Gus and Shoes beside them are voiced. Two sample voices each are waiting on the owner's pick. This is a decision, not a prompt: once the owner picks, the agent records and installs the lines itself through the connector.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "In the chow hall, Ruiz, Tank and the guard speak only in subtitles while everyone else has a voice.",
+          "where": "chow_hall: ruiz, tank, tank_stand, metal_detector/chow_guard lines",
+          "fix": "The owner picks one of the two sample voices for each of Ruiz, Tank and the CO. The agent then records their lines (Eleven v4, one take each, cues in voice_cues.json), installs them and re-runs voice.py --report.",
+          "prompt": "",
+          "prompt_label": "Decision",
+          "attach": [],
+          "result": "Tell the agent which sample voice you chose for Ruiz, Tank and the CO. It does the rest."
+        },
+        {
+          "title": "Record a dawn ending cue",
+          "detail": "The marsh is the release the whole game builds to: Gus waist-deep at sunrise, holding up Preacher's bread king for the drone, then the card about Preacher, Danny and Shoes. Right now a chase loop plays under it and a brass jingle with applause plays over the win. A recorded cue that restates the main theme and resolves it would land the ending. Until it exists, the chiptune dawn cue above stands in.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The quiet, emotional escape at dawn plays to chase music and canned applause.",
+          "where": "marsh view music and setting.sounds.win (the end card)",
+          "fix": "The owner generates the cue. The agent masters it to about -20 LUFS (not a loop) and plays it from the marsh's on_enter through the end card in place of music_escape and win_applause.",
+          "prompt": "Instrumental ending cue for a 1990s-style adventure game: dawn over a cold marsh, a man who has just crawled out of a prison drain stands waist-deep in the reeds and holds up a little chess king for the old friend he left behind inside. Mood: release, bittersweet, quiet triumph, not a fanfare. Instruments: a solo blues harmonica plays a slow, simple A-minor melody alone, then acoustic guitar and warm strings come in under it and the harmony turns to A major, with one soft church bell at the peak. 66 BPM, gently rubato. Length 40 seconds, not a loop: end on a held A-major chord that decays naturally over about three seconds. No vocals, no lyrics, no drums, no applause.",
+          "prompt_label": "Prompt (ElevenLabs Music)",
+          "attach": [],
+          "result": "Download the MP3 as scenarios/blackmarsh/audio/source/music_dawn_recorded.mp3 and tell the agent. It masters it and wires it to the marsh and the win."
+        },
+        {
+          "title": "Paint Tank's portrait",
+          "detail": "Every other speaking NPC (Dunleavy, Kroll, Preacher, Shoes, Ruiz) speaks with a framed portrait, but Tank's lines show only a name box (tour/r4-tank-near-miss.png: 'Tank / \"Next time, new man.\"'). He is the game's physical threat, and his near-miss beat reads weaker than the others. The speaker-portrait lint flags it.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Tank is the only person who talks without a face in the portrait frame.",
+          "where": "portraits/tank.png (new); setting.speakers.tank",
+          "fix": "The owner generates the portrait. The agent reads it on its own pixel grid to Ruiz's size (96x89), saves portraits/tank.png and adds it to setting.speakers so every Tank line shows it.",
+          "prompt": "Pixel-art character portrait in exactly the style, framing, pixel size and palette of the first attached portrait (Ruiz): head and shoulders, three-quarter view, against the same plain dark backdrop. The man is Tank, the inmate in the second attached picture: a huge bald man with a thick dark beard, heavy brow, thick neck, an orange prison jumpsuit open at the collar over a white T-shirt, and a slow, flat, unimpressed stare. Real 1990 VGA adventure-game pixel art, the same game-pixel size as the first picture, hard square pixels, no anti-aliasing, no blur. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "Ruiz's portrait: the style, framing and pixel size to match",
+              "path": "portraits/ruiz.png",
+              "role": "attach"
+            },
+            {
+              "label": "Tank as he looks in the chow hall",
+              "path": "sprites/chow_tank_stand.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Save the picture as scenarios/blackmarsh/portraits/raw/tank_raw.webp and tell the agent. It builds portraits/tank.png and wires it to Tank's lines."
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 7.8,
-      "potential": 8.6,
-      "ready": false,
-      "verdict": "Nearly there: the showcase bar now runs in make.py check (0 errors, --strict shows no drift), every one of the 24 ch_* choice clips is wired, and object fallbacks and start_hiding.steps are real gains. But the reference build still teaches the old ways. Its bunk is still hand-timed delay arithmetic, though the engine feature that replaces it shipped on Dec 8. Its marsh ending copies the engine's reading-time formula into Python. Its answers_like copies leave dead Looks. A reworded payoff line lost its voice and no tool connected the two. An agent copying Blackmarsh would copy all four.",
+      "score": 8.0,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "Yes, as a reference build: all eight of round 10's agent asks are in. The bunk runs on lie_down, the engine's after_voice replaced read_s, and there are new shadowed and reworded lints, a headless route check (168 steps, wins, score 31) and check --strict. The validator gives 0 errors and the 3 known warnings, and check-docs is clean. But the reference game still breaks the guide's own sidecar rule, places arrivals by hand from measured sprite spans that no lint checks, hand-times the drone to its sheet length, and accepts warnings by class rather than count. An agent copying Blackmarsh would copy all four.",
       "improvements": [
         {
-          "title": "Move the bunk onto start_hiding.steps and then (advkit lie_down)",
-          "detail": "docs/HISTORY.md, 'Dec 8 2026: Getting into a hiding pose is data', ends with 'Blackmarsh's generator is not migrated yet', and it still isn't. In scenarios/blackmarsh/scripts/build_scenario.py, _bed_chain() (about line 183) nests start_hiding + DELAY(secs) + IF(is_hiding) once per pose. fall_asleep() (about line 247) times its beats by hand: DELAY(T + 1.2, eyes_shut), DELAY(T + 2.0, FADE), DELAY(T + 3.6, ...), with T = IN_BED_SECONDS summed from BED_DOWN. get_up() and walk_out() reuse _bed_chain(BED_UP, ...). This is the exact pattern the new feature and the delay-after-pose lint exist to remove. Blackmarsh is the guide's 'Big-Game Recipe' reference, so an agent building the next game will copy the arithmetic. Change: IN_BED becomes kit.lie_down('gus_lie_back', BED_DOWN steps as {object, seconds, sound}, then=[...], at=BED_SPOT). fall_asleep's eyes_shut, fade and wake go in lie_down's then= as one SEQ with waits relative to 'he is lying' (no IN_BED_SECONDS). get_up/walk_out use stop_hiding with the poses' existing exit_steps (BED_EXIT), then the traverse, instead of a scripted BED_UP chain. Delete _bed_chain, _bed_steps' carry logic and IN_BED_SECONDS. The logic fingerprint should be unchanged (presentation only), so the proof cache should hold. Re-run make.py check --strict and the tour's bunk stops (pose-lie-back, bunk-night-*).",
+          "title": "Build Blackmarsh's sprite blocks from sidecars, not literals",
+          "detail": "The agent guide (.claude/skills/scenario-builder/SKILL.md, 'The generator never holds a number an art script measured', line ~532) says every sheet is saved with advkit.sprites.save_sheet and built with advkit.scenario.sheet(). Blackmarsh, the guide's Big-Game reference, does the opposite. scenarios/blackmarsh/scripts/build_scenario.py's local sp(name, w, h, cols, fps, scale) (line 54) is called about 38 times with hand-typed frame sizes, columns and fps: sp(\"face_shoes\", 5, 47, 10, 2), sp(\"drone_flyin\", 325, 100, 32, 8), sp(\"food_slot_open\", 304, 228, scale=0.5) and so on. Only 1 of 62 sprites has a sidecar (sprites/bed_poses.json). An agent reads the rule, opens the reference, and copies the literals. The fix: in each art script that writes a sheet (build_props.py, build_people.py, build_state_sprites.py, build_idle_life.py, build_marsh.py, build_gus.py), replace the final save with advkit.sprites.save_sheet(cells, out, frame_rate=, scale=, anchor=). Then make sp(name, **kw) a thin wrapper over kit.sheet(f\"sprites/{name}.png\", **kw) that keeps the extras (hit_min, filter, pass_through). For sheets made by hand or by the owner, write the sidecar once with a small script, scripts/write_sidecars.py, that reads the PNG size and the current literal. Check that scenario.json is byte-identical before and after.",
           "gain": 0.2,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The reference game still hand-times Gus getting into and out of the bunk, so the next agent will copy fragile timing arithmetic.",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py: _bed_chain, fall_asleep, get_up, walk_out (lines ~175-262)",
-          "fix": "Rebuild the bunk moves on advkit.scenario.lie_down (start_hiding.steps/then) and the poses' exit_steps. Delete the DELAY(T + n) chain and IN_BED_SECONDS. Confirm the proof cache still matches and the bunk tour stops look the same."
+          "summary": "The reference game hand-types every sprite sheet's frame size, which the guide tells agents never to do.",
+          "where": "scenarios/blackmarsh/scripts/build_scenario.py sp() and its ~38 calls; the art scripts that write sprites/",
+          "fix": "Save every sheet with advkit.sprites.save_sheet so it has a sidecar, and build each block with advkit.scenario.sheet(). Prove the change with a byte-identical scenario.json."
         },
         {
-          "title": "Let after_voice wait an unvoiced line's reading time; delete read_s/in_turn",
-          "detail": "In ScenarioEngine.runSequence, forVoice = after_voice && !!voice, so after_voice on a beat after an UNVOICED line waits only `wait`. SCENARIO_SCHEMA's sequence row says beats wait 'after its reading time when the clip can't play', but not when there is no clip at all. The marsh ending therefore has build_scenario.py read_s() (line 1348), a hand copy of lineReadingSeconds (1.2 + 0.07/char, max 14), and in_turn(), which spaces KING_LINE, LETTER_LINE, SIREN_LINE and the win card with wait=read_s(prev)+0.4. That formula will drift the day the engine's changes, and every unvoiced first build (an agent before voices arrive) hits the same trap. Change in client/src/engine/ScenarioEngine.ts runSequence: when b.after_voice and the previous beat said a line with no voice, wait lineReadingSeconds(said) (still skippable like a voiced wait). Add a Vitest case. Update SCENARIO_SCHEMA → sequence: 'after_voice waits for the previous line: its clip, or its reading time if it has none'. Then in_turn becomes SEQ(BEAT_(first), BEAT_(m, after_voice=True, wait=0.4)..., BEAT_(win, after_voice=True)), and read_s goes. The softlock search applies delays at once, so proofs are unaffected.",
+          "title": "Lint arrival spots and talk spots that land on a person",
+          "detail": "Round 10's biggest first-try mistake was Gus arriving on top of people after a walk-out (on the CO in the chow hall, by Preacher's fence in the yard) and Ruiz's talk spot on the CO. Commit 95da95e fixed it with hand-placed constants whose comments quote measured spans: IN_YARD (240, 680) 'his sprite spans x 46-171', IN_CHOW (620, 680) 'x 705-823', at build_scenario.py lines 123-125. Nothing would catch a regression. tools/lint/stand-spot.mjs checks only Hand and item use, and its header still says 'Look and Talk never walk him', which is out of date now that talk_range and look_range walk him. The fix: extend stand-spot.mjs with two more spot sources. (1) Every set_view 'at' and arrival spot into a walking view, wherever it sits: Move, a dialogue choice, a traverse's then, delay_then. (2) The talk_range and look_range approach point (the engine's getApproach with the range). Run the existing 'his figure covers more than a quarter of a visible sprite at his depth' test against the sprites visible under the effect's conditions. Add tests to tools/test/lint.test.mjs. In the SKILL.md floor step (line ~767), add one line: 'Every arrival (set_view at) and talk spot must stand clear of people: the stand-spot lint checks them; see them with preview-hotspots --stands.'",
           "gain": 0.15,
-          "effort": "S",
+          "effort": "M",
           "needs_owner": false,
-          "summary": "The ending's unvoiced lines are spaced by a Python copy of the engine's reading-time formula, which will drift.",
-          "where": "client/src/engine/ScenarioEngine.ts runSequence; docs/SCENARIO_SCHEMA.md sequence row; build_scenario.py read_s/in_turn",
-          "fix": "Make after_voice wait an unvoiced line's reading time in the engine, test and document it, then rewrite in_turn with after_voice beats and delete read_s."
+          "summary": "Gus walked into rooms on top of guards, and nothing would catch it happening again.",
+          "where": "tools/lint/stand-spot.mjs; SKILL.md floor section; build_scenario.py IN_YARD/IN_SHOWERS/IN_CHOW",
+          "fix": "Teach the stand-spot lint to check set_view arrival spots and talk_range/look_range approach spots against visible sprites, with tests. Write the lesson in the agent guide."
         },
         {
-          "title": "Lint shadowed interactions (first-match) and shadowed hints (last-match)",
-          "detail": "Two classes of mistake are invisible to the validator. (a) Interactions: answers_like('shower_bars') appends the bars' interactions after an object's own. On shower_dunleavy, the copied look [bribed] (Kroll's '\"You look rested, Dunleavy. Pay somebody off?\"', s3_078) comes after Dunleavy's own look [bribed], so it can never fire. Its own three Looks ([knows_debt, !bribed], [bribed], [!knows_debt]) also cover every state, so the copied unconditional look (s3_079) is dead too. shower_kroll has the same problem. These are voiced lines the validator counts as 'used'. (b) Hints: commit 7073f55 fixed generic time-of-day hints placed after the shakedown and reply-kite hints, which hid them (round 9, Veteran). The validator only warns on an unconditional hint after conditional ones. Change: add tools/lint/shadowed.mjs. For interactions with the same verb and item, flag a later one whose `when` atoms are a superset of an earlier one's: it never fires (first-match). For hints, flag an earlier hint whose `when` atoms are a superset of a later one's: the later one always wins, so the earlier never shows. Compare atoms by canonical JSON, and treat all_of as flattened. Add tests to tools/test/lint.test.mjs. In advkit, make answers_like() drop copied interactions already shadowed by the object's own. Optional and stronger: softlock-search --coverage lists interactions, choices and hints never reached in any explored state.",
-          "gain": 0.15,
-          "effort": "S",
+          "title": "Give one-shot sprites an end hook; stop timing the drone to its sheet",
+          "detail": "In the yard's mirror signal (build_scenario.py ~1141-1144), drone_flyin is a loop:false sheet of 32 frames at 8 fps, so 4.0 s. It is shown in DELAY(2, ...) and hidden in DELAY(6.2, [HIDE(\"drone_flyin\"), SHOW(\"sock_on_roof\")]): seconds counted by hand from the sheet. That is the same class the delay-after-pose lint was built for, but the lint only looks at traverse and play_pose, and re-cutting the drone sheet silently breaks the moment. The fix is schema first. Add sprite.on_end ({hide: true, then: [effects]}), or play_animation.then, to docs/SCENARIO_SCHEMA.md object sprite fields, types.ts and the engine (the state jumps at once, as move_object's does, so proofs see the end state). Then extend tools/lint/delay-after-pose.mjs to flag a delay_then whose seconds equal a show_object/play_animation of a loop:false sprite's frames/fps plus the delay before it. Rewrite the drone as SHOW(\"drone_flyin\") with its sprite's on_end hiding it and showing sock_on_roof.",
+          "gain": 0.1,
+          "effort": "M",
           "needs_owner": false,
-          "summary": "Some voiced lines on the shower guards can never be heard, and a hint-order bug like round 9's would not be caught.",
-          "where": "tools/lint/ (new shadowed.mjs), tools/validate-scenario.mjs, tools/advkit/scenario.py answers_like; showers: shower_dunleavy, shower_kroll",
-          "fix": "Add a subset-shadow lint for first-match interactions and last-match hints, have answers_like skip shadowed copies, and clear the warnings it raises in Blackmarsh."
+          "summary": "The drone drop is timed by hand to its animation's length, so re-cutting the sheet breaks the moment.",
+          "where": "build_scenario.py yard mirror signal; docs/SCENARIO_SCHEMA.md sprite fields; tools/lint/delay-after-pose.mjs",
+          "fix": "Add an end-of-animation hook for one-shot sprites, lint delays timed to a sheet's length, and move the drone onto the hook."
         },
         {
-          "title": "Say 'reworded' when an orphan clip matches an unvoiced line; restore the penlight payoff voice",
-          "detail": "The validator prints two unrelated warnings: '3 voice clips no line uses (… r_chase_hole_1.mp3)' and '9 payoff lines unvoiced (penlight › \"Click. The penlight's beam swings round…\")'. They are the same event. Round 8 added 'and up on the left one a rusted valve wheel stencilled BOILER RETURN' to the penlight line (build_scenario.py line 359). Exact-text attachment then dropped the clip from 5 places (penlight, chase_dark ×2, …), which is the chase's scoring moment. The old and new text are 0.84 similar (difflib). Tool change: in tools/validate-scenario.mjs (the unused-clip check), for each unused clip, look up its text in audio/voice/voices.json and find the closest unvoiced line (ratio ≥ 0.75). Print: 'reworded: \"<old>\" (clip X) is now \"<new>\": revert the words, split the new words into their own line, or re-record'. Do the same in advkit/voice.py --report. Blackmarsh fix (agent, no recording): split the line back into the recorded words (voiced again) plus a short beat after it, 'Up on the left pipe, a rusted valve wheel, stencilled BOILER RETURN.' Check c_toilet_24 (Preacher's 'Birdie's patient…') the same way. h3_142 ('Tank nods. We're square.') was replaced on purpose by the cornbread line and can be deleted.",
+          "title": "Accept warnings by count and id, not by class regex, and move it into the validator",
+          "detail": "scenarios/blackmarsh/scripts/make.py ACCEPTED_WARNINGS (line ~51) accepts r'choice voice: \\d+ dialogue choice\\(s\\)' and r'showcase: \\d+ payoff line\\(s\\) unvoiced'. A 17th silent choice or an 8th unvoiced payoff line therefore still passes check --strict, which is the exact round 10 failure ('a reworded line silently lost its voice while the check said passed') coming in one level up. The list also still holds 'A hover loop for the card', which now passes (9481bd8), so it accepts nothing. Tilly's make.py has no such list, so each scenario reinvents it. The fix: a generic metadata.lint.accept in the scenario, { \"choice-voice\": {\"count\": 16, \"why\": \"owner: Gus's 'Not yet.' takes\"} }, read by tools/validate-scenario.mjs. A new --strict flag fails on any warning not accepted, on a count above the accepted one, and on an accept entry that matches nothing (stale). Replace make.py's regex list with a pass-through, and document it in SKILL.md 'Validate and Prove Solvable'.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The tunnel's scoring line went silent when a phrase was added, and the tools never said why.",
-          "where": "tools/validate-scenario.mjs unused-clip warning; tools/advkit/voice.py --report; build_scenario.py crawl_in()/light_up penlight line (~359)",
-          "fix": "Pair each orphan clip with its nearest unvoiced line and say 'reworded'. Split the penlight line so the recorded words keep their clip, and delete the retired take."
-        },
-        {
-          "title": "Check route.json headlessly in make.py check",
-          "detail": "route.json is still hand-maintained, and each puzzle change breaks it unseen until someone runs play.cjs with a dev server. 3c1def7 (tank_fed) and 0773bd8 ('Talking to Tank again now reopens the cornbread choice, so the route's repeat talk left the dialogue open') both had to patch it. This was a round-9 ask too. Change: add tools/playthrough/route-check.mjs, which replays scripts/playthrough/route.json through ScenarioEngine in Node (as softlock-search.mjs already does: delays applied at once, choices by exact label, id, then prefix like play.cjs). It exits 1 at the first step whose object, verb or choice isn't offered, and if the route doesn't win. Run it from Blackmarsh's and Tilly's make.py check and in CI. Or regenerate the route with softlock-search --emit-route from the final milestone chain and keep only the hand-added screenshot stops as annotations.",
-          "gain": 0.08,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The playthrough route breaks silently whenever a puzzle changes, and only a browser run finds out.",
-          "where": "tools/playthrough/ (new route-check.mjs); scenarios/blackmarsh/scripts/make.py check; .github/workflows/ci.yml",
-          "fix": "Replay route.json through the engine in Node during make.py check and CI, failing on the first step that no longer applies."
-        },
-        {
-          "title": "Fold the nudges table and status-line goals into the source",
-          "detail": "Two whole-file passes remain after the views are built. (1) NUDGES (build_scenario.py ~line 2250) maps a hint's opening words to its vague first press and asserts every conditional hint has one. Rewording a hint's first words breaks it, and an agent copying the pattern learns 'patch by text prefix'. Put nudge= on each H(...) at its source, as most already do, and drop the table. (2) GOALS × times builds setting.status_line as a cross product, then prefixes DAY.counter_text(). Move it to an advkit helper, e.g. advkit.scenario.status_line(goals, times, prefix=DAY.counter_text(), first=[(F('escaped'), 'Dawn · Free')]), with a test, and document it in the agent guide's Big-Game Recipe. Together with chain_all and bare_poses (now in advkit), this would leave the generator with no ad hoc post-passes, which is what the guide preaches.",
-          "gain": 0.03,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "Hints get their gentle first press from a lookup table keyed by their opening words, which breaks quietly on a reword.",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py NUDGES and GOALS passes; tools/advkit/scenario.py",
-          "fix": "Write each hint's nudge at its H() call, move the status-line cross product into a tested advkit helper, and delete both passes."
-        },
-        {
-          "title": "Make the card's hover loop: the one checklist fail",
-          "detail": "validate-scenario --showcase: 16 pass, 1 fail, 'A hover loop for the card (metadata.cover_video; node tools/cover-video.mjs)'. Tilly has one; Blackmarsh and The Harvest don't. This is agent work: run node tools/cover-video.mjs on the cover's rooms (cell, yard, chase, marsh) once the dev server is free, set metadata.cover_video in build_scenario.py's metadata, and re-run make.py check --strict. Not done in this review because no browser could be launched.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The adventure card is the only showcase card besides The Harvest's that stays still on hover.",
-          "where": "metadata.cover_video in scenarios/blackmarsh/scripts/build_scenario.py; tools/cover-video.mjs",
-          "fix": "Film the loop with tools/cover-video.mjs, declare it in the generator's metadata, and confirm the checklist reads 17 of 17."
+          "summary": "The strict check accepts whole warning classes, so new silent lines can slip through, and one acceptance is already stale.",
+          "where": "scenarios/blackmarsh/scripts/make.py ACCEPTED_WARNINGS; tools/validate-scenario.mjs",
+          "fix": "Move warning acceptance into metadata.lint.accept with counts. Make the validator's --strict fail on new, grown or stale acceptances, and delete the regex list."
         },
         {
           "title": "Bring CLAUDE.md's Blackmarsh section up to date",
-          "detail": "An agent reading CLAUDE.md cold would redo finished work. Under Blackmarsh → Voices (batch 3) it says 'Recorded but waiting on the generator: Gus saying 24 dialogue choices aloud (audio/voice/ch_*.mp3, for CH(say=))'. All 24 ch_* clips are now used in scenario.json (none appear in the unused-clip warning). 'Open work: agent: the generator's last post-passes (_chain → voice.queue_lines)' and 'what is left of the generator's passes is _chain …, _one_hero' predate 4053eea, which moved both into advkit (voicekit.chain_all, bare_poses). It also doesn't record that start_hiding.steps exists but Blackmarsh hasn't moved onto it. Rewrite those bullets to the current truth: choices voiced; chain_all and one-hero in advkit; left are the bunk move to lie_down, the nudges/status passes, the 16 'Not yet.' choices (Gus silent, a recording) and Ruiz/Tank/CO casting (owner). Add a docs/HISTORY.md line.",
-          "gain": 0.04,
+          "detail": "CLAUDE.md 'Current State' → Blackmarsh still reports 'Panel round 8 ... average 7.73' and 'Round 8 agent fixes (awaiting the panel's re-review)'. reviews/blackmarsh/latest.json is round 10 (7.78). 'Open work' still lists 'agent: the card's hover loop ... needs a dev server', done in 9481bd8, and 'the route's stale talk shoes_face ... route-check fails, so CI does too', fixed in e5873cc/fe7a244 (route-check passes, 168 steps). Voice coverage says 773 of 926 (83%), while the brief gives 812 of 1014. Self-maintenance rule 7 says never let docs drift, and a new agent's first read is this file. The fix: replace the round 8 bullets with the round 10/11 result. List rounds 9-10's changes in one line (arrival spots, lie_down, after_voice, shadowed/reworded lints, route check in CI, strict check). Trim Open work to the owner asks (Tank's portrait and voice, Ruiz/Tank/CO casting, the 16 'Not yet.' takes, the marsh repaint at pixel size, the deaths' narration voice). Update the voice count from voice.py --report. Consider adding a check-docs rule that fails when CLAUDE.md's 'Panel round N' for a scenario is older than reviews/<id>/latest.json.",
+          "gain": 0.08,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The project notes list voicing work as still pending when it is done, which would send the next agent in circles.",
-          "where": "CLAUDE.md → Current State → Blackmarsh (Voices batch 3, Post-passes, Open work)",
-          "fix": "Replace the stale bullets with what the generator and the validator show today, and log the change in HISTORY.md."
+          "summary": "The project bible says Blackmarsh is at round 8 and lists two finished jobs as open.",
+          "where": "CLAUDE.md → Current State → Blackmarsh Supermax; tools/check-docs.mjs",
+          "fix": "Rewrite the Blackmarsh bullets to round 10/11 and remove the finished open work. Optionally lint the round number against reviews/latest.json."
+        },
+        {
+          "title": "Write round 10's lessons into the agent guide",
+          "detail": "Round 10's first-try mistakes are fixed in code, but SKILL.md has no lesson for two of them. (1) Arrivals after a walk-out landing on people: no line in the guide; grep finds nothing for 'lands on' or 'clear of the people'. (2) The password banner sat on screen all game and over the drone moment: tour/yard-drone.png shows the LIGHTS OUT banner over the drone at the top of the yard. The project's rule ('Write the lessons down as you go') wants each in the guide with its check. Add these to SKILL.md's Big-Game Recipe or Showcase Recipe: 'A walk-out's set_view names an arrival spot just inside the way in, clear of every person; the stand-spot lint checks it.' 'A password's reveal_when should fire at a calm beat, not on a room entry that starts a set piece; add a tour stop with the banner and read it.' Also add a tour 'expect' option that fails when the password banner overlaps a moving sprite object, so the tour catches it rather than a reviewer.",
+          "gain": 0.07,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Two mistakes the panel found last round aren't written down for the next agent, and the password banner still covers the drone's arrival.",
+          "where": ".claude/skills/scenario-builder/SKILL.md (Big-Game Recipe, Showcase Recipe); tools/playthrough/tour.cjs; setting.passwords reveal_when",
+          "fix": "Add the arrival and password-banner lessons to the guide with the checks that catch them. Move the plan password's reveal off the yard entry."
         }
       ]
     }
   ],
   "next": [
-    "Close the password banner after 9 s (fixed in b939fe2; all five who saw it)",
-    "Give every walk-out an arrival spot so Gus never lands on the CO or the basketball (Art and Sound)",
-    "Win back the three recorded lines lost to rewording and fix Preacher's \"Then put it in his hand\" line (Builder, Critic, Veteran)"
+    "Agent: hold the yard call until Preacher's first scene ends and drop its false 'only if you go now'; finer status-chip goals through the middle.",
+    "Agent: make the book-code count matter (all words to the ninth as choices) and show the Genesis verse in the prompt.",
+    "Owner: repaint the empty marsh at the rooms' pixel size, and record the gate climax's four lines."
   ],
   "owner_asks": [
-    "Record the round-9 lines at the payoffs (Critic). Prompt (ElevenLabs, Eleven v4):\nEleven v4, one take each. GUS (voice 'Jerry B.', tired, dry, quiet, a man of forty in a brick tunnel): [quiet, heavy] Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. I look back anyway. / [half a smile] Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping. / [whispered, mocking Kroll] Sleep tight, Mulvaney. / [flat, honest] My kid brother's robbery. He was nineteen. I had no record to lose. PREACHER (his cast voice, old, warm, Southern, through a pipe): [knowing] You've got what Dunleavy's short of. I can hear it in your voice. Put it in his hand on a yard morning, son. A paid man smokes slow. / [low, practical] Three hundred to Ruiz, and Friday coming. A scared man takes stamps or music, son. Find him one or the other. / [brisk] Yard. Sun. That mirror. Mind the lazy eye on the pole. / [curious, gentle] And you, son? Sixty days in the Hole ain't for parking tickets. / [a pause, then soft] Family. Lord. It's the same sentence, son, just a different judge.\nThen: Approve the batch. The agent installs the takes with tools/advkit/voice.py (they attach by exact text) and re-runs the --payoff report.",
-    "Make the White King icon read as a chess piece (Critic). Prompt (Gemini): Attach, in order: 1) The cell, with the bread chess set on the shelf (match its pieces) [backgrounds/cell_day.webp].\nA single chess king piece hand-moulded from dried prison bread, off-white and slightly lumpy, with a small cross on top and a pencil-lead smudge on its base. VGA pixel art, 1990 Sierra style, hard pixel edges, a limited palette, matching the bread chess set on the cell shelf. Centred, filling the frame, on a pure #0000FF background with no blue in the object and no cast shadow. No text, no numbers or labels.\nThen: Save it to scenarios/blackmarsh/items/source/. The agent keys it, snaps it to the game's pixel grid and installs it as the white_king icon.",
-    "Voice the crafting payoffs, Preacher's new lines and the gate climax (Casual). Decision (voice batch go-ahead):\nGo-ahead for the Blackmarsh voice batch: record the ~20 silent lines for Gus (Jerry B.) and Preacher listed in audio_facts.md under 'Lines with no voice clip' (the combinations, Preacher's Tank goodbye and plan replies, and the two padlock-climax narration lines), Eleven v4, one take each, with the acting cues in scripts/voice_cues.json.\nThen: Reply 'go'. The agent records, installs and re-checks loudness; nothing else is needed from you.",
-    "Cast Ruiz and Tank (Casual). Decision (casting):\nPick a voice for Ruiz (quiet, precise bookmaker in reading glasses) and one for Tank (huge, few words, gentle under it) from the two samples each that are waiting, so their chow hall lines can be recorded.\nThen: Reply with the two picks. The agent records every Ruiz and Tank line (one take each) and installs them.",
-    "Re-paint the marsh ending at the rooms' pixel size (Builder). Prompt (Gemini): Attach, in order: 1) The cell, for its pixel size (attach first) [backgrounds/raw/cell_day_raw.webp]; 2) The current marsh painting to redo (attach second) [backgrounds/raw/ending_marsh_raw.webp].\nEdit the second picture so its pixel art matches the FIRST picture exactly: the same pixel size (each art pixel the same number of screen pixels as in the first picture, 480 by 270 art pixels across the whole frame), the same hard-edged 1990 VGA pixel art, flat colours, no anti-aliasing, no soft gradients, ordered dithering only where the first picture uses it. Keep EVERYTHING in the second picture's composition identical: the rusty outflow pipe on the left with water trickling out, the reeds and cattails, the flat dawn marsh water, the prison wall, fence and watchtower with its light beam on the right horizon, the peach-to-grey dawn sky. Change ONLY the pixel size, so it reads as the same game as the first picture. No people, no living creatures, no drone. No text, no numbers or labels.\nThen: Save it as backgrounds/raw/ending_marsh_raw.webp (replacing the old one), remove ending_marsh from KNOWN_REPROMPT in build_backgrounds.py, and run make.py art scenario check.",
-    "Record the climax and the new round-9 lines (Art and Sound). Prompt (ElevenLabs, Eleven v4):\nElevenLabs, Eleven v4, one take per line, mono. GUS (voice 'Jerry B.'): low, tired, dry Boston-Irish convict, close to the mic, never theatrical. [hushed, out of breath, a catch in the throat on 'anyway'] \"Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. I look back anyway.\" [whispered, frozen still] \"Far up the crawlspace, faint through the brick, Kroll's keys stop at D-14. His torch finds the hair from the drain.\" [quiet, taking it in, slow] \"Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left one a rusted valve wheel stencilled BOILER RETURN. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.\" [low, wry] \"A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\" [matter-of-fact, working with his hands] \"I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.\" \"I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds.\" \"I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though.\" \"I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears.\" \"I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.\" \"I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.\" \"I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.\" \"I jam the handle between two bars and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint.\" PREACHER (voice 'Brother Wayne Hudson'): an old Southern preacher, warm, slow, worn, speaking softly into a toilet pipe. [fond, a smile in it] \"That boy. Ate my cornbread for twelve months.\" [starts to say something, thinks better of it, very soft] \"Tell him... no. He knows.\" [quiet pride] \"Hear that, son? Patient boy.\" [conspiratorial] \"Then put it in his hand on a yard morning. A paid man smokes slow.\" [counting it off, gentle] \"Yard. Sun. That mirror. Mind the lazy eye on the pole.\"\nThen: Download each take named after its first words and put them in scenarios/blackmarsh/audio/voice/source/. Tell the agent to install them; Preacher's pipe treatment is added by install_voice.py.",
-    "Repaint the marsh ending at the rooms' pixel size (Art and Sound). Prompt (Gemini): Attach, in order: 1) Picture 1: the yard, for the pixel size and style [backgrounds/yard.webp]; 2) Picture 2: the current marsh, for the composition [backgrounds/ending_marsh.webp].\nRecreate the attached marsh scene (picture 2) as 1990 VGA pixel art at EXACTLY the same pixel size and style as the attached prison yard (picture 1). Every pixel must be as small as the yard's pixels: a 480x270 game screen shown at 1920x1080, so each game pixel is a hard-edged square about 4 screen pixels wide, never bigger. Use flat colours with no gradients, no anti-aliasing, no blur, and ordered dithering only where the yard uses it. Keep the composition of picture 2: a rusty outfall pipe in the left third, mouth facing the viewer, a thin stream running from it into the water; tall reeds and cattails in the left foreground and along the bank; a calm marsh stretching to the right with a mirror-still reflection; far right on the horizon, a low grey prison wall with razor wire and one guard tower throwing a pale searchlight cone; a dawn sky, slate blue at the top and peach-orange at the horizon. Leave the lower right quarter as open, shallow, flat water with nothing in it (a man will stand waist-deep there, about 45% of the frame high). No people, no living creatures, no drone, no birds. No text, no numbers or labels.\nThen: Save it as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp (replacing the old one) and tell the agent. It rebuilds ending_marsh.webp and the card from it and checks the grid.",
-    "Record a real main theme for the cell days (Art and Sound). Prompt (music generator):\nInstrumental loop for a 1990 Sierra-style prison-break adventure game, played under dialogue in a concrete isolation cell. Mood: patient, wry, quietly defiant, a little lonely, never action-movie. Sound: an early-90s AdLib / Sound Blaster FM synth palette (Roland MT-32 also fine): a muted bass ostinato, a soft electric-piano or vibraphone lead, a lonely harmonica or slide-guitar countermelody hinting at old gospel blues, light brushed percussion. Key: a minor key with one major lift. Tempo: about 76 BPM. Length: 90 seconds, a seamless loop (the last bar runs back into the first), no intro, no fade, no big climax. Sparse enough to sit under spoken lines. No vocals.\nThen: Save the take as scenarios/blackmarsh/audio/source/music_cell_owner.wav (or .mp3) and tell the agent. It masters it to -22 LUFS, checks the loop point, and replaces audio/music_cell.mp3.",
-    "Record a finale cue for the pipe chase and the dawn (Art and Sound). Prompt (music generator):\nTwo-part instrumental finale for a 1990 Sierra-style prison-break adventure game, early-90s AdLib/FM synth palette (MT-32 also fine), no vocals. PART A, 'The Pipe Chase', 60 seconds, a seamless loop: a low pulsing bass at about 96 BPM, ticking hi-hat like dripping pipes, a tense minor-key synth string figure, rising unease, never frantic, sparse enough to sit under spoken lines. PART B, 'Dawn Over the Marsh', 45 seconds, plays once and does not loop: it starts from Part A's key, the pulse drops away, and a lone harmonica or slide-guitar plays a slow gospel-tinged melody (a nod to an old preacher's hymn) over warm sustained pads; it opens into a major key, bittersweet and free, and ends on a held chord fading over the last 6 seconds.\nThen: Save the two parts as scenarios/blackmarsh/audio/source/music_chase_owner.wav and music_dawn_owner.wav and tell the agent. It masters them, loops Part A in chase_dark/chase, plays Part B once in the marsh before the applause card, and credits them."
+    "Decide who narrates the deaths and hints, then record them (Critic). Prompt (ElevenLabs):\nEleven v4, voice: a dry, warm, middle-aged American male narrator in the style of a 1990 Sierra adventure narrator, amused but never mocking, unhurried. [deadpan] Read each line as a closing remark, with a small pause before the last sentence, which is the advice. Example line: \"Food Fight. You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.\"\nThen: Pick the voice from the test take and tell the agent. It records all 11 deaths with that voice and installs them with tools/advkit/voice.py.",
+    "Cast Ruiz, Tank and the chow-hall CO (Critic). Prompt (ElevenLabs):\nEleven v4. Ruiz: a soft-spoken, precise Latino man in his fifties, prison bookmaker, never raises his voice, faintly amused, every word priced. [quiet, measured] \"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\" Tank: a huge, slow-spoken Black man in his thirties, deep and gentle, few words. [low, simple] \"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"\nThen: Tell the agent which sample voice is Ruiz, which is Tank and which is the CO. It records the rest of their lines and installs them.",
+    "Cast and voice the chow hall (Ruiz, Tank, the CO) (Casual). Prompt (ElevenLabs voice design): Attach, in order: 1) Ruiz's portrait (his look, for casting) [portraits/ruiz.png].\nRuiz, the inmate bookmaker of Blackmarsh Supermax: a man in his late fifties, Latino American, quiet and precise, never raises his voice, dry amusement under every word, a bookkeeper who makes threats sound like interest rates. Slow, low, close to the mic, clean diction. Sample line: \"D-14. The new man in Preacher's old hole. Sit, if you have business.\"\nThen: Save the voice you like (or pick one of the two samples already made) and say which voice is Ruiz; do the same for Tank and the CO. The agent records and wires their lines.",
+    "Repaint the empty marsh at the rooms' pixel size so the showcase passes its own pixel check (Builder). Prompt (Gemini): Attach, in order: 1) The marsh to redraw (composition) [backgrounds/raw/ending_marsh_raw.webp]; 2) The cell: the pixel size to match [backgrounds/raw/cell_day_raw.webp].\nRedraw the FIRST picture (a dawn marsh with a rusted outfall pipe, reeds, still water and a distant prison wall with a guard tower) as authentic 1990 VGA pixel art on EXACTLY the same pixel grid as the SECOND picture: the same size of square game pixels (the second picture is 480 by 270 game pixels across the whole frame), hard pixel edges, no anti-aliasing, no soft gradients, a limited 256-colour palette, dithering for the sky. Keep the composition of the first picture identical: the pipe and its trickle bottom-left, the reeds, the water across the middle, the wall and tower on the right horizon, the pink-and-grey dawn sky. The marsh is EMPTY: no people, no living creatures, no drone, nothing in the sky but clouds. 16:9, landscape, the whole frame filled edge to edge. No text, no numbers or labels.\nThen: Save it as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp (replacing the old one) and tell the agent. It rebuilds the art and checks that the new picture is on the rooms' grid.",
+    "Repaint the empty marsh at the rooms' pixel size (Art and Sound). Prompt (Gemini): Attach, in order: 1) The empty marsh as it is now (composition to keep) [backgrounds/raw/ending_marsh_raw.webp]; 2) The yard: the pixel size and dithering to match [backgrounds/yard.webp].\nRedraw the first attached picture exactly: the same composition, the same rusty outfall pipe on the left pouring into the water, the same reeds and cattails, the same flat marsh water with the prison wall and watchtower (searchlight beam) on the far right reflected in it, the same dawn sky going from grey-blue at the top to peach and orange at the horizon. Change ONLY the pixel size: draw it as real 1990 VGA adventure-game pixel art on exactly the same pixel grid as the second attached picture (the prison yard). The whole image is 480 game pixels wide and 270 tall, every game pixel one hard square block of a single colour, the same block size as the yard's chain-link and razor wire, with no anti-aliasing, no blur and no soft gradients (use ordered dithering for the sky like the yard does). Keep the same 16:9 framing and the same open water in the lower right where a man will stand waist-deep. No people, no living creatures, no drone, no birds. No text, no numbers or labels.\nThen: Save the picture as backgrounds/raw/ending_marsh_raw.webp (the old one stays in git history) and tell the agent. It runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py, which must pass.",
+    "Voice the climax at the gate and the valve wheel (Art and Sound). Prompt (ElevenLabs):\nElevenLabs, model Eleven v4, voice \"Jerry B.\" (Gus Mulvaney: a tired, wry Boston mechanic in his forties, speaking low in a brick tunnel at night). One take per line, exactly these words:\n1. [quiet, listening upward, a catch in his throat] Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. [long pause] I look back anyway.\n2. [low, picturing it, the ghost of a smile] Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping.\n3. [wry, then a flat drawl imitating the guard, softly] I can hear him say it, plain as if he was down here: \"Sleep tight, Mulvaney.\"\n4. [whispered, squinting into the dark] Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.\nThen: Download the four takes as r11_gate_1.mp3, r11_gate_2.mp3, r11_gate_3.mp3 and r11_valve.mp3 into scenarios/blackmarsh/audio/voice/source/ and tell the agent. It installs and attaches them.",
+    "Record a real main theme (Art and Sound). Prompt (ElevenLabs Music):\nInstrumental main theme for a 1990s-style point-and-click prison-break adventure, \"Blackmarsh Supermax\": a wry, patient man counting days in solitary in a 1911 asylum on a marsh, with an old preacher talking to him through the pipes. Mood: melancholy, dry humour, stubborn hope, never action-movie. Instruments: a slow blues harmonica lead, muted electric guitar with light tremolo, upright bass, brushed snare, and in the middle section a soft distant church organ playing a hymn-like phrase. Key A minor, 72 BPM, 4/4. Length 90 seconds, a seamless loop: the last bar leads straight back into the first, with no fade-out, no ending and no reverb tail. No vocals, no lyrics. It plays quietly under spoken dialogue, so keep the mid-range sparse and avoid sudden loud peaks.\nThen: Download the MP3 as scenarios/blackmarsh/audio/source/music_cell_recorded.mp3 and tell the agent. It masters the loop, replaces audio/music_cell.mp3 and credits it.",
+    "Cast Ruiz, Tank and the CO so the chow hall talks (Art and Sound). Decision:\nThen: Tell the agent which sample voice you chose for Ruiz, Tank and the CO. It does the rest.",
+    "Record a dawn ending cue (Art and Sound). Prompt (ElevenLabs Music):\nInstrumental ending cue for a 1990s-style adventure game: dawn over a cold marsh, a man who has just crawled out of a prison drain stands waist-deep in the reeds and holds up a little chess king for the old friend he left behind inside. Mood: release, bittersweet, quiet triumph, not a fanfare. Instruments: a solo blues harmonica plays a slow, simple A-minor melody alone, then acoustic guitar and warm strings come in under it and the harmony turns to A major, with one soft church bell at the peak. 66 BPM, gently rubato. Length 40 seconds, not a loop: end on a held A-major chord that decays naturally over about three seconds. No vocals, no lyrics, no drums, no applause.\nThen: Download the MP3 as scenarios/blackmarsh/audio/source/music_dawn_recorded.mp3 and tell the agent. It masters it and wires it to the marsh and the win.",
+    "Paint Tank's portrait (Art and Sound). Prompt (Gemini): Attach, in order: 1) Ruiz's portrait: the style, framing and pixel size to match [portraits/ruiz.png]; 2) Tank as he looks in the chow hall [sprites/chow_tank_stand.png].\nPixel-art character portrait in exactly the style, framing, pixel size and palette of the first attached portrait (Ruiz): head and shoulders, three-quarter view, against the same plain dark backdrop. The man is Tank, the inmate in the second attached picture: a huge bald man with a thick dark beard, heavy brow, thick neck, an orange prison jumpsuit open at the collar over a white T-shirt, and a slow, flat, unimpressed stare. Real 1990 VGA adventure-game pixel art, the same game-pixel size as the first picture, hard square pixels, no anti-aliasing, no blur. No text, no numbers or labels.\nThen: Save the picture as scenarios/blackmarsh/portraits/raw/tank_raw.webp and tell the agent. It builds portraits/tank.png and wires it to Tank's lines."
   ]
 }
