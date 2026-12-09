@@ -7,7 +7,8 @@
     python3 scenarios/blackmarsh/scripts/make.py scenario   # scenario.json from scripts/build_scenario.py
     python3 scenarios/blackmarsh/scripts/make.py check      # validator, showcase bar, pixel art (warning), puzzle graph, walkthrough
     python3 scenarios/blackmarsh/scripts/make.py check --strict   # validator and showcase bar, then rebuild scenario.json, puzzle-graph.md
-                                                                 # and walkthrough.md in a temp dir: exit 1 if they drifted
+                                                                 # and walkthrough.md in a temp dir: exit 1 if they drifted, or on
+                                                                 # any validator warning not in ACCEPTED_WARNINGS
     python3 scenarios/blackmarsh/scripts/make.py prove      # the soft-lock proof, every dev_skip milestone in one run
     python3 scenarios/blackmarsh/scripts/make.py pack       # packages/blackmarsh.zip (validator-gated; voices mono 48 kbps,
                                                            # music 128 kbps; fails over PACK_BUDGET_MB; 24.3 MB)
@@ -44,6 +45,40 @@ def audio():
 def scenario():
     run([sys.executable, f'{REL}/scripts/build_scenario.py', JSON], ROOT)
 
+# Validator warnings that are known and accepted, each with its reason: `check --strict` fails on any other warning
+# (the panel's round 10: a reworded line silently lost its recorded voice while the check said "All steps passed").
+# A regex on the warning's line, and why it stands. Remove an entry the day its reason goes.
+ACCEPTED_WARNINGS = [
+    (r'^warning  portraits: Tank speaks', "owner ask: Tank's portrait (and his voice: not cast yet)"),
+    (r'^warning  choice voice: \d+ dialogue choice\(s\)', 'owner ask: Gus saying "Not yet." aloud (no take of it exists; CH(say=) wires one)'),
+    (r'^warning  showcase: \d+ payoff line\(s\) unvoiced', "owner ask: the next voice batch (new and reworded lines, the deaths' narration)"),
+    (r'^warning  showcase checklist: 1 item\(s\) fail: A hover loop for the card$', 'agent: film metadata.cover_video with tools/cover-video.mjs when a dev server is free'),
+]
+
+def validate(args):
+    """Run the validator, print what it says, and return its warning lines (it fails the step on an error)."""
+    t = time.time()
+    cmd = ['node', 'tools/validate-scenario.mjs', JSON, *args]
+    print(f'\n$ {" ".join(cmd)}', flush=True)
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    sys.stdout.write(r.stdout); sys.stderr.write(r.stderr)
+    if r.returncode:
+        raise subprocess.CalledProcessError(r.returncode, cmd)
+    print(f'  done in {time.time() - t:.0f} s', flush=True)
+    return [l for l in r.stdout.splitlines() if l.startswith('warning ')]
+
+def unaccepted(warnings):
+    """The warnings no ACCEPTED_WARNINGS entry covers (each printed once)."""
+    out = []
+    for w in dict.fromkeys(warnings):
+        if not any(re.search(rx, w) for rx, _ in ACCEPTED_WARNINGS):
+            out.append(w)
+    print(f'\n  validator warnings: {len(set(warnings))}, accepted {len(set(warnings)) - len(out)}, new {len(out)}')
+    for rx, why in ACCEPTED_WARNINGS:
+        if any(re.search(rx, w) for w in warnings):
+            print(f'    accepted: {why}')
+    return out
+
 def showcase_bar():
     """The showcase bar (agent guide → Validate and Prove Solvable), as The Harvest's make.py check runs it: its errors
     fail the check; its warnings are the gaps still to close, listed. --no-media leaves out the two media passes it
@@ -52,11 +87,12 @@ def showcase_bar():
     Blackmarsh → Open work), so it runs below on its own as a warning; and the loudness pass needs every clip measured,
     which the check of the scenario's logic shouldn't wait on (`python3 tools/advkit/audio.py --check` runs it)."""
     print('\n--- showcase bar (errors fail; warnings are gaps to close) ---', flush=True)
-    run(['node', 'tools/validate-scenario.mjs', JSON, '--showcase', '--no-media'], ROOT)
+    warnings = validate(['--showcase', '--no-media'])
     print('\n--- pixel art (a warning only until the owner repaints ending_marsh at the rooms\' pixel size) ---', flush=True)
     r = subprocess.run([sys.executable, 'tools/check-pixel-art.py', JSON], cwd=ROOT)
     if r.returncode:
         print('  warning: check-pixel-art.py failed (above); the known case is backgrounds/ending_marsh, an owner ask', flush=True)
+    return warnings
 
 def check():
     run(['node', 'tools/validate-scenario.mjs', JSON], ROOT)
@@ -114,9 +150,9 @@ def _design_counts():
 def check_strict():
     """The validator, then the generated files rebuilt into a temp dir and compared with the committed ones.
     Writes nothing in the repo; exits 1 on drift (rebuild with `make.py scenario check`, or `make.py play` for the
-    walkthrough's quotes)."""
-    run(['node', 'tools/validate-scenario.mjs', JSON], ROOT)
-    showcase_bar()
+    walkthrough's quotes), or on a validator warning not in ACCEPTED_WARNINGS."""
+    warnings = validate([])
+    warnings += showcase_bar()
     run([sys.executable, 'scripts/build_floors.py', '--check'], SCN)
     read = lambda f: open(f, encoding='utf-8').read() if os.path.exists(f) else ''
     drift = []
@@ -139,6 +175,8 @@ def check_strict():
         if _differs('walkthrough.md' + ('' if log else ' (steps only: no PLAY_LOG)'), committed, walk):
             drift.append('walkthrough.md (`make.py play`, or PLAY_LOG=<log.md> make.py check)')
     drift += _design_counts()
+    drift += [f'a validator warning not in make.py ACCEPTED_WARNINGS (fix it, or accept it there with a reason): {w}'
+              for w in unaccepted(warnings)]
     if drift:
         print('\nDrift: the committed files are not what the scripts make:\n  ' + '\n  '.join(drift))
         sys.exit(1)
