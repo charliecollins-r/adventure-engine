@@ -182,22 +182,13 @@ BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_lift", 0.25, None), ("gus_b
             ("gus_bunk_swing", 0.4, None), ("gus_bunk_elbow", 0.45, None)]
 STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)
 def _bed_steps(steps):
-    """The declared steps whose pose exists, each with the sound it makes (a skipped pose's sound moves on)."""
-    out, carry = [], None
-    for pose_id, secs, sound in steps:
-        carry = sound or carry
-        if pose_id == "gus_sit_edge" or pose_id in BED_POSES:
-            out.append((pose_id, secs, carry)); carry = None
-    return out, carry
-def _bed_chain(steps, end):
-    """Each pose in his place (start_hiding with BED_SPOT), held its seconds, then the next; it goes on only while he
-    is still there (a click to walk gets him up and ends it), then `end`."""
-    steps, carry = _bed_steps(steps)
-    tail = [*([SOUND(carry)] if carry else []), *end]
-    for pose_id, secs, sound in reversed(steps):
-        tail = [{"type": "start_hiding", "object": pose_id, "at": BED_SPOT}, *([SOUND(sound)] if sound else []),
-                DELAY(secs, [IF([{"type": "is_hiding"}], tail)])]
-    return tail
+    """The declared steps whose pose exists (gus_sit_edge always does; the others are listed in bed_poses.json)."""
+    return [(pose_id, secs, sound) for pose_id, secs, sound in steps if pose_id == "gus_sit_edge" or pose_id in BED_POSES]
+def bunk_moves(steps, pose_id=None, then=()):
+    """Through the bunk poses `steps` in his place, then `pose_id` (None: none, he stands), then `then`, only while he
+    is still in them (a click to walk gets him up and drops the rest): advkit's lie_down, a start_hiding with
+    `steps` and `then` (SCENARIO_SCHEMA → Getting into and out of a hiding pose), standing at BED_SPOT."""
+    return kit.lie_down(pose_id, _bed_steps(steps), then=then, at=BED_SPOT)
 # A click to walk while he lies there (or sits, mid-way up or down) gets him up first: each bunk pose declares the rest
 # of BED_UP from where it is as its exit_steps (SCENARIO_SCHEMA → Getting out of a hiding pose), the engine shows them
 # and then he walks to the click. Quicker than the scripted get-up (he was asked to go somewhere): at most
@@ -207,16 +198,18 @@ def _exit_steps(after=None):
     order = [pose_id for pose_id, _, _ in BED_UP]
     rest = BED_UP[order.index(after) + 1:] if after in order else BED_UP
     return [{"object": pose_id, "seconds": min(secs, EXIT_STEP_MAX), **({"sound": sound} if sound else {})}
-            for pose_id, secs, sound in _bed_steps(rest)[0]]
-BED_EXIT = {"gus_lie_back": _exit_steps(), **{pose_id: _exit_steps(pose_id) for pose_id, _, _ in _bed_steps(BED_UP)[0]}}
+            for pose_id, secs, sound in _bed_steps(rest)]
+BED_EXIT = {"gus_lie_back": _exit_steps(), **{pose_id: _exit_steps(pose_id) for pose_id, _, _ in _bed_steps(BED_UP)}}
 BED_EXIT = {k: v for k, v in BED_EXIT.items() if v}
 LIE = {"type": "start_hiding", "object": "gus_lie_back", "at": BED_SPOT}
-IN_BED = _bed_chain(BED_DOWN, [LIE])
-IN_BED_SECONDS = sum(secs for _, secs, _ in _bed_steps(BED_DOWN)[0])   # how long until he is lying
+def lie_down(then=()):
+    """Down onto the bunk through BED_DOWN, lying there (LIE's pose), then `then` once he is lying."""
+    return [bunk_moves(BED_DOWN, "gus_lie_back", then)]
+IN_BED = lie_down()
 def get_up(then=()):
     """From lying to standing at BED_SPOT, facing us; `then` after STAND_HOLD (walking off). Only while he is still
     lying there: a click to walk gets him up sooner, and then this does nothing."""
-    return [IF([{"type": "is_hiding"}], _bed_chain(BED_UP, [dict(STOP_HIDING), *([DELAY(STAND_HOLD, list(then))] if then else [])]))]
+    return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), *([DELAY(STAND_HOLD, list(then))] if then else [])])])]
 WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
     IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
     SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
@@ -254,10 +247,10 @@ BEAT_ = kit.BEAT   # a sequence beat (advkit); BEAT() below marks a live-dialogu
 BEAT = voicekit.beat   # live dialogue: a real pause before this (voiced) line, with a sound in it (a cough down the pipe)
 FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
 def fall_asleep(then, lying=False):
-    """Lie down (unless he is already lying there: `lying`), shut his eyes, fade, then `then`."""
-    T = 0 if lying else IN_BED_SECONDS
-    return [*([] if lying else IN_BED), SF("eyes_shut", "false"), DELAY(T + 1.2, [SF("eyes_shut")]), DELAY(T + 2.0, [FADE]),
-            DELAY(T + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
+    """Lie down (unless he is already lying there: `lying`), shut his eyes, fade, then `then`: timed from the moment
+    he is lying (lie_down's `then`), so the bunk poses' seconds can change freely."""
+    asleep = [DELAY(1.2, [SF("eyes_shut")]), DELAY(2.0, [FADE]), DELAY(3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
+    return [SF("eyes_shut", "false"), *(asleep if lying else lie_down(asleep))]
 TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
 def walk_out(then):
@@ -266,7 +259,7 @@ def walk_out(then):
     Owner, Dec 5 2026: the walk-out "never stops if I'm already on the right side of the room"."""
     walk = {"type": "traverse", "from_here": True, "path": [list(AT_DOOR[:2])], "sprite_set": "walk", "facing": AT_DOOR[2], "then": list(then)}
     # lying in the bunk (he wakes there): he gets up first, frame by frame, then walks
-    return [IF([{"type": "is_hiding"}], _bed_chain(BED_UP, [dict(STOP_HIDING), DELAY(STAND_HOLD, [copy.deepcopy(walk)])]), [walk])]
+    return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), DELAY(STAND_HOLD, [copy.deepcopy(walk)])])], [walk])]
 TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, *walk_out([ARRIVE("yard", IN_YARD, **DOOR)])]
 
 def forced_shower():
@@ -1010,16 +1003,16 @@ V["cell"] = view("cell", "Cell D-14", None, START,
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
-    H("Nothing more today. Lie on the bunk to pass the night.", [EVENING]),
+    H("Nothing more today. Lie on the bunk to pass the night.", [EVENING], nudge="Days end. You decide when."),
     # the generic time-of-day hints sit early, so every specific hint after them wins (hints are last-match)
-    H("Nothing more today. Lie on the bunk to pass the night.", [EVENING, F("order_sent")]),
-    H("Mornings, use the door: yard or showers, depending on the day.", [MORNING, NOT_OUT, F("order_sent")]),
-    H("Breakfast came with more than breakfast. Take the tray.", [MORNING, NHAS("styrofoam_cup"), NF("tray_kept")]),
+    H("Nothing more today. Lie on the bunk to pass the night.", [EVENING, F("order_sent")], nudge="Days end. You decide when."),
+    H("Mornings, use the door: yard or showers, depending on the day.", [MORNING, NOT_OUT, F("order_sent")], nudge="Some things only happen outside this cell."),
+    H("Breakfast came with more than breakfast. Take the tray.", [MORNING, NHAS("styrofoam_cup"), NF("tray_kept")], nudge="In here, nothing that comes through the slot is only what it looks like."),
     H("Somebody's coughing through the left wall. Knock.", [NF("knocked"), ST("toilet", "full"), NF("met_preacher")],
       "Somebody's on the other side of that left wall. People who cough can hear knocks."),
     H("The toilet's plumbing runs into his cell: empty the bowl with something that holds water, then talk into it.", [F("knocked"), ST("toilet", "full"), NF("met_preacher")],
       "He told you how to reach him. What's between your bowl and his?"),
-    H("The bowl's dry. Talk into it.", [ST("toilet", "dry"), NF("met_preacher")]),
+    H("The bowl's dry. Talk into it.", [ST("toilet", "dry"), NF("met_preacher")], nudge="Empty bowl, open pipe. Who's on the other end?"),
     H("Preacher wants a line: a long thread from the blanket and a heavy little weight from the shelf. Click one item, then the other.", [F("met_preacher"), NHAS("fishing_line"), NHAS("hook_line")],
       "Preacher asked for something long and something heavy. You're sitting on one of them."),
     H("Use the fishing line on the gap under the door.", [F("met_preacher"), NF("kite_received"), ANY(HAS("fishing_line"), HAS("hook_line"))],
@@ -1044,7 +1037,7 @@ V["cell"] = view("cell", "Cell D-14", None, START,
       "Dunleavy needs money and you have none. Who on this tier would pay for a favour?"),
     H("Shoes only comes round in the morning. Give him the radio then. Or find someone in the chow hall who wants music.", [HAS("fixed_radio"), F("order_sent")],
       "A working radio is worth something to its owner. Maybe to someone else, too."),
-    H("Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.", [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]),
+    H("Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.", [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")], nudge="That slip in the morning was good news. Evenings, the door."),
     H("Dunleavy runs the yard. On a yard-day morning his face is at your door window instead of Shoes's: give him the stamps or Ruiz's marker then, once you know what he owes.", [ANY(HAS("stamp_book"), HAS("ruiz_marker")), F("order_sent"), NF("bribed")],
       "You've got something a tired guard might want. Mornings, the guards come to your door."),
     H("Next yard day: the mirror at the pines while the camera looks at the wall, then hook the sock off the roof.", [F("bribed"), NF("sock_got")],
@@ -1059,9 +1052,9 @@ V["cell"] = view("cell", "Cell D-14", None, START,
     H("Ask Preacher about this cell (talk into the dry toilet): what's under the floor?", [F("kite_read"), F("grille_known"), NF("tunnels_known"), NF("order_sent")],
       "Blades for the bolts, sure. And after the bolts? Preacher knows this building."),
     # the shakedown
-    H("The mirror's behind the toilet. Hand the toilet to fish it out.", [F("mirror_stashed"), F("shakedown_done")]),
-    H("The last night: you can finally write to Danny. Pencil on the form, then send it to Preacher on the line.", [F("sock_got"), NF("letter_sent")]),
-    H("Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.", [EVENING, F("order_sent"), F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]),
+    H("The mirror's behind the toilet. Hand the toilet to fish it out.", [F("mirror_stashed"), F("shakedown_done")], nudge="You hid something. Where?"),
+    H("The last night: you can finally write to Danny. Pencil on the form, then send it to Preacher on the line.", [F("sock_got"), NF("letter_sent")], nudge="One thing you've never managed to write. Tonight you can."),
+    H("Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.", [EVENING, F("order_sent"), F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")], nudge="That slip in the morning was good news. Evenings, the door."),
     H("Shakedown tomorrow. Stash the mirror before you sleep: somewhere Kroll won't look. Behind the toilet, say.", [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")],
       "Kroll's tossing cells for a mirror. Where in here does nobody ever look?"),
     # the escape night: the chow hall can wait (these come after the step-down hint so they win the evening)
@@ -1073,8 +1066,8 @@ V["cell"] = view("cell", "Cell D-14", None, START,
       "Tonight's the night. Let the day end."),
     H("That's Dunleavy's face at the door window, not Shoes. Use the stamps or Ruiz's marker on him (or the window, or the slot) before you go out.",
       PAY_DUE, "Look who's at the door window this morning. You've got something he wants."),
-    H("Shower day. The loose mirror's in there; bring the folded spork.", [MORNING, SHOWER_DAY, NOT_OUT, F("reply_read"), NF("mirror_taken")]),
-    H("Yard day, and Dunleavy's paid. Out to the yard: the mirror at the pines while the camera looks away.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got")]),
+    H("Shower day. The loose mirror's in there; bring the folded spork.", [MORNING, SHOWER_DAY, NOT_OUT, F("reply_read"), NF("mirror_taken")], nudge="It's a shower day, and there's something on that wall you want."),
+    H("Yard day, and Dunleavy's paid. Out to the yard: the mirror at the pines while the camera looks away.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got")], nudge="Dunleavy's paid, and it's a yard day. Birdie's waiting."),
     H("Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got"), F("mirror_stashed")],
       "Your signal lamp's still hidden."),
 ])
@@ -1084,10 +1077,10 @@ V["cell_night"] = view("cell_night", "Cell D-14, Night", None, START,
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
     H("Before cutting, ask Preacher through the toilet to cover the noise.", [HAS("wrapped_blade"), NF("cover"), SAWING],
       "A saw on steel at night rings like a bell. Who could make a louder noise?"),
-    H("Wrap a blade in a strip of sheet first: bare, it bites.", [HAS("hacksaw_blade")]),
-    H("Preacher's flushing. Use the wrapped blade on the grille.", [F("cover"), ST("vent_grille", "bolted")]),
-    H("Two bolts to go. Wait out Kroll's round (the dummy in the bunk, or you in it), then saw again.", [F("cover"), ST("vent_grille", "half")]),
-    H("Shakedown at breakfast: stash the mirror behind the toilet before you sleep.", [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")]),
+    H("Wrap a blade in a strip of sheet first: bare, it bites.", [HAS("hacksaw_blade")], nudge="Bare blades bite."),
+    H("Preacher's flushing. Use the wrapped blade on the grille.", [F("cover"), ST("vent_grille", "bolted")], nudge="The pipes are singing. Now's the time."),
+    H("Two bolts to go. Wait out Kroll's round (the dummy in the bunk, or you in it), then saw again.", [F("cover"), ST("vent_grille", "half")], nudge="Halfway. The count comes round; then finish it."),
+    H("Shakedown at breakfast: stash the mirror behind the toilet before you sleep.", [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")], nudge="The tier said shakedown. Where won't Kroll look?"),
     H("Lift the grille out and crawl in. Make sure someone's asleep in your bunk first.", [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open"))],
       "The grille's free. The count still checks your bunk."),
     # last, so it wins while Kroll's round is coming (the fair-hunt rule)
@@ -1231,12 +1224,12 @@ V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
                   M("\"Hear that, son? Patient boy.\"", speaker="Preacher")])])])],
     hints=[
     H("Fresh air. Preacher's in the next cage; talk to him. And watch that camera."),
-    H("Nobody outside knows to look for you yet. Get word to Preacher first.", [NF("order_sent")]),
+    H("Nobody outside knows to look for you yet. Get word to Preacher first.", [NF("order_sent")], nudge="Nobody's looking for your signal yet."),
     H("Dunleavy has to look away. In the showers you'll learn what he needs.", [F("order_sent"), NF("bribed"), NF("knows_debt")], "Guards talk where they think nobody's listening."),
-    H("Dunleavy owes three hundred. On a yard-day morning he comes to your door window himself: pay him with Shoes's stamps, or Ruiz's marker.", [F("order_sent"), NF("bribed"), F("knows_debt")]),
-    H("You need a mirror for the signal. There's a loose one in the showers.", [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped"), NF("mirror_taken")]),
-    H("Your mirror's behind the toilet in your cell. Bring it next yard day.", [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped"), F("mirror_stashed")]),
-    H("Preacher's reply is still in numbers. Read it at the Bible first.", [F("order_sent"), NF("reply_read")]),
+    H("Dunleavy owes three hundred. On a yard-day morning he comes to your door window himself: pay him with Shoes's stamps, or Ruiz's marker.", [F("order_sent"), NF("bribed"), F("knows_debt")], nudge="You know his price. Mornings, he's at your door."),
+    H("You need a mirror for the signal. There's a loose one in the showers.", [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped"), NF("mirror_taken")], nudge="Light answers light. You need something shiny."),
+    H("Your mirror's behind the toilet in your cell. Bring it next yard day.", [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped"), F("mirror_stashed")], nudge="Your signal lamp is back in the cell, hidden."),
+    H("Preacher's reply is still in numbers. Read it at the Bible first.", [F("order_sent"), NF("reply_read")], nudge="That strip of numbers is still unread."),
     H("Watch the camera: when it turns to the wall (listen for its motor), use the mirror on the treeline.", [F("bribed"), HAS("steel_mirror"), NF("drone_dropped")],
       "A man with a mirror only flashes while somebody's looking the other way. Including machines."),
     H("The sock's on the roof. Tie the bent spork to the fishing line for a hook, then use it on the sock.", [F("drone_dropped"), NF("sock_got")],
@@ -1344,7 +1337,7 @@ V["showers"] = view("showers", "Shower Block", None, (560, 650),
     H("Ten minutes alone in a stall, with the guards talking outside. Listen, and look around."),
     H("That mirror has one screw left. Something flat and stiff would turn it: a spork, folded double. Light answers light.", [NF("mirror_taken")],
       "One screw, no screwdriver. What have you got that could be made flat and stiff?"),
-    H("Soap and hair: everything a head needs.", [F("mirror_taken"), ANY(NF("hair_taken"), NF("soap_taken"))]),
+    H("Soap and hair: everything a head needs.", [F("mirror_taken"), ANY(NF("hair_taken"), NF("soap_taken"))], nudge="A face needs something pale and something hair-coloured."),
     H("Listen in: look at the guards through the bars.", [NF("knows_debt")], "Guards talk like nobody's listening. Somebody is."),
 ])
 
@@ -1382,19 +1375,13 @@ LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack
 BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.")
 SIREN_LINE = M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
                sfx="siren_distant")   # make_audio.py: a distant two-tone wail with a long tail
-def read_s(m):   # the engine's reading time for an unvoiced line (lineReadingSeconds in ScenarioEngine.ts)
-    return min(14, 1.2 + len(m["text"]) * 0.07)
 def in_turn(lines, last):
-    """The closing lines one after another, then `last` (the win) while the final line is being said: the end card
-    waits for the line on screen, but a line still waiting its turn when the game ends is dropped, so the win can't
-    simply come on a timer beside them. Unvoiced lines (the marsh's voices are an owner ask): each beat waits out the
-    line before it; once they are recorded, wait for each voice instead (after_voice)."""
+    """The closing lines one after another, then `last` (the win) once the final line is said: each beat waits for
+    the line before it (after_voice: its clip, or its reading time while it has none; the marsh's voices are an owner
+    ask), so nothing here is timed by hand."""
     beats = [BEAT_(*([lines[0]] if isinstance(lines[0], dict) else lines[0]))]
-    prev = lines[0] if isinstance(lines[0], dict) else lines[0][-1]
-    for m in lines[1:]:
-        beats.append(BEAT_(m, wait=round(read_s(prev) + 0.4, 2)))
-        prev = m
-    beats.append(BEAT_(*last, wait=round(read_s(prev) * 0.5, 2)))
+    beats += [BEAT_(m, after_voice=True, wait=0.4) for m in lines[1:]]
+    beats.append(BEAT_(*last, after_voice=True, wait=0.3))
     return SEQ(*beats, in_view=False)
 KING_UP = [SF("king_up"), PLAY_ANIM("gus_king")] if MARSH else []
 WIN_END = [win_card()]
@@ -1506,12 +1493,12 @@ V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 650), ["chase
 V["chase"] = view("chase", "The Pipe Chase", None, (230, 650), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage"], facing="right",
     hints=[
     H("Read the map in your items: left or right?"),
-    H("The map says left, to the river. The left gate's padlocked, and you still have a wrapped blade.", [ST("left_gate", "locked")]),
+    H("The map says left, to the river. The left gate's padlocked, and you still have a wrapped blade.", [ST("left_gate", "locked")], nudge="Birdie's map is very sure of itself. The way it points is locked."),
     H("A saw down here echoes up to the tier. Open the valve wheel on the left-hand pipes first: its roar covers the saw.", [ST("left_gate", "locked"), F("padlock_warned"), NF("chase_cover")],
       "In the cell, Preacher's flushing covered the saw. What down here could make a racket?"),
     H("The valve's roaring. Now saw the padlock with the wrapped blade.", [ST("left_gate", "locked"), F("chase_cover")],
       "Nobody can hear a thing down here now."),
-    H("Through the gate, toward the river.", [ST("left_gate", "open")]),
+    H("Through the gate, toward the river.", [ST("left_gate", "open")], nudge="The way's open."),
 ])
 
 # ── THE CHOW HALL (step-down: three evening meals) ──────────────────────
@@ -1638,8 +1625,8 @@ V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),
     H("Ruiz holds Dunleavy's debt. Ask him what would clear it.", [NF("marker_given"), NF("bribed"), F("knows_debt")], "Debts have owners. Somebody in this room keeps a book."),
-    H("Ruiz wants music. Shoes's radio plays, once it's fixed.", [HAS("fixed_radio"), NF("marker_given")]),
-    H("Anything metal sets off the detector at the door. Put it back where you found it before you leave.", [KITCHEN_STEEL]),
+    H("Ruiz wants music. Shoes's radio plays, once it's fixed.", [HAS("fixed_radio"), NF("marker_given")], nudge="Ruiz's cell is too quiet. You have something that isn't."),
+    H("Anything metal sets off the detector at the door. Put it back where you found it before you leave.", [KITCHEN_STEEL], nudge="That detector at the door doesn't like kitchen steel."),
 ])
 
 if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click; Gus (hiding since the pipe) is the gus_king
@@ -2015,6 +2002,29 @@ for _o in objects:
 _SCRIPT_LINES = sum(sum(1 for _ in open(os.path.join(dp, n))) for dp in (HERE, os.path.join(HERE, 'playthrough'))
                     if os.path.isdir(dp) for n in os.listdir(dp) if n.endswith('.py'))
 
+# The status chip: "Day 3 · Evening · Tomorrow: showers · Write what you need": the day count (DAY's counter, +1 at
+# every wake; the owner's ask, Dec 5 2026), the time of day, and the next goal (the furthest one reached wins;
+# advkit.scenario.status_line). The day plan says what tomorrow brings, so a wait never looks like a mistake (the
+# panel's round 8), except on the escape night, where "Tomorrow: showers" beside "Out tonight" read as a reason to
+# wait (the panel's round 10).
+TIMES = [
+    *DAY.status_entries("morning", extra=[(PAY_DUE[1:], "Dunleavy's at the door"), ([NOT_OUT], "knock to go out")]),
+    {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")], "text": "Evening · Chow: knock, {flag:chow_left} left"},
+    {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0")], "text": "Evening · Chow: {flag:chow_left} left"},
+    *DAY.status_entries(("evening", "night"), tomorrow=True, fallback=True, tomorrow_labels={"yard": "yard", "showers": "showers"}),
+]
+TONIGHT = [t for t in TIMES if "Tomorrow:" not in t["text"]]   # the escape night: no day plan
+GOALS = [
+    ([F("sock_got")], "Out through the wall, tonight", TONIGHT),
+    ([F("bribed")], "Signal the pines on a yard day"),
+    ([F("reply_read")], "A mirror, and Dunleavy looking away"),
+    ([F("order_sent")], "Read Preacher's answer"),
+    ([F("kite_read")], "Write what you need"),
+    ([F("kite_received")], "Read Preacher's kite"),
+    ([F("met_preacher")], "A line under the door"),
+]
+STATUS_LINE = kit.status_line(TIMES, GOALS, prefix=DAY.counter_text(), first=[([F("escaped")], "Dawn · Free")])   # out in the marsh, not "Night"
+
 # The opening: seconds of black with only the music (and the cell's bed) before the room fades up and Gus speaks
 WAKE_HOLD = 2.8
 
@@ -2103,15 +2113,7 @@ scenario = {
             "empty": {"look": ["Concrete. Painted, unpainted, peeling. It's all concrete in the end."], "hand": ["I grab a handful of air. It's the only thing in here they don't count."], "talk": ["I talk to nobody. Nobody listens. Fair."], "move": ["Three steps that way and I'm at a wall. Three steps back. Repeat for sixty days."], "use_item": ["Nothing there to use it on."]},
             "self": {"look": ["Gus Mulvaney. Forty, broke, and doing twelve years for my kid brother's worst Tuesday."], "hand": ["I pinch myself. Still here."], "talk": ["\"You're going to get out of here, Gus.\" I almost believe me."], "use_item": ["I'd rather not."]},
         },
-        # what time it is (the engine's status line)
-        "status_line": [
-            *DAY.status_entries("morning", extra=[(PAY_DUE[1:], "Dunleavy's at the door"), ([NOT_OUT], "knock to go out")]),
-            {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")], "text": "Evening · Chow: knock, {flag:chow_left} left"},
-            {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0")], "text": "Evening · Chow: {flag:chow_left} left"},
-            # the day plan, so a wait never looks like a mistake (the panel's round 8): today's sched flips at the wake
-            *DAY.status_entries(("evening", "night"), tomorrow=True, fallback=True,
-                                tomorrow_labels={"yard": "yard", "showers": "showers"}),
-        ],
+        "status_line": STATUS_LINE,   # what time it is, and the next goal (below the scenario's flags)
     },
     "character": {
         "name": "Gus",   # his own lines carry message.speaker "Gus"; his mouth never moves (no talk set: the owner, Dec 8 2026)
@@ -2285,55 +2287,11 @@ scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preac
                                     " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate"
                                     " (Eleven v4, ElevenLabs paid plan).")
 
-# Every conditional hint: a vague first press, then the direct answer (H's nudge=, or this table by the hint's opening).
-NUDGES = {
-    "Mornings, use the door": "Some things only happen outside this cell.",
-    "Nothing more today": "Days end. You decide when.",
-    "Breakfast came with": "In here, nothing that comes through the slot is only what it looks like.",
-    "The bowl's dry": "Empty bowl, open pipe. Who's on the other end?",
-    "Step-down approved": "That slip in the morning was good news. Evenings, the door.",
-    "The mirror's behind the toilet": "You hid something. Where?",
-    "The last night": "One thing you've never managed to write. Tonight you can.",
-    "Shower day.": "It's a shower day, and there's something on that wall you want.",
-    "Yard day, and Dunleavy": "Dunleavy's paid, and it's a yard day. Birdie's waiting.",
-    "Wrap a blade": "Bare blades bite.",
-    "Preacher's flushing": "The pipes are singing. Now's the time.",
-    "Two bolts to go": "Halfway. The count comes round; then finish it.",
-    "Shakedown at breakfast": "The tier said shakedown. Where won't Kroll look?",
-    "Nobody outside knows": "Nobody's looking for your signal yet.",
-    "Dunleavy owes three hundred": "You know his price. Mornings, he's at your door.",
-    "You need a mirror": "Light answers light. You need something shiny.",
-    "Your mirror's behind": "Your signal lamp is back in the cell, hidden.",
-    "Preacher's reply is still": "That strip of numbers is still unread.",
-    "Soap and hair": "A face needs something pale and something hair-coloured.",
-    "The map says left": "Birdie's map is very sure of itself. The way it points is locked.",
-    "Through the gate": "The way's open.",
-    "Ruiz wants music": "Ruiz's cell is too quiet. You have something that isn't.",
-    "Anything metal sets": "That detector at the door doesn't like kitchen steel.",
-}
+# Every conditional hint has a vague first press (H's nudge=, at the hint itself): checked here, nothing patched
 for v in views:
     for h in v["hints"]:
-        if h.get("when") and "nudge" not in h:
-            key = next((k for k in NUDGES if h["text"].startswith(k)), None)
-            assert key, f"{v['id']}: hint without a vague first press: {h['text'][:60]}"
-            h["nudge"] = NUDGES[key]
+        assert not h.get("when") or h.get("nudge"), f"{v['id']}: hint without a vague first press: {h['text'][:60]}"
 
-# The status chip: the time of day, and the next goal (the furthest one reached wins)
-GOALS = [
-    ([F("sock_got")], "Out through the wall, tonight"),
-    ([F("bribed")], "Signal the pines on a yard day"),
-    ([F("reply_read")], "A mirror, and Dunleavy looking away"),
-    ([F("order_sent")], "Read Preacher's answer"),
-    ([F("kite_read")], "Write what you need"),
-    ([F("kite_received")], "Read Preacher's kite"),
-    ([F("met_preacher")], "A line under the door"),
-]
-times = scenario["setting"]["status_line"]
-scenario["setting"]["status_line"] = [{"when": goal + t["when"], "text": f"{t['text']} · {text}"} for goal, text in GOALS for t in times] + times
-# "Day 3 · Evening · ...": the day count first (DAY's counter, +1 at every wake; the owner's ask, Dec 5 2026)
-for _t in scenario["setting"]["status_line"]:
-    _t["text"] = f"{DAY.counter_text()} · {_t['text']}"
-scenario["setting"]["status_line"].insert(0, {"when": [F("escaped")], "text": "Dawn · Free"})   # out in the marsh, not "Night"
 
 def _scores(node, out):
     if isinstance(node, dict):
