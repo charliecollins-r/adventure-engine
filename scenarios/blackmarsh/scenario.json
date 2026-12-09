@@ -5163,7 +5163,8 @@
         "toilet_paper_roll_art",
         "toothpaste_tube_art",
         "dummy_in_bunk",
-        "grille_hole"
+        "grille_hole",
+        "torch_spot"
       ],
       "hints": [
         {
@@ -26369,6 +26370,22 @@
                                       "object": "kroll_face"
                                     },
                                     {
+                                      "type": "show_object",
+                                      "object": "torch_spot"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "torch_spot",
+                                      "path": [
+                                        [740, 690],
+                                        [560, 668],
+                                        [430, 640],
+                                        [340, 540],
+                                        [318, 423]
+                                      ],
+                                      "seconds": 3.2
+                                    },
+                                    {
                                       "type": "start_hiding",
                                       "object": "gus_kneel_talk",
                                       "at": {
@@ -26409,6 +26426,18 @@
                                     {
                                       "type": "hide_object",
                                       "object": "kroll_face"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "torch_spot",
+                                      "path": [
+                                        [318, 423],
+                                        [430, 560],
+                                        [600, 660]
+                                      ],
+                                      "seconds": 0.9,
+                                      "hide_at_end": true,
+                                      "fade_out": 0.6
                                     },
                                     {
                                       "type": "message",
@@ -40374,6 +40403,38 @@
         "pass_through": true,
         "filter": "none"
       }
+    },
+    {
+      "id": "torch_spot",
+      "name": "Torchlight",
+      "description": "",
+      "position": {
+        "x": 740,
+        "y": 690
+      },
+      "size": {
+        "width": 72,
+        "height": 37
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Torchlight"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/torch_spot.png",
+        "frame_width": 36,
+        "frame_height": 14,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "layer": "front"
     },
     {
       "id": "door_waiting",

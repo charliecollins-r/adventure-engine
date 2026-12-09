@@ -373,14 +373,20 @@ def wet_fingers_warning(spork):
 # with the dummy in the bunk it takes the light while Gus kneels in the dark beside the bowl (the picture matches the
 # words: the panel's round 8); without it, the line still warns him to cover the bunk. A beat of the saw's sequence,
 # after its lines, so the saw pose has ended before he moves.
+# The torch itself (the panel's round 10): its pool of light (build_idle_life.py torch_spot) comes in under the door
+# window, walks across the floor and up the bunk, and stops on the dummy's hair as the line says; when Kroll moves on
+# it slides back toward the door and fades. Bottom-centre points, 960x720.
+TORCH_IN = [(740, 690), (560, 668), (430, 640), (340, 540), (318, 423)]
+TORCH_OUT = [(318, 423), (430, 560), (600, 660)]
 def kroll_torch():
     return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(
-        BEAT_(SOUND("kroll_round"), SHOW("kroll_face"),
+        BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, 3.2),
               {"type": "start_hiding", "object": "gus_kneel_talk", "at": {"x": 560, "y": 612, "facing": "right"}},
               M("Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.", lock_input=True)),
         BEAT_(M(SLEEP_TIGHT, sfx="kroll_round", lock_input=True, speaker="Kroll"),
               after_voice=True, wait=0.5),
-        BEAT_(HIDE("kroll_face"), M("I breathe for the first time in a minute. Flush. Saw."), after_voice=True, wait=0.5),
+        BEAT_(HIDE("kroll_face"), MOVE_OBJ("torch_spot", TORCH_OUT, 0.9, hide_at_end=True, fade_out=0.6),
+              M("I breathe for the first time in a minute. Flush. Saw."), after_voice=True, wait=0.5),
         BEAT_(dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
         [SOUND("kroll_round"), M("Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.")])])]
 
@@ -1072,7 +1078,7 @@ V["cell"] = view("cell", "Cell D-14", None, START,
       "Your signal lamp's still hidden."),
 ])
 V["cell_night"] = view("cell_night", "Cell D-14, Night", None, START,
-    ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole"], hints=[
+    ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole", "torch_spot"], hints=[
     H("Night. Kroll walks the tier: when you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
     H("Before cutting, ask Preacher through the toilet to cover the noise.", [HAS("wrapped_blade"), NF("cover"), SAWING],
@@ -1846,6 +1852,8 @@ for oid, name, sheet, x, y, w, h, cols, fps, extra in [
 # door with a guard's boots standing in it (build_idle_life.py door_waiting; the owner's ask, Dec 5 2026). The same
 # conditions as the door's own answers, so the picture is always in step with it.
 KNOCKABLE = [ANY(ALL(MORNING, NOT_OUT), ALL(EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")))]
+add(obj("torch_spot", "Torchlight", "", *TORCH_IN[0], 72, 37, [], visible=False, layer="front",
+        sprite=sp("torch_spot", 36, 14, pass_through=True, filter="none")))
 o = add(obj("door_waiting", "Light Under the Door", "", 832, 674.7, 92, 85, [], color=PERSON,
             sprite=sp("door_waiting", 46, 32, 8, 2, pass_through=True), visible_when=KNOCKABLE))
 o["layer"] = "floor"

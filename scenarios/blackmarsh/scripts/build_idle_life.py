@@ -16,6 +16,9 @@ at scale 2.0), so nothing is resampled and nothing new has to be painted.
   sprites/chase_drip.png   a drop swelling on the overhead pipe joint, falling, and splashing on the floor. 16 frames.
   sprites/chase_glow.png   the boiler's orange glow breathing on the arch floor, so the dark tunnel shows the way
                            it warns about. 8 frames.
+  sprites/torch_spot.png   the pool of Kroll's torch in the night near miss (the panel's round 10): a pale yellow
+                           oval, see-through, two steps of light dithered on the game grid. One frame; the generator
+                           walks it from the door across the bunk to the dummy's hair with move_object.
 
 The loops are drawn by tools/advkit (advkit.sprites.idle_loop: motes, orbit, passing_shadow, steam, drip, glow);
 this script only says where each goes and with what colours. Prints each sheet's frame size and its anchor (bottom centre, in the 960x720 space: x * 2.0, y * 720/270).
@@ -116,7 +119,24 @@ def glow():
     save(idle_loop('glow', (W, H), frames=8), 'chase_glow', X0, Y0)
 
 
+def torch_spot():
+    """Kroll's torch on the floor and the bunk: an oval of warm light, a brighter core inside a dimmer rim, the rim's
+    edge checkered on the game grid (no soft resampled edge). Its own colour: drawn with filter "none" in the night
+    cell, so the room's blue night filter leaves it yellow."""
+    W, H = 36, 14                                        # a clear pixel all round the 34 x 12 oval
+    yy, xx = np.mgrid[0:H, 0:W]
+    d = ((xx + 0.5 - W / 2) / 17) ** 2 + ((yy + 0.5 - H / 2) / 6) ** 2
+    a = np.zeros((H, W), np.uint8)
+    a[d <= 1.0] = 70                                     # the rim
+    a[(d > 0.78) & (d <= 1.0) & ((xx + yy) % 2 == 1)] = 0   # its edge checkered
+    a[d <= 0.45] = 120                                   # the core
+    img = np.zeros((H, W, 4), np.uint8)
+    img[..., 0], img[..., 1], img[..., 2], img[..., 3] = 255, 236, 175, a
+    save([img], 'torch_spot', 0, 0)
+
+
 if __name__ == '__main__':
+    torch_spot()
     dust()
     moth()
     door_gap()
