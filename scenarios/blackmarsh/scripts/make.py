@@ -5,19 +5,24 @@
     python3 scenarios/blackmarsh/scripts/make.py art        # backgrounds, state sprites, Gus, people, props and icons
     python3 scenarios/blackmarsh/scripts/make.py audio      # room beds, effects and music
     python3 scenarios/blackmarsh/scripts/make.py scenario   # scenario.json from scripts/build_scenario.py
-    python3 scenarios/blackmarsh/scripts/make.py check      # validator, showcase bar, pixel art (warning), puzzle graph, walkthrough
-    python3 scenarios/blackmarsh/scripts/make.py check --strict   # validator and showcase bar, then rebuild scenario.json, puzzle-graph.md
-                                                                 # and walkthrough.md in a temp dir: exit 1 if they drifted, or on
-                                                                 # any validator warning not in ACCEPTED_WARNINGS
+    python3 scenarios/blackmarsh/scripts/make.py check      # validator, showcase bar, pixel art (warning), puzzle graph, walkthrough,
+                                                           # and the proof's status (proven or stale per segment, no search)
+    python3 scenarios/blackmarsh/scripts/make.py check --strict   # validator and showcase bar with --strict (exit 1 on a warning not
+                                                                 # accepted by class and count in ACCEPTED, a count that rose, or a
+                                                                 # stale entry), then rebuild scenario.json, puzzle-graph.md and
+                                                                 # walkthrough.md in a temp dir: exit 1 if they drifted; a stale
+                                                                 # proof segment is a warning
     python3 scenarios/blackmarsh/scripts/make.py prove      # the soft-lock proof, every dev_skip milestone in one run
     python3 scenarios/blackmarsh/scripts/make.py pack       # packages/blackmarsh.zip (validator-gated; voices mono 48 kbps,
-                                                           # music 128 kbps; fails over PACK_BUDGET_MB; 24.3 MB)
+                                                           # music 128 kbps; fails over PACK_BUDGET_MB)
     python3 scenarios/blackmarsh/scripts/make.py play [dir] # playthrough + tour + audio facts (dev server must be running)
+    python3 scenarios/blackmarsh/scripts/make.py cover      # the card's hover loop, covers/cover_live.webm and .mp4 (tools/cover-video.mjs;
+                                                           # dev server must be running)
     python3 scenarios/blackmarsh/scripts/make.py runbook    # the owner's runbooks (scripts/runbooks/*.json → .md): their
                                                            # true-size references remade, finished steps dropped
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
-Dependencies: scenarios/blackmarsh/requirements.txt, ffmpeg, Node 20+, and Playwright for `play` (see scripts/README.md).
+Dependencies: scenarios/blackmarsh/requirements.txt, ffmpeg, Node 20+, and Playwright for `play` and `cover` (see scripts/README.md).
 """
 import difflib, os, re, subprocess, sys, tempfile, time
 
@@ -45,41 +50,36 @@ def audio():
 def scenario():
     run([sys.executable, f'{REL}/scripts/build_scenario.py', JSON], ROOT)
 
-# Validator warnings that are known and accepted, each with its reason: `check --strict` fails on any other warning
-# (the panel's round 10: a reworded line silently lost its recorded voice while the check said "All steps passed").
-# A regex on the warning's line, and why it stands. Remove an entry the day its reason goes.
-ACCEPTED_WARNINGS = [
-    (r'^warning  portraits: Tank speaks', "owner ask: Tank's portrait (and his voice: not cast yet)"),
-    (r'^warning  choice voice: \d+ dialogue choice\(s\)', 'owner ask: Gus saying "Not yet." aloud (no take of it exists; CH(say=) wires one)'),
-    (r'^warning  showcase: \d+ payoff line\(s\) unvoiced', "owner ask: the next voice batch (new and reworded lines, the deaths' narration)"),
-    (r'^warning  showcase checklist: 1 item\(s\) fail: A hover loop for the card$', 'agent: film metadata.cover_video with tools/cover-video.mjs when a dev server is free'),
-]
+# Validator warnings that are known and accepted, by class and count, each with its reason (tools/lint/accept.mjs says
+# how a warning gets its class): `check --strict` runs the validator with --strict, which fails on a warning of any
+# other class, on a class whose count rose (one more silent choice is a new problem), and on a stale entry (no warning
+# of that class any more: remove it). A count that fell is a note: lower it. These move into the generator's
+# metadata.lint.accept later (the validator reads it there too; --accept, passed from here, wins).
+ACCEPTED = {
+    'portraits':    (1, "owner ask: Tank's portrait (and his voice: not cast yet)"),
+    'choice-voice': (16, 'owner ask: Gus saying "Not yet." aloud (no take of it exists; CH(say=) wires one)'),
+    'payoff-voice': (7, "owner ask: the next voice batch (the gate climax lines, the deaths' narration)"),
+}
 
-def validate(args):
-    """Run the validator, print what it says, and return its warning lines (it fails the step on an error)."""
+def accept_args():
+    import json
+    return ['--accept', json.dumps({cls: {'count': n, 'why': why} for cls, (n, why) in ACCEPTED.items()})]
+
+def validate(args, strict=False):
+    """Run the validator with the accepted list and print what it says. It fails the step on an error; with `strict`,
+    its --strict problems (an unaccepted warning, a count that rose, a stale entry) are returned instead."""
     t = time.time()
-    cmd = ['node', 'tools/validate-scenario.mjs', JSON, *args]
-    print(f'\n$ {" ".join(cmd)}', flush=True)
+    cmd = ['node', 'tools/validate-scenario.mjs', JSON, *args, *accept_args(), *(['--strict'] if strict else [])]
+    print(f'\n$ node tools/validate-scenario.mjs {JSON} {" ".join(args)} --accept <ACCEPTED>{" --strict" if strict else ""}', flush=True)
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     sys.stdout.write(r.stdout); sys.stderr.write(r.stderr)
-    if r.returncode:
+    problems = [l[8:].strip() for l in r.stdout.splitlines() if l.startswith('STRICT  ')]
+    if r.returncode and not (strict and problems and re.search(r'^0 error\(s\)', r.stdout, re.M)):
         raise subprocess.CalledProcessError(r.returncode, cmd)
     print(f'  done in {time.time() - t:.0f} s', flush=True)
-    return [l for l in r.stdout.splitlines() if l.startswith('warning ')]
+    return problems
 
-def unaccepted(warnings):
-    """The warnings no ACCEPTED_WARNINGS entry covers (each printed once)."""
-    out = []
-    for w in dict.fromkeys(warnings):
-        if not any(re.search(rx, w) for rx, _ in ACCEPTED_WARNINGS):
-            out.append(w)
-    print(f'\n  validator warnings: {len(set(warnings))}, accepted {len(set(warnings)) - len(out)}, new {len(out)}')
-    for rx, why in ACCEPTED_WARNINGS:
-        if any(re.search(rx, w) for w in warnings):
-            print(f'    accepted: {why}')
-    return out
-
-def showcase_bar():
+def showcase_bar(strict=False):
     """The showcase bar (agent guide → Validate and Prove Solvable), as The Harvest's make.py check runs it: its errors
     fail the check; its warnings are the gaps still to close, listed. --no-media leaves out the two media passes it
     would otherwise run as errors: the pixel-art crispness pass fails on the empty marsh (backgrounds/ending_marsh),
@@ -87,12 +87,12 @@ def showcase_bar():
     Blackmarsh → Open work), so it runs below on its own as a warning; and the loudness pass needs every clip measured,
     which the check of the scenario's logic shouldn't wait on (`python3 tools/advkit/audio.py --check` runs it)."""
     print('\n--- showcase bar (errors fail; warnings are gaps to close) ---', flush=True)
-    warnings = validate(['--showcase', '--no-media'])
+    problems = validate(['--showcase', '--no-media'], strict)
     print('\n--- pixel art (a warning only until the owner repaints ending_marsh at the rooms\' pixel size) ---', flush=True)
     r = subprocess.run([sys.executable, 'tools/check-pixel-art.py', JSON], cwd=ROOT)
     if r.returncode:
         print('  warning: check-pixel-art.py failed (above); the known case is backgrounds/ending_marsh, an owner ask', flush=True)
-    return warnings
+    return problems
 
 def check():
     run(['node', 'tools/validate-scenario.mjs', JSON], ROOT)
@@ -100,6 +100,7 @@ def check():
     showcase_bar()
     run([sys.executable, 'scripts/build_floors.py', '--check'], SCN)   # the floors still match the painted masks
     run(['node', 'tools/puzzle-graph.mjs', JSON, '--out', f'{REL}/puzzle-graph.md'], ROOT)
+    proof_status()
     log = os.environ.get('PLAY_LOG')                  # a play.cjs log.md: the walkthrough quotes each step's line
     if log:
         run([sys.executable, f'{REL}/scripts/playthrough/walkthrough.py', log], ROOT)
@@ -151,9 +152,10 @@ def _design_counts():
 def check_strict():
     """The validator, then the generated files rebuilt into a temp dir and compared with the committed ones.
     Writes nothing in the repo; exits 1 on drift (rebuild with `make.py scenario check`, or `make.py play` for the
-    walkthrough's quotes), or on a validator warning not in ACCEPTED_WARNINGS."""
-    warnings = validate([])
-    warnings += showcase_bar()
+    walkthrough's quotes), or on a validator --strict problem (a warning not in ACCEPTED, a count that rose, a stale
+    entry). A stale proof segment is a warning only (the proof takes hours; `make.py prove` refreshes it)."""
+    problems = validate([], strict=True)
+    problems += showcase_bar(strict=True)
     run([sys.executable, 'scripts/build_floors.py', '--check'], SCN)
     read = lambda f: open(f, encoding='utf-8').read() if os.path.exists(f) else ''
     drift = []
@@ -176,12 +178,15 @@ def check_strict():
         if _differs('walkthrough.md' + ('' if log else ' (steps only: no PLAY_LOG)'), committed, walk):
             drift.append('walkthrough.md (`make.py play`, or PLAY_LOG=<log.md> make.py check)')
     drift += _design_counts()
-    drift += [f'a validator warning not in make.py ACCEPTED_WARNINGS (fix it, or accept it there with a reason): {w}'
-              for w in unaccepted(warnings)]
+    drift += [f'validator --strict (fix it, or change make.py ACCEPTED with a reason): {p}' for p in dict.fromkeys(problems)]
+    proof_status(strict=True)
     if drift:
         print('\nDrift: the committed files are not what the scripts make:\n  ' + '\n  '.join(drift))
         sys.exit(1)
     print('\nNo drift: scenario.json, puzzle-graph.md and walkthrough.md match their scripts.')
+
+# the milestone proof's segments and cache (prove runs them; check reads their status)
+PROOF = ['--milestones', '--order', 'start,4,2,1,5,0', '--cache', f'{REL}/scripts/proof-cache.json']
 
 # The whole game is too big for one search, so it is proven in milestones from the setting.dev_skip shortcuts.
 def prove():
@@ -192,8 +197,22 @@ def prove():
     # hour each, peak 4.0-4.35 GB; then 2.53 M, 131 k, 56 k), so a 6 GB heap each and the 8 M cap only catches a change
     # that blows the search up; about 2.5 hours in all. --cache skips a segment whose logic (not its words, voices or
     # art) is unchanged since it was last proven (scripts/proof-cache.json; commit it with the scenario)
-    run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', JSON, '--milestones', '--order', 'start,4,2,1,5,0',
-         '--max', '8000000', '--jobs', '2', '--cache', f'{REL}/scripts/proof-cache.json'], ROOT)
+    run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', JSON, *PROOF, '--max', '8000000', '--jobs', '2'], ROOT)
+
+def proof_status(strict=False):
+    """One line: which proof segments are still proven (their logic fingerprint matches scripts/proof-cache.json) and
+    which are stale (`softlock-search.mjs --cache-status`: no search, a second). Stale is a warning, never a failure:
+    the proof takes hours, and `make.py prove` refreshes it."""
+    r = subprocess.run(['node', 'tools/softlock-search.mjs', JSON, *PROOF, '--cache-status'], cwd=ROOT, capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    status = next((l for l in lines if l.startswith('proof status:')), f'proof status: unknown ({(r.stderr or r.stdout).strip()[:200]})')
+    print(f'\n  {status}', flush=True)
+    if 'stale' in status or r.returncode:
+        for l in lines:
+            if 'STALE' in l:
+                print('  ' + l.strip())
+        if strict:
+            print('  warning: a stale proof segment (not a failure; `make.py prove` re-proves only the stale ones)', flush=True)
 
 # The packed zip measured 24.3 MB (MiB, as pack-scenario prints it) on Dec 8 2026 with voices at mono 48 kbps and the
 # music at 128 kbps (29.7 MB with voices at 64 kbps; 41.8 MB with the sounds as recorded): 50 minutes of voice is about
@@ -221,13 +240,19 @@ def play(out=None):
     run([sys.executable, 'tools/playthrough/script_dump.py', 'blackmarsh', os.path.join(out, 'script.md')], ROOT)
     run([sys.executable, f'{REL}/scripts/playthrough/walkthrough.py', os.path.join(out, 'play', 'log.md')], ROOT)
 
+def cover():
+    # the card's hover loop (metadata.cover_video): each panel of covers/cover_collage.webp filmed live in the running
+    # game, looped, as covers/cover_live.webm and .mp4 (tools/cover-video.mjs; the dev server must be running, like play)
+    # (build_cover.py --spec names the panels and the files; metadata.cover_video in build_scenario.py lists them)
+    run(['node', 'tools/cover-video.mjs', REL], ROOT)
+
 def runbook():
     for spec in sorted(f for f in os.listdir(os.path.join(SCRIPTS, 'runbooks')) if f.endswith('.json')):
         name = spec[:-5]
         run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), f'scripts/runbooks/{spec}',
              '--md', f'scripts/runbooks/{name}.md'], SCN)
 
-STEPS = {'art': art, 'audio': audio, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack, 'play': play, 'runbook': runbook}
+STEPS = {'art': art, 'audio': audio, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack, 'play': play, 'cover': cover, 'runbook': runbook}
 ALL = ['art', 'audio', 'scenario', 'check', 'prove']
 
 if __name__ == '__main__':
