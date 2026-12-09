@@ -908,3 +908,47 @@ test('reworded: an unused clip is paired with the unvoiced line it was recorded 
   assert.match(r.stdout, /1 voice clip\(s\) in audio\/voice\/ that no line uses .*retired\.mp3/);
   assert.doesNotMatch(r.stdout, /no line uses[^\n]*hole\.mp3/);
 });
+
+// ── accepted warnings, by class and count (validate-scenario.mjs --strict) ─────────────────────
+test('accept: a warning\'s class and count, and the judgement --strict makes', async () => {
+  const A = await import('../lint/accept.mjs');
+  assert.deepEqual(A.classify('choice voice: 16 dialogue choice(s) in a voiced game …'), { cls: 'choice-voice', count: 16 });
+  assert.deepEqual(A.classify('portraits: Tank speaks 6 line(s) with no portrait'), { cls: 'portraits', count: 1 });
+  assert.deepEqual(A.classify('showcase: 7 payoff line(s) unvoiced in a voiced game'), { cls: 'payoff-voice', count: 7 });
+  assert.deepEqual(A.classify('showcase checklist: 1 item(s) fail: A hover loop for the card'), { cls: 'showcase-checklist', count: 1 });
+  assert.deepEqual(A.classify('object lamp: hotspot (900,700) 100x100 exceeds 960x720'), { cls: 'off-canvas', count: 1 });
+  assert.deepEqual(A.classify('cell › bunk: something odd'), { cls: 'other', count: 1 });
+  const ws = ['choice voice: 16 dialogue choice(s) …', 'portraits: Tank speaks 6 line(s)'];
+  const ok = { 'choice-voice': { count: 16, why: 'owner ask' }, portraits: { count: 1, why: 'owner ask' } };
+  assert.deepEqual(A.judge(ws, ok).failures, []);
+  // a new class fails; a count that rose fails; one that fell is a note; a stale entry fails (not a showcase-only one without --showcase)
+  assert.ok(has(A.judge([...ws, 'flag "x" is read (y) but never set or initialised'], ok).failures, /unaccepted warning \[flags-never-set\]/));
+  assert.ok(has(A.judge(['choice voice: 17 dialogue choice(s) …', ws[1]], ok).failures, /rose from 16 to 17/));
+  const fell = A.judge(['choice voice: 3 dialogue choice(s) …', ws[1]], ok);
+  assert.deepEqual(fell.failures, []); assert.ok(has(fell.notes, /lower its count to 3/));
+  assert.ok(has(A.judge([ws[0]], ok).failures, /stale accepted warning: "portraits"/));
+  const sc = { ...ok, 'payoff-voice': { count: 7, why: 'owner ask' } };
+  assert.deepEqual(A.judge(ws, sc).failures, []);
+  assert.ok(has(A.judge(ws, sc, { showcase: true }).failures, /stale accepted warning: "payoff-voice"/));
+  assert.ok(has(A.acceptedList({ metadata: { lint: { accept: { x: { count: 2 } } } } }).bad, /needs a "why"/));
+});
+
+test('accept: validate-scenario.mjs --strict fails on an unaccepted warning, passes once it is accepted (file or --accept)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'accept-'));
+  const sc = clone(BASE);
+  sc.objects.find((o) => o.id === 'lamp').interactions.unshift({ verb: 'look', when: [{ type: 'flag_is', flag: 'never_set' }], then: [{ type: 'message', text: 'Hm.' }] });
+  const run = (scn, ...extra) => {
+    writeFileSync(join(dir, 'scenario.json'), JSON.stringify(scn, null, 2));
+    return spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(dir, 'scenario.json'), '--strict', ...extra], { encoding: 'utf8' });
+  };
+  let r = run(sc);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /STRICT +unaccepted warning \[flags-never-set\]/);
+  r = run(sc, '--accept', JSON.stringify({ 'flags-never-set': { count: 1, why: 'test' } }));
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /accepted flags-never-set 1: test/);
+  const withMeta = clone(sc); withMeta.metadata.lint = { accept: { 'flags-never-set': { count: 1, why: 'test' }, portraits: { count: 1, why: 'gone' } } };
+  r = run(withMeta);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /stale accepted warning: "portraits"/);
+});

@@ -47,6 +47,10 @@
  * And it prints the Showcase Recipe as a checklist (tools/lint/showcase-checklist.mjs): pass, fail (also a warning)
  * or to check by eye, for every recipe item.
  *
+ * --strict fails (exit 1) on any warning not accepted by class and count in metadata.lint.accept (or --accept '<JSON>',
+ * which wins): {"choice-voice": {"count": 16, "why": "owner ask: ..."}}; also on a class whose count rose above the
+ * accepted one, and on a stale entry that matches no warning (tools/lint/accept.mjs says how a warning gets its class).
+ *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs); --exclude PREFIX[,PREFIX] leaves views starting with any of them out
  * of every scoped check (the lints, the showcase bar, the loudness check), e.g. The Harvest's
@@ -60,16 +64,24 @@ import { lint } from './lint/index.mjs';
 import * as passwordLint from './lint/passwords.mjs';
 import * as reworded from './lint/reworded.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
+import * as accept from './lint/accept.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
-if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--exclude prefix[,prefix]] [--showcase [--no-media]]'); process.exit(1); }
+if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--exclude prefix[,prefix]] [--showcase [--no-media]] [--strict] [--accept \'{"class": {"count": N, "why": "..."}}\']'); process.exit(1); }
 const vi = args.indexOf('--views');
 const prefix = vi >= 0 ? args[vi + 1] : '';
 const xi = args.indexOf('--exclude');
 const excludes = xi >= 0 ? String(args[xi + 1] || '').split(',').filter(Boolean) : [];
 const excluded = (id) => excludes.some((e) => String(id).startsWith(e));
 const showcase = args.includes('--showcase');
+const strict = args.includes('--strict');
+const ai = args.indexOf('--accept');
+let cliAccept = null;
+if (ai >= 0) {
+  try { cliAccept = JSON.parse(args[ai + 1]); }
+  catch (err) { console.log(`--accept takes JSON, e.g. '{"choice-voice": {"count": 16, "why": "owner ask"}}' (${err.message})`); process.exit(1); }
+}
 const dir = dirname(file);
 const raw = readFileSync(file, 'utf8');
 const errors = [], warnings = [];
@@ -908,4 +920,20 @@ if (showcase) {
 for (const e of errors) console.log('ERROR   ', e);
 for (const w of warnings) console.log('warning ', w);
 console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)${prefix || excludes.length ? ` (objects scoped to views "${prefix}*"${excludes.length ? `, without ${excludes.map((e) => `"${e}*"`).join(', ')}` : ''})` : ''}`);
-process.exit(errors.length ? 1 : 0);
+
+// accepted warnings, by class and count (metadata.lint.accept, --accept; tools/lint/accept.mjs): listed always;
+// with --strict, an unaccepted warning, a count above the accepted one or a stale entry fails the run
+const { list: acceptList, bad: acceptBad } = accept.acceptedList(s, cliAccept);
+let strictFail = false;
+if (Object.keys(acceptList).length || strict) {
+  const j = accept.judge(warnings, acceptList, { showcase });
+  for (const a of j.accepted) console.log('accepted', a);
+  for (const n of j.notes) console.log('note    ', n);
+  const fails = [...acceptBad, ...j.failures];
+  if (strict) {
+    for (const f of fails) console.log('STRICT  ', f);
+    console.log(fails.length ? `--strict: ${fails.length} problem(s) above (fix the warning, or accept its class with a count and a reason in metadata.lint.accept)` : '--strict: every warning is accepted');
+    strictFail = fails.length > 0;
+  } else for (const f of fails) console.log('(strict) ', f);
+}
+process.exit(errors.length || strictFail ? 1 : 0);
