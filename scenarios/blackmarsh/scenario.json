@@ -55,6 +55,13 @@
       "voice_pending": {
         "Ruiz": "not cast: the owner picks his voice from two samples"
       },
+      "pose_fit": {
+        "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
+        "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
+        "gus_saw": "kneeling at the grille with the blade: shorter by design",
+        "gus_kneel_talk": "kneeling at the bowl: shorter by design",
+        "gus_kneel_bail": "kneeling at the bowl: shorter by design"
+      },
       "stand_spot": {
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
         "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him"

@@ -2342,6 +2342,14 @@ scenario["metadata"]["lint"]["hero_talk"] = "owner: no mouth movement, Gus faces
 scenario["metadata"]["lint"]["voice_pending"] = {"Ruiz": "not cast: the owner picks his voice from two samples"}
 # stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
 # he cut behind the bowl (it is in the wall behind him, not under his feet)
+# lying, kneeling and sawing poses are shorter than the standing hero by design, each frame cropped to the figure
+scenario["metadata"]["lint"]["pose_fit"] = {
+    "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
+    "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
+    "gus_saw": "kneeling at the grille with the blade: shorter by design",
+    "gus_kneel_talk": "kneeling at the bowl: shorter by design",
+    "gus_kneel_bail": "kneeling at the bowl: shorter by design",
+}
 scenario["metadata"]["lint"]["stand_spot"] = {
     "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
     "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
