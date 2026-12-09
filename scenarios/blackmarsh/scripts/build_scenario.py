@@ -865,13 +865,15 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
             BEAT(M("\"Then what are you still doing talking to a toilet, son?\""), 1.6, "cough_pipe"),
             SF("goodbye_said"),
             DLG("Thirty-one years on the other end of that pipe. I owe him more than a goodbye.", [
-                CH("Tank says thanks. For his first year.", [
+                # Gus brings Tank up himself, so the choice needs only a visit to the chow hall (chow_left, already
+                # in the proof's state), not a remembered kindness: a tank_fed bit doubled every segment after chow
+                CH("Tank, in the chow hall. Big man. Says you looked after him.", [
                     SF("thanks_passed"),
                     M("\"That boy. Ate my cornbread for twelve months.\"", speaker="Preacher"),
                     M("A pause down the pipe.", sfx="cough_pipe"),
                     M("\"Tell him... no. He knows.\"", speaker="Preacher"),
                     DLG("Thirty-one years on the other end of that pipe. I owe him more than a goodbye.", goodbye_choices())],
-                   [F("tank_fed"), NF("thanks_passed")]),
+                   [NF("chow_left", "3"), NF("thanks_passed")]),
                 *goodbye_choices()])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
         # two choices with the same words, one talk each (a talk's branch says one voiced line at most): the first
         # time he asks, the white king too
@@ -1526,11 +1528,9 @@ add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 
     I("look", M("Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.")),
     I("hand", M("I am not touching Tank. Nobody touches Tank.", sfx="tray_clank")),
     I("use_item", M("Tank looks at it, looks at me, goes back to his cornbread."), item="fixed_radio"),   # his spoon comes down on the tray: a warning
-    I("talk", M("Tank nods. We're square."), [F("tank_fed")]),
     I("talk", DLG("\"That your cornbread?\"", [
-        # his word about Preacher comes with the cornbread (Preacher's goodbye offers Tank's thanks on tank_fed alone,
-        # so the proof carries one bit for Tank, not two)
-        CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."), SF("tank_fed"),
+        # a new meal each visit, so the kindness can be repeated and nothing remembers it (no bit in the proof)
+        CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
                                              M("\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank")]),
         # the near miss: Tank gets up (tank_stand, below) and stays on his feet, glaring, until Gus leaves the hall
         CH("\"Get your own.\"", [SF("tank_standing"), M("\"...Kidding. Obviously.\"", speaker="Gus"), DELAY(0.1, [M("\"Next time, new man.\"", speaker="Tank")]),
@@ -1675,7 +1675,7 @@ flags = {f: "false" for f in ["eyes_shut", "shoes_paying", "went_out", "cover", 
          "strip_taken", "soap_taken", "pawn_taken", "hair_taken", "mirror_taken", "chase_lit"]}
 flags.update(DAY.flags())   # time and sched (went_out and cover are already in, false)
 flags.update({f: "false" for f in ("yard_met", "crawl_warned", "tank_warned", "escaped", "shoes_heard", "shoes_bye")})
-flags.update({"chow_privilege": "false", "chow_left": "3", "ate_chow": "false", "spoon_gone": "false", "tank_fed": "false", "marker_given": "false"})
+flags.update({"chow_privilege": "false", "chow_left": "3", "ate_chow": "false", "spoon_gone": "false", "marker_given": "false"})
 flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made")})
 flags.update({f: "false" for f in ("kroll_jab_warned", "reply_book", "padlock_warned", "chase_cover", "called_abel")})
 flags["slip_day"] = "old"   # "new" on the morning the step-down slip comes (its line reads it; set before the lines play)

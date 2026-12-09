@@ -56,7 +56,7 @@ debt included (what he's short of, what pays it, where to put it).
 | Officer Dunleavy | Tired, in debt to Ruiz | The bribe, and Kroll's jab in the showers afterwards |
 | Sergeant Kroll | The night shift | His torch on the dummy, the night of the cut |
 | Ruiz | The bookie in the chow hall | Dunleavy's marker, for a radio that plays |
-| Tank | The biggest man in the chow hall | His cornbread, and a word about Preacher: passed on in the goodbye ("Tank says thanks. For his first year."), and on the win card |
+| Tank | The biggest man in the chow hall | His cornbread, and a word about Preacher: brought up in the goodbye once Gus has been to the chow hall ("Tank, in the chow hall. Big man. Says you looked after him."), and on the win card |
 
 ## Rooms
 

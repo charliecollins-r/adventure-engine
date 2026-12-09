@@ -6688,7 +6688,6 @@
     "chow_left": "3",
     "ate_chow": "false",
     "spoon_gone": "false",
-    "tank_fed": "false",
     "marker_given": "false",
     "detector_warned": "false",
     "saw_warned": "false",
@@ -27995,7 +27994,7 @@
                               "prompt": "Thirty-one years on the other end of that pipe. I owe him more than a goodbye.",
                               "choices": [
                                 {
-                                  "label": "Tank says thanks. For his first year.",
+                                  "label": "Tank, in the chow hall. Big man. Says you looked after him.",
                                   "then": [
                                     {
                                       "type": "set_flag",
@@ -28153,9 +28152,9 @@
                                   ],
                                   "when": [
                                     {
-                                      "type": "flag_is",
-                                      "flag": "tank_fed",
-                                      "value": "true"
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
                                     },
                                     {
                                       "type": "flag_not",
@@ -36268,23 +36267,6 @@
         },
         {
           "verb": "talk",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "tank_fed",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Tank nods. We're square.",
-              "voice": "audio/voice/h3_142.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -36298,11 +36280,6 @@
                       "type": "message",
                       "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
                       "voice": "audio/voice/h3_143.mp3"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "tank_fed",
-                      "value": "true"
                     },
                     {
                       "type": "message",
@@ -36468,23 +36445,6 @@
         },
         {
           "verb": "talk",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "tank_fed",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Tank nods. We're square.",
-              "voice": "audio/voice/h3_142.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -36498,11 +36458,6 @@
                       "type": "message",
                       "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
                       "voice": "audio/voice/h3_143.mp3"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "tank_fed",
-                      "value": "true"
                     },
                     {
                       "type": "message",
@@ -36997,23 +36952,6 @@
         },
         {
           "verb": "talk",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "tank_fed",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Tank nods. We're square.",
-              "voice": "audio/voice/h3_142.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -37027,11 +36965,6 @@
                       "type": "message",
                       "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
                       "voice": "audio/voice/h3_143.mp3"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "tank_fed",
-                      "value": "true"
                     },
                     {
                       "type": "message",

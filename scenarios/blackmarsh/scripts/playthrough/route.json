@@ -769,7 +769,7 @@
  },
  {
   "do": "choose",
-  "label": "Tank says thanks",
+  "label": "Tank, in the chow hall",
   "wait": 2600
  },
  {
