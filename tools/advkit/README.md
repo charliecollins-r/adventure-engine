@@ -95,6 +95,60 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `stop_hiding` later). `bare_poses(scenario, "gus_")` lists the hero's poses still shown after a bare `start_hiding`:
   assert it is empty in the generator (Blackmarsh does), instead of patching the built file.
 
+### Lying down, walk-outs, copied answers and fallbacks
+
+**`lie_down(pose_id=None, steps=(), then=(), at=None)`** → a `start_hiding` effect with its way in (SCENARIO_SCHEMA →
+Getting into and out of a hiding pose): he hides at once, each step shows in his place in turn, then the hiding pose
+`pose_id`, then `then` runs, only if he is still lying there. `at` is where he stands when he gets up ((x, y),
+(x, y, facing) or a dict). Use it instead of `start_hiding` + `delay_then` + `IF(is_hiding)` timed by hand: change a
+step's seconds and `then` stays in step (`steps_seconds(effect)` reads the total if you need it).
+
+```python
+lie_down("gus_lie_back", [("gus_sit_edge", 0.6, "bunk_creak"), ("gus_bunk_swing", 0.4)], then=[SF("eyes_shut")], at=(300, 610, "down"))
+# → {"type": "start_hiding", "object": "gus_lie_back", "at": {"x": 300, "y": 610, "facing": "down"},
+#    "steps": [{"object": "gus_sit_edge", "seconds": 0.6, "sound": "bunk_creak"}, {"object": "gus_bunk_swing", "seconds": 0.4}],
+#    "then": [{"type": "set_flag", "flag": "eyes_shut", "value": "true"}]}
+```
+
+**A walk-out: `TRAVERSE(path, seconds=None, sprite_set=None, from_here=True, facing=, then=)`** → a `traverse` with
+`from_here: true` (keywords pass through). He walks from wherever he stands to
+the path's last point by the floor's own shortest path, at his walk pace, the walk frames stopping as he arrives; if he
+is already there (under 4 units) there is no walk, he turns to `facing` and `then` runs at once. The room change goes in
+`then`, so it waits for him to reach the door. Keep its arrival spot (the `set_view` `at` in `then`) clear of every
+person and prop in the next room: the validator's stand-spot lint checks every arrival.
+
+```python
+AT_DOOR = (812, 640, "right")
+walk = TRAVERSE([AT_DOOR[:2]], sprite_set="walk", from_here=True, facing=AT_DOOR[2], then=[VIEW("yard", at=(480, 640), sound="door_clunk")])
+# → {"type": "traverse", "path": [[812, 640]], "sprite_set": "walk", "from_here": true, "facing": "right",
+#    "then": [{"type": "set_view", "view": "yard", "at": {"x": 480, "y": 640}, "sound": "door_clunk"}]}
+```
+
+(If he may be lying down, get him up first: Blackmarsh's `walk_out()` wraps it in `IF([{"type": "is_hiding"}], ...)`
+with his get-up steps.)
+
+**`answers_like(own, copied)`** → a list of interactions: the object's `own`, then deep copies of `copied` (another
+thing's interactions), leaving out every copy that the object's own or an earlier copy always beats (first match
+wins). For a person standing at the bars who answers Hand and Talk like the bars: the copies the validator's
+`shadowed` lint would flag never get written.
+
+```python
+obj("shower_kroll", "Kroll", "Kroll, tapping his baton.", 600, 640, 60, 200,
+    answers_like([I("look", M("Kroll, tapping his baton."), [F("knows_debt")])], byid["shower_bars"]["interactions"]),
+    sprite=sheet("sprites/kroll_shower.png", root=SCN))
+```
+
+**`fallback_pools(pools, where="fallbacks")`** → an object's `fallbacks` dict, checked: verb → list of lines (a string
+is one line), verbs `look`, `move`, `hand`, `talk`, `use_item` only (an object has no `empty`, `self` or `combine`);
+`{object}` and `{item}` are filled in, lower case, and a line with `{item}` is used only with an item in hand. `obj(...,
+fallbacks=)` calls it for you. A person who answers any item in his own voice raises the item-coverage lint's count.
+
+```python
+obj("kroll_face", "Kroll", "Kroll at the window.", 720, 180, 60, 70, [...],
+    fallbacks={"use_item": ["Kroll eyes the {item}. \"Put that away before I make it evidence.\""], "hand": "\"Touch me again, Gus.\""})
+# → "fallbacks": {"use_item": ["Kroll eyes the {item}. ..."], "hand": ["\"Touch me again, Gus.\""]}
+```
+
 ### Showcase conventions (Tilly's, shared)
 
 ```python

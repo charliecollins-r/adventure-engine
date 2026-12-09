@@ -26,7 +26,7 @@ __all__ = [
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "same_as", "answers_like", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
+    "I", "U", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "design_prompt", "check_painted_keypad", "check_painted_hotspots",
