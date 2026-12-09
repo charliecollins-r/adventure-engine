@@ -96,6 +96,7 @@ def showcase_bar():
 
 def check():
     run(['node', 'tools/validate-scenario.mjs', JSON], ROOT)
+    run(['node', 'tools/playthrough/route-check.mjs', JSON], ROOT)   # route.json still wins, headless
     showcase_bar()
     run([sys.executable, 'scripts/build_floors.py', '--check'], SCN)   # the floors still match the painted masks
     run(['node', 'tools/puzzle-graph.mjs', JSON, '--out', f'{REL}/puzzle-graph.md'], ROOT)

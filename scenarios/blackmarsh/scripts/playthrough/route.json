@@ -605,11 +605,6 @@
  },
  {
   "do": "interact",
-  "obj": "shoes_face",
-  "verb": "talk"
- },
- {
-  "do": "interact",
   "obj": "cell_door",
   "verb": "use_item",
   "item": "ruiz_marker",

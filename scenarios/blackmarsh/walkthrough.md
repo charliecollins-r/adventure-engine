@@ -138,7 +138,6 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 
 ## Day 3, morning: the bribe (a yard day)
 
-- Use your hand on the **Toilet**. *I fish the mirror out from behind the bowl. Damp, but it still throws the light.*
 - Talk to **Shoes**. *"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14."*
 - Use the **Dunleavy's Marker** on the **Cell Door**. *"Ruiz... cleared it?"*
 - Use your hand on the **Cell Door**.
