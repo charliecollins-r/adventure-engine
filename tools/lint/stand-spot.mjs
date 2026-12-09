@@ -3,8 +3,9 @@
 //     none, the floor point nearest its anchor (a sprite's bottom-centre, a hotspot's bottom middle); he faces
 //     walk_to.facing, or turns toward the thing's middle (facingFromDelta), drawn as his idle set can draw it
 //     (resolveFacing). Move on an exit is a way out, and walk_to: false runs from where he is: no stand spot.
-//   - arrival: a set_view "at" into a walking view (from a Move, a dialogue choice, a traverse's or pose's then, a
-//     delay_then, an event, a view's on_enter: anywhere), where he is put or walked in to (a walk-out's far end).
+//   - arrival: a set_view into a walking view (from a Move, a dialogue choice, a traverse's or pose's then, a
+//     delay_then, an event, a view's on_enter: anywhere): its "at", where he is put or walked in to (a walk-out's far
+//     end), or with no "at" the view's own character spot.
 //   - range approach: a Look or Talk with a look_range/talk_range he is out of walks him until he is in range
 //     (ScenarioEngine.getLookApproach: lookStop on findPath toward the Hand/use spot); checked from the view's start
 //     spot and every arrival spot into it. Without a range Look and Talk never walk him (he turns where he is).
@@ -207,11 +208,17 @@ export function onSprites(sprites, p, fig) {
   return sprites.filter((o) => Math.abs(o.position.y - p.y) <= DEPTH && overlap(fig, objectBox(o)) > COVER * area(objectBox(o))).map((o) => o.id);
 }
 
-/** Every set_view "at" anywhere in the scenario: [{ view, at, where }] (objects' interactions with dialogue choices,
- *  delays, sequences and poses' then inside them; events; views' on_enter; cutscenes' effects). */
+/** Every set_view anywhere in the scenario, with where it puts him: [{ view, at, where, placement }] (objects'
+ *  interactions with dialogue choices, delays, sequences and poses' then inside them; events; views' on_enter; items'
+ *  examine; combinations). A set_view with no "at" puts him on the view's own character spot (`placement: true`). */
 export function arrivals(s) {
   const out = [];
-  const scan = (es, where) => { for (const e of deep(es)) if (e.type === 'set_view' && e.view && e.at && Number.isFinite(e.at.x) && Number.isFinite(e.at.y)) out.push({ view: e.view, at: e.at, where }); };
+  const byId = new Map((s.views || []).map((v) => [v.id, v]));
+  const scan = (es, where) => { for (const e of deep(es)) {
+    if (e.type !== 'set_view' || !e.view) continue;
+    if (e.at && Number.isFinite(e.at.x) && Number.isFinite(e.at.y)) out.push({ view: e.view, at: e.at, where });
+    else if (!e.at && byId.get(e.view)?.character) { const c = byId.get(e.view).character; out.push({ view: e.view, at: { x: c.x, y: c.y }, where, placement: true }); }   // no "at": the view's own spot
+  } };
   for (const o of s.objects || []) for (const i of o.interactions || []) scan(i.then, `${o.id} [${i.verb}]`);
   for (const ev of s.events || []) scan(ev.then || ev.effects, `event ${ev.id}`);
   for (const v of s.views || []) scan(v.on_enter, `${v.id} on_enter`);
@@ -333,7 +340,7 @@ export function check(s, ctx = {}) {
     if (ok[key] || seenAt.has(key)) continue;
     seenAt.add(key);
     const on = onSprites(visibleSprites(s, v), a.at, figureAt(s, v, a.at, share));
-    if (on.length) arrive.push({ v: v.id, t: `(${a.at.x},${a.at.y}) from ${a.where} on ${on.join('+')}` });
+    if (on.length) arrive.push({ v: v.id, t: `(${a.at.x},${a.at.y})${a.placement ? ' (no "at": the view\'s own spot)' : ''} from ${a.where} on ${on.join('+')}` });
   }
   // range approaches: a Look or Talk that walks him into range and stops him on a sprite
   const approach = [];
@@ -353,7 +360,7 @@ export function check(s, ctx = {}) {
   const fix = 'give it a walk_to on open floor beside the thing, facing it, or list it in metadata.lint.stand_spot with why; see them with preview-hotspots.mjs <view> --stands';
   if (on.length) out.push(`stand spot: ${on.length} Hand/use spot(s) put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(on)}. ${fix[0].toUpperCase() + fix.slice(1)}`);
   if (far.length) out.push(`stand spot: ${far.length} Hand/use spot(s) leave him reaching from afar (more than ${REACH} of his figure's widths between him and the hotspot): ${byView(far)}. ${fix[0].toUpperCase() + fix.slice(1)}`);
-  if (arrive.length) out.push(`stand spot: ${arrive.length} arrival spot(s) (set_view "at") put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(arrive)}. Move "at" onto open floor clear of every person and prop, or list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why`);
+  if (arrive.length) out.push(`stand spot: ${arrive.length} arrival spot(s) (a set_view's "at", or the view's own spot) put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(arrive)}. Give it an "at" (or move it) on open floor clear of every person and prop, or list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why`);
   if (approach.length) out.push(`stand spot: ${approach.length} look/talk range approach(es) stop him on top of a sprite: ${byView(approach)}. Give the thing a walk_to on open floor beside it (he walks toward it until in range), change its range, or list "look:<id>"/"talk:<id>" in metadata.lint.stand_spot with why`);
   if (back.length) out.push(`stand spot: ${back.length} Hand/use spot(s) end with his back to us while he speaks (he faces up, no set_character facing): ${byView(back)}. Give walk_to a side facing, or add {"type": "set_character", "facing": "down"} before the line`);
   return out;
