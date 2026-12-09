@@ -1095,6 +1095,27 @@ class DayLoop:
         out = [{"when": list(g) + e["when"], "text": f"{e['text']}{sep}{t}"} for g, t in goals for e in base]
         return out + base
 
+def status_line(times, goals=(), prefix=None, first=(), sep=" · "):
+    """setting.status_line from the time of day and the next goal: every `times` entry ({when, text}: DayLoop's
+    status_entries(), or your own) once per goal with " · <goal>" after it, the furthest goal first (the engine shows
+    the first entry that holds), then the bare times. A goal is (conditions, text), or (conditions, text, times) to
+    pair it with other time entries (the escape night: no "Tomorrow: showers" beside "Out tonight"). `prefix` goes
+    before every one of those ("Day {flag:day}": DayLoop.counter_text()); `first` are (conditions, text) entries put
+    ahead of everything as they are ("Dawn · Free" once he is out).
+
+        status_line(day.status_entries(), goals=[([F("sock_got")], "Out tonight", plain), ([F("bribed")], "Signal")],
+                    prefix=day.counter_text(), first=[([F("escaped")], "Dawn · Free")])
+    """
+    out = []
+    for goal in goals:
+        conds, text, ts = goal[0], goal[1], (goal[2] if len(goal) > 2 else times)
+        out += [{"when": list(conds) + list(t["when"]), "text": f"{t['text']}{sep}{text}"} for t in ts]
+    out += [{"when": list(t["when"]), "text": t["text"]} for t in times]
+    if prefix:
+        for e in out:
+            e["text"] = f"{prefix}{sep}{e['text']}"
+    return [{"when": list(c), "text": t} for c, t in first] + out
+
 def day_loop(slots=("morning", "evening", "night"), schedule=("odd", "even"), gates=None, bunk=None, hud=None,
              **loop_kw):
     """A day loop in one call: the DayLoop (loop_kw: time_flag, sched_flag, daily, on_enter, on_wake, labels,
