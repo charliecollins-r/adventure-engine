@@ -174,20 +174,8 @@
   "label": "Two hacksaw blades"
  },
  {
-  "do": "interact",
-  "obj": "request_form",
-  "verb": "use_item",
-  "item": "pencil_stub"
- },
- {
   "do": "choose",
   "label": "On the front"
- },
- {
-  "do": "interact",
-  "obj": "request_form",
-  "verb": "use_item",
-  "item": "pencil_stub"
  },
  {
   "do": "choose",
@@ -781,6 +769,10 @@
  {
   "do": "choose",
   "label": "Tonight, I can finish it"
+ },
+ {
+  "do": "choose",
+  "label": "Nothing more."
  },
  {
   "do": "interact",

@@ -38,9 +38,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use the **Pencil Stub** on the **Request Form**.
 - Say: *"On the back"*
 - Say: *"Two hacksaw blades"* *I count out the words and fold it small. An order a man could escape with.*
-- Use the **Pencil Stub** on the **Request Form**.
 - Say: *"On the front"* *I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody…*
-- Use the **Pencil Stub** on the **Request Form**.
 - Say: *"A letter to Danny"* *I get as far as "Danny," and stop. Some things you say in person. I'm working on the in-person part.*
 - Use the **Order Kite** on the **Gap Under the Door**. *I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.*
 - Look at the **Preacher's Answer** in your items. *Preacher's answer, in numbers: 1:3:7, 27:1:4, 18:28:2... Chapter, verse, word, like before.*
@@ -178,6 +176,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use your hand on the **Floor Grille**. *I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.*
 - Use the **Pencil Stub** on the **Request Form**.
 - Say: *"Tonight, I can finish it"* *"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you." I fold it twice.*
+- Say: *"Nothing more."* *I tuck the pencil behind my ear.*
 - Use the **Letter to Danny** on the **Gap Under the Door**. *"I'll see it into the mail sack myself, son."*
 - Use your hand on the **Hole in the Wall**. *I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark.*
 

@@ -107,6 +107,14 @@ KROLL_NEAR = {"type": "patrol_near", "patrol": "kroll_round"}
 LINES = ("fishing_line", "hook_line")
 SAWING = ANY(ST("vent_grille", "bolted"), ST("vent_grille", "half"))
 
+def AFTER(prev, *effects, gap=0.4):
+    """A sequence beat after the line whose text is `prev`: after its voice once it has one (a rebuild picks the clip up
+    from voices.json), until then after its reading time (the engine's own estimate), so a beat never waits on a
+    silent line by after_voice (the validator counts only voiced lines as something to wait for)."""
+    if prev in VOICES:
+        return BEAT_(*effects, after_voice=True, wait=gap)
+    return BEAT_(*effects, wait=round(voicekit.reading_seconds(prev) + gap, 2))
+
 def ZOOM(focus, zoom, seconds=1.2):
     """camera_zoom: push the room's camera in on a point (zoom 1 eases back out)."""
     return {"type": "camera_zoom", "focus": list(focus), "zoom": zoom, "seconds": seconds}
@@ -571,8 +579,10 @@ add(obj("door_gap", "Gap Under the Door", "A dark half-inch under the door.", 77
     I("use_item", M("A thread alone just lies there. It needs a weight to travel."), item="blanket_thread"),
     I("use_item", M("Send his own kite back? He wrote it. My job is to read it, and then answer."), item="kite"),
     I("use_item", M("That's Preacher's answer. Sending it back to him won't make it any easier to read."), item="reply_kite"),
-    I("use_item", [M("\"I'll see it into the mail sack myself, son.\"", sfx="pipe_knock", speaker="Preacher"),
-                   REM("danny_letter"), SF("letter_sent"), SCORE("letter", 2)], [ANY(HAS("fishing_line"), HAS("hook_line"))], item="danny_letter"),
+    I("use_item", [SEQ(BEAT_(M("\"I'll see it into the mail sack myself, son.\"", sfx="pipe_knock", speaker="Preacher"),
+                             REM("danny_letter"), SF("letter_sent"), SCORE("letter", 2)),
+                       AFTER("\"I'll see it into the mail sack myself, son.\"", M("\"Your brother's a lucky man, son. Go on, now.\"", speaker="Preacher"), gap=0.5))],
+      [ANY(HAS("fishing_line"), HAS("hook_line"))], item="danny_letter"),
     I("use_item", M("Preacher can get a letter into the mail. Getting it to Preacher needs the line."), item="danny_letter"),
 ], walk_to=AT_DOOR))
 
@@ -760,10 +770,11 @@ def shelf_art(oid, sprite_name, w, h, x, y, visible=True):
     return add(obj(f"{oid}_art", "", "", x, y, int(w * 2.0), int(h * 2.0 / 0.75), [], visible=visible,
                    sprite=sp(sprite_name, w, h, pass_through=True)))
 
-def order_choice():
-    """The shopping list: each line of it is earned (the grille looked at, Preacher's tunnels heard)."""
+def order_choice(written=lambda now: now):
+    """The shopping list: each line of it is earned (the grille looked at, Preacher's tunnels heard). `written`: what
+    the written order's effects become (the form's menu comes back after them: form_menu)."""
     return [
-        CH("\"Two hacksaw blades. A light. A map of the tunnels under this floor.\"", [M("I count out the words and fold it small. An order a man could escape with."), ADD("order_kite")],
+        CH("\"Two hacksaw blades. A light. A map of the tunnels under this floor.\"", written([M("I count out the words and fold it small. An order a man could escape with."), ADD("order_kite")]),
            [F("grille_known"), F("tunnels_known")]),
         CH("\"What I need to get out of here.\"", [
             IF([F("grille_known")], [M("I write \"two hacksaw blades\", for the bolts, and stop. A light? A map? Of what? I don't know what's under this floor. Preacher would.")],
@@ -773,21 +784,42 @@ def order_choice():
         CH("\"A cheeseburger.\"", [M("Tempting. So tempting. I rub it out. Escape first, cheeseburger second.")]),
     ]
 
+LETTER_TEXT = "\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice."
+def form_menu(done=frozenset()):
+    """The pencil on the form: what to write. After each thing written (the order, the step-down request, the letter)
+    the menu comes back with what's left and "Nothing more." (the panel's round 11: no re-using the pencil for each),
+    once its line has been said. `done`: the things written on the way here (each choice also hides itself by its own
+    condition once written; `done` only keeps the build finite)."""
+    def written(key, now, *between):
+        """`now` (the deed and its line, the first beat), any lines `between`, each after the one before, then the
+        menu again with `key` written."""
+        said = [e["text"] for e in now if e.get("type") == "message"][-1:] + [m["text"] for m in between]
+        return [SEQ(BEAT_(*now), *[AFTER(prev, m) for prev, m in zip(said, between)],
+                    AFTER(said[-1], form_menu(done | {key}), gap=0.3))]
+    choices = []
+    if "order" not in done:
+        choices.append(CH("On the back, in Preacher's book code: what I need from outside.",
+                          [DLG("In the Good Book's numbers, I write:", order_choice(lambda now: written("order", now)))],
+                          [F("kite_read"), NF("order_sent"), NHAS("order_kite")]))
+    if "stepdown" not in done:
+        choices.append(CH("On the front: OTHER. \"Request step-down program. Evening chow.\"", written("stepdown", [
+            M("I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.", sfx="slot_clank"),
+            SF("chow_privilege", "pending")]), [F("chow_privilege", "false")]))
+    if "letter" not in done:
+        choices.append(CH("A letter to Danny. Tonight, I can finish it.", written("letter", [M(LETTER_TEXT), ADD("danny_letter"), SF("letter_written")],
+                          M("I read it twice. Three lines. Two years and one night.")), [F("sock_got"), NF("letter_written")]))
+    choices.append(CH("A letter to Danny.", [M("I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.")], [NF("sock_got")]))
+    if done:
+        return DLG("The pencil's still sharp. Anything else?", choices + [CH("Nothing more.", [M("I tuck the pencil behind my ear.")])])
+    return DLG("I lick the pencil and pull a form off the pad. What do I write?",
+               choices + [CH("Nothing. Not yet.", [M("I put the pencil down. Blank paper is a promise. I'll keep it for now.")])])
+
 add(obj("request_form", "Request Form", "A pad of inmate request forms.", 527, 263, 30, 36, [
     I("look", M("A pad of INMATE REQUEST forms: medical, dental, legal, other. Nobody gets anything with one. Almost nobody. But the backs are blank, and blank paper in here is gold.")),
     I("hand", M("Paper, yes. I'll want the pencil on it."), [HAS("pencil_stub")]),
     I("hand", M("I'd need something to write with.")),
     I("talk", M("\"Dear Warden. Please.\" That's as far as anyone gets.")),
-    I("use_item", DLG("I lick the pencil and pull a form off the pad. What do I write?", [
-        CH("On the back, in Preacher's book code: what I need from outside.", [DLG("In the Good Book's numbers, I write:", order_choice())],
-           [F("kite_read"), NF("order_sent"), NHAS("order_kite")]),
-        CH("On the front: OTHER. \"Request step-down program. Evening chow.\"", [M("I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.", sfx="slot_clank"), SF("chow_privilege", "pending")], [F("chow_privilege", "false")]),
-        CH("A letter to Danny. Tonight, I can finish it.", [
-            M("\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice."),
-            ADD("danny_letter"), SF("letter_written")], [F("sock_got"), NF("letter_written")]),
-        CH("A letter to Danny.", [M("I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.")], [NF("sock_got")]),
-        CH("Nothing. Not yet.", [M("I put the pencil down. Blank paper is a promise. I'll keep it for now.")]),
-    ]), item="pencil_stub"),
+    I("use_item", form_menu(), item="pencil_stub"),
 ], color=ITEMC))
 shelf_art("request_form", "shelf_form", 9, 11, 542, 296.7)
 
@@ -861,6 +893,8 @@ add(obj("grille_hole", "Hole in the Wall", "A black square into the crawlspace."
     I("talk", M("\"Anybody down there?\" Just the river, very far off.")),
 ], visible=False, color=NAV, sprite=sp("grille_open", 440, 284, scale=0.5, filter="none"), walk_to=AT_GRILLE))
 
+# the "thirty-one years" refrain is kept for the name and the win (the panel's round 11): elsewhere, other words
+GOODBYE_PROMPT = "A lifetime on the other end of that pipe. I owe him more than a goodbye."
 def goodbye_choices():
     """Gus's goodbye to Preacher (Grille's off): the two answers, offered again after Tank's thanks is passed on."""
     return [
@@ -910,7 +944,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
         CH("Grille's off, Preacher.", [
             BEAT(M("\"Then what are you still doing talking to a toilet, son?\""), 1.6, "cough_pipe"),
             SF("goodbye_said"),
-            DLG("Thirty-one years on the other end of that pipe. I owe him more than a goodbye.", [
+            DLG(GOODBYE_PROMPT, [
                 # Gus brings Tank up himself, so the choice needs only a visit to the chow hall (chow_left, already
                 # in the proof's state), not a remembered kindness: a tank_fed bit doubled every segment after chow
                 CH("Tank, in the chow hall. Big man. Says you looked after him.", [
@@ -918,7 +952,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
                     M("\"That boy. Ate my cornbread for twelve months.\"", speaker="Preacher"),
                     M("A pause down the pipe.", sfx="cough_pipe"),
                     M("\"Tell him... no. He knows.\"", speaker="Preacher"),
-                    DLG("Thirty-one years on the other end of that pipe. I owe him more than a goodbye.", goodbye_choices())],
+                    DLG(GOODBYE_PROMPT, goodbye_choices())],
                    [NF("chow_left", "3"), NF("thanks_passed")]),
                 *goodbye_choices()])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
         # two choices with the same words, one talk each (a talk's branch says one voiced line at most): the first
@@ -1363,7 +1397,10 @@ add(obj("shower_fan", "Extractor Fan", "A fan behind bars, high on the wall.", 6
 V["showers"] = view("showers", "Shower Block", None, (560, 650),
     ["shower_fan_blades", "shower_drips", "shower_bars", "shower_head", "shower_drain", "soap_dish", "soap_on_dish",
      "shower_mirror", "mirror_gone", "mop_cart", "shower_fan", "shower_dunleavy", "shower_kroll"],
-    on_enter=[IF([NF("knows_debt")], [M("Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.")])],
+    # the first shower walk, Kroll has a word for him on the way in (the panel's round 11; a first-time line: the
+    # proof folds its flag), then the guards' talk
+    on_enter=[IF([NF("heard_old_cell")], [SF("heard_old_cell"), M("\"Preacher's old cell, Mulvaney. Four years he scratched at that grille. I watched him do it. I'll watch you.\"", speaker="Kroll")]),
+              IF([NF("knows_debt")], [M("Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.")])],
     hints=[
     H("Ten minutes alone in a stall, with the guards talking outside. Listen, and look around."),
     H("That mirror has one screw left. Something flat and stiff would turn it: a spork, folded double. Light answers light.", [NF("mirror_taken")],
@@ -1485,11 +1522,14 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
 ], state="locked", color=NAV, label="Left: gate", walk_to=AT_GATE))
 
 # the valve wheel painted on the left-hand pipes: the tunnel's racket, the cover the padlock needs
+VALVE_OPEN = "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel."
 add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pipes.", 60, 165, 110, 100, [
     I("look", M("A valve wheel, rusted stiff, on a pipe stencilled BOILER RETURN. Open that and this tunnel would scream like a kettle."), [NF("chase_cover")]),
     I("look", M("The boiler return, wide open and roaring. Under that, nobody hears a thing.")),
-    I("hand", [M("I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.", sfx="valve_roar"),
-               SF("chase_cover")], [NF("chase_cover")]),
+    I("hand", [SEQ(BEAT_(M(VALVE_OPEN, sfx="valve_roar"), SF("chase_cover")),
+                   # Preacher's flushing, felt (the panel's round 11): gone under the roar
+                   AFTER(VALVE_OPEN, M("The roar swallows everything. I can't hear the flushing any more. I hope that's the valve."), gap=0.5))],
+      [NF("chase_cover")]),
     I("hand", M("It's open as far as it goes, and roaring. Any more and I'd be the one with the steam bath.")),
     I("talk", M("\"Sing, you old kettle.\" It does.", sfx="valve_roar"), [F("chase_cover")]),
     I("talk", M("\"Got any noise in you?\" The pipe ticks, which is a yes.")),
@@ -1522,6 +1562,9 @@ V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 650), ["chase
     hints=[H("It's pitch black. Use the penlight: click it in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
 V["chase"] = view("chase", "The Pipe Chase", None, (230, 650), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage"], facing="right",
+    # Preacher's flushing, felt (the panel's round 11): the first time the tunnel is lit, he's tiring (a first-time
+    # line: the proof folds its flag)
+    on_enter=[IF([NF("heard_flushing")], [SF("heard_flushing"), M("Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.")])],
     hints=[
     H("Read the map in your items: left or right?"),
     H("The map says left, to the river. The left gate's padlocked, and you still have a wrapped blade.", [ST("left_gate", "locked")], nudge="Birdie's map is very sure of itself. The way it points is locked."),
@@ -1742,6 +1785,7 @@ flags.update({f: "false" for f in ("kroll_jab_warned", "reply_book", "padlock_wa
 flags["slip_day"] = "old"   # "new" on the morning the step-down slip comes (its line reads it; set before the lines play)
 flags["kroll_grace"] = "false"   # Kroll lets the first catch on his round go with a warning
 flags["on_the_pipe"] = "false"   # Preacher's first pipe scene, and 20 s after it: the yard call waits (always false in the proof)
+flags.update({f: "false" for f in ("heard_old_cell", "heard_flushing")})   # first-time lines (folded by the proof)
 flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known", "shakedown_done", "shake_warned", "mirror_stashed",
                                    "letter_written", "letter_sent", "steam_warned")})
 
@@ -2359,7 +2403,7 @@ _KROLL = {"use_item": ["Kroll eyes the {item}. \"Put that away before I make it 
 _DUNLEAVY = {"use_item": ["Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""],
              "hand": ["Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""]}
 _SHOES = {"use_item": ["Shoes squints at the {item}. \"Can't eat it, can't play it. Keep it, D-14.\""]}
-_PREACHER = {"use_item": ["\"A {item}? Son, I've had thirty-one years to want things. That ain't one of them.\""]}
+_PREACHER = {"use_item": ["\"A {item}? Son, I've had a lifetime to want things. That ain't one of them.\""]}
 _TANK = {"use_item": ["Tank looks at the {item}. Then at me. Then back at his cornbread. The cornbread wins."]}
 _RUIZ = {"use_item": ["Ruiz doesn't look up from his notebook. \"A {item} is not music, D-14.\""]}
 _CO = {"use_item": ["The CO taps his wand on his palm. \"Whatever that {item} is, it goes back to your cell with you.\""]}

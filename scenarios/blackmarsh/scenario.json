@@ -9626,6 +9626,28 @@
           "when": [
             {
               "type": "flag_not",
+              "flag": "heard_old_cell",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "heard_old_cell",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "\"Preacher's old cell, Mulvaney. Four years he scratched at that grille. I watched him do it. I'll watch you.\"",
+              "speaker": "Kroll"
+            }
+          ]
+        },
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
               "flag": "knows_debt",
               "value": "true"
             }
@@ -10058,6 +10080,29 @@
         "gate_open",
         "right_passage"
       ],
+      "on_enter": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "heard_flushing",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "heard_flushing",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Up the crawlspace, faint: flush... flush. Slower than before. He's tiring."
+            }
+          ]
+        }
+      ],
       "hints": [
         {
           "text": "Read the map in your items: left or right?"
@@ -10296,6 +10341,8 @@
     "slip_day": "old",
     "kroll_grace": "false",
     "on_the_pipe": "false",
+    "heard_old_cell": "false",
+    "heard_flushing": "false",
     "reply_read": "false",
     "grille_known": "false",
     "tunnels_known": "false",
@@ -19641,28 +19688,49 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "\"I'll see it into the mail sack myself, son.\"",
-              "speaker": "Preacher",
-              "voice": "audio/voice/c_door_gap_13.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "pipe_knock"
-            },
-            {
-              "type": "remove_item",
-              "item": "danny_letter"
-            },
-            {
-              "type": "set_flag",
-              "flag": "letter_sent",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "letter",
-              "points": 2
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"I'll see it into the mail sack myself, son.\"",
+                      "speaker": "Preacher",
+                      "voice": "audio/voice/c_door_gap_13.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "pipe_knock"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "danny_letter"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "letter_sent",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "letter",
+                      "points": 2
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"Your brother's a lucky man, son. Go on, now.\"",
+                      "speaker": "Preacher"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -28860,13 +28928,385 @@
                           "label": "\"Two hacksaw blades. A light. A map of the tunnels under this floor.\"",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "I count out the words and fold it small. An order a man could escape with.",
-                              "voice": "audio/voice/c_request_form_5.mp3"
-                            },
-                            {
-                              "type": "add_item",
-                              "item": "order_kite"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "I count out the words and fold it small. An order a man could escape with.",
+                                      "voice": "audio/voice/c_request_form_5.mp3"
+                                    },
+                                    {
+                                      "type": "add_item",
+                                      "item": "order_kite"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.3,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "show_dialogue",
+                                      "prompt": "The pencil's still sharp. Anything else?",
+                                      "choices": [
+                                        {
+                                          "label": "On the front: OTHER. \"Request step-down program. Evening chow.\"",
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                                                      "voice": "audio/voice/c_request_form_10.mp3"
+                                                    },
+                                                    {
+                                                      "type": "play_sound",
+                                                      "sound": "slot_clank"
+                                                    },
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "chow_privilege",
+                                                      "value": "pending"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.3,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "show_dialogue",
+                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                      "choices": [
+                                                        {
+                                                          "label": "A letter to Danny. Tonight, I can finish it.",
+                                                          "then": [
+                                                            {
+                                                              "type": "sequence",
+                                                              "beats": [
+                                                                {
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "message",
+                                                                      "text": "\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice.",
+                                                                      "voice": "audio/voice/c_request_form_11.mp3"
+                                                                    },
+                                                                    {
+                                                                      "type": "add_item",
+                                                                      "item": "danny_letter"
+                                                                    },
+                                                                    {
+                                                                      "type": "set_flag",
+                                                                      "flag": "letter_written",
+                                                                      "value": "true"
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "wait": 0.4,
+                                                                  "after_voice": true,
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "message",
+                                                                      "text": "I read it twice. Three lines. Two years and one night."
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "wait": 5.28,
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "show_dialogue",
+                                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                                      "choices": [
+                                                                        {
+                                                                          "label": "A letter to Danny.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                                            }
+                                                                          ],
+                                                                          "when": [
+                                                                            {
+                                                                              "type": "flag_not",
+                                                                              "flag": "sock_got",
+                                                                              "value": "true"
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "label": "Nothing more.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I tuck the pencil behind my ear."
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ],
+                                                              "in_view": true
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_is",
+                                                              "flag": "sock_got",
+                                                              "value": "true"
+                                                            },
+                                                            {
+                                                              "type": "flag_not",
+                                                              "flag": "letter_written",
+                                                              "value": "true"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "A letter to Danny.",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_not",
+                                                              "flag": "sock_got",
+                                                              "value": "true"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "Nothing more.",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I tuck the pencil behind my ear."
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ],
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "false"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "A letter to Danny. Tonight, I can finish it.",
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice.",
+                                                      "voice": "audio/voice/c_request_form_11.mp3"
+                                                    },
+                                                    {
+                                                      "type": "add_item",
+                                                      "item": "danny_letter"
+                                                    },
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "letter_written",
+                                                      "value": "true"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.4,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I read it twice. Three lines. Two years and one night."
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 5.28,
+                                                  "effects": [
+                                                    {
+                                                      "type": "show_dialogue",
+                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                      "choices": [
+                                                        {
+                                                          "label": "On the front: OTHER. \"Request step-down program. Evening chow.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "sequence",
+                                                              "beats": [
+                                                                {
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "message",
+                                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                                                                      "voice": "audio/voice/c_request_form_10.mp3"
+                                                                    },
+                                                                    {
+                                                                      "type": "play_sound",
+                                                                      "sound": "slot_clank"
+                                                                    },
+                                                                    {
+                                                                      "type": "set_flag",
+                                                                      "flag": "chow_privilege",
+                                                                      "value": "pending"
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "wait": 0.3,
+                                                                  "after_voice": true,
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "show_dialogue",
+                                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                                      "choices": [
+                                                                        {
+                                                                          "label": "A letter to Danny.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                                            }
+                                                                          ],
+                                                                          "when": [
+                                                                            {
+                                                                              "type": "flag_not",
+                                                                              "flag": "sock_got",
+                                                                              "value": "true"
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "label": "Nothing more.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I tuck the pencil behind my ear."
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ],
+                                                              "in_view": true
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_is",
+                                                              "flag": "chow_privilege",
+                                                              "value": "false"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "A letter to Danny.",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_not",
+                                                              "flag": "sock_got",
+                                                              "value": "true"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "Nothing more.",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I tuck the pencil behind my ear."
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ],
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sock_got",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "letter_written",
+                                              "value": "true"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "A letter to Danny.",
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                            }
+                                          ],
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "sock_got",
+                                              "value": "true"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "Nothing more.",
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "I tuck the pencil behind my ear."
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ],
                           "when": [
@@ -28972,18 +29412,576 @@
                   "label": "On the front: OTHER. \"Request step-down program. Evening chow.\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
-                      "voice": "audio/voice/c_request_form_10.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "pending"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                              "voice": "audio/voice/c_request_form_10.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "slot_clank"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_privilege",
+                              "value": "pending"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "show_dialogue",
+                              "prompt": "The pencil's still sharp. Anything else?",
+                              "choices": [
+                                {
+                                  "label": "On the back, in Preacher's book code: what I need from outside.",
+                                  "then": [
+                                    {
+                                      "type": "show_dialogue",
+                                      "prompt": "In the Good Book's numbers, I write:",
+                                      "choices": [
+                                        {
+                                          "label": "\"Two hacksaw blades. A light. A map of the tunnels under this floor.\"",
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I count out the words and fold it small. An order a man could escape with.",
+                                                      "voice": "audio/voice/c_request_form_5.mp3"
+                                                    },
+                                                    {
+                                                      "type": "add_item",
+                                                      "item": "order_kite"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.3,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "show_dialogue",
+                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                      "choices": [
+                                                        {
+                                                          "label": "A letter to Danny. Tonight, I can finish it.",
+                                                          "then": [
+                                                            {
+                                                              "type": "sequence",
+                                                              "beats": [
+                                                                {
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "message",
+                                                                      "text": "\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice.",
+                                                                      "voice": "audio/voice/c_request_form_11.mp3"
+                                                                    },
+                                                                    {
+                                                                      "type": "add_item",
+                                                                      "item": "danny_letter"
+                                                                    },
+                                                                    {
+                                                                      "type": "set_flag",
+                                                                      "flag": "letter_written",
+                                                                      "value": "true"
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "wait": 0.4,
+                                                                  "after_voice": true,
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "message",
+                                                                      "text": "I read it twice. Three lines. Two years and one night."
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "wait": 5.28,
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "show_dialogue",
+                                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                                      "choices": [
+                                                                        {
+                                                                          "label": "A letter to Danny.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                                            }
+                                                                          ],
+                                                                          "when": [
+                                                                            {
+                                                                              "type": "flag_not",
+                                                                              "flag": "sock_got",
+                                                                              "value": "true"
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "label": "Nothing more.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I tuck the pencil behind my ear."
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ],
+                                                              "in_view": true
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_is",
+                                                              "flag": "sock_got",
+                                                              "value": "true"
+                                                            },
+                                                            {
+                                                              "type": "flag_not",
+                                                              "flag": "letter_written",
+                                                              "value": "true"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "A letter to Danny.",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_not",
+                                                              "flag": "sock_got",
+                                                              "value": "true"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "Nothing more.",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I tuck the pencil behind my ear."
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ],
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "grille_known",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "tunnels_known",
+                                              "value": "true"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "\"What I need to get out of here.\"",
+                                          "then": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "grille_known",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "I write \"two hacksaw blades\", for the bolts, and stop. A light? A map? Of what? I don't know what's under this floor. Preacher would.",
+                                                  "voice": "audio/voice/c_request_form_6.mp3"
+                                                }
+                                              ],
+                                              "else": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "I start writing and stop. Need for what? I haven't even had a proper look at what's between me and out.",
+                                                  "voice": "audio/voice/c_request_form_7.mp3"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "when": [
+                                            {
+                                              "type": "any_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "grille_known",
+                                                  "value": "true"
+                                                },
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "tunnels_known",
+                                                  "value": "true"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "\"A gun.\"",
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "I picture Preacher reading that. I picture his face. I rub it out. Nobody's getting shot over me.",
+                                              "voice": "audio/voice/c_request_form_8.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "\"A cheeseburger.\"",
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Tempting. So tempting. I rub it out. Escape first, cheeseburger second.",
+                                              "voice": "audio/voice/c_request_form_9.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "kite_read",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "order_sent",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "not_has_item",
+                                      "item": "order_kite"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "A letter to Danny. Tonight, I can finish it.",
+                                  "then": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice.",
+                                              "voice": "audio/voice/c_request_form_11.mp3"
+                                            },
+                                            {
+                                              "type": "add_item",
+                                              "item": "danny_letter"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "letter_written",
+                                              "value": "true"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.4,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "I read it twice. Three lines. Two years and one night."
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 5.28,
+                                          "effects": [
+                                            {
+                                              "type": "show_dialogue",
+                                              "prompt": "The pencil's still sharp. Anything else?",
+                                              "choices": [
+                                                {
+                                                  "label": "On the back, in Preacher's book code: what I need from outside.",
+                                                  "then": [
+                                                    {
+                                                      "type": "show_dialogue",
+                                                      "prompt": "In the Good Book's numbers, I write:",
+                                                      "choices": [
+                                                        {
+                                                          "label": "\"Two hacksaw blades. A light. A map of the tunnels under this floor.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "sequence",
+                                                              "beats": [
+                                                                {
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "message",
+                                                                      "text": "I count out the words and fold it small. An order a man could escape with.",
+                                                                      "voice": "audio/voice/c_request_form_5.mp3"
+                                                                    },
+                                                                    {
+                                                                      "type": "add_item",
+                                                                      "item": "order_kite"
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "wait": 0.3,
+                                                                  "after_voice": true,
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "show_dialogue",
+                                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                                      "choices": [
+                                                                        {
+                                                                          "label": "A letter to Danny.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                                            }
+                                                                          ],
+                                                                          "when": [
+                                                                            {
+                                                                              "type": "flag_not",
+                                                                              "flag": "sock_got",
+                                                                              "value": "true"
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "label": "Nothing more.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I tuck the pencil behind my ear."
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ],
+                                                              "in_view": true
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_is",
+                                                              "flag": "grille_known",
+                                                              "value": "true"
+                                                            },
+                                                            {
+                                                              "type": "flag_is",
+                                                              "flag": "tunnels_known",
+                                                              "value": "true"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "\"What I need to get out of here.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "conditional_effect",
+                                                              "when": [
+                                                                {
+                                                                  "type": "flag_is",
+                                                                  "flag": "grille_known",
+                                                                  "value": "true"
+                                                                }
+                                                              ],
+                                                              "then": [
+                                                                {
+                                                                  "type": "message",
+                                                                  "text": "I write \"two hacksaw blades\", for the bolts, and stop. A light? A map? Of what? I don't know what's under this floor. Preacher would.",
+                                                                  "voice": "audio/voice/c_request_form_6.mp3"
+                                                                }
+                                                              ],
+                                                              "else": [
+                                                                {
+                                                                  "type": "message",
+                                                                  "text": "I start writing and stop. Need for what? I haven't even had a proper look at what's between me and out.",
+                                                                  "voice": "audio/voice/c_request_form_7.mp3"
+                                                                }
+                                                              ]
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "any_of",
+                                                              "conditions": [
+                                                                {
+                                                                  "type": "flag_not",
+                                                                  "flag": "grille_known",
+                                                                  "value": "true"
+                                                                },
+                                                                {
+                                                                  "type": "flag_not",
+                                                                  "flag": "tunnels_known",
+                                                                  "value": "true"
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "\"A gun.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I picture Preacher reading that. I picture his face. I rub it out. Nobody's getting shot over me.",
+                                                              "voice": "audio/voice/c_request_form_8.mp3"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "\"A cheeseburger.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "Tempting. So tempting. I rub it out. Escape first, cheeseburger second.",
+                                                              "voice": "audio/voice/c_request_form_9.mp3"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ],
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "kite_read",
+                                                      "value": "true"
+                                                    },
+                                                    {
+                                                      "type": "flag_not",
+                                                      "flag": "order_sent",
+                                                      "value": "true"
+                                                    },
+                                                    {
+                                                      "type": "not_has_item",
+                                                      "item": "order_kite"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "label": "A letter to Danny.",
+                                                  "then": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                      "voice": "audio/voice/c_request_form_12.mp3"
+                                                    }
+                                                  ],
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_not",
+                                                      "flag": "sock_got",
+                                                      "value": "true"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "label": "Nothing more.",
+                                                  "then": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I tuck the pencil behind my ear."
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ],
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "sock_got",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "letter_written",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "A letter to Danny.",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                      "voice": "audio/voice/c_request_form_12.mp3"
+                                    }
+                                  ],
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "sock_got",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "Nothing more.",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "I tuck the pencil behind my ear."
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -28998,18 +29996,557 @@
                   "label": "A letter to Danny. Tonight, I can finish it.",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice.",
-                      "voice": "audio/voice/c_request_form_11.mp3"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "danny_letter"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "letter_written",
-                      "value": "true"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice.",
+                              "voice": "audio/voice/c_request_form_11.mp3"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "danny_letter"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "letter_written",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.4,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I read it twice. Three lines. Two years and one night."
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 5.28,
+                          "effects": [
+                            {
+                              "type": "show_dialogue",
+                              "prompt": "The pencil's still sharp. Anything else?",
+                              "choices": [
+                                {
+                                  "label": "On the back, in Preacher's book code: what I need from outside.",
+                                  "then": [
+                                    {
+                                      "type": "show_dialogue",
+                                      "prompt": "In the Good Book's numbers, I write:",
+                                      "choices": [
+                                        {
+                                          "label": "\"Two hacksaw blades. A light. A map of the tunnels under this floor.\"",
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I count out the words and fold it small. An order a man could escape with.",
+                                                      "voice": "audio/voice/c_request_form_5.mp3"
+                                                    },
+                                                    {
+                                                      "type": "add_item",
+                                                      "item": "order_kite"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.3,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "show_dialogue",
+                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                      "choices": [
+                                                        {
+                                                          "label": "On the front: OTHER. \"Request step-down program. Evening chow.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "sequence",
+                                                              "beats": [
+                                                                {
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "message",
+                                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                                                                      "voice": "audio/voice/c_request_form_10.mp3"
+                                                                    },
+                                                                    {
+                                                                      "type": "play_sound",
+                                                                      "sound": "slot_clank"
+                                                                    },
+                                                                    {
+                                                                      "type": "set_flag",
+                                                                      "flag": "chow_privilege",
+                                                                      "value": "pending"
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "wait": 0.3,
+                                                                  "after_voice": true,
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "show_dialogue",
+                                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                                      "choices": [
+                                                                        {
+                                                                          "label": "A letter to Danny.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                                            }
+                                                                          ],
+                                                                          "when": [
+                                                                            {
+                                                                              "type": "flag_not",
+                                                                              "flag": "sock_got",
+                                                                              "value": "true"
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "label": "Nothing more.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I tuck the pencil behind my ear."
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ],
+                                                              "in_view": true
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_is",
+                                                              "flag": "chow_privilege",
+                                                              "value": "false"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "A letter to Danny.",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_not",
+                                                              "flag": "sock_got",
+                                                              "value": "true"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "Nothing more.",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I tuck the pencil behind my ear."
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ],
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "grille_known",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "tunnels_known",
+                                              "value": "true"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "\"What I need to get out of here.\"",
+                                          "then": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "grille_known",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "I write \"two hacksaw blades\", for the bolts, and stop. A light? A map? Of what? I don't know what's under this floor. Preacher would.",
+                                                  "voice": "audio/voice/c_request_form_6.mp3"
+                                                }
+                                              ],
+                                              "else": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "I start writing and stop. Need for what? I haven't even had a proper look at what's between me and out.",
+                                                  "voice": "audio/voice/c_request_form_7.mp3"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "when": [
+                                            {
+                                              "type": "any_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "grille_known",
+                                                  "value": "true"
+                                                },
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "tunnels_known",
+                                                  "value": "true"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "\"A gun.\"",
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "I picture Preacher reading that. I picture his face. I rub it out. Nobody's getting shot over me.",
+                                              "voice": "audio/voice/c_request_form_8.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "\"A cheeseburger.\"",
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Tempting. So tempting. I rub it out. Escape first, cheeseburger second.",
+                                              "voice": "audio/voice/c_request_form_9.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "kite_read",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "order_sent",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "not_has_item",
+                                      "item": "order_kite"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "On the front: OTHER. \"Request step-down program. Evening chow.\"",
+                                  "then": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                                              "voice": "audio/voice/c_request_form_10.mp3"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "slot_clank"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.3,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "show_dialogue",
+                                              "prompt": "The pencil's still sharp. Anything else?",
+                                              "choices": [
+                                                {
+                                                  "label": "On the back, in Preacher's book code: what I need from outside.",
+                                                  "then": [
+                                                    {
+                                                      "type": "show_dialogue",
+                                                      "prompt": "In the Good Book's numbers, I write:",
+                                                      "choices": [
+                                                        {
+                                                          "label": "\"Two hacksaw blades. A light. A map of the tunnels under this floor.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "sequence",
+                                                              "beats": [
+                                                                {
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "message",
+                                                                      "text": "I count out the words and fold it small. An order a man could escape with.",
+                                                                      "voice": "audio/voice/c_request_form_5.mp3"
+                                                                    },
+                                                                    {
+                                                                      "type": "add_item",
+                                                                      "item": "order_kite"
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "wait": 0.3,
+                                                                  "after_voice": true,
+                                                                  "effects": [
+                                                                    {
+                                                                      "type": "show_dialogue",
+                                                                      "prompt": "The pencil's still sharp. Anything else?",
+                                                                      "choices": [
+                                                                        {
+                                                                          "label": "A letter to Danny.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                                              "voice": "audio/voice/c_request_form_12.mp3"
+                                                                            }
+                                                                          ],
+                                                                          "when": [
+                                                                            {
+                                                                              "type": "flag_not",
+                                                                              "flag": "sock_got",
+                                                                              "value": "true"
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "label": "Nothing more.",
+                                                                          "then": [
+                                                                            {
+                                                                              "type": "message",
+                                                                              "text": "I tuck the pencil behind my ear."
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      ]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ],
+                                                              "in_view": true
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_is",
+                                                              "flag": "grille_known",
+                                                              "value": "true"
+                                                            },
+                                                            {
+                                                              "type": "flag_is",
+                                                              "flag": "tunnels_known",
+                                                              "value": "true"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "\"What I need to get out of here.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "conditional_effect",
+                                                              "when": [
+                                                                {
+                                                                  "type": "flag_is",
+                                                                  "flag": "grille_known",
+                                                                  "value": "true"
+                                                                }
+                                                              ],
+                                                              "then": [
+                                                                {
+                                                                  "type": "message",
+                                                                  "text": "I write \"two hacksaw blades\", for the bolts, and stop. A light? A map? Of what? I don't know what's under this floor. Preacher would.",
+                                                                  "voice": "audio/voice/c_request_form_6.mp3"
+                                                                }
+                                                              ],
+                                                              "else": [
+                                                                {
+                                                                  "type": "message",
+                                                                  "text": "I start writing and stop. Need for what? I haven't even had a proper look at what's between me and out.",
+                                                                  "voice": "audio/voice/c_request_form_7.mp3"
+                                                                }
+                                                              ]
+                                                            }
+                                                          ],
+                                                          "when": [
+                                                            {
+                                                              "type": "any_of",
+                                                              "conditions": [
+                                                                {
+                                                                  "type": "flag_not",
+                                                                  "flag": "grille_known",
+                                                                  "value": "true"
+                                                                },
+                                                                {
+                                                                  "type": "flag_not",
+                                                                  "flag": "tunnels_known",
+                                                                  "value": "true"
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "\"A gun.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "I picture Preacher reading that. I picture his face. I rub it out. Nobody's getting shot over me.",
+                                                              "voice": "audio/voice/c_request_form_8.mp3"
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "label": "\"A cheeseburger.\"",
+                                                          "then": [
+                                                            {
+                                                              "type": "message",
+                                                              "text": "Tempting. So tempting. I rub it out. Escape first, cheeseburger second.",
+                                                              "voice": "audio/voice/c_request_form_9.mp3"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ],
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "kite_read",
+                                                      "value": "true"
+                                                    },
+                                                    {
+                                                      "type": "flag_not",
+                                                      "flag": "order_sent",
+                                                      "value": "true"
+                                                    },
+                                                    {
+                                                      "type": "not_has_item",
+                                                      "item": "order_kite"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "label": "A letter to Danny.",
+                                                  "then": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                                      "voice": "audio/voice/c_request_form_12.mp3"
+                                                    }
+                                                  ],
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_not",
+                                                      "flag": "sock_got",
+                                                      "value": "true"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "label": "Nothing more.",
+                                                  "then": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I tuck the pencil behind my ear."
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ],
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "chow_privilege",
+                                      "value": "false"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "A letter to Danny.",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.",
+                                      "voice": "audio/voice/c_request_form_12.mp3"
+                                    }
+                                  ],
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "sock_got",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "Nothing more.",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "I tuck the pencil behind my ear."
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -31106,7 +32643,7 @@
                             },
                             {
                               "type": "show_dialogue",
-                              "prompt": "Thirty-one years on the other end of that pipe. I owe him more than a goodbye.",
+                              "prompt": "A lifetime on the other end of that pipe. I owe him more than a goodbye.",
                               "choices": [
                                 {
                                   "label": "Tank, in the chow hall. Big man. Says you looked after him.",
@@ -31136,7 +32673,7 @@
                                     },
                                     {
                                       "type": "show_dialogue",
-                                      "prompt": "Thirty-one years on the other end of that pipe. I owe him more than a goodbye.",
+                                      "prompt": "A lifetime on the other end of that pipe. I owe him more than a goodbye.",
                                       "choices": [
                                         {
                                           "label": "\"Come with me.\"",
@@ -35219,7 +36756,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "\"A {item}? Son, I've had thirty-one years to want things. That ain't one of them.\""
+          "\"A {item}? Son, I've had a lifetime to want things. That ain't one of them.\""
         ]
       }
     },
@@ -38565,18 +40102,38 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.",
-              "voice": "audio/voice/t3_158.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "valve_roar"
-            },
-            {
-              "type": "set_flag",
-              "flag": "chase_cover",
-              "value": "true"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.",
+                      "voice": "audio/voice/t3_158.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "valve_roar"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "chase_cover",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "The roar swallows everything. I can't hear the flushing any more. I hope that's the valve."
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
