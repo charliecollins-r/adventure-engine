@@ -1,0 +1,14 @@
+{
+  "_about": "Dawn over the marsh (the ending): the cell theme slowed and, for once, in A major (A A F E | A D E A), on a soft harmonica over a pad, a bell answering each phrase, then a long held A major chord. 66 bpm, 12 bars (44 s), played once (loop false) so it ends on the chord.",
+  "tempo": 66, "loop": false, "loudness": -22,
+  "tracks": [
+    { "voice": "pad", "volume": 0.3,
+      "notes": "A3+C#4+E4:4 A3+C#4+E4:4 F3+A3+C4:4 E3+G#3+B3:4 A3+C#4+E4:4 D3+F#3+A3:4 E3+G#3+B3:4 A3+C#4+E4:4 A3+C#4+E4+A4:16" },
+    { "voice": "bass", "volume": 0.45,
+      "notes": "A1:4 A1:4 F1:4 E1:4 A1:4 D2:4 E1:4 A1:4 A1:16" },
+    { "voice": "harmonica", "volume": 0.38, "pan": 0.15,
+      "notes": "r:2 E4:1 A4:1 | C#5:2 B4:1 A4:1 | A4:3 r:1 | G#4:2 E4:2 | r:1 E4:1 A4:1 B4:1 | C#5:1 D5:1 C#5:1 A4:1 | B4:2 G#4:2 | A4:4 | r:16" },
+    { "voice": "bell", "volume": 0.24, "pan": -0.2,
+      "notes": "r:4 | r:2 E5:2 | r:4 | B5:2 G#5:2 | r:4 | r:2 F#5:2 | r:4 | r:2 C#6:2 | A5:4 | E6:4 | C#6:4 | A5:4" }
+  ]
+}

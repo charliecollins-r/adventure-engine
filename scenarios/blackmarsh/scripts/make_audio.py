@@ -8,7 +8,19 @@ audio/songs/). Real recordings replace any stand-in file by file, at the same pa
 are never written to; credits are in audio/CREDITS.md and metadata.credits.
 
 Loudness: room beds -30 LUFS (quiet under everything), effects -18, the death and win stings -16, music as set in each
-song file (-22 to -26, the ending -16).
+song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), the win jingle -16 (an effect).
+
+The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3):
+    music_cell      the cell by day (the theme: Am Am F E | Am Dm E Am on harmonica), 48 s loop
+    music_night     the cell at night, the theme at half speed, 48 s loop
+    music_yard      the yard, C major, a little hope, 21 s loop
+    music_showers   the showers: sparse pad and a bell echoing off the tiles, 70 bpm, 62 s loop
+    music_chow      the chow hall: walking bass, clattery hi-hat, the theme on harmonica in the middle, 104 bpm, 60 s loop
+    music_escape    the pipe chase: the theme fast, a counter-riff, a brass B section, 132 bpm, 58 s loop
+    music_dawn      the marsh at first light (the ending): the theme slowed and resolved to A major, 44 s, played once
+                    to a held chord (loop false; the player still loops a view's music, so it starts again from its
+                    quiet opening if the card stays up)
+    win_jingle      the win sound (setting.sounds.win): the six-second fanfare alone, over the dawn cue (no applause)
 """
 import glob, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
@@ -160,6 +172,8 @@ def foley():
     sfx.save(sfx.clunk(), 'audio/door_clunk.mp3', lufs=-22)
 
 def music():
+    """Every song file in audio/songs/ to audio/<name>.mp3, mastered to the song's own `loudness` (chiptune.write
+    measures, applies the gain and limits peaks, so it lands exactly)."""
     for path in sorted(glob.glob('audio/songs/*.json')):
         name = os.path.basename(path)[:-5]
         chiptune.write(json.load(open(path)), f'audio/{name}.mp3')
