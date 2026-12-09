@@ -65,7 +65,7 @@
  *                      soft-lock-free pass recorded in <file> ("cached (proved <date>)"), and record every segment that
  *                      passes now. The fingerprint is the scenario with what can't change a move left out (the words,
  *                      voices, names and sounds kept only as "the same as / different from" each other; sprite pictures,
- *                      positions, floors, lighting, music, metadata but metadata.lint), plus every engine source file
+ *                      positions, floors, lighting, music, metadata but metadata.lint.clues), plus every engine source file
  *                      the search bundles, this tool's own source, the segment's two setting.dev_skip entries and the
  *                      options that change what is proved (--views, --exclude, --ignore-meters, --fair-keypads, --clue;
  *                      with --fair-keypads the words count too: the clue guess reads them). A miss says which part
@@ -332,10 +332,11 @@ function logicForm(x, words = false) {
   };
   return walk(x);
 }
-/** The scenario's logic fingerprint: setting.dev_skip left out (a segment adds its own two shortcuts), metadata but
- *  metadata.lint (the clue flags) left out. */
+/** The scenario's logic fingerprint: setting.dev_skip left out (a segment adds its own two shortcuts), and all of
+ *  metadata but metadata.lint.clues (the clue flags, the only metadata the search reads): the validator's other lint
+ *  settings (pose_fit, stand_spot, ...) re-prove nothing. */
 function logicFingerprint(words = false) {
-  return sha(JSON.stringify(logicForm({ ...scenario, metadata: { lint: scenario.metadata?.lint ?? null }, setting: { ...scenario.setting, dev_skip: null, passwords: null } }, words)));
+  return sha(JSON.stringify(logicForm({ ...scenario, metadata: { lint: { clues: scenario.metadata?.lint?.clues ?? null } }, setting: { ...scenario.setting, dev_skip: null, passwords: null } }, words)));
 }
 
 if (milestonesMode) {
