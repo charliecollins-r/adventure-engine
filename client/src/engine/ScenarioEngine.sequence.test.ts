@@ -113,4 +113,41 @@ describe('sequence', () => {
     e.voiceEnded('audio/voice/c.mp3');
     expect(f(e, 'heard')).toBe(true);
   });
+  it('after_voice after an unvoiced line waits its reading time, and a skip of that line brings it on', () => {
+    const s = scenario();
+    const said = 'The pipe drips, slow and steady.';   // 32 chars: 1.2 s + 2.24 s = 3.44 s to read
+    (s.objects as unknown as { id: string; interactions: unknown[] }[]).push(obj('pipe', [{ verb: 'look', when: [], then: [{ type: 'sequence', beats: [
+      { effects: [{ type: 'message', text: said }] },
+      { after_voice: true, wait: 0.5, effects: [flag('next')] },
+    ] }] }]) as never);
+    s.views[0].objects.push('pipe');
+    const e = new ScenarioEngine(s);
+    e.interact('pipe', 'look');
+    vi.advanceTimersByTime(3400);
+    expect(f(e, 'next')).toBe(false);         // still reading the line
+    vi.advanceTimersByTime(100);
+    expect(f(e, 'next')).toBe(false);         // read: now the beat's own wait
+    vi.advanceTimersByTime(500);
+    expect(f(e, 'next')).toBe(true);
+
+    const e2 = new ScenarioEngine(s);
+    e2.interact('pipe', 'look');
+    vi.advanceTimersByTime(400);
+    expect(e2.getMessages()).toEqual([said]);
+    e2.skipLine();                            // skipped like a voiced line: the reading wait ends
+    vi.advanceTimersByTime(500);
+    expect(f(e2, 'next')).toBe(true);
+  });
+
+  it('after_voice after a beat with no line at all waits only its own wait', () => {
+    const s = scenario();
+    (s.objects as unknown as { id: string; interactions: unknown[] }[]).push(obj('box', [{ verb: 'look', when: [], then: [{ type: 'sequence', beats: [
+      { effects: [flag('a')] },
+      { after_voice: true, effects: [flag('b')] },
+    ] }] }]) as never);
+    s.views[0].objects.push('box');
+    const e = new ScenarioEngine(s);
+    e.interact('box', 'look');
+    expect(f(e, 'b')).toBe(true);
+  });
 });

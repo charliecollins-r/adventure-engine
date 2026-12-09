@@ -188,6 +188,11 @@ export class ScenarioEngine {
   private hurries: { chain: number; run: () => void }[] = [];
   /** The voiced line a sequence beat said (or queued), wherever it sat: a conditional_effect branch counts too. */
   private beatSaid: { voice: string; text: string } | null = null;
+  /** The unvoiced lines a sequence beat said (or queued): an `after_voice` beat after it waits their reading time. */
+  private beatUnvoiced: string[] = [];
+  /** `after_voice` beats waiting out an unvoiced line's reading time: a skip of that line (or a new action that cuts
+   *  its chain's talk) brings them on at once, like a voiced wait. */
+  private readingWaiters: { chain: number; lines: string[]; run: () => void }[] = [];
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
@@ -849,8 +854,12 @@ export class ScenarioEngine {
     const voices = new Set([voice, this.talkVoice, this.voicePlaying?.file].filter((v): v is string => !!v));
     const c = this.playerChain;
     const hurry = c && !this.stagedChains.has(c) ? this.hurries.filter((h) => h.chain === c) : [];
+    const shown = new Set(this._messages);
+    // an unvoiced line on screen: a beat waiting out its reading time goes on, as a voiced one does when its clip ends
+    const read = this.readingWaiters.filter((w) => w.lines.some((l) => shown.has(l)));
     this._messages = [];
     for (const v of voices) this.voiceEnded(v);
+    for (const w of read) w.run();
     for (const h of hurry) h.run();
   }
 
@@ -871,6 +880,7 @@ export class ScenarioEngine {
     const due = this.voiceWaiters.filter((w) => w.chain === c);
     this.voiceWaiters = this.voiceWaiters.filter((w) => w.chain !== c);
     for (const w of due) w.run();
+    for (const w of this.readingWaiters.filter((r) => r.chain === c)) w.run();
   }
 
   /** Run effects that a timer (not the player's click) fired: their lines wait for the line being said (deliverLine).
@@ -1613,6 +1623,8 @@ export class ScenarioEngine {
       const wait = Math.max(0, b.wait ?? 0);
       // a hushed chain's lines were never said: its beats don't wait for their voices
       const forVoice = !!b.after_voice && !!voice && !this.immediateDelays && !hushed();
+      // after an unvoiced line, `after_voice` waits its reading time (the same time the line is shown for)
+      const forReading = !!b.after_voice && !voice && !!said && !this.immediateDelays && !hushed();
       if (!this.immediateDelays && b.at_voice != null && i > 0 && !hushed()) {
         // a mark inside the previous beat's voiced line: that many seconds after its clip starts (from now, when the
         // line was said, re-timed when the clip reports it has started), and at the latest when the clip ends
@@ -1632,7 +1644,7 @@ export class ScenarioEngine {
           this.voiceStarters = this.voiceStarters.filter((w) => w.run !== restart);
           if (epoch !== this.epoch) return;
           if (view && this._currentViewId !== view) return;
-          this.inChain(chain, () => this.asTimed(view ? () => this._currentViewId !== view : null, () => this.runSequence(rest, i, view, ended ? null : voice, said)));
+          this.inChain(chain, () => this.asTimed(view ? () => this._currentViewId !== view : null, () => this.runSequence(rest, i, view, ended ? null : voice, ended ? '' : said)));
           this.checkGameEndConditions();
           this.changeListener?.();
         };
@@ -1648,7 +1660,7 @@ export class ScenarioEngine {
         }
         return out;
       }
-      if (!this.immediateDelays && (wait > 0 || forVoice)) {
+      if (!this.immediateDelays && (wait > 0 || forVoice || forReading)) {
         const epoch = this.epoch;
         const rest = beats.map((x, j) => (j === i ? { ...x, wait: 0, after_voice: false } : x));   // beat i has waited
         const go = () => {
@@ -1687,17 +1699,37 @@ export class ScenarioEngine {
           this.voiceWaiters.push({ voice: voice!, run: once, chain });
           const readSeconds = lineReadingSeconds(said);
           setTimeout(() => { this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once); once(); }, readSeconds * 1000);
+        } else if (forReading) {
+          // the previous beat's line has no voice: wait as long as it takes to read (skippable like a voiced wait)
+          let done = false;
+          const lines = said.split('\n');
+          const entry = { chain, lines, run: () => once() };
+          const once = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(t);
+            this.pendingWork--;
+            this.addChainWork(chain, -1);
+            this.readingWaiters = this.readingWaiters.filter((w) => w !== entry);
+            afterWait();
+          };
+          this.pendingWork++;
+          this.addChainWork(chain, 1);
+          this.readingWaiters.push(entry);
+          const t = setTimeout(once, lineReadingSeconds(lines.join(' ')) * 1000);
         } else afterWait();
         return out;
       }
       if (view && this._currentViewId !== view) return out;
       this.beatSaid = null;
+      this.beatUnvoiced = [];
       out.push(...this.applyEffects(b.effects ?? []));
       // the voiced line this beat said: a top-level message, or one inside a conditional_effect's branch
       const line = this.beatSaid ?? (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
       if (line || !(b as SequenceStep & { keep_voice?: boolean }).keep_voice) {
         voice = hushed() ? null : line?.voice ?? null;
-        said = line?.text ?? '';
+        // no voice: the unvoiced lines it said, whose reading time a later `after_voice` beat waits
+        said = line?.text ?? (hushed() ? '' : this.beatUnvoiced.join('\n'));
       }
     }
     return out;
@@ -2446,6 +2478,7 @@ export class ScenarioEngine {
             // cut off by a new action (cutTalk): the words go to the journal unsaid; a line that ends the game is said
             if (!ending && this.isHushed()) { this.logLine(e.text, e.journal); break; }
             if (e.voice) this.beatSaid = { voice: e.voice, text: e.text };
+            else this.beatUnvoiced.push(e.text);
             // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt
             // (message.interrupt, or a line that comes with the game's end). The player's own clicks always interrupt.
             if (this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending

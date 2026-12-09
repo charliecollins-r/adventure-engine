@@ -721,12 +721,13 @@ export interface PoseStep {
 }
 
 /** sequence: one beat of a staged moment. It runs after the previous beat: first, when `after_voice` is true, once the
- *  previous beat's voiced line has finished (or after the time it takes to read it, when the clip can't play), then
- *  after `wait` more seconds. */
+ *  previous beat's line has finished (its clip, or the time it takes to read it when it has none or the clip can't
+ *  play), then after `wait` more seconds. */
 export interface SequenceStep {
   /** Seconds to wait before this beat (after the previous beat, or after its voice when `after_voice`). Default 0. */
   wait?: number;
-  /** true = wait for the previous beat's voiced line to finish first, so re-recording a line never breaks the timing. */
+  /** true = wait for the previous beat's line to finish first (its clip, or its reading time if it has none), so
+   *  re-recording a line never breaks the timing and an unvoiced build is paced the same way. */
   after_voice?: boolean;
   /** A point inside the previous beat's voiced line: run this beat that many seconds after its clip STARTS playing
    *  (the CLINK in "wiggle, wiggle... CLINK!"), and at the latest when the clip ends, whichever comes first. Without a
