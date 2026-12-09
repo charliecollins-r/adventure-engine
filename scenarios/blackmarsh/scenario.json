@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Music and the other effects are synthesised stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate (Eleven v4, ElevenLabs paid plan).",
+    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate (Eleven v4, ElevenLabs paid plan).",
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_scenario.py",
@@ -7588,7 +7588,7 @@
       "combine": "audio/combine.mp3",
       "score": "audio/score.mp3",
       "death": "audio/death.mp3",
-      "win": "audio/win_applause.mp3",
+      "win": "audio/win_jingle.mp3",
       "slot_clank": "audio/slot_clank.mp3",
       "door_slam": "audio/door_slam.mp3",
       "pipe_knock": "audio/pipe_knock.mp3",
@@ -9761,7 +9761,7 @@
         ]
       },
       "ambient_audio": "audio/ambient_showers.mp3",
-      "music": "audio/music_cell.mp3"
+      "music": "audio/music_showers.mp3"
     },
     {
       "id": "chase_dark",
@@ -10017,7 +10017,7 @@
         ]
       },
       "ambient_audio": "audio/ambient_chow.mp3",
-      "music": "audio/music_cell.mp3"
+      "music": "audio/music_chow.mp3"
     },
     {
       "id": "chase",
@@ -10284,7 +10284,7 @@
       },
       "sprite_filter": "brightness(0.72) saturate(0.8) sepia(0.25)",
       "ambient_audio": "audio/ambient_marsh.mp3",
-      "music": "audio/music_escape.mp3"
+      "music": "audio/music_dawn.mp3"
     }
   ],
   "flags": {

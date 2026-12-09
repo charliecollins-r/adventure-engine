@@ -2121,7 +2121,7 @@ WAKE_HOLD = 2.8
 scenario = {
     "schema_version": "1.0",
     "metadata": {
-        "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Music and the other effects are synthesised stand-ins.",
+        "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins.",
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_scenario.py",
         "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
         "tagline": "A classic old-school prison break, with a few twists of its own.",
@@ -2266,9 +2266,9 @@ scenario = {
 # ═════════════════════════════════════════════════════════════════════════
 ROOM_SOUND = {   # view: (room bed, music)
     "cell": ("ambient_cell", "music_cell"), "cell_night": ("ambient_cell_night", "music_night"),
-    "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_cell"),
-    "chow_hall": ("ambient_chow", "music_cell"), "chase_dark": ("ambient_chase", "music_escape"),
-    "chase": ("ambient_chase", "music_escape"), "marsh": ("ambient_marsh", "music_escape"),
+    "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_showers"),
+    "chow_hall": ("ambient_chow", "music_chow"), "chase_dark": ("ambient_chase", "music_escape"),
+    "chase": ("ambient_chase", "music_escape"), "marsh": ("ambient_marsh", "music_dawn"),
 }
 FLOOR_STEPS = {"showers": "tile", "chase": "brick", "chase_dark": "brick"}   # everywhere else: sandals on concrete
 def steps(kind):
@@ -2290,7 +2290,7 @@ for v in views:
 scenario["setting"]["music"] = "audio/music_cell.mp3"
 scenario["setting"]["music_volume"] = 0.35
 scenario["setting"]["sounds"] = {
-    "item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "score": "audio/score.mp3", "death": "audio/death.mp3", "win": "audio/win_applause.mp3",
+    "item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "score": "audio/score.mp3", "death": "audio/death.mp3", "win": "audio/win_jingle.mp3",
     **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "cough_pipe", "saw_rasp", "drone_buzz",
                                       "camera_servo", "padlock_snap", "kroll_round", "door_clunk", "valve_roar",
                                       "radio_sax", "cuffs", "lighter", "paper_tear", "fence_rattle", "tray_clank", "siren_distant")}}

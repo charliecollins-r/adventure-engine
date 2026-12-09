@@ -17,4 +17,3 @@ hi-hat), `music_escape` (the pipe chase, with a B section), `music_dawn` (the ma
 major, played once to a held chord) and `win_jingle` (the win sound: the fanfare alone, no applause). A real recording
 replaces any of them at the same path; credit it here and in `metadata.credits`.
 
-- `win_applause.mp3`: the win sting mixed with **SW_DHBP_Applause_3** by jppi_Stu, https://freesound.org/s/33564/, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Trimmed to 7 s, faded, levelled and mixed by `scripts/make_win_applause.py`; the original is `audio/source/applause_jppi_stu.flac`.
