@@ -5372,19 +5372,6 @@
         }
       ]
     },
-    "h3_142": {
-      "text": "Tank nods. We're square.",
-      "file": "audio/voice/h3_142.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "b3_11_chow_hall",
-          "prompt": "[quiet, relieved] Tank nods. We're square.",
-          "start": 54.705,
-          "end": 56.834
-        }
-      ]
-    },
     "h3_143": {
       "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
       "file": "audio/voice/h3_143.mp3",

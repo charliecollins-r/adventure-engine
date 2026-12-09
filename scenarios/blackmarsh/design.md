@@ -35,16 +35,18 @@ Over about four days Gus:
 6. on the last night puts a dummy in his bunk (soap, wet toilet paper and drain hair), cuts the grille while Preacher
    flushes to cover the noise, survives Sergeant Kroll's torch, and crawls into the tunnel;
 7. goes left, opens the boiler-return valve so its roar covers the saw (the cell's lesson: noise needs cover), saws
-   the padlock as Preacher's flushing finally stops far above and Kroll's two a.m. count finds the dummy asleep
-   ("Sleep tight, Mulvaney"), and walks out into the marsh at dawn, where he holds up Preacher's bread king for the
+   the padlock as Preacher's flushing finally stops far above, pictures Kroll's two a.m. count finding the dummy
+   asleep ("Sleep tight, Mulvaney"), and walks out into the marsh at dawn, where he holds up Preacher's bread king for the
    drone's camera: the white side won.
 
 "Sleep tight, Mulvaney" is a motif: Kroll says it at the door on the first lights out, to the dummy under his torch
-the night of the cut, and once more, faint through the brick, as the padlock drops ("Sleep tight yourself,
-Sergeant."). Birdie is foreshadowed too: on the first yard visit, about 20 s in, a drone crosses far over the pines
+the night of the cut, and once more as the padlock drops, in Gus's head: under the valve's roar he can't hear a thing
+from a hundred feet up, but he knows what the torch is finding right about now ("Sleep tight yourself, Sergeant."). Birdie is foreshadowed too: on the first yard visit, about 20 s in, a drone crosses far over the pines
 (`yard_drone`, the marsh ending's sheet run by `move_object`), and Preacher in the next cage: "Hear that, son?
 Patient boy." Asked "What's the plan?" through the pipe, Preacher always points at the next real step, Dunleavy's
-debt included (what he's short of, what pays it, where to put it).
+debt included (what he's short of, what pays it, where to put it: the door window, on a yard morning). Asked what
+he's in for, he answers, then asks back, and Gus tells him about Danny: two men doing time for family ("Same
+sentence, son. Just a different judge."), so Danny's letter pays off something said aloud.
 
 ## Characters
 
