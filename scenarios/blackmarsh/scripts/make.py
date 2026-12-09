@@ -8,7 +8,7 @@
     python3 scenarios/blackmarsh/scripts/make.py check      # validator, showcase bar, pixel art (warning), puzzle graph, walkthrough,
                                                            # and the proof's status (proven or stale per segment, no search)
     python3 scenarios/blackmarsh/scripts/make.py check --strict   # validator and showcase bar with --strict (exit 1 on a warning not
-                                                                 # accepted by class and count in ACCEPTED, a count that rose, or a
+                                                                 # accepted by class and count in metadata.lint.accept, a count that rose, or a
                                                                  # stale entry), then rebuild scenario.json, puzzle-graph.md and
                                                                  # walkthrough.md in a temp dir: exit 1 if they drifted; a stale
                                                                  # proof segment is a warning
@@ -49,27 +49,17 @@ def audio():
 def scenario():
     run([sys.executable, f'{REL}/scripts/build_scenario.py', JSON], ROOT)
 
-# Validator warnings that are known and accepted, by class and count, each with its reason (tools/lint/accept.mjs says
-# how a warning gets its class): `check --strict` runs the validator with --strict, which fails on a warning of any
-# other class, on a class whose count rose (one more silent choice is a new problem), and on a stale entry (no warning
-# of that class any more: remove it). A count that fell is a note: lower it. These move into the generator's
-# metadata.lint.accept later (the validator reads it there too; --accept, passed from here, wins).
-ACCEPTED = {
-    'portraits':    (1, "owner ask: Tank's portrait (and his voice: not cast yet)"),
-    'choice-voice': (16, 'owner ask: Gus saying "Not yet." aloud (no take of it exists; CH(say=) wires one)'),
-    'payoff-voice': (7, "owner ask: the next voice batch (the gate climax lines, the deaths' narration)"),
-}
-
-def accept_args():
-    import json
-    return ['--accept', json.dumps({cls: {'count': n, 'why': why} for cls, (n, why) in ACCEPTED.items()})]
+# Validator warnings that are known and accepted, by class and count, each with its reason, live in the generator:
+# metadata.lint.accept (build_scenario.py; tools/lint/accept.mjs says how a warning gets its class). `check --strict`
+# runs the validator with --strict, which fails on a warning of any other class, on a class whose count rose, and on a
+# stale entry (no warning of that class any more: remove it). A count that fell is a note: lower it.
 
 def validate(args, strict=False):
     """Run the validator with the accepted list and print what it says. It fails the step on an error; with `strict`,
     its --strict problems (an unaccepted warning, a count that rose, a stale entry) are returned instead."""
     t = time.time()
-    cmd = ['node', 'tools/validate-scenario.mjs', JSON, *args, *accept_args(), *(['--strict'] if strict else [])]
-    print(f'\n$ node tools/validate-scenario.mjs {JSON} {" ".join(args)} --accept <ACCEPTED>{" --strict" if strict else ""}', flush=True)
+    cmd = ['node', 'tools/validate-scenario.mjs', JSON, *args, *(['--strict'] if strict else [])]
+    print(f'\n$ node tools/validate-scenario.mjs {JSON} {" ".join(args)}{" --strict" if strict else ""}', flush=True)
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     sys.stdout.write(r.stdout); sys.stderr.write(r.stderr)
     problems = [l[8:].strip() for l in r.stdout.splitlines() if l.startswith('STRICT  ')]
@@ -151,7 +141,7 @@ def _design_counts():
 def check_strict():
     """The validator, then the generated files rebuilt into a temp dir and compared with the committed ones.
     Writes nothing in the repo; exits 1 on drift (rebuild with `make.py scenario check`, or `make.py play` for the
-    walkthrough's quotes), or on a validator --strict problem (a warning not in ACCEPTED, a count that rose, a stale
+    walkthrough's quotes), or on a validator --strict problem (a warning not in metadata.lint.accept, a count that rose, a stale
     entry). A stale proof segment is a warning only (the proof takes hours; `make.py prove` refreshes it)."""
     problems = validate([], strict=True)
     problems += showcase_bar(strict=True)
@@ -177,7 +167,7 @@ def check_strict():
         if _differs('walkthrough.md' + ('' if log else ' (steps only: no PLAY_LOG)'), committed, walk):
             drift.append('walkthrough.md (`make.py play`, or PLAY_LOG=<log.md> make.py check)')
     drift += _design_counts()
-    drift += [f'validator --strict (fix it, or change make.py ACCEPTED with a reason): {p}' for p in dict.fromkeys(problems)]
+    drift += [f'validator --strict (fix it, or accept its class in build_scenario.py metadata.lint.accept with a reason): {p}' for p in dict.fromkeys(problems)]
     proof_status(strict=True)
     if drift:
         print('\nDrift: the committed files are not what the scripts make:\n  ' + '\n  '.join(drift))

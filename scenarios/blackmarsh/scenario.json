@@ -66,6 +66,20 @@
         "gus_kneel_talk": "kneeling at the bowl: shorter by design",
         "gus_kneel_bail": "kneeling at the bowl: shorter by design"
       },
+      "accept": {
+        "portraits": {
+          "count": 1,
+          "why": "owner ask: Tank's portrait (and his voice: not cast yet)"
+        },
+        "choice-voice": {
+          "count": 16,
+          "why": "owner ask: Gus saying \"Not yet.\" aloud (no take of it exists; CH(say=) wires one)"
+        },
+        "payoff-voice": {
+          "count": 7,
+          "why": "owner ask: the next voice batch (the gate climax lines, the deaths' narration)"
+        }
+      },
       "stand_spot": {
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
         "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him"
