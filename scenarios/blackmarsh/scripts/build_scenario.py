@@ -728,7 +728,7 @@ add(obj("bible", "Bible", "A worn black Bible on the shelf.", 403, 274, 54, 34, 
     I("use_item", count_reply(), [F("reply_book"), NF("reply_read")], item="reply_kite"),
     I("use_item", decode_reply(), [NF("reply_read")], item="reply_kite"),
     I("use_item", M("Light with light. I don't need the Good Book to remember that."), item="reply_kite"),
-]))
+], walk_to=(420, 652, "up")))   # below the shelf, clear of the open grille's sprite (a Look from the door stopped him on it)
 
 add(obj("chess_set", "Bread Chess Set", "A chess set moulded out of bread.", 464, 272, 63, 35, [
     I("look", M("A chess set made of bread: chewed, moulded and dried rock hard, the black pieces rubbed with pencil lead. Preacher's work. Thirty-one years of patience in thirty-two pieces."), [NF("pawn_taken"), F("met_preacher")]),
@@ -859,6 +859,8 @@ def goodbye_choices():
             M("\"Tell the river I said hello.\"", sfx="flush")]),
     ]
 
+PIPE_QUIET = 20   # seconds after Preacher's first pipe scene before Dunleavy's yard call may come (the panel's round 11)
+
 def stand_up(choice):
     """A dialogue answer that ends the kneeling-at-the-bowl pose."""
     choice["then"] = [HIDE("gus_kneel_talk"), STOP_HIDING] + choice["then"]
@@ -878,7 +880,10 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     I("hand", [M("I flush. It roars like a jet engine and refills itself. Fine.", sfx="flush"), SS("toilet", "full")], [ST("toilet", "dry")]),
     I("hand", M("I flush. The whole tier hears it. Somewhere, someone flushes back. Nobody understands what anyone is saying.", sfx="flush")),
     I("talk", M("I say hello into the bowl. The water says \"blub\". The water is in the way."), [ST("toilet", "full")]),
-    I("talk", pose("gus_kneel_talk", 7) + [
+    # on_the_pipe: the yard call (events, below) waits until 20 s after the scene's last line (the pose's end runs
+    # after the last voice: advkit.voice.chain); the soft-lock search runs delays at once, so it is always false there
+    I("talk", pose("gus_kneel_talk", 7, [DELAY(PIPE_QUIET, [SF("on_the_pipe", "false")])]) + [
+        SF("on_the_pipe"),
         M("I put my head down to the dry bowl. \"Hello? Anybody down there?\""),
         BEAT(M("\"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\""), 1.4),
         M("\"That was my cell you're in, my first six years. Mind the grille. I did some work on it. There's old tunnels under us, son.\""),
@@ -1716,6 +1721,7 @@ flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warne
 flags.update({f: "false" for f in ("kroll_jab_warned", "reply_book", "padlock_warned", "chase_cover", "called_abel")})
 flags["slip_day"] = "old"   # "new" on the morning the step-down slip comes (its line reads it; set before the lines play)
 flags["kroll_grace"] = "false"   # Kroll lets the first catch on his round go with a warning
+flags["on_the_pipe"] = "false"   # Preacher's first pipe scene, and 20 s after it: the yard call waits (always false in the proof)
 flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known", "shakedown_done", "shake_warned", "mirror_stashed",
                                    "letter_written", "letter_sent", "steam_warned")})
 
@@ -2146,10 +2152,11 @@ scenario = {
     # The first morning, if he hasn't gone out yet: Dunleavy stops at the door and says the door is how you leave.
     # 70 s in, so a new player has time to look around and take the tray first; Shoes takes the tray when Dunleavy comes,
     # and if it was never taken he leaves the cup, spork and foil (the cup bails the bowl: the first puzzle)
-    # (not while he's kneeling or lying down; a line still being said finishes first: lines wait their turn)
+    # (not while he's kneeling or lying down, nor during or just after Preacher's first pipe scene: on_the_pipe; a line
+    # still being said finishes first: lines wait their turn)
     "events": [{"id": "yard_call", "one_shot": True, "trigger": ALL(
         {"type": "time_after", "seconds": 70}, {"type": "time_before", "seconds": 900}, INV("cell"), MORNING, YARD_DAY, NOT_OUT,
-        {"type": "not_hiding"}),
+        {"type": "not_hiding"}, NF("on_the_pipe")),   # never during Preacher's first pipe scene, nor in the 20 s after it
         "effects": [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank"),
                     # what the tray gives (its first Hand), so a player who looked around first loses nothing
                     IF([NF("tray_kept")], [ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"),

@@ -41,7 +41,7 @@
         "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
-        "n": "10",
+        "n": "11",
         "label": "review rounds by an AI panel"
       },
       {
@@ -6634,6 +6634,7 @@
     "called_abel": "false",
     "slip_day": "old",
     "kroll_grace": "false",
+    "on_the_pipe": "false",
     "reply_read": "false",
     "grille_known": "false",
     "tunnels_known": "false",
@@ -24865,6 +24866,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 420,
+        "y": 652,
+        "facing": "up"
+      },
       "look_range": 100
     },
     {
@@ -27209,6 +27215,11 @@
                     },
                     {
                       "type": "set_flag",
+                      "flag": "on_the_pipe",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_flag",
                       "flag": "met_preacher",
                       "value": "true"
                     },
@@ -27281,6 +27292,17 @@
                     },
                     {
                       "type": "stop_hiding"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 20,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "on_the_pipe",
+                          "value": "false"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -42208,6 +42230,11 @@
           },
           {
             "type": "not_hiding"
+          },
+          {
+            "type": "flag_not",
+            "flag": "on_the_pipe",
+            "value": "true"
           }
         ]
       },
