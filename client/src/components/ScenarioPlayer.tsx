@@ -2175,7 +2175,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>Code accepted · {codeToast}</div>
       )}
-      {revealing && <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} onDone={() => setRevealQueue((q) => q.slice(1))} />}
+      {/* a reached code waits while a dialogue is open or the game has ended, so it never covers the choices or the card */}
+      {revealing && !engine.getDialogue() && !engine.isGameOver() && <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} onDone={() => setRevealQueue((q) => q.slice(1))} />}
       {codeScreenOpen && (
         <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)}
           onTry={(code) => {

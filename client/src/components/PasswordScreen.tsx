@@ -109,7 +109,11 @@ export function wrongCodeLine(code: string, adventure: string): string {
 
 /** The password reveal: a banner over the game ("Password: KITE-47 · write it down"). */
 export function PasswordReveal({ title, code, onDone }: { title: string; code: string; onDone: () => void }) {
-  useEffect(() => { const t = window.setTimeout(onDone, 9000); return () => window.clearTimeout(t); }, [onDone]);
+  // the caller's onDone is a new function each render: keep the latest in a ref, so a re-render never restarts the
+  // 9 s timer (it once did on every frame, and the first code stayed on screen for the whole game)
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => { const t = window.setTimeout(() => done.current(), 9000); return () => window.clearTimeout(t); }, []);
   return (
     <div data-code-reveal role="status" style={st.reveal} onClick={onDone}>
       <style>{CSS}</style>

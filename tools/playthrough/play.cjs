@@ -89,6 +89,15 @@ async function main(argv) {
   // a dev-server hot reload mid-run restarts the game and garbles the rest of the route: count it, say so
   let reloads = 0;
   page.on('load', () => { reloads += 1; });
+  // a reached password's banner closes itself after 9 s; one still up after 20 s is stuck (it once stayed the whole game)
+  await page.evaluate(() => {
+    let last = null, since = 0;
+    setInterval(() => {
+      const el = document.querySelector('[data-code-reveal]');
+      if (el !== last) { last = el; since = Date.now(); }
+      else if (el && Date.now() - since > 20000 && !window.__stuckReveal) window.__stuckReveal = el.textContent.trim().slice(0, 80);
+    }, 1000);
+  });
 
   const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps.`, ''];
   const state = () => page.evaluate(() => {
@@ -289,6 +298,8 @@ async function main(argv) {
     await closeCloseup();
   }
   const end = await state();
+  const stuck = await page.evaluate(() => window.__stuckReveal || null);
+  if (stuck) { failures += 1; log.push('', `> ERROR: a password banner stayed on screen over 20 s ("${stuck}")`); console.log(`stuck password banner: ${stuck}`); }
   log.push('', `**End:** view \`${end.view}\`, score ${end.score}, ${end.over ? `game over (${end.over.result})` : 'still playing'}.`);
   log.push(`Route errors: ${failures}. Page errors: ${errors.length ? errors.join(' | ') : 'none'}.`);
   if (reloads) log.push(`The page reloaded ${reloads} time(s) during the run (a dev-server hot reload after a file changed?): the game restarted, so the steps after it are not a real playthrough. Run it again.`);
