@@ -206,8 +206,9 @@ def proof_status(strict=False):
 # The packed zip measured 24.3 MB (MiB, as pack-scenario prints it) on Dec 8 2026 with voices at mono 48 kbps and the
 # music at 128 kbps (29.7 MB with voices at 64 kbps; 41.8 MB with the sounds as recorded): 50 minutes of voice is about
 # 17 MB even at 48 kbps, so the 24 MB aim is out of reach without cutting lines. The budget is the measured size + 1,
-# so the package can only shrink; lower it when it does.
-PACK_BUDGET_MB = 25.3
+# so the package can only shrink; lower it when it does. Dec 9 2026: 28.1 MB, after the showers, chow hall and dawn
+# music (about 2.7 MB at 128 kbps) and the round 11 voice lines (20 clips, about 0.6 MB).
+PACK_BUDGET_MB = 29.1
 VOICE_KBPS = 48       # voice clips (audio/voice/) mono at this rate in the package; music and effects as pack-scenario does
 
 def pack():

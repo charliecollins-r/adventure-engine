@@ -6635,6 +6635,226 @@
           "end": 30.518
         }
       ]
+    },
+    "r11_00": {
+      "text": "Our: that's one. I count again, on my fingers this time.",
+      "file": "audio/voice/r11_00.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_00",
+          "prompt": "[muttering, counting under his breath] Our: that's one. I count again, on my fingers this time."
+        }
+      ]
+    },
+    "r11_01": {
+      "text": "Our, soul: that's two. I count again, on my fingers this time.",
+      "file": "audio/voice/r11_01.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_01",
+          "prompt": "[muttering, counting under his breath] Our, soul: that's two. I count again, on my fingers this time."
+        }
+      ]
+    },
+    "r11_02": {
+      "text": "Our, soul, is: that's three. I count again, on my fingers this time.",
+      "file": "audio/voice/r11_02.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_02",
+          "prompt": "[muttering, counting under his breath] Our, soul, is: that's three. I count again, on my fingers this time."
+        }
+      ]
+    },
+    "r11_03": {
+      "text": "Our, soul, is, escaped, as: that's five. I count again, on my fingers this time.",
+      "file": "audio/voice/r11_03.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_03",
+          "prompt": "[muttering, counting under his breath] Our, soul, is, escaped, as: that's five. I count again, on my fingers this time."
+        }
+      ]
+    },
+    "r11_04": {
+      "text": "Our, soul, is, escaped, as, a: six. So close. I count again, on my fingers this time.",
+      "file": "audio/voice/r11_04.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_04",
+          "prompt": "[muttering, counting under his breath] Our, soul, is, escaped, as, a: six. So close. I count again, on my fingers this time."
+        }
+      ]
+    },
+    "r11_05": {
+      "text": "Out's the eighth. One too far. I count again, on my fingers this time.",
+      "file": "audio/voice/r11_05.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_05",
+          "prompt": "[muttering, annoyed with himself] Out's the eighth. One too far. I count again, on my fingers this time."
+        }
+      ]
+    },
+    "r11_06": {
+      "text": "Of is the ninth. Too far. I count again, on my fingers this time.",
+      "file": "audio/voice/r11_06.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_06",
+          "prompt": "[muttering, annoyed with himself] Of is the ninth. Too far. I count again, on my fingers this time."
+        }
+      ]
+    },
+    "r11_07": {
+      "text": "And: that's one. Seven's a lot further. Again.",
+      "file": "audio/voice/r11_07.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_07",
+          "prompt": "[low, counting under his breath] And: that's one. Seven's a lot further. Again."
+        }
+      ]
+    },
+    "r11_08": {
+      "text": "Let's the fourth. Three more. Again.",
+      "file": "audio/voice/r11_08.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_08",
+          "prompt": "[low, counting under his breath] Let's the fourth. Three more. Again."
+        }
+      ]
+    },
+    "r11_09": {
+      "text": "Be is six. One more. Again.",
+      "file": "audio/voice/r11_09.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_09",
+          "prompt": "[low, counting under his breath] Be is six. One more. Again."
+        }
+      ]
+    },
+    "r11_13": {
+      "text": "I tuck the pencil behind my ear.",
+      "file": "audio/voice/r11_13.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_13",
+          "prompt": "[low, offhand] I tuck the pencil behind my ear."
+        }
+      ]
+    },
+    "r11_14": {
+      "text": "I read it twice. Three lines. Two years and one night.",
+      "file": "audio/voice/r11_14.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_14",
+          "prompt": "[quiet, moved, holding it together] I read it twice. Three lines. Two years and one night."
+        }
+      ]
+    },
+    "r11_15": {
+      "text": "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished.",
+      "file": "audio/voice/r11_15.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_15",
+          "prompt": "[dry, a little rueful] A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished."
+        }
+      ]
+    },
+    "r11_16": {
+      "text": "A penlight against the sun? Birdie answers daylight. I need a mirror.",
+      "file": "audio/voice/r11_16.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_16",
+          "prompt": "[dry, under his breath] A penlight against the sun? Birdie answers daylight. I need a mirror."
+        }
+      ]
+    },
+    "r11_17": {
+      "text": "Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.",
+      "file": "audio/voice/r11_17.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_17",
+          "prompt": "[whispering, tense, listening] Up the crawlspace, faint: flush... flush. Slower than before. He's tiring."
+        }
+      ]
+    },
+    "r11_18": {
+      "text": "The roar swallows everything. I can't hear the flushing any more. I hope that's the valve.",
+      "file": "audio/voice/r11_18.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_18",
+          "prompt": "[strained, breathless, over a roar] The roar swallows everything. I can't hear the flushing any more. I hope that's the valve."
+        }
+      ]
+    },
+    "r11_19": {
+      "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying.",
+      "file": "audio/voice/r11_19.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_19",
+          "prompt": "[low, wry, wary] Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying."
+        }
+      ]
+    },
+    "r11_20": {
+      "text": "Wave a spork at Sergeant Kroll? I'd like to keep my teeth.",
+      "file": "audio/voice/r11_20.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r11_20",
+          "prompt": "[low, wry] Wave a spork at Sergeant Kroll? I'd like to keep my teeth."
+        }
+      ]
+    },
+    "r11_21": {
+      "text": "\"Preacher's old cell, Mulvaney. Four years he scratched at that grille. I watched him do it. I'll watch you.\"",
+      "file": "audio/voice/r11_21.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "r11_21",
+          "prompt": "[hard, clipped, quietly menacing] Preacher's old cell, Mulvaney. Four years he scratched at that grille. I watched him do it. I'll watch you."
+        }
+      ]
+    },
+    "r11_22": {
+      "text": "\"Your brother's a lucky man, son. Go on, now.\"",
+      "file": "audio/voice/r11_22.mp3",
+      "parts": [
+        {
+          "voice": "preacher",
+          "take": "r11_22",
+          "prompt": "[warm, old, a smile in his voice] Your brother's a lucky man, son. Go on, now."
+        }
+      ]
     }
   }
 }

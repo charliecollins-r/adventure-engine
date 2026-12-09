@@ -37,7 +37,7 @@
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
-        "n": "559",
+        "n": "579",
         "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
@@ -9636,43 +9636,60 @@
       ],
       "on_enter": [
         {
-          "type": "conditional_effect",
-          "when": [
+          "type": "sequence",
+          "beats": [
             {
-              "type": "flag_not",
-              "flag": "heard_old_cell",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "set_flag",
-              "flag": "heard_old_cell",
-              "value": "true"
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "heard_old_cell",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "heard_old_cell",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Preacher's old cell, Mulvaney. Four years he scratched at that grille. I watched him do it. I'll watch you.\"",
+                      "speaker": "Kroll",
+                      "voice": "audio/voice/r11_21.mp3"
+                    }
+                  ]
+                }
+              ]
             },
             {
-              "type": "message",
-              "text": "\"Preacher's old cell, Mulvaney. Four years he scratched at that grille. I watched him do it. I'll watch you.\"",
-              "speaker": "Kroll"
-            }
-          ]
-        },
-        {
-          "type": "conditional_effect",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "knows_debt",
-              "value": "true"
+              "wait": 0.5,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.",
+                      "voice": "audio/voice/s3_113.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.",
-              "voice": "audio/voice/s3_113.mp3"
-            }
-          ]
+          "in_view": true
         }
       ],
       "hints": [
@@ -10112,7 +10129,8 @@
             },
             {
               "type": "message",
-              "text": "Up the crawlspace, faint: flush... flush. Slower than before. He's tiring."
+              "text": "Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.",
+              "voice": "audio/voice/r11_17.mp3"
             }
           ]
         }
@@ -19739,7 +19757,8 @@
                     {
                       "type": "message",
                       "text": "\"Your brother's a lucky man, son. Go on, now.\"",
-                      "speaker": "Preacher"
+                      "speaker": "Preacher",
+                      "voice": "audio/voice/r11_22.mp3"
                     }
                   ]
                 }
@@ -28322,7 +28341,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Our: that's one. I count again, on my fingers this time."
+                      "text": "Our: that's one. I count again, on my fingers this time.",
+                      "voice": "audio/voice/r11_00.mp3"
                     }
                   ]
                 },
@@ -28331,7 +28351,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Our, soul: that's two. I count again, on my fingers this time."
+                      "text": "Our, soul: that's two. I count again, on my fingers this time.",
+                      "voice": "audio/voice/r11_01.mp3"
                     }
                   ]
                 },
@@ -28340,7 +28361,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Our, soul, is: that's three. I count again, on my fingers this time."
+                      "text": "Our, soul, is: that's three. I count again, on my fingers this time.",
+                      "voice": "audio/voice/r11_02.mp3"
                     }
                   ]
                 },
@@ -28359,7 +28381,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Our, soul, is, escaped, as: that's five. I count again, on my fingers this time."
+                      "text": "Our, soul, is, escaped, as: that's five. I count again, on my fingers this time.",
+                      "voice": "audio/voice/r11_03.mp3"
                     }
                   ]
                 },
@@ -28368,7 +28391,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Our, soul, is, escaped, as, a: six. So close. I count again, on my fingers this time."
+                      "text": "Our, soul, is, escaped, as, a: six. So close. I count again, on my fingers this time.",
+                      "voice": "audio/voice/r11_04.mp3"
                     }
                   ]
                 },
@@ -28459,7 +28483,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Out's the eighth. One too far. I count again, on my fingers this time."
+                      "text": "Out's the eighth. One too far. I count again, on my fingers this time.",
+                      "voice": "audio/voice/r11_05.mp3"
                     }
                   ]
                 },
@@ -28468,7 +28493,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Of is the ninth. Too far. I count again, on my fingers this time."
+                      "text": "Of is the ninth. Too far. I count again, on my fingers this time.",
+                      "voice": "audio/voice/r11_06.mp3"
                     }
                   ]
                 },
@@ -28523,7 +28549,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "And: that's one. Seven's a lot further. Again."
+                      "text": "And: that's one. Seven's a lot further. Again.",
+                      "voice": "audio/voice/r11_07.mp3"
                     }
                   ]
                 },
@@ -28552,7 +28579,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Let's the fourth. Three more. Again."
+                      "text": "Let's the fourth. Three more. Again.",
+                      "voice": "audio/voice/r11_08.mp3"
                     }
                   ]
                 },
@@ -28571,7 +28599,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Be is six. One more. Again."
+                      "text": "Be is six. One more. Again.",
+                      "voice": "audio/voice/r11_09.mp3"
                     }
                   ]
                 },
@@ -29027,12 +29056,14 @@
                                                                   "effects": [
                                                                     {
                                                                       "type": "message",
-                                                                      "text": "I read it twice. Three lines. Two years and one night."
+                                                                      "text": "I read it twice. Three lines. Two years and one night.",
+                                                                      "voice": "audio/voice/r11_14.mp3"
                                                                     }
                                                                   ]
                                                                 },
                                                                 {
-                                                                  "wait": 5.28,
+                                                                  "wait": 0.3,
+                                                                  "after_voice": true,
                                                                   "effects": [
                                                                     {
                                                                       "type": "show_dialogue",
@@ -29060,7 +29091,8 @@
                                                                           "then": [
                                                                             {
                                                                               "type": "message",
-                                                                              "text": "I tuck the pencil behind my ear."
+                                                                              "text": "I tuck the pencil behind my ear.",
+                                                                              "voice": "audio/voice/r11_13.mp3"
                                                                             }
                                                                           ]
                                                                         }
@@ -29107,7 +29139,8 @@
                                                           "then": [
                                                             {
                                                               "type": "message",
-                                                              "text": "I tuck the pencil behind my ear."
+                                                              "text": "I tuck the pencil behind my ear.",
+                                                              "voice": "audio/voice/r11_13.mp3"
                                                             }
                                                           ]
                                                         }
@@ -29157,12 +29190,14 @@
                                                   "effects": [
                                                     {
                                                       "type": "message",
-                                                      "text": "I read it twice. Three lines. Two years and one night."
+                                                      "text": "I read it twice. Three lines. Two years and one night.",
+                                                      "voice": "audio/voice/r11_14.mp3"
                                                     }
                                                   ]
                                                 },
                                                 {
-                                                  "wait": 5.28,
+                                                  "wait": 0.3,
+                                                  "after_voice": true,
                                                   "effects": [
                                                     {
                                                       "type": "show_dialogue",
@@ -29222,7 +29257,8 @@
                                                                           "then": [
                                                                             {
                                                                               "type": "message",
-                                                                              "text": "I tuck the pencil behind my ear."
+                                                                              "text": "I tuck the pencil behind my ear.",
+                                                                              "voice": "audio/voice/r11_13.mp3"
                                                                             }
                                                                           ]
                                                                         }
@@ -29264,7 +29300,8 @@
                                                           "then": [
                                                             {
                                                               "type": "message",
-                                                              "text": "I tuck the pencil behind my ear."
+                                                              "text": "I tuck the pencil behind my ear.",
+                                                              "voice": "audio/voice/r11_13.mp3"
                                                             }
                                                           ]
                                                         }
@@ -29311,7 +29348,8 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "I tuck the pencil behind my ear."
+                                              "text": "I tuck the pencil behind my ear.",
+                                              "voice": "audio/voice/r11_13.mp3"
                                             }
                                           ]
                                         }
@@ -29518,12 +29556,14 @@
                                                                   "effects": [
                                                                     {
                                                                       "type": "message",
-                                                                      "text": "I read it twice. Three lines. Two years and one night."
+                                                                      "text": "I read it twice. Three lines. Two years and one night.",
+                                                                      "voice": "audio/voice/r11_14.mp3"
                                                                     }
                                                                   ]
                                                                 },
                                                                 {
-                                                                  "wait": 5.28,
+                                                                  "wait": 0.3,
+                                                                  "after_voice": true,
                                                                   "effects": [
                                                                     {
                                                                       "type": "show_dialogue",
@@ -29551,7 +29591,8 @@
                                                                           "then": [
                                                                             {
                                                                               "type": "message",
-                                                                              "text": "I tuck the pencil behind my ear."
+                                                                              "text": "I tuck the pencil behind my ear.",
+                                                                              "voice": "audio/voice/r11_13.mp3"
                                                                             }
                                                                           ]
                                                                         }
@@ -29598,7 +29639,8 @@
                                                           "then": [
                                                             {
                                                               "type": "message",
-                                                              "text": "I tuck the pencil behind my ear."
+                                                              "text": "I tuck the pencil behind my ear.",
+                                                              "voice": "audio/voice/r11_13.mp3"
                                                             }
                                                           ]
                                                         }
@@ -29739,12 +29781,14 @@
                                           "effects": [
                                             {
                                               "type": "message",
-                                              "text": "I read it twice. Three lines. Two years and one night."
+                                              "text": "I read it twice. Three lines. Two years and one night.",
+                                              "voice": "audio/voice/r11_14.mp3"
                                             }
                                           ]
                                         },
                                         {
-                                          "wait": 5.28,
+                                          "wait": 0.3,
+                                          "after_voice": true,
                                           "effects": [
                                             {
                                               "type": "show_dialogue",
@@ -29806,7 +29850,8 @@
                                                                           "then": [
                                                                             {
                                                                               "type": "message",
-                                                                              "text": "I tuck the pencil behind my ear."
+                                                                              "text": "I tuck the pencil behind my ear.",
+                                                                              "voice": "audio/voice/r11_13.mp3"
                                                                             }
                                                                           ]
                                                                         }
@@ -29939,7 +29984,8 @@
                                                   "then": [
                                                     {
                                                       "type": "message",
-                                                      "text": "I tuck the pencil behind my ear."
+                                                      "text": "I tuck the pencil behind my ear.",
+                                                      "voice": "audio/voice/r11_13.mp3"
                                                     }
                                                   ]
                                                 }
@@ -29986,7 +30032,8 @@
                                   "then": [
                                     {
                                       "type": "message",
-                                      "text": "I tuck the pencil behind my ear."
+                                      "text": "I tuck the pencil behind my ear.",
+                                      "voice": "audio/voice/r11_13.mp3"
                                     }
                                   ]
                                 }
@@ -30036,12 +30083,14 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I read it twice. Three lines. Two years and one night."
+                              "text": "I read it twice. Three lines. Two years and one night.",
+                              "voice": "audio/voice/r11_14.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 5.28,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "show_dialogue",
@@ -30135,7 +30184,8 @@
                                                                           "then": [
                                                                             {
                                                                               "type": "message",
-                                                                              "text": "I tuck the pencil behind my ear."
+                                                                              "text": "I tuck the pencil behind my ear.",
+                                                                              "voice": "audio/voice/r11_13.mp3"
                                                                             }
                                                                           ]
                                                                         }
@@ -30177,7 +30227,8 @@
                                                           "then": [
                                                             {
                                                               "type": "message",
-                                                              "text": "I tuck the pencil behind my ear."
+                                                              "text": "I tuck the pencil behind my ear.",
+                                                              "voice": "audio/voice/r11_13.mp3"
                                                             }
                                                           ]
                                                         }
@@ -30376,7 +30427,8 @@
                                                                           "then": [
                                                                             {
                                                                               "type": "message",
-                                                                              "text": "I tuck the pencil behind my ear."
+                                                                              "text": "I tuck the pencil behind my ear.",
+                                                                              "voice": "audio/voice/r11_13.mp3"
                                                                             }
                                                                           ]
                                                                         }
@@ -30509,7 +30561,8 @@
                                                   "then": [
                                                     {
                                                       "type": "message",
-                                                      "text": "I tuck the pencil behind my ear."
+                                                      "text": "I tuck the pencil behind my ear.",
+                                                      "voice": "audio/voice/r11_13.mp3"
                                                     }
                                                   ]
                                                 }
@@ -30551,7 +30604,8 @@
                                   "then": [
                                     {
                                       "type": "message",
-                                      "text": "I tuck the pencil behind my ear."
+                                      "text": "I tuck the pencil behind my ear.",
+                                      "voice": "audio/voice/r11_13.mp3"
                                     }
                                   ]
                                 }
@@ -35403,7 +35457,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished."
+              "text": "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished.",
+              "voice": "audio/voice/r11_15.mp3"
             }
           ]
         }
@@ -35435,7 +35490,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished."
+              "text": "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished.",
+              "voice": "audio/voice/r11_15.mp3"
             }
           ]
         },
@@ -35446,7 +35502,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A penlight against the sun? Birdie answers daylight. I need a mirror."
+              "text": "A penlight against the sun? Birdie answers daylight. I need a mirror.",
+              "voice": "audio/voice/r11_16.mp3"
             }
           ]
         },
@@ -40142,7 +40199,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "The roar swallows everything. I can't hear the flushing any more. I hope that's the valve."
+                      "text": "The roar swallows everything. I can't hear the flushing any more. I hope that's the valve.",
+                      "voice": "audio/voice/r11_18.mp3"
                     }
                   ]
                 }
@@ -47052,7 +47110,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying."
+              "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying.",
+              "voice": "audio/voice/r11_19.mp3"
             }
           ]
         },
@@ -47063,7 +47122,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying."
+              "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying.",
+              "voice": "audio/voice/r11_19.mp3"
             }
           ]
         },
@@ -47074,7 +47134,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wave a spork at Sergeant Kroll? I'd like to keep my teeth."
+              "text": "Wave a spork at Sergeant Kroll? I'd like to keep my teeth.",
+              "voice": "audio/voice/r11_20.mp3"
             }
           ]
         },
