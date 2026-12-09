@@ -18,7 +18,8 @@
  *   - flags read by conditions but never set and not initialised
  *   - unconditional hints placed after conditional ones (getHint returns the LAST match)
  *   - files in the scenario folder that nothing references (one summarised warning, plus one listing unused
- *     audio/voice/ clips); working files are not counted: raw/, source/, scripts/, art_refs/, refs/, edit_masks/,
+ *     audio/voice/ clips; a clip whose recorded words are 75% like an unvoiced line is reported as that line
+ *     "reworded", pair by pair: tools/lint/reworded.mjs); working files are not counted: raw/, source/, scripts/, art_refs/, refs/, edit_masks/,
  *     edit_raw/, edits/, design/, walkthrough/ and backup folders (tools/scenario-files.mjs → isWorkingFile).
  *     `node tools/pack-scenario.mjs <folder> --report --list` lists them all.
  *
@@ -31,7 +32,9 @@
  *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
  *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
  *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot, and (once a
- *     scenario uses look_range) small details with no look range, big things that inherit one, ignored ranges
+ *     scenario uses look_range) small details with no look range, big things that inherit one, ignored ranges, and
+ *     shadowed lines (tools/lint/shadowed.mjs): an interaction an earlier one always beats (first match wins) or a
+ *     hint a later one always beats (last match wins)
  *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge, unvoiced lines on the winning
  *     route of a voiced game (the soft-lock search's shortest win, replayed)
  *
@@ -55,6 +58,7 @@ import { spawnSync } from 'child_process';
 import { unusedAssets } from './scenario-files.mjs';
 import { lint } from './lint/index.mjs';
 import * as passwordLint from './lint/passwords.mjs';
+import * as reworded from './lint/reworded.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
 
 const args = process.argv.slice(2);
@@ -885,7 +889,13 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
   const first = (l, n) => l.slice(0, n).join(', ') + (l.length > n ? `, … ${l.length - n} more` : '');
   if (other.length) warnings.push(`${other.length} file(s) in the folder that scenario.json never references (unused or retired art and sound; ` +
     `move keepers into a raw/, source/ or *_backup/ folder, delete the rest): ${first(other, 5)}. All of them: node tools/pack-scenario.mjs ${dir}${prefix ? ` --views ${prefix}` : ""} --report --list`);
-  if (voice.length) warnings.push(`${voice.length} voice clip(s) in audio/voice/ that no line uses (a line whose text changed lost its clip, or a retired take): ${first(voice, 15)}`);
+  // a clip whose recorded words are close to a line that now has no voice: that line was reworded (say so, pair by pair)
+  let vmap = {};
+  try { vmap = JSON.parse(readFileSync(join(dir, 'audio', 'voice', 'voices.json'), 'utf8')); } catch { /* no map: nothing to pair */ }
+  const paired = reworded.pairs(s, vmap, voice);
+  for (const p of paired) warnings.push(reworded.say(p));
+  const lone = voice.filter((c) => !paired.some((p) => p.clip === c));
+  if (lone.length) warnings.push(`${lone.length} voice clip(s) in audio/voice/ that no line uses (a retired take, or a line reworded beyond recognition): ${first(lone, 15)}`);
 }
 
 // the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning

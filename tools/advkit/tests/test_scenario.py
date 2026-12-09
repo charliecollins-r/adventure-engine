@@ -308,3 +308,30 @@ class OneHero(unittest.TestCase):
                                               {"then": [DELAY(1, pose("cat_jump", 1))]}]}]}
         self.assertEqual(bare_poses(tree, "gus_"), ["gus_a"])
         self.assertEqual(bare_poses(tree), ["gus_a", "cat_jump"])
+
+
+class AnswersLike(unittest.TestCase):
+    def test_copies_the_object_already_answers_are_left_out(self):
+        own = [I("look", M("Dunleavy, rested."), [F("bribed")]),
+               I("look", M("Dunleavy, on his phone."), [F("knows_debt"), NF("bribed")])]
+        bars = [I("look", M("Pay somebody off?"), [ALL(F("bribed", "true"))]),   # the same as own #0: dead
+                I("look", M("Rested and smug."), [F("bribed"), F("night")]),        # a superset of own #0: dead
+                I("look", M("Bars."), [ANY(F("bribed"), F("night"))]),             # any_of is opaque: kept
+                I("hand", M("Done?")),
+                I("hand", M("Done, I said.")),                                    # after an unconditional hand: dead
+                I("use_item", M("Soap?"), item="soap"),
+                I("use_item", M("A mirror?"), item="mirror")]
+        out = answers_like(own, bars)
+        said = [i["then"][0]["text"] for i in out]
+        self.assertEqual(said, ["Dunleavy, rested.", "Dunleavy, on his phone.", "Bars.", "Done?", "Soap?", "A mirror?"])
+        out[3]["then"][0]["text"] = "changed"
+        self.assertEqual(bars[3]["then"][0]["text"], "Done?")   # deep copies
+
+    def test_shadows_and_drop_shadowed(self):
+        self.assertTrue(shadows(I("look", M("a")), I("look", M("b"), [F("x")])))
+        self.assertFalse(shadows(I("look", M("a"), [F("x")]), I("look", M("b"))))
+        self.assertFalse(shadows(I("look", M("a")), I("talk", M("b"))))
+        self.assertTrue(shadows({"verb": "look", "when": [{"type": "flag_is", "flag": "x"}]}, I("look", M("b"), [F("x")])))
+        self.assertFalse(shadows(I("use_item", M("a"), item="p"), I("use_item", M("b"), item="q")))
+        its = [I("look", M("a"), [F("x")]), I("look", M("b"), [F("x")]), I("look", M("c"))]
+        self.assertEqual([i["then"][0]["text"] for i in drop_shadowed(its)], ["a", "c"])

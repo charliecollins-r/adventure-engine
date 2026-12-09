@@ -232,6 +232,24 @@ class Report(unittest.TestCase):
             self.assertIn("payoff lines not voiced", out.stdout)
             self.assertIn("[scores] It clicks open!", out.stdout)
 
+    def test_an_unused_clip_pairs_with_its_reworded_line(self):
+        old = "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate."
+        new = "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left a valve wheel."
+        vmap = {old: "audio/voice/hole.mp3", "Tank nods. We're square.": "audio/voice/retired.mp3"}
+        scn = {"objects": [{"interactions": [{"verb": "look", "then": [M(new), M("Cornbread. Fair trade.")]}]}]}
+        r = voice.report(scn, vmap)
+        self.assertEqual(r["unused"], ["audio/voice/hole.mp3", "audio/voice/retired.mp3"])
+        self.assertEqual([(p["clip"], p["now"]) for p in r["rewordings"]], [("audio/voice/hole.mp3", new)])
+        self.assertGreaterEqual(r["rewordings"][0]["ratio"], 0.75)
+        lines = []
+        voice.print_report(r, log=lines.append)
+        said = "\n".join(lines)
+        self.assertIn('reworded: "…tunnel. Sweating pipes. To the left, an old iron gate."', said)
+        self.assertIn("(clip audio/voice/hole.mp3) is now", said)
+        self.assertIn("revert the words, split the new words into their own line, or re-record", said)
+        self.assertIn("unused clip: audio/voice/retired.mp3", said)       # nothing like it: a retired take
+        self.assertNotIn("unused clip: audio/voice/hole.mp3", said)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -26,7 +26,7 @@ __all__ = [
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
+    "I", "U", "same_as", "answers_like", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "design_prompt", "check_painted_keypad", "check_painted_hotspots",
@@ -486,6 +486,53 @@ def same_as(interaction, *verbs):
         c = copy.deepcopy(interaction)
         c["verb"] = v
         out.append(c)
+    return out
+
+def _atoms(conditions, out=None):
+    """The atoms of an AND-list of conditions, as canonical JSON: all_of opened, flag_is/flag_not with no value read
+    as "true" (as the engine does); any other condition (any_of, negations, ...) is one opaque atom."""
+    out = set() if out is None else out
+    for c in conditions or []:
+        if not isinstance(c, dict):
+            continue
+        if c.get("type") == "all_of":
+            _atoms(c.get("conditions"), out)
+        elif c.get("type") in ("flag_is", "flag_not"):
+            out.add(json.dumps({**c, "value": c.get("value", "true")}, sort_keys=True))
+        else:
+            out.add(json.dumps(c, sort_keys=True))
+    return out
+
+def shadows(earlier, later):
+    """True when interaction `earlier`, listed before `later`, always wins over it: the same verb (and item, for
+    use_item) and conditions that hold whenever `later`'s do (its atoms are a subset). The engine runs the FIRST
+    match, so `later` never runs. The validator's shadowed lint (tools/lint/shadowed.mjs) uses the same rule."""
+    if earlier.get("verb") != later.get("verb"):
+        return False
+    if later.get("verb") == "use_item" and earlier.get("item") != later.get("item"):
+        return False
+    return _atoms(earlier.get("when")) <= _atoms(later.get("when"))
+
+def drop_shadowed(interactions):
+    """The interactions without the ones an earlier one always wins over (they could never run)."""
+    keep = []
+    for it in interactions:
+        if not any(shadows(k, it) for k in keep):
+            keep.append(it)
+    return keep
+
+def answers_like(own, copied):
+    """An object's own interactions, then deep copies of another thing's (a person standing at the bars answers
+    Hand and Talk like the bars), leaving out every copy the object's own (or an earlier copy) always wins over: a
+    copied Look [bribed] after the object's own Look [bribed] would never run, and the validator would warn.
+
+        obj("shower_kroll", ..., answers_like([I("look", M("Kroll, tapping his baton."), [F("knows_debt")])],
+                                              byid["shower_bars"]["interactions"]))
+    """
+    out = list(own)
+    for c in copied:
+        if not any(shadows(k, c) for k in out):
+            out.append(copy.deepcopy(c))
     return out
 
 NAV_COLOR = "rgba(100,150,255,0.30)"

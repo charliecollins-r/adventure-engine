@@ -14,6 +14,8 @@ import * as fairHunt from '../lint/fair-hunt.mjs';
 import * as reveals from '../lint/reveals.mjs';
 import * as poseFit from '../lint/pose-fit.mjs';
 import { lint } from '../lint/index.mjs';
+import * as shadowed from '../lint/shadowed.mjs';
+import * as reworded from '../lint/reworded.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -836,4 +838,73 @@ test('frame_sounds and pose step sounds: a frame the sheet has, a sound that exi
   assert.match(r.stdout, /play_pose on unknown object "ghost"/);
   assert.match(r.stdout, /play_pose step "peek" sound "nope\.mp3" is neither/);
   assert.doesNotMatch(r.stdout, /sound "mrrp"/);
+});
+
+test('shadowed: a later interaction the first match always beats, an earlier hint the last match always beats', () => {
+  const msg = (text) => [{ type: 'message', text }];
+  const F = (flag, value) => ({ type: 'flag_is', flag, ...(value ? { value } : {}) });
+  const sc = clone(BASE);
+  sc.objects.push(obj('guard', [
+    { verb: 'look', when: [F('bribed')], then: msg('He looks rested.') },
+    { verb: 'look', when: [{ type: 'flag_not', flag: 'bribed' }], then: msg('He glares.') },
+    // the same conditions, written another way (all_of, an explicit "true", keys in another order): dead
+    { verb: 'look', when: [{ type: 'all_of', conditions: [{ value: 'true', flag: 'bribed', type: 'flag_is' }] }], then: msg('Pay somebody off?') },
+    // a superset of #0: dead too
+    { verb: 'look', when: [F('bribed'), F('night')], then: msg('Asleep on his feet.') },
+    // any_of and negations are opaque atoms: not proven dead, so no warning (no false positives)
+    { verb: 'look', when: [{ type: 'any_of', conditions: [F('bribed'), F('night')] }], then: msg('Either way.') },
+    { verb: 'look', when: [], then: msg('A guard.') },
+    // another verb, another item: never shadowed by a look or by another item's use
+    { verb: 'talk', when: [F('bribed')], then: msg('Hey.') },
+    { verb: 'use_item', item: 'coin', when: [], then: msg('He pockets it.') },
+    { verb: 'use_item', item: 'cake', when: [F('bribed')], then: msg('He eats it.') },
+    { verb: 'use_item', item: 'coin', when: [F('night')], then: msg('Again?') },
+  ]));
+  sc.views[0].objects.push('guard');
+  sc.views[0].hints = [
+    { text: 'Look around.', when: [] },
+    { text: 'Pay the guard.', when: [F('met'), F('broke')] },   // the later #3 holds whenever this does: never shown
+    { text: 'Night falls.', when: [{ type: 'any_of', conditions: [F('met'), F('night')] }] },
+    { text: 'Find money.', when: [F('met')] },
+  ];
+  const w = shadowed.check(sc);
+  assert.equal(w.length, 4, w.join('\n'));
+  assert.ok(has(w, /guard look #2 \("Pay somebody off\?"\) never runs: #0 above it has the same conditions \(bribed\)/));
+  assert.ok(has(w, /guard look #3 .*#0 above it \(when bribed\) matches whenever it does \(when bribed & night\)/));
+  assert.ok(has(w, /guard use_item coin #9 .*never runs: #7 above it \(when always\)/));
+  assert.ok(has(w, /view hall hint #1 \("Pay the guard\."\) is never shown: the later hint #3 \(when met\)/));
+  assert.ok(!has(w, /look #4|look #5|talk|cake|hint #0|hint #2/));
+  // the validator runs it (warnings)
+  assert.ok(has(lint(sc), /^shadowed: guard look #2/));
+  // atoms: all_of opened, no value reads as "true", key order ignored
+  assert.deepEqual([...shadowed.atoms([{ type: 'all_of', conditions: [F('a'), { flag: 'b', type: 'flag_not' }] }])],
+    [...shadowed.atoms([{ type: 'flag_is', flag: 'a', value: 'true' }, { type: 'flag_not', value: 'true', flag: 'b' }])]);
+});
+
+test('reworded: an unused clip is paired with the unvoiced line it was recorded for (difflib ratio, as Python)', () => {
+  // the same numbers Python's difflib.SequenceMatcher(None, a, b).ratio() gives (autojunk on a long b included)
+  assert.equal(reworded.ratio('abcd', 'bcde'), 0.75);
+  assert.equal(reworded.ratio('', ''), 1);
+  assert.equal(reworded.ratio('private Thread currentThread;', 'private volatile Thread currentThread;').toFixed(6), '0.865672');
+  const long = 'a b '.repeat(60), long2 = 'a b '.repeat(30) + 'x' + 'a b '.repeat(30);
+  assert.equal(reworded.ratio(long, long2).toFixed(6), '0.498960');   // difflib's own answer: popular characters never start a match
+
+  const d = mkdtempSync(join(tmpdir(), 'reworded-'));
+  const old = "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate.";
+  const now = "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left a valve wheel.";
+  const sc = clone(BASE);
+  sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'look', when: [], then: [{ type: 'message', text: now }] }];
+  const vdir = join(d, 'audio', 'voice');
+  spawnSync('mkdir', ['-p', vdir]);
+  writeFileSync(join(vdir, 'hole.mp3'), '');
+  writeFileSync(join(vdir, 'retired.mp3'), '');
+  writeFileSync(join(vdir, 'voices.json'), JSON.stringify({ [old]: 'audio/voice/hole.mp3', 'Tank nods.': 'audio/voice/retired.mp3' }));
+  const p = reworded.pairs(sc, { [old]: 'audio/voice/hole.mp3' }, ['audio/voice/hole.mp3']);
+  assert.equal(p.length, 1);
+  assert.equal(p[0].now, now);
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  assert.match(r.stdout, /reworded: "…tunnel\. Sweating pipes\. To the left, an old iron gate\." \(clip audio\/voice\/hole\.mp3\) is now "…tunnel\. Sweating pipes, and up on the left a valve wheel\." \(\d+% alike\): revert the words, split the new words into their own line, or re-record/);
+  assert.match(r.stdout, /1 voice clip\(s\) in audio\/voice\/ that no line uses .*retired\.mp3/);
+  assert.doesNotMatch(r.stdout, /no line uses[^\n]*hole\.mp3/);
 });

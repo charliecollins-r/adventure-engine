@@ -32,7 +32,9 @@ lines; `chain_all(scenario)` is the same pass with Blackmarsh's conversation rul
 sounds and staging wait, so leaving the room mid-talk drops words, never a flag or an item.
 
 Checks (`report`): which lines are voiced, which are not, which `voice` now points at a clip recorded for other words
-(a reworded line), and which clips no line uses. A scenario's `make.py check` prints it.
+(a reworded line), and which clips no line uses; an unused clip whose recorded words are 75% like a line that now
+has no voice is reported as that line reworded (`rewordings`), so the two halves of one edit read as one. A scenario's
+`make.py check` prints it.
 
 CLI (from a scenario folder):  python3 <path to tools>/advkit/voice.py scripts/voice_takes.json [--force]
                                python3 <path to tools>/advkit/voice.py --report scenario.json [--views p] [--exclude p[,p]]
@@ -42,6 +44,7 @@ CLI (from a scenario folder):  python3 <path to tools>/advkit/voice.py scripts/v
                                the lines' own voice fields, for a scenario that never kept one)
 Needs ffmpeg (install, master, seconds).
 """
+import difflib
 import json
 import os
 import re
@@ -668,7 +671,66 @@ def report(scenario, voices):
             if text in voices:
                 could.append({"text": text, "voice": voices[text]})
     unused = sorted(c for c in by_clip if c not in used)
-    return {"voiced": voiced, "unvoiced": unvoiced, "reworded": reworded, "could_attach": could, "unused": unused}
+    return {"voiced": voiced, "unvoiced": unvoiced, "reworded": reworded, "could_attach": could, "unused": unused,
+            "rewordings": rewordings(scenario, voices, unused)}
+
+
+REWORDED_RATIO = 0.75
+
+
+def _norm(t):
+    return re.sub(r"\s+", " ", str(t).replace("\u201c", '"').replace("\u201d", '"')
+                  .replace("\u2018", "'").replace("\u2019", "'")).strip()
+
+
+def rewordings(scenario, voices, unused, min_ratio=REWORDED_RATIO):
+    """For each unused clip, the unvoiced line it was most likely recorded for: a line reworded after recording loses
+    its clip (voices attach by exact text), so its clip goes unused and the line goes silent. Pairs a clip's recorded
+    words (voices.json) with the closest unvoiced line by difflib ratio (at least `min_ratio`). Returns
+    [{"clip", "recorded", "now", "ratio"}]. The validator does the same (tools/lint/reworded.mjs)."""
+    by_clip = {}
+    for text, clip in voices.items():
+        by_clip.setdefault(clip, []).append(text)
+    lines, seen = [], set()
+    for tk, vk, n in _lines(scenario, []):
+        t = n.get(tk)
+        if isinstance(t, str) and not n.get(vk) and t not in seen:
+            seen.add(t)
+            lines.append((t, _norm(t)))
+    out = []
+    for clip in unused:
+        best = None
+        for rec in by_clip.get(clip, []):
+            r = _norm(rec)
+            for t, nt in lines:
+                if 2 * min(len(r), len(nt)) / ((len(r) + len(nt)) or 1) < min_ratio:
+                    continue
+                q = difflib.SequenceMatcher(None, r, nt).ratio()
+                if q >= min_ratio and (best is None or q > best["ratio"]):
+                    best = {"clip": clip, "recorded": rec, "now": t, "ratio": q}
+        if best:
+            out.append(best)
+    return out
+
+
+def _around(a, b, n=90):
+    """Both texts from a little before where they first differ (a shared opening shown as "…"), at most n long."""
+    k = 0
+    while k < len(a) and k < len(b) and a[k] == b[k]:
+        k += 1
+    start = a.rfind(" ", 0, k - 20) + 1 if k > 30 else 0
+
+    def cut(t):
+        x = ("…" if start else "") + t[start:]
+        return x[:n - 1] + "…" if len(x) > n else x
+    return cut(a), cut(b)
+
+
+def say_reworded(p):
+    """The line --report (and the validator) prints for a rewording."""
+    was, now = _around(p["recorded"], p["now"])
+    return (f"reworded: \"{was}\" (clip {p['clip']}) is now \"{now}\" ({round(p['ratio'] * 100)}% alike): "
+            f"revert the words, split the new words into their own line, or re-record")
 
 
 def map_from_scenario(scenario):
@@ -799,8 +861,12 @@ def print_report(r, log=print):
         f"{len(r['could_attach'])} could be attached, {len(r['unused'])} clips unused")
     for x in r["reworded"]:
         log(f"  reworded: \"{x['text'][:70]}\" plays {x['voice']} (recorded as \"{x['recorded'][:50]}\")")
+    paired = {p["clip"] for p in r.get("rewordings", [])}
+    for p in r.get("rewordings", []):
+        log(f"  {say_reworded(p)}")
     for c in r["unused"]:
-        log(f"  unused clip: {c}")
+        if c not in paired:
+            log(f"  unused clip: {c}")
 
 
 def main(argv):
@@ -835,7 +901,8 @@ def main(argv):
         prefix, exclude = opt("--views") or "", opt("--exclude")
         r = report(scoped(scn, prefix, exclude), voices)
         if prefix or exclude:
-            r["unused"] = report(scn, voices)["unused"]   # a clip is unused only if no line anywhere plays it
+            full = report(scn, voices)   # a clip is unused only if no line anywhere plays it
+            r["unused"], r["rewordings"] = full["unused"], full["rewordings"]
             print(f"scope: views {prefix or ''}*{f', not {exclude}*' if exclude else ''} (their objects, hints, entry lines and events)")
         print_report(r)
         if "--payoff" in argv:
