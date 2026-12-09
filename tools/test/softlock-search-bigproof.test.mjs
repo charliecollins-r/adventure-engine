@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Tests for the softlock-search.mjs options that make a big game's proof fit an agent's run: --cache (a segment whose
- * logic fingerprint matches a past exhaustive pass is skipped), --time-budget (a clean partial report), --profile and
+ * logic fingerprint matches a past exhaustive pass is skipped; --cache-status reads it without searching), --time-budget (a clean partial report), --profile and
  * --compare (which variables make the states), --emit-skip (a setting.dev_skip entry from a goal) and --emit-route
  * (the shortest route as tools/playthrough route.json steps).
  *
@@ -62,6 +62,26 @@ test('--cache: a rerun skips proven segments; new words and positions keep the f
   assert.ok(rows(d.out).every((x) => x.result === 'ok'));
   const kept = JSON.parse(readFileSync(cache, 'utf8'));
   assert.equal(Object.keys(kept.segments).length, 2, 'a segment\'s older pass is replaced, not kept');
+});
+
+test('--cache-status: proven (date) or STALE per segment, nothing searched, the cache untouched', () => {
+  const cache = tmpFile('cache.json');
+  const none = run(vaultGame(), '--milestones', '--cache', cache, '--cache-status');
+  assert.equal(none.code, 0, none.out + none.err);
+  assert.match(none.out, /\[1\] the start → 0: key: STALE \(never proven\)/);
+  assert.match(none.out, /^proof status: 0 of 2 segments proven, 2 stale/m);
+  assert.ok(!existsSync(cache), 'a status run writes no cache');
+  run(vaultGame(), '--milestones', '--cache', cache);
+  const before = readFileSync(cache, 'utf8');
+  const ok = run(vaultGame({ words: ' Reworded.' }), '--milestones', '--cache', cache, '--cache-status');
+  assert.match(ok.out, /\[2\] 0: key → win: proven \(\d{4}-\d\d-\d\d, [\d,]+ states\)/);
+  assert.match(ok.out, /^proof status: 2 of 2 segments proven \(\d{4}-\d\d-\d\d\)$/m);
+  assert.doesNotMatch(ok.out, /\| 1 +\|/, 'no table: nothing was searched');
+  const stale = run(vaultGame({ extraLever: true }), '--milestones', '--cache', cache, '--cache-status');
+  assert.match(stale.out, /STALE \(logic changed since its last pass\)/);
+  assert.match(stale.out, /0 of 2 segments proven, 2 stale/);
+  assert.equal(readFileSync(cache, 'utf8'), before);
+  assert.equal(run(vaultGame(), '--goal', 'win', '--cache-status').code, 2, '--cache-status needs --milestones and --cache');
 });
 
 test('--cache: a changed shortcut only re-proves the segments it starts or ends', () => {

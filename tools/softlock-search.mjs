@@ -70,6 +70,10 @@
  *                      options that change what is proved (--views, --exclude, --ignore-meters, --fair-keypads, --clue;
  *                      with --fair-keypads the words count too: the clue guess reads them). A miss says which part
  *                      changed. Not used with --hint-trail (the trail needs the run).
+ *   --cache-status     With --milestones --cache: fingerprint each segment only (no search) and print "proven (date)" or
+ *                      "STALE (what changed)" per segment and a one-line "proof status: N of M segments proven" (exit 0;
+ *                      --summary-json gets { status: [...] }). Note that this tool's own source is in the fingerprint:
+ *                      editing softlock-search.mjs makes every segment stale.
  *   --time-budget <s>  Stop a search cleanly <s> seconds after the tool starts (per segment with --milestones): the
  *                      report is a lower bound like a capped run's ("OUT OF TIME"), and --summary-json gets the stats
  *                      (states, expanded, frontier, layers, states per second). --milestones exits 3 when a segment ran
@@ -196,6 +200,8 @@ if (args.includes('--resume')) {
   process.exit(2);
 }
 if (cacheFile && !milestonesMode) { console.error('--cache works with --milestones (it skips proven segments)'); process.exit(2); }
+const cacheStatus = args.includes('--cache-status');
+if (cacheStatus && !(milestonesMode && cacheFile)) { console.error('--cache-status goes with --milestones and --cache <file> (it reads which segments that file holds proven)'); process.exit(2); }
 if (emitSkipLabel && (milestonesMode || goalExpr === 'win')) { console.error('--emit-skip needs one search with a state goal (flag:, state:, item:, view:, skip:): a win ends the game, so it has no state to set up'); process.exit(2); }
 if (emitRouteFile && milestonesMode) { console.error('--emit-route works on one search (give --goal, and --from-dev-skip for a later start)'); process.exit(2); }
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -2065,6 +2071,18 @@ async function runMilestones() {
       if (last?.parts) s.miss = Object.keys(s.parts).filter((p) => last.parts[p] !== s.parts[p]);
     }
     if (hintTrail) console.log('--cache: not used with --hint-trail (every trail needs its search, and the trail enters keypad codes only after their clues, a different proof)');
+  }
+  // --cache-status: fingerprint each segment, say proven (date) or stale, search nothing
+  if (cacheStatus) {
+    for (const [k, s] of segs.entries()) {
+      const why = s.miss ? (s.miss.length ? `${s.miss.join(', ')} changed since its last pass` : 'its last pass did not finish clean') : 'never proven';
+      console.log(`  [${k + 1}] ${s.label}: ${s.cached ? `proven (${String(s.cached.proved).slice(0, 10)}, ${Number(s.cached.result?.states ?? 0).toLocaleString()} states)` : `STALE (${why})`}`);
+    }
+    const stale = segs.filter((s) => !s.cached).length;
+    const dates = segs.filter((s) => s.cached).map((s) => String(s.cached.proved).slice(0, 10)).sort();
+    console.log(`proof status: ${segs.length - stale} of ${segs.length} segments proven${dates.length ? ` (${dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}`})` : ''}${stale ? `, ${stale} stale: run the proof (--milestones --cache without --cache-status)` : ''}`);
+    if (summaryJson) writeFileSync(summaryJson, JSON.stringify({ status: segs.map((s) => ({ label: s.label, proven: !!s.cached, proved: s.cached?.proved ?? null, changed: s.miss ?? null })) }));
+    return;
   }
   const todo = segs.filter((s) => !s.cached);
   console.log(`${segs.length} segments${cache ? ` (${segs.length - todo.length} cached)` : ''}, ${jobs} at a time${process.execArgv.length ? ' (node ' + process.execArgv.join(' ') + ')' : ''}\n`);
