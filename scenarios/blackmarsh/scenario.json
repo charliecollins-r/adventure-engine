@@ -1331,6 +1331,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "morning"
           },
@@ -1390,6 +1395,11 @@
           {
             "type": "flag_is",
             "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
             "value": "true"
           },
           {
@@ -1457,6 +1467,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "morning"
           },
@@ -1478,6 +1493,11 @@
           {
             "type": "flag_is",
             "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
             "value": "true"
           },
           {
@@ -1507,6 +1527,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "morning"
           },
@@ -1527,6 +1552,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "morning"
           },
@@ -1543,6 +1573,11 @@
           {
             "type": "flag_is",
             "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
             "value": "true"
           },
           {
@@ -1577,6 +1612,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "evening"
           },
@@ -1602,6 +1642,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "evening"
           },
@@ -1618,6 +1663,11 @@
           {
             "type": "flag_is",
             "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
             "value": "true"
           },
           {
@@ -1642,6 +1692,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "night"
           },
@@ -1658,6 +1713,11 @@
           {
             "type": "flag_is",
             "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
             "value": "true"
           },
           {
@@ -1682,6 +1742,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "evening"
           }
@@ -1697,6 +1762,11 @@
           },
           {
             "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
             "flag": "time",
             "value": "night"
           }
@@ -1707,6 +1777,3286 @@
         "when": [
           {
             "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          },
+          {
+            "type": "flag_not",
+            "flag": "ate_chow",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: showers · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: yard · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ],
+        "text": "Day {flag:day} · Night · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          },
+          {
+            "type": "flag_not",
+            "flag": "ate_chow",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          },
+          {
+            "type": "flag_not",
+            "flag": "ate_chow",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          },
+          {
+            "type": "flag_not",
+            "flag": "ate_chow",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          },
+          {
+            "type": "flag_not",
+            "flag": "ate_chow",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: showers · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: yard · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ],
+        "text": "Day {flag:day} · Night · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          },
+          {
+            "type": "flag_not",
+            "flag": "ate_chow",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: showers · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: yard · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ],
+        "text": "Day {flag:day} · Night · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
             "flag": "reply_read",
             "value": "true"
           },
@@ -1764,7 +5114,7 @@
             "value": "true"
           }
         ],
-        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · A mirror from the showers"
       },
       {
         "when": [
@@ -1827,7 +5177,7 @@
             "value": "true"
           }
         ],
-        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · A mirror from the showers"
       },
       {
         "when": [
@@ -1852,7 +5202,7 @@
             "value": "true"
           }
         ],
-        "text": "Day {flag:day} · Morning · Yard day: knock to go out · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · A mirror from the showers"
       },
       {
         "when": [
@@ -1877,7 +5227,7 @@
             "value": "true"
           }
         ],
-        "text": "Day {flag:day} · Morning · Shower day: knock to go out · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · A mirror from the showers"
       },
       {
         "when": [
@@ -1897,7 +5247,7 @@
             "value": "yard"
           }
         ],
-        "text": "Day {flag:day} · Morning · Yard day · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Yard day · A mirror from the showers"
       },
       {
         "when": [
@@ -1917,7 +5267,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Morning · Shower day · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Morning · Shower day · A mirror from the showers"
       },
       {
         "when": [
@@ -1947,7 +5297,7 @@
             "value": "true"
           }
         ],
-        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · A mirror from the showers"
       },
       {
         "when": [
@@ -1972,7 +5322,7 @@
             "value": "0"
           }
         ],
-        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · A mirror from the showers"
       },
       {
         "when": [
@@ -1992,7 +5342,7 @@
             "value": "yard"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · A mirror from the showers"
       },
       {
         "when": [
@@ -2012,7 +5362,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · A mirror from the showers"
       },
       {
         "when": [
@@ -2032,7 +5382,7 @@
             "value": "yard"
           }
         ],
-        "text": "Day {flag:day} · Night · Tomorrow: showers · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Night · Tomorrow: showers · A mirror from the showers"
       },
       {
         "when": [
@@ -2052,7 +5402,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Night · Tomorrow: yard · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Night · Tomorrow: yard · A mirror from the showers"
       },
       {
         "when": [
@@ -2067,7 +5417,7 @@
             "value": "evening"
           }
         ],
-        "text": "Day {flag:day} · Evening · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Evening · A mirror from the showers"
       },
       {
         "when": [
@@ -2082,7 +5432,7 @@
             "value": "night"
           }
         ],
-        "text": "Day {flag:day} · Night · A mirror, and Dunleavy looking away"
+        "text": "Day {flag:day} · Night · A mirror from the showers"
       },
       {
         "when": [
@@ -3607,6 +6957,317 @@
           }
         ],
         "text": "Day {flag:day} · Night · A line under the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: Dunleavy's at the door · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "shoes_paying",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: Dunleavy's at the door · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day: knock to go out · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_not",
+            "flag": "went_out",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day: knock to go out · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Yard day · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Morning · Shower day · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          },
+          {
+            "type": "flag_not",
+            "flag": "ate_chow",
+            "value": "true"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: knock, {flag:chow_left} left · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Chow: {flag:chow_left} left · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: showers · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tomorrow: yard · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: showers · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Tomorrow: yard · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ],
+        "text": "Day {flag:day} · Night · Who's coughing next door?"
       },
       {
         "when": [
@@ -24575,12 +28236,57 @@
               "prompt": "124:7:7. Only the Psalms run to 124. Verse 7: \"Our soul is escaped as a bird out of the snare of the fowlers.\" The seventh word is...",
               "choices": [
                 {
+                  "label": "\"Our\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Our: that's one. I count again, on my fingers this time."
+                    }
+                  ]
+                },
+                {
+                  "label": "\"soul\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Our, soul: that's two. I count again, on my fingers this time."
+                    }
+                  ]
+                },
+                {
+                  "label": "\"is\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Our, soul, is: that's three. I count again, on my fingers this time."
+                    }
+                  ]
+                },
+                {
                   "label": "\"escaped\"",
                   "then": [
                     {
                       "type": "message",
                       "text": "Our, soul, is, escaped: that's four. I count again, on my fingers this time.",
                       "voice": "audio/voice/c_bible_4.mp3"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"as\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Our, soul, is, escaped, as: that's five. I count again, on my fingers this time."
+                    }
+                  ]
+                },
+                {
+                  "label": "\"a\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Our, soul, is, escaped, as, a: six. So close. I count again, on my fingers this time."
                     }
                   ]
                 },
@@ -24667,6 +28373,24 @@
                   ]
                 },
                 {
+                  "label": "\"out\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Out's the eighth. One too far. I count again, on my fingers this time."
+                    }
+                  ]
+                },
+                {
+                  "label": "\"of\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Of is the ninth. Too far. I count again, on my fingers this time."
+                    }
+                  ]
+                },
+                {
                   "label": "\"snare\"",
                   "then": [
                     {
@@ -24710,8 +28434,27 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "Genesis 1:3, underlined. The seventh word is...",
+              "prompt": "Genesis 1:3, underlined: \"And God said, Let there be light: and there was light.\" The seventh word is...",
               "choices": [
+                {
+                  "label": "\"And\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "And: that's one. Seven's a lot further. Again."
+                    }
+                  ]
+                },
+                {
+                  "label": "\"God\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "God's the second word. Even He comes before seven. Again.",
+                      "voice": "audio/voice/c_bible_14.mp3"
+                    }
+                  ]
+                },
                 {
                   "label": "\"said\"",
                   "then": [
@@ -24723,12 +28466,30 @@
                   ]
                 },
                 {
+                  "label": "\"Let\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Let's the fourth. Three more. Again."
+                    }
+                  ]
+                },
+                {
                   "label": "\"there\"",
                   "then": [
                     {
                       "type": "message",
                       "text": "Close. There's a 'there' at five. Seven's further. Again.",
                       "voice": "audio/voice/c_bible_9.mp3"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"be\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Be is six. One more. Again."
                     }
                   ]
                 },
@@ -24782,16 +28543,6 @@
                         }
                       ],
                       "in_view": true
-                    }
-                  ]
-                },
-                {
-                  "label": "\"God\"",
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "God's the second word. Even He comes before seven. Again.",
-                      "voice": "audio/voice/c_bible_14.mp3"
                     }
                   ]
                 }
@@ -30093,6 +33844,17 @@
               "voice": "audio/voice/y3_049.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "butter_foil",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished."
+            }
+          ]
         }
       ]
     },
@@ -30115,6 +33877,28 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "use_item",
+          "item": "butter_foil",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "penlight",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A penlight against the sun? Birdie answers daylight. I need a mirror."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -41691,6 +45475,39 @@
           ]
         },
         {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Wave a spork at Sergeant Kroll? I'd like to keep my teeth."
+            }
+          ]
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -42100,49 +45917,6 @@
                   ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "stamp_book",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "With Kroll standing right beside him? Not a chance.",
-              "voice": "audio/voice/s3_082.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "ruiz_marker",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "With Kroll standing right beside him? Not a chance.",
-              "voice": "audio/voice/s3_082.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "spork",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I jam the handle between two bars and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
-            },
-            {
-              "type": "remove_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "bent_spork"
             }
           ]
         },

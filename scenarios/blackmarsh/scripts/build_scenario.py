@@ -685,18 +685,28 @@ KITE_TEXT = "\"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY, AND WHEN THE GUARD DO
 REPLY_TEXT = "\"BIRDIE WATCHES EVERY YARD DAY. HE ANSWERS LIGHT WITH LIGHT.\""
 
 def decode_kite():
+    """Every word of the verse up to the ninth is a choice (the panel's round 11: a guess is a long shot, a count
+    is sure), plus the recorded "snare"; a wrong count is free: he counts again."""
     recount = "I count again, on my fingers this time."
+    wrong = {"Our": f"Our: that's one. {recount}", "soul": f"Our, soul: that's two. {recount}",
+             "is": f"Our, soul, is: that's three. {recount}", "escaped": f"Our, soul, is, escaped: that's four. {recount}",
+             "as": f"Our, soul, is, escaped, as: that's five. {recount}", "a": f"Our, soul, is, escaped, as, a: six. So close. {recount}",
+             "out": f"Out's the eighth. One too far. {recount}", "of": f"Of is the ninth. Too far. {recount}"}
+    def miss(word):
+        return CH(f"\"{word}\"", [M(wrong[word])])
     return DLG("124:7:7. Only the Psalms run to 124. Verse 7: \"Our soul is escaped as a bird out of the snare of the fowlers.\" The seventh word is...", [
-        CH("\"escaped\"", [M(f"Our, soul, is, escaped: that's four. {recount}")]),
+        *map(miss, ("Our", "soul", "is", "escaped", "as", "a")),
         CH("\"bird\"", [M("Bird. Then the next group, and the next, each verse with Preacher's faint pencil line under it. Twenty minutes of counting, and the kite reads:"),
                         M(KITE_TEXT, journal=True),
                         M("A bird that flies on cue isn't a bird: somebody outside has a toy. The watcher's a camera, I'd bet. The guard's a guard. And Preacher has a plan."),
                         IF([HAS("pencil_stub")], [M("And I've got a pencil.")], [M("I have a pencil problem.")]),
                         SF("kite_read"), SCORE("kite_read", 2)]),
+        *map(miss, ("out", "of")),
         CH("\"snare\"", [M(f"Snare's way past seven. {recount}")]),
     ])
 
-GENESIS_VERSE = "Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\""
+GENESIS_TEXT = "And God said, Let there be light: and there was light."
+GENESIS_VERSE = f"Genesis 1:3, with Preacher's pencil line under it: \"{GENESIS_TEXT}\""
 def decode_reply():
     """The second code tests the first: the reply names no book, so the player picks it (every book has a chapter
     one), then reads the verse in the Bible (its Look) and counts to the word (the panel's round 8)."""
@@ -707,13 +717,18 @@ def decode_reply():
     ])
 
 def count_reply():
-    return DLG("Genesis 1:3, underlined. The seventh word is...", [
+    """The verse in the prompt itself (the panel's round 11), and every word of it up to the ninth a choice ("there"
+    twice, so seven of them): a guess is a long shot, a count is sure; a wrong count is free."""
+    return DLG(f"Genesis 1:3, underlined: \"{GENESIS_TEXT}\" The seventh word is...", [
+        CH("\"And\"", [M("And: that's one. Seven's a lot further. Again.")]),
+        CH("\"God\"", [M("God's the second word. Even He comes before seven. Again.")]),
         CH("\"said\"", [M("And, God, said. That's three. Preacher didn't wait thirty-one years for me to rush it. Again.")]),
+        CH("\"Let\"", [M("Let's the fourth. Three more. Again.")]),
         CH("\"there\"", [M("Close. There's a 'there' at five. Seven's further. Again.")]),
+        CH("\"be\"", [M("Be is six. One more. Again.")]),
         CH("\"light\"", [M("Light. I count out the rest, slower, and get:"), M(REPLY_TEXT, journal=True),
                          M("Light with light. Something shiny, a yard day, and the sun. And nobody looking at me while I do it."),
                          SF("reply_read"), SCORE("reply_read", 1)]),
-        CH("\"God\"", [M("God's the second word. Even He comes before seven. Again.")]),
     ])
 
 add(obj("bible", "Bible", "A worn black Bible on the shelf.", 403, 274, 54, 34, [
@@ -1113,6 +1128,8 @@ add(obj("yard_gate", "Cage Gate", "The cage's gate, and Dunleavy outside it.", 3
     *copy.deepcopy(SAW_THE_CAGE),
 ], color=NAV, label="Gate (back)"))
 
+# the near misses with the signal (the panel's round 11): what else is shiny, or bright, in his pockets out here
+FOIL_IN_THE_SUN = "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished."
 add(obj("yard_camera", "Camera", "A security camera on a pole.", 555, 117, 69, 342, [
     I("look", M("Right now it's pointed straight at me. Whatever I do next, I don't do it now."), [WATCHING]),
     I("look", [M("A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing something interesting."), SF("camera_seen")], [NF("camera_seen")]),
@@ -1120,9 +1137,12 @@ add(obj("yard_camera", "Camera", "A security camera on a pole.", 555, 117, 69, 3
     I("hand", M("It's outside the cage and up a pole. Which is the whole idea.")),
     I("talk", M("\"Morning, camera.\" It whirs. That's either hello or a report.")),
     I("use_item", M("Flash the camera? That's how you lose a yard. The pines are where the mirror talks."), item="steel_mirror"),
+    I("use_item", M(FOIL_IN_THE_SUN), item="butter_foil"),
 ], color="rgba(220,90,90,0.40)"))
 
 add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 586, 126, [
+    I("use_item", M(FOIL_IN_THE_SUN), item="butter_foil"),
+    I("use_item", M("A penlight against the sun? Birdie answers daylight. I need a mirror."), item="penlight"),
     I("look", M("Past the wall and the razor wire: a dark line of pines and the flat marsh. Somewhere in there, if Preacher's right, Birdie is waiting."), [F("order_sent")]),
     I("look", M("Past the wall and the razor wire: a dark line of pines and the flat marsh. Freedom, a quarter mile off, with a wall in the way.")),
     I("hand", M("It's a quarter mile away and there's a wall in between. I can wave.")),
@@ -1888,6 +1908,9 @@ add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 830, 712, 
 ], color=PERSON, sprite=sp("shower_dunleavy", 56, 125, 20, 2)))
 add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 892, 704, 64, 355, [
     I("look", M("Kroll, tapping his baton on his palm, staring at me like I owe him money."), [F("knows_debt")]),
+    # his own answers first (the panel's round 11: the bars' answers were Dunleavy's and the bars')
+    *[I("use_item", M("Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying."), item=x) for x in ("stamp_book", "ruiz_marker")],
+    I("use_item", M("Wave a spork at Sergeant Kroll? I'd like to keep my teeth."), item="spork"),
     *answers_like("shower_bars"),
 ], color=PERSON, sprite=sp("shower_kroll", 34, 133, 20, 2)))
 
@@ -2028,14 +2051,23 @@ TIMES = [
     *DAY.status_entries(("evening", "night"), tomorrow=True, fallback=True, tomorrow_labels={"yard": "yard", "showers": "showers"}),
 ]
 TONIGHT = [t for t in TIMES if "Tomorrow:" not in t["text"]]   # the escape night: no day plan
+# The middle goals (the panel's round 11): the mirror and Dunleavy's debt can come in either order, so each pair of
+# them has its own line, and each only names what the player has already seen or been told.
 GOALS = [
     ([F("sock_got")], "Out through the wall, tonight", TONIGHT),
-    ([F("bribed")], "Signal the pines on a yard day"),
-    ([F("reply_read")], "A mirror, and Dunleavy looking away"),
+    ([F("bribed"), F("mirror_taken")], "Signal the pines on a yard day"),
+    ([F("bribed")], "A mirror from the showers, then the pines"),
+    ([F("reply_read"), F("mirror_taken"), PAY_WITH], "Pay Dunleavy at the door, yard morning"),
+    ([F("reply_read"), F("mirror_taken"), F("knows_debt")], "Dunleavy owes $300: find the money"),
+    ([F("reply_read"), F("mirror_taken")], "Find out what Dunleavy wants"),
+    ([F("reply_read"), PAY_WITH], "A shower mirror, and pay Dunleavy at the door"),
+    ([F("reply_read"), F("knows_debt")], "A shower mirror, and $300 for Dunleavy"),
+    ([F("reply_read")], "A mirror from the showers"),
     ([F("order_sent")], "Read Preacher's answer"),
     ([F("kite_read")], "Write what you need"),
     ([F("kite_received")], "Read Preacher's kite"),
     ([F("met_preacher")], "A line under the door"),
+    ([], "Who's coughing next door?"),   # the opening: the wall, not the yard
 ]
 STATUS_LINE = kit.status_line(TIMES, GOALS, prefix=DAY.counter_text(), first=[([F("escaped")], "Dawn · Free")])   # out in the marsh, not "Night"
 
