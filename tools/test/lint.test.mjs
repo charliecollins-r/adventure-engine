@@ -528,6 +528,46 @@ test('stand spot: on the cat, reaching from afar, and his back to us while he sp
   assert.deepEqual(check(walkRoom(clone(BASE)), { prefix: 'yard' }), []);
 });
 
+test('stand spot: an arrival spot (set_view "at", from a choice or a delay too) on top of a person', async () => {
+  const { check } = await import('../lint/stand-spot.mjs');
+  const sc = walkRoom(clone(BASE));
+  sc.views[0].objects.push('guard');
+  sc.objects.push(obj('guard', [], { position: { x: 400, y: 600 }, sprite: { file: 'guard.png', frame_width: 30, frame_height: 60, columns: 1, rows: 1, scale: 1 } }));
+  const gate = sc.objects.find((o) => o.id === 'gate');
+  gate.interactions[0].then = [{ type: 'set_view', view: 'hall', at: { x: 400, y: 600 } }];
+  gate.interactions[1].then = [{ type: 'delay_then', seconds: 1, then: [{ type: 'show_dialogue', choices: [{ label: 'Go', then: [{ type: 'set_view', view: 'hall', at: { x: 402, y: 610 } }] }] }] }];
+  let ws = check(sc);
+  assert.ok(has(ws, /2 arrival spot\(s\).*hall x2 \(\(400,600\) from gate \[move\] on guard, \(402,610\) from gate \[hand\] on guard\)/), ws.join('\n'));
+  gate.interactions[0].then[0].at = { x: 600, y: 600 };           // clear of him
+  sc.metadata.lint = { stand_spot: { 'arrive:hall:402,610': 'he shoves past the guard on purpose' } };
+  assert.deepEqual(check(sc), []);
+  assert.deepEqual(check(sc, { prefix: 'yard' }), [], 'the arrival is scoped by the view it lands in');
+});
+
+test('stand spot: a talk range walks him up to a person and stops him on a crate', async () => {
+  const { check, rangeApproaches } = await import('../lint/stand-spot.mjs');
+  const sc = walkRoom(clone(BASE));
+  const box = (w, h) => ({ file: 'x.png', frame_width: w, frame_height: h, columns: 1, rows: 1, scale: 1 });
+  sc.views[0].objects.push('cat', 'crate');
+  sc.objects.push(
+    obj('cat', [{ verb: 'talk', when: [], then: [{ type: 'message', text: 'Meow.' }] }], { position: { x: 400, y: 600 }, sprite: box(30, 30), talk_range: 60, walk_to: { x: 360, y: 600 } }),
+    obj('crate', [], { position: { x: 425, y: 600 }, sprite: box(30, 30) }),
+  );
+  // from his start (480,600) toward the cat's spot (360,600): in range 60 at (420,600), half over the crate
+  const r = rangeApproaches(sc, sc.views[0]);
+  assert.equal(r.length, 1); assert.equal(r[0].verb, 'talk'); assert.deepEqual(r[0].on, ['crate']);
+  assert.ok(Math.abs(r[0].stop.x - 420) < 1 && Math.abs(r[0].stop.y - 600) < 1, JSON.stringify(r[0].stop));
+  let ws = check(sc);
+  assert.ok(has(ws, /1 look\/talk range approach.*talk cat from its start spot stops at \(420,600\) on crate/), ws.join('\n'));
+  // no talk interaction, no talk walk; a look range walks him the same way
+  sc.objects.find((o) => o.id === 'cat').interactions[0].verb = 'look';
+  assert.deepEqual(check(sc), []);
+  sc.objects.find((o) => o.id === 'cat').look_range = 60;
+  assert.ok(has(check(sc), /look cat from its start spot/));
+  sc.metadata.lint = { stand_spot: { 'look:cat': 'he looks over the crate' } };
+  assert.deepEqual(check(sc), []);
+});
+
 test('words vs picture: a line that says the room changed, with nothing in the picture on its flag (--showcase only)', async () => {
   const { check } = await import('../lint/words-picture.mjs');
   const sc = clone(BASE);

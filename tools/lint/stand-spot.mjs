@@ -1,21 +1,31 @@
-// Stand spots: where the hero ends up for a Hand or an item use in a walking view, and whether that spot reads
-// right. The spot is the engine's own (ScenarioEngine.getApproach): the object's walk_to pulled onto the floor, or,
-// with none, the floor point nearest its anchor (a sprite's bottom-centre, a hotspot's bottom middle); he faces
-// walk_to.facing, or turns toward the thing's middle (facingFromDelta), drawn as his idle set can draw it
-// (resolveFacing). Look and Talk never walk him (he turns where he is), Move on an exit is a way out, and
-// walk_to: false runs from where he is, so none of those has a stand spot. Warns, summarised per view:
+// Stand spots: where the hero ends up in a walking view, and whether that spot reads right. Three kinds of spot:
+//   - Hand/use: the engine's own (ScenarioEngine.getApproach): the object's walk_to pulled onto the floor, or, with
+//     none, the floor point nearest its anchor (a sprite's bottom-centre, a hotspot's bottom middle); he faces
+//     walk_to.facing, or turns toward the thing's middle (facingFromDelta), drawn as his idle set can draw it
+//     (resolveFacing). Move on an exit is a way out, and walk_to: false runs from where he is: no stand spot.
+//   - arrival: a set_view "at" into a walking view (from a Move, a dialogue choice, a traverse's or pose's then, a
+//     delay_then, an event, a view's on_enter: anywhere), where he is put or walked in to (a walk-out's far end).
+//   - range approach: a Look or Talk with a look_range/talk_range he is out of walks him until he is in range
+//     (ScenarioEngine.getLookApproach: lookStop on findPath toward the Hand/use spot); checked from the view's start
+//     spot and every arrival spot into it. Without a range Look and Talk never walk him (he turns where he is).
+// Warns, summarised per view:
 //   (a) on top of something: his figure covers more than a quarter of a visible sprite object (the thing itself
-//       included) whose feet are at his depth (he stands on the cat);
-//   (b) reaching from afar: his figure is more than REACH hero widths from the hotspot's nearest edge;
-//   (c) back to us: he arrives facing up and the interaction speaks a line, with no set_character facing in it
-//       (nor a view change, a pose that hides him, or another speaker), unless character.talk_facing turns him.
-// A spot that is right as it is goes in metadata.lint.stand_spot: object id -> why. See every spot drawn with:
+//       included) whose feet are at his depth (he stands on the cat, he walks in on top of a guard);
+//   (b) reaching from afar (Hand/use): his figure is more than REACH hero widths from the hotspot's nearest edge;
+//   (c) back to us (Hand/use): he arrives facing up and the interaction speaks a line, with no set_character facing in
+//       it (nor a view change, a pose that hides him, or another speaker), unless character.talk_facing turns him.
+// A spot that is right as it is goes in metadata.lint.stand_spot, with why: an object id (every spot for it), or
+// "look:<id>" / "talk:<id>" (its range approach only), or "arrive:<view>:<x>,<y>" (one arrival spot). See the Hand/use
+// spots drawn with:
 //   node tools/preview-hotspots.mjs <scenario.json> <view> --stands
-// The floor geometry is ported line for line from client/src/engine/walkable.ts (nearestFloorPoint, facingFromDelta,
-// resolveFacing); tools/test/lint.test.mjs holds it to the engine's.
-import { readFileSync } from 'fs';
+// The Hand/use geometry is ported line for line from client/src/engine/walkable.ts (nearestFloorPoint,
+// facingFromDelta, resolveFacing); tools/test/lint.test.mjs holds it to the engine's. The range approaches use the
+// engine's own findPath and lookStop (walkable.ts bundled with esbuild; skipped when it can't be).
+import { readFileSync, mkdtempSync } from 'fs';
 import { createRequire } from 'module';
 import { dirname, join } from 'path';
+import { tmpdir } from 'os';
+import { fileURLToPath } from 'url';
 import { deep, list } from './util.mjs';
 import { depthScaleAt } from './pose-fit.mjs';
 
@@ -170,6 +180,106 @@ function backToUs(es, heroName) {
   return false;
 }
 
+/** The sprite objects in a view that can be on screen with him: shown from the start, or by a show_object (a hidden
+ *  pass_through prop that only flashes up for a moment, like a pose or a run, is not). */
+const shownCache = new WeakMap();
+export function visibleSprites(s, v) {
+  let shown = shownCache.get(s);
+  if (!shown) {
+    shown = new Set();
+    for (const o of s.objects || []) for (const i of o.interactions || []) for (const e of deep(i.then)) if (e.type === 'show_object') shown.add(e.object);
+    for (const ev of s.events || []) for (const e of deep(ev.then || ev.effects)) if (e.type === 'show_object') shown.add(e.object);
+    shownCache.set(s, shown);
+  }
+  const objs = new Map((s.objects || []).map((o) => [o.id, o]));
+  return (v.objects || []).map((id) => objs.get(id)).filter((o) => o?.sprite?.frame_width && o.position && (o.initially_visible !== false || (shown.has(o.id) && !o.sprite.pass_through)));
+}
+
+/** His figure's box with his feet at p in view v (his idle set, the depth scale there). */
+export function figureAt(s, v, p, share = FIGURE) {
+  const hero = heroSet(s, v), d = depthScaleAt(v.walk_area, p.y, p.x);
+  const w = hero.fw * hero.scale * d * share, h = (hero.fh * hero.scale * d) / 0.75;
+  return { x: p.x - w / 2, y: p.y - h, w, h };
+}
+
+/** The sprites his figure stands on at p: over COVER of a sprite's box, feet within DEPTH of his. */
+export function onSprites(sprites, p, fig) {
+  return sprites.filter((o) => Math.abs(o.position.y - p.y) <= DEPTH && overlap(fig, objectBox(o)) > COVER * area(objectBox(o))).map((o) => o.id);
+}
+
+/** Every set_view "at" anywhere in the scenario: [{ view, at, where }] (objects' interactions with dialogue choices,
+ *  delays, sequences and poses' then inside them; events; views' on_enter; cutscenes' effects). */
+export function arrivals(s) {
+  const out = [];
+  const scan = (es, where) => { for (const e of deep(es)) if (e.type === 'set_view' && e.view && e.at && Number.isFinite(e.at.x) && Number.isFinite(e.at.y)) out.push({ view: e.view, at: e.at, where }); };
+  for (const o of s.objects || []) for (const i of o.interactions || []) scan(i.then, `${o.id} [${i.verb}]`);
+  for (const ev of s.events || []) scan(ev.then || ev.effects, `event ${ev.id}`);
+  for (const v of s.views || []) scan(v.on_enter, `${v.id} on_enter`);
+  for (const it of s.items || []) for (const x of it.examine || []) scan(x.then, `item ${it.id}`);
+  for (const c of s.combinations || []) scan(c.then, 'combination');
+  return out;
+}
+
+// walkable.ts itself (findPath, lookStop, lookDistance), bundled once with esbuild: the range approaches follow his
+// real path. null when esbuild or the client sources aren't there (the range checks are then skipped).
+let engineGeo;
+export function walkGeometry() {
+  if (engineGeo !== undefined) return engineGeo;
+  try {
+    const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+    const esbuild = createRequire(join(root, 'client', 'package.json'))('esbuild');
+    const out = join(mkdtempSync(join(tmpdir(), 'stand-spot-')), 'walk.cjs');
+    esbuild.buildSync({ stdin: { contents: "export * from './walkable';", resolveDir: join(root, 'client/src/engine'), loader: 'ts' },
+      bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+    engineGeo = createRequire(out)(out);
+  } catch { engineGeo = null; }
+  return engineGeo;
+}
+
+/** The engine's look/talk range for an object in a view (getLookRange): its own, the view's, the setting's; null for
+ *  none, an exit, walk_to: false or a view he doesn't walk in. */
+export function rangeOf(s, v, o, verb) {
+  if (!walking(s, v) || !o || o.walk_to === false || isExit(o)) return null;
+  const key = verb === 'talk' ? 'talk_range' : 'look_range';
+  const r = o[key] ?? v[key] ?? s.setting?.[key];
+  return typeof r === 'number' && r > 0 ? r : null;
+}
+
+/** Where a Look/Talk with a range walks him from each start (the view's start spot, every arrival into it):
+ *  [{ id, verb, from, stop, on: [ids] }] for the stops that put him on a sprite. */
+export function rangeApproaches(s, v, file, starts = null) {
+  if (!walking(s, v)) return [];
+  const W = walkGeometry();
+  if (!W) return [];
+  const share = figureShare(s, file);
+  const area = v.walk_area, sprites = visibleSprites(s, v);
+  const objs = new Map((s.objects || []).map((o) => [o.id, o]));
+  const from = starts ?? [{ x: v.character.x, y: v.character.y, what: 'its start spot' },
+    ...arrivals(s).filter((a) => a.view === v.id).map((a) => ({ x: a.at.x, y: a.at.y, what: `arriving at (${a.at.x},${a.at.y})` }))];
+  const out = [], seen = new Set();
+  for (const id of v.objects || []) {
+    const o = objs.get(id);
+    for (const verb of ['look', 'talk']) {
+      if (verb === 'talk' && !(o?.interactions || []).some((i) => i.verb === 'talk')) continue;
+      const range = rangeOf(s, v, o, verb);
+      if (range === null) continue;
+      const stand = standSpot(s, v, o, share);
+      if (!stand) continue;
+      for (const f of from) {
+        const here = W.isOnFloor(area, f) ? f : W.nearestFloorPoint(area, f);
+        if (W.lookDistance(area, here, stand) <= range) continue;
+        const stop = W.lookStop(area, W.findPath(area, here, stand), stand, range);
+        const key = `${id} ${verb} ${Math.round(stop.x)},${Math.round(stop.y)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const on = onSprites(sprites, stop, figureAt(s, v, stop, share));
+        if (on.length) out.push({ id, verb, from: f.what, stop, on });
+      }
+    }
+  }
+  return out;
+}
+
 /** Every stand spot in a view, with what is wrong with it: [{ id, spot, on: [ids], reach, back }]. */
 export function viewStands(s, v, file) {
   const share = figureShare(s, file);
@@ -178,10 +288,7 @@ export function viewStands(s, v, file) {
   const here = (v.objects || []).map((id) => objs.get(id)).filter(Boolean);
   // sprites that can be on screen with him: shown from the start, or by a show_object (a hidden pass_through prop that
   // only flashes up for a moment, like a pose or a run, is not)
-  const shown = new Set();
-  for (const o of s.objects || []) for (const i of o.interactions || []) for (const e of deep(i.then)) if (e.type === 'show_object') shown.add(e.object);
-  for (const ev of s.events || []) for (const e of deep(ev.then || ev.effects)) if (e.type === 'show_object') shown.add(e.object);
-  const sprites = here.filter((o) => o.sprite?.frame_width && (o.initially_visible !== false || (shown.has(o.id) && !o.sprite.pass_through)));
+  const sprites = visibleSprites(s, v);
   const heroName = s.character?.name;
   const out = [];
   for (const o of here) {
@@ -189,7 +296,7 @@ export function viewStands(s, v, file) {
     if (!its.length || isExit(o) || o.walk_to === false) continue;
     const spot = standSpot(s, v, o, share);
     if (!spot) continue;
-    const on = sprites.filter((p) => Math.abs(p.position.y - spot.y) <= DEPTH && overlap(spot.figure, objectBox(p)) > COVER * area(objectBox(p))).map((p) => p.id);
+    const on = onSprites(sprites, spot, spot.figure);
     const g = backdrop(objectBox(o)) ? 0 : reachGap(spot.figure, objectBox(o));
     const reach = spot.heroW > 0 && g > REACH * spot.heroW ? g / spot.heroW : 0;
     // character.talk_facing "side"/"camera": the engine turns him round for his own lines, so his back is never to us
@@ -215,6 +322,28 @@ export function check(s, ctx = {}) {
       if (r.back) back.push({ v: v.id, t: at });
     }
   }
+  // arrivals: a set_view "at" that puts (or walks) him in on top of a sprite
+  const arrive = [], seenAt = new Set();
+  const views = new Map((s.views || []).map((v) => [v.id, v]));
+  const share = s.character ? figureShare(s, ctx.file) : FIGURE;
+  for (const a of arrivals(s)) {
+    const v = views.get(a.view);
+    if (!v || !walking(s, v) || (prefix && !v.id.startsWith(prefix))) continue;
+    const key = `arrive:${v.id}:${a.at.x},${a.at.y}`;
+    if (ok[key] || seenAt.has(key)) continue;
+    seenAt.add(key);
+    const on = onSprites(visibleSprites(s, v), a.at, figureAt(s, v, a.at, share));
+    if (on.length) arrive.push({ v: v.id, t: `(${a.at.x},${a.at.y}) from ${a.where} on ${on.join('+')}` });
+  }
+  // range approaches: a Look or Talk that walks him into range and stops him on a sprite
+  const approach = [];
+  for (const v of s.views || []) {
+    if (prefix && !v.id.startsWith(prefix)) continue;
+    for (const r of rangeApproaches(s, v, ctx.file)) {
+      if (ok[r.id] || ok[`${r.verb}:${r.id}`]) continue;
+      approach.push({ v: v.id, t: `${r.verb} ${r.id} from ${r.from} stops at (${Math.round(r.stop.x)},${Math.round(r.stop.y)}) on ${r.on.join('+')}` });
+    }
+  }
   const byView = (xs) => {
     const m = new Map();
     for (const x of xs) { if (!m.has(x.v)) m.set(x.v, []); m.get(x.v).push(x.t); }
@@ -224,6 +353,8 @@ export function check(s, ctx = {}) {
   const fix = 'give it a walk_to on open floor beside the thing, facing it, or list it in metadata.lint.stand_spot with why; see them with preview-hotspots.mjs <view> --stands';
   if (on.length) out.push(`stand spot: ${on.length} Hand/use spot(s) put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(on)}. ${fix[0].toUpperCase() + fix.slice(1)}`);
   if (far.length) out.push(`stand spot: ${far.length} Hand/use spot(s) leave him reaching from afar (more than ${REACH} of his figure's widths between him and the hotspot): ${byView(far)}. ${fix[0].toUpperCase() + fix.slice(1)}`);
+  if (arrive.length) out.push(`stand spot: ${arrive.length} arrival spot(s) (set_view "at") put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(arrive)}. Move "at" onto open floor clear of every person and prop, or list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why`);
+  if (approach.length) out.push(`stand spot: ${approach.length} look/talk range approach(es) stop him on top of a sprite: ${byView(approach)}. Give the thing a walk_to on open floor beside it (he walks toward it until in range), change its range, or list "look:<id>"/"talk:<id>" in metadata.lint.stand_spot with why`);
   if (back.length) out.push(`stand spot: ${back.length} Hand/use spot(s) end with his back to us while he speaks (he faces up, no set_character facing): ${byView(back)}. Give walk_to a side facing, or add {"type": "set_character", "facing": "down"} before the line`);
   return out;
 }
