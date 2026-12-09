@@ -28,7 +28,7 @@ lines, the later ones must wait for the clip before them. Never hand-time that f
 `sequence` effect whose beats wait for the previous voice (`after_voice`), so a re-recorded take re-times itself and an
 unvoiced line waits its reading time; ordinary talk stays skippable (lock=False; lock=True for a staged moment).
 `queue_lines(scenario)` does it for every effect list with two or more voiced
-lines (the pass Blackmarsh's generator wrote by hand as _chain). State changes run when the talk starts; only words,
+lines; `chain_all(scenario)` is the same pass with Blackmarsh's conversation rules (see chain()). State changes run when the talk starts; only words,
 sounds and staging wait, so leaving the room mid-talk drops words, never a flag or an item.
 
 Checks (`report`): which lines are voiced, which are not, which `voice` now points at a clip recorded for other words
@@ -381,6 +381,186 @@ def queue_lines(node, gap=0.4, in_view=True, lock=False, hold_pose_until_end=Fal
         for v in node:
             n += queue_lines(v, gap, in_view, lock, hold_pose_until_end)
     return n
+
+
+# ── a whole conversation, written as one list (Blackmarsh's way) ──────────────────────────────────────────────────
+# chain()/chain_all() are talk()/queue_lines() for a generator that writes each exchange as one plain list of effects
+# and turns them all into talks in one pass at the end. They differ from talk() where a live conversation needs it:
+#   - a conditional_effect whose branches hold a voiced line counts as a voiced line (it starts its own beat);
+#   - only `words` (messages and sounds) wait with their line; everything else runs in the first beat, which keeps the
+#     effects before the second voiced line in their written order, the later lines' deeds just before the first line;
+#   - a lone voiced line marked with beat() still gets its silence (and its sound) before it;
+#   - a delay_then that ends a pose (stop_hiding) always waits for the last line, and that talk follows him out;
+#   - a deed may not change what a later line's branch reads, and a branch may say one voiced line at most
+#     (AssertionError naming the line: write two talks instead).
+CHAIN_WORDS = frozenset({"message", "play_sound"})
+
+
+def _said(e):
+    """The voiced lines an effect says now: a voiced message, or a conditional line's voiced branches."""
+    if not isinstance(e, dict):
+        return []
+    if e.get("type") == "message":
+        return [e] if e.get("voice") else []
+    if e.get("type") == "conditional_effect":
+        return [x for x in e.get("then", []) + e.get("else", []) if x.get("type") == "message" and x.get("voice")]
+    return []
+
+
+def _beat_mark(e):
+    """A line marked with beat(): (seconds of silence before it, the sound in that silence), popped; else None."""
+    if isinstance(e, dict) and e.get("type") == "message" and "_beat" in e:
+        return e.pop("_beat"), e.pop("_beat_sound", None)
+    return None
+
+
+def _split_words(e, words):
+    """(words, deeds) of one effect: a conditional_effect splits into a words-only and a deeds-only copy."""
+    if e.get("type") in words:
+        return e, None
+    if e.get("type") == "conditional_effect":
+        def part(keep):
+            d = {**e, "then": [x for x in e.get("then", []) if keep(x)], "else": [x for x in e.get("else", []) if keep(x)]}
+            if not d["else"]:
+                d.pop("else")
+            return d if d["then"] or d.get("else") else None
+        return part(lambda x: x.get("type") in words), part(lambda x: x.get("type") not in words)
+    return None, e
+
+
+def _reads_deep(n, out):
+    """The flags, items and object states any condition under n reads."""
+    if isinstance(n, dict):
+        if n.get("type") in ("flag_is", "flag_not"):
+            out.add(("flag", n["flag"]))
+        if n.get("type") in ("has_item", "not_has_item"):
+            out.add(("item", n["item"]))
+        if n.get("type") == "object_state":
+            out.add(("state", n["object"]))
+        for v in n.values():
+            _reads_deep(v, out)
+    elif isinstance(n, list):
+        for v in n:
+            _reads_deep(v, out)
+    return out
+
+
+def _writes_basic(n, out):
+    """The flags, items and object states any effect under n changes (same keys as _reads_deep)."""
+    if isinstance(n, dict):
+        t = n.get("type")
+        if t == "set_flag":
+            out.add(("flag", n["flag"]))
+        if t in ("add_item", "remove_item"):
+            out.add(("item", n["item"]))
+        if t == "set_state":
+            out.add(("state", n["object"]))
+        for v in n.values():
+            _writes_basic(v, out)
+    elif isinstance(n, list):
+        for v in n:
+            _writes_basic(v, out)
+    return out
+
+
+def _bt(effects, wait=None, after_voice=False):   # a sequence beat, keys in advkit.scenario.BEAT's order
+    d = {}
+    if wait:
+        d["wait"] = wait
+    if after_voice:
+        d["after_voice"] = True
+    d["effects"] = list(effects)
+    return d
+
+
+def _seq(*beats, in_view=True):                    # advkit.scenario.SEQ
+    return {"type": "sequence", "beats": list(beats), "in_view": in_view}
+
+
+def chain(effects, gap=0.5, words=CHAIN_WORDS):
+    """One effect list said as a conversation: returns the list to put in its place (a one-sequence list, or the
+    effects as they are when there is nothing to wait for). Each voiced line after the first waits for the clip before
+    it (after_voice) plus `gap` seconds and its beat() silence; a beat() with a sound plays that sound in the silence.
+    No lock_input: a click skips a line and a new action drops the rest (the engine keeps every deed).
+
+        chain([M("Psst.", voice=...), M("Who's there?", voice=...), SF("met"),
+               beat(M("A friend.", voice=...), 1.5, "cough_pipe")])
+    """
+    voiced = [i for i, e in enumerate(effects) if _said(e)]
+    if len(voiced) < 2:
+        b = _beat_mark(effects[voiced[0]]) if voiced else None
+        if b:   # a lone line after a beat: what changes the game at once, then the silence and the line
+            i = voiced[0]
+            stay = lambda e: e.get("type") in words or e.get("type") == "show_dialogue"
+            return [_seq(_bt(effects[:i] + [e for e in effects[i + 1:] if not stay(e)] + ([{"type": "play_sound", "sound": b[1]}] if b[1] else [])),
+                         _bt([effects[i]] + [e for e in effects[i + 1:] if stay(e)], wait=b[0]))]
+        return effects
+    now, later, deeds, pose_end = [], [], [], []   # now: up to the second voiced line; later: one list per later line
+    for i, e in enumerate(effects):
+        if _pose_end(e):
+            pose_end.append(e)
+        elif i < voiced[1]:
+            now.append(e)
+        else:
+            if i in voiced:
+                later.append([])
+            w, d = _split_words(e, words)
+            if d is not None:
+                deeds.append(d)
+            if w is not None:
+                later[-1].append(w)
+    for e in effects:
+        if e.get("type") == "conditional_effect":
+            for br in (e.get("then", []), e.get("else", [])):
+                assert sum(bool(_said(x)) for x in br) < 2, \
+                    f"a branch with several voiced lines inside a talk: {[x.get('text', '')[:40] for x in br]}"
+    clash = _writes_basic(deeds, set()) & _reads_deep(later, set())
+    assert not clash, f"a deed in this talk changes what a later line reads: {clash}: {[m['text'][:40] for m in _said(effects[voiced[0]])]}"
+    first = now.index(effects[voiced[0]])
+    b0 = _beat_mark(effects[voiced[0]])
+    if b0:
+        beats = [_bt(now[:first] + deeds + ([{"type": "play_sound", "sound": b0[1]}] if b0[1] else [])), _bt(now[first:], wait=b0[0])]
+    else:
+        beats = [_bt(now[:first] + deeds + now[first:])]
+    for step in later:
+        line = next(x for x in step if _said(x))
+        b = _beat_mark(line) if line.get("type") == "message" else None
+        if b and b[1]:   # a real silence, with its sound (a cough down the pipe), before the next speaker
+            beats += [_bt([{"type": "play_sound", "sound": b[1]}], after_voice=True, wait=gap), _bt(step, wait=b[0])]
+        else:
+            beats.append(_bt(step, after_voice=True, wait=round(gap + (b[0] if b else 0), 2)))
+    if pose_end:   # a pose held for the talk ends once the last line has been said, wherever he is by then
+        beats.append(_bt([x for d in pose_end for x in d["effects"]], after_voice=True))
+        return [_seq(*beats, in_view=False)]
+    return [_seq(*beats)]
+
+
+def chain_all(node, gap=0.5, words=CHAIN_WORDS):
+    """chain() on every effect list in a scenario (or part of one), in place, outside in: a list's own result is
+    walked too, so a branch inside a talk is chained in its turn. Lists with fewer than two voiced lines and no
+    beat() come back unchanged (a condition list too)."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(v, list) and v and all(isinstance(x, dict) for x in v) and any(x.get("type") for x in v):
+                node[k] = chain(v, gap, words)
+            chain_all(node[k], gap, words)
+    elif isinstance(node, list):
+        for v in node:
+            chain_all(v, gap, words)
+
+
+def unmarked(node):
+    """The texts of lines still carrying a beat() mark (a beat on a line that is not voiced): should be empty."""
+    out = []
+    if isinstance(node, dict):
+        if "_beat" in node:
+            out.append(node.get("text"))
+        for v in node.values():
+            out += unmarked(v)
+    elif isinstance(node, list):
+        for v in node:
+            out += unmarked(v)
+    return out
 
 
 # ── who is speaking ───────────────────────────────────────────────────────────────────────────────────────────────

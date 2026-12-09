@@ -21,7 +21,7 @@ import re
 __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
-    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose", "lie_down", "steps_seconds",
+    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "lie_down", "steps_seconds",
     "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
@@ -311,10 +311,36 @@ def ANIM(obj_id, animation=""):
 START_HIDING = {"type": "start_hiding"}
 STOP_HIDING = {"type": "stop_hiding"}
 
-def pose(obj_id, seconds, after=()):
+def pose(obj_id, seconds, after=(), one_hero=False):
     """Play a pose: hide the player, show the hidden pass_through sprite object `obj_id` in his place, and after
-    `seconds` put it away and bring him back, then run `after`. Give the object `walk_to` so he walks there first."""
-    return [dict(START_HIDING), SHOW(obj_id), DELAY(seconds, [HIDE(obj_id), dict(STOP_HIDING), *after])]
+    `seconds` put it away and bring him back, then run `after`. Give the object `walk_to` so he walks there first.
+    one_hero=True names `obj_id` as the hiding pose (start_hiding.object), so the engine puts away a pose shown
+    before it (lying on the bunk, then kneeling at the bowl) and the hero is never on screen twice; use it whenever
+    the hero has other poses (hero_pose() below; the check: bare_poses())."""
+    start = {**START_HIDING, "object": obj_id} if one_hero else dict(START_HIDING)
+    return [start, SHOW(obj_id), DELAY(seconds, [HIDE(obj_id), dict(STOP_HIDING), *after])]
+
+def hero_pose(obj_id):
+    """The start of a pose held by hand (a pose for a whole conversation, ended by its own stop_hiding): start_hiding
+    naming `obj_id` as the hiding pose, then show it. The one-hero form of [START_HIDING, SHOW(obj_id)]."""
+    return [{**START_HIDING, "object": obj_id}, SHOW(obj_id)]
+
+def bare_poses(node, prefix=""):
+    """The pose sprites shown right after a bare start_hiding (one with no `object`), for sprites whose id starts
+    with `prefix` (the hero's poses: "gus_"): the engine can't put away a pose shown before such a one, so the hero
+    shows twice. Should be empty; build those poses with pose(..., one_hero=True) or hero_pose()."""
+    out = []
+    if isinstance(node, list):
+        for a, b in zip(node, node[1:]):
+            if (isinstance(a, dict) and isinstance(b, dict) and a.get("type") == "start_hiding" and "object" not in a
+                    and b.get("type") == "show_object" and str(b.get("object", "")).startswith(prefix)):
+                out.append(b["object"])
+        for v in node:
+            out += bare_poses(v, prefix)
+    elif isinstance(node, dict):
+        for v in node.values():
+            out += bare_poses(v, prefix)
+    return out
 
 def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True, instead_of=(), sound=None):
     """The play_pose effect (one effect instead of pose()'s start_hiding/show/delay_then chain): show the hidden

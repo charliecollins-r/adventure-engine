@@ -36,11 +36,15 @@ def have(path):
 
 
 # ── thin local variants ──────────────────────────────────────────────────
+def pose(obj_id, seconds, after=()):
+    """advkit's pose(), one hero at a time (the panel's round 8: lying on the bunk, then talking into the bowl, showed
+    him twice): each pose names its sprite as the hiding pose, so the engine puts away the pose shown before it."""
+    return kit.pose(obj_id, seconds, after, one_hero=True)
 VOICES = json.load(open(os.path.join(HERE, "../audio/voice/voices.json")))   # exact line text -> clip (install_voice.py)
 _KIT_CH = CH
 def CH(label, then, when=None, say=None, words=None):
     """advkit's CH(); a choice whose words Gus has recorded (audio/voice/ch_*.mp3, voices.json by exact text) opens
-    with him saying them aloud: the choice becomes a talk (_chain below: the deeds at once, each answer after the
+    with him saying them aloud: the choice becomes a talk (advkit.voice.chain_all below: the deeds at once, each answer after the
     line before it, its voice attached by text)."""
     quoted = '"' + label.strip().strip('"\u201c\u201d') + '"'   # his spoken words, as recorded (in quotes)
     if say is None and words is None and VOICES.get(quoted, "").startswith("audio/voice/ch_"):
@@ -238,10 +242,7 @@ NIGHT_PASSES = [*DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("sh
 # part of the day happens in the dark, and the picture comes back with him still lying there; his eyes open after.
 # (gus_lie_back's second frame is his eyes shut, picked by the eyes_shut flag: frame_when)
 BEAT_ = kit.BEAT   # a sequence beat (advkit); BEAT() below marks a live-dialogue pause on a line
-def BEAT(m, seconds, sound=None):
-    """Live dialogue: a real pause before this (voiced) line, with `sound` in it (a cough down the pipe)."""
-    m["_beat"], m["_beat_sound"] = seconds, sound
-    return m
+BEAT = voicekit.beat   # live dialogue: a real pause before this (voiced) line, with a sound in it (a cough down the pipe)
 FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
 def fall_asleep(then, lying=False):
     """Lie down (unless he is already lying there: `lying`), shut his eyes, fade, then `then`."""
@@ -860,7 +861,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
         BEAT(M("\"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\""), 1.2),   # his take opens on a cough
         SF("met_preacher"), SCORE("met_preacher", 1)], [ST("toilet", "dry"), NF("met_preacher")]),
     # Gus kneels at the bowl for the whole conversation (the goodbye answer, added last, never had the stand-up)
-    I("talk", [dict(START_HIDING), SHOW("gus_kneel_talk"), DLG("\"Go on, son.\"", list(map(stand_up, [
+    I("talk", [*hero_pose("gus_kneel_talk"), DLG("\"Go on, son.\"", list(map(stand_up, [
         CH("Grille's off, Preacher.", [
             BEAT(M("\"Then what are you still doing talking to a toilet, son?\""), 1.6, "cough_pipe"),
             SF("goodbye_said"),
@@ -2201,137 +2202,21 @@ with open(os.path.join(HERE, "voice_cues.json")) as _f:
     voicekit.stamp_speakers(scenario, _json.load(_f), names={"gus": None, "preacher": "Preacher", "preacher_yard": "Preacher",
                                                          "shoes": "Shoes", "dunleavy": "Dunleavy", "kroll": "Kroll"})
 # One clip plays at a time (a new voice stops the last), so where one click says several voiced lines, they become one
-# `sequence` (SCENARIO_SCHEMA → sequence): the first line in the first beat, and each later voiced line (with the sounds
-# and unvoiced lines right after it) in a beat that waits for the line before it to finish (`after_voice`), so a
-# re-recorded take re-times itself. Every voiced line but the last locks input, so the exchange is heard. in_view: leaving
-# the room drops the words still to come; everything that changes the game (flags, items, states, a branch's deeds) runs
-# in the first beat, so nothing is lost. A BEAT() line gets a real silence before it, with a sound in it (a cough).
+# `sequence` (SCENARIO_SCHEMA → sequence): advkit.voice.chain_all, a pass over the whole file once every line has its
+# voice. The first line runs in the first beat, and each later voiced line (with the sounds and unvoiced lines right
+# after it) in a beat that waits for the line before it to finish (`after_voice`), so a re-recorded take re-times
+# itself. Talk stays skippable (no lock_input; staged moments set it themselves, the owner, Dec 2026). in_view: leaving
+# the room drops the words still to come; everything that changes the game (flags, items, states, a branch's deeds)
+# runs in the first beat, so nothing is lost. A BEAT() line gets a real silence before it, with a sound in it (a
+# cough); a pose held for the talk (kneeling at the pipe) ends after the last line. A deed may not change what a later
+# line's branch reads: such a talk is written as two talks, one per branch, in its source.
 GAP = 0.5   # breath between one speaker and the next
-def _voiced(e):   # the voiced lines an effect says now: a message, or a conditional line's branches
-    if not isinstance(e, dict): return []
-    if e.get("type") == "message": return [e] if e.get("voice") else []
-    if e.get("type") == "conditional_effect":
-        return [x for x in e.get("then", []) + e.get("else", []) if x.get("type") == "message" and x.get("voice")]
-    return []
-def _beat_of(e):
-    """A line marked with BEAT(): (seconds of silence before it, the sound in that silence). Build-only keys, popped."""
-    if isinstance(e, dict) and e.get("type") == "message" and "_beat" in e:
-        return e.pop("_beat"), e.pop("_beat_sound", None)
-    return None
-WORDS = {"message", "play_sound"}
-def _split(e):
-    """(words, deeds) of one effect after the first line: a conditional_effect is split into a words-only and a
-    deeds-only copy (deeds run when the talk starts, words wait their turn)."""
-    if e.get("type") in WORDS: return e, None
-    if e.get("type") == "conditional_effect":
-        def part(keep):
-            d = {**e, "then": [x for x in e.get("then", []) if keep(x)], "else": [x for x in e.get("else", []) if keep(x)]}
-            if not d["else"]: d.pop("else")
-            return d if d["then"] or d.get("else") else None
-        return part(lambda x: x.get("type") in WORDS), part(lambda x: x.get("type") not in WORDS)
-    return None, e
-def _reads(n, out):   # the flags, items and states the conditions under n read
-    if isinstance(n, dict):
-        if n.get("type") in ("flag_is", "flag_not"): out.add(("flag", n["flag"]))
-        if n.get("type") in ("has_item", "not_has_item"): out.add(("item", n["item"]))
-        if n.get("type") == "object_state": out.add(("state", n["object"]))
-        for v in n.values(): _reads(v, out)
-    elif isinstance(n, list):
-        for v in n: _reads(v, out)
-    return out
-def _writes(n, out):
-    if isinstance(n, dict):
-        t = n.get("type")
-        if t == "set_flag": out.add(("flag", n["flag"]))
-        if t in ("add_item", "remove_item"): out.add(("item", n["item"]))
-        if t == "set_state": out.add(("state", n["object"]))
-        for v in n.values(): _writes(v, out)
-    elif isinstance(n, list):
-        for v in n: _writes(v, out)
-    return out
-def _is_pose_end(e):
-    return e.get("type") == "delay_then" and any(x.get("type") == "stop_hiding" for x in e.get("effects", []))
-def _chain(effects):
-    voiced = [i for i, e in enumerate(effects) if _voiced(e)]
-    if len(voiced) < 2:
-        b = _beat_of(effects[voiced[0]]) if voiced else None
-        if b:   # a lone line after a beat: the cough, the silence, then the line and what came with it
-            i = voiced[0]   # (what changes the game runs at once; the line, its sounds and any dialogue after it wait)
-            stay = lambda e: e.get("type") in WORDS or e.get("type") == "show_dialogue"
-            return [SEQ(BEAT_(effects[:i] + [e for e in effects[i + 1:] if not stay(e)] + ([SOUND(b[1])] if b[1] else [])),
-                        BEAT_([effects[i]] + [e for e in effects[i + 1:] if stay(e)], wait=b[0]))]
-        return effects
-    now, later, deeds, pose_end = [], [], [], []   # now: up to the second voiced line; later: one list per later line
-    for i, e in enumerate(effects):
-        if _is_pose_end(e):
-            pose_end.append(e)
-        elif i < voiced[1]:
-            now.append(e)
-        else:
-            if i in voiced: later.append([])
-            w, d = _split(e)
-            if d is not None: deeds.append(d)
-            if w is not None: later[-1].append(w)
-    # a deed now runs when the talk starts, so it may not change what a later line's branch reads: such a talk is
-    # written as two talks, one per branch, in its source
-    for e in effects:   # a branch says one voiced line at most: two would talk over each other (write two talks instead)
-        if e.get("type") == "conditional_effect":
-            for br in (e.get("then", []), e.get("else", [])):
-                assert sum(bool(_voiced(x)) for x in br) < 2, \
-                    f"a branch with several voiced lines inside a talk: {[x.get('text', '')[:40] for x in br]}"
-    clash = _writes(deeds, set()) & _reads(later, set())
-    assert not clash, f"a deed in this talk changes what a later line reads: {clash}: {[m['text'][:40] for m in _voiced(effects[voiced[0]])]}"
-    # no lock_input here: a talk is ordinary speech, so a click skips a line and a new action drops the rest (the
-    # engine's skip rules keep every deed); only staged moments set lock_input themselves (the owner, Dec 2026)
-    first = now.index(effects[voiced[0]])
-    b0 = _beat_of(effects[voiced[0]])
-    if b0:
-        beats = [BEAT_(now[:first] + deeds + ([SOUND(b0[1])] if b0[1] else [])), BEAT_(now[first:], wait=b0[0])]
-    else:
-        beats = [BEAT_(now[:first] + deeds + now[first:])]
-    for step in later:
-        line = next(x for x in step if _voiced(x))
-        b = _beat_of(line) if line.get("type") == "message" else None
-        if b and b[1]:   # live dialogue: a real silence (and a cough down the pipe) before the next speaker
-            beats += [BEAT_([SOUND(b[1])], after_voice=True, wait=GAP), BEAT_(step, wait=b[0])]
-        else:
-            beats.append(BEAT_(step, after_voice=True, wait=round(GAP + (b[0] if b else 0), 2)))
-    if pose_end:   # a pose held for the talk (kneeling at the pipe) ends once the last line has been said, not on a clock;
-        # it must end even if he walks out during the last line (every line before it locks input), so this talk follows him
-        beats.append(BEAT_([x for d in pose_end for x in d["effects"]], after_voice=True))
-        return [SEQ(*beats, in_view=False)]
-    return [SEQ(*beats)]
-def _chain_all(node):
-    if isinstance(node, dict):
-        for k, v in node.items():
-            if isinstance(v, list) and v and all(isinstance(x, dict) for x in v) and any(x.get("type") for x in v):
-                node[k] = _chain(v)
-            _chain_all(node[k])
-    elif isinstance(node, list):
-        for v in node: _chain_all(v)
-# One hero at a time (the panel's round 8: lying on the bunk, then talking into the bowl, showed him twice): every pose
-# that starts with a bare start_hiding and then shows Gus's pose sprite names that sprite as the hiding pose, so the
-# engine puts away whatever pose was shown before (the lying pose, the sitting pose) as this one comes up.
-def _one_hero(n):
-    if isinstance(n, list):
-        for i, (a, b) in enumerate(zip(n, n[1:])):
-            if (isinstance(a, dict) and isinstance(b, dict) and a.get("type") == "start_hiding" and "object" not in a
-                    and b.get("type") == "show_object" and str(b.get("object", "")).startswith("gus_")):
-                n[i] = {**a, "object": b["object"]}   # a copy: the bare START_HIDING may be shared
-        for v in n: _one_hero(v)
-    elif isinstance(n, dict):
-        for v in n.values(): _one_hero(v)
-_one_hero(scenario)
+# One hero at a time: every pose names its sprite as the hiding pose (pose() and hero_pose() above); nothing may slip back
+assert not bare_poses(scenario, "gus_"), f"a pose shown after a bare start_hiding: {bare_poses(scenario, 'gus_')}"
 _OPENING = scenario["phases"][0]["on_enter"]
 scenario["phases"][0]["on_enter"] = []   # the opening is staged by hand below
-_chain_all(scenario)
-def _no_beats(n):
-    if isinstance(n, dict):
-        assert "_beat" not in n, f"BEAT() on a line that isn't voiced: {n.get('text')}"
-        for v in n.values(): _no_beats(v)
-    elif isinstance(n, list):
-        for v in n: _no_beats(v)
-_no_beats(scenario)
+voicekit.chain_all(scenario, gap=GAP)
+assert not voicekit.unmarked(scenario), f"BEAT() on a line that isn't voiced: {voicekit.unmarked(scenario)}"
 # OPENING: he lies on the bunk staring at the light (the lying pose; start_hiding's object and at) through the first
 # two lines, gets up off it and walks to the middle as the third starts, and ten seconds after it a cough comes
 # through the wall, on its own. One sequence, each beat waiting for the line before it (no clip lengths in here).

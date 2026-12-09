@@ -89,7 +89,11 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
 - `depth_at((scenario, "attic"), y)` gives a pose sheet the same size the engine draws the hero at, so a
   `play_pose` sprite fits his spot without a hand-tuned scale.
 - `pose("gus_kneel", 3.2, after=[...])` is the older recipe (start_hiding, show_object, delay_then): the same on
-  screen, kept because Blackmarsh's generator uses it.
+  screen, kept because Blackmarsh's generator uses it. `one_hero=True` names the pose sprite as the hiding pose
+  (`start_hiding.object`), so the engine puts away a pose shown before it (lying on the bunk, then kneeling at the
+  bowl) and the hero is never on screen twice; `hero_pose(obj)` is the same start for a pose held by hand (its own
+  `stop_hiding` later). `bare_poses(scenario, "gus_")` lists the hero's poses still shown after a bare `start_hiding`:
+  assert it is empty in the generator (Blackmarsh does), instead of patching the built file.
 
 ### Showcase conventions (Tilly's, shared)
 
@@ -393,6 +397,12 @@ then = voice.talk(M("Psst. Pipe's open.", voice="audio/voice/p1.mp3"),
                   M("A friend.", voice="audio/voice/p2.mp3"))
 voice.queue_lines(scenario)        # or: every effect list in the scenario that says two or more voiced lines
 ```
+
+A generator that writes each exchange as one plain list (Blackmarsh) runs `voice.chain_all(scenario, gap=0.5)` once
+every line has its voice: `chain()` per list, with a conditional line counted as a line, a `beat()` silence (and its
+sound) before a lone line too, a pose's ending `delay_then` always held to the last line, and an AssertionError on a
+branch with two voiced lines or a deed that would turn a later line; `voice.unmarked(scenario)` lists `beat()` marks
+left on unvoiced lines. New generators call `talk()` where they write the lines.
 
 `talk()` returns one `sequence` effect: each voiced line is a beat that waits for the clip before it (`after_voice`,
 plus `gap=0.4` s), unvoiced lines and sounds ride with the line before them, all state changes run in the first beat

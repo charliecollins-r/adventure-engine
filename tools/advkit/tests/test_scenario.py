@@ -295,3 +295,16 @@ class Sheet(unittest.TestCase):
                 sheet("sprites/none.png", root=d)
             with self.assertRaises(ValueError):
                 sheet("sprites/talk.png", root=d, at=True)   # no anchor in its sidecar
+
+
+class OneHero(unittest.TestCase):
+    def test_pose_names_its_sprite_and_bare_poses_finds_the_rest(self):
+        from advkit.scenario import pose, hero_pose, bare_poses
+        self.assertEqual(pose("gus_kneel", 3, one_hero=True)[0], {"type": "start_hiding", "object": "gus_kneel"})
+        self.assertEqual(pose("gus_kneel", 3)[0], {"type": "start_hiding"})        # the default is unchanged
+        self.assertEqual(hero_pose("gus_talk"), [{"type": "start_hiding", "object": "gus_talk"},
+                                                 {"type": "show_object", "object": "gus_talk"}])
+        tree = {"objects": [{"interactions": [{"then": pose("gus_a", 1)}, {"then": pose("gus_b", 1, one_hero=True)},
+                                              {"then": [DELAY(1, pose("cat_jump", 1))]}]}]}
+        self.assertEqual(bare_poses(tree, "gus_"), ["gus_a"])
+        self.assertEqual(bare_poses(tree), ["gus_a", "cat_jump"])

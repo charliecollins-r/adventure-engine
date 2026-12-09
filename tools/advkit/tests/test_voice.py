@@ -303,3 +303,73 @@ class Level(unittest.TestCase):
         self.assertAlmostEqual(got, -25.0)
         self.assertEqual(len(msgs), 1)
         self.assertIn("not within 0.5", msgs[0])
+
+
+class Chain(unittest.TestCase):
+    """chain()/chain_all(): a whole exchange written as one list (Blackmarsh's talks)."""
+
+    def test_two_lines_keep_order_and_deeds_run_first(self):
+        from advkit.scenario import SF
+        a, b = M("One.", voice="audio/voice/a.mp3"), M("Two.", voice="audio/voice/b.mp3")
+        pre = {"type": "show_object", "object": "gus_kneel"}
+        out = voice.chain([pre, a, M("(aside)"), b, SF("met"), {"type": "play_sound", "sound": "clank"}])
+        self.assertEqual(out, [{"type": "sequence", "in_view": True, "beats": [
+            {"effects": [pre, SF("met"), a, M("(aside)")]},
+            {"after_voice": True, "wait": 0.5, "effects": [b, {"type": "play_sound", "sound": "clank"}]}]}])
+
+    def test_a_conditional_line_is_a_line_and_splits(self):
+        from advkit.scenario import NF
+        a = M("One.", voice="audio/voice/a.mp3")
+        cond = IF([F("x")], [M("Two.", voice="audio/voice/b.mp3"), {"type": "add_item", "item": "slip"}])
+        seq = voice.chain([a, cond])[0]
+        first, second = seq["beats"]
+        self.assertEqual(first["effects"][0]["then"], [{"type": "add_item", "item": "slip"}])   # the deed, at once
+        self.assertEqual(second["effects"][0]["then"], [M("Two.", voice="audio/voice/b.mp3")])   # the words wait
+        self.assertNotIn("else", second["effects"][0])
+
+    def test_beats_and_a_held_pose(self):
+        a = voice.beat(M("Hello?", voice="audio/voice/a.mp3"), 1.0)
+        b = voice.beat(M("Psst.", voice="audio/voice/b.mp3"), 1.4, "cough")
+        c = voice.beat(M("Me.", voice="audio/voice/c.mp3"), 0.6)
+        up = DELAY(7, [{"type": "stop_hiding"}])
+        seq = voice.chain([a, up, b, c], gap=0.5)[0]
+        self.assertFalse(seq["in_view"])                                   # the pose ends wherever he is
+        self.assertEqual(seq["beats"], [
+            {"effects": []}, {"wait": 1.0, "effects": [a]},
+            {"after_voice": True, "wait": 0.5, "effects": [{"type": "play_sound", "sound": "cough"}]},
+            {"wait": 1.4, "effects": [b]},
+            {"wait": 1.1, "after_voice": True, "effects": [c]},
+            {"after_voice": True, "effects": [{"type": "stop_hiding"}]}])
+        self.assertEqual(voice.unmarked([a, b, c]), [])
+
+    def test_a_lone_line_after_a_beat(self):
+        from advkit.scenario import SF
+        a = voice.beat(M("Then what?", voice="audio/voice/a.mp3"), 1.6, "cough")
+        dlg = {"type": "show_dialogue", "choices": []}
+        out = voice.chain([a, SF("bye"), dlg])
+        self.assertEqual(out, [{"type": "sequence", "in_view": True, "beats": [
+            {"effects": [SF("bye"), {"type": "play_sound", "sound": "cough"}]},
+            {"wait": 1.6, "effects": [a, dlg]}]}])
+        self.assertEqual(voice.chain([M("Alone.", voice="x.mp3"), SF("y")]), [M("Alone.", voice="x.mp3"), SF("y")])
+
+    def test_refuses_what_would_talk_over_or_turn_a_line(self):
+        from advkit.scenario import SF
+        a = M("One.", voice="audio/voice/a.mp3")
+        two = IF([F("x")], [M("Two.", voice="b.mp3"), M("Three.", voice="c.mp3")])
+        with self.assertRaisesRegex(AssertionError, "several voiced lines"):
+            voice.chain([a, M("B.", voice="d.mp3"), two])
+        with self.assertRaisesRegex(AssertionError, "changes what a later line reads"):
+            voice.chain([a, IF([F("met")], [M("Again.", voice="b.mp3")]), SF("met")])
+
+    def test_chain_all_walks_the_result_and_leaves_conditions(self):
+        inner = [M("A.", voice="a.mp3"), M("B.", voice="b.mp3")]
+        tree = {"objects": [{"interactions": [{"when": [F("x")], "then": [
+            M("One.", voice="1.mp3"), M("Two.", voice="2.mp3"), DELAY(2, inner)]}]}]}
+        voice.chain_all(tree)
+        it = tree["objects"][0]["interactions"][0]
+        self.assertEqual(it["when"], [F("x")])
+        seq = it["then"][0]
+        self.assertEqual(seq["type"], "sequence")
+        delay = seq["beats"][0]["effects"][0]                              # a deed: runs at once
+        self.assertEqual(delay["effects"][0]["type"], "sequence")          # and its own talk was chained in turn
+        self.assertEqual(voice.unmarked({"m": [voice.beat(M("silent"), 1)]}), ["silent"])
