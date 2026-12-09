@@ -1,0 +1,97 @@
+// tools/playthrough/route-check.mjs: a route.json replayed through the engine in Node, failing at the first step a
+// player couldn't take and when the route doesn't win.   node --test tools/test/route-check.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, mkdirSync } from 'fs';
+import { tmpdir } from 'os';
+import { spawnSync } from 'child_process';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const TOOL = join(ROOT, 'tools', 'playthrough', 'route-check.mjs');
+const obj = (id, interactions, extra = {}) => ({ id, name: id, description: `A ${id}.`, position: { x: 100, y: 100 }, size: { width: 50, height: 50 },
+  visual: { color: '#fff', label: id }, initial_state: 'default', initially_visible: true, interactions, ...extra });
+const msg = (text) => ({ type: 'message', text });
+
+/** A cell with a guard who sells a key (a dialogue), a hidden note the key's use shows, a door that wins with it. */
+function scenario() {
+  return {
+    schema_version: '1.0', metadata: { id: 'rc', title: 'Route check' },
+    setting: { initial_view: 'cell' }, flags: {},
+    items: [{ id: 'key', name: 'Key', description: 'A key.' }, { id: 'coin', name: 'Coin', description: 'A coin.' }],
+    views: [{ id: 'cell', background_key: 'cell', objects: ['guard', 'door', 'note'] }],
+    objects: [
+      obj('guard', [{ verb: 'talk', when: [], then: [{ type: 'show_dialogue', prompt: 'Well?', choices: [
+        { id: 'buy', label: 'Sell me the key.', then: [msg('Fine.'), { type: 'add_item', item: 'key' }] },
+        { label: 'Never mind.', then: [msg('Suit yourself.')] },
+      ] }] }]),
+      obj('note', [{ verb: 'look', when: [], then: [msg('ESCAPE')] }], { initially_visible: false }),
+      obj('door', [
+        { verb: 'use_item', item: 'key', when: [], then: [{ type: 'delay_then', seconds: 3, effects: [{ type: 'show_object', object: 'note' }] }] },
+        { verb: 'move', when: [{ type: 'flag_is', flag: 'never' }], then: [] },
+        { verb: 'hand', when: [], then: [{ type: 'conditional_effect', when: [{ type: 'object_state', object: 'note', state: 'default' }],
+          then: [{ type: 'game_over', result: 'win', title: 'Out', reason: 'Free.' }] }] },
+      ]),
+    ],
+  };
+}
+const WIN = [
+  { do: 'note', text: 'The cell' },
+  { do: 'interact', obj: 'guard', verb: 'talk' },
+  { do: 'choose', label: 'Sell me' },                                   // a label prefix
+  { do: 'interact', obj: 'door', verb: 'use_item', item: 'key' },
+  { do: 'wait', ms: 4000 },
+  { do: 'interact', obj: 'note', verb: 'look' },                        // shown by the delay, applied at once
+  { do: 'interact', obj: 'door', verb: 'hand' },
+];
+
+function run(route, mutate = (s) => s) {
+  const d = mkdtempSync(join(tmpdir(), 'route-check-'));
+  mkdirSync(join(d, 'scripts', 'playthrough'), { recursive: true });
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(mutate(scenario())));
+  writeFileSync(join(d, 'scripts', 'playthrough', 'route.json'), JSON.stringify(route));
+  return spawnSync(process.execPath, [TOOL, d], { encoding: 'utf8' });
+}
+
+test('route-check: a route that wins passes', () => {
+  const r = run(WIN);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /rc: 7 steps, wins \("Out"\)/);
+});
+
+test('route-check: fails at the first step a player could not take', () => {
+  // a choice that no longer exists: the closest labels are named
+  let r = run(WIN.map((s) => (s.do === 'choose' ? { ...s, label: 'Give me the key.' } : s)));
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /step 3 \(choose "Give me the key\."\) fails: choice not found/);
+  assert.match(r.stdout, /dialogue open: "Well\?": "Sell me the key\.", "Never mind\."/);
+  // a hidden object (the browser's engine.interact would have run it anyway)
+  r = run(WIN.filter((s) => s.do !== 'wait'), (s) => { s.objects[2].interactions[0].then = [msg('Nothing.')]; return s; });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /step 5 \(look note\) fails: note is not shown in cell/);
+  // an item not held
+  r = run([WIN[0], WIN[3]]);
+  assert.match(r.stdout, /step 2 \(use_item key on door\) fails: not holding key/);
+  // a verb nothing answers now (only the fallback line)
+  r = run([{ do: 'interact', obj: 'door', verb: 'move' }]);
+  assert.match(r.stdout, /step 1 \(move door\) fails: nothing on door answers move now/);
+  // acting with a dialogue still open
+  r = run([WIN[1], WIN[3]]);
+  assert.match(r.stdout, /step 2 .* fails: a dialogue is still open \("Well\?"\)/);
+  // an answers map answers it
+  r = run([{ do: 'answers', map: { 'Well': 'Sell me the key.' } }, WIN[1], ...WIN.slice(3)]);
+  assert.equal(r.status, 0, r.stdout);
+});
+
+test('route-check: a route that ends without a win fails', () => {
+  const r = run(WIN.slice(0, 4));
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /the route ends without a win \(in cell, holding key\)/);
+});
+
+test('route-check: the showcases\' routes (Tilly) replay to a win', () => {
+  const r = spawnSync(process.execPath, [TOOL, 'tilly-and-the-attic-door'], { encoding: 'utf8', cwd: ROOT });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /wins/);
+});

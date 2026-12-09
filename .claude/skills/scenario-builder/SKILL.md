@@ -34,7 +34,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 7 | The three-way script audit, then freeze the words | The Human's Part Is Taste, Not Testing | script dump read by three auditors |
 | 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded (`--payoff`: the unvoiced payoff lines to record first); validator: no voice cut off |
 | 9 | The card and the cover | The Showcase Recipe → The card | `validate-scenario --showcase` |
-| 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `play.cjs`, `tour.cjs` |
+| 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `route-check.mjs`, `play.cjs`, `tour.cjs` |
 | 11 | The six-persona panel, three rounds | The Review Panel | 🟢: all ready, Critic 8+ |
 
 More than one room, a day loop, people seen through slits, or a soft-lock search that runs for hours? Add The Big-Game Recipe (after The Showcase Recipe) to these steps.
@@ -1770,6 +1770,7 @@ The validator catches duplicate keys, `use_item` without `item`, object IDs used
 node tools/validate-scenario.mjs <scenario.json> --showcase     # + the showcase bar: fallbacks, sounds, music, moving things, lights, card, voiced win and payoffs; runs check-pixel-art.py and audio.py --check (errors)
 node tools/softlock-search.mjs <scenario.json> --goal win      # or in milestones (below)
 python3 tools/advkit/voice.py --report <scenario.json>          # what is voiced; 0 reworded since recording
+node tools/playthrough/route-check.mjs <scenario.json>          # the winning route replayed in Node: fails at a step a player couldn't take, or with no win
 python3 tools/check-pixel-art.py <scenario.json>               # pixel-art games: every picture in whole, hard game pixels
 node tools/preview-hotspots.mjs <scenario.json> <view> --check --mask <floor mask> --clean --ghosts   # every walking room
 node tools/check-docs.mjs                                       # when you changed a guide: no retired facts left

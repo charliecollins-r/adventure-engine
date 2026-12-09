@@ -34,7 +34,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
 ├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format
 ├── .gitmessage                   ← Commit message template (git config commit.template .gitmessage)
-├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, docs lint, the three validators, build
+├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, docs lint, the three validators, the route checks, build
 ├── client/                       ← React 19 + TypeScript + Vite 6: the engine and the player
 │   ├── src/
 │   │   ├── engine/               ← Pure TS, no rendering
@@ -107,7 +107,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
 │   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
-│   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, footsteps.cjs (steps vs walk frames), menu.cjs (the menu and splash suite), audio_facts.py, script_dump.py, walkthrough.py
+│   ├── playthrough/              ← Shared review harness: play.cjs, route-check.mjs (the route in Node, no browser; CI), tour.cjs, footsteps.cjs (steps vs walk frames), menu.cjs (the menu and splash suite), audio_facts.py, script_dump.py, walkthrough.py
 │   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py, runbook.py, walk.py; tests/)
 │   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
@@ -536,6 +536,7 @@ Each `scripts/README.md` says what every script reads and writes.
 ### Browser checks (dev server running)
 ```bash
 node scenarios/the-harvest/scripts/playthrough/run-all.cjs      # every Harvest suite (regression, intro, alarm, rope, prisoner, features, guard, patrol, walk, vents, full); --package plays the packed zip
+node tools/playthrough/route-check.mjs <scenario-id>            # no dev server: route.json replayed through the engine in Node; exits 1 at a step a player couldn't take or without a win (CI runs it for Tilly and Blackmarsh)
 node tools/playthrough/play.cjs <scenario-id> <out-dir>         # shared harness: plays scripts/playthrough/route.json, exits 1 unless it wins (closes a close-up after each step's shot; a choice by exact label, id, then prefix)
 node tools/playthrough/tour.cjs <scenario-id> <out-dir>         # screenshots of every stop in tour.json (until_end_card waits out the voices, then the card, 90 s cap)
 node tools/playthrough/footsteps.cjs <scenario-id> [view]       # every footstep against the walk frame on screen; exits 1 if one lands off a plant frame

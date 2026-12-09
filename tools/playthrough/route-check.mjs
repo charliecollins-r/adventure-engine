@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+// Route check: replays a scenario's winning route (scripts/playthrough/route.json, the one play.cjs plays in a browser)
+// through the real ScenarioEngine in Node, in a second, with no dev server. A puzzle change that breaks the route
+// (a choice reworded, a talk that now leaves a dialogue open, an object hidden until a new flag) shows up here, in
+// make.py check and CI, instead of the next time someone runs play.cjs.
+//
+//   node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]
+//
+// The engine runs as the soft-lock search runs it: delays and sequence beats at once, patrols off, cutscenes skipped
+// to their effects. Steps (tools/playthrough/README.md → route.json):
+//   interact   the object is shown in the current room, the item (if any) is held, and an interaction answers the
+//              verb (use_item for an item; Hand falls back to take). A Look with none still answers (the object's
+//              description); any other verb with none is an error (the click would only get a fallback line).
+//   choose     a dialogue is open and one of its choices is named: exact label, then id, then a label prefix, then
+//              the one label containing it (play.cjs's own pickChoice).
+//   combine, examine   both items (the item) held; a combination that exists.
+//   back       a close-up with a back button.
+//   keypad     a keypad is open: the keys are entered (submitted every solution-length keys, as the widget does).
+//   closewidget  closes an open widget (nothing open is fine).
+//   waitcycle  advances the game clock (up to `timeout` ms, default 20 s) until the cycle is in the phase.
+//   answers    from then on, a dialogue whose prompt starts with a key is answered with that choice.
+//   note, wait nothing to check.
+// Before every action step no dialogue may be open (a player can't act past one), as in play.cjs.
+// Exits 1 at the first step that can't be taken (printing the room, what is shown, the dialogue's choices) or when
+// the route ends anywhere but a win; 0 with a one-line summary otherwise.
+import { readFileSync, existsSync, mkdtempSync, statSync } from 'fs';
+import { join, dirname, resolve } from 'path';
+import { tmpdir } from 'os';
+import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const args = process.argv.slice(2);
+const verbose = args.includes('--verbose');
+const pos = args.filter((a) => !a.startsWith('--'));
+if (!pos.length) {
+  console.error('usage: node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]');
+  process.exit(2);
+}
+
+/** scenario.json and route.json from an id, a folder or a scenario.json path. */
+function locate(arg) {
+  let file = arg;
+  if (!arg.endsWith('.json')) {
+    const dir = existsSync(arg) && statSync(arg).isDirectory() ? arg : join(root, 'scenarios', arg);
+    file = join(dir, 'scenario.json');
+  }
+  return { scenarioFile: resolve(file), routeFile: resolve(dirname(resolve(file)), 'scripts', 'playthrough', 'route.json') };
+}
+const { scenarioFile, routeFile: defaultRoute } = locate(pos[0]);
+const routeFile = pos[1] ? resolve(pos[1]) : defaultRoute;
+for (const f of [scenarioFile, routeFile]) if (!existsSync(f)) { console.error(`route-check: no ${f}`); process.exit(2); }
+
+// the real engine, bundled as tools/softlock-search.mjs bundles it
+const require = createRequire(join(root, 'client', 'package.json'));
+const esbuild = require('esbuild');
+const out = join(mkdtempSync(join(tmpdir(), 'route-check-')), 'engine.cjs');
+esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+const { ScenarioEngine } = createRequire(out)(out);
+const { pickChoice } = createRequire(import.meta.url)('./play.cjs');
+
+const scenario = JSON.parse(readFileSync(scenarioFile, 'utf8'));
+const route = JSON.parse(readFileSync(routeFile, 'utf8'));
+const e = new ScenarioEngine(scenario, { begin: false });
+e.immediateDelays = true; e.patrolsEnabled = false; e.autoCutscenes = true;
+if (!scenario.setting?.prologue) e.beginGame();
+
+const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad']);
+const what = (s) => (s.do === 'interact' ? `${s.verb}${s.item ? ` ${s.item} on` : ''} ${s.obj}`
+  : s.do === 'combine' ? `combine ${s.a} + ${s.b}` : s.do === 'examine' ? `look at ${s.item}`
+  : s.do === 'choose' ? `choose "${s.label ?? s.id}"` : s.do === 'keypad' ? `keypad ${(s.keys || []).join(', ')}` : s.do);
+const view = () => e.getCurrentView().id;
+const held = () => e.getInventoryIds();
+const shown = () => e.getVisibleObjects().map((o) => o.id);
+const over = () => e.getGameOverResult();
+
+/** Stop at step n: what went wrong, and what the game looked like then. */
+function fail(n, step, why) {
+  const d = e.getDialogue();
+  console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: step ${n} (${what(step)}) fails: ${why}`);
+  console.log(`  room: ${view()}`);
+  console.log(`  shown here: ${shown().join(', ') || '(nothing)'}`);
+  console.log(`  holding: ${held().join(', ') || '(nothing)'}`);
+  if (d) console.log(`  dialogue open: "${d.prompt}": ${d.choices.map((c) => `"${c.label}"`).join(', ') || '(no choices)'}`);
+  const g = over();
+  if (g) console.log(`  game over (${g.won ? 'win' : 'lose'}): ${g.text}`);
+  process.exit(1);
+}
+
+/** Does an interaction on the object answer this verb (and item) right now? (the engine's own first match) */
+function answers(objId, verb, item) {
+  const o = scenario.objects.find((x) => x.id === objId);
+  const v = verb === 'use' && item ? 'use_item' : verb;
+  return !!(e.findMatchingInteraction(o.interactions || [], v, item) ?? (v === 'hand' ? e.findMatchingInteraction(o.interactions || [], 'take', item) : null));
+}
+
+let answersMap = {};
+let n = 0;
+for (const step of route) {
+  n += 1;
+  if (step.do === 'answers') { answersMap = { ...answersMap, ...(step.map || {}) }; continue; }
+  if (step.do === 'note' || step.do === 'wait') continue;
+  const g = over();
+  if (g) fail(n, step, `the game is already over (${g.won ? 'won' : 'lost'}) with route steps left`);
+  if (ACTS.has(step.do)) {
+    let d = e.getDialogue();
+    const key = d && Object.keys(answersMap).find((k) => d.prompt.toLowerCase().startsWith(k.toLowerCase()));
+    if (key) {
+      const pick = pickChoice(d.choices.map((c) => ({ label: c.label, id: c.id })), { label: answersMap[key] });
+      if (pick.error) fail(n, step, `the answers map: ${pick.error}`);
+      e.selectDialogueChoice(pick.index);
+      d = e.getDialogue();
+    }
+    if (d) fail(n, step, `a dialogue is still open ("${d.prompt}"): answer it first (a "choose" step, or an "answers" map)`);
+  }
+  switch (step.do) {
+    case 'interact': {
+      if (!shown().includes(step.obj)) fail(n, step, `${step.obj} is not shown in ${view()}`);
+      const item = step.item;
+      if (item && !held().includes(item)) fail(n, step, `not holding ${item}`);
+      if (step.verb !== 'look' && !answers(step.obj, step.verb, item)) fail(n, step, `nothing on ${step.obj} answers ${step.verb}${item ? ` with ${item}` : ''} now (only a fallback line)`);
+      e.interact(step.obj, step.verb, item);
+      break;
+    }
+    case 'choose': {
+      const d = e.getDialogue();
+      if (!d) fail(n, step, 'no dialogue is open');
+      const pick = pickChoice(d.choices.map((c) => ({ label: c.label, id: c.id })), { label: step.label, id: step.id });
+      if (pick.error) fail(n, step, pick.error);
+      e.selectDialogueChoice(pick.index);
+      break;
+    }
+    case 'combine': {
+      for (const it of [step.a, step.b]) if (!held().includes(it)) fail(n, step, `not holding ${it}`);
+      const r = e.combineItems(step.a, step.b);
+      if (!r.success) fail(n, step, `they don't combine: ${r.messages.join(' ')}`);
+      break;
+    }
+    case 'examine':
+      if (!held().includes(step.item)) fail(n, step, `not holding ${step.item}`);
+      e.examineItem(step.item, step.verb || 'look');
+      break;
+    case 'back':
+      if (!e.canGoBack()) fail(n, step, 'no back button here');
+      e.navigateBack();
+      break;
+    case 'keypad': {
+      const w = e.getActiveWidget();
+      if (!w) fail(n, step, 'no keypad is open');
+      const sol = w.config?.solution;
+      const len = (typeof sol === 'string' ? sol.split('') : sol ?? []).length || (step.keys || []).length;
+      const valid = new Set((w.config?.keys || []).map((k) => String(k.value ?? k)));
+      for (const k of step.keys || []) if (valid.size && !valid.has(String(k))) fail(n, step, `no keypad button "${k}" (has ${[...valid].join(', ')})`);
+      for (let i = 0; i + len <= (step.keys || []).length && e.getActiveWidget(); i += len) e.submitWidget(step.keys.slice(i, i + len).map(String));
+      break;
+    }
+    case 'closewidget':
+      if (e.getActiveWidget()) e.closeWidget();
+      break;
+    case 'waitcycle': {
+      const cap = (step.timeout ?? 20000) / 1000;
+      let t = 0;
+      while (e.getCyclePhase(step.cycle) !== step.phase && t < cap) { e.advanceClock(0.25); t += 0.25; }
+      if (e.getCyclePhase(step.cycle) !== step.phase) fail(n, step, `the ${step.cycle} never reached ${step.phase} in ${cap} s`);
+      break;
+    }
+    default:
+      fail(n, step, `unknown step "do": ${JSON.stringify(step.do)}`);
+  }
+  if (verbose) console.log(`${String(n).padStart(3, '0')}. ${what(step)} → ${view()}${e.getMessages().length ? `: ${e.getMessages()[0].slice(0, 80)}` : ''}`);
+  const end = over();
+  if (end && !end.won) fail(n, step, `the route dies here: ${end.text}`);
+}
+const end = over();
+if (!end) {
+  console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: the route ends without a win (in ${view()}, holding ${held().join(', ') || 'nothing'})`);
+  process.exit(1);
+}
+console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, wins ("${end.title ?? ''}"), score ${e.getScore()}`);

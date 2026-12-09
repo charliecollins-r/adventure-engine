@@ -79,6 +79,13 @@ jobs:
       - name: Validate The Harvest (Act 1)
         run: node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 
+      # The winning routes play.cjs plays in a browser, replayed through the
+      # engine in Node: a step a player couldn't take, or no win, fails.
+      - name: Route check (Tilly and Blackmarsh)
+        run: |
+          node tools/playthrough/route-check.mjs tilly-and-the-attic-door
+          node tools/playthrough/route-check.mjs blackmarsh
+
       # The generated showcases: the validator and the showcase bar, then
       # scenario.json (and Blackmarsh's puzzle graph and the walkthrough's
       # steps) rebuilt in a temp dir and compared with the committed files.
