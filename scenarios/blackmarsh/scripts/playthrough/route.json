@@ -485,11 +485,6 @@
  },
  {
   "do": "interact",
-  "obj": "tank",
-  "verb": "talk"
- },
- {
-  "do": "interact",
   "obj": "ruiz",
   "verb": "look"
  },
