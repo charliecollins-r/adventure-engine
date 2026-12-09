@@ -24,16 +24,18 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | The yard camera sweeping on a clock | `cycles.camera_sweep`; object `camera_head` (`sync_cycle`) | Cycles | section 5; `build_props.py` |
 | State changes painted by mask edits (open grille, dummy in the bunk, open gate, the mirror gone) | objects `grille_hole`, `dummy_in_bunk`, `gate_open`, `mirror_gone` | Objects → `show_object` / `hide_object` | `build_state_sprites.py` |
 | Breathing light (the night cell's window, the boiler, the dawn on the ending) | views' `ambient_lighting`, `chase.lighting_variants` | Ambient Lighting | `L()` in section 4 |
+| The night cell's light pools: floodlight on the shelf, the sink and the grille, the line under the door, Kroll's torch on his round | `cell_night.ambient_lighting`, its `lighting_variants` (`patrol_near`) | Ambient Lighting (`lighting_variants`) | `LIGHT["cell_night"]` in section 4 |
 
 ## 2. The day loop
 
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
 | Morning, evening, night; yard and shower days alternate | flags `time`, `sched` | Flags | `stand_up()`, the bunk in section 2 |
-| The top-left line says the hour and what you can do now | `setting.status_line` | Setting & Views (`status_line`) | section 5, `GOALS` |
+| The top-left line says the day, the hour and the next goal ("Day 3 · Evening · Tomorrow: showers · Write what you need"; no day plan on the escape night) | `setting.status_line` | Setting & Views (`status_line`) | `TIMES`, `GOALS` and `STATUS_LINE` before the scenario dict: advkit `status_line()` (times × goals, the day counter in front) |
 | The door says when it opens; Dunleavy calls yard hour if you wait | object `cell_door` (`DOOR_LOOK` lines); `events.yard_call` | Events (`time_after`) | section 2, section 5 |
 | Kroll's shakedown at breakfast; the night count (warns first, the bunk must look slept in) | `_morning_lines()`, `SHAKEDOWN_DEATH`; `patrols` (`kroll_round` warning, `safe_when` bunk `dummy`) | Patrols and the game clock | section 6, section 5 |
 | Every new line in his own voice when nothing answers | `setting.fallbacks` | Setting & Views (`fallbacks`) | section 5 |
+| People answer any item held up to them in their own voice (Kroll, Dunleavy, Shoes, Preacher, Tank, Ruiz, the CO) | `fallbacks` on objects (`shower_kroll`, `dunleavy_smoke`, `tank`, ...) | Objects (`fallbacks`) | `PEOPLE_FALLBACKS` near the end of the generator (advkit `fallback_pools`) |
 
 ## 3. Puzzles
 
@@ -46,9 +48,13 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | Ruiz the bookie, the radio, Dunleavy's marker | objects `ruiz`, `tank`; items `cleaned_radio`, `fixed_radio` | Combinations | `ruiz_choices()`, `ruiz_takes_radio()` |
 | Tank: a near miss first, then a fair death | object `tank` (flag `tank_warned`) | Effects → `game_over` | chow hall section |
 | The bribe, the drone drop | `bribe()`; object `drone_flyin` | Effects | section 1 |
+| Birdie's drone crosses far over the pines on the first yard visit (the drop, foreshadowed) | object `yard_drone`; the yard's `on_enter` (`move_object`, flag `drone_glimpsed`) | Effects → `move_object` | the yard view's `on_enter` (`DRONE_GLIMPSE`) |
 | The dummy, the wrapped blade, the vent grille, the night saw | combinations `dummy_head`, `wrapped_blade`; objects `vent_grille`, `dummy_in_bunk` | Combinations, Objects | `kroll_torch()`, section 2 |
 | Kroll's torch between the saws | `kroll_torch()` (between the two saw stages) | Effects → `conditional_effect`, `delay_then` | section 1 |
-| Goodbye to Preacher (two answers) | the "Grille's off" dialogue | Effects → `show_dialogue` | section 2 (cell) |
+| Goodbye to Preacher (two answers), and Tank's thanks passed on ("That boy. Ate my cornbread for twelve months.") | the "Grille's off" dialogue; Tank's cornbread choice in the chow hall | Effects → `show_dialogue` | `goodbye_choices()`; `tank` |
+| Preacher's plan, one answer per stage (what Dunleavy's short of, what pays it, where to put it) | the toilet's "What's the plan?" choices, each with its own `when` | Effects → `show_dialogue` (choice `when`) | the `What's the plan?` list in the toilet's talk |
+| Kroll's "Sleep tight, Mulvaney.": the first lights out, the torch on the dummy, and Gus picturing it at the gate | `SLEEP_TIGHT` lines (one clip) | Effects → `message` | `LIGHTS_OUT`, `kroll_torch()`, the gate's wrapped-blade answer |
+| The tunnel's racket: the valve wheel roars so the padlock can be sawn (one warning stroke without it) | object `valve_wheel`; flags `chase_cover`, `padlock_warned` | Effects → `set_flag`, `game_over` | `valve_wheel`, `left_gate` |
 | The dark pipe chase, the penlight, the way out | views `chase_dark`, `chase`; objects `chase_hole`, `left_gate` | Effects → `traverse` | `enter_chase()`, `light_up()`, `ESCAPE` |
 
 ## 4. Sound and voices
@@ -58,7 +64,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | A bed in every room, chiptune music cues | views' `ambient_audio`, `setting.music` | Audio | `make_audio.py` (`tools/sfx.py`, `tools/chiptune.py`, songs in `audio/songs/`) |
 | Effects on the lines that need them (a flush, keys, a clank) | `play_sound` added by the cue table (`sfx=` tags and word matches) | Effects → `play_sound` | `cues` (advkit `Cues`) in section 6 |
 | Voiced lines (Gus: Jerry B., Preacher: Brother Wayne Hudson, and Shoes, Dunleavy and Kroll; Ruiz, Tank and the CO not cast yet) | `voice` on messages; `lock_input` on every line of a talk but the last | Effects → `message` (`voice`, `lock_input`) | `install_voice.py` → `audio/voice/voices.json`; `_voice()` |
-| A talk of several voiced lines (Preacher on the pipe, the morning, the opening) | one `sequence`: each later line in a beat with `after_voice` (no clip lengths anywhere), `in_view: true`, every deed in the first beat; a pause with a cough down the pipe is a sound beat then a `wait` | Effects → `sequence` | `_chain()` (every list with two voiced lines), `BEAT()` (a pause before a line), the opening's `SEQ` |
+| A talk of several voiced lines (Preacher on the pipe, the morning, the opening) | one `sequence`: each later line in a beat with `after_voice` (no clip lengths anywhere), `in_view: true`, every deed in the first beat; a pause with a cough down the pipe is a sound beat then a `wait` | Effects → `sequence` | advkit `voice.chain_all()` (every list with two voiced lines), `BEAT()` (a pause before a line), the opening's `SEQ`; the marsh's `in_turn()` (beats with `after_voice`, which waits an unvoiced line's reading time) |
 | Footsteps (softer on wet tile and in the pipes) | `character.footsteps`; `walk_area.footsteps` in `showers`, `chase_dark`, `chase` | Walkable Areas, Character Sprite | `steps()` |
 
 ## 5. Proof
@@ -84,5 +90,8 @@ section, and change it in `build_scenario.py` where the last column says.
 | Lying in the bunk at night, the bunk and blanket ask their question without getting him up | `"in_place": true` (objects `bunk`, `blanket` in `cell_night`) | Interaction Verbs (`in_place`) | `BUNK_IN_PLACE` |
 | Shoes behind the counter, the sneeze guard's rail in front of him | `foreground` in view `chow_hall` | Setting & Views → Views (`foreground`) | `V["chow_hall"]["foreground"]` |
 | The walk-outs (shower call, yard, chow hall) start from wherever he stands and stop at the door | `"from_here": true` | Effects → `traverse` (`from_here`) | `walk_out()` |
+| He comes into a room just inside the way he came, clear of the people there | `"at"` on the walk-outs' `set_view` | Effects → `set_view` (`at`) | `ARRIVE()`, `IN_YARD`, `IN_SHOWERS`, `IN_CHOW` |
+| Into and out of the bunk pose by pose: down onto it, then eyes shut and the fade once he is lying; up again, or a click gets him up from wherever he is | `start_hiding` `steps` and `then`; `exit_steps` on `gus_lie_back` and the bunk poses | Objects → Getting into and out of a hiding pose | `BED_UP`, `BED_DOWN`, `bunk_moves()` (advkit `lie_down`), `fall_asleep()`, `_exit_steps()` |
+| Every hint has a vague first press, then the answer | `nudge` on hints | Hints | `nudge=` on each `H()`; an assert near the end of the generator |
 | He turns to the camera for his own lines; his mouth never moves | `character.talk_facing` (`"camera"`) | Character Sprite (`talk_facing`) | `scenario["character"]["talk_facing"]` |
 | The day loop: morning, evening, night, yard and shower days, the day number on the chip | flags `time`, `sched`, `day`; `setting.status_line` | Flags; Setting & Views (`status_line`) | `DAY = DayLoop(...)` (`advkit.scenario.DayLoop`; tools/advkit/README.md → A day loop) |
