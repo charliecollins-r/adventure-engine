@@ -2044,6 +2044,7 @@ scenario = {
         "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
         "tagline": "A classic old-school prison break, with a few twists of its own.",
         "cover": "covers/cover_collage.webp",
+        "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],   # the hover loop: tools/cover-video.mjs
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
         "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
         "tags": ["prison", "escape", "puzzle", "retro"], "version": "0.1",
