@@ -179,6 +179,10 @@ export interface Setting {
   /** `music` plays only while these conditions hold: it fades in (2 s) when they first hold and fades out when they
    *  stop. Absent = always. A view's own `music` still overrides it. */
   music_when?: Condition[];
+  /** Music that follows the game's state rather than the room: the first entry whose `when` holds plays instead of
+   *  any other track (a view's own `music` included), e.g. an alarm cue while the hunters are out. `music: null` is
+   *  silence. None holds: the usual view `music`, then `music`/`music_when`. */
+  music_variants?: { when: Condition[]; music: string | null }[];
   /** How the game opens after the intro: the eyes open (fade from black), sounds.intro_voice describes the room,
    *  and the player stands up (the `standup` sprite set) as the voice ends. */
   wake?: {
@@ -1073,6 +1077,9 @@ export interface ObjectSprite {
   sync_cycle?: string;
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */
   frame_when?: { when: Condition[]; frame: number }[];
+  /** The frames the animation plays, in order, instead of every column (`[0, 1, 2]`: a pacing loop that leaves frame 3
+   *  for a `frame_when`; `[0, 1, 2, 1]`: a ping-pong). Indices count along the row from 0. Default: every column. */
+  sequence?: number[];
   /** Sounds on frames: {"3": "mrrp"} plays that sound (a setting.sounds key or a file) each time frame 3 shows, in
    *  step with the sheet whatever its frame_rate (a purr on the peek's frame, a clunk as the lid lands). Frames count
    *  along the row from 0. Presentation only: nothing in the game state waits for it. */

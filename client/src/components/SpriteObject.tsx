@@ -88,6 +88,7 @@ export function SpriteObject({
   const animRef = useRef<number>(0);
 
   const { frame_width: fw, frame_height: fh, columns, frame_rate, scale } = sprite;
+  const steps = sprite.sequence?.length || columns;
   // sprite.talk: while a spoken line plays, the talking sheet's row follows how open the mouth is
   const mouthOpen = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
   // sprite.talk_overlay wins: the frame keeps animating and only the mouth patch changes (TalkOverlayPatch below)
@@ -106,20 +107,21 @@ export function SpriteObject({
       if (last < 0) last = time;              // the first frame is shown for a whole interval, not skipped
       else if (time - last >= interval) {
         last = time;
-        setCurrentFrame((f) => (sprite.loop === false ? Math.min(f + 1, columns - 1) : (f + 1) % columns));
+        // sprite.sequence: step through its frames (currentFrame is then the step), else through every column
+        setCurrentFrame((f) => (sprite.loop === false ? Math.min(f + 1, steps - 1) : (f + 1) % steps));
       }
       animRef.current = requestAnimationFrame(tick);
     };
     animRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animRef.current);
-  }, [frame_rate, columns, fixedFrame !== undefined]);
+  }, [frame_rate, steps, fixedFrame !== undefined]);
 
   const renderW = fw * scale;
   const renderH = fh * scale;
   const snap = useGridSnap();
   const screenX = snap(x * scaleX);
   const screenY = snap(y * scaleY);
-  const shownFrame = fixedFrame ?? currentFrame;
+  const shownFrame = fixedFrame ?? (sprite.sequence?.length ? sprite.sequence[currentFrame % sprite.sequence.length] : currentFrame);
   // sprite.frame_sounds: a sound each time its frame shows (once per showing: a repeat render, or React's dev
   // double effect, is not a new frame)
   const soundedFrame = useRef(-1);

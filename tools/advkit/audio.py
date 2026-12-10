@@ -239,6 +239,9 @@ def sounds_by_role(scn, views=None, exclude=None):
 
     if st.get("music"):
         add(st["music"], "music", st.get("music_volume", 0.3))
+    for mv in st.get("music_variants") or []:          # music that follows the game's state (an alarm cue)
+        if mv.get("music"):
+            add(mv["music"], "music", st.get("music_volume", 0.3))
     add(st.get("ambient_audio"), "bed")
     fs = (scn.get("character") or {}).get("footsteps")
     if isinstance(fs, dict):
