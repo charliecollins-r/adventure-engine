@@ -106,3 +106,42 @@ test('route-check: the showcases\' routes (Tilly) replay to a win', () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /wins/);
 });
+
+test('route-check: a start step starts from a password, a dev_skip milestone or the skipped opening', () => {
+  const withStarts = (s) => {
+    s.setting.dev_skip = [{ label: 'Skip: key bought', effects: [{ type: 'add_item', item: 'key' }] }];
+    s.setting.passwords = [{ id: 'key', title: 'The key', code: 'KEYS', from_dev_skip: 0 }];
+    return s;
+  };
+  const LATE = [WIN[3], WIN[4], WIN[5], WIN[6]];   // from the key on
+  let r = run([{ do: 'start', password: 'key' }, ...LATE], withStarts);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  r = run([{ do: 'note', text: 'Late' }, { do: 'start', dev_skip: 0 }, ...LATE], withStarts);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  r = run([{ do: 'start', opening: 'skip' }, ...WIN], withStarts);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  // without it the late route can't start: no key
+  r = run(LATE, withStarts);
+  assert.match(r.stdout, /not holding key/);
+  // an unknown password, a start after an action
+  r = run([{ do: 'start', password: 'nope' }, ...LATE], withStarts);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /no setting\.passwords "nope" \(ids: key\)/);
+  r = run([WIN[1], { do: 'start', dev_skip: 0 }], withStarts);
+  assert.match(r.stdout, /a "start" step must come before every action/);
+});
+
+test('route-check: a password that starts on another day than the route has where its code is shown fails', () => {
+  const days = (day) => (s) => {
+    s.flags = { day: '1' };
+    s.objects[0].interactions[0].then[0].choices[0].then.push({ type: 'set_flag', flag: 'day', add: 1 });   // buying the key ends the day
+    s.setting.passwords = [{ id: 'key', title: 'Day 2: the key', code: 'KEYS', reveal_when: [{ type: 'has_item', item: 'key' }],
+      effects: [{ type: 'add_item', item: 'key' }, { type: 'set_flag', flag: 'day', value: day }] }];
+    return s;
+  };
+  let r = run(WIN, days('2'));
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  r = run(WIN, days('3'));
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /password "key" starts with day = 3, but the route has day = 2 at step 3, where its code is shown/);
+});

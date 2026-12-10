@@ -21,8 +21,14 @@
 //   answers    from then on, a dialogue whose prompt starts with a key is answered with that choice.
 //   reach      the last step of a route that proves a part of the game, not the win (The Harvest's first floor, to
 //              the vent): the room is `view` (if given) and the `when` conditions (if given) hold; then it passes.
+//   start      (first, before any action) where the route starts: {"password": "<id>"} (a setting.passwords state, as
+//              the player gets it by typing its code), {"dev_skip": N} (setting.dev_skip N's state, past the opening, as
+//              a password with from_dev_skip N), or {"opening": "skip"} (the game's start, the prologue and intro
+//              skipped as the skip button does). Without it a route starts from a fresh game.
 //   note, wait nothing to check.
 // Before every action step no dialogue may be open (a player can't act past one), as in play.cjs.
+// Passwords: at the step a password's reveal_when first holds, its state must have the route's counters (every flag a
+// set_flag `add` changes: the day on Blackmarsh's status chip); a code that starts on another day fails the check.
 // Exits 1 at the first step that can't be taken (printing the room, what is shown, the dialogue's choices) or when
 // the route ends anywhere but a win; 0 with a one-line summary otherwise.
 //
@@ -68,13 +74,23 @@ const esbuild = require('esbuild');
 const out = join(mkdtempSync(join(tmpdir(), 'route-check-')), 'engine.cjs');
 esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
 const { ScenarioEngine } = createRequire(out)(out);
-const { pickChoice } = createRequire(import.meta.url)('./play.cjs');
+const { pickChoice, routeStart } = createRequire(import.meta.url)('./play.cjs');
 
 const scenario = JSON.parse(readFileSync(scenarioFile, 'utf8'));
 const route = JSON.parse(readFileSync(routeFile, 'utf8'));
 const e = new ScenarioEngine(scenario, { begin: false });
 e.immediateDelays = true; e.patrolsEnabled = false; e.autoCutscenes = true;
-if (!scenario.setting?.prologue) e.beginGame();
+// a route's first step may say where it starts (README → route.json): a password's state, a dev_skip milestone, or the
+// game's start with the opening skipped; otherwise a fresh game (a prologue's game begins when the route leaves it)
+const startAt = route.findIndex((s) => s.do === 'start');
+const start = startAt >= 0 ? route[startAt] : null;
+if (start && route.slice(0, startAt).some((s) => !['note', 'answers'].includes(s.do))) {
+  console.log(`route-check: step ${startAt + 1}: a "start" step must come before every action`); process.exit(1);
+}
+const startPoint = start ? routeStart(scenario, start) : null;
+if (startPoint?.error) { console.log(`route-check: step ${startAt + 1} (start): ${startPoint.error}`); process.exit(1); }
+if (startPoint?.password) e.startFromPassword(startPoint.password);
+else if (start || !scenario.setting?.prologue) e.beginGame();
 
 const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad']);
 const what = (s) => (s.do === 'interact' ? `${s.verb}${s.item ? ` ${s.item} on` : ''} ${s.obj}`
@@ -105,17 +121,44 @@ function answers(objId, verb, item) {
   return !!(e.findMatchingInteraction(o.interactions || [], v, item) ?? (v === 'hand' ? e.findMatchingInteraction(o.interactions || [], 'take', item) : null));
 }
 
+// A password must start where the route is when its code is shown: the counters a status line counts (a flag any
+// set_flag `add` changes, Blackmarsh's day) checked at the step its reveal_when first holds (round 13 found three
+// Blackmarsh codes starting on the wrong day). Checked for passwords whose code the route reaches.
+const counters = new Set();
+(function walk(x) {
+  if (Array.isArray(x)) x.forEach(walk);
+  else if (x && typeof x === 'object') { if (x.type === 'set_flag' && x.add != null && x.flag) counters.add(x.flag); Object.values(x).forEach(walk); }
+})(scenario);
+const pwList = [].concat(scenario.setting?.passwords ?? []).filter((p) => Array.isArray(p.reveal_when) && p.reveal_when.length);
+const pwSeen = new Set(pwList.filter((p) => e.conditionsHold(p.reveal_when)).map((p) => p.id));
+const pwProblems = [];
+function checkPasswords(n) {
+  if (!counters.size) return;
+  for (const p of pwList) {
+    if (pwSeen.has(p.id) || !e.conditionsHold(p.reveal_when)) continue;
+    pwSeen.add(p.id);
+    const pe = new ScenarioEngine(scenario, { begin: false });
+    pe.immediateDelays = true; pe.patrolsEnabled = false; pe.autoCutscenes = true;
+    pe.startFromPassword(p);
+    for (const f of counters) {
+      const here = String(e.flags[f] ?? ''), there = String(pe.flags[f] ?? '');
+      if (here !== there) pwProblems.push(`password "${p.id}" starts with ${f} = ${there || '(unset)'}, but the route has ${f} = ${here || '(unset)'} at step ${n}, where its code is shown`);
+    }
+  }
+}
+
 let answersMap = {};
 let n = 0;
 for (const step of route) {
   n += 1;
   if (step.do === 'answers') { answersMap = { ...answersMap, ...(step.map || {}) }; continue; }
-  if (step.do === 'note' || step.do === 'wait') continue;
+  if (step.do === 'note' || step.do === 'wait' || step.do === 'start') continue;
   if (step.do === 'reach') {
     if (n !== route.length) fail(n, step, 'a "reach" step must be the route\'s last');
     if (step.view && view() !== step.view) fail(n, step, `the route is in ${view()}, not ${step.view}`);
     if (step.when && !e.conditionsHold(step.when)) fail(n, step, `its conditions don't hold: ${JSON.stringify(step.when)}`);
     if (over()) fail(n, step, 'the game is already over');
+    if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
     console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, reaches ${step.view ?? JSON.stringify(step.when)} (a part of the game), score ${e.getScore()}`);
     process.exit(0);
   }
@@ -186,6 +229,7 @@ for (const step of route) {
     default:
       fail(n, step, `unknown step "do": ${JSON.stringify(step.do)}`);
   }
+  checkPasswords(n);
   if (verbose) console.log(`${String(n).padStart(3, '0')}. ${what(step)} → ${view()}${e.getMessages().length ? `: ${e.getMessages()[0].slice(0, 80)}` : ''}`);
   const end = over();
   if (end && !end.won) fail(n, step, `the route dies here: ${end.text}`);
@@ -229,6 +273,7 @@ if (stateMode) {
   console.log(JSON.stringify(stateEffects()));
   process.exit(0);
 }
+if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
 const end = over();
 if (!end) {
   console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: the route ends without a win (in ${view()}, holding ${held().join(', ') || 'nothing'})`);

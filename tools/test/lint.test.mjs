@@ -1079,6 +1079,54 @@ test('repetition: a phrase across many lines and a "Nobody …" opener are tics;
   assert.deepEqual(rep.find(s).phrases, []);
 });
 
+test('repetition: a sentence two things say word for word is a repeated sentence; one thing\'s variants are not', async () => {
+  const rep = await import('../lint/repetition.mjs');
+  const s = clone(BASE);
+  const say = (text) => ({ type: 'message', text });
+  const set = (id, verb, ...lines) => { s.objects.find((o) => o.id === id).interactions = [{ verb, when: [], then: lines.map(say) }]; };
+  set('lamp', 'hand', 'Biscuit can have the lamp. I need it for the door.');
+  set('gate', 'hand', 'Not the yo-yo, not after all that. I need it for the door.');
+  let ws = rep.check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /^repeated sentence: 1 sentence\(s\).*"I need it for the door\."/);
+  // the same thing's lines before and after a flag are variants
+  s.objects.find((o) => o.id === 'gate').interactions = [];
+  s.objects.find((o) => o.id === 'lamp').interactions = [
+    { verb: 'hand', when: [{ type: 'flag_is', flag: 'x' }], then: [say('No way! I need it for the door.')] },
+    { verb: 'hand', when: [], then: [say('It is warm. No way! I need it for the door.')] }];
+  assert.deepEqual(rep.check(s), []);
+  // allow keeps one on purpose
+  set('lamp', 'hand', 'Biscuit can have the lamp. I need it for the door.');
+  set('gate', 'hand', 'Not the yo-yo, not after all that. I need it for the door.');
+  s.metadata.lint = { repetition: { allow: ['I need it for the door'] } };
+  assert.deepEqual(rep.check(s), []);
+});
+
+test('reactions: a talk line where the thing reacts but nothing is shown or played', async () => {
+  const re = await import('../lint/reactions.mjs');
+  const s = clone(BASE);
+  const lamp = s.objects.find((o) => o.id === 'lamp');
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'message', text: '"Hello, lamp." It flickers. I think that\'s a yes.' }] }];
+  let ws = re.check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /^reactions: 1 line\(s\).*lamp talk: "flickers"/);
+  // a sound or an animation shows it
+  lamp.interactions[0].then.push({ type: 'play_animation', object: 'lamp', animation: 'flicker' });
+  assert.deepEqual(re.check(s), []);
+  // looks describe; negations, conditions, quotes and the hero's own deeds are not reactions
+  assert.deepEqual(re.reactionWords('It never blinks.'), []);
+  assert.deepEqual(re.reactionWords('Nobody on the screen looks up.'), []);
+  assert.deepEqual(re.reactionWords('when the watcher looks away, run'), []);
+  assert.deepEqual(re.reactionWords('"IT WOBBLES," says the note.'), []);
+  assert.deepEqual(re.reactionWords("I nod. I've closed his eyes."), []);
+  assert.deepEqual(re.reactionWords('Biscuit sniffs it and closes her eyes.'), ['sniffs', 'closes her eyes']);
+  lamp.interactions = [{ verb: 'look', when: [], then: [{ type: 'message', text: 'It flickers.' }] }];
+  assert.deepEqual(re.check(s), []);
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'message', text: 'It flickers.' }] }];
+  s.metadata.lint = { reactions: { lamp: 'the lamp flickers in its sprite loop' } };
+  assert.deepEqual(re.check(s), []);
+});
+
 test('reworded: a take for the reason and one epilogue part pairs with the split card', () => {
   const s = clone(BASE);
   s.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [{ type: 'game_over', result: 'win', reason: 'I walked out, and for once,',

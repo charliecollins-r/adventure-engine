@@ -20,6 +20,8 @@
 //   {"do": "combine", "a": "item", "b": "item"}
 //   {"do": "examine", "item": "kite"}
 //   {"do": "back"}                                                             the close-up's back button
+//   {"do": "start", "password": "<id>"}                                        first: where the route starts (also
+//                                                                              "dev_skip": N, or "opening": "skip")
 //   {"do": "note", "text": "Day 2: the showers"}                               a heading in the log
 //   {"do": "wait", "ms": 6000, "text": "the intro plays"}                       stand still; logs what was said
 //   {"do": "waitcycle", "cycle": "camera_sweep", "phase": "away"}               wait (up to 20 s) for a cycle's phase
@@ -73,6 +75,25 @@ function distance(a, b) {
   return row[b.length];
 }
 
+/** Where a route's "start" step starts: { password } (a setting.passwords entry, or a synthetic one for a dev_skip
+ *  milestone: { from_dev_skip: N }, which ScenarioEngine.startFromPassword starts the same way), { opening: 'skip' },
+ *  or { error }. The browser starts there with ?password=<id> or ?devSkip=<N>, or by the skip button. */
+function routeStart(scenario, step) {
+  const pws = [].concat(scenario.setting?.passwords ?? []);
+  const skips = [].concat(scenario.setting?.dev_skip ?? []);
+  if (step.password != null) {
+    const p = pws.find((x) => x.id === step.password);
+    return p ? { password: p, query: `password=${encodeURIComponent(p.id)}` } : { error: `no setting.passwords "${step.password}" (ids: ${pws.map((x) => x.id).join(', ') || 'none'})` };
+  }
+  if (step.dev_skip != null) {
+    const n = Number(step.dev_skip);
+    if (!skips[n]) return { error: `no setting.dev_skip ${step.dev_skip} (the scenario has ${skips.length})` };
+    return { password: { id: `dev_skip:${n}`, title: skips[n].label || `dev_skip ${n}`, code: '', from_dev_skip: n }, query: `devSkip=${n}` };
+  }
+  if (step.opening === 'skip') return { opening: 'skip' };
+  return { error: 'a start step names "password", "dev_skip" or "opening": "skip"' };
+}
+
 const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine]';
 
 async function main(argv) {
@@ -90,7 +111,21 @@ async function main(argv) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await load(page, base, id, false, opts.settle);
+  // a "start" step (first, before any action) says where the route starts: a password's or dev_skip's state, loaded
+  // the way a player gets it (?password=, ?devSkip=), or the game's start with the opening skipped (the skip button)
+  const startStep = route.find((s) => s.do === 'start');
+  const startPoint = startStep ? routeStart(JSON.parse(fs.readFileSync(path.join(scenarioInfo(id).dir, 'scenario.json'), 'utf8')), startStep) : null;
+  if (startPoint?.error) { console.error(`${id}: the route's start step: ${startPoint.error}`); process.exit(1); }
+  await load(page, base, id, false, opts.settle, startPoint?.query || '');
+  if (startPoint?.opening === 'skip') {
+    // the player's skip button, as often as the opening offers one (the intro's, then the prologue's)
+    for (let i = 0; i < 4; i++) {
+      const btn = page.locator('[data-skip-prologue], [data-skip-intro]').first();
+      if (!(await btn.count())) break;
+      await btn.click().catch(() => {});
+      await page.waitForTimeout(600);
+    }
+  }
   // a dev-server hot reload mid-run restarts the game and garbles the rest of the route: count it, say so
   let reloads = 0;
   page.on('load', () => { reloads += 1; });
@@ -147,6 +182,7 @@ async function main(argv) {
     n += 1;
     const sid = String(n).padStart(3, '0');
     if (step.do === 'answers') { answers = { ...answers, ...(step.map || {}) }; n -= 1; continue; }
+    if (step.do === 'start') { log.push(`*(starts ${startPoint.password ? `from ${startPoint.password.from_dev_skip != null && !startStep.password ? `setting.dev_skip ${startPoint.password.from_dev_skip}` : `the password "${startPoint.password.id}"`}` : 'at the game\'s start, the opening skipped'})*`, ''); n -= 1; continue; }
     // Never act before the player could: the opening (or the step before) may still hold the picture with a line
     // that locks input, have timed lines waiting, or be walking. Wait until the game is at rest before every step
     // (the first one too: an opening's lock_input sequence can start a moment after load).
@@ -347,7 +383,7 @@ async function main(argv) {
   return { failures: failures + reloads, pageErrors: errors.length, reloads, won: reached || !!(end.over && end.over.result === 'win') };
 }
 
-module.exports = { main, pickChoice };
+module.exports = { main, pickChoice, routeStart };
 if (require.main === module) {
   main(process.argv.slice(2)).then((r) => { process.exitCode = r.failures || !r.won ? 1 : 0; })
     .catch((e) => { console.error(e); process.exit(1); });

@@ -29,8 +29,8 @@ function scenarioInfo(id) {
 // the scenario's own route.json / tour.json, if none was named
 const defaultFile = (id, name) => path.join(ROOT, 'scenarios', id, 'scripts', 'playthrough', name);
 
-async function load(page, base, id, patrols, settle) {
-  await page.goto(`${base}/?play=${encodeURIComponent(id)}${patrols ? '' : '&noPatrols'}`);
+async function load(page, base, id, patrols, settle, query = '') {
+  await page.goto(`${base}/?play=${encodeURIComponent(id)}${patrols ? '' : '&noPatrols'}${query ? `&${query}` : ''}`);
   await page.waitForFunction(() => window.__engine, null, { timeout: 15000 });
   await page.waitForTimeout(settle);
   await page.addStyleTag({ content: '[data-nudge-calls]{display:none!important}' });   // the right-click badge covers the top of the picture
