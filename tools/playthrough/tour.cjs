@@ -31,6 +31,9 @@
 //   error, so a keypad stop can't shoot an empty room or a death stop the room behind its card; "idle": until the
 //   game has come to rest, common.idle with the words left on screen: delays, beats, poses and walks done),
 //   "dark": true (the frame is meant to be near black: a dark room before the light),
+//   "clicks": true (play the stop's steps through the player's own clicks, as play.cjs does: he walks to his stand
+//   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
+//   "on_expect"),
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
 //   other before any stop, settle 0 excepted) }
 // The tour hides the room's fade up from black (its state jumps aren't arrivals; "fade": true keeps it, and the shot
@@ -215,6 +218,11 @@ async function main(argv) {
     // can't come and go while the tour is still getting to its first check (a slow evaluate on a busy machine)
     const stepped = !!(stop.expect && stop.capture === 'on_expect' && !stop.until_end_card);   // the end card needs the game running
     if (stepped) await freeze();
+    // "clicks": true plays the stop's steps through the player's own click handlers after the state is set, as
+    // play.cjs does: he walks to his stand spot (and into look and talk range) before the thing answers, so the shot
+    // shows him there, not across the room. Each step waits until the game is at rest (the words left on screen); after
+// the last one the tour waits only until he has arrived, then the stop's `wait` as usual.
+    const clickSteps = !!stop.clicks && !stepped && (stop.steps || []).length > 0;
     const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
       const said = [];
@@ -242,7 +250,39 @@ async function main(argv) {
       const over = e.isGameOver() ? e.getGameOverResult() : null;
       if (over) said.push(`GAME OVER (${over.won ? 'win' : 'lose'}): ${over.title || ''} ${over.text || ''}`);
       return { said, bad };
-    }, { ...stop, effects });
+    }, { ...stop, effects, steps: clickSteps ? [] : stop.steps });
+    if (clickSteps) {
+      let clickBefore = '';
+      for (const [k, st] of stop.steps.entries()) {
+        if (k > 0) await idle(page, { maxMs: 30000, lines: 'last' });
+        clickBefore = await page.evaluate(() => {
+          const e = window.__engine; e.dismissMessages();
+          return JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget()]);
+        });
+        const bad = await page.evaluate((st) => {
+          const e = window.__engine; const w = window;
+          if (st.do === 'interact') return w.__playerClick(st.obj, st.item ? 'use_item' : st.verb, st.item) ? null : `the click on ${st.obj} was refused`;
+          if (st.do === 'combine') { const res = w.__playerCombine(st.a, st.b); return res && res.success === false ? `${st.a} and ${st.b} don't combine` : null; }
+          if (st.do === 'examine') { w.__playerExamine(st.item); return null; }
+          if (st.do === 'back') { w.__playerBack(); return null; }
+          if (st.do === 'choose') {
+            const d = e.getDialogue(); const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(st.label.toLowerCase())) : -1;
+            if (i < 0) return `no choice containing "${st.label}"`;
+            w.__playerChoose(i); return null;
+          }
+          return `unknown step "do": ${JSON.stringify(st.do)}`;
+        }, st);
+        if (bad) r.bad.push(bad);
+      }
+      // the last step: only until he has walked there and the thing answers (its pose or line is the shot's moment;
+      // the stop's own `wait` and `wait_for` then apply as usual)
+      await page.waitForFunction((before) => {
+        const e = window.__engine;
+        const now = JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget()]);
+        return now !== before;
+      }, clickBefore, { timeout: 15000, polling: 50 }).catch(() => r.bad.push('clicks: nothing answered within 15 s of the last click'));
+      r.said.push(...await page.evaluate(() => window.__engine.getMessages()));
+    }
     r.bad.unshift(...pre);
     for (const w of [].concat(stop.wait_for || [])) {
       const why = await waitDrawn(page, w, stop.wait_for_ms ?? 10000, stepped);
