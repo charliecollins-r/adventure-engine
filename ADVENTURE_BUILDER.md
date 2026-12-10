@@ -1582,6 +1582,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
 - `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files.
 - `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.
+- `tags`: a few short tags that say what makes your adventure distinct, with an optional family prefix that colours the chip: `"theme: prison break"`, `"feature: day loop"`, `"style: VGA pixel art"`, or a plain `"cozy"`. The card shows the first four as small chips under the tagline (all of them in **About**); later they become its Steam Workshop tags. At most 10, each 24 characters or fewer (SCENARIO_SCHEMA → Tags).
 
 ### Killer AI *(Planned)*
 

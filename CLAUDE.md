@@ -51,7 +51,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── ScenarioPlayer.tsx   ← Game orchestrator: verbs, items, subtitles, HUD, sound, end screen timing
 │   │   │   ├── ScenarioLoader.tsx   ← Splash (title box, click to begin), then the main menu: two doors (Play an adventure → the adventure grid; Build your own → Build page) and Exit
 │   │   │   ├── GalleryLife.tsx      ← The splash painting's quiet life (lighthouse beam and rare lightning, galaxy twinkle, glints, bubbles, fireflies, smoke, candle and lantern flicker), anchored to each painting through the cover crop
-│   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice; cover_video plays on hover)
+│   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice; cover_video plays on hover; `metadata.tags` as one line of family-coloured chips, all of them in About; a small ★ Showcase badge on the three Showcase adventures)
 │   │   │   ├── BuildMatrix.tsx      ← Build page capability map (genres × building blocks × effects/conditions/patterns)
 │   │   │   ├── GameView.tsx         ← Background, hotspots, sprites, character, camera
 │   │   │   ├── ObjectRunner.tsx     ← move_object runs (a sprite object drawn along its path)
@@ -90,6 +90,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── HOTSPOT_POSITIONING_GUIDE.md ← Image pixels → 960x720 hotspots
 │   ├── WALKABLE_AREAS.md         ← Click-to-walk design notes
 │   ├── SPATIAL_MOVEMENT_DESIGN.md ← Deferred spatial-movement design
+│   ├── STEAM_WORKSHOP.md         ← The Steam Workshop plan: package → Workshop item, tags, the publish gate, the desktop wrapper, milestones
 │   ├── HISTORY.md                ← The project's build log (everything that used to be "Current State")
 │   └── images/
 ├── tools/                        ← Node and Python tools (index: tools/README.md)
@@ -220,7 +221,7 @@ SCENARIO_SCHEMA → Effect Types has 43 rows (`equip_item`/`unequip_item` share 
 - **Hints**: per-view `hints`, progressive, optionally voiced (the top-level timed `hints` array is not read).
 - **Testing**: `setting.dev_skip` buttons under `?dev` only (left out of packages); the soft-lock search can start from them.
 - **Passwords**: `setting.passwords` (`id`, `title`, `code`, `effects` and/or `from_dev_skip`, `reveal_when`): SNES-style codes a player types on an adventure's card (**Code**) or in the ☰ menu (**Enter a code**) to start a fresh game at a milestone, shown to him when he reaches it (banner, pinned in the journal, ☰ → Codes; remembered per adventure in localStorage). Packed (a `from_dev_skip` copied in). The opening is skipped; the effects run as a `dev_skip`'s do (`startFromPassword`). Codes: 4-12 of A-Z and 2-9, matched without case, spaces or hyphens. Every showcase has one per proven milestone (→ Passwords).
-- **Metadata for cards**: `cover` (rooms drawn as played: `advkit.cover.room_as_played`), `cover_video` (the hover loop), `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.
+- **Metadata for cards**: `cover` (rooms drawn as played: `advkit.cover.room_as_played`), `cover_video` (the hover loop), `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`, `showcase` (the three Showcase adventures: a small ★ Showcase badge), `tags` (`"theme: …"`, `"feature: …"`, `"style: …"` or plain: chips on the card, later the Workshop tags; at most 10, 24 characters each, `tools/lint/tags.mjs`).
 
 ---
 
@@ -611,5 +612,5 @@ Latest results per milestone are in docs/HISTORY.md and the review files.
 1. The showcases to green on the review panel (see the dashboard): The Harvest's first-floor generator and engine-purity migration (`scenarios/the-harvest/ENGINE_PURITY_PLAN.md`), Blackmarsh's remaining art and voices, Tilly's last two pictures.
 2. Inline puzzle widgets (dial, combination lock, toggle panel, sequence).
 3. Killer AI state machine (or retire it from the schema in favour of patrols and pursuers).
-4. Steam release and Workshop publishing on top of the package format.
+4. Steam release and Workshop publishing on top of the package format: the plan and its milestones are `docs/STEAM_WORKSHOP.md` (Electron + steamworks.js, subscribed folders on the Play grid with the same card, the validator and soft-lock proof as the publish gate, `metadata.tags` → Workshop tags).
 5. A tooling server, likely Spring Boot (validation, editor API, save sync): planned, not started.

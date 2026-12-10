@@ -18,9 +18,9 @@ The goal is a platform for point-and-click adventures on **Steam, with Steam Wor
 
 ---
 
-## Play the showcase adventures
+## Play the Showcase adventures
 
-Three adventures ship with the engine, each showing a different side of what a builder can make. Every one is reviewed by a seven-persona panel (Critic, Adventure Veteran, Casual Player, Builder, Art and Sound Director, AI Agent, AI Skeptic); a game is **green** when every persona calls it ready and every persona scores 9 or more. The scores live in [`reviews/`](reviews/).
+Three **Showcase adventures** ship with the engine (each card wears a small ★ Showcase badge and its `metadata.tags` as chips), each showing a different side of what a builder can make. Every one is reviewed by a seven-persona panel (Critic, Adventure Veteran, Casual Player, Builder, Art and Sound Director, AI Agent, AI Skeptic); a game is **green** when every persona calls it ready and every persona scores 9 or more. The scores live in [`reviews/`](reviews/).
 
 <table>
   <tr>
@@ -223,6 +223,7 @@ The builder's and agents' guides can also be read inside the app: `?docs=builder
 | [**TECHNICAL_DEEP_DIVE.md**](TECHNICAL_DEEP_DIVE.md) | Engine developers | Engine internals: the ScenarioEngine, components, rendering pipeline |
 | [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md) | Engine developers | Architecture and data flow |
 | [**CLAUDE.md**](CLAUDE.md) | AI agents working on the engine | Project context, conventions, current state and gotchas |
+| [**docs/STEAM_WORKSHOP.md**](docs/STEAM_WORKSHOP.md) | Builders and engine developers | The Steam Workshop plan: a package as a Workshop item, tags, the publish gate, the desktop wrapper, milestones |
 | [**docs/HISTORY.md**](docs/HISTORY.md) | Anyone curious | The build log, newest first |
 
 ---
@@ -336,7 +337,7 @@ CONTRIBUTING.md         how to run the checks, branches and pull requests, the c
 - [ ] The Harvest and Blackmarsh Supermax to green; The Harvest built entirely on engine features ([`ENGINE_PURITY_PLAN.md`](scenarios/the-harvest/ENGINE_PURITY_PLAN.md)), then its later acts
 - [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
 - [ ] An antagonist AI (`killer_is` is specified but not built), or retiring it in favour of patrols and pursuers
-- [ ] Desktop build for Steam, and Steam Workshop publishing and subscribing
+- [ ] Desktop build for Steam, and Steam Workshop publishing and subscribing (the plan: [docs/STEAM_WORKSHOP.md](docs/STEAM_WORKSHOP.md))
 - [ ] A tooling server (validation, editor API, save sync)
 
 ---
