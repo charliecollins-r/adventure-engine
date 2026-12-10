@@ -3,54 +3,21 @@
   "title": "Menu and splash screen",
   "kind": "component",
   "date": "2026-12-10",
-  "commit": "7c09041",
-  "round": 2,
+  "commit": "edf008f",
+  "round": 3,
   "status": "red",
-  "average": 7.39,
+  "average": 8.26,
   "panel_note": "Played by one reviewer agent taking the seven personas in turn, strictly and separately, from the same material (no sub-agent tool in this session).",
   "material": "Playwright screenshots at 1920x1080, 1366x768 and 390x844 (splash at 0.3-6 s, doors and hovers, the grid, every About panel, the Code screen, the three Build tabs, the agent prompt dialog, three guides in the reader), a reduced-motion pass, twelve GalleryLife frames under ?galleryDemo, the text of every card, tag, button and Build block, and tools/playthrough/menu.cjs (69/71 on the reviewed commit; the two failures are timing under load).",
-  "why": "Round 2 (seven personas, the AI Skeptic new, bar 9 each): average 7.39. Nobody at 9. The words are the weakest part: landing-page phrases (\"Infinite possibilities\", \"That's it.\" twice, \"in minutes\"), the maker line six times on two screens, an ElevenLabs credit on the front door. Visible sloppiness: a see-through About panel, clipped tag counts, a doubled link per guide, an empty JSON panel. Owner: the gallery's paintings are generic fantasy, not our three games.",
+  "why": "Round 3 (re-review after the fixes): average 8.26, up from 7.39. Ready: critic, veteran, casual. Nobody at 9 yet. What remains: the About panels' metadata wording (scenario owners), the gallery painting (owner), the dense capability map and the Code screen's colours (agent, small).",
   "personas": [
     {
       "persona": "critic",
-      "score": 7.3,
-      "potential": 8.8,
-      "ready": false,
-      "verdict": "Handsome and coherent, but the words are a brochure: \"Infinite possibilities\", \"clever puzzles\", \"That's it.\" twice, a credit line six times on two screens.",
+      "score": 8.3,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Now it talks like a person who likes these games (\"take what isn't nailed down\"). What keeps it under 9: a gallery of someone else's worlds, and About panels that brag in numbers.",
       "improvements": [
-        {
-          "title": "Say something specific instead of selling",
-          "detail": "The splash line (\"Painted worlds, clever puzzles and the occasional untimely death\") praises itself, and the Build door shouts \"Infinite possibilities.\" Rewrite in the genre's own voice and with facts: what you do in these games, and that the three games next door are made this way. Drop \"That's it.\" and \"in minutes\".",
-          "gain": 0.5,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The splash line (\"Painted worlds, clever puzzles and the occasional untimely death\") praises itself, and the Build door shouts \"Infinite possibilities.\"",
-          "where": "Splash line, Build door, Build page headings (ScenarioLoader.tsx)",
-          "fix": "Rewrite in the genre's own voice and with facts: what you do in these games, and that the three games next door are made this way. Drop \"That's it.\" and \"in minutes\".",
-          "status": "open"
-        },
-        {
-          "title": "Say the maker line once per card, in the owner's words",
-          "detail": "\"Made by an AI agent plus some human love\" sits under every card and again under every chip on the Play door; the About text says \"with some human love\". Six repeats of a cute line on two screens is what gets quoted. Use the owner's wording (\"Made by an AI agent, with some human love\") once per card; give the door chips the kind of game and its play time instead.",
-          "gain": 0.4,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "\"Made by an AI agent plus some human love\" sits under every card and again under every chip on the Play door; the About text says \"with some human love\". Six repeats of a cute line on two screens is what gets quoted.",
-          "where": "AdventureCard.tsx MAKER_LINE, AdventureChip",
-          "fix": "Use the owner's wording (\"Made by an AI agent, with some human love\") once per card; give the door chips the kind of game and its play time instead.",
-          "status": "open"
-        },
-        {
-          "title": "Show a real game on the Build page",
-          "detail": "The Build page talks about agents and JSON but never shows the one game that came from one sentence. Under the JSON example, show Tilly's cover, the sentence she was made from, and Play it.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The Build page talks about agents and JSON but never shows the one game that came from one sentence.",
-          "where": "Build page, Two ways to build",
-          "fix": "Under the JSON example, show Tilly's cover, the sentence she was made from, and Play it.",
-          "status": "open"
-        },
         {
           "title": "Hang the three real adventures in the gallery",
           "detail": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average. Repaint three frames (upper left, upper right arch, lower right) as The Harvest, Tilly and Blackmarsh with a masked edit; the agent merges only the masked area back with advkit.edits so the rest stays sharp, and GalleryLife needs no change.",
@@ -96,53 +63,42 @@
             }
           ],
           "result": "Drop the edited picture into this chat. The agent merges only the three canvases into client/public/menu/splash.webp (advkit.edits.merge) and screenshots the splash at 1920 and on a phone."
+        },
+        {
+          "title": "Route the About copy",
+          "detail": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead. Rewrite as listed in the report (scenario owners).",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead.",
+          "where": "Scenario metadata (made_note, made_stats)",
+          "fix": "Rewrite as listed in the report (scenario owners).",
+          "status": "open"
+        },
+        {
+          "title": "Fixed in this round",
+          "detail": "Landing-page copy, the six-fold maker line, the front-door ElevenLabs credit, the Build page with no real game. eb845bd, edf008f.",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Landing-page copy, the six-fold maker line, the front-door ElevenLabs credit, the Build page with no real game.",
+          "where": "ScenarioLoader.tsx, AdventureCard.tsx",
+          "fix": "eb845bd, edf008f.",
+          "status": "fixed"
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 8.0,
-      "potential": 8.9,
+      "score": 8.6,
+      "potential": 9.1,
       "ready": true,
-      "verdict": "Gets me into a game in two clicks and feels like a 1990s front end; the small print on the cards is sloppy.",
+      "verdict": "Two clicks into a game, cards that add up, chips that say what kind of game and how long. A front end I would expect from a small studio in 1993, with modern manners.",
       "improvements": [
-        {
-          "title": "Show every tag count",
-          "detail": "The cards clip their tag row: The Harvest shows 2 chips, Tilly 3, Blackmarsh 3, and the \"+N\" for the rest is cut off on two of them. Measure the row: show the chips that fit and an always-visible \"+N\".",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The cards clip their tag row: The Harvest shows 2 chips, Tilly 3, Blackmarsh 3, and the \"+N\" for the rest is cut off on two of them.",
-          "where": "AdventureCard.tsx, the tag row",
-          "fix": "Measure the row: show the chips that fit and an always-visible \"+N\".",
-          "status": "open"
-        },
-        {
-          "title": "Card numbers on one line",
-          "detail": "\"POINTS TO EARN\" wraps to two lines on every card and pushes the labels out of line. Label it \"Points\" (the tooltip keeps \"points to earn\").",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "\"POINTS TO EARN\" wraps to two lines on every card and pushes the labels out of line.",
-          "where": "AdventureCard.tsx, the glance row",
-          "fix": "Label it \"Points\" (the tooltip keeps \"points to earn\").",
-          "status": "open"
-        },
-        {
-          "title": "Drop the stray ElevenLabs credit from the front door",
-          "detail": "The main menu's foot reads \"The Harvest: Voices and sound effects by ElevenLabs (elevenlabs.io)\": one game's credit, on the platform's front door, like an ad. Remove it; every credit is in its card's About and in the game.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The main menu's foot reads \"The Harvest: Voices and sound effects by ElevenLabs (elevenlabs.io)\": one game's credit, on the platform's front door, like an ad.",
-          "where": "Main menu foot (ScenarioLoader.tsx data-credits)",
-          "fix": "Remove it; every credit is in its card's About and in the game.",
-          "status": "open"
-        },
         {
           "title": "Hang the three real adventures in the gallery",
           "detail": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average. Repaint three frames (upper left, upper right arch, lower right) as The Harvest, Tilly and Blackmarsh with a masked edit; the agent merges only the masked area back with advkit.edits so the rest stays sharp, and GalleryLife needs no change.",
-          "gain": 0.2,
+          "gain": 0.3,
           "effort": "S",
           "needs_owner": true,
           "summary": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average.",
@@ -184,188 +140,161 @@
             }
           ],
           "result": "Drop the edited picture into this chat. The agent merges only the three canvases into client/public/menu/splash.webp (advkit.edits.merge) and screenshots the splash at 1920 and on a phone."
+        },
+        {
+          "title": "Give the card's Code screen the menu's colours",
+          "detail": "From a card, Code opens a royal-blue console box in a gold-and-wood menu; it is the in-game password screen and a deliberate console nod, but on the front door it reads as a different template. Add a menu tone (gold border, dark wood ground) used when it opens from a card; keep the blue in the game.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "From a card, Code opens a royal-blue console box in a gold-and-wood menu; it is the in-game password screen and a deliberate console nod, but on the front door it reads as a different template.",
+          "where": "PasswordScreen.tsx (opened from AdventureCard Code)",
+          "fix": "Add a menu tone (gold border, dark wood ground) used when it opens from a card; keep the blue in the game.",
+          "status": "open"
+        },
+        {
+          "title": "Fixed in this round",
+          "detail": "Tag counts clipped, \"Points to earn\" wrapping, the stray credit. eb845bd, ae8986a.",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Tag counts clipped, \"Points to earn\" wrapping, the stray credit.",
+          "where": "AdventureCard.tsx, ScenarioLoader.tsx",
+          "fix": "eb845bd, ae8986a.",
+          "status": "fixed"
         }
       ]
     },
     {
       "persona": "casual",
-      "score": 7.7,
-      "potential": 8.8,
+      "score": 8.5,
+      "potential": 9.0,
       "ready": true,
-      "verdict": "Pretty and easy; the Build page is a wall of small chips and the guides have two links each.",
+      "verdict": "Easy, pretty and one link per guide now; the What you can make tab is still more than I want to read.",
       "improvements": [
         {
-          "title": "One link per guide",
-          "detail": "Each guide on the Guides tab has a big \"Builder's guide →\" that leaves for GitHub and a small \"Read it here\" that opens the reader: two links, the big one the wrong one. Make the title open the in-app reader; keep GitHub as a small \"on GitHub ↗\".",
-          "gain": 0.3,
-          "effort": "S",
+          "title": "Let the capability map breathe",
+          "detail": "What you can make is still a dense dashboard: 20 genre buttons, a 22-column dot matrix and 64 chips on one screen, most text 10-12 px after fitting. Show the matrix for the chosen kind of game only (one column), or move the effects and conditions chips behind a \"Show all\" toggle, so the page scales up instead of down.",
+          "gain": 0.2,
+          "effort": "M",
           "needs_owner": false,
-          "summary": "Each guide on the Guides tab has a big \"Builder's guide →\" that leaves for GitHub and a small \"Read it here\" that opens the reader: two links, the big one the wrong one.",
-          "where": "Build page, Guides and tools",
-          "fix": "Make the title open the in-app reader; keep GitHub as a small \"on GitHub ↗\".",
+          "summary": "What you can make is still a dense dashboard: 20 genre buttons, a 22-column dot matrix and 64 chips on one screen, most text 10-12 px after fitting.",
+          "where": "BuildMatrix.tsx",
+          "fix": "Show the matrix for the chosen kind of game only (one column), or move the effects and conditions chips behind a \"Show all\" toggle, so the page scales up instead of down.",
           "status": "open"
         },
         {
-          "title": "Fill the empty \"See the JSON behind it\" panel",
-          "detail": "On What you can make, the detail panel says \"Hover a block\" and is otherwise empty until you hover. Show the first block of the chosen kind of game by default, marked \"For example\".",
+          "title": "Hang the three real adventures in the gallery",
+          "detail": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average. Repaint three frames (upper left, upper right arch, lower right) as The Harvest, Tilly and Blackmarsh with a masked edit; the agent merges only the masked area back with advkit.edits so the rest stays sharp, and GalleryLife needs no change.",
           "gain": 0.2,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "On What you can make, the detail panel says \"Hover a block\" and is otherwise empty until you hover.",
-          "where": "BuildMatrix.tsx, data-block-detail",
-          "fix": "Show the first block of the chosen kind of game by default, marked \"For example\".",
-          "status": "open"
+          "needs_owner": true,
+          "summary": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average.",
+          "where": "Splash painting, client/public/menu/splash.webp",
+          "fix": "Repaint three frames (upper left, upper right arch, lower right) as The Harvest, Tilly and Blackmarsh with a masked edit; the agent merges only the masked area back with advkit.edits so the rest stays sharp, and GalleryLife needs no change.",
+          "status": "open",
+          "prompt": "Edit the attached painting (picture 1). Repaint ONLY the areas covered in solid magenta in picture 2; keep every other pixel exactly as it is: the carved wood, the gold frames, the candles, the lanterns, the telescope, the rug and the light. Each magenta area is the canvas inside an existing gold frame. Paint a new picture inside each frame, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish), following the wall's perspective like the old canvas did:\n- Upper left frame: the attic of picture 3: a cosy sloping-roofed attic with a small round wooden door in the back wall, a star-painted blue toy chest, a rocking horse and a patchwork armchair, warm lamplight.\n- Upper right arched frame: the scene of picture 4: a small space capsule and the curve of the blue Earth seen from orbit, with the green ribbed wall of a living alien ship looming at one side.\n- Lower right frame: the scene of picture 5, but painted in the gallery's gouache, not as pixel art: a grim concrete prison corridor at dusk, a barred cell door, a single caged lamp and a figure in an orange jumpsuit seen from behind.\nKeep each frame's gold moulding and its shadow untouched. No people facing the viewer, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "1. The splash painting (edit this)",
+              "path": "client/public/menu/splash.webp",
+              "role": "attach"
+            },
+            {
+              "label": "2. The mask: repaint only the magenta",
+              "path": "client/public/menu/source/splash_mask_three_frames.png",
+              "role": "attach"
+            },
+            {
+              "label": "3. Tilly's attic (cover)",
+              "path": "scenarios/tilly-and-the-attic-door/covers/cover.webp",
+              "role": "attach"
+            },
+            {
+              "label": "4. The Harvest (cover)",
+              "path": "scenarios/the-harvest/covers/cover_collage.webp",
+              "role": "attach"
+            },
+            {
+              "label": "5. Blackmarsh (cover)",
+              "path": "scenarios/blackmarsh/covers/cover_collage.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the splash",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/menu/cap/1920_01_splash_06000ms.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat. The agent merges only the three canvases into client/public/menu/splash.webp (advkit.edits.merge) and screenshots the splash at 1920 and on a phone."
         },
         {
-          "title": "Show the gallery on a phone's splash",
-          "detail": "On a phone the splash crops to the gallery's plain back wall: a dark box on dark wood. Use a portrait crop that shows the left wall's paintings (shared with GalleryLife).",
-          "gain": 0.2,
+          "title": "Fixed in this round",
+          "detail": "One link per guide, an example in the JSON panel, the phone splash shows paintings, the click sound is one gentle harp run. d0bcf10, eb845bd.",
+          "gain": 0,
           "effort": "S",
           "needs_owner": false,
-          "summary": "On a phone the splash crops to the gallery's plain back wall: a dark box on dark wood.",
-          "where": "Splash, portrait phones",
-          "fix": "Use a portrait crop that shows the left wall's paintings (shared with GalleryLife).",
-          "status": "open"
-        },
-        {
-          "title": "Show every tag count",
-          "detail": "Tag rows clip their \"+N\". Measure the row and keep \"+N\" visible.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Tag rows clip their \"+N\".",
-          "where": "AdventureCard.tsx",
-          "fix": "Measure the row and keep \"+N\" visible.",
-          "status": "open"
+          "summary": "One link per guide, an example in the JSON panel, the phone splash shows paintings, the click sound is one gentle harp run.",
+          "where": "ScenarioLoader.tsx, BuildMatrix.tsx, uiSound.ts",
+          "fix": "d0bcf10, eb845bd.",
+          "status": "fixed"
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 7.6,
-      "potential": 8.8,
+      "score": 8.4,
+      "potential": 9.1,
       "ready": false,
-      "verdict": "Sells the format well; the capability map is still tiny type, the guide links are doubled, and \"two minutes\" reads as a boast without the honest rest.",
+      "verdict": "The Build page now shows a real game and the sentence it came from, and tells the honest version of the two-minute story; the capability map is still a wall.",
       "improvements": [
         {
-          "title": "Tell the two-minute story honestly",
-          "detail": "\"In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes\" is a claim a builder will try and fail to match for a good game. Say which game, that the draft took minutes and the polish took a person rounds of notes.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "\"In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes\" is a claim a builder will try and fail to match for a good game.",
-          "where": "Build page, Generate it with your AI agent",
-          "fix": "Say which game, that the draft took minutes and the polish took a person rounds of notes.",
-          "status": "open"
-        },
-        {
-          "title": "Readable capability map",
-          "detail": "At 1920x1080 the chips and pattern names on What you can make are about 9-10 px. Raise the small mono sizes (10-11 px to 11.5-12.5 px) so they stay legible after the tab scales to fit.",
-          "gain": 0.3,
+          "title": "Let the capability map breathe",
+          "detail": "What you can make is still a dense dashboard: 20 genre buttons, a 22-column dot matrix and 64 chips on one screen, most text 10-12 px after fitting. Show the matrix for the chosen kind of game only (one column), or move the effects and conditions chips behind a \"Show all\" toggle, so the page scales up instead of down.",
+          "gain": 0.2,
           "effort": "M",
           "needs_owner": false,
-          "summary": "At 1920x1080 the chips and pattern names on What you can make are about 9-10 px.",
+          "summary": "What you can make is still a dense dashboard: 20 genre buttons, a 22-column dot matrix and 64 chips on one screen, most text 10-12 px after fitting.",
           "where": "BuildMatrix.tsx",
-          "fix": "Raise the small mono sizes (10-11 px to 11.5-12.5 px) so they stay legible after the tab scales to fit.",
+          "fix": "Show the matrix for the chosen kind of game only (one column), or move the effects and conditions chips behind a \"Show all\" toggle, so the page scales up instead of down.",
           "status": "open"
         },
         {
-          "title": "One link per guide",
-          "detail": "Two links per guide, the big one to GitHub. Title opens the reader; GitHub as a small link.",
+          "title": "Route the About copy",
+          "detail": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead. As listed in the report.",
           "gain": 0.2,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Two links per guide, the big one to GitHub.",
-          "where": "Guides and tools",
-          "fix": "Title opens the reader; GitHub as a small link.",
+          "summary": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead.",
+          "where": "Scenario metadata",
+          "fix": "As listed in the report.",
           "status": "open"
         },
         {
-          "title": "Show a real game on the Build page",
-          "detail": "No example of a finished game on the Build page. Show the adventure made from one sentence, its prompt and Play it.",
-          "gain": 0.2,
+          "title": "Fixed in this round",
+          "detail": "The honest two-minute story, a real game on the Build page, one link per guide, a centred reader with a Menu button, \"1 JSON file per game\" instead of \"0 lines of code\". eb845bd, edf008f.",
+          "gain": 0,
           "effort": "S",
           "needs_owner": false,
-          "summary": "No example of a finished game on the Build page.",
-          "where": "Two ways to build",
-          "fix": "Show the adventure made from one sentence, its prompt and Play it.",
-          "status": "open"
-        },
-        {
-          "title": "Centre the guide reader",
-          "detail": "At 1920 the reader's text column hugs the sidebar and half the screen is empty; there is no visible way back to the menu on a desktop except the small brand line. Centre the column; add a \"‹ Menu\" button under the brand.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "At 1920 the reader's text column hugs the sidebar and half the screen is empty; there is no visible way back to the menu on a desktop except the small brand line.",
-          "where": "DocsViewer.tsx",
-          "fix": "Centre the column; add a \"‹ Menu\" button under the brand.",
-          "status": "open"
+          "summary": "The honest two-minute story, a real game on the Build page, one link per guide, a centred reader with a Menu button, \"1 JSON file per game\" instead of \"0 lines of code\".",
+          "where": "ScenarioLoader.tsx, DocsViewer.tsx",
+          "fix": "eb845bd, edf008f.",
+          "status": "fixed"
         }
       ]
     },
     {
       "persona": "art_sound",
-      "score": 7.5,
-      "potential": 8.9,
+      "score": 8.2,
+      "potential": 9.2,
       "ready": false,
-      "verdict": "The splash and doors look and sound good; the About panel is see-through, the tag rows clip, and the gallery's pictures aren't ours.",
+      "verdict": "Clean now: an opaque About, even tag rows, one quieter click everywhere. The gallery's paintings still aren't of our games, and the capability map is the one cramped screen.",
       "improvements": [
-        {
-          "title": "Make the About panel opaque",
-          "detail": "The About panel lets the card underneath ghost through: the title, maker line and Play button show faintly behind the numbers. Give it an opaque background.",
-          "gain": 0.4,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The About panel lets the card underneath ghost through: the title, maker line and Play button show faintly behind the numbers.",
-          "where": "AdventureCard.tsx, s.panel",
-          "fix": "Give it an opaque background.",
-          "status": "open",
-          "attach": [
-            {
-              "label": "Now: About over the card",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/menu/cap/1920_09_about_blackmarsh.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Even tag rows",
-          "detail": "Different numbers of chips per card and the \"+N\" clipped. Measure; always show \"+N\".",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Different numbers of chips per card and the \"+N\" clipped.",
-          "where": "AdventureCard.tsx",
-          "fix": "Measure; always show \"+N\".",
-          "status": "open"
-        },
-        {
-          "title": "Readable capability map",
-          "detail": "Tiny mono type on What you can make. Raise the small sizes.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "Tiny mono type on What you can make.",
-          "where": "BuildMatrix.tsx",
-          "fix": "Raise the small sizes.",
-          "status": "open"
-        },
-        {
-          "title": "A lifted card that nobody hovered",
-          "detail": "The first card shows lifted and gold-ringed whenever its Play button has focus, also after a mouse click, so the showcase looks special-cased. Light it for keyboard focus only (:has(:focus-visible)).",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The first card shows lifted and gold-ringed whenever its Play button has focus, also after a mouse click, so the showcase looks special-cased.",
-          "where": "AdventureCard.tsx CSS (:focus-within)",
-          "fix": "Light it for keyboard focus only (:has(:focus-visible)).",
-          "status": "open"
-        },
         {
           "title": "Hang the three real adventures in the gallery",
           "detail": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average. Repaint three frames (upper left, upper right arch, lower right) as The Harvest, Tilly and Blackmarsh with a masked edit; the agent merges only the masked area back with advkit.edits so the rest stays sharp, and GalleryLife needs no change.",
-          "gain": 0.4,
+          "gain": 0.6,
           "effort": "S",
           "needs_owner": true,
           "summary": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average.",
@@ -407,128 +336,106 @@
             }
           ],
           "result": "Drop the edited picture into this chat. The agent merges only the three canvases into client/public/menu/splash.webp (advkit.edits.merge) and screenshots the splash at 1920 and on a phone."
+        },
+        {
+          "title": "Let the capability map breathe",
+          "detail": "What you can make is still a dense dashboard: 20 genre buttons, a 22-column dot matrix and 64 chips on one screen, most text 10-12 px after fitting. Show the matrix for the chosen kind of game only (one column), or move the effects and conditions chips behind a \"Show all\" toggle, so the page scales up instead of down.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "What you can make is still a dense dashboard: 20 genre buttons, a 22-column dot matrix and 64 chips on one screen, most text 10-12 px after fitting.",
+          "where": "BuildMatrix.tsx",
+          "fix": "Show the matrix for the chosen kind of game only (one column), or move the effects and conditions chips behind a \"Show all\" toggle, so the page scales up instead of down.",
+          "status": "open"
+        },
+        {
+          "title": "Give the card's Code screen the menu's colours",
+          "detail": "From a card, Code opens a royal-blue console box in a gold-and-wood menu; it is the in-game password screen and a deliberate console nod, but on the front door it reads as a different template. Add a menu tone (gold border, dark wood ground) used when it opens from a card; keep the blue in the game.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "From a card, Code opens a royal-blue console box in a gold-and-wood menu; it is the in-game password screen and a deliberate console nod, but on the front door it reads as a different template.",
+          "where": "PasswordScreen.tsx (opened from AdventureCard Code)",
+          "fix": "Add a menu tone (gold border, dark wood ground) used when it opens from a card; keep the blue in the game.",
+          "status": "open"
+        },
+        {
+          "title": "Fixed in this round",
+          "detail": "See-through About, clipped tags, a card lit by a mouse click, small type on the map, one click sound at -3 dB. eb845bd, ae8986a, d0bcf10.",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "See-through About, clipped tags, a card lit by a mouse click, small type on the map, one click sound at -3 dB.",
+          "where": "AdventureCard.tsx, BuildMatrix.tsx, uiSound.ts",
+          "fix": "eb845bd, ae8986a, d0bcf10.",
+          "status": "fixed"
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 7.6,
-      "potential": 8.6,
+      "score": 8.2,
+      "potential": 9.0,
       "ready": false,
-      "verdict": "An agent finds the prompt, the guides and the raw files; the menu oversells what a first try gets and links twice to everything.",
+      "verdict": "An agent reading the Build page now gets the truth: one JSON file, a draft in minutes, polish with a person, the guides in one click. The About copy still oversells.",
       "improvements": [
         {
-          "title": "One link per guide, the reader first",
-          "detail": "Every guide has two links; an agent following the big one lands on GitHub, a human on the small one in the reader. Title opens the reader; \"on GitHub ↗\" beside the blurb for agents that want the raw file.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Every guide has two links; an agent following the big one lands on GitHub, a human on the small one in the reader.",
-          "where": "Guides and tools",
-          "fix": "Title opens the reader; \"on GitHub ↗\" beside the blurb for agents that want the raw file.",
-          "status": "open"
-        },
-        {
-          "title": "Tell the two-minute story honestly",
-          "detail": "The Build page promises a provable escape room in two minutes; the agent guide spends pages on the rounds of polish that follow. Name the game, say the draft took minutes and the polish took a person.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The Build page promises a provable escape room in two minutes; the agent guide spends pages on the rounds of polish that follow.",
-          "where": "Two ways to build",
-          "fix": "Name the game, say the draft took minutes and the polish took a person.",
-          "status": "open"
-        },
-        {
-          "title": "Default example in the capability map",
-          "detail": "The JSON panel is empty until hovered, which an agent reading a screenshot never does. Show the first block by default.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The JSON panel is empty until hovered, which an agent reading a screenshot never does.",
-          "where": "BuildMatrix.tsx",
-          "fix": "Show the first block by default.",
-          "status": "open"
-        },
-        {
           "title": "Route the About copy",
-          "detail": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead. Rewrite the scenario metadata as listed in the report (other agents own those files).",
-          "gain": 0.2,
+          "detail": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead. As listed in the report.",
+          "gain": 0.4,
           "effort": "S",
           "needs_owner": false,
           "summary": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead.",
-          "where": "scenarios/*/scenario.json metadata (made_note, made_stats)",
-          "fix": "Rewrite the scenario metadata as listed in the report (other agents own those files).",
+          "where": "Scenario metadata",
+          "fix": "As listed in the report.",
           "status": "open"
+        },
+        {
+          "title": "Say in the prompt where to start without a dev server",
+          "detail": "The agent prompt assumes it can run npm and a dev server; a chat-only agent has no first step. Add one line: if you can't run commands, write scenario.json and design.md here and I will drop them in a folder.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The agent prompt assumes it can run npm and a dev server; a chat-only agent has no first step.",
+          "where": "ScenarioLoader.tsx AGENT_PROMPT, SETUP",
+          "fix": "Add one line: if you can't run commands, write scenario.json and design.md here and I will drop them in a folder.",
+          "status": "open"
+        },
+        {
+          "title": "Fixed in this round",
+          "detail": "One link per guide (the reader first), the honest two-minute story, a default example in the map. eb845bd.",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "One link per guide (the reader first), the honest two-minute story, a default example in the map.",
+          "where": "ScenarioLoader.tsx, BuildMatrix.tsx",
+          "fix": "eb845bd.",
+          "status": "fixed"
         }
       ]
     },
     {
       "persona": "skeptic",
-      "score": 6.0,
-      "potential": 8.6,
+      "score": 7.6,
+      "potential": 9.0,
       "ready": false,
-      "verdict": "The art is pleasant, but the copy reads like a landing page generator and the credit line is a screenshot waiting to be mocked.",
+      "verdict": "No longer a landing page: the copy has a voice and the sloppiness is gone. I would still screenshot the About panels (\"pure agentic dark factory\", \"0 lines written by a person\") and the gallery could be any AI fantasy wallpaper.",
       "improvements": [
         {
-          "title": "Kill the landing-page copy",
-          "detail": "\"Infinite possibilities.\", \"clever puzzles\", \"That's it.\" (twice), \"An adventure in minutes\", \"Every detail, your way\", \"Generate one in minutes\": stock SaaS phrases and tidy triplets. Plain, specific sentences in the genre's own voice (\"look at everything, take what isn't nailed down, die now and then\").",
-          "gain": 0.6,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "\"Infinite possibilities.\", \"clever puzzles\", \"That's it.\" (twice), \"An adventure in minutes\", \"Every detail, your way\", \"Generate one in minutes\": stock SaaS phrases and tidy triplets.",
-          "where": "Splash, Build door, Build page (ScenarioLoader.tsx)",
-          "fix": "Plain, specific sentences in the genre's own voice (\"look at everything, take what isn't nailed down, die now and then\").",
-          "status": "open"
-        },
-        {
-          "title": "Stop repeating \"plus some human love\"",
-          "detail": "Six times on two screens, and worded differently from the About text. Repetition makes it a slogan; a slogan about AI invites the dunk. Once per card in the owner's exact words; the door chips say what the game is.",
-          "gain": 0.5,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Six times on two screens, and worded differently from the About text. Repetition makes it a slogan; a slogan about AI invites the dunk.",
-          "where": "AdventureCard.tsx",
-          "fix": "Once per card in the owner's exact words; the door chips say what the game is.",
-          "status": "open"
-        },
-        {
           "title": "Don't boast about how little a person did",
-          "detail": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead. Rewrite as listed in the report; say what the person did (chose, drew, cast, played) rather than counting their zero lines.",
-          "gain": 0.4,
+          "detail": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead. Rewrite as listed in the report.",
+          "gain": 0.6,
           "effort": "S",
           "needs_owner": false,
           "summary": "Scenario metadata wording (routed to the scenario owners): Blackmarsh's About says 'it is a pure agentic dark factory' and lists '12 review rounds by an AI panel' and '0 of ~6,000 build-script lines written by a person'; Tilly's stat label 'for the agent's first playable draft (the polish took rounds with a person)' is a sentence in a number label. To a hostile reader these are boasts about how little a person did; say what a person did instead.",
           "where": "Scenario metadata shown in About",
-          "fix": "Rewrite as listed in the report; say what the person did (chose, drew, cast, played) rather than counting their zero lines.",
-          "status": "open"
-        },
-        {
-          "title": "Remove the ElevenLabs line from the front door",
-          "detail": "The only credit on the main menu names an AI voice company. Remove it from the menu; it stays in About and in the game.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The only credit on the main menu names an AI voice company.",
-          "where": "Main menu foot",
-          "fix": "Remove it from the menu; it stays in About and in the game.",
-          "status": "open"
-        },
-        {
-          "title": "Close the see-through About panel",
-          "detail": "Ghosted text behind the numbers looks unfinished. Opaque panel.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Ghosted text behind the numbers looks unfinished.",
-          "where": "AdventureCard.tsx",
-          "fix": "Opaque panel.",
+          "fix": "Rewrite as listed in the report.",
           "status": "open"
         },
         {
           "title": "Hang the three real adventures in the gallery",
           "detail": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average. Repaint three frames (upper left, upper right arch, lower right) as The Harvest, Tilly and Blackmarsh with a masked edit; the agent merges only the masked area back with advkit.edits so the rest stays sharp, and GalleryLife needs no change.",
-          "gain": 0.5,
+          "gain": 0.6,
           "effort": "S",
           "needs_owner": true,
           "summary": "The splash gallery is generic fantasy (floating island, galaxy, pagoda, oasis): not one frame shows a game you can actually play here, so it reads as the genre average.",
@@ -570,16 +477,42 @@
             }
           ],
           "result": "Drop the edited picture into this chat. The agent merges only the three canvases into client/public/menu/splash.webp (advkit.edits.merge) and screenshots the splash at 1920 and on a phone."
+        },
+        {
+          "title": "Give the card's Code screen the menu's colours",
+          "detail": "From a card, Code opens a royal-blue console box in a gold-and-wood menu; it is the in-game password screen and a deliberate console nod, but on the front door it reads as a different template. Add a menu tone (gold border, dark wood ground) used when it opens from a card; keep the blue in the game.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "From a card, Code opens a royal-blue console box in a gold-and-wood menu; it is the in-game password screen and a deliberate console nod, but on the front door it reads as a different template.",
+          "where": "PasswordScreen.tsx (opened from AdventureCard Code)",
+          "fix": "Add a menu tone (gold border, dark wood ground) used when it opens from a card; keep the blue in the game.",
+          "status": "open"
+        },
+        {
+          "title": "Fixed in this round",
+          "detail": "Landing-page phrases, the six-fold maker line (now the owner's words, once per card), the ElevenLabs line on the front door, the see-through panel, \"0 lines of code\". eb845bd, edf008f.",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Landing-page phrases, the six-fold maker line (now the owner's words, once per card), the ElevenLabs line on the front door, the see-through panel, \"0 lines of code\".",
+          "where": "ScenarioLoader.tsx, AdventureCard.tsx",
+          "fix": "eb845bd, edf008f.",
+          "status": "fixed"
         }
       ]
     }
   ],
   "next": [
-    "Rewrite the menu copy plainly and say the maker line once per card (agent)",
-    "Fix the see-through About panel, clipped tags and doubled guide links (agent)",
-    "Hang the three real adventures in the splash gallery (owner)"
+    "Rewrite the About copy in the three scenarios' metadata (routed: scenario owners)",
+    "Hang the three real adventures in the splash gallery (owner)",
+    "Let the capability map breathe: one column for the chosen kind of game, chips behind Show all (agent)"
   ],
   "owner_asks": [
     "Hang the three real adventures in the gallery: Edit the attached painting (picture 1). Repaint ONLY the areas covered in solid magenta in picture 2; keep every other pixel exactly as it is: the carved wood, the gold frames, the candles, the lanterns, the telescope, the rug and the light. Each magenta area is the canvas inside an existing gold frame. Paint a new picture inside each frame, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish), following the wall's perspective like the old canvas did:\n- Upper left frame: the attic of picture 3: a cosy sloping-roofed attic with a small round wooden door in the back wall, a star-painted blue toy chest, a rocking horse and a patchwork armchair, warm lamplight.\n- Upper right arched frame: the scene of picture 4: a small space capsule and the curve of the blue Earth seen from orbit, with the green ribbed wall of a living alien ship looming at one side.\n- Lower right frame: the scene of picture 5, but painted in the gallery's gouache, not as pixel art: a grim concrete prison corridor at dusk, a barred cell door, a single caged lamp and a figure in an orange jumpsuit seen from behind.\nKeep each frame's gold moulding and its shadow untouched. No people facing the viewer, no text, no numbers or labels."
-  ]
+  ],
+  "previous": {
+    "round": 2,
+    "average": 7.39
+  }
 }
