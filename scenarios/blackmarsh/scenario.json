@@ -5,7 +5,7 @@
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_scenario.py",
-    "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
+    "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbor who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
     "tagline": "A classic old-school prison break: sixty days in the Hole, and an old man on the other end of the toilet pipe.",
     "cover": "covers/cover_collage.webp",
     "cover_video": [
@@ -68,8 +68,13 @@
         "portraits": {
           "count": 1,
           "why": "owner ask: Tank's portrait"
+        },
+        "locale": {
+          "count": 3,
+          "why": "voiced lines that say 'aluminium' and 'jewellery' the British way: respelling them would not match the take (owner's voice batch 6)"
         }
       },
+      "locale": "en-US",
       "repetition": {
         "allow": [
           "And God said, Let there be light",
@@ -8232,7 +8237,7 @@
               "item": "cleaned_radio"
             }
           ],
-          "nudge": "Dunleavy needs money and you have none. Who on this tier would pay for a favour?"
+          "nudge": "Dunleavy needs money and you have none. Who on this tier would pay for a favor?"
         },
         {
           "text": "Shoes only comes round in the morning. Give him the radio then. Or find someone in the chow hall who wants music.",
@@ -10513,7 +10518,7 @@
     {
       "id": "blanket_thread",
       "name": "Blanket Thread",
-      "description": "Ten feet of grey wool thread.",
+      "description": "Ten feet of gray wool thread.",
       "icon": "rope",
       "examine": [
         {
@@ -10522,7 +10527,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Ten feet of grey thread. On its own it won't go anywhere: it needs something heavy on the end.",
+              "text": "Ten feet of gray thread. On its own it won't go anywhere: it needs something heavy on the end.",
               "voice": "audio/voice/i3_blanket_thread.mp3"
             }
           ]
@@ -10885,7 +10890,7 @@
     {
       "id": "toilet_paper",
       "name": "Toilet Paper",
-      "description": "A roll of grey toilet paper.",
+      "description": "A roll of gray toilet paper.",
       "icon": "scroll",
       "examine": [
         {
@@ -10894,7 +10899,7 @@
           "then": [
             {
               "type": "message",
-              "text": "One roll. Soaked, it'd mould like clay.",
+              "text": "One roll. Soaked, it'd mold like clay.",
               "voice": "audio/voice/i3_toilet_paper.mp3"
             }
           ]
@@ -10905,7 +10910,7 @@
     {
       "id": "wet_paper",
       "name": "Wet Paper",
-      "description": "A grey sludge of soaked toilet paper.",
+      "description": "A gray sludge of soaked toilet paper.",
       "icon": "flask",
       "examine": [
         {
@@ -11069,7 +11074,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
+                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draft and, very faint, gray light. To the right, steam, and an orange glow.",
                       "voice": "audio/voice/r_chase_hole_1.mp3"
                     }
                   ]
@@ -11127,7 +11132,7 @@
     {
       "id": "pie_tin",
       "name": "Pie Tin",
-      "description": "A shiny aluminium pie tin.",
+      "description": "A shiny aluminum pie tin.",
       "icon": "mirror",
       "examine": [
         {
@@ -11176,7 +11181,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The white king, moulded out of bread by a patient man. When I'm out, I hold it up for Birdie. The white side won.",
+              "text": "The white king, molded out of bread by a patient man. When I'm out, I hold it up for Birdie. The white side won.",
               "voice": "audio/voice/r_item_king_1.mp3"
             }
           ]
@@ -18576,7 +18581,7 @@
     {
       "id": "tray",
       "name": "Breakfast Tray",
-      "description": "A grey plastic tray on the open slot.",
+      "description": "A gray plastic tray on the open slot.",
       "position": {
         "x": 730,
         "y": 384
@@ -20373,7 +20378,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -20606,7 +20611,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -20996,7 +21001,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -21229,7 +21234,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -21435,7 +21440,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The bunk: a two-inch mattress on a steel shelf. The grey blanket's folded at its foot, hem coming loose.",
+              "text": "The bunk: a two-inch mattress on a steel shelf. The gray blanket's folded at its foot, hem coming loose.",
               "voice": "audio/voice/c_bunk_4.mp3"
             }
           ]
@@ -22329,7 +22334,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -22562,7 +22567,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -23116,7 +23121,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -23349,7 +23354,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -23801,7 +23806,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -24034,7 +24039,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -24293,7 +24298,7 @@
     {
       "id": "blanket",
       "name": "Wool Blanket",
-      "description": "A grey state-issue blanket, folded at the foot of the bunk.",
+      "description": "A gray state-issue blanket, folded at the foot of the bunk.",
       "position": {
         "x": 87,
         "y": 459
@@ -24637,7 +24642,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -24870,7 +24875,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -25260,7 +25265,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -25493,7 +25498,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -25575,7 +25580,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Grey wool, scratchy enough to sand furniture with. The hem's coming loose.",
+              "text": "Gray wool, scratchy enough to sand furniture with. The hem's coming loose.",
               "voice": "audio/voice/c_blanket_1.mp3"
             }
           ]
@@ -25592,7 +25597,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I find the loose end in the hem and pull. And pull. A long grey thread unravels, ten feet if it's an inch.",
+              "text": "I find the loose end in the hem and pull. And pull. A long gray thread unravels, ten feet if it's an inch.",
               "voice": "audio/voice/blanket_hand.mp3"
             },
             {
@@ -26565,7 +26570,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -26798,7 +26803,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -27352,7 +27357,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -27585,7 +27590,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -28037,7 +28042,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -28270,7 +28275,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -29266,7 +29271,7 @@
     {
       "id": "chess_set",
       "name": "Bread Chess Set",
-      "description": "A chess set moulded out of bread.",
+      "description": "A chess set molded out of bread.",
       "position": {
         "x": 464,
         "y": 272
@@ -29299,7 +29304,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A chess set made of bread: chewed, moulded and dried rock hard, the black pieces rubbed with pencil lead. Preacher's work. A lifetime of patience in thirty-two pieces.",
+              "text": "A chess set made of bread: chewed, molded and dried rock hard, the black pieces rubbed with pencil lead. Preacher's work. A lifetime of patience in thirty-two pieces.",
               "voice": "audio/voice/c_chess_set_1.mp3"
             }
           ]
@@ -29316,7 +29321,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A chess set made of bread: chewed, moulded and dried rock hard, the black pieces rubbed with pencil lead. Somebody's work. Somebody with a lot of time.",
+              "text": "A chess set made of bread: chewed, molded and dried rock hard, the black pieces rubbed with pencil lead. Somebody's work. Somebody with a lot of time.",
               "voice": "audio/voice/c_chess_set_2.mp3"
             }
           ]
@@ -29532,7 +29537,7 @@
                                                   "effects": [
                                                     {
                                                       "type": "message",
-                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behavior required, the rule book says. Let's see if anybody reads the rule book.",
                                                       "voice": "audio/voice/c_request_form_10.mp3"
                                                     },
                                                     {
@@ -29743,7 +29748,7 @@
                                                                   "effects": [
                                                                     {
                                                                       "type": "message",
-                                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behavior required, the rule book says. Let's see if anybody reads the rule book.",
                                                                       "voice": "audio/voice/c_request_form_10.mp3"
                                                                     },
                                                                     {
@@ -30004,7 +30009,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                              "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behavior required, the rule book says. Let's see if anybody reads the rule book.",
                               "voice": "audio/voice/c_request_form_10.mp3"
                             },
                             {
@@ -30681,7 +30686,7 @@
                                                                   "effects": [
                                                                     {
                                                                       "type": "message",
-                                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                                                                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behavior required, the rule book says. Let's see if anybody reads the rule book.",
                                                                       "voice": "audio/voice/c_request_form_10.mp3"
                                                                     },
                                                                     {
@@ -30893,7 +30898,7 @@
                                           "effects": [
                                             {
                                               "type": "message",
-                                              "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book.",
+                                              "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behavior required, the rule book says. Let's see if anybody reads the rule book.",
                                               "voice": "audio/voice/c_request_form_10.mp3"
                                             },
                                             {
@@ -31324,7 +31329,7 @@
     {
       "id": "toilet_paper_roll",
       "name": "Toilet Paper",
-      "description": "A roll of grey toilet paper.",
+      "description": "A roll of gray toilet paper.",
       "position": {
         "x": 557,
         "y": 263
@@ -32082,7 +32087,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I shine it through the bars: brick, pipes, a draught that smells of river. The bolts don't care how well lit they are.",
+              "text": "I shine it through the bars: brick, pipes, a draft that smells of river. The bolts don't care how well lit they are.",
               "voice": "audio/voice/c_vent_grille_15.mp3"
             }
           ]
@@ -35205,7 +35210,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I soak the roll under the tap till it's a grey sludge that holds its shape. Papier-mâché, Hole edition.",
+              "text": "I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition.",
               "voice": "audio/voice/c_sink_7.mp3"
             },
             {
@@ -36448,7 +36453,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I've signalled. Now the sock's up there on the roof, waiting.",
+              "text": "I've signaled. Now the sock's up there on the roof, waiting.",
               "voice": "audio/voice/y3_041.mp3"
             }
           ]
@@ -36595,7 +36600,7 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted grey sock lands on the mesh roof.",
+                  "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.",
                   "voice": "audio/voice/y3_044.mp3"
                 },
                 {
@@ -36713,7 +36718,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A grey sock lies on the mesh, knotted at the top and bulging. Just out of reach.",
+              "text": "A gray sock lies on the mesh, knotted at the top and bulging. Just out of reach.",
               "voice": "audio/voice/y3_027.mp3"
             }
           ]
@@ -36926,7 +36931,7 @@
     {
       "id": "sock_on_roof",
       "name": "Sock",
-      "description": "A knotted grey sock on the mesh roof.",
+      "description": "A knotted gray sock on the mesh roof.",
       "position": {
         "x": 465,
         "y": 77.3
@@ -36948,7 +36953,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A grey tube sock, knotted and bulging, lying on the mesh. Birdie's delivery.",
+              "text": "A gray tube sock, knotted and bulging, lying on the mesh. Birdie's delivery.",
               "voice": "audio/voice/y3_065.mp3"
             }
           ]
@@ -38548,7 +38553,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the colour of mine.",
+              "text": "A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the color of mine.",
               "voice": "audio/voice/r_shower_drain_1.mp3"
             }
           ]
@@ -39205,7 +39210,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Shoes's mop bucket, with a mop that has seen things. The water's grey and has seen things too.",
+              "text": "Shoes's mop bucket, with a mop that has seen things. The water's gray and has seen things too.",
               "voice": "audio/voice/s3_104.mp3"
             }
           ]
@@ -39357,7 +39362,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
+                              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draft and, very faint, gray light. To the right, steam, and an orange glow.",
                               "voice": "audio/voice/r_chase_hole_1.mp3"
                             }
                           ]
@@ -39429,7 +39434,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
+                              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draft and, very faint, gray light. To the right, steam, and an orange glow.",
                               "voice": "audio/voice/r_chase_hole_1.mp3"
                             }
                           ]
@@ -39541,7 +39546,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
+                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draft and, very faint, gray light. To the right, steam, and an orange glow.",
                       "voice": "audio/voice/r_chase_hole_1.mp3"
                     }
                   ]
@@ -39663,7 +39668,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
+                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draft and, very faint, gray light. To the right, steam, and an orange glow.",
                       "voice": "audio/voice/r_chase_hole_1.mp3"
                     }
                   ]
@@ -39807,7 +39812,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The gate hangs open. The passage beyond slopes down toward the river, and the grey light at the end of it is getting stronger.",
+              "text": "The gate hangs open. The passage beyond slopes down toward the river, and the gray light at the end of it is getting stronger.",
               "voice": "audio/voice/t3_167.mp3"
             }
           ]
@@ -39901,7 +39906,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.",
+                              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.",
                               "voice": "audio/voice/r_left_gate_1.mp3"
                             }
                           ]
@@ -40469,7 +40474,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.",
+                              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.",
                               "voice": "audio/voice/r_left_gate_1.mp3"
                             }
                           ]
@@ -42215,7 +42220,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumour.",
+              "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumor.",
               "voice": "audio/voice/h3_123.mp3"
             },
             {
@@ -42421,7 +42426,7 @@
     {
       "id": "dish_cart",
       "name": "Dish Cart",
-      "description": "A cart of stacked aluminium pie tins.",
+      "description": "A cart of stacked aluminum pie tins.",
       "position": {
         "x": 209,
         "y": 300
@@ -42827,7 +42832,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+                              "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
                               "speaker": "Tank",
                               "voice": "audio/voice/b4_tank_old.mp3"
                             }
@@ -43137,7 +43142,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+                              "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
                               "speaker": "Tank",
                               "voice": "audio/voice/b4_tank_old.mp3"
                             }
@@ -43968,7 +43973,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+                              "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
                               "speaker": "Tank",
                               "voice": "audio/voice/b4_tank_old.mp3"
                             }
@@ -48356,7 +48361,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumour.",
+              "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumor.",
               "voice": "audio/voice/h3_123.mp3"
             },
             {
