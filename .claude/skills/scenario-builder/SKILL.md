@@ -128,6 +128,8 @@ Ask each persona for a score out of 10, its top five problems with exact locatio
 2. **Round 2:** regenerate the playthrough and the tour, and run the panel again with the new material. Tell them it is a second round, but not what changed: they find whether the fixes landed. Fix again.
 3. **Round 3:** the same. By now the scores should be up, and the panel should be arguing over taste, not finding bugs.
 
+**Check the promises before the next round.** `node tools/review-check.mjs reviews/<id>/round-N.json` reads every agent row's quoted word fixes (`Cut 'X'`, `'old' → "new"`) and says which are kept and which are still open in scenario.json; a rewrite of a voiced line stays open until its take is re-recorded, which is right: it is not done.
+
 Keep the human out of these rounds. The only things to ask for are the ones you cannot make yourself: a picture that must be re-generated (give the complete runbook step), or a recording. Batch those asks into the final report rather than stopping to ask.
 
 **The report.** One doc for the human, with the verdict as its first line:
