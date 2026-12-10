@@ -3993,7 +3993,7 @@
       "sprite": {
         "file": "sprites/chest_open.png",
         "frame_width": 310,
-        "frame_height": 196,
+        "frame_height": 197,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -4022,7 +4022,7 @@
       "sprite": {
         "file": "sprites/chest_lift.png",
         "frame_width": 310,
-        "frame_height": 196,
+        "frame_height": 197,
         "columns": 3,
         "rows": 1,
         "frame_rate": 6,

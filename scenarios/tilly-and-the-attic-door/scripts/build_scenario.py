@@ -431,9 +431,9 @@ attic_art = [
          visible=False, spr=art("door_rim_front", 308, 225), layer="front"),
     prop("magnet_on_shelf", "The magnet on the shelf", 215.6, 274.7, spr=art("magnet_on_shelf", 66, 62)),
     prop("key_glint", "The key glinting in the crack", 388.6, 668.4, spr=art("key_glint", 34, 47), layer="floor"),
-    prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 196)),
+    prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197)),
     prop("chest_lift", "The toy chest lid popping open", 150.7, 478.1, visible=False,
-         spr=art("chest_lift", 310, 196, 3, 6, loop=False,
+         spr=art("chest_lift", 310, 197, 3, 6, loop=False,
                  frame_sounds={"2": "audio/sfx/sparkle.mp3"})),   # the puff of light, on the lid's last frame   # pops open in a puff of light (no fade: no ghosting)
     prop("pepper_gone", "The empty spot where Pepper stands", 631.0, 543.8, visible=False,
          spr=art("pepper_gone", 347, 295), layer="floor"),

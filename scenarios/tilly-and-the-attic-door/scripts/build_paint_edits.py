@@ -14,7 +14,7 @@ import cv2, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.sprites import load_rgb, align_edit, merge_edit, state_sprite
-from advkit.edits import recolour_dot
+from advkit.edits import recolour_dot, match_sharpness
 
 orig = load_rgb('backgrounds/source/attic_original.webp').astype(np.uint8); H, W = orig.shape[:2]
 def box(r): x0, y0, x1, y1 = r; return int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)
@@ -31,7 +31,14 @@ YOYO = (0.565, 0.455, 0.605, 0.625)       # x0 y0 x1 y1 as fractions: the yo-yo 
 DOOR = (0.322, 0.365, 0.552, 0.665)       # the doorway and the open leaf (which covers the keypad)
 bg = merge_edit(orig, edit('attic_no_yoyo', YOYO), box(YOYO), feather=6)
 sprite(orig, bg, YOYO, 'sprites/yoyo_on_horse.png')
-door = merge_edit(bg, edit('attic_door_open', DOOR), box(DOOR), feather=8)
+# round 13: the open door and the open chest came back softer than the painting (Gemini's own softness: the edits are
+# the painting's size, so lining them up barely resamples them); each is sharpened to the painting around it first
+# (advkit.edits.match_sharpness), so the state sprite doesn't read as a pasted patch
+def crisp(name, r):
+    e, amount = match_sharpness(edit(name, r), orig, box(r))
+    print(name, 'sharpened to the painting around it: unsharp', amount)
+    return e
+door = merge_edit(bg, crisp('attic_door_open', DOOR), box(DOOR), feather=8)
 sprite(door, bg, DOOR, 'sprites/door_open.png', thresh=14)
 
 # ── Pass 2 (Dec 2026): the magnet and the key's sparkle painted out of the room, the chest open, Pepper gone ──
@@ -52,7 +59,7 @@ for at, hues, hue, sat, val in PANEL_DOTS:
 cv2.imwrite('backgrounds/attic.webp', cv2.cvtColor(bg2, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 96])
 sprite(bg, bg2, MAGNET, 'sprites/magnet_on_shelf.png')           # shown until Tilly takes the magnet
 sprite(bg, bg2, GLINT, 'sprites/key_glint.png', thresh=12)       # shown until the key is fished out
-ch = merge_edit(bg2, edit('attic_chest_open', CHEST), box(CHEST), feather=6)
+ch = merge_edit(bg2, crisp('attic_chest_open', CHEST), box(CHEST), feather=6)
 sprite(ch, bg2, CHEST, 'sprites/chest_open.png', thresh=14)      # shown once the chest is unlocked
 pp = merge_edit(bg2, edit('attic_no_pepper', PEPPER), box(PEPPER), feather=6)
 sprite(pp, bg2, PEPPER, 'sprites/pepper_gone.png', thresh=14)    # covers the painted Pepper while Tilly rides her
