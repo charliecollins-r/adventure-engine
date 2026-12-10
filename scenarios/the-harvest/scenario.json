@@ -67,8 +67,8 @@
         "label": "paintings"
       },
       {
-        "n": "172",
-        "label": "lines voiced so far"
+        "n": "188",
+        "label": "of 696 lines voiced so far"
       },
       {
         "n": "13",
@@ -109,10 +109,7 @@
       "words_picture": {
         "human_body": "'I close his eyes' (a voiced line): the painting still shows them open until the owner's repaint of Okafor with his eyes shut is in (an owner ask on the dashboard)"
       },
-      "locale": "en-GB",
-      "reactions": {
-        "corridor_organic_growth": "its flinch is shown: FLINCH() sets growth_flinching, which the sprite's glow reads (a flare, then it settles)"
-      }
+      "locale": "en-GB"
     }
   },
   "setting": {
@@ -1591,8 +1588,8 @@
             },
             {
               "file": "intro/audio/rumble_deep.mp3",
-              "volume": 1,
-              "delay": 1
+              "volume": 1.0,
+              "delay": 1.0
             },
             {
               "file": "intro/audio/radio_squelch.mp3",
@@ -1707,7 +1704,7 @@
                 "amount": 4,
                 "period": 4
               },
-              "delay": 7,
+              "delay": 7.0,
               "fade": 0.15
             }
           ],
@@ -1974,7 +1971,7 @@
             },
             {
               "file": "intro/audio/rumble_hold.mp3",
-              "volume": 1
+              "volume": 1.0
             },
             {
               "file": "intro/audio/radio_squelch.mp3",
@@ -2151,7 +2148,7 @@
           "sounds": [
             {
               "file": "intro/audio/blast.mp3",
-              "volume": 1
+              "volume": 1.0
             },
             {
               "file": "intro/audio/rumble_hold.mp3",
@@ -2260,7 +2257,7 @@
           "lines": [
             {
               "text": "Outrider, respond. Outrider, come back.",
-              "pause": 1,
+              "pause": 1.0,
               "voice": "intro/audio/v2/c4.mp3",
               "style": "radio",
               "static": 0.55
@@ -3461,18 +3458,18 @@
               [170.2, 127]
             ],
             [
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125]
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125]
             ]
           ]
         },
@@ -3492,18 +3489,18 @@
             [
               [169.5, 130],
               [171.5, 130],
-              [170, 131],
+              [170.0, 131],
               [171.5, 130]
             ],
             [
               [159.5, 126],
-              [159, 125],
+              [159.0, 125],
               [158.8, 126],
               [158.2, 127]
             ],
             [
-              [158, 125],
-              [159, 126],
+              [158.0, 125],
+              [159.0, 126],
               [158.2, 125],
               [158.2, 125]
             ]
@@ -3549,10 +3546,10 @@
               [170.5, 129]
             ],
             [
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125]
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125]
             ]
           ]
         },
@@ -4257,7 +4254,7 @@
           "threshold": 150,
           "every": [9, 16],
           "first": 6,
-          "period": [0.6, 1],
+          "period": [0.6, 1.0],
           "size": [26, 40],
           "color": [
             120,
@@ -5388,7 +5385,7 @@
             [368.4, 178.1],
             [365.6, 177.2],
             [362.8, 177.2],
-            [360, 176.2],
+            [360.0, 176.2],
             [357.2, 176.2],
             [354.4, 176.2]
           ],
@@ -22797,7 +22794,7 @@
           "sprite_file": "sprites/helmet_worn_back.png",
           "frame_width": 88,
           "frame_height": 77,
-          "pivot": [44, 4.3]
+          "pivot": [44.0, 4.3]
         }
       }
     },
@@ -25708,7 +25705,7 @@
             30
           ],
           "radius": 16,
-          "period": 1,
+          "period": 1.0,
           "brightness": 1.8,
           "low": 0.3,
           "when": [
@@ -34331,7 +34328,7 @@
       "name": "Your Grappling Line",
       "description": "My grappling line, hooked onto the far railing and spanning the gap.",
       "position": {
-        "x": 664,
+        "x": 664.0,
         "y": 592
       },
       "size": {
@@ -34502,7 +34499,7 @@
       },
       "line": {
         "from": [553, 550.7],
-        "to": [755, 486],
+        "to": [755.0, 486.0],
         "sag": 13.3,
         "width": 2,
         "color": [
@@ -37783,7 +37780,7 @@
       "name": "Ceiling light",
       "description": "Ceiling light, part of the painting.",
       "position": {
-        "x": 706,
+        "x": 706.0,
         "y": 116.2
       },
       "size": {

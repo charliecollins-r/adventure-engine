@@ -42,9 +42,11 @@ const WRONG = ['spiral', 'trident', 'eyehook', 'twinbranch'];
 
   // 3. Touching the terminal while the drone watches gets you caught
   await bruteForce(); await L.dismiss(g);
-  await L.A(g, 'hand', 'lab_startup_display'); await g.p.waitForTimeout(800);
+  await L.A(g, 'hand', 'lab_startup_display');
+  // the death card comes after his line and the drone's lunge: wait for it (a fixed 800 ms failed on a busy machine)
+  await g.p.waitForFunction(() => /pins your hand to the keys/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
   const end = await page();
-  if (!/caught/i.test(end) || !/pins you to the terminal/.test(end)) { fail('no "Caught" game over'); console.log(end.slice(0, 900)); await L.shot(g, require('path').join(require('os').tmpdir(), 'guard-caught')); } else ok('touching the guarded terminal: caught');
+  if (!/caught/i.test(end) || !/pins your hand to the keys/.test(end)) { fail('no "Caught" game over'); console.log(end.slice(0, 900)); await L.shot(g, require('path').join(require('os').tmpdir(), 'guard-caught')); } else ok('touching the guarded terminal: caught');
 
   console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL GUARD TESTS PASSED');
   await g.b.close(); process.exit(failures ? 1 : 0);

@@ -104,8 +104,6 @@ def scenario():
 FIRST_FLOOR_EXCLUDE = 'act1_v6,act1_vent_,act1_airlock,act1_earth'
 FIRST_FLOOR_ACCEPT = {
     'showcase': {'count': 1, 'why': 'the first floor ends at the vent: the titled, voiced win is in the Airlock Bay, out of this scope'},
-    # the validator's after_voice check doesn't look past an at_voice beat (the paste's gulp, FEED_PASTE): the engine keeps
-    # the pilot's clip through it, so the Keth-Vari's thanks still wait for his line (shared request, round 11; drop when fixed)
 }
 
 PACK_BUDGET_MB = 46  # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks.

@@ -72,7 +72,7 @@ def game(s):
     lint['stand_spot'] = G.STAND_SPOT
     lint['words_picture'] = G.WORDS_PICTURE
     lint['locale'] = G.LOCALE
-    lint['reactions'] = G.LINT_REACTIONS
+    lint.pop('reactions', None)   # none needed: the lint reads the growth's glow flag (5675fc2)
     # the old "goblin_self" placeholder the hand-owned maze views still named (no such object exists)
     for v in s['views']:
         if (v.get('character') or {}).get('object_id') == 'goblin_self':

@@ -24,14 +24,16 @@ async function fresh({ search = true, grace = false } = {}) {
 }
 // setting.clock.hold_for_voice: the clock waits while a voiced line plays (the wake-up line, a voiced warning): wait it out
 const unheld = async (g, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (!(await g.p.evaluate(() => window.__engine.isClockHeld()))) return; await g.p.waitForTimeout(200); } };
-const clockText = (g) => g.p.evaluate(() => document.querySelector('[data-clock]')?.textContent || null);
+// the clock is hidden (setting.clock.show false: no stopwatch in a horror game), so read it from the engine
+const clockNow = (g) => g.p.evaluate(() => window.__engine.getClock());
+const clockChip = (g) => g.p.evaluate(() => !!document.querySelector('[data-clock]'));
 const setClock = (g, t) => g.p.evaluate((t) => { const e = window.__engine; e.advanceClock(t - e.getClock()); window.__bump(); }, t);
 const bot = (g) => g.p.evaluate(() => !!document.querySelector('[data-patrol="hunter_patrol"]'));
 const over = (g) => g.p.evaluate(() => window.__engine.isGameOver());
 const page = (g) => g.p.evaluate(() => document.body.innerText);
 
 (async () => {
-  // 1. The clock shows and runs; the first warning comes at 0:51 in the Stasis Hold (9 s ahead), the bot at 1:00; the first
+  // 1. The clock runs (unseen); the first warning comes at 0:51 in the Stasis Hold (9 s ahead), the bot at 1:00; the first
   //    time it finds him it lets him go (drone_grace), the next sweep catches him, and Undo gives him room
   let g = await fresh({ grace: true });
   await L.dismiss(g); await unheld(g);   // a voiced line (the Hold's lines are being voiced) holds the clock: wait it out
@@ -40,10 +42,11 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   let t0, t1;
   for (let i = 0; i < 4; i++) {
     await unheld(g); await L.dismiss(g);
-    t0 = await clockText(g); await g.p.waitForTimeout(2200); t1 = await clockText(g);
-    if (t0 !== t1) break;
+    t0 = await clockNow(g); await g.p.waitForTimeout(2200); t1 = await clockNow(g);
+    if (t1 > t0) break;
   }
-  if (!/^Time \d:\d\d$/.test(t0 || '') || t0 === t1) fail(`clock not running: ${t0} -> ${t1}`); else ok(`clock runs in the title bar (${t0} -> ${t1})`);
+  if (!(t1 > t0)) fail(`clock not running: ${t0} -> ${t1}`); else ok(`clock runs (${t0.toFixed(1)} -> ${t1.toFixed(1)} s)`);
+  if (await clockChip(g)) fail('a time chip is on screen (setting.clock.show is false)'); else ok('no time chip on screen');
   await setClock(g, 54);
   // a timed warning waits for the line being said (SCENARIO_SCHEMA: Timed lines wait their turn), so poll for it
   for (let i = 0; i < 20 && !/hunter drone,? searching/.test(await page(g)); i++) await g.p.waitForTimeout(400);
@@ -140,7 +143,7 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
     if (SHOTS) await L.shot(g, `${SHOTS}/patrol_${view.replace('act1_', '')}`);
     await g.p.waitForTimeout(2000);
     if (!(await over(g))) fail(`not caught in ${view}`);
-    const a = await clockText(g); await g.p.waitForTimeout(1500); const b = await clockText(g);
+    const a = await clockNow(g); await g.p.waitForTimeout(1500); const b = await clockNow(g);
     if (a !== b) fail('clock runs on the death screen');
     await g.b.close(); g = await fresh();
   }

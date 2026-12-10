@@ -81,12 +81,6 @@ SETTING = {
 }
 
 # setting.sounds names a file once so effects can say play_sound "alarm"; merged (the maze adds its own).
-# Lines that say a thing reacts where the reactions lint (tools/lint/reactions.mjs) sees nothing drawn: each is shown
-# another way the lint doesn't read (metadata.lint.reactions, set by build_first_floor.py).
-LINT_REACTIONS = {
-    "corridor_organic_growth": "its flinch is shown: FLINCH() sets growth_flinching, which the sprite's glow reads (a flare, then it settles)",
-}
-
 SOUNDS = {
     "room_transition": "audio/door_open_close.mp3",
     "item_pickup": "audio/item_pickup.wav",
@@ -677,18 +671,16 @@ def card_stats(s):
     for key in ('events', 'phases', 'items', 'combinations', 'patrols'):
         deep(s.get(key, []), nodes)
     deep(s['setting'].get('cutscenes', {}), nodes)
-    voiced = {}
-    for n in nodes:
-        if n.get('type') == 'message' and n.get('text'):
-            voiced[n['text']] = voiced.get(n['text'], False) or bool(n.get('voice'))
-    said = sum(voiced.values())
     deaths = {n.get('title') for n in nodes if n.get('type') == 'game_over' and n.get('result') != 'win'}
     paintings = {v['background_file'] for v in views if v.get('background_file')}
+    from advkit import voice as _voice
+    rv, rt = _voice.coverage_total(s, "act1", ["act1_v6"])
     stats = [
         {"n": str(len(hand)), "label": "hand-built screens"},
         {"n": str(len(views) - len(hand)), "label": "screens in a generated maze"},
         {"n": str(len(paintings)), "label": "paintings"},
-        {"n": str(said), "label": "lines voiced so far"},
+        # the same count as `voice.py --report scenario.json --views act1 --exclude act1_v6` (each line once)
+        {"n": str(rv), "label": f"of {rt} lines voiced so far"},
         {"n": str(len(deaths)), "label": "ways to die"},
         {"n": str(s['setting'].get('max_score', 0)), "label": "points to earn"},
     ]
