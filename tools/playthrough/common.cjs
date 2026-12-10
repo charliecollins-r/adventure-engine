@@ -79,7 +79,7 @@ function busyReasons(page) {
 }
 
 /** The on-screen boxes that must never cover each other: the subtitle, the password banner, the keypad and the HUD's
- *  controls (items tab or tray, hint, ☰, score, status line, room name). Returns one line per pair that intersects by
+ *  controls (items tab or tray, hint, ☰, score, status line, room name) and the verb label. Returns one line per pair that intersects by
  *  more than 4 px each way, e.g. "password banner over subtitle"; empty when the screen reads cleanly. A box that is
  *  invisible (no size, display none, opacity 0, faded HUD) is not counted. */
 function overlaps(page) {
@@ -88,6 +88,7 @@ function overlaps(page) {
       ['subtitle', '[data-subtitle-style]'], ['password banner', '[data-code-reveal]'], ['keypad', '[data-keypad-look]'],
       ['items tab', '[data-items-tab]'], ['items', '[data-items-tray][data-items-open]'], ['hint button', '[data-hint-button]'],
       ['menu button', '[data-hud-menu]'], ['score', '[data-score]'], ['status line', '[data-status-line]'], ['room name', '[data-room-name]'],
+      ['verb label', '[data-verb-label]'],
     ];
     const seen = (el) => {
       for (let e = el; e && e !== document.body; e = e.parentElement) {
@@ -104,7 +105,8 @@ function overlaps(page) {
         boxes.push({ name, el, r });
       }
     }
-    const hud = (n) => !['subtitle', 'password banner', 'keypad'].includes(n);
+    // the verb label lives in the picture (GameView), not the HUD's layout: it is checked against the HUD too
+    const hud = (n) => !['subtitle', 'password banner', 'keypad', 'verb label'].includes(n);
     const out = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i], b = boxes[j];

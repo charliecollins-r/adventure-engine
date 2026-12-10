@@ -2568,6 +2568,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           characterPose={pose}
           heroStandIn={standIn}
           fadeRooms={!seamlessCut}
+          // (while the prologue's Skip intro button shows, the label sits under it and the item tray moves down to 22%)
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
@@ -2863,7 +2864,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
           {inventory.length > 0 && !endCardUp && !cinematicUp && !wakeBlack && (
-            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
