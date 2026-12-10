@@ -10,11 +10,15 @@
     "audience": "young",
     "estimated_minutes": 10,
     "tags": [
-      "escape",
-      "family",
-      "kids",
-      "cozy"
+      "theme: for kids",
+      "theme: one-room escape",
+      "feature: colour-code lock",
+      "style: painterly",
+      "feature: poses",
+      "theme: no deaths",
+      "style: voiced hero"
     ],
+    "showcase": true,
     "version": "1.0",
     "made_by": "an AI agent",
     "rooms": 1,

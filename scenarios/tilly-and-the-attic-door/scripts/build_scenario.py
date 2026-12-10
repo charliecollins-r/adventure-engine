@@ -767,7 +767,10 @@ metadata = {
     "difficulty": "easy",
     "audience": "young",   # the validator holds it to the kids' rules (no deaths)
     "estimated_minutes": 10,
-    "tags": ["escape", "family", "kids", "cozy"],
+    # what makes it distinct (SCENARIO_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
+    "tags": ["theme: for kids", "theme: one-room escape", "feature: colour-code lock", "style: painterly",
+             "feature: poses", "theme: no deaths", "style: voiced hero"],
+    "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
     # the Community card: keep these honest (the build-script line count is counted above, at build time)
     "made_by": "an AI agent",
