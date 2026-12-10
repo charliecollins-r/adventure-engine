@@ -35,7 +35,8 @@ Over about four days Gus:
 6. on the last night puts a dummy in his bunk (soap, wet toilet paper and drain hair), cuts the grille while Preacher
    flushes to cover the noise, survives Sergeant Kroll's torch, and crawls into the tunnel;
 7. goes left, opens the boiler-return valve so its roar covers the saw (the cell's lesson: noise needs cover), saws
-   the padlock as Preacher's flushing finally stops far above, pictures Kroll's two a.m. count finding the dummy
+   the padlock under the roar, pictures (he can't hear it) an old man's arm giving out far above and Kroll's two a.m.
+   count finding the dummy
    asleep ("Sleep tight, Mulvaney"), and walks out into the marsh at dawn, where he holds up Preacher's bread king for the
    drone's camera: the white side won.
 
@@ -125,11 +126,11 @@ D-14. Nobody counts plastic."), so the first puzzle is never a day away. The cal
 pipe conversation: it waits until 20 s after its last line (`on_the_pipe`, always false in the proof, which runs
 delays at once).
 
-The book codes are counted, not guessed (round 11): each offers every word of its verse up to the ninth, a wrong count
-is free, and the reply's count prompt quotes Genesis 1:3 itself. The pencil on the request form brings its menu back
+The book codes are counted, not guessed (round 11): each offers every word of its verse well past the answer (Psalms to "snare", Genesis to "was", the repeats
+labelled "(again)", round 12: the list never ends on the answer), a wrong count is free, and the reply's count prompt quotes Genesis 1:3 itself. The pencil on the request form brings its menu back
 after each thing written (the order, the step-down request, the letter) with "Nothing more." to end it. Preacher is
 felt to the end: Kroll names his old cell on the first shower walk, the lit tunnel carries his tiring flushing, and
-the valve's roar swallows it. The "thirty-one years" refrain is kept for his name and the win; elsewhere, "a lifetime".
+the valve's roar swallows it; at the gate Gus only pictures his arm giving out (round 12: he can't hear it). The "thirty-one years" refrain is kept for his name and the win; elsewhere, "a lifetime".
 
 ## Look and sound
 

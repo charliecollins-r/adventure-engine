@@ -2919,13 +2919,20 @@
       ]
     },
     "c_yard_call_1": {
-      "text": "\"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\"",
+      "text": "\"Yard's open, D-14. You get an hour outside today. Knock on the door if you want it.\"",
       "file": "audio/voice/c_yard_call_1.mp3",
       "parts": [
         {
           "voice": "dunleavy",
           "take": "c_yard_call_1_2",
-          "prompt": "[weary, low] Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it."
+          "prompt": "[weary, low] Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.",
+          "end": 3.95
+        },
+        {
+          "voice": "dunleavy",
+          "take": "c_yard_call_1_2",
+          "prompt": "[weary, low] Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it. (the take cut by its pauses: \"but only if you go now\" left out, the panel's round 12)",
+          "start": 5.7
         }
       ]
     },

@@ -46,7 +46,7 @@
         "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
-        "n": "11",
+        "n": "12",
         "label": "review rounds by an AI panel"
       },
       {
@@ -9367,7 +9367,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Hear that, son? Patient boy.\"",
+                      "text": "\"Hear that? Patient boy.\"",
                       "speaker": "Preacher"
                     }
                   ]
@@ -9382,7 +9382,7 @@
           "text": "Fresh air. Preacher's in the next cage; talk to him. And watch that camera."
         },
         {
-          "text": "Nobody outside knows to look for you yet. Get word to Preacher first.",
+          "text": "No one outside knows to look for you yet. Get word to Preacher first.",
           "when": [
             {
               "type": "flag_not",
@@ -9390,7 +9390,7 @@
               "value": "true"
             }
           ],
-          "nudge": "Nobody's looking for your signal yet."
+          "nudge": "Your signal has no one to see it yet."
         },
         {
           "text": "Dunleavy has to look away. In the showers you'll learn what he needs.",
@@ -28504,6 +28504,15 @@
                   ]
                 },
                 {
+                  "label": "\"the\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "The's the tenth. Way past. I count again, on my fingers this time."
+                    }
+                  ]
+                },
+                {
                   "label": "\"snare\"",
                   "then": [
                     {
@@ -28659,6 +28668,33 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"and\" (again)",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "That's the eighth. Back one. Again."
+                    }
+                  ]
+                },
+                {
+                  "label": "\"there\" (again)",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "The second 'there' is the ninth. Too far. Again."
+                    }
+                  ]
+                },
+                {
+                  "label": "\"was\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Was is the tenth. Way past. Again."
                     }
                   ]
                 }
@@ -33506,7 +33542,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "\"No book named this time, son. A preacher starts at the beginning.\"",
+                              "text": "\"No book named this time. A preacher starts at the beginning.\"",
                               "speaker": "Preacher"
                             }
                           ]
@@ -33651,7 +33687,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Three hundred to Ruiz, and Friday coming. A scared man takes stamps or music, son. Find him one or the other.\"",
+                      "text": "\"Three hundred to Ruiz, and Friday coming. A scared man takes stamps or music. Find him one or the other.\"",
                       "speaker": "Preacher"
                     }
                   ],
@@ -33783,7 +33819,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Shoes's stamps? A scared man takes a down payment, son. Yard morning, it's Dunleavy's face at your door window, not Shoes's. Put them in his hand right there. A paid man smokes slow.\"",
+                      "text": "\"Shoes's stamps? A scared man takes a down payment. Yard morning, it's Dunleavy's face at your door window, not Shoes's. Put them in his hand right there. A paid man smokes slow.\"",
                       "speaker": "Preacher"
                     }
                   ],
@@ -34379,7 +34415,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"That's my own hand, son. You've got the Good Book. Count.\"",
+              "text": "\"That's my own hand. You've got the Good Book. Count.\"",
               "speaker": "Preacher"
             }
           ]
@@ -34402,7 +34438,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"A preacher starts at the beginning, son.\"",
+              "text": "\"Where does any book start, Mulvaney? Count from there.\"",
               "speaker": "Preacher"
             }
           ]
@@ -36754,7 +36790,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"That's my own hand, son. You've got the Good Book. Count.\"",
+              "text": "\"That's my own hand. You've got the Good Book. Count.\"",
               "speaker": "Preacher"
             }
           ]
@@ -36772,7 +36808,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"A preacher starts at the beginning, son.\"",
+              "text": "\"Where does any book start, Mulvaney? Count from there.\"",
               "speaker": "Preacher"
             }
           ]
@@ -37464,15 +37500,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I jam the handle between two bars and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
-            },
-            {
-              "type": "remove_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "bent_spork"
+              "text": "Bend cutlery against the bars, with Kroll on the other side of them? I'll find an edge he can't see."
             }
           ]
         },
@@ -37580,7 +37608,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I jam the handle in the drain grate and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+              "text": "I wedge the scoop under the drain grate and step on the handle. It folds flat with a crack I feel in my teeth: stiff enough to turn a screw."
             },
             {
               "type": "remove_item",
@@ -38340,6 +38368,26 @@
                 {
                   "effects": [
                     {
+                      "type": "message",
+                      "text": "I fumble the penlight out of my sock pocket.",
+                      "voice": "audio/voice/r_chase_penlight_fumble.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
+                      "voice": "audio/voice/r_chase_hole_1.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN."
+                    },
+                    {
                       "type": "set_flag",
                       "flag": "chase_lit",
                       "value": "true"
@@ -38352,26 +38400,6 @@
                     {
                       "type": "set_view",
                       "view": "chase"
-                    },
-                    {
-                      "type": "message",
-                      "text": "I fumble the penlight out of my sock pocket.",
-                      "voice": "audio/voice/r_chase_penlight_fumble.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
-                      "voice": "audio/voice/r_chase_hole_1.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN."
                     }
                   ]
                 }
@@ -38395,6 +38423,26 @@
                 {
                   "effects": [
                     {
+                      "type": "message",
+                      "text": "Black. I can't see my own hand. Good thing that sock had a light in it.",
+                      "voice": "audio/voice/r_chase_dark_black.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
+                      "voice": "audio/voice/r_chase_hole_1.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN."
+                    },
+                    {
                       "type": "set_flag",
                       "flag": "chase_lit",
                       "value": "true"
@@ -38407,26 +38455,6 @@
                     {
                       "type": "set_view",
                       "view": "chase"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Black. I can't see my own hand. Good thing that sock had a light in it.",
-                      "voice": "audio/voice/r_chase_dark_black.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.",
-                      "voice": "audio/voice/r_chase_hole_1.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN."
                     }
                   ]
                 }
@@ -40015,7 +40043,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Above me, faint through a hundred feet of pipe, the flushing stops. An old man's arm finally gave out. I don't look back. I look back anyway."
+                      "text": "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it. I don't look back. I look back anyway."
                     },
                     {
                       "type": "message",
@@ -47014,15 +47042,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I jam the handle between two bars and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
-            },
-            {
-              "type": "remove_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "bent_spork"
+              "text": "Bend cutlery against the bars, with Kroll on the other side of them? I'll find an edge he can't see."
             }
           ]
         },
@@ -47706,7 +47726,7 @@
                 },
                 {
                   "type": "message",
-                  "text": "\"Keep 'em, D-14. Nobody counts plastic.\"",
+                  "text": "\"Keep 'em, D-14. I order sporks by the thousand.\"",
                   "speaker": "Shoes"
                 }
               ]
@@ -47727,7 +47747,7 @@
         },
         {
           "type": "message",
-          "text": "\"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\"",
+          "text": "\"Yard's open, D-14. You get an hour outside today. Knock on the door if you want it.\"",
           "speaker": "Dunleavy",
           "voice": "audio/voice/c_yard_call_1.mp3"
         },
