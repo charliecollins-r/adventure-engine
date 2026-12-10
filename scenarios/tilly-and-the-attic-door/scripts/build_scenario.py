@@ -756,6 +756,19 @@ attic = {
     ],
 }
 
+
+def _gemini_pictures():
+    """The pictures a person made in Gemini, counted from the folders that keep them: every raw
+    generation (the true-size `ref_*` pictures attached to prompts are the agent's, not counted),
+    plus the two paintings installed as they came, which have no raw copy."""
+    root = os.path.dirname(HERE)
+    raw = ["backgrounds/source", "backgrounds/edit_raw", "sprites/raw", "closeups/raw"]
+    n = sum(1 for d in raw for f in os.listdir(os.path.join(root, d))
+            if f.endswith((".webp", ".png", ".jpg")) and not f.startswith("ref_"))
+    as_made = ["backgrounds/chest_closeup.webp", "closeups/grandpas_drawing.webp"]
+    return n + sum(os.path.exists(os.path.join(root, f)) for f in as_made)
+
+
 chest_closeup = {
     "id": "chest_closeup",
     "name": "Inside the Toy Chest",
@@ -811,7 +824,7 @@ metadata = {
         {"n": "1", "label": "attic, one round door"},
         {"n": "VOICED", "label": "lines, every one voiced"},
         {"n": "2", "label": "voices: Tilly and Grandpa"},
-        {"n": "24", "label": "pictures a person made in Gemini"},
+        {"n": str(_gemini_pictures()), "label": "pictures a person made in Gemini"},
         {"n": "2", "label": "songs made for it"},
         {"n": str(len(GIGGLES)), "label": "secret giggles to find"},
     ],
@@ -828,10 +841,6 @@ metadata = {
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
     "lint": {"clues": {"color_lock": "drawing_seen=true"},
-             # round 15: the win card's voice is on its parts (the note read or not), so its own reason has no voice
-             # and the validator offers to attach win_cocoa to it (that would override the parts' voices); shared
-             # request filed for the check to see a card voiced through its parts
-             "accept": {"voice-unattached": {"count": 2, "why": "the win card (twice in the file) is voiced through its epilogue parts"}},
              "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",

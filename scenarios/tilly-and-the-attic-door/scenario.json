@@ -64,12 +64,6 @@
       "clues": {
         "color_lock": "drawing_seen=true"
       },
-      "accept": {
-        "voice-unattached": {
-          "count": 2,
-          "why": "the win card (twice in the file) is voiced through its epilogue parts"
-        }
-      },
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
