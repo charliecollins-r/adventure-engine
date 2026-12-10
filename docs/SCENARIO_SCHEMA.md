@@ -1,8 +1,8 @@
 # Adventure Engine Scenario Schema Specification
 
 > Version: 1.0-draft
-> This document defines the JSON schema for Adventure Engine scenarios.
-> A scenario is fully defined by one JSON file + background images. No code changes are needed.
+> The reference for every field of an Adventure Engine scenario. A scenario is one JSON file plus the pictures and sounds it names; nothing in the engine changes for a new one.
+> New here? [ADVENTURE_BUILDER.md](../ADVENTURE_BUILDER.md) walks you through a first scenario; come back to this page to look things up.
 
 ---
 
