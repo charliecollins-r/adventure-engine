@@ -79,7 +79,7 @@ solution).
 | --- | --- | --- |
 | `build_walk_v3.py` (was `build_walk_v2.py`) | `sprites/source/character_walk.png` | key (`advkit.keying`), cut 6 figures, scale, align, tone-match |
 | `clean_player_sprites.py` | `sprites/character_{walk,idle,standup,rope}.png` | hard alpha, halo, specks, one ground row: generic |
-| `build_helmet_back.py` | `sprites/emergency_helmet_back.png` | |
+| `build_helmet_back.py` | `sprites/source/emergency_helmet_back.png` | |
 | `build_helmet_sheets.py` | `character_idle_helmet.png`, `character_walk_helmet.png` | **fakes a wearable**: pastes the helmet on every frame (engine has `wearable` overlays, fixed offset only) |
 | `build_talk_sheet.py` | `sprites/character_talk.png` | stand-in mouth shapes, generic |
 | `build_player_idle.py <frame>` | `character_idle.png` | by hand (argument) |

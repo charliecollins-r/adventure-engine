@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
-SRC, OUT = 'intro/backgrounds/intro_panel_empty.webp', 'intro/backgrounds/intro_panel_gutted.webp'
+SRC, OUT = 'intro/backgrounds/source/intro_panel_empty.webp', 'intro/backgrounds/intro_panel_gutted.webp'
 im = Image.open(SRC).convert('RGB')
 a = np.asarray(im).astype(int)
 r, g, b = a[..., 0], a[..., 1], a[..., 2]

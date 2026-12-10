@@ -38,7 +38,7 @@ os.makedirs('intro/audio/source', exist_ok=True)
 
 # The intro's ambient bed: "Stargazer" (audio/source/ambient_vastness.wav, credits in the README), made seamlessly loopable
 # (the last 6 s crossfaded into the start) and mastered quiet, well under the voices.
-BED_SRC, BED = 'audio/source/ambient_vastness.wav', 'intro/audio/bed_stargazer.mp3'
+BED_SRC, BED = 'audio/source/ambient_vastness.wav', 'intro/audio/source/bed_stargazer.mp3'
 import numpy as np, wave
 raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', BED_SRC, '-f', 's16le', '-ac', '2', '-ar', '44100', '-'], capture_output=True, check=True).stdout
 x = np.frombuffer(raw, np.int16).reshape(-1, 2).astype(np.float32)
@@ -148,5 +148,5 @@ def match(src, dst, target):
     measured = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1]); gain = target - measured
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-b:a', '160k', dst], check=True)
     print(f'{dst}: {measured:6.1f} -> {target} LUFS ({gain:+.1f} dB)')
-match('intro/audio/bed_stargazer.mp3', 'audio/menu/menu_stargazer.mp3', -21.4)
-match('audio/menu/menu_ambience_2.mp3', 'intro/audio/bed_space_ambience.mp3', -27.5)
+match('intro/audio/source/bed_stargazer.mp3', 'audio/menu/menu_stargazer.mp3', -21.4)
+match('audio/menu/source/menu_ambience_2_mastered.mp3', 'intro/audio/bed_space_ambience.mp3', -27.5)

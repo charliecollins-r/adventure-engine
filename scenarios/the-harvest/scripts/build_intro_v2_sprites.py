@@ -41,8 +41,8 @@ h.save(f'{OUT}/harvester_edge.png')
 info['harvester_edge'] = {'frame_width': h.width, 'frame_height': h.height}
 
 # ── the panel door: cut from the painting, swung on its hinge ──
-A = np.asarray(Image.open('intro/backgrounds/intro_panel.webp').convert('RGB')).astype(np.float32)
-Bimg = Image.open('intro/backgrounds/intro_panel_empty.webp').convert('RGB').resize((A.shape[1], A.shape[0]), Image.LANCZOS)
+A = np.asarray(Image.open('intro/backgrounds/source/intro_panel.webp').convert('RGB')).astype(np.float32)
+Bimg = Image.open('intro/backgrounds/source/intro_panel_empty.webp').convert('RGB').resize((A.shape[1], A.shape[0]), Image.LANCZOS)
 B = np.asarray(Bimg).astype(np.float32)
 diff = np.abs(A - B).sum(axis=2)
 roi = np.zeros_like(diff, bool)

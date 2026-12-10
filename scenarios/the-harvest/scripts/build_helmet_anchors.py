@@ -4,8 +4,8 @@ Wearables that follow the body), instead of two duplicate sheets with the helmet
 Finds the top-centre of the head in every frame of the idle, walk and talk sheets (tools/advkit/anchors.py), and sizes
 the helmet once from the median head width: HELMET_W_PER_HEAD x the head's width, the dome's centre (DOME_CX across the
 art, DOME_TOP of its height above the head's top) on that point. Writes, at the size they are drawn in frame pixels:
-  sprites/helmet_worn.png       the helmet seen from the front or the side (sprites/emergency_helmet.png, resized)
-  sprites/helmet_worn_back.png  the dome from behind (sprites/emergency_helmet_back.png, scripts/build_helmet_back.py)
+  sprites/helmet_worn.png       the helmet seen from the front or the side (sprites/source/emergency_helmet.png, resized)
+  sprites/helmet_worn_back.png  the dome from behind (sprites/source/emergency_helmet_back.png, scripts/build_helmet_back.py)
   scripts/helmet_wearable.json  each set's "head" anchors and the item's wearable block (pivots), which
                                 scripts/first_floor/game.py and shared.py read.
 Re-run after the idle, walk or talk sheets change.
@@ -37,14 +37,14 @@ for name, file in SETS.items():
     widths += [x for row in w for x in row if x]
 head_w = float(np.median(widths))
 
-helmet = Image.open(os.path.join(SPR, 'emergency_helmet.png')).convert('RGBA')
+helmet = Image.open(os.path.join(SPR, 'source', 'emergency_helmet.png')).convert('RGBA')
 helmet = helmet.crop(helmet.getbbox())
 w = round(head_w * HELMET_W_PER_HEAD)
 h = round(helmet.height * w / helmet.width)
 helmet.resize((w, h), Image.LANCZOS).save(os.path.join(SPR, 'helmet_worn.png'), optimize=True)
 
 # from behind: the dome alone, a touch bigger than the front art's dome so no hair shows below it
-back = Image.open(os.path.join(SPR, 'emergency_helmet_back.png')).convert('RGBA')
+back = Image.open(os.path.join(SPR, 'source', 'emergency_helmet_back.png')).convert('RGBA')
 k = w / helmet.width * 1.15
 bw, bh = round(back.width * k), round(back.height * k)
 back.resize((bw, bh), Image.LANCZOS).save(os.path.join(SPR, 'helmet_worn_back.png'), optimize=True)
