@@ -1,0 +1,130 @@
+{
+  "lab_tube": {
+    "room": "act1_processing_lab",
+    "sprite": {
+      "file": "sprites/idle_lab_tube.png",
+      "frame_width": 96,
+      "frame_height": 38,
+      "columns": 23,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 410.2,
+    "y": 204.4
+  },
+  "lab_eye": {
+    "room": "act1_processing_lab",
+    "sprite": {
+      "file": "sprites/idle_lab_eye.png",
+      "frame_width": 114,
+      "frame_height": 94,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 5,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 331.4,
+    "y": 142.5
+  },
+  "morgue_tube_left": {
+    "room": "act1_morgue",
+    "sprite": {
+      "file": "sprites/idle_morgue_tube_left.png",
+      "frame_width": 126,
+      "frame_height": 98,
+      "columns": 29,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 494.7,
+    "y": 91.9
+  },
+  "morgue_tube_right": {
+    "room": "act1_morgue",
+    "sprite": {
+      "file": "sprites/idle_morgue_tube_right.png",
+      "frame_width": 62,
+      "frame_height": 84,
+      "columns": 10,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 727.7,
+    "y": 78.8
+  },
+  "corridor_tube": {
+    "room": "act1_containment_corridor",
+    "sprite": {
+      "file": "sprites/idle_corridor_tube.png",
+      "frame_width": 134,
+      "frame_height": 106,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 246.3,
+    "y": 125.6
+  },
+  "feeding_tube": {
+    "room": "act1_feeding_station",
+    "sprite": {
+      "file": "sprites/idle_feeding_tube.png",
+      "frame_width": 94,
+      "frame_height": 58,
+      "columns": 28,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 381.6,
+    "y": 125.6
+  },
+  "shaft_tube_left": {
+    "room": "act1_ventilation_shaft",
+    "sprite": {
+      "file": "sprites/idle_shaft_tube_left.png",
+      "frame_width": 166,
+      "frame_height": 132,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 299.3,
+    "y": 123.8
+  },
+  "shaft_tube_right": {
+    "room": "act1_ventilation_shaft",
+    "sprite": {
+      "file": "sprites/idle_shaft_tube_right.png",
+      "frame_width": 64,
+      "frame_height": 58,
+      "columns": 25,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 661.4,
+    "y": 191.2
+  }
+}
