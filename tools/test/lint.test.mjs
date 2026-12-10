@@ -1107,3 +1107,19 @@ test('locale: one spelling, opt-in (metadata.lint.locale); -ize is fine in en-GB
   assert.ok(find(sc).some((h) => h.word === 'theatre'));
   assert.ok(!find(sc).some((h) => h.word === 'meter' || h.word === 'story'));
 });
+
+test('read-foley: a voiced narration line that only names the sound beside it', async () => {
+  const { check } = await import('../lint/read-foley.mjs');
+  const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });
+  const snd = { type: 'play_sound', sound: 'slot_clank' };
+  const s = { views: [{ id: 'cell', objects: ['door'] }], objects: [{ id: 'door', interactions: [
+    { verb: 'hand', then: [{ type: 'sequence', beats: [{ effects: [msg('The door bangs.'), snd] }, { effects: [msg('"Shower, Mulvaney."', { speaker: 'Kroll' })] }] }] },
+    { verb: 'look', then: [msg('I bang on the door.'), snd] },                       // first person: his own deed
+    { verb: 'talk', then: [msg('The door bangs.')] },                               // no sound beside it
+    { verb: 'move', then: [msg('The door bangs.', { voice: undefined }), snd] },     // not voiced
+  ] }] };
+  const w = check(s, {});
+  assert.equal(w.length, 1);
+  assert.match(w[0], /1 voiced narration line/);
+  assert.match(w[0], /door hand: "The door bangs\." \(with slot_clank\)/);
+});

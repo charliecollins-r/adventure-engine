@@ -280,6 +280,7 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
 - (Round 10) **Let the aha be the player's.** An event that says the combination right after the second failed try gave the one real idea away; wait (20 s, or the hint ladder) first.
 - (Round 10) **Every line on the winning route of a voiced kids' game is voiced.** A silent line between spoken ones reads as a bug to a child who can't read. The validator now warns (audience `young`: the soft-lock search's shortest win replayed, `metadata.lint.clues` naming the keypad's clue flag); cut or reword a line to a recorded one until it is recorded.
 - (Round 10) **Footsteps match the floor**: rug steps on bare boards read wrong (`sfx.footstep(surface="wood")` now exists). **Levels are checked as heard**: `python3 tools/advkit/audio.py --check scenario.json` (the loudness table in Sound and Voices).
+- (Blackmarsh round 14) **Never voice the foley.** "The door bangs." over the slot clank and "A pause down the pipe." over a cough are a narrator reading the sound effects, the first voice tell an anti-AI player quotes. Let the sound carry it (a beat's `wait`, or `advkit.voice.beat(line, seconds, sound)` for a real pause); the validator's `read-foley` lint warns. And say plainly how the pictures were made: "a person drew (Gemini)" reads as a lie; "made in Gemini from the agents' prompts, and picked" doesn't.
 
 ### The Big-Game Recipe (Blackmarsh)
 
