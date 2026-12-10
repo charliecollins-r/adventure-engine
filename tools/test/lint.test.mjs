@@ -1026,6 +1026,22 @@ test('reworded: an unused clip is paired with the unvoiced line it was recorded 
   assert.doesNotMatch(r.stdout, /no line uses[^\n]*hole\.mp3/);
 });
 
+test('voice: a win card voiced through its epilogue parts is not a reason waiting for its take', () => {
+  const d = mkdtempSync(join(tmpdir(), 'card-'));
+  const sc = clone(BASE);
+  const reason = 'Cocoa time!';
+  const card = { type: 'game_over', result: 'win', reason, epilogue: [{ text: 'Grandpa waves.', voice: 'audio/voice/a.mp3' }] };
+  sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [card] }];
+  const vdir = join(d, 'audio', 'voice');
+  spawnSync('mkdir', ['-p', vdir]);
+  writeFileSync(join(vdir, 'a.mp3'), ''); writeFileSync(join(vdir, 'b.mp3'), '');
+  writeFileSync(join(vdir, 'voices.json'), JSON.stringify({ [`${reason} Grandpa waves.`]: 'audio/voice/a.mp3', [reason]: 'audio/voice/b.mp3' }));
+  const run = () => { writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc)); return spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' }).stdout; };
+  assert.doesNotMatch(run(), /have a recorded take/);
+  delete card.epilogue[0].voice;   // no part voiced: the reason's take is waiting to be attached
+  assert.match(run(), /1 line\(s\) have a recorded take/);
+});
+
 // ── accepted warnings, by class and count (validate-scenario.mjs --strict) ─────────────────────
 test('accept: a warning\'s class and count, and the judgement --strict makes', async () => {
   const A = await import('../lint/accept.mjs');

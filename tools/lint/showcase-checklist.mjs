@@ -138,6 +138,9 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
   if (walkViews.length) row(!noMask.length, 'Every walking view has a floor mask (backgrounds/floor_masks/<view>.png; advkit.floors)', `${noMask.length} walking view(s) without one: ${list(noMask, 6)} (advkit.floors.floor_mask_from_painting, then walk_area_from_mask)`);
 
   // 5. Sound
+  // one spelling, chosen for the setting: a script in British spelling in an American prison is a skeptic's tell
+  const loc = s.metadata?.lint?.locale;
+  row(loc === 'en-US' || loc === 'en-GB', 'One spelling, chosen for the setting (metadata.lint.locale "en-US" or "en-GB")', 'set metadata.lint.locale to the spelling the setting speaks ("en-US" or "en-GB"); the locale lint then flags every word spelt the other way');
   row(!!st.music || (s.views || []).some((v) => v.music), 'Music (setting.music; tools/chiptune.py stands in)', 'add setting.music');
   if (st.music && Array.isArray(st.music_when) && st.music_when.length) {
     // music_when evaluated on the opening state: flags as setting up, no items held

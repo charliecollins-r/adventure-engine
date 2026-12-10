@@ -639,7 +639,10 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       else if (x.type === 'show_dialogue') line(x.prompt, x.voice, `${c} dialogue prompt`);
       else if (x.type === 'random_message') (x.messages || []).forEach((m, i) => line(m, (x.voices || [])[i], `${c} random line #${i + 1}`));
       else if (x.type === 'game_over') {
-        line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
+        // a card voiced through its parts (no voice of its own, a part with one: the engine plays the first shown part's)
+        // is not a reason waiting for its take
+        const viaParts = !x.voice && (x.epilogue || []).some((p) => p && p.voice);
+        if (!viaParts) line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
         // a part's own voice reads the reason with that part (the card's voice when the game_over has none)
         for (const p of x.epilogue || []) if (p && p.voice) line(`${x.reason} ${p.text}`, p.voice, `${c} epilogue`, true);
         // the card's own voice reads a part that shows only sometimes: on the other cards it says words that aren't
