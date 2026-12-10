@@ -5,16 +5,16 @@
   "commit": "569d809",
   "round": 14,
   "status": "red",
-  "average": 8.16,
+  "average": 8.29,
   "bar": "every persona 9 or more and ready (seven personas, Dec 10 2026)",
-  "why": "Red at the bar (every persona 9 and ready): average 8.16, up from 7.90 now that every person speaks (Ruiz, Tank, the CO and the death narrator cast) and the round 13 tics are re-recorded. The Veteran 8.6 and Casual 8.5 would hand it over; the AI Skeptic is lowest at 7.5. What blocks a 9 is mostly the owner's: a stand-in score, the marsh on its own pixel grid, Tank's face, and a small voice batch (three silent story lines and six formula lines). Agent-side: the stale proof, the card's \"pictures a person drew\" wording, voiced stage directions, and the browser route harness failing at the combines.",
+  "why": "Red at the bar (every persona 9 and ready): average 8.29 after this round's fixes (8.16 as reviewed; round 13 was 7.90), now that every person speaks and the round 13 tics are re-recorded. The Veteran 8.6 and Casual 8.6 would hand it over; the AI Skeptic is lowest at 7.8. Fixed this round: the card says plainly the pictures were made in Gemini, Gus no longer reads out the foley (and a read-foley lint catches it), the stock tagline, the Shoes label, script_dump's voice fields. What blocks a 9 now is mostly the owner's: a stand-in score, the marsh on its own pixel grid, Tank's face, and voice batch 5 (three silent story lines and six formula lines); agent-side, the stale proof and the browser route harness failing at the combines.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.4,
+      "score": 8.5,
       "potential": 9.0,
       "ready": false,
-      "verdict": "Better again: the chow hall finally talks (Ruiz's quiet menace, Tank's laugh), the death cards have one dry narrator, and the Psalms recount reads clean. Not a 9: a handful of voiced lines still reach for the same moves (church images on two death beats, 'like it owes him money' four times in the showers, 'In here, that's X' six times) and the climax's 'I don't look back. I look back anyway.' trips over itself.",
+      "verdict": "Better again: the chow hall finally talks (Ruiz's quiet menace, Tank's laugh), the death cards have one dry narrator, and the Psalms recount reads clean. Not a 9: a handful of voiced lines still reach for the same moves (church images on two death beats, 'like it owes him money' four times in the showers, 'In here, that's X' six times) and the climax's 'I don't look back. I look back anyway.' trips over itself. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.5, was 8.4.)",
       "improvements": [
         {
           "title": "Voice batch 5: the last three silent story lines and six tic rewrites",
@@ -49,7 +49,8 @@
           "needs_owner": false,
           "summary": "Three voiced lines just describe a sound or a pocket.",
           "where": "Cell door on a shower morning; Preacher's Tank goodbye; Preacher's white king",
-          "fix": "Drop the three lines in build_scenario.py: the slot clank, the pipe cough and the pickup chime play alone; delete their clips."
+          "fix": "Drop the three lines in build_scenario.py: the slot clank, the pipe cough and the pickup chime play alone; delete their clips.",
+          "status": "fixed"
         }
       ]
     },
@@ -98,10 +99,10 @@
     },
     {
       "persona": "casual",
-      "score": 8.5,
+      "score": 8.6,
       "potential": 9.0,
       "ready": true,
-      "verdict": "Yes: the status chip always says what's next, the hints nudge then answer, the code banner no longer hangs around, and portraits keep off Gus. What still jars: in a game where everyone talks, the night warning ('Footsteps on the tier, and keys...') and the drone glimpse in the yard are silent text.",
+      "verdict": "Yes: the status chip always says what's next, the hints nudge then answer, the code banner no longer hangs around, and portraits keep off Gus. What still jars: in a game where everyone talks, the night warning ('Footsteps on the tier, and keys...') and the drone glimpse in the yard are silent text. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.6, was 8.5.)",
       "improvements": [
         {
           "title": "Voice batch 5: the last three silent story lines and six tic rewrites",
@@ -125,7 +126,8 @@
           "needs_owner": false,
           "summary": "Shoes's chow-hall lines start with his name though his portrait already shows it.",
           "where": "chow_hall: serving_line Talk",
-          "fix": "Drop the 'Shoes: ' prefix from the three lines (speaker is already set; the clips don't say it)."
+          "fix": "Drop the 'Shoes: ' prefix from the three lines (speaker is already set; the clips don't say it).",
+          "status": "fixed"
         },
         {
           "title": "Let the card say what the game is",
@@ -135,16 +137,17 @@
           "needs_owner": false,
           "summary": "The card's one-liner is generic.",
           "where": "metadata.tagline",
-          "fix": "Name what is particular: sixty days in the Hole, an old man on the other end of the toilet pipe."
+          "fix": "Name what is particular: sixty days in the Hole, an old man on the other end of the toilet pipe.",
+          "status": "fixed"
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 8.0,
+      "score": 8.1,
       "potential": 8.8,
       "ready": false,
-      "verdict": "Not today: one generator, check --strict passes with one accepted warning, voices cast and installed by a script from cue timings, route-check wins. But the proof is stale again, the browser replay of the route now fails at the radio combines (the harness's new click mode, 66 route errors from step 102), and the marsh still fails check-pixel-art.",
+      "verdict": "Not today: one generator, check --strict passes with one accepted warning, voices cast and installed by a script from cue timings, route-check wins. But the proof is stale again, the browser replay of the route now fails at the radio combines (the harness's new click mode, 66 route errors from step 102), and the marsh still fails check-pixel-art. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.1, was 8.0.)",
       "improvements": [
         {
           "title": "Land the soft-lock proof on this build",
@@ -174,7 +177,8 @@
           "needs_owner": false,
           "summary": "The script dump called voiced lines silent.",
           "where": "tools/playthrough/script_dump.py",
-          "fix": "Read show_dialogue.voice and random_message.voices; dump patrols' warn_message (with warn_voice) and on_caught."
+          "fix": "Read show_dialogue.voice and random_message.voices; dump patrols' warn_message (with warn_voice) and on_caught.",
+          "status": "fixed"
         },
         {
           "title": "Repaint the empty marsh at the rooms' pixel size",
@@ -210,10 +214,10 @@
     },
     {
       "persona": "art_sound",
-      "score": 8.0,
+      "score": 8.1,
       "potential": 9.0,
       "ready": false,
-      "verdict": "Closer: the cast is complete and level (audio.py --check: 0 off the table, voices -16 LUFS), Ruiz and Tank sound like who they look like, and the rooms share one VGA grid. Not at 9: every note of music is a script-made stand-in, the marsh is on its own coarser grid, Tank still has no face, and the death narrator reads fast for a 'measured' voice (about 4 words a second on the longer cards).",
+      "verdict": "Closer: the cast is complete and level (audio.py --check: 0 off the table, voices -16 LUFS), Ruiz and Tank sound like who they look like, and the rooms share one VGA grid. Not at 9: every note of music is a script-made stand-in, the marsh is on its own coarser grid, Tank still has no face, and the death narrator reads fast for a 'measured' voice (about 4 words a second on the longer cards). (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.1, was 8.0.)",
       "improvements": [
         {
           "title": "Repaint the empty marsh at the rooms' pixel size",
@@ -310,16 +314,17 @@
           "needs_owner": false,
           "summary": "Two voiced lines name a sound that already plays.",
           "where": "Cell door (shower morning), Preacher's Tank goodbye",
-          "fix": "Keep the sounds, drop the lines and their clips."
+          "fix": "Keep the sounds, drop the lines and their clips.",
+          "status": "fixed"
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 8.1,
+      "score": 8.3,
       "potential": 8.8,
       "ready": false,
-      "verdict": "Close: an agent can now voice prompts and random lines from the schema, review-check keeps a round's promises honest, and the repetition lint caught the tics. Still uncaught: the script dump itself misreported voiced prompts as silent (an agent trusting it would spend credits re-recording them), a narrator line that only names a sound ('The door bangs.'), and a password milestone on the wrong day.",
+      "verdict": "Close: an agent can now voice prompts and random lines from the schema, review-check keeps a round's promises honest, and the repetition lint caught the tics. Still uncaught: the script dump itself misreported voiced prompts as silent (an agent trusting it would spend credits re-recording them), a narrator line that only names a sound ('The door bangs.'), and a password milestone on the wrong day. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.3, was 8.1.)",
       "improvements": [
         {
           "title": "script_dump reads every voice field the engine plays",
@@ -329,7 +334,8 @@
           "needs_owner": false,
           "summary": "The dump an agent audits from was missing voice fields.",
           "where": "tools/playthrough/script_dump.py",
-          "fix": "Mark them [voiced]; dump patrols."
+          "fix": "Mark them [voiced]; dump patrols.",
+          "status": "fixed"
         },
         {
           "title": "Warn on voiced stage directions",
@@ -339,7 +345,8 @@
           "needs_owner": false,
           "summary": "No tool flags a narrator reading out a sound effect.",
           "where": "tools/lint/ (new)",
-          "fix": "Flag a voiced hero message of at most five words with no first person that shares its beat with a play_sound."
+          "fix": "Flag a voiced hero message of at most five words with no first person that shares its beat with a play_sound.",
+          "status": "fixed"
         },
         {
           "title": "Warn when a password starts on the wrong day",
@@ -355,10 +362,10 @@
     },
     {
       "persona": "skeptic",
-      "score": 7.5,
+      "score": 7.8,
       "potential": 8.7,
       "ready": false,
-      "verdict": "I'd play it to the end and admit the writing has a point of view (Preacher's 'Same sentence, son. Just a different judge.', Danny's three-line letter, 'Thanks for the lesson, Abel'), and the cast now sounds like people. I'd still post a screenshot thread: the last screen is visibly a different pixel grid, the music is synth stand-in, the card claims 'pictures a person drew (Gemini)' (they were generated), Gus reads out 'The door bangs.', and the formulas linger: 'In here, that's X' six times, 'like it owes him money' four, 'and so did Y' on three death cards.",
+      "verdict": "I'd play it to the end and admit the writing has a point of view (Preacher's 'Same sentence, son. Just a different judge.', Danny's three-line letter, 'Thanks for the lesson, Abel'), and the cast now sounds like people. I'd still post a screenshot thread: the last screen is visibly a different pixel grid, the music is synth stand-in, the card claims 'pictures a person drew (Gemini)' (they were generated), Gus reads out 'The door bangs.', and the formulas linger: 'In here, that's X' six times, 'like it owes him money' four, 'and so did Y' on three death cards. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 7.8, was 7.5.)",
       "improvements": [
         {
           "title": "Repaint the empty marsh at the rooms' pixel size",
@@ -425,7 +432,8 @@
           "needs_owner": false,
           "summary": "The card says a person drew pictures that were generated.",
           "where": "metadata.made_stats, made_note (build_scenario.py)",
-          "fix": "'pictures a person made in Gemini from the agents' prompts, and picked'; 'A person made every picture in Gemini from the agents' prompts and picked the keepers, cast the voices in ElevenLabs and played it through.'"
+          "fix": "'pictures a person made in Gemini from the agents' prompts, and picked'; 'A person made every picture in Gemini from the agents' prompts and picked the keepers, cast the voices in ElevenLabs and played it through.'",
+          "status": "fixed"
         },
         {
           "title": "Cut the voiced stage directions",
@@ -435,7 +443,8 @@
           "needs_owner": false,
           "summary": "Gus reads the sound effects aloud.",
           "where": "Cell door, Preacher's pipe goodbye, the white king",
-          "fix": "Drop the lines, keep the sounds."
+          "fix": "Drop the lines, keep the sounds.",
+          "status": "fixed"
         },
         {
           "title": "Replace the stock tagline and the doubled fallback jokes",
@@ -445,7 +454,8 @@
           "needs_owner": false,
           "summary": "Template tagline and two repeated catch-all jokes.",
           "where": "metadata.tagline; setting.fallbacks",
-          "fix": "A specific tagline; rewrite the two unvoiced fallbacks."
+          "fix": "A specific tagline; rewrite the two unvoiced fallbacks.",
+          "status": "fixed"
         },
         {
           "title": "Keep what is hand-made (do not polish away)",
@@ -461,9 +471,9 @@
     }
   ],
   "next": [
-    "Agent (this round): say plainly how the pictures were made, cut the voiced stage directions, drop the 'Shoes:' prefix and the stock tagline, fix script_dump's voice fields; then re-prove.",
-    "Owner: voice batch 5 (nine lines, about 900 credits: the yard glimpse, the patrol warning, six formula rewrites).",
-    "Owner: a recorded main theme and the marsh repainted at the rooms' pixel size; Tank's portrait."
+    "Owner: voice batch 5 (nine lines, about 900 credits: the yard glimpse, the patrol warning, six formula rewrites); the agent rewrites the six lines to the recorded words and installs them.",
+    "Owner: a recorded main theme and the marsh repainted at the rooms' pixel size; Tank's portrait.",
+    "Agent: land the proof on this build; make play.cjs's click mode do combines and re-run the browser route."
   ],
   "owner_asks": [
     "Voice batch 5: the last three silent story lines and six tic rewrites (Critic). Prompt (ElevenLabs):\nElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Gus (\"Jerry B.\"): [low, half to himself, uneasy, glancing at the pines] A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\n2. Preacher (\"Brother Wayne Hudson\"): [through the fence, quiet, proud, a smile in it] Hear that? Patient boy.\n3. Gus (\"Jerry B.\"): [a hurried whisper, keys coming] Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.\n4. Gus (\"Jerry B.\"): [in the tunnel, quiet, guilty, steady] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.\n5. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n6. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n7. Gus (\"Jerry B.\"): [flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.\n8. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n9. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\nThen: Download the nine takes into scenarios/blackmarsh/audio/voice/source/ as b5_01.mp3 ... b5_09.mp3 (in the order above) and tell the agent.",
