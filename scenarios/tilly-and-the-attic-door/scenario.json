@@ -22,7 +22,7 @@
     "version": "1.0",
     "made_by": "an AI agent, with some human love",
     "rooms": 1,
-    "made_note": "Made by an AI agent, with some human love. An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. Everything else, including the build scripts, was written by agents. Her voice used under 10,000 ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
+    "made_note": "Made by an AI agent, with some human love. An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it over several rounds: feedback on poses and timing, the Gemini pictures, her two poses and the two songs. Everything else, including the build scripts, was written by agents. Her voice used under 10,000 ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -35,7 +35,7 @@
       },
       {
         "n": "~2 min",
-        "label": "for the agent's first playable draft (the polish took rounds with a person)"
+        "label": "for a first playable draft"
       },
       {
         "n": "~2–4 h",
@@ -50,8 +50,8 @@
         "label": "ElevenLabs credits for her voice (about a free month's worth)"
       },
       {
-        "n": "0",
-        "label": "of ~2,700 build-script lines written by a person"
+        "n": "2 + 2",
+        "label": "poses and songs, made by a person"
       }
     ],
     "play_time": "5–15 min",

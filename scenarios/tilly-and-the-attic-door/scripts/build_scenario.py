@@ -767,18 +767,6 @@ chest_closeup = {
 }
 
 
-# The card's build-script count, counted, not typed: every Python line under scripts/ (rounded to the hundred)
-def _script_lines():
-    n = 0
-    for d, _, fs in os.walk(HERE):
-        for f in fs:
-            if f.endswith(".py"):
-                with open(os.path.join(d, f), encoding="utf-8") as fh:
-                    n += sum(1 for _ in fh)
-    return round(n, -2)
-
-SCRIPT_LINES = _script_lines()
-
 # ── 6. the scenario ──────────────────────────────────────────────────────────────────────────────────────────────
 metadata = {
     "id": "tilly-and-the-attic-door",
@@ -795,11 +783,12 @@ metadata = {
              "feature: poses", "theme: no deaths", "style: voiced hero"],
     "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
-    # the Community card: keep these honest (the build-script line count is counted above, at build time)
+    # the Community card: keep these honest
     "made_by": "an AI agent, with some human love",
     "rooms": 1,
     "made_note": "Made by an AI agent, with some human love. An AI agent built the playable game from one sentence in about two minutes. Tilly was our first "
-                 "test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. "
+                 "test, so a person helped polish it over several rounds: feedback on poses and timing, the Gemini "
+                 "pictures, her two poses and the two songs. "
                  "Everything else, including the build scripts, was written by agents. Her voice used under 10,000 "
                  "ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
     "cover": "covers/cover.webp",
@@ -810,11 +799,11 @@ metadata = {
     # about 8 feedback rounds); the voice credits are the ones logged per batch in CLAUDE.md (~4,200)
     "made_stats": [
         {"n": "1", "label": "prompt to a playable game"},
-        {"n": "~2 min", "label": "for the agent's first playable draft (the polish took rounds with a person)"},
+        {"n": "~2 min", "label": "for a first playable draft"},
         {"n": "~2–4 h", "label": "of a person's time, est. (pictures and feedback)"},
         {"n": "24", "label": "free Gemini pictures, made by a person"},
         {"n": "<10k", "label": "ElevenLabs credits for her voice (about a free month's worth)"},
-        {"n": "0", "label": f"of ~{SCRIPT_LINES:,} build-script lines written by a person"},
+        {"n": "2 + 2", "label": "poses and songs, made by a person"},
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
