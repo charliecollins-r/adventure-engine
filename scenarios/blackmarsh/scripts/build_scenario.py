@@ -2129,7 +2129,11 @@ scenario = {
         "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],   # the hover loop: tools/cover-video.mjs
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
         "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
-        "tags": ["prison", "escape", "puzzle", "retro"], "version": "0.1",
+        # what makes it distinct (SCENARIO_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
+        "tags": ["theme: prison break", "style: VGA pixel art", "feature: day loop", "feature: bribes and kites",
+                 "feature: hiding", "feature: patrols", "style: voiced cast", "feature: passwords"],
+        "showcase": True,   # one of the three Showcase adventures: a small badge on its card
+        "version": "0.1",
         "made_by": "Made by AI agents",
         "made_stats_title": "How it was made",
         "made_stats": [

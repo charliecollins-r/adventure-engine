@@ -19,11 +19,16 @@
     "play_time": "45–90 min",
     "rooms": 4,
     "tags": [
-      "prison",
-      "escape",
-      "puzzle",
-      "retro"
+      "theme: prison break",
+      "style: VGA pixel art",
+      "feature: day loop",
+      "feature: bribes and kites",
+      "feature: hiding",
+      "feature: patrols",
+      "style: voiced cast",
+      "feature: passwords"
     ],
+    "showcase": true,
     "version": "0.1",
     "made_by": "Made by AI agents",
     "made_stats_title": "How it was made",
