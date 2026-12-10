@@ -31,6 +31,7 @@ import { VerbNudge } from './VerbNudge';
 import { PasswordReveal, PasswordScreen, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
+import { bonusLine } from '../scoreLines';
 import { EndScreen } from './EndScreen';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
@@ -2067,13 +2068,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const fmt = scenario.setting.score_format ?? (max ? 'Score: {score} of {max}' : 'Score: {score}');
     return fmt.replace(/\{score\}/g, String(engine.getScore())).replace(/\{max\}/g, String(max ?? ''));
   };
-  // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of it
-  const bonusText = (): string | null => {
-    const max = scenario.setting.max_bonus;
-    if (!max && engine.getBonus() === 0) return null;
-    const fmt = scenario.setting.bonus_format ?? (max ? 'Bonus: {bonus} of {max_bonus}' : 'Bonus: {bonus}');
-    return fmt.replace(/\{bonus\}/g, String(engine.getBonus())).replace(/\{max_bonus\}/g, String(max ?? ''));
-  };
+  // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of
+  // it; none found: setting.bonus_none, or no line (scoreLines.ts)
+  const bonusText = (): string | null => bonusLine(scenario.setting, engine.getBonus());
   useEffect(() => {
     if (itemTip !== 'shown') return;
     const t = window.setTimeout(() => setItemTip('done'), 9000);

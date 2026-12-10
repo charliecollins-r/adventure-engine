@@ -242,8 +242,11 @@ export interface Setting {
   max_bonus?: number;
   /** The end screen's bonus line, under the score: {bonus} and {max_bonus} are filled in (e.g. "Secret giggles: {bonus}
    *  of {max_bonus}"). Default "Bonus: {bonus} of {max_bonus}" (or "Bonus: {bonus}"). Shown when max_bonus is set or a
-   *  bonus point was earned. */
+   *  bonus point was earned (with none earned only as bonus_none). */
   bonus_format?: string;
+  /** The end screen's bonus line when none was found ({max_bonus} filled in), e.g. "Secret giggles: none yet. There
+   *  are six hiding up here." Unset: no bonus line then, never "0 of 6". */
+  bonus_none?: string;
   /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
