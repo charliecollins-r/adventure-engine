@@ -1,0 +1,767 @@
+{
+  "scenario": "the-harvest",
+  "title": "The Harvest",
+  "date": "2026-12-10",
+  "commit": "569d809",
+  "round": 10,
+  "status": "red",
+  "average": 8.03,
+  "why": "Round 10 (seven personas, the 9+ bar): red, average 8.03 (round 9: 7.83). Critic 8.3, Veteran 8.5, Casual 8.3, Builder 8.3, Art and Sound 7.8, AI Agent 7.9, AI Skeptic 7.1; Veteran and Casual say ready, nobody reaches 9. Since round 9 the Stasis Hold is voiced line for line and round 9's 21 agent fixes hold up (hints, stand spots, card, hover loop, room life, a route in CI). What still reads as made by a machine: pseudo-English on the screens, the red-box vent, the gremlin Keth-Vari, a hook lifted from a rail far out of reach, and in the written lines a 'Something … / Whatever … / Whoever …' tic plus two words-vs-picture slips (an 'overturned' chair that stands upright, a strap that's tied across the pit). Agent work: the tic, the slips, the hub's stillness, the override's mid-moment code, a strict first-floor gate, two red suites.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.3,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "Better than round 9: the Stasis Hold now speaks every line, and the first room is the most finished ten minutes in the three showcases. Still the best ideas on the floor (Relay counting stars one short, the Keth-Vari's 'I have counted its teeth', the tag's countdown) are read in silence after the archway, and the written lines lean on a tic a human editor would cut: 'Something…', 'Whatever…', 'Whoever…' where a detail should be. A chair described as overturned is upright in the painting, and a death card straps you in with a strap that's tied across the pit.",
+      "improvements": [
+        {
+          "title": "Record the rest of the first floor (voice batch 2)",
+          "gain": 0.35,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "The Stasis Hold is now voiced line for line (86/86), which makes the drop at the archway louder: the corridor 19/84, lab 16/67, hub 16/71, morgue 10/48, archive 7/43, shaft 5/29, cataloguer close-up 0/20. Six of the eight death cards are silent while two are narrated; Relay Control's star count, the best line on the floor, is read, not heard.",
+          "where": "act1_containment_corridor 19/84, act1_processing_lab 16/67, act1_security_hub 16/71, act1_morgue 10/48, act1_specimen_archive 7/43, act1_ventilation_shaft 5/29, act1_cataloguer_closeup 0/20 (voice.py --report, Dec 10 2026).",
+          "fix": "- Owner: one go for batch 2, under a credit cap you name: Brian for the pilot's payoff lines and the cataloguer close-up, 'Older Joe' for the six silent death cards (the round 10 rewrites), and Relay Control's voice for the star count.\n- Agent: cues in scripts/voice_cues_upstairs.json, 3 test lines first, price each voice from a short take, install with install_voice_takes.py, VO()/NARRATED() in scripts/first_floor/, rebuild, voice.py --report (0 reworded).",
+          "prompt": "Go ahead: record voice batch 2 for The Harvest under ____ credits: Brian (Eleven v4, one take per line) for the first floor's payoff lines and the cataloguer close-up, Older Joe for the six silent death cards, and Relay's star count in Relay Control's voice (voice id: ____).",
+          "prompt_label": "Your go-ahead (say this in chat, with a credit cap and Relay Control's voice id)",
+          "attach": [],
+          "result": "The agent records, installs, rebuilds and reports the new coverage; nothing else to do.",
+          "detail": "Round 8's batch 1 (71 main-path takes) worked: the corridor, lab, hub, morgue and archive now each have their key Looks and payoffs voiced, and the Keth-Vari conversation is fully voiced, choices included. What is left silent is exactly what a player remembers: all 17 death lines, the scored discoveries (spore, stylus, tag, registry, hologram), the shard-on-drawer variant and Relay Control's one-short star count, the best joke on the floor. A voiced game that goes quiet at its payoffs reads as unfinished."
+        },
+        {
+          "title": "Cut the 'Something … / Whatever … / Whoever …' tic from the written lines",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The validator's repetition lint counts 'Something …' opening 17 of the pilot's first-floor lines and 'Whatever …' 11; three morgue-cabinet lines in a row end on 'Whatever's inside bites / Whatever bites in there / Whatever's in there can stay', the chair's look and hand both say 'left in a hurry', 'the grate in the corridor floor' and 'the hall I woke up in' come back three times each. Vague pronouns where a detail should be are the commonest machine-writing tell.",
+          "where": "scripts/first_floor/ (morgue, processing_lab, feeding_station, containment_corridor, security_hub, ventilation_shaft, shared): unvoiced lines only.",
+          "fix": "- Rewrite each unvoiced instance with one concrete detail (a pulse 'about sixty to the minute', 'they clean up after every one', 'years of pacing, written into the floor').\n- Leave the voiced ones (0 reworded).\n- Re-run the repetition lint: under its 2% bar for 'Whatever …' and the two phrases."
+        },
+        {
+          "title": "Make the words agree with the picture (chair, strap, drag marks)",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The hub's 'Overturned Chair' ('One leg snapped clean off') is an upright contoured seat in the painting; the lab death card straps you in 'with your own strap' when that strap is tied across the pit in the Stasis Hold; 'Something was processed while I was out' and 'while I was gone' are said twice about the same drag marks.",
+          "where": "scripts/first_floor/security_hub.py overturned_chair, shared.py alarm_processing_lab, processing_lab.py corridor_drag_marks, containment_corridor.py lab entry.",
+          "fix": "- Name and describe the seat as painted ('Console Seat', shaped for a longer back).\n- Rewrite the lab death without the strap; give the drag marks one line each."
+        },
+        {
+          "title": "Paint the open corridor vent into the floor",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The floor opens and the way out is a flat red rectangle with a lifted grey slab beside it, drawn over the painted grating: the climax of the floor looks like a placeholder (play.cjs step 031).",
+          "where": "Containment Corridor, alarm state (sprites/vent_cover_open.png and the red box over backgrounds/act1_containment_corridor.webp).",
+          "fix": "- Owner: one masked Nano Banana edit of the corridor painting (prompt below; the mask exists).\n- Agent: merge only the magenta area with scripts/merge_bg_edit.py, install it as the vent-open state (a lighting/background variant or a sprite cut from the merge), drop the red box, the slab and the haze in that state, and re-shoot the alarm.",
+          "prompt": "Edit the attached corridor painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same palette, same lighting. In the magenta area paint an open floor vent: the riveted grate has been wrenched off its bolts and lies tilted against the left edge of the hole, half on the floor grating; the square shaft drops steeply away into darkness, its ribbed organic-metal walls lit from below by a deep red emergency glow that spills up onto the lip and the nearest floor grating. The hole is drawn in the same perspective as the floor around it, its far edge narrower than its near edge. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The magenta mask (the picture to edit)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The corridor painting, for style",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the alarm state",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_alarm_vent.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the result into this chat; the agent merges the masked area, wires it to the vent-open state and removes the pasted box.",
+          "detail": "Carried from rounds 6-8 and still the single most placeholder-looking moment in scope. The alarm line says 'red light pours up from the shaft'; the picture shows a red rectangle."
+        },
+        {
+          "title": "Stage the gap death with a real leap and fall",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "'I back up, take a run at it and leap' plays over the pilot standing still by his pod; then he simply vanishes before the card.",
+          "where": "Stasis Hold, platform_gap Hand death (scripts/first_floor/stasis_hold.py).",
+          "fix": "- Owner: one leap-and-fall pose sheet (prompt below).\n- Agent: key it (process-chromakey-sprite.mjs --padding 0 --threshold 110), save it with advkit.sprites.save_sheet, and stage the death as play_pose steps (crouch, leap toward the gap with traverse, fall) with the drop sound on the last step; re-shoot the death.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Four frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing right: 1) crouched, about to leap; 2) mid-leap, body stretched forward, arms reaching ahead; 3) falling, arms flung up, legs bent, mouth open; 4) falling further, tumbling backwards, arms and legs splayed. Pure #0000FF background, no blue anywhere on the man, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The pilot from the side (model sheet)",
+              "path": "intro/reference/player_side.png",
+              "role": "attach"
+            },
+            {
+              "label": "His walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: 'I leap' while he stands still",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_gap_leap.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, trims and wires it and re-shoots the death.",
+          "detail": "The first death most players see. Well written and voiced; the picture contradicts the words."
+        },
+        {
+          "title": "Let Okafor's eyes close when the pilot closes them",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "'I've closed his eyes' (human_body Hand, after the ring) while the painted body stares at the ceiling, wide open; the morgue screenshot (play.cjs step 006) shows it beside the hook line.",
+          "where": "Morgue, human_body (backgrounds/act1_morgue.webp, the man in the foreground drawer).",
+          "fix": "- Owner: one masked Nano Banana edit with the existing body mask: the same man, eyes closed.\n- Agent: merge it, cut the face area into a sprite `okafor_eyes_closed` shown with visible_when body_seen=true (or a set_state on the Hand), and re-shoot.",
+          "prompt": "Edit the attached morgue painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same cold teal palette and light. In the magenta area paint the same dead man lying in the open drawer exactly as before, same pose, same face, same stitched chest and clothes, with one change: his eyes are gently closed, the lids relaxed, as if someone has just closed them for him. No other people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The magenta mask over the body (the picture to edit)",
+              "path": "backgrounds/edit_masks/act1_morgue_body_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: 'I close his eyes', eyes still open",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_morgue_close_eyes.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edit into this chat; the agent cuts the closed-eyes face into a state sprite and wires it to the Hand.",
+          "detail": "The most human moment on the floor, and the picture contradicts it. The words-vs-picture lint misses it because 'close his eyes' isn't a room-change phrase."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.5,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Yes, and a little better: the hints are one calm sentence each, he walks up to the straps and the hatch, and the chain (hook, strap, line, code, terminal, override, vent) is fair and announced. The rough edges: the paste promises bait that never comes, the override's code banner is due mid-goodbye, and he lifts a hook off a rail far above his head.",
+      "improvements": [
+        {
+          "title": "Fix two clumsy hints and a false lead on an item",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "'My way off this deck is a vent beyond the ventilation shaft' (the feeding station) and 'something in the ducts spins very fast that the scalpel might stop' (the hub) read like a draft; the nutrient paste's description promises 'bait: the drones are programmed to retrieve spilled feed', and no drone on this floor ever takes bait.",
+          "where": "scripts/first_floor/feeding_station.py, security_hub.py, shared.py nutrient_paste_tube.",
+          "fix": "- One plain sentence each; the paste points at the cages instead."
+        },
+        {
+          "title": "Show the override's code after its last beat, not in the middle of it",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The passwords lint: the override's reveal is the flag set beside the sequence, so its code banner is due while the Keth-Vari's goodbye is still playing.",
+          "where": "scripts/first_floor/game.py PASSWORDS, security_hub.py hub_override_button.",
+          "fix": "- Set a flag in the sequence's last beat (override_settled) and reveal on it; a flag nothing else reads."
+        },
+        {
+          "title": "Let him climb up to the carcass hook instead of lifting it from the floor",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "'I work the hook free with a wet creak' plays while he stands on the morgue floor and the hook's rail is painted two and a half of his heights up the wall; then the hook is simply gone (play.cjs step 006). A skeptic screenshots the telekinesis.",
+          "where": "act1_morgue, morgue_carcass_hook Hand (scripts/first_floor/morgue.py; his stand spot walk_to (466, 612)).",
+          "fix": "- Owner: one three-frame pose sheet (prompt below).\n- Agent: key and trim it, save it with advkit.sprites.save_sheet, stand him under the rail at the open drawer, and play the three steps as a play_pose with the hook's line on the last step and the HIDE in its then; tour stop with expect.pose.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Three frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing left: 1) one boot up on the edge of a pulled-out metal drawer, both hands gripping the drawer front above it; 2) standing on the drawer edge, stretched up tall, both arms raised high over his head, hands closed on something above the frame; 3) stepping back down to the floor, both hands holding a heavy curved iron hook with a barb and an eyelet at chest height. Pure #0000FF background, no blue anywhere on the man or the hook, no drawer or wall drawn, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "1. The pilot from the side (model sheet)",
+              "path": "intro/reference/player_side.png",
+              "role": "attach"
+            },
+            {
+              "label": "2. His walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: he lifts the hook off a rail far above his head",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/harvest-r10/asks/now_morgue_hook.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, trims and wires it as a play_pose and re-shoots the morgue."
+        },
+        {
+          "title": "Keep the subtitle off the room name at 1920x1080",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "play.cjs (player clicks) flags three shots in the lab terminal close-up where the two-line subtitle runs 20x34 px into the 'Lab Terminal — Close-up' label in the bottom right corner.",
+          "where": "client/src/components/ScenarioPlayer.tsx (the subtitle band and the room name; shared player code, another agent's).",
+          "fix": "- Route to the player owner: narrow the subtitle band by the room name's width when it would overlap, or fade the room name while a line is up."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.3,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Yes: the first room talks to me the whole way, the hints point without spoiling, and I always knew where to go. Then I walk through the archway and the pilot goes quiet; the deaths I hit in the lab and the archive are silent cards. Two hints read like notes to self.",
+      "improvements": [
+        {
+          "title": "Record the rest of the first floor (voice batch 2)",
+          "gain": 0.35,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "The Stasis Hold is now voiced line for line (86/86), which makes the drop at the archway louder: the corridor 19/84, lab 16/67, hub 16/71, morgue 10/48, archive 7/43, shaft 5/29, cataloguer close-up 0/20. Six of the eight death cards are silent while two are narrated; Relay Control's star count, the best line on the floor, is read, not heard.",
+          "where": "act1_containment_corridor 19/84, act1_processing_lab 16/67, act1_security_hub 16/71, act1_morgue 10/48, act1_specimen_archive 7/43, act1_ventilation_shaft 5/29, act1_cataloguer_closeup 0/20 (voice.py --report, Dec 10 2026).",
+          "fix": "- Owner: one go for batch 2, under a credit cap you name: Brian for the pilot's payoff lines and the cataloguer close-up, 'Older Joe' for the six silent death cards (the round 10 rewrites), and Relay Control's voice for the star count.\n- Agent: cues in scripts/voice_cues_upstairs.json, 3 test lines first, price each voice from a short take, install with install_voice_takes.py, VO()/NARRATED() in scripts/first_floor/, rebuild, voice.py --report (0 reworded).",
+          "prompt": "Go ahead: record voice batch 2 for The Harvest under ____ credits: Brian (Eleven v4, one take per line) for the first floor's payoff lines and the cataloguer close-up, Older Joe for the six silent death cards, and Relay's star count in Relay Control's voice (voice id: ____).",
+          "prompt_label": "Your go-ahead (say this in chat, with a credit cap and Relay Control's voice id)",
+          "attach": [],
+          "result": "The agent records, installs, rebuilds and reports the new coverage; nothing else to do.",
+          "detail": "Round 8's batch 1 (71 main-path takes) worked: the corridor, lab, hub, morgue and archive now each have their key Looks and payoffs voiced, and the Keth-Vari conversation is fully voiced, choices included. What is left silent is exactly what a player remembers: all 17 death lines, the scored discoveries (spore, stylus, tag, registry, hologram), the shard-on-drawer variant and Relay Control's one-short star count, the best joke on the floor. A voiced game that goes quiet at its payoffs reads as unfinished."
+        },
+        {
+          "title": "Fix two clumsy hints and a false lead on an item",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "'My way off this deck is a vent beyond the ventilation shaft' (the feeding station) and 'something in the ducts spins very fast that the scalpel might stop' (the hub) read like a draft; the nutrient paste's description promises 'bait: the drones are programmed to retrieve spilled feed', and no drone on this floor ever takes bait.",
+          "where": "scripts/first_floor/feeding_station.py, security_hub.py, shared.py nutrient_paste_tube.",
+          "fix": "- One plain sentence each; the paste points at the cages instead."
+        },
+        {
+          "title": "Keep the subtitle off the room name at 1920x1080",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "play.cjs (player clicks) flags three shots in the lab terminal close-up where the two-line subtitle runs 20x34 px into the 'Lab Terminal — Close-up' label in the bottom right corner.",
+          "where": "client/src/components/ScenarioPlayer.tsx (the subtitle band and the room name; shared player code, another agent's).",
+          "fix": "- Route to the player owner: narrow the subtitle band by the room name's width when it would overlap, or fade the room name while a line is up."
+        },
+        {
+          "title": "Paint the open corridor vent into the floor",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The floor opens and the way out is a flat red rectangle with a lifted grey slab beside it, drawn over the painted grating: the climax of the floor looks like a placeholder (play.cjs step 031).",
+          "where": "Containment Corridor, alarm state (sprites/vent_cover_open.png and the red box over backgrounds/act1_containment_corridor.webp).",
+          "fix": "- Owner: one masked Nano Banana edit of the corridor painting (prompt below; the mask exists).\n- Agent: merge only the magenta area with scripts/merge_bg_edit.py, install it as the vent-open state (a lighting/background variant or a sprite cut from the merge), drop the red box, the slab and the haze in that state, and re-shoot the alarm.",
+          "prompt": "Edit the attached corridor painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same palette, same lighting. In the magenta area paint an open floor vent: the riveted grate has been wrenched off its bolts and lies tilted against the left edge of the hole, half on the floor grating; the square shaft drops steeply away into darkness, its ribbed organic-metal walls lit from below by a deep red emergency glow that spills up onto the lip and the nearest floor grating. The hole is drawn in the same perspective as the floor around it, its far edge narrower than its near edge. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The magenta mask (the picture to edit)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The corridor painting, for style",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the alarm state",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_alarm_vent.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the result into this chat; the agent merges the masked area, wires it to the vent-open state and removes the pasted box.",
+          "detail": "Carried from rounds 6-8 and still the single most placeholder-looking moment in scope. The alarm line says 'red light pours up from the shaft'; the picture shows a red rectangle."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.3,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "The method holds: generated from scripts/first_floor/, no post-passes, floors from masks, a first-floor route in CI, make.py check and idempotence pass, package under budget. Not ready: two Harvest suites are red again (patrol trips on the now-voiced Hold holding the clock; alarm flaked at its last step), and the check only fails on errors, so the hub's frozen room and a mid-moment code shipped with warnings nobody had to read.",
+      "improvements": [
+        {
+          "title": "Make the first floor's check strict, so a new tic or gap fails it",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "make.py check runs the showcase bar on Act 1 minus the v6 maze and only fails on errors, so 12 warnings (half of them in the maze-era vents, out of this floor) scroll past: the hub's frozen room and the override's mid-moment code were both flagged and both shipped.",
+          "where": "scenarios/the-harvest/scripts/make.py check().",
+          "fix": "- A second showcase run scoped to the first floor (--exclude act1_v6,act1_vent_,act1_airlock,act1_earth) with --strict and an accepted list by class and count, each with its reason (the win is out of this scope; the voiced 'Something …' openers)."
+        },
+        {
+          "title": "Bring the patrol and alarm suites back to green",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "run-all: patrol fails 'clock not running' (the now fully voiced Hold holds the clock: a timed line can start inside its 2.2 s window), alarm failed once at its last step ('vent: ended in act1_stasis_hold') and passed on a re-run.",
+          "where": "scenarios/the-harvest/scripts/playthrough/patrol.cjs, alarm.cjs.",
+          "fix": "- patrol: measure the clock again after any held line, a few tries.\n- alarm: re-run; if it flakes again, wait for the corridor before the vent step."
+        },
+        {
+          "title": "Give the Security Hub something that moves",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first-floor showcase bar (scoped to the floor: --exclude act1_v6,act1_vent_,act1_airlock,act1_earth) counts 0 moving things in the Security Hub: round 9's idle-life pass reached the lab, morgue and shaft but not the room where the floor's big decision is made.",
+          "where": "scripts/build_idle_life.py LOOPS, scripts/first_floor/security_hub.py.",
+          "fix": "- Two idle loops cut from the painting (advkit.sprites.idle_loop): the green lamp left of the seat breathing, the capsule light by the ceiling stuttering; never a screen (the owner's glyph edits)."
+        },
+        {
+          "title": "Show the override's code after its last beat, not in the middle of it",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The passwords lint: the override's reveal is the flag set beside the sequence, so its code banner is due while the Keth-Vari's goodbye is still playing.",
+          "where": "scripts/first_floor/game.py PASSWORDS, security_hub.py hub_override_button.",
+          "fix": "- Set a flag in the sequence's last beat (override_settled) and reveal on it; a flag nothing else reads."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.8,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The paintings are the strongest in the three showcases and the Hold's full voice track is a real step: one actor, levelled, with a narrator for the deaths. Still not a showcase: pseudo-English on four screens, a red box for the vent, a gremlin for an ancient telepath, a hook lifted from a rail out of reach, a hub where nothing moves, and three stand-in chiptunes under a horror game.",
+      "improvements": [
+        {
+          "title": "Replace the Latin-letter gibberish on the ship's screens with the ship's own glyphs",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "Still there in round 10: the lab's two wall screens ('BABSRI OYHIE 3SA'NIVO', 'FUCO:YLA'), the terminal close-up's top and bottom rows, the feeding station's side monitors ('SS.87SE') and the archive's hologram labels are warped pseudo-English. It is the single most screenshot-able AI tell on the floor.",
+          "where": "backgrounds/act1_processing_lab.webp (both wall screens), closeups/lab_terminal.webp (top and bottom text rows), backgrounds/act1_specimen_archive.webp (red hologram labels), closeups/cataloguer_specimens.webp (keyboard and five small screens).",
+          "fix": "- Owner: four masked Nano Banana edits (the masks are ready: the lab two were made earlier and are in backgrounds/edit_masks/, the archive and cataloguer ones are attached here), each with the green glyph panel attached as the script to copy.\n- Agent: merges only the magenta areas with scripts/merge_bg_edit.py (advkit.edits), re-checks every hotspot on those screens with preview-hotspots --image, and screenshots each room.",
+          "prompt": "Edit the attached painting. Repaint ONLY the magenta areas; keep every other pixel exactly as it is, same gouache brushwork, same palette, same glow. In each magenta area paint what belongs there on an alien bio-organic ship, using ONLY the curling glyph script shown in the attached green panel (spirals, hooks and forked strokes, no letters or digits of any human alphabet): on screens and hologram labels, short rows of those glyphs glowing in the screen's own colour; where a keyboard was, a low bank of eight to twelve rounded organic keys, each etched with one of those glyphs, grown into the console like the rest of the machinery. No Latin, Cyrillic or Greek letters, no numbers, no text of any kind a human could read, no people, no living creatures.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit; once per picture, the mask as the picture to edit)",
+          "attach": [
+            {
+              "label": "1. Lab terminal mask (edit this; then 2, 3 and 4 the same way)",
+              "path": "backgrounds/edit_masks/act1_lab_terminal_text_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "2. Processing Lab mask",
+              "path": "backgrounds/edit_masks/act1_processing_lab_text_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "3. Specimen Archive mask (hologram labels)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/act1_specimen_archive_labels_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "4. Cataloguer close-up mask (keyboard and small screens)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/cataloguer_specimens_keyboard_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The glyph script to copy (attach with each edit)",
+              "path": "sprites/breach_panel_green.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: lab terminal close-up",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_lab_terminal.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: Processing Lab",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_processing_lab.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: cataloguer close-up",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_cataloguer.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the four edits into this chat; the agent merges only the masked areas into the originals and re-shoots the rooms.",
+          "detail": "The corridor panel shows the game already has a beautiful glyph script, and the cataloguer's own clue displays use it. Everywhere else Gemini filled the screens with warped Latin letters, and the cataloguer close-up has a 1990s PC keyboard in an alien biomachine. To a player hunting AI tells these are proof; to everyone else they are a continuity slip. The lab masks already exist from Dec 2 and were never used."
+        },
+        {
+          "title": "Paint the open corridor vent into the floor",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The floor opens and the way out is a flat red rectangle with a lifted grey slab beside it, drawn over the painted grating: the climax of the floor looks like a placeholder (play.cjs step 031).",
+          "where": "Containment Corridor, alarm state (sprites/vent_cover_open.png and the red box over backgrounds/act1_containment_corridor.webp).",
+          "fix": "- Owner: one masked Nano Banana edit of the corridor painting (prompt below; the mask exists).\n- Agent: merge only the magenta area with scripts/merge_bg_edit.py, install it as the vent-open state (a lighting/background variant or a sprite cut from the merge), drop the red box, the slab and the haze in that state, and re-shoot the alarm.",
+          "prompt": "Edit the attached corridor painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same palette, same lighting. In the magenta area paint an open floor vent: the riveted grate has been wrenched off its bolts and lies tilted against the left edge of the hole, half on the floor grating; the square shaft drops steeply away into darkness, its ribbed organic-metal walls lit from below by a deep red emergency glow that spills up onto the lip and the nearest floor grating. The hole is drawn in the same perspective as the floor around it, its far edge narrower than its near edge. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The magenta mask (the picture to edit)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The corridor painting, for style",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the alarm state",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_alarm_vent.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the result into this chat; the agent merges the masked area, wires it to the vent-open state and removes the pasted box.",
+          "detail": "Carried from rounds 6-8 and still the single most placeholder-looking moment in scope. The alarm line says 'red light pours up from the shaft'; the picture shows a red rectangle."
+        },
+        {
+          "title": "Commission a real score: the ship's theme, the hold, and the alarm",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "music_explore, music_stasis and music_ducts are tools/chiptune.py stand-ins at -17 to -21 LUFS; the spacewalk's radio rock is the only piece with character. A horror game lives on its score, and an anti-AI player listens for exactly this.",
+          "where": "audio/music_stasis.mp3 (Stasis Hold and cataloguer), audio/music_explore.mp3 (every other first-floor room), audio/sting_earth.mp3; nothing plays under the alarm.",
+          "fix": "- Owner: three pieces (prompt below), from ElevenLabs Music or a composer.\n- Agent: masters them with advkit.audio.master, wires the theme into the hold and the cutscene, the exploration bed as the default music, and the alarm cue on alarm_vent_opens via music_when, then checks loudness with audio.py --check.",
+          "prompt": "Three pieces of music for a 1990s-style sci-fi horror point-and-click adventure set aboard a living alien harvester ship (think Sierra's Space Quest and The Dig crossed with Alien). 1) 'The Hold', 90 seconds, seamless loop, 60 BPM: low choir-like pads that breathe in and out, a slow heartbeat on muffled timpani, sparse glassy bells, an unresolved minor melody of five notes that becomes the game's theme; eerie, lonely, alive. 2) 'Corridors', 120 seconds, seamless loop, 70 BPM: the same five-note theme on a low bowed string, organic clicks and a wet pulse, a held drone, quiet enough to sit under speech. 3) 'Alarm', 45 seconds, seamless loop, 140 BPM: the theme turned urgent on brass stabs and driving taiko over a siren-like synth swell, panic without melody clutter. No vocals with words, no sound effects, no fade-outs on the loops.",
+          "prompt_label": "Prompt (ElevenLabs Music or a composer brief)",
+          "attach": [],
+          "result": "Drop the three files into this chat; the agent masters, wires and level-checks them.",
+          "detail": "The menu has the owner's recorded theme; the flagship game under it has synth placeholders. The alarm, the floor's climax, has no music change at all."
+        },
+        {
+          "title": "Give the Keth-Vari presence: a larger, leaner sheet that matches its words",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "'A lean, lilac-grey creature with three eyes and long, shackled hands' that 'slept in sleep-water longer than you have been alive' is drawn as a small round-headed grey gremlin squatting at knee height behind the barrier (play.cjs step 007).",
+          "where": "Feeding Station, caged_prisoner (sprites/caged_prisoner.png, scale 0.275).",
+          "fix": "- Owner: one new 4-frame pacing sheet (prompt below).\n- Agent: key and trim it, size it so it stands about 1.2x the pilot's height at the cage's depth (advkit.scenario.sheet), keep its pacing loop, light it with the cage's purple sprite_filter, and re-shoot the talk.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, same pixel size and palette range as the attached pilot walk sheet. A tall, lean alien prisoner about a head taller than the pilot: lilac-grey skin, a narrow elongated skull with three dark eyes in a curved row, a long thin neck, very long arms ending in long four-fingered hands, wrists in heavy dark shackles joined by a short chain, a ragged grey wrap at the waist; it moves slowly and deliberately, ancient and patient rather than cute. Four frames in one row, evenly spaced, the same frame height: pacing right, a slow step on each leg, the long hands loose at its sides, then turning its head toward the viewer on the last frame. Pure #0000FF background, no blue anywhere on the creature, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The pilot's walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "The current Keth-Vari sheet (keep its colours)",
+              "path": "sprites/caged_prisoner.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the Keth-Vari in its cage",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_keth.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, sizes and wires it and re-shoots the conversation.",
+          "detail": "Its voice and writing are the best on the floor ('I have counted its teeth'). The sprite undersells it badly and contradicts the Look line."
+        },
+        {
+          "title": "Let him climb up to the carcass hook instead of lifting it from the floor",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "'I work the hook free with a wet creak' plays while he stands on the morgue floor and the hook's rail is painted two and a half of his heights up the wall; then the hook is simply gone (play.cjs step 006). A skeptic screenshots the telekinesis.",
+          "where": "act1_morgue, morgue_carcass_hook Hand (scripts/first_floor/morgue.py; his stand spot walk_to (466, 612)).",
+          "fix": "- Owner: one three-frame pose sheet (prompt below).\n- Agent: key and trim it, save it with advkit.sprites.save_sheet, stand him under the rail at the open drawer, and play the three steps as a play_pose with the hook's line on the last step and the HIDE in its then; tour stop with expect.pose.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Three frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing left: 1) one boot up on the edge of a pulled-out metal drawer, both hands gripping the drawer front above it; 2) standing on the drawer edge, stretched up tall, both arms raised high over his head, hands closed on something above the frame; 3) stepping back down to the floor, both hands holding a heavy curved iron hook with a barb and an eyelet at chest height. Pure #0000FF background, no blue anywhere on the man or the hook, no drawer or wall drawn, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "1. The pilot from the side (model sheet)",
+              "path": "intro/reference/player_side.png",
+              "role": "attach"
+            },
+            {
+              "label": "2. His walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: he lifts the hook off a rail far above his head",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/harvest-r10/asks/now_morgue_hook.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, trims and wires it as a play_pose and re-shoots the morgue."
+        },
+        {
+          "title": "Give the Security Hub something that moves",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first-floor showcase bar (scoped to the floor: --exclude act1_v6,act1_vent_,act1_airlock,act1_earth) counts 0 moving things in the Security Hub: round 9's idle-life pass reached the lab, morgue and shaft but not the room where the floor's big decision is made.",
+          "where": "scripts/build_idle_life.py LOOPS, scripts/first_floor/security_hub.py.",
+          "fix": "- Two idle loops cut from the painting (advkit.sprites.idle_loop): the green lamp left of the seat breathing, the capsule light by the ceiling stuttering; never a screen (the owner's glyph edits)."
+        },
+        {
+          "title": "Stage the gap death with a real leap and fall",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "'I back up, take a run at it and leap' plays over the pilot standing still by his pod; then he simply vanishes before the card.",
+          "where": "Stasis Hold, platform_gap Hand death (scripts/first_floor/stasis_hold.py).",
+          "fix": "- Owner: one leap-and-fall pose sheet (prompt below).\n- Agent: key it (process-chromakey-sprite.mjs --padding 0 --threshold 110), save it with advkit.sprites.save_sheet, and stage the death as play_pose steps (crouch, leap toward the gap with traverse, fall) with the drop sound on the last step; re-shoot the death.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Four frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing right: 1) crouched, about to leap; 2) mid-leap, body stretched forward, arms reaching ahead; 3) falling, arms flung up, legs bent, mouth open; 4) falling further, tumbling backwards, arms and legs splayed. Pure #0000FF background, no blue anywhere on the man, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The pilot from the side (model sheet)",
+              "path": "intro/reference/player_side.png",
+              "role": "attach"
+            },
+            {
+              "label": "His walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: 'I leap' while he stands still",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_gap_leap.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, trims and wires it and re-shoots the death.",
+          "detail": "The first death most players see. Well written and voiced; the picture contradicts the words."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 7.9,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "An agent copying The Harvest now copies the right method, and round 9 added the tools it lacked (locale, deed words, a route in CI). What would still let the next agent down: the lints already flag the tics and the frozen room, but the Harvest's own check doesn't fail on them, so nothing forces the fix; the review harness can't start play.cjs from a dev_skip or a password (this round passed a query through --base to begin at the wake-up).",
+      "improvements": [
+        {
+          "title": "Make the first floor's check strict, so a new tic or gap fails it",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "make.py check runs the showcase bar on Act 1 minus the v6 maze and only fails on errors, so 12 warnings (half of them in the maze-era vents, out of this floor) scroll past: the hub's frozen room and the override's mid-moment code were both flagged and both shipped.",
+          "where": "scenarios/the-harvest/scripts/make.py check().",
+          "fix": "- A second showcase run scoped to the first floor (--exclude act1_v6,act1_vent_,act1_airlock,act1_earth) with --strict and an accepted list by class and count, each with its reason (the win is out of this scope; the voiced 'Something …' openers)."
+        },
+        {
+          "title": "Cut the 'Something … / Whatever … / Whoever …' tic from the written lines",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The validator's repetition lint counts 'Something …' opening 17 of the pilot's first-floor lines and 'Whatever …' 11; three morgue-cabinet lines in a row end on 'Whatever's inside bites / Whatever bites in there / Whatever's in there can stay', the chair's look and hand both say 'left in a hurry', 'the grate in the corridor floor' and 'the hall I woke up in' come back three times each. Vague pronouns where a detail should be are the commonest machine-writing tell.",
+          "where": "scripts/first_floor/ (morgue, processing_lab, feeding_station, containment_corridor, security_hub, ventilation_shaft, shared): unvoiced lines only.",
+          "fix": "- Rewrite each unvoiced instance with one concrete detail (a pulse 'about sixty to the minute', 'they clean up after every one', 'years of pacing, written into the floor').\n- Leave the voiced ones (0 reworded).\n- Re-run the repetition lint: under its 2% bar for 'Whatever …' and the two phrases."
+        },
+        {
+          "title": "Let play.cjs and tour.cjs start from a shortcut or a password",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Harvest's route begins at the wake-up, but play.cjs always loads the prologue: the review had to smuggle '?skipIntro&view=…' through --base. A route that proves part of a game (as route-check's 'reach' allows) should say where it starts.",
+          "where": "tools/playthrough/play.cjs, common.cjs load(), route.json (a first 'start' step: {\"do\": \"start\", \"view\": …} or a password id).",
+          "fix": "- A route's optional first step names the start (a view, a dev_skip or a password); play.cjs and tour.cjs load with it; README documents it. (play.cjs belongs to another agent this round: route it.)"
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.1,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "Closer. The Hold sounds like a person: one actor, real pauses, the narrator's dry death cards. The writing has a point of view (Relay's star count, the ring, 'It sorted you'). But the tells are still there to screenshot: the alien screens spell pseudo-English, the way out is a red rectangle, an 'ancient' telepath is a cartoon gremlin, he plucks a hook off a rail three metres up, and the unvoiced lines fall back on 'Something…' / 'Whatever…' / 'Whoever…' again and again, the vague filler a model writes when it has no detail. I'd finish it. I'd still post the screens.",
+      "improvements": [
+        {
+          "title": "Replace the Latin-letter gibberish on the ship's screens with the ship's own glyphs",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "Still there in round 10: the lab's two wall screens ('BABSRI OYHIE 3SA'NIVO', 'FUCO:YLA'), the terminal close-up's top and bottom rows, the feeding station's side monitors ('SS.87SE') and the archive's hologram labels are warped pseudo-English. It is the single most screenshot-able AI tell on the floor.",
+          "where": "backgrounds/act1_processing_lab.webp (both wall screens), closeups/lab_terminal.webp (top and bottom text rows), backgrounds/act1_specimen_archive.webp (red hologram labels), closeups/cataloguer_specimens.webp (keyboard and five small screens).",
+          "fix": "- Owner: four masked Nano Banana edits (the masks are ready: the lab two were made earlier and are in backgrounds/edit_masks/, the archive and cataloguer ones are attached here), each with the green glyph panel attached as the script to copy.\n- Agent: merges only the magenta areas with scripts/merge_bg_edit.py (advkit.edits), re-checks every hotspot on those screens with preview-hotspots --image, and screenshots each room.",
+          "prompt": "Edit the attached painting. Repaint ONLY the magenta areas; keep every other pixel exactly as it is, same gouache brushwork, same palette, same glow. In each magenta area paint what belongs there on an alien bio-organic ship, using ONLY the curling glyph script shown in the attached green panel (spirals, hooks and forked strokes, no letters or digits of any human alphabet): on screens and hologram labels, short rows of those glyphs glowing in the screen's own colour; where a keyboard was, a low bank of eight to twelve rounded organic keys, each etched with one of those glyphs, grown into the console like the rest of the machinery. No Latin, Cyrillic or Greek letters, no numbers, no text of any kind a human could read, no people, no living creatures.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit; once per picture, the mask as the picture to edit)",
+          "attach": [
+            {
+              "label": "1. Lab terminal mask (edit this; then 2, 3 and 4 the same way)",
+              "path": "backgrounds/edit_masks/act1_lab_terminal_text_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "2. Processing Lab mask",
+              "path": "backgrounds/edit_masks/act1_processing_lab_text_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "3. Specimen Archive mask (hologram labels)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/act1_specimen_archive_labels_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "4. Cataloguer close-up mask (keyboard and small screens)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/cataloguer_specimens_keyboard_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The glyph script to copy (attach with each edit)",
+              "path": "sprites/breach_panel_green.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: lab terminal close-up",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_lab_terminal.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: Processing Lab",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_processing_lab.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: cataloguer close-up",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_cataloguer.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the four edits into this chat; the agent merges only the masked areas into the originals and re-shoots the rooms.",
+          "detail": "The corridor panel shows the game already has a beautiful glyph script, and the cataloguer's own clue displays use it. Everywhere else Gemini filled the screens with warped Latin letters, and the cataloguer close-up has a 1990s PC keyboard in an alien biomachine. To a player hunting AI tells these are proof; to everyone else they are a continuity slip. The lab masks already exist from Dec 2 and were never used."
+        },
+        {
+          "title": "Cut the 'Something … / Whatever … / Whoever …' tic from the written lines",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The validator's repetition lint counts 'Something …' opening 17 of the pilot's first-floor lines and 'Whatever …' 11; three morgue-cabinet lines in a row end on 'Whatever's inside bites / Whatever bites in there / Whatever's in there can stay', the chair's look and hand both say 'left in a hurry', 'the grate in the corridor floor' and 'the hall I woke up in' come back three times each. Vague pronouns where a detail should be are the commonest machine-writing tell.",
+          "where": "scripts/first_floor/ (morgue, processing_lab, feeding_station, containment_corridor, security_hub, ventilation_shaft, shared): unvoiced lines only.",
+          "fix": "- Rewrite each unvoiced instance with one concrete detail (a pulse 'about sixty to the minute', 'they clean up after every one', 'years of pacing, written into the floor').\n- Leave the voiced ones (0 reworded).\n- Re-run the repetition lint: under its 2% bar for 'Whatever …' and the two phrases."
+        },
+        {
+          "title": "Paint the open corridor vent into the floor",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The floor opens and the way out is a flat red rectangle with a lifted grey slab beside it, drawn over the painted grating: the climax of the floor looks like a placeholder (play.cjs step 031).",
+          "where": "Containment Corridor, alarm state (sprites/vent_cover_open.png and the red box over backgrounds/act1_containment_corridor.webp).",
+          "fix": "- Owner: one masked Nano Banana edit of the corridor painting (prompt below; the mask exists).\n- Agent: merge only the magenta area with scripts/merge_bg_edit.py, install it as the vent-open state (a lighting/background variant or a sprite cut from the merge), drop the red box, the slab and the haze in that state, and re-shoot the alarm.",
+          "prompt": "Edit the attached corridor painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same palette, same lighting. In the magenta area paint an open floor vent: the riveted grate has been wrenched off its bolts and lies tilted against the left edge of the hole, half on the floor grating; the square shaft drops steeply away into darkness, its ribbed organic-metal walls lit from below by a deep red emergency glow that spills up onto the lip and the nearest floor grating. The hole is drawn in the same perspective as the floor around it, its far edge narrower than its near edge. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The magenta mask (the picture to edit)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The corridor painting, for style",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the alarm state",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_alarm_vent.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the result into this chat; the agent merges the masked area, wires it to the vent-open state and removes the pasted box.",
+          "detail": "Carried from rounds 6-8 and still the single most placeholder-looking moment in scope. The alarm line says 'red light pours up from the shaft'; the picture shows a red rectangle."
+        },
+        {
+          "title": "Let him climb up to the carcass hook instead of lifting it from the floor",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "'I work the hook free with a wet creak' plays while he stands on the morgue floor and the hook's rail is painted two and a half of his heights up the wall; then the hook is simply gone (play.cjs step 006). A skeptic screenshots the telekinesis.",
+          "where": "act1_morgue, morgue_carcass_hook Hand (scripts/first_floor/morgue.py; his stand spot walk_to (466, 612)).",
+          "fix": "- Owner: one three-frame pose sheet (prompt below).\n- Agent: key and trim it, save it with advkit.sprites.save_sheet, stand him under the rail at the open drawer, and play the three steps as a play_pose with the hook's line on the last step and the HIDE in its then; tour stop with expect.pose.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Three frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing left: 1) one boot up on the edge of a pulled-out metal drawer, both hands gripping the drawer front above it; 2) standing on the drawer edge, stretched up tall, both arms raised high over his head, hands closed on something above the frame; 3) stepping back down to the floor, both hands holding a heavy curved iron hook with a barb and an eyelet at chest height. Pure #0000FF background, no blue anywhere on the man or the hook, no drawer or wall drawn, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "1. The pilot from the side (model sheet)",
+              "path": "intro/reference/player_side.png",
+              "role": "attach"
+            },
+            {
+              "label": "2. His walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: he lifts the hook off a rail far above his head",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/harvest-r10/asks/now_morgue_hook.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, trims and wires it as a play_pose and re-shoots the morgue."
+        },
+        {
+          "title": "Make the words agree with the picture (chair, strap, drag marks)",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The hub's 'Overturned Chair' ('One leg snapped clean off') is an upright contoured seat in the painting; the lab death card straps you in 'with your own strap' when that strap is tied across the pit in the Stasis Hold; 'Something was processed while I was out' and 'while I was gone' are said twice about the same drag marks.",
+          "where": "scripts/first_floor/security_hub.py overturned_chair, shared.py alarm_processing_lab, processing_lab.py corridor_drag_marks, containment_corridor.py lab entry.",
+          "fix": "- Name and describe the seat as painted ('Console Seat', shaped for a longer back).\n- Rewrite the lab death without the strap; give the drag marks one line each."
+        },
+        {
+          "title": "Give the Keth-Vari presence: a larger, leaner sheet that matches its words",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "'A lean, lilac-grey creature with three eyes and long, shackled hands' that 'slept in sleep-water longer than you have been alive' is drawn as a small round-headed grey gremlin squatting at knee height behind the barrier (play.cjs step 007).",
+          "where": "Feeding Station, caged_prisoner (sprites/caged_prisoner.png, scale 0.275).",
+          "fix": "- Owner: one new 4-frame pacing sheet (prompt below).\n- Agent: key and trim it, size it so it stands about 1.2x the pilot's height at the cage's depth (advkit.scenario.sheet), keep its pacing loop, light it with the cage's purple sprite_filter, and re-shoot the talk.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, same pixel size and palette range as the attached pilot walk sheet. A tall, lean alien prisoner about a head taller than the pilot: lilac-grey skin, a narrow elongated skull with three dark eyes in a curved row, a long thin neck, very long arms ending in long four-fingered hands, wrists in heavy dark shackles joined by a short chain, a ragged grey wrap at the waist; it moves slowly and deliberately, ancient and patient rather than cute. Four frames in one row, evenly spaced, the same frame height: pacing right, a slow step on each leg, the long hands loose at its sides, then turning its head toward the viewer on the last frame. Pure #0000FF background, no blue anywhere on the creature, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The pilot's walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "The current Keth-Vari sheet (keep its colours)",
+              "path": "sprites/caged_prisoner.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the Keth-Vari in its cage",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/now_keth.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, sizes and wires it and re-shoots the conversation.",
+          "detail": "Its voice and writing are the best on the floor ('I have counted its teeth'). The sprite undersells it badly and contradicts the Look line."
+        },
+        {
+          "title": "Say what the game is on its card, not how the engine was proven",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The card's 'How it was made' opens 'Built to prove the schema out: every feature it uses was written into the schema first…': builder talk on the first thing a player reads.",
+          "where": "scenario.json metadata.made_note (hand-owned words).",
+          "fix": "- Lead with what the player gets (Act 1 playable, more acts planned) and keep the honest sentence about what the human did."
+        },
+        {
+          "title": "Draw the time chip in the HUD's own type",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "'Time 0:42' sits top left in a monospace box while everything else on screen is set in the serif: it reads like a debug counter on a horror game.",
+          "where": "client/src/components/ScenarioPlayer.tsx [data-clock] (shared player code).",
+          "fix": "- Route to the player owner: the chip in the HUD serif and colour, or setting.clock.show false and the time only in the ☰ menu."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Agent: rewrite the unvoiced tic lines and the words-vs-picture slips; give the hub idle life; make the first floor's check strict; green the suites",
+    "Owner: the glyph screens, the open vent and voice batch 2 (the rest of the floor, the six silent death cards, Relay)",
+    "Owner: the hook climb, the gap leap, Okafor's eyes, the Keth-Vari sheet, a real score"
+  ],
+  "owner_asks": [
+    "Record the rest of the first floor (voice batch 2) (Critic). Your go-ahead (say this in chat, with a credit cap and Relay Control's voice id):\nGo ahead: record voice batch 2 for The Harvest under ____ credits: Brian (Eleven v4, one take per line) for the first floor's payoff lines and the cataloguer close-up, Older Joe for the six silent death cards, and Relay's star count in Relay Control's voice (voice id: ____).\nThen: The agent records, installs, rebuilds and reports the new coverage; nothing else to do.",
+    "Paint the open corridor vent into the floor (Critic). Prompt (Gemini, Nano Banana edit): Attach, in order: 1) The magenta mask (the picture to edit) [backgrounds/edit_masks/act1_containment_corridor_vent_masked.png]; 2) The corridor painting, for style [backgrounds/act1_containment_corridor.webp].\nEdit the attached corridor painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same palette, same lighting. In the magenta area paint an open floor vent: the riveted grate has been wrenched off its bolts and lies tilted against the left edge of the hole, half on the floor grating; the square shaft drops steeply away into darkness, its ribbed organic-metal walls lit from below by a deep red emergency glow that spills up onto the lip and the nearest floor grating. The hole is drawn in the same perspective as the floor around it, its far edge narrower than its near edge. No people, no living creatures, no text, no numbers or labels.\nThen: Drop the result into this chat; the agent merges the masked area, wires it to the vent-open state and removes the pasted box.",
+    "Stage the gap death with a real leap and fall (Critic). Prompt (Gemini): Attach, in order: 1) The pilot from the side (model sheet) [intro/reference/player_side.png]; 2) His walk sheet (true size and palette) [sprites/character_walk.png].\nVGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Four frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing right: 1) crouched, about to leap; 2) mid-leap, body stretched forward, arms reaching ahead; 3) falling, arms flung up, legs bent, mouth open; 4) falling further, tumbling backwards, arms and legs splayed. Pure #0000FF background, no blue anywhere on the man, no cast shadow, no ground line, no text, no numbers or labels.\nThen: Drop the sheet into this chat; the agent keys, trims and wires it and re-shoots the death.",
+    "Let Okafor's eyes close when the pilot closes them (Critic). Prompt (Gemini, Nano Banana edit): Attach, in order: 1) The magenta mask over the body (the picture to edit) [backgrounds/edit_masks/act1_morgue_body_masked.png].\nEdit the attached morgue painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same cold teal palette and light. In the magenta area paint the same dead man lying in the open drawer exactly as before, same pose, same face, same stitched chest and clothes, with one change: his eyes are gently closed, the lids relaxed, as if someone has just closed them for him. No other people, no living creatures, no text, no numbers or labels.\nThen: Drop the edit into this chat; the agent cuts the closed-eyes face into a state sprite and wires it to the Hand.",
+    "Let him climb up to the carcass hook instead of lifting it from the floor (Veteran). Prompt (Gemini): Attach, in order: 1) 1. The pilot from the side (model sheet) [intro/reference/player_side.png]; 2) 2. His walk sheet (true size and palette) [sprites/character_walk.png].\nVGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Three frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing left: 1) one boot up on the edge of a pulled-out metal drawer, both hands gripping the drawer front above it; 2) standing on the drawer edge, stretched up tall, both arms raised high over his head, hands closed on something above the frame; 3) stepping back down to the floor, both hands holding a heavy curved iron hook with a barb and an eyelet at chest height. Pure #0000FF background, no blue anywhere on the man or the hook, no drawer or wall drawn, no cast shadow, no ground line, no text, no numbers or labels.\nThen: Drop the sheet into this chat; the agent keys, trims and wires it as a play_pose and re-shoots the morgue.",
+    "Replace the Latin-letter gibberish on the ship's screens with the ship's own glyphs (Art and Sound). Prompt (Gemini, Nano Banana edit; once per picture, the mask as the picture to edit): Attach, in order: 1) 1. Lab terminal mask (edit this; then 2, 3 and 4 the same way) [backgrounds/edit_masks/act1_lab_terminal_text_masked.png]; 2) 2. Processing Lab mask [backgrounds/edit_masks/act1_processing_lab_text_masked.png]; 3) 3. Specimen Archive mask (hologram labels) [/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/act1_specimen_archive_labels_masked.png]; 4) 4. Cataloguer close-up mask (keyboard and small screens) [/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/the-harvest/asks/cataloguer_specimens_keyboard_masked.png]; 5) The glyph script to copy (attach with each edit) [sprites/breach_panel_green.png].\nEdit the attached painting. Repaint ONLY the magenta areas; keep every other pixel exactly as it is, same gouache brushwork, same palette, same glow. In each magenta area paint what belongs there on an alien bio-organic ship, using ONLY the curling glyph script shown in the attached green panel (spirals, hooks and forked strokes, no letters or digits of any human alphabet): on screens and hologram labels, short rows of those glyphs glowing in the screen's own colour; where a keyboard was, a low bank of eight to twelve rounded organic keys, each etched with one of those glyphs, grown into the console like the rest of the machinery. No Latin, Cyrillic or Greek letters, no numbers, no text of any kind a human could read, no people, no living creatures.\nThen: Drop the four edits into this chat; the agent merges only the masked areas into the originals and re-shoots the rooms.",
+    "Commission a real score: the ship's theme, the hold, and the alarm (Art and Sound). Prompt (ElevenLabs Music or a composer brief):\nThree pieces of music for a 1990s-style sci-fi horror point-and-click adventure set aboard a living alien harvester ship (think Sierra's Space Quest and The Dig crossed with Alien). 1) 'The Hold', 90 seconds, seamless loop, 60 BPM: low choir-like pads that breathe in and out, a slow heartbeat on muffled timpani, sparse glassy bells, an unresolved minor melody of five notes that becomes the game's theme; eerie, lonely, alive. 2) 'Corridors', 120 seconds, seamless loop, 70 BPM: the same five-note theme on a low bowed string, organic clicks and a wet pulse, a held drone, quiet enough to sit under speech. 3) 'Alarm', 45 seconds, seamless loop, 140 BPM: the theme turned urgent on brass stabs and driving taiko over a siren-like synth swell, panic without melody clutter. No vocals with words, no sound effects, no fade-outs on the loops.\nThen: Drop the three files into this chat; the agent masters, wires and level-checks them.",
+    "Give the Keth-Vari presence: a larger, leaner sheet that matches its words (Art and Sound). Prompt (Gemini): Attach, in order: 1) The pilot's walk sheet (true size and palette) [sprites/character_walk.png]; 2) The current Keth-Vari sheet (keep its colours) [sprites/caged_prisoner.png].\nVGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, same pixel size and palette range as the attached pilot walk sheet. A tall, lean alien prisoner about a head taller than the pilot: lilac-grey skin, a narrow elongated skull with three dark eyes in a curved row, a long thin neck, very long arms ending in long four-fingered hands, wrists in heavy dark shackles joined by a short chain, a ragged grey wrap at the waist; it moves slowly and deliberately, ancient and patient rather than cute. Four frames in one row, evenly spaced, the same frame height: pacing right, a slow step on each leg, the long hands loose at its sides, then turning its head toward the viewer on the last frame. Pure #0000FF background, no blue anywhere on the creature, no cast shadow, no ground line, no text, no numbers or labels.\nThen: Drop the sheet into this chat; the agent keys, sizes and wires it and re-shoots the conversation."
+  ],
+  "scope": "The playable opening (spacewalk, panel close-up, abduction cutscene, wake-up) and the first floor up to the Ventilation Shaft; the maze and beyond are out of scope.",
+  "method": "Material gathered Dec 10 2026 at 569d809: play.cjs through the player's clicks on scripts/playthrough/route.json (wake-up to the shaft, 33 steps, reached; 3 overlap errors), the Harvest suites (intro, regression, rope, prisoner, features, guard, walk and full green; patrol and alarm red), a 15-stop scratch tour (deaths, characters, after-override states), script_dump and audio_facts filtered to the floor, validator --showcase (also scoped to the first floor with --strict), make.py check, voice --report. One reviewer played all seven personas strictly in turn (no sub-agent tool in this session)."
+}
