@@ -783,9 +783,9 @@ metadata = {
     "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
     # the Community card: keep these honest (the build-script line count is counted above, at build time)
-    "made_by": "an AI agent",
+    "made_by": "an AI agent, with some human love",
     "rooms": 1,
-    "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first "
+    "made_note": "Made by an AI agent, with some human love. An AI agent built the playable game from one sentence in about two minutes. Tilly was our first "
                  "test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. "
                  "Everything else, including the build scripts, was written by agents. Her voice used under 10,000 "
                  "ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
