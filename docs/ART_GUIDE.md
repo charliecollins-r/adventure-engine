@@ -1,6 +1,6 @@
 # Art Guide — Generating, Processing, Sizing, and Placing Scenario Art
 
-> **Audience:** scenario authors and AI agents. Everything here was learned building *The Harvest*. Follow it and new art will match the existing look on the first or second try instead of the fifth.
+> **For:** builders and AI agents making pictures for a scenario. Most of it was learned the slow way on *The Harvest*, then tested on Tilly and Blackmarsh: what made a picture get rejected, and the prompt or script that fixed it.
 
 The engine renders two kinds of art on top of each other: backgrounds, and sprites and item icons laid over them. **The rule is one sentence: every sprite matches the hero's fidelity, not the background's.** What that means depends on the game's art style, which you pick once per scenario and write at the top of its `design.md`:
 
@@ -168,14 +168,14 @@ Keyed frames look fine on the sheet and janky in motion. `scenarios/the-harvest/
 Two more things decide how the walk reads:
 
 - **Smooth scaling when shrunk.** The engine draws character sprites with smooth scaling whenever they are shrunk (scale below 1), and pixel-exact only when they are blown up. At a third of their size, nearest-neighbour drops pixels unevenly and the edges shimmer.
-- **Frame rate matched to the stride.** If the cycle moves him less or more than `walk_speed` per second, his feet slide. Follow the planted boot frame by frame on the side row (feet as blobs on the ground row, in units = sheet px × `scale`): it must move back the same amount every frame, and `walk_speed / frame_rate` is that amount. Gus's move 21-24 a frame against his 20. But choose the pace first (about 6 s across the screen at his usual depth): The Harvest's pilot moves his boot 10.0 units a frame, a short drawn stride, so at the owner's pace (`walk_speed` 160) he plays at 12 fps and accepts a 35% slide; 50 at 5 fps held the feet still and was "wayyy too slow" (the agent guide, "Choose the pace first").
+- **Frame rate matched to the stride.** If the cycle moves him less or more than `walk_speed` per second, his feet slide. Follow the planted boot frame by frame on the side row (feet as blobs on the ground row, in units = sheet px × `scale`): it must move back the same amount every frame, and `walk_speed / frame_rate` is that amount. Gus's move 21-24 a frame against his 20. But choose the pace first (about 6 s across the screen at his usual depth): The Harvest's pilot moves his boot 10.0 units a frame, a short drawn stride, so at the pace chosen for it (`walk_speed` 160) he plays at 12 fps and accepts a 35% slide; 50 at 5 fps held the feet still and was "wayyy too slow" (the agent guide, "Choose the pace first").
 
 **The walk came from Gemini, one sheet per direction, on the standard method** (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp; references from `scripts/build_walk_refs_v3.py`). Each sheet is a 3 × 2 grid of six frames on flat blue, kept in `sprites/raw/walk_v3/` (`side_try2.png`, `front_try2.png`, `back_try1.png`).
 - The side frames alternate legs (the near trouser leg is lighter, with a knee patch): 0 near-leg stride, 1 pass, 2 far-leg stride, 3 far-leg stride, 4 pass, 5 near-leg stride. Frames 2 and 5 should have been reaches (the swing foot in the air in front, as the stick guide drew it) but came back as a second stride with both feet down, so in six-frame order the planted boot moved back 15, 11, 0, 16, -3 and 6 units a frame and skated about 9 units every frame. The first whole sheet and the stick-leg swap edit led with the near leg in every frame; this second whole-sheet run alternated them.
 - `scripts/build_walk_v3.py` keys the blue (`advkit.keying`), uses frames 0, 1, 3, 4 of every sheet (stride, pass, stride, pass) and scales each frame to the idle's height (276 px side, 281 front and back). Each frame is scaled on its own: Gemini drew each sheet's bottom row with legs about 4% longer than the top row's, and one factor per sheet made his head sink and rise once a cycle.
 - It lines up each frame's head and shoulders with the idle's, then shifts the side frames a few pixels (`SIDE_SHIFT`, ±11 sheet px) so the planted boot moves back an even 10.7 units a frame (the head stays within 4 units of still), and puts the planted foot on the ground row. Front frames 2 and 5 came back with darker trousers; `tone_like()` matches them to the others (they are unused in four-frame order).
 - It writes `sprites/source/character_walk.png`: 4 × 3, rows right, toward the camera and away. `clean_player_sprites.py` then finishes it.
-- A real six-frame cycle (two reach frames) is an owner ask: a new side sheet.
+- A real six-frame cycle (two reach frames) needs a new side sheet, drawn by whoever makes the pictures.
 - Don't hold a walk frame as a standing pose: every one has a foot lifted, which looks odd when he stands still. The idle keeps its own frames. With no away row it falls back to the side pose, and the engine skips the talking frames when he faces away.
 - Asking for the trousers in "warm grey-brown with no blue tint" kept the keying from eating them.
 - From behind, the helmet's visor and hoses would show through his head. The away rows use a back view instead, `sprites/emergency_helmet_back.png` (`build_helmet_back.py`: a shaded copper dome with patina, a ridge and a neck ring).
@@ -280,7 +280,7 @@ Keep masks and raw edits under `backgrounds/edit_masks/` and `backgrounds/edit_r
 
 ## Floor Masks: the Floor He May Stand On
 
-Every room the hero walks in gets one more mask: the painting with **every bit of open floor where a person could stand** pure magenta (#FF00FF), kept as `backgrounds/floor_masks/<view>.png` (a working folder the packer leaves out). The floor polygon is traced from it (`advkit.floors.walk_area_from_mask`) and proved against it (`preview-hotspots --check --mask`), so the floor follows the painting, not a guess. The agent makes the mask itself; it is not an owner step:
+Every room the hero walks in gets one more mask: the painting with **every bit of open floor where a person could stand** pure magenta (#FF00FF), kept as `backgrounds/floor_masks/<view>.png` (a working folder the packer leaves out). The floor polygon is traced from it (`advkit.floors.walk_area_from_mask`) and proved against it (`preview-hotspots --check --mask`), so the floor follows the painting, not a guess. The agent makes the mask itself; no person needs to paint it:
 
 1. **Fill from seeds.** `advkit.floors.floor_mask_from_painting(painting, seeds, out=mask_png)` flood-fills the floor from seed points (960x720 units). Put a seed on every differently lit patch of floor: a pool of lamplight, a sunlit stripe, a puddle, the glow from a doorway. For a pixel-art game pass `grid=` (the cell size of the installed upscale, or `"auto"`): the fill runs on the room's own game pixels, so a dithered floor reads as one colour and a one-pixel outline stops it.
 2. **Look at it once** (`node tools/preview-hotspots.mjs scenario.json <view> --clean --mask <mask>` tints it on the room) and fix what colour can't tell, with boxes `[x, y, w, h]` or polygons in 960x720 units:
@@ -288,7 +288,7 @@ Every room the hero walks in gets one more mask: the painting with **every bit o
    - `exclude` walls of the floor's colour along their foot (Blackmarsh's concrete yard: the back wall and both side fences), and a small thing at a wall's foot he must not stand behind (a dandelion, a basketball);
    - `include` floor-level things he may stand on that the fill stops at (a drain grate, a puddle).
 3. **A dark copy of a room** (night, lights out) reuses the lit room's mask: `save_floor_mask(day_mask, night_painting, path)`; a dark painting is too dark to tell floor from wall by colour.
-4. **Only when the fill can't find the floor** (a floor painted in the walls' colours with no edge between them), ask the owner in the runbook: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing, no other edits." It is the same file.
+4. **Only when the fill can't find the floor** (a floor painted in the walls' colours with no edge between them), ask for it in the runbook: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing, no other edits." It is the same file.
 
 Blackmarsh's `scripts/build_floors.py` is the worked example: seven rooms, the seeds and excludes for each with a comment, masks in `backgrounds/floor_masks/`, floors in `scripts/floors.json`. A painterly game in dark, close colours (The Harvest) floods up the walls on colour alone: there each room also gives `bounds`, the floor's outline where it meets wall, pit, railing or furniture base, read off the painting, and the fill decides inside it (`scenarios/the-harvest/scripts/build_floor_masks.py`, fourteen rooms and a ledge).
 
@@ -335,7 +335,7 @@ Rules of thumb:
 
 ## Placement
 
-### Anchoring (the #1 source of misplaced sprites)
+### Anchoring (the most common cause of misplaced sprites)
 
 | Object kind | `position` means | Clickable area |
 |-------------|------------------|----------------|
@@ -560,7 +560,7 @@ A game drawn as real low-resolution pixel art (Blackmarsh: a 1990 VGA look) has 
 
 ## Cover Pictures
 
-Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. Draw every room **as the player first sees it**, with its sprites on: a cover of bare paintings leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (the owner caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
+Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. Draw every room **as the player first sees it**, with its sprites on: a cover of bare paintings leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (a reviewer caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
 
 ```python
 from advkit.cover import cover_main

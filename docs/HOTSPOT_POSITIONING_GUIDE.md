@@ -179,7 +179,7 @@ Open the game with `?debug` (or `?dev` for the full developer panel) to outline 
 - **Red outlines** — navigation hotspots (`nav_` prefix), highlighted blue on hover
 - **Labels** — the object's `visual.label` shown on hover
 
-Objects with a `sprite` are drawn by the sprite renderer and are anchored differently: their `position` is the sprite's **bottom-center**, not a top-left corner (see [ART_GUIDE.md → Anchoring](ART_GUIDE.md#anchoring-the-1-source-of-misplaced-sprites)).
+Objects with a `sprite` are drawn by the sprite renderer and are anchored differently: their `position` is the sprite's **bottom-center**, not a top-left corner (see [ART_GUIDE.md → Anchoring](ART_GUIDE.md#anchoring-the-most-common-cause-of-misplaced-sprites)).
 
 ### Without Running the Game
 
