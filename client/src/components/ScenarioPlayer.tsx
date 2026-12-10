@@ -1217,6 +1217,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   }, [camView, cinematicUp, engine]);
   // camera_zoom effect: the room's camera pushes in on a point (and holds) until the room changes or a cutscene ends.
   const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number } | null>(null);
+  const fxCamRaf = useRef(0);
   useEffect(() => {
     const c = engine.takeCameraZoom();
     if (!c) return;
@@ -1225,15 +1226,18 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const fx = c.focus[0], fy = c.focus[1] * 0.75;   // 960x540 picture pixels
     const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
     setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
-    const r = requestAnimationFrame(() => requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })));
-    return () => cancelAnimationFrame(r);
+    // the push starts two frames later (so the transition runs from 1). Not cancelled by a re-render in between: the
+    // zoom has been taken from the engine, so a cancelled push would never come back (it once never ran at all).
+    cancelAnimationFrame(fxCamRaf.current);
+    fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })); });
   });
+  useEffect(() => () => cancelAnimationFrame(fxCamRaf.current), []);
   const fxCamUp = useRef(false);
   useEffect(() => {   // a cutscene ending, or another room, puts the camera back at once
     if (cinematicUp) { fxCamUp.current = true; return; }
     if (fxCamUp.current) { fxCamUp.current = false; setFxCam(null); }
   }, [cinematicUp]);
-  useEffect(() => { setFxCam(null); }, [camView]);
+  useEffect(() => { cancelAnimationFrame(fxCamRaf.current); setFxCam(null); }, [camView]);
   const finishEnterCam = () => { setCameraQuiet(false); setEnterCam((c) => (c && c.going ? { ...c, seconds: 0.45, z: 1, tx: 0, ty: 0 } : c)); };
 
   const prevViewRef = useRef(engine.currentViewId);
