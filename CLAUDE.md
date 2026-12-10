@@ -520,7 +520,7 @@ The claude.ai artifact links below are private to the owner's account; they don'
 
 ```bash
 # Dev server (menu, games, /editor.html, /?docs=builder); scenarios served at /scenarios/<id>/scenario.json
-cd client && npm run dev            # http://localhost:5173  (?play=<id>, ?dev, ?skipIntro, ?view=<id>, ?framed, ?noPatrols)
+cd client && npm run dev            # http://localhost:5173  (?play=<id>, ?dev, ?skipIntro, ?view=<id>, ?password=<id>, ?devSkip=<N>, ?framed, ?noPatrols)
 
 # Type check (client/tsconfig.json only has project references, so plain `tsc --noEmit` checks nothing)
 cd client && npx tsc -b

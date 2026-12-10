@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScenarioEngine } from './ScenarioEngine';
-import { codeProblem, findPassword, inlinePasswords, loadReachedCodes, normalizeCode, passwordEffects, saveReachedCodes } from './passwords';
+import { codeProblem, findPassword, inlinePasswords, loadReachedCodes, normalizeCode, passwordEffects, saveReachedCodes, startingPassword } from './passwords';
 import type { Password, Scenario } from './types';
 
 /** Passwords (setting.passwords): a code starts a fresh game in a later state; the game shows each code when he gets there. */
@@ -191,5 +191,19 @@ describe('packing and storage', () => {
     expect(() => saveReachedCodes('pw-test', ['kite'])).not.toThrow();
     delete (globalThis as { localStorage?: unknown }).localStorage;
     expect(loadReachedCodes('pw-test')).toEqual([]);
+  });
+});
+
+describe('starting points (route start steps, ?password=, ?devSkip=)', () => {
+  it('a password id, or dev_skip:N as a password from that milestone', () => {
+    const s = scenario();
+    expect(startingPassword(s, 'yard')?.code).toBe('yard bird');
+    const d = startingPassword(s, 'dev_skip:0');
+    expect(d).toMatchObject({ id: 'dev_skip:0', title: 'Skip: kite read', from_dev_skip: 0 });
+    expect(startingPassword(s, 'dev_skip:3')).toBeNull();
+    expect(startingPassword(s, 'nope')).toBeNull();
+    const e = new ScenarioEngine(s, { begin: false });
+    e.startFromPassword(d!);
+    expect(e.getInventoryIds()).toContain('kite');
   });
 });

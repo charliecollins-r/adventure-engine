@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { capLines, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Password, Scenario, ScenarioObject, TutorialTrigger, WalkArea } from '../engine/types';
@@ -29,7 +29,7 @@ import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
 import { PasswordReveal, PasswordScreen, wrongCodeLine, type ReachedCode } from './PasswordScreen';
-import { findPassword, loadReachedCodes, passwordList, saveReachedCodes } from '../engine/passwords';
+import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
 import { bonusLine } from '../scoreLines';
 import { EndScreen } from './EndScreen';
@@ -130,6 +130,8 @@ const styles: Record<string, CSSProperties> = {
   fsTopLeft: { pointerEvents: 'auto', opacity: 0.85 },
   fsStatus: {
     display: 'inline-block', marginLeft: 0, fontSize: '13px', color: '#e0d0a8', background: 'rgba(8,8,6,0.6)',
+    // the HUD's own type (the room name's serif), figures in even widths so a ticking clock doesn't jitter
+    fontFamily: '"Georgia", serif', fontVariantNumeric: 'tabular-nums',
     border: '1px solid rgba(120,100,60,0.5)', borderRadius: '4px', padding: '4px 9px', letterSpacing: '0.5px',
   },
   fsButton: {
@@ -252,7 +254,7 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: '9px', maxWidth: '17vw', whiteSpace: 'nowrap' as const,
     overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
     fontSize: '13px', lineHeight: '17px', fontFamily: '"Georgia", serif', fontStyle: 'italic', letterSpacing: '1px', color: 'rgba(236, 215, 154, 0.8)',
-    textShadow: '0 0 3px #000, 0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const,
+    textShadow: '0 0 3px #000, 0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const, transition: 'opacity 0.3s',
   },
   hintTab: {
     pointerEvents: 'auto' as const,
@@ -314,7 +316,7 @@ function fadeAudio(a: HTMLAudioElement, to: number, ms: number, stop = false): v
 }
 
 export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlayerProps) {
-  const startPw = useRef(startPassword ? passwordList(scenario).find((p) => p.id === startPassword) ?? null : null).current;
+  const startPw = useRef(startPassword ? startingPassword(scenario, startPassword) : null).current;
   const engineRef = useRef<ScenarioEngine>(null as unknown as ScenarioEngine);
   if (!engineRef.current) engineRef.current = freshEngine(scenario, startPw);
   const [, setVersion] = useState(0);
@@ -377,7 +379,25 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   const [codeScreenOpen, setCodeScreenOpen] = useState(false);
   const codeScreenOpenRef = useRef(false);
   codeScreenOpenRef.current = codeScreenOpen;   // the game clock stops while it is open, like the journal
-  const [codeToast, setCodeToast] = useState<string | null>(() => startPw?.title ?? null);
+  const [codeToast, setCodeToast] = useState<string | null>(() => (startPw && !startPw.id.startsWith('dev_skip:') ? startPw.title : null));
+  // The room name fades while the subtitle band runs into it (measured after each render: the band's size depends on
+  // its words, the screen and where it sits); opacity only, so the name keeps its box and the measure stays stable
+  const [nameUnderLine, setNameUnderLine] = useState(false);
+  const measureNameUnderLine = useCallback(() => {
+    const name = document.querySelector('[data-room-name]');
+    let hit = false;
+    if (name) {
+      const a = name.getBoundingClientRect();
+      for (const b of Array.from(document.querySelectorAll('[data-subtitle-style]'))) {
+        const r = b.getBoundingClientRect();
+        if (r.width > 1 && Math.min(a.right, r.right) - Math.max(a.left, r.left) > 0 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 0) hit = true;
+      }
+    }
+    setNameUnderLine((was) => (was === hit ? was : hit));
+  }, []);
+  // after every render, and on a slow tick for what changes size without one (fonts loading, the window resizing)
+  useLayoutEffect(measureNameUnderLine);
+  useEffect(() => { const t = window.setInterval(measureNameUnderLine, 300); return () => window.clearInterval(t); }, [measureNameUnderLine]);
   useEffect(() => { if (!codeToast) return; const t = window.setTimeout(() => setCodeToast(null), 4500); return () => window.clearTimeout(t); }, [codeToast]);
   /** Every code this player has reached in this adventure: this game's and earlier games' (browser storage). */
   const reachedCodes = (): ReachedCode[] => {
@@ -2601,8 +2621,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
             {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
+            {/* and faded while the subtitle band runs into it (a two-line line at the bottom, 1920x1080), back after */}
             {engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && (
-              <span data-room-name style={styles.roomName}>{engine.getCurrentView().name}</span>
+              <span data-room-name style={{ ...styles.roomName, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             <button
               data-hint-button data-hint-pulse={hintPulse && !cinematicUp ? '' : undefined}

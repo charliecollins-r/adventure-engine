@@ -7,6 +7,12 @@ import { DocsViewer } from './components/DocsViewer';
 import { unloadPackage } from './engine/assetResolver';
 
 const docsParam = () => new URLSearchParams(window.location.search).get('docs');
+// ?password=<id> (or ?devSkip=<N>, a setting.dev_skip milestone): the first game starts there, past the opening, as a
+// player who typed that code does (tools/playthrough's route "start" step)
+const startParam = () => {
+  const p = new URLSearchParams(window.location.search);
+  return p.get('password') ?? (p.get('devSkip') != null ? `dev_skip:${p.get('devSkip')}` : null) ?? undefined;
+};
 
 function App() {
   const [scenario, setScenario] = useState<Scenario | null>(null);
@@ -32,7 +38,7 @@ function App() {
       onExit={() => { setFirstVisit(false); setScenario(null); setPassword(undefined); }} />;
   }
 
-  return <ScenarioLoader onLoad={(s, opts) => { setPassword(opts?.password); setScenario(s); }} autoLaunch={firstVisit} />;
+  return <ScenarioLoader onLoad={(s, opts) => { setPassword(opts?.password ?? (firstVisit ? startParam() : undefined)); setScenario(s); }} autoLaunch={firstVisit} />;
 }
 
 export default App;

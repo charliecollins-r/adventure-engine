@@ -43,6 +43,16 @@ export function passwordEffects(scenario: Scenario, p: Password): Effect[] {
   return [...base, ...(p.effects ?? [])];
 }
 
+/** Where a game started with a start id begins: a setting.passwords id, or `dev_skip:N` (setting.dev_skip N's state, as
+ *  a password with from_dev_skip N: tools/playthrough's route "start" step, ?devSkip=N). null when there is none. */
+export function startingPassword(scenario: Scenario, id: string): Password | null {
+  const m = /^dev_skip:(\d+)$/.exec(id);
+  if (!m) return passwordList(scenario).find((p) => p.id === id) ?? null;
+  const n = Number(m[1]);
+  const skip = ([] as DevSkip[]).concat(scenario.setting?.dev_skip ?? [])[n];
+  return skip ? { id, title: skip.label || `dev_skip ${n}`, code: '', from_dev_skip: n } : null;
+}
+
 /** The scenario with every from_dev_skip copied into its password's effects (a package leaves dev_skip out). */
 export function inlinePasswords(scenario: Scenario): Password[] {
   return passwordList(scenario).map((p) => {

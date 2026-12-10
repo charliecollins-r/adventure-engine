@@ -131,6 +131,8 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 | `?play=<id>` | Start an adventure straight away (`the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`) |
 | `?view=<view-id>` | With `?play`, start in that view |
 | `?skipIntro` | Skip the intro cinematic |
+| `?password=<id>` | With `?play`, start from that `setting.passwords` state, as a player who typed its code |
+| `?devSkip=<N>` | With `?play`, start from `setting.dev_skip` N's state, past the opening (route `start` steps use it) |
 | `?dev` | Framed layout with the developer panel: jump to any view, inspect objects and sprites, run `setting.dev_skip` shortcuts |
 | `?framed` | The framed layout without the panel (no full screen) |
 | `?noPatrols` | Turn patrols off (used by the browser test suites) |
