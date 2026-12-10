@@ -2037,15 +2037,12 @@ V["cell_night"]["lighting_variants"] = [{"when": [KROLL_NEAR], "lighting": {"lig
 # ═════════════════════════════════════════════════════════════════════════
 # "How it was made", counted from the repo so the card never goes stale: pictures = backgrounds/raw (less
 # chow_hall_raw, which build_backgrounds.py merges) + backgrounds/edits + sprites/raw (less the agents' ref_* sheets);
-# voiced lines = audio/voice/voices.json; script lines = scripts/*.py and scripts/playthrough/*.py.
+# voiced lines = counted from the built scenario just before it is written (below); script lines = scripts/*.py and scripts/playthrough/*.py.
 def _count_files(rel, skip=lambda n: False):
     d = os.path.join(HERE, '..', rel)
     return sum(1 for n in os.listdir(d) if not n.startswith('.') and os.path.isfile(os.path.join(d, n)) and not skip(n)) if os.path.isdir(d) else 0
 _PICTURES = (_count_files('backgrounds/raw', lambda n: n.startswith('chow_hall_raw')) + _count_files('backgrounds/edits')
              + _count_files('sprites/raw', lambda n: n.startswith('ref_')))
-with open(os.path.join(HERE, '..', 'audio', 'voice', 'voices.json')) as _f:
-    import json as _vj
-    _VOICED = len(_vj.load(_f))
 # review rounds = the panel's saved rounds (reviews/blackmarsh/round-N.json, written by the review-dashboard skill)
 _REVIEWS = os.path.join(HERE, "..", "..", "..", "reviews", "blackmarsh")
 _ROUNDS = sum(1 for n in os.listdir(_REVIEWS) if re.fullmatch(r"round-\d+\.json", n)) if os.path.isdir(_REVIEWS) else 0
@@ -2158,7 +2155,7 @@ scenario = {
         "made_stats": [
             {"n": "1", "label": "prompt from a person"},
             {"n": str(_PICTURES), "label": "Gemini pictures a person made, from the agents' runbooks"},
-            {"n": str(_VOICED), "label": "voiced lines (ElevenLabs), the person chose the voices"},
+            {"n": "VOICED", "label": "different lines voiced (ElevenLabs), the person chose the voices"},
             {"n": str(_ROUNDS), "label": "review rounds by an AI panel"},
             {"n": "0", "label": f"of ~{round(_SCRIPT_LINES / 1000):,},000 build-script lines written by a person"},
         ],
@@ -2493,5 +2490,12 @@ scenario["metadata"]["lint"]["stand_spot"] = {
     "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
     "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
 }
+# the card's voiced lines, counted from the scenario itself (advkit.voice's lines, as `voice.py --report` reads them):
+# the distinct lines with a take, so the card can't go stale when lines are voiced or reworded (it said 579 from
+# voices.json, which counts takes, not lines in the game)
+_voiced = {_n.get(_t) for _t, _k, _n in voicekit._lines(scenario, []) if _n.get(_k)}
+for _st in scenario["metadata"]["made_stats"]:
+    if _st["n"] == "VOICED":
+        _st["n"] = f"{len(_voiced):,}"
 write_json(scenario, OUT)
 print("objects", len(objects), "items", len(items), "views", len(views))
