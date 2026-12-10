@@ -1439,17 +1439,18 @@ WIN_HEAD, WIN_TAIL = WIN_LINE.split(" Preacher won")   # the spoken line names h
 def win_card():
     """The ending's card is about people, not points (the panel's round 8): Preacher is Abel Tate to a player who
     thanked him by name, Danny's letter if it went, and Shoes's radio either way (the score badge keeps the points).
-    One game_over: the card's later parts are its epilogue, each where its condition holds; the voice is WIN_LINE's."""
+    One game_over: the card's later parts are its epilogue, each where its condition holds. The voice is on the part
+    whose words it says (WIN_LINE reads the reason with "Preacher won …"; the engine plays the first shown part's
+    voice), so the Abel ending stays silent until the owner records its own take, never says the wrong name."""
     return {**WIN("Free", WIN_HEAD, epilogue=[
         {"when": [F("called_abel")], "text": "Abel Tate won" + WIN_TAIL},
-        {"when": [NF("called_abel")], "text": "Preacher won" + WIN_TAIL},
+        {"when": [NF("called_abel")], "text": "Preacher won" + WIN_TAIL, **({"voice": VOICES[WIN_LINE]} if WIN_LINE in VOICES else {})},
         {"when": [F("letter_sent")], "text": "Danny's letter went out in the morning mail."},
         {"when": [F("thanks_passed")], "text": "In the chow hall, Tank never got Preacher's answer. He already knew."},
         {"when": [F("radio_returned")], "text": "On D-tier, a tinny saxophone played Shoes through the night shift."},
         {"when": [NF("radio_returned")], "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."},
     ], **({"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
-          {"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {})),
-        **({"voice": VOICES[WIN_LINE]} if WIN_LINE in VOICES else {})}
+          {"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {}))}
 
 LINE_OUT = M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.")
 KING_LINE = M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.")
