@@ -20,7 +20,7 @@ python3 scenarios/tilly-and-the-attic-door/scripts/make.py runbook          # th
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove, runbook
 ```
 
-`pack` makes the adventure package (`tools/pack-scenario.mjs`): under the 10 MB budget (9.71 MB at the last pack, with the 800 px hover loop), from about 17 MB as
+`pack` makes the adventure package (`tools/pack-scenario.mjs`): under the 12 MB budget (11.4 MB at the last pack, with the 800 px hover loop and every line voiced), from about 19 MB as
 the files are. The options are in the scenario's `pack.json`, which the tool reads on every pack, so running
 `node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door` by hand makes the same package. Only the packed copies change: her character sheets are quantized to 256 colours (`--lossy-match
 '^sprites/(tilly|biscuit)_'`: they are drawn at about a quarter of their size, where it doesn't show), the sprites
@@ -111,7 +111,7 @@ art script behind its sprite. Search `build_scenario.py` for the name in the thi
 | Tour stop | What you see | In `build_scenario.py` | Schema feature (SCENARIO_SCHEMA) | Art from |
 | --- | --- | --- | --- | --- |
 | `01-attic-start`, `02-attic-after-intro` | the attic fading in, her three opening lines | `phases` (`on_enter` SEQ), `setting.wake`, `setting.music` | Phases; `sequence` (after_voice); Cutscenes and a playable prologue (wake) | `build_paint_edits.py` (the painting), `draw_window_rain.py` |
-| `03-attic-yoyo-taken` | the yo-yo gone from Pepper's ear | `rocking_horse` Hand | `hide_object`, `set_state`, `add_item` | `build_paint_edits.py` (`yoyo_on_horse`) |
+| `03-attic-yoyo-taken` | the yo-yo gone from Pepper's nose strap | `rocking_horse` Hand | `hide_object`, `set_state`, `add_item` | `build_paint_edits.py` (`yoyo_on_horse`) |
 | `04-attic-magnet-taken`, `25-`, `26-pose-reach-shelf*` | on the chest, reaching the magnet down | `TAKE_MAGNET`, `toy_shelf` Hand and `U("yoyo")` | `play_pose`; `delay_then` (the magnet leaves the shelf) | `build_walkout_poses.py` (`reach_shelf`) |
 | `05-attic-rod-made` | magnet + yo-yo = fishing rod | `combinations` | Combinations | `items/` |
 | `06-`, `07-pose-ride*` | riding Pepper, her mouth moving | `rocking_horse` Hand (`play_pose(..., also=["pepper_gone"])`) | `play_pose`; `talk_overlay` | `build_sprites.py` (`tilly_ride`, `pepper_gone`) |

@@ -1,7 +1,7 @@
 """True-size reference pictures for the owner's pose asks (attach them first to the Gemini prompts on the dashboard):
   sprites/raw/ref_door_walkout.png  the open round door with Tilly standing on its threshold at her true size there
   sprites/raw/ref_pouf_to_door.png  Biscuit on her pouf and the open door, both at their true size (she trots across)
-  sprites/raw/ref_reach_pepper.png  Tilly under Pepper's ear (the yo-yo), true size: the reach-up pose
+  sprites/raw/ref_reach_pepper.png  Tilly under Pepper's nose strap (the yo-yo), true size: the reach-up pose
 Each is a crop of the attic as the game draws it (the open door and chest laid on), Tilly and Biscuit pasted at their
 in-game size, blown up 2x so Gemini sees the detail. Run from the scenario folder: python3 scripts/build_references.py
 The references for asks still open (the petting and shelf-reach poses) are declared in scripts/runbook.json instead:

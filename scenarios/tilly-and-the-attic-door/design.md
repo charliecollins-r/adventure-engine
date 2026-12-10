@@ -96,11 +96,10 @@ Tilly is Aspyn (Eleven v4, one take each). How many lines are voiced is counted,
 `make.py play`) lists every clip and every unvoiced line, and `python3 tools/advkit/voice.py --report scenario.json`
 prints the totals. New takes go in `scripts/voice_takes.json` and are installed by `make.py audio`
 (`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio/voice/voices.json`); `build_scenario.py` attaches each clip to
-the line whose text matches exactly. What is still to record, most important first, is the owner's runbook
-(`RUNBOOK.md`, from `scripts/runbook.json`):
-1. Grandpa calling up the stairs: his three lines, a second voice muffled as if from downstairs (`grandpa_voice`).
-2. Her remaining silent lines in one batch (`silent_lines`, gathered from the scenario: off-path looks, the item
-   answers, the hint nudges, the drawing's back note).
+the line whose text matches exactly. Every line is voiced (Dec 10 2026, batch b5): Grandpa is Frank Sullivan, a warm, slightly raspy grandfather calling up
+the stairs (a touch of distance added at install), and her last silent lines (off-path looks, the item answers, the hint
+nudges, the drawing's back note) are Aspyn's. A new or reworded line goes silent until it is recorded; the runbook's
+`silent_lines` step (`scripts/runbook.json`) gathers such lines again whenever there are any.
 
 ## Every picture in the game and where its prompt is
 
@@ -147,7 +146,7 @@ The fix for all of these is in the prompts below. **Attach `backgrounds/attic.we
 
 5. **Pepper without the yo-yo** (a painting edit): attach `backgrounds/edit_masks/attic_yoyo_masked.png` (the yo-yo and its string filled magenta) and say: "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. Paint what is behind it: the rocking horse's dappled grey chest and leg, and the pale lavender wall behind, continuing the shapes and brushwork around the magenta exactly. No yo-yo, no string, no magenta left anywhere."
 
-Done (Nov 2026): both edits are in. From these I cut two sprites: the open door, shown once the code is entered, and the yo-yo, which becomes a sprite on Pepper's ear that disappears when Tilly takes it. The room's background becomes the yo-yo-free painting. Edits are merged into the original with only the edited area blended in, so the rest of the room keeps its sharpness.
+Done (Nov 2026): both edits are in. From these I cut two sprites: the open door, shown once the code is entered, and the yo-yo, which becomes a sprite on Pepper's nose strap that disappears when Tilly takes it. The room's background becomes the yo-yo-free painting. Edits are merged into the original with only the edited area blended in, so the rest of the room keeps its sharpness.
 
 Send the results as they are; I key the blue, trim, line the frames up on the feet and place them in the room.
 

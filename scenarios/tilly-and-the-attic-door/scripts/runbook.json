@@ -3,50 +3,6 @@
  "intro": "Everything below needs a person: voices and pictures. Each step has its pictures in the order to attach them, one prompt to copy, and what to do with the result. Built by `python3 scripts/make.py runbook` from scripts/runbook.json (tools/advkit/runbook.py); a step drops out once its result is in the folder, and `make.py check --strict` fails when RUNBOOK.md no longer matches this file.",
  "steps": [
   {
-   "id": "grandpa_voice",
-   "kind": "voice",
-   "title": "Let us hear Grandpa",
-   "why": "Grandpa is the heart of the story, but the player never hears him: his six lines (the kettle a minute in; the clue at the door, which follows the game: the chest, the lid, the balloons; the CLINK; the open door) are silent text.",
-   "voice": "a warm, gentle grandfather in his seventies with a soft chuckle, slightly muffled as if calling up a staircase from the kitchen below",
-   "model": "Eleven v4",
-   "batch": "grandpa",
-   "lines": [
-    {
-     "clip": "grandpa_kettle",
-     "cue": "calling up the stairs over a whistling kettle, cheerful",
-     "text": "Kettle's on! Take your time, puzzle-solver."
-    },
-    {
-     "clip": "grandpa_treasure",
-     "cue": "calling up the stairs, playful",
-     "text": "Every good puzzle has a treasure chest, Tilly!"
-    },
-    {
-     "clip": "grandpa_look_up",
-     "cue": "calling up the stairs, a knowing hint",
-     "text": "Did you look inside my chest? Look up, Tilly, not down!"
-    },
-    {
-     "clip": "grandpa_like_a_book",
-     "cue": "calling up, warm, encouraging",
-     "text": "Read my balloons like a book, Tilly. Left to right!"
-    },
-    {
-     "clip": "grandpa_warmer",
-     "cue": "calling up, a little teasing chuckle",
-     "text": "Did I hear something go clink up there? Getting warmer!"
-    },
-    {
-     "clip": "grandpa_solved",
-     "cue": "delighted, a little chuckle, calling up",
-     "text": "That's my puzzle-solver! The cocoa's on the stove!"
-    }
-   ],
-   "result": "Drop the six takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).",
-   "done_when": "audio/voice/grandpa_solved.mp3",
-   "speaker": "Grandpa"
-  },
-  {
    "id": "drawing_round_door",
    "title": "Grandpa's drawing: make its little door round, like the attic's",
    "tool": "Gemini, a Nano Banana edit",
@@ -249,8 +205,8 @@
     "The tin soldiers wobble toward my magnet. Stay, soldiers! You have a shelf to guard.": "bossy, mock serious",
     "One soldier leans right over to look at my fishing rod. Careful, you'll fall off!": "playful",
     "Pepper, the rocking horse. She's the fastest horse that never goes anywhere.": "fond",
-    "Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!": "giggly, then thinking",
-    "I could hang my yo-yo back on Pepper's ear... but I think I need it.": "thoughtful",
+    "Pepper isn't metal, silly magnet. But my yo-yo up on her nose strap has a really long string!": "giggly, then thinking",
+    "I could hang my yo-yo back on Pepper's nose strap... but I think I need it.": "thoughtful",
     "Here, Pepper, a carrot! ...She doesn't want a key carrot. Fussy horse.": "matter-of-fact",
     "Here, Pepper, catch! She doesn't even blink. She never blinks.": "giggling",
     "Pepper looks at the balloons. Pepper is a horse. Pepper can't read.": "deadpan, playful",

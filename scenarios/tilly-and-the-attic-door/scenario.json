@@ -63,9 +63,6 @@
       "clues": {
         "color_lock": "drawing_seen=true"
       },
-      "voice_pending": {
-        "Grandpa": "his voice is the owner's runbook step (grandpa_voice)"
-      },
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
@@ -509,10 +506,11 @@
             }
           ],
           "nudge": "My fingers are too big! I need something long to reach that key with.",
-          "nudge_voice": "audio/voice/floor_crack_2.mp3"
+          "nudge_voice": "audio/voice/floor_crack_2.mp3",
+          "voice": "audio/voice/b5_attic_hint.mp3"
         },
         {
-          "text": "Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string.",
+          "text": "Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
           "when": [
             {
               "type": "object_state",
@@ -531,7 +529,7 @@
             }
           ],
           "nudge": "My fingers are too big! I need something long to reach that key with.",
-          "voice": "audio/voice/rocking_horse_1.mp3",
+          "voice": "audio/voice/rocking_horse_1n.mp3",
           "nudge_voice": "audio/voice/floor_crack_2.mp3"
         },
         {
@@ -576,7 +574,8 @@
             }
           ],
           "nudge": "A tiny key with a star on it. The toy chest has a star on its lock too!",
-          "nudge_voice": "audio/voice/little_key_1.mp3"
+          "nudge_voice": "audio/voice/little_key_1.mp3",
+          "voice": "audio/voice/b5_attic_hint_2.mp3"
         },
         {
           "text": "Here it comes... the magnet is pulling something up!",
@@ -592,7 +591,9 @@
               "state": "key_inside"
             }
           ],
-          "nudge": "Wiggle, wiggle... hold on tight!"
+          "nudge": "Wiggle, wiggle... hold on tight!",
+          "voice": "audio/voice/b5_attic_hint_3.mp3",
+          "nudge_voice": "audio/voice/b5_attic_nudge.mp3"
         },
         {
           "text": "Wait! There was a drawing in the chest lid. I should look at it!",
@@ -609,7 +610,8 @@
             }
           ],
           "nudge": "The chest is open! I wonder what Grandpa put inside.",
-          "voice": "audio/voice/drawing_missed.mp3"
+          "voice": "audio/voice/drawing_missed.mp3",
+          "nudge_voice": "audio/voice/b5_attic_nudge_2.mp3"
         },
         {
           "text": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
@@ -644,6 +646,7 @@
             }
           ],
           "nudge": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
+          "voice": "audio/voice/b5_attic_hint_4.mp3",
           "nudge_voice": "audio/voice/lock_look_again.mp3"
         },
         {
@@ -661,7 +664,8 @@
             }
           ],
           "nudge": "The first balloon is red! Then I go right, one balloon at a time.",
-          "voice": "audio/voice/hint_colours.mp3"
+          "voice": "audio/voice/hint_colours.mp3",
+          "nudge_voice": "audio/voice/b5_attic_hint_4.mp3"
         },
         {
           "text": "The door is open! I click it to go down for cocoa.",
@@ -673,7 +677,8 @@
             }
           ],
           "nudge": "The door is open! I can smell the cocoa from here.",
-          "nudge_voice": "audio/voice/round_door_2.mp3"
+          "nudge_voice": "audio/voice/round_door_2.mp3",
+          "voice": "audio/voice/b5_attic_hint_5.mp3"
         }
       ],
       "background_file": "backgrounds/attic.webp",
@@ -860,7 +865,8 @@
         {
           "text": "I should look at Grandpa's drawing. I can take it with me, too!",
           "nudge": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
-          "nudge_voice": "audio/voice/drawing_code.mp3"
+          "nudge_voice": "audio/voice/drawing_code.mp3",
+          "voice": "audio/voice/b5_chest_closeup_hint.mp3"
         },
         {
           "text": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
@@ -888,7 +894,9 @@
               "value": "true"
             }
           ],
-          "nudge": "Grandpa's drawing is in my Items now... I wonder what's on the back?"
+          "nudge": "Grandpa's drawing is in my Items now... I wonder what's on the back?",
+          "voice": "audio/voice/b5_chest_closeup_hint_2.mp3",
+          "nudge_voice": "audio/voice/b5_chest_closeup_nudge.mp3"
         },
         {
           "text": "The first balloon is red! Then I go right, one balloon at a time.",
@@ -900,6 +908,7 @@
             }
           ],
           "nudge": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
+          "voice": "audio/voice/b5_attic_hint_4.mp3",
           "nudge_voice": "audio/voice/lock_look_again.mp3"
         },
         {
@@ -912,7 +921,8 @@
             }
           ],
           "nudge": "The first balloon is red! Then I go right, one balloon at a time.",
-          "voice": "audio/voice/hint_colours.mp3"
+          "voice": "audio/voice/hint_colours.mp3",
+          "nudge_voice": "audio/voice/b5_attic_hint_4.mp3"
         }
       ],
       "background_file": "backgrounds/chest_closeup.webp",
@@ -963,7 +973,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once."
+              "text": "A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once.",
+              "voice": "audio/voice/b5_item_look.mp3"
             }
           ]
         }
@@ -1063,7 +1074,8 @@
                     {
                       "type": "message",
                       "text": "I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
-                      "journal": true
+                      "journal": true,
+                      "voice": "audio/voice/b5_item_look_2.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -1479,12 +1491,14 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Grandpa! Is there a clue?"
+                      "text": "Grandpa! Is there a clue?",
+                      "voice": "audio/voice/b5_round_door_talk.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 3.4,
+                  "wait": 0.4,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "conditional_effect",
@@ -1499,7 +1513,8 @@
                         {
                           "type": "message",
                           "text": "Every good puzzle has a treasure chest, Tilly!",
-                          "speaker": "Grandpa"
+                          "speaker": "Grandpa",
+                          "voice": "audio/voice/grandpa_treasure.mp3"
                         }
                       ],
                       "else": [
@@ -1516,14 +1531,16 @@
                             {
                               "type": "message",
                               "text": "Read my balloons like a book, Tilly. Left to right!",
-                              "speaker": "Grandpa"
+                              "speaker": "Grandpa",
+                              "voice": "audio/voice/grandpa_like_a_book.mp3"
                             }
                           ],
                           "else": [
                             {
                               "type": "message",
                               "text": "Did you look inside my chest? Look up, Tilly, not down!",
-                              "speaker": "Grandpa"
+                              "speaker": "Grandpa",
+                              "voice": "audio/voice/grandpa_look_up.mp3"
                             }
                           ]
                         }
@@ -1532,7 +1549,8 @@
                   ]
                 },
                 {
-                  "wait": 4.8,
+                  "wait": 0.4,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "conditional_effect",
@@ -1563,7 +1581,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Thank you, door!\" Creeeak. You're welcome, Tilly."
+              "text": "\"Thank you, door!\" Creeeak. You're welcome, Tilly.",
+              "voice": "audio/voice/b5_round_door_talk_2.mp3"
             },
             {
               "type": "play_sound",
@@ -1578,7 +1597,8 @@
           "then": [
             {
               "type": "message",
-              "text": "This door wants buttons, not keys. My star key is looking for a star... like the one on the toy chest!"
+              "text": "This door wants buttons, not keys. My star key is looking for a star... like the one on the toy chest!",
+              "voice": "audio/voice/b5_round_door_key.mp3"
             }
           ]
         },
@@ -1589,7 +1609,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Clonk! The magnet bumps the brass knob and swings back. Doors don't bite on fishing rods."
+              "text": "Clonk! The magnet bumps the brass knob and swings back. Doors don't bite on fishing rods.",
+              "voice": "audio/voice/b5_round_door_rod.mp3"
             }
           ]
         },
@@ -1600,7 +1621,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Tunk! It sticks to the door's big ring. But the door wants buttons pressed, not magnets!"
+              "text": "Tunk! It sticks to the door's big ring. But the door wants buttons pressed, not magnets!",
+              "voice": "audio/voice/b5_round_door_magnet.mp3"
             }
           ]
         },
@@ -1611,7 +1633,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Walk the dog, right up to the door! It doesn't open for yo-yo tricks."
+              "text": "Walk the dog, right up to the door! It doesn't open for yo-yo tricks.",
+              "voice": "audio/voice/b5_round_door_yoyo.mp3"
             }
           ]
         },
@@ -1628,7 +1651,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Grandpa's balloons, right next to his buttons. Now I can copy the colors!"
+              "text": "Grandpa's balloons, right next to his buttons. Now I can copy the colors!",
+              "voice": "audio/voice/b5_round_door_drawing.mp3"
             },
             {
               "type": "open_widget",
@@ -1674,7 +1698,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"
+              "text": "Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!",
+              "voice": "audio/voice/b5_toy_shelf_look.mp3"
             }
           ]
         },
@@ -1684,7 +1709,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers."
+              "text": "Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers.",
+              "voice": "audio/voice/b5_toy_shelf_look_2.mp3"
             }
           ]
         },
@@ -1760,7 +1786,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"At ease, soldiers.\" They look very relieved."
+              "text": "\"At ease, soldiers.\" They look very relieved.",
+              "voice": "audio/voice/b5_toy_shelf_talk.mp3"
             },
             {
               "type": "conditional_effect",
@@ -1846,7 +1873,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The tin soldiers wobble toward my magnet. Stay, soldiers! You have a shelf to guard."
+              "text": "The tin soldiers wobble toward my magnet. Stay, soldiers! You have a shelf to guard.",
+              "voice": "audio/voice/b5_toy_shelf_magnet.mp3"
             }
           ]
         },
@@ -1857,7 +1885,8 @@
           "then": [
             {
               "type": "message",
-              "text": "One soldier leans right over to look at my fishing rod. Careful, you'll fall off!"
+              "text": "One soldier leans right over to look at my fishing rod. Careful, you'll fall off!",
+              "voice": "audio/voice/b5_toy_shelf_rod.mp3"
             }
           ]
         },
@@ -1895,7 +1924,7 @@
     {
       "id": "rocking_horse",
       "name": "Rocking Horse",
-      "description": "A dappled wooden rocking horse. A yo-yo hangs from its ear.",
+      "description": "A dappled wooden rocking horse. A yo-yo hangs from its nose strap.",
       "position": {
         "x": 520,
         "y": 290
@@ -1924,8 +1953,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string.",
-              "voice": "audio/voice/rocking_horse_1.mp3"
+              "text": "Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
+              "voice": "audio/voice/rocking_horse_1n.mp3"
             }
           ]
         },
@@ -1935,7 +1964,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pepper, the rocking horse. She's the fastest horse that never goes anywhere."
+              "text": "Pepper, the rocking horse. She's the fastest horse that never goes anywhere.",
+              "voice": "audio/voice/b5_rocking_horse_look.mp3"
             }
           ]
         },
@@ -1951,8 +1981,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I unhook my yo-yo from Pepper's ear. Sorry, Pepper.",
-              "voice": "audio/voice/rocking_horse_2.mp3"
+              "text": "I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.",
+              "voice": "audio/voice/rocking_horse_2n.mp3"
             },
             {
               "type": "add_item",
@@ -2050,7 +2080,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!"
+              "text": "Pepper isn't metal, silly magnet. But my yo-yo up on her nose strap has a really long string!",
+              "voice": "audio/voice/b5_rocking_horse_magnet.mp3"
             }
           ]
         },
@@ -2061,7 +2092,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could hang my yo-yo back on Pepper's ear... but I think I need it."
+              "text": "I could hang my yo-yo back on Pepper's nose strap... but I think I need it.",
+              "voice": "audio/voice/b5_rocking_horse_yoyo.mp3"
             }
           ]
         },
@@ -2072,7 +2104,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Here, Pepper, a carrot! ...She doesn't want a key carrot. Fussy horse."
+              "text": "Here, Pepper, a carrot! ...She doesn't want a key carrot. Fussy horse.",
+              "voice": "audio/voice/b5_rocking_horse_key.mp3"
             }
           ]
         },
@@ -2083,7 +2116,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Here, Pepper, catch! She doesn't even blink. She never blinks."
+              "text": "Here, Pepper, catch! She doesn't even blink. She never blinks.",
+              "voice": "audio/voice/b5_rocking_horse_rod.mp3"
             }
           ]
         },
@@ -2094,7 +2128,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pepper looks at the balloons. Pepper is a horse. Pepper can't read."
+              "text": "Pepper looks at the balloons. Pepper is a horse. Pepper can't read.",
+              "voice": "audio/voice/b5_rocking_horse_drawing.mp3"
             }
           ]
         }
@@ -2148,7 +2183,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Just a crack now. And a few very old, very wrinkly raisins. Hmm..."
+              "text": "Just a crack now. And a few very old, very wrinkly raisins. Hmm...",
+              "voice": "audio/voice/b5_floor_crack_look.mp3"
             }
           ]
         },
@@ -2244,7 +2280,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly."
+                      "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly.",
+                      "voice": "audio/voice/b5_floor_crack_hand.mp3"
                     },
                     {
                       "type": "delay_then",
@@ -2278,7 +2315,8 @@
           "then": [
             {
               "type": "message",
-              "text": "No more raisins for me. Yuck!"
+              "text": "No more raisins for me. Yuck!",
+              "voice": "audio/voice/b5_floor_crack_hand_2.mp3"
             }
           ]
         },
@@ -2399,12 +2437,14 @@
                     {
                       "type": "message",
                       "text": "Did I hear something go clink up there? Getting warmer!",
-                      "speaker": "Grandpa"
+                      "speaker": "Grandpa",
+                      "voice": "audio/voice/grandpa_warmer.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 5.5,
+                  "wait": 0.4,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -2454,7 +2494,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The string goes down, but the key won't hold on to string. I need something that grabs metal."
+              "text": "The string goes down, but the key won't hold on to string. I need something that grabs metal.",
+              "voice": "audio/voice/b5_floor_crack_yoyo.mp3"
             },
             {
               "type": "set_flag",
@@ -2470,7 +2511,8 @@
           "then": [
             {
               "type": "message",
-              "text": "If I drop Grandpa's drawing down there, the raisins will get it. Nope!"
+              "text": "If I drop Grandpa's drawing down there, the raisins will get it. Nope!",
+              "voice": "audio/voice/b5_floor_crack_drawing.mp3"
             }
           ]
         },
@@ -2481,7 +2523,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back down the crack? No way! It took me ages to fish it out."
+              "text": "Back down the crack? No way! It took me ages to fish it out.",
+              "voice": "audio/voice/b5_floor_crack_key.mp3"
             }
           ]
         }
@@ -2581,7 +2624,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Open sesame!\" Hmm. That only works in stories."
+              "text": "\"Open sesame!\" Hmm. That only works in stories.",
+              "voice": "audio/voice/b5_toy_chest_talk.mp3"
             }
           ]
         },
@@ -2682,7 +2726,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The magnet sticks to the lock. Sticking isn't the same as opening."
+              "text": "The magnet sticks to the lock. Sticking isn't the same as opening.",
+              "voice": "audio/voice/b5_toy_chest_rod.mp3"
             }
           ]
         },
@@ -2699,7 +2744,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut."
+              "text": "Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut.",
+              "voice": "audio/voice/b5_toy_chest_magnet.mp3"
             }
           ]
         },
@@ -2710,7 +2756,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My yo-yo can't open a lock. It can only go up and down."
+              "text": "My yo-yo can't open a lock. It can only go up and down.",
+              "voice": "audio/voice/b5_toy_chest_yoyo.mp3"
             }
           ]
         },
@@ -2721,7 +2768,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Put it back in the chest? Grandpa hid it so I'd find it, not so I'd hide it again."
+              "text": "Put it back in the chest? Grandpa hid it so I'd find it, not so I'd hide it again.",
+              "voice": "audio/voice/b5_toy_chest_drawing.mp3"
             }
           ]
         }
@@ -2857,7 +2905,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat."
+              "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat.",
+              "voice": "audio/voice/b5_biscuit_cat_yoyo.mp3"
             },
             {
               "type": "delay_then",
@@ -2887,7 +2936,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!"
+              "text": "I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!",
+              "voice": "audio/voice/b5_biscuit_cat_rod.mp3"
             }
           ]
         },
@@ -2898,7 +2948,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Biscuit sniffs the magnet. It doesn't stick to cats. Good!"
+              "text": "Biscuit sniffs the magnet. It doesn't stick to cats. Good!",
+              "voice": "audio/voice/b5_biscuit_cat_magnet.mp3"
             }
           ]
         },
@@ -2909,7 +2960,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then."
+              "text": "\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then.",
+              "voice": "audio/voice/b5_biscuit_cat_key.mp3"
             }
           ]
         },
@@ -2920,7 +2972,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Look, Biscuit, balloons! She likes the red one best. Probably."
+              "text": "Look, Biscuit, balloons! She likes the red one best. Probably.",
+              "voice": "audio/voice/b5_biscuit_cat_drawing.mp3"
             },
             {
               "type": "conditional_effect",
@@ -2953,7 +3006,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't walk through Biscuit, silly! The way out is the round door."
+              "text": "I can't walk through Biscuit, silly! The way out is the round door.",
+              "voice": "audio/voice/b5_biscuit_cat_move.mp3"
             }
           ]
         }
@@ -2999,7 +3053,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's stuck shut. Good. It's very wet out there."
+              "text": "It's stuck shut. Good. It's very wet out there.",
+              "voice": "audio/voice/b5_round_window_hand.mp3"
             }
           ]
         },
@@ -3009,7 +3064,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Rain, rain, go away, come again another day!\" ...It isn't going. Rain doesn't know that song."
+              "text": "\"Rain, rain, go away, come again another day!\" ...It isn't going. Rain doesn't know that song.",
+              "voice": "audio/voice/b5_round_window_talk.mp3"
             }
           ]
         },
@@ -3020,7 +3076,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Now it's a raindrop key! It sparkles against the glass. Still not a window key."
+              "text": "Now it's a raindrop key! It sparkles against the glass. Still not a window key.",
+              "voice": "audio/voice/b5_round_window_key.mp3"
             }
           ]
         },
@@ -3031,7 +3088,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The window frame is wood. My magnet just slides right off."
+              "text": "The window frame is wood. My magnet just slides right off.",
+              "voice": "audio/voice/b5_round_window_magnet.mp3"
             }
           ]
         },
@@ -3042,7 +3100,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Yo-yo, window, rain... that sounds like a song, not a plan."
+              "text": "Yo-yo, window, rain... that sounds like a song, not a plan.",
+              "voice": "audio/voice/b5_round_window_yoyo.mp3"
             }
           ]
         },
@@ -3053,7 +3112,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Rainy-day balloons! If I opened the window they'd float right away."
+              "text": "Rainy-day balloons! If I opened the window they'd float right away.",
+              "voice": "audio/voice/b5_round_window_drawing.mp3"
             }
           ]
         },
@@ -3096,7 +3156,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Grandpa's reading chair. It smells like peppermints and old books."
+              "text": "Grandpa's reading chair. It smells like peppermints and old books.",
+              "voice": "audio/voice/b5_armchair_look.mp3"
             }
           ]
         },
@@ -3106,7 +3167,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could sit in it... but the door is the way out!"
+              "text": "I could sit in it... but the door is the way out!",
+              "voice": "audio/voice/b5_armchair_move.mp3"
             }
           ]
         },
@@ -3168,7 +3230,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hi, chair.\" It's too comfy to answer."
+              "text": "\"Hi, chair.\" It's too comfy to answer.",
+              "voice": "audio/voice/b5_armchair_talk.mp3"
             }
           ]
         },
@@ -3179,7 +3242,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hide the key in the cushion... and find it again. Found it! Okay, that was too easy."
+              "text": "Hide the key in the cushion... and find it again. Found it! Okay, that was too easy.",
+              "voice": "audio/voice/b5_armchair_key.mp3"
             }
           ]
         },
@@ -3190,7 +3254,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Magnet over the cushion... just cookie crumbs. Crumbs aren't metal."
+              "text": "Magnet over the cushion... just cookie crumbs. Crumbs aren't metal.",
+              "voice": "audio/voice/b5_armchair_magnet.mp3"
             }
           ]
         },
@@ -3201,7 +3266,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Up, down, up, down, right off the armrest! Fun, but no clue."
+              "text": "Up, down, up, down, right off the armrest! Fun, but no clue.",
+              "voice": "audio/voice/b5_armchair_yoyo.mp3"
             }
           ]
         },
@@ -3212,7 +3278,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Grandpa will want to see this! But first, his door."
+              "text": "Grandpa will want to see this! But first, his door.",
+              "voice": "audio/voice/b5_armchair_drawing.mp3"
             }
           ]
         },
@@ -3270,7 +3337,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Grandpa's old lantern. It makes the whole attic glow like honey."
+              "text": "Grandpa's old lantern. It makes the whole attic glow like honey.",
+              "voice": "audio/voice/b5_lantern_look.mp3"
             }
           ]
         },
@@ -3280,7 +3348,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it."
+              "text": "Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it.",
+              "voice": "audio/voice/b5_lantern_hand.mp3"
             }
           ]
         },
@@ -3290,7 +3359,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days."
+              "text": "\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days.",
+              "voice": "audio/voice/b5_lantern_talk.mp3"
             }
           ]
         },
@@ -3301,7 +3371,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Up on my tiptoes, magnet high... The lantern is metal, but my arm isn't long enough!"
+              "text": "Up on my tiptoes, magnet high... The lantern is metal, but my arm isn't long enough!",
+              "voice": "audio/voice/b5_lantern_magnet.mp3"
             }
           ]
         },
@@ -3312,7 +3383,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Fishing for lanterns? Then I imagine Grandpa's face. Nope!"
+              "text": "Fishing for lanterns? Then I imagine Grandpa's face. Nope!",
+              "voice": "audio/voice/b5_lantern_rod.mp3"
             }
           ]
         },
@@ -3379,7 +3451,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A little brass lamp on the beam over the door. Grandpa shines it with his hanky."
+              "text": "A little brass lamp on the beam over the door. Grandpa shines it with his hanky.",
+              "voice": "audio/voice/b5_wall_lamp_look.mp3"
             }
           ]
         },
@@ -3389,7 +3462,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's up on the beam over the door. Only Grandpa can reach that."
+              "text": "It's up on the beam over the door. Only Grandpa can reach that.",
+              "voice": "audio/voice/b5_wall_lamp_hand.mp3"
             }
           ]
         },
@@ -3399,7 +3473,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hi, little lamp.\" No answer. Lamps are shy."
+              "text": "\"Hi, little lamp.\" No answer. Lamps are shy.",
+              "voice": "audio/voice/b5_wall_lamp_talk.mp3"
             }
           ]
         },
@@ -3410,7 +3485,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Magnet up, arm up, tiptoes up... and the lamp is still a whole Grandpa too high."
+              "text": "Magnet up, arm up, tiptoes up... and the lamp is still a whole Grandpa too high.",
+              "voice": "audio/voice/b5_wall_lamp_magnet.mp3"
             }
           ]
         },
@@ -3421,7 +3497,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Ting! The magnet taps the lamp. It goes on being a lamp."
+              "text": "Ting! The magnet taps the lamp. It goes on being a lamp.",
+              "voice": "audio/voice/b5_wall_lamp_rod.mp3"
             }
           ]
         },
@@ -3432,7 +3509,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The little lamp makes my key shine gold. Pretty! But there's nothing up there to unlock."
+              "text": "The little lamp makes my key shine gold. Pretty! But there's nothing up there to unlock.",
+              "voice": "audio/voice/b5_wall_lamp_key.mp3"
             }
           ]
         },
@@ -3443,7 +3521,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The lamp is right over the door. One wobbly yo-yo and... no. Not today, yo-yo."
+              "text": "The lamp is right over the door. One wobbly yo-yo and... no. Not today, yo-yo.",
+              "voice": "audio/voice/b5_wall_lamp_yoyo.mp3"
             }
           ]
         },
@@ -3454,7 +3533,8 @@
           "then": [
             {
               "type": "message",
-              "text": "In the lamplight the yellow balloon almost disappears. I'd better remember it's there!"
+              "text": "In the lamplight the yellow balloon almost disappears. I'd better remember it's there!",
+              "voice": "audio/voice/b5_wall_lamp_drawing.mp3"
             }
           ]
         }
@@ -3729,7 +3809,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pin it back? Nuh-uh. This drawing is coming to the door with me."
+              "text": "Pin it back? Nuh-uh. This drawing is coming to the door with me.",
+              "voice": "audio/voice/b5_balloon_drawing_drawing.mp3"
             }
           ]
         }
@@ -3826,7 +3907,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Look, Mr. Buttons, Grandpa's balloons! His button eye looks very impressed."
+              "text": "Look, Mr. Buttons, Grandpa's balloons! His button eye looks very impressed.",
+              "voice": "audio/voice/b5_teddy_bear_drawing.mp3"
             }
           ]
         }
@@ -3891,7 +3973,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold the drawing up like a sail. Full speed ahead, captain! To the round door!"
+              "text": "I hold the drawing up like a sail. Full speed ahead, captain! To the round door!",
+              "voice": "audio/voice/b5_toy_boat_drawing.mp3"
             }
           ]
         }
@@ -3928,8 +4011,8 @@
     },
     {
       "id": "yoyo_on_horse",
-      "name": "The yo-yo on Pepper's ear",
-      "description": "The yo-yo on Pepper's ear.",
+      "name": "The yo-yo on Pepper's nose strap",
+      "description": "The yo-yo on Pepper's nose strap.",
       "position": {
         "x": 561.6,
         "y": 447.2
@@ -4845,7 +4928,8 @@
                     {
                       "type": "message",
                       "text": "That's my puzzle-solver! The cocoa's on the stove!",
-                      "speaker": "Grandpa"
+                      "speaker": "Grandpa",
+                      "voice": "audio/voice/grandpa_solved.mp3"
                     }
                   ]
                 }
@@ -4883,7 +4967,8 @@
             },
             {
               "type": "message",
-              "text": "The first balloon is red! Then I go right, one balloon at a time."
+              "text": "The first balloon is red! Then I go right, one balloon at a time.",
+              "voice": "audio/voice/b5_attic_hint_4.mp3"
             }
           ]
         },
@@ -4930,7 +5015,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "Hmm... Grandpa's balloons, left to right. The first one is..."
+                  "text": "Hmm... Grandpa's balloons, left to right. The first one is...",
+                  "voice": "audio/voice/b5_lock.mp3"
                 }
               ],
               "else": [
@@ -5315,7 +5401,8 @@
                         {
                           "type": "message",
                           "text": "Kettle's on! Take your time, puzzle-solver.",
-                          "speaker": "Grandpa"
+                          "speaker": "Grandpa",
+                          "voice": "audio/voice/grandpa_kettle.mp3"
                         }
                       ]
                     }

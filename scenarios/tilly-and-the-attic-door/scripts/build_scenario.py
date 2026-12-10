@@ -85,8 +85,8 @@ def AFTER(line, *effects, gap=0.4):
 
 def GRANDPA(text):
     """Grandpa, calling up the stairs from the kitchen (round 12): his own words as his own line, named on the
-    subtitle (message.speaker), so they never sit inside one of hers. Silent until the owner picks his voice
-    (scripts/runbook.json, grandpa_voice); voices.json gives each its take by exact text once it is in."""
+    subtitle (message.speaker), so they never sit inside one of hers. Voiced (Dec 10 2026, voice_takes.json batch b5):
+    voices.json gives each its take by exact text."""
     return M(text, speaker="Grandpa")
 
 # The secret giggles (round 12, the casual panel): six funny extras off the winning route. Round 13: they are bonus
@@ -229,12 +229,12 @@ toy_shelf = obj(
     ])
 
 rocking_horse = obj(
-    "rocking_horse", "Rocking Horse", "A dappled wooden rocking horse. A yo-yo hangs from its ear.",
+    "rocking_horse", "Rocking Horse", "A dappled wooden rocking horse. A yo-yo hangs from its nose strap.",
     520, 290, 220, 232, color="rgba(230, 200, 150, 0.3)", label="Horse", state="has_yoyo", animation="glimmer", interactions=[
-        I("look", SAY("Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string.",
-                       "rocking_horse_1"), [ST("rocking_horse", "has_yoyo")]),
+        I("look", SAY("Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
+                       "rocking_horse_1n"), [ST("rocking_horse", "has_yoyo")]),
         I("look", SAY("Pepper, the rocking horse. She's the fastest horse that never goes anywhere.")),
-        I("hand", [SAY("I unhook my yo-yo from Pepper's ear. Sorry, Pepper.", "rocking_horse_2"), ADD("yoyo"),
+        I("hand", [SAY("I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.", "rocking_horse_2n"), ADD("yoyo"),
                     SS("rocking_horse", "no_yoyo"), ANIM("rocking_horse"), HIDE("yoyo_on_horse"), SCORE("yoyo", 2)],
            [ST("rocking_horse", "has_yoyo")]),
         # once the yo-yo is off, Hand is a ride: the painted Pepper is swapped for the rocking tilly_ride sprite
@@ -243,9 +243,9 @@ rocking_horse = obj(
                     SOUND("audio/sfx/rocker_creak.mp3"),
                     play_pose("tilly_ride", 6.2, also=["pepper_gone"]), GIGGLE("ride")]),
         I("talk", SAY("\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.", "rocking_horse_3")),
-        U("magnet", SAY("Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!"),
+        U("magnet", SAY("Pepper isn't metal, silly magnet. But my yo-yo up on her nose strap has a really long string!"),
             [ST("rocking_horse", "has_yoyo")]),
-        U("yoyo", SAY("I could hang my yo-yo back on Pepper's ear... but I think I need it.")),
+        U("yoyo", SAY("I could hang my yo-yo back on Pepper's nose strap... but I think I need it.")),
         U("little_key", SAY("Here, Pepper, a carrot! ...She doesn't want a key carrot. Fussy horse.")),
         U("magnet_on_string", SAY("Here, Pepper, catch! She doesn't even blink. She never blinks.")),
         U("grandpas_drawing", SAY("Pepper looks at the balloons. Pepper is a horse. Pepper can't read.")),
@@ -438,7 +438,7 @@ LOAF_SHADOW = {"width": round(81 * TROT["loaf_scale"] / 0.22), "height": 11, "op
 attic_art = [
     prop("window_rain", "Rain on the window", 834, 253, desc="Raindrops racing down the glass.",
          spr=art("window_rain", 140, 140, 8, 8, scale=1)),
-    prop("yoyo_on_horse", "The yo-yo on Pepper's ear", 561.6, 447.2, spr=art("yoyo_on_horse", 52, 126)),
+    prop("yoyo_on_horse", "The yo-yo on Pepper's nose strap", 561.6, 447.2, spr=art("yoyo_on_horse", 52, 126)),
     prop("door_open", "The round door, open", 422.1, 478.1, visible=False,
          spr=art("door_open", 308, 225, fade_in=1.2), layer="floor"),   # under Tilly as she walks into the doorway
     prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 422.1, 478.1,
@@ -679,7 +679,7 @@ REACH = "The magnet can't reach. If only it was on a long string..."            
 STAR_KEY = "A tiny key with a star on it. The toy chest has a star on its lock too!"                     # little_key_1
 # DREW (drawing_code) is defined with the items, where the drawing's Look says it
 COCOA = "The door is open! I can smell the cocoa from here."                                            # round_door_2
-PEPPER = "Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string."       # rocking_horse_1
+PEPPER = "Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string."  # rocking_horse_1n
 # recorded for the hints and lock in round 6 (scripts/voice_takes.json)
 SPARKLE = "Something is sparkling down in that crack in the floor... I should look!"                    # hint_sparkle
 COLOURS = "Red... yellow... blue... green! I press the door's buttons in that order."                   # hint_colours
@@ -707,7 +707,7 @@ attic = {
         H("The red magnet on the shelf! Magnets pick up metal things... like little keys!",
           [KEY_INSIDE, F("crack_seen"), ST("toy_shelf", "has_magnet")],
           nudge=FINGERS, nudge_voice=V("floor_crack_2")),
-        H(PEPPER, [KEY_INSIDE, F("crack_seen"), ST("rocking_horse", "has_yoyo")], voice=V("rocking_horse_1"),
+        H(PEPPER, [KEY_INSIDE, F("crack_seen"), ST("rocking_horse", "has_yoyo")], voice=V("rocking_horse_1n"),
           nudge=FINGERS, nudge_voice=V("floor_crack_2")),
         H("I click my magnet in my Items, then my yo-yo. I can tie them together!",
           [HAS("magnet"), HAS("yoyo")],
@@ -818,8 +818,6 @@ metadata = {
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
     "lint": {"clues": {"color_lock": "drawing_seen=true"},
-             # Grandpa calls up the stairs as subtitles until the owner picks his voice (runbook.json grandpa_voice)
-             "voice_pending": {"Grandpa": "his voice is the owner's runbook step (grandpa_voice)"},
              "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",

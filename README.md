@@ -84,7 +84,7 @@ Three adventures ship with the engine. Each shows a different kind of game.
       <em>Grandpa's cocoa is ready, but the attic door is one of his puzzles.</em>
       <p>A one-room escape for young children, with no deaths. A magnet and a yo-yo fish a key out of a crack in the floor; Grandpa's drawing holds the colour code for the round door. An agent built the first playable draft from one sentence; the pictures and the polish took a few rounds with a person.</p>
       <p><b>Difficulty</b> 2/10 · <b>Length</b> 5–15 min · <b>Stars</b> 20, and 6 hidden<br/>
-      <b>Status</b> complete. Grandpa's voice is still to record.</p>
+      <b>Status</b> complete, every line voiced (Grandpa too).</p>
     </td>
     <td width="33%" valign="top">
       <a href="scenarios/blackmarsh/"><img src="scenarios/blackmarsh/covers/cover_collage.webp" alt="Blackmarsh Supermax cover" /></a>

@@ -121,8 +121,586 @@
       "take": "audio/voice/source/light_drawing.mp3",
       "clip": "light_drawing",
       "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back..."
+    },
+    {
+      "take": "audio/voice/source/b5/rocking_horse_2n.mp3",
+      "clip": "rocking_horse_2n",
+      "text": "I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper."
+    },
+    {
+      "take": "audio/voice/source/b5/grandpa_kettle.mp3",
+      "clip": "grandpa_kettle",
+      "text": "Kettle's on! Take your time, puzzle-solver.",
+      "fx": "highpass=f=160,lowpass=f=5200,aecho=0.8:0.35:38|71:0.22|0.12"
+    },
+    {
+      "take": "audio/voice/source/b5/grandpa_lines.mp3",
+      "clip": "grandpa_treasure",
+      "text": "Every good puzzle has a treasure chest, Tilly!",
+      "fx": "highpass=f=160,lowpass=f=5200,aecho=0.8:0.35:38|71:0.22|0.12",
+      "end": 2.86
+    },
+    {
+      "take": "audio/voice/source/b5/grandpa_lines.mp3",
+      "clip": "grandpa_look_up",
+      "text": "Did you look inside my chest? Look up, Tilly, not down!",
+      "fx": "highpass=f=160,lowpass=f=5200,aecho=0.8:0.35:38|71:0.22|0.12",
+      "start": 2.86,
+      "end": 7.451
+    },
+    {
+      "take": "audio/voice/source/b5/grandpa_lines.mp3",
+      "clip": "grandpa_like_a_book",
+      "text": "Read my balloons like a book, Tilly. Left to right!",
+      "fx": "highpass=f=160,lowpass=f=5200,aecho=0.8:0.35:38|71:0.22|0.12",
+      "start": 7.451,
+      "end": 11.237
+    },
+    {
+      "take": "audio/voice/source/b5/grandpa_lines.mp3",
+      "clip": "grandpa_warmer",
+      "text": "Did I hear something go clink up there? Getting warmer!",
+      "fx": "highpass=f=160,lowpass=f=5200,aecho=0.8:0.35:38|71:0.22|0.12",
+      "start": 11.237,
+      "end": 15.398
+    },
+    {
+      "take": "audio/voice/source/b5/grandpa_lines.mp3",
+      "clip": "grandpa_solved",
+      "text": "That's my puzzle-solver! The cocoa's on the stove!",
+      "fx": "highpass=f=160,lowpass=f=5200,aecho=0.8:0.35:38|71:0.22|0.12",
+      "start": 15.398
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_attic_hint",
+      "text": "The red magnet on the shelf! Magnets pick up metal things... like little keys!",
+      "end": 5.754
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_attic_hint_2",
+      "text": "A little key with a star! I'll click it, then click the toy chest. It has a star too.",
+      "start": 5.754,
+      "end": 11.379
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_attic_nudge",
+      "text": "Wiggle, wiggle... hold on tight!",
+      "start": 11.379,
+      "end": 14.657
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_attic_hint_3",
+      "text": "Here it comes... the magnet is pulling something up!",
+      "start": 14.657,
+      "end": 17.941
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_attic_nudge_2",
+      "text": "The chest is open! I wonder what Grandpa put inside.",
+      "start": 17.941,
+      "end": 21.712
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_attic_hint_4",
+      "text": "The first balloon is red! Then I go right, one balloon at a time.",
+      "start": 21.712,
+      "end": 26.331
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_attic_hint_5",
+      "text": "The door is open! I click it to go down for cocoa.",
+      "start": 26.331,
+      "end": 29.847
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_chest_closeup_hint",
+      "text": "I should look at Grandpa's drawing. I can take it with me, too!",
+      "start": 29.847,
+      "end": 33.463
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_chest_closeup_nudge",
+      "text": "Grandpa's drawing is in my Items now... I wonder what's on the back?",
+      "start": 33.463,
+      "end": 37.683
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_0.mp3",
+      "clip": "b5_chest_closeup_hint_2",
+      "text": "I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
+      "start": 37.683
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "b5_item_look",
+      "text": "A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once.",
+      "end": 5.087
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "b5_item_look_2",
+      "text": "I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+      "start": 5.087,
+      "end": 15.855
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "b5_round_door_talk",
+      "text": "Grandpa! Is there a clue?",
+      "start": 15.855,
+      "end": 18.067
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "b5_round_door_talk_2",
+      "text": "\"Thank you, door!\" Creeeak. You're welcome, Tilly.",
+      "start": 18.067,
+      "end": 22.233
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "b5_round_door_key",
+      "text": "This door wants buttons, not keys. My star key is looking for a star... like the one on the toy chest!",
+      "start": 22.233,
+      "end": 29.401
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "b5_round_door_rod",
+      "text": "Clonk! The magnet bumps the brass knob and swings back. Doors don't bite on fishing rods.",
+      "start": 29.401,
+      "end": 35.52
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "b5_round_door_magnet",
+      "text": "Tunk! It sticks to the door's big ring. But the door wants buttons pressed, not magnets!",
+      "start": 35.52,
+      "end": 41.737
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "b5_round_door_yoyo",
+      "text": "Walk the dog, right up to the door! It doesn't open for yo-yo tricks.",
+      "start": 41.737
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_2.mp3",
+      "clip": "b5_round_door_drawing",
+      "text": "Grandpa's balloons, right next to his buttons. Now I can copy the colors!",
+      "end": 4.854
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_2.mp3",
+      "clip": "b5_toy_shelf_look",
+      "text": "Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!",
+      "start": 4.854,
+      "end": 10.3
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_2.mp3",
+      "clip": "b5_toy_shelf_look_2",
+      "text": "Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers.",
+      "start": 10.3,
+      "end": 16.301
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_2.mp3",
+      "clip": "b5_toy_shelf_talk",
+      "text": "\"At ease, soldiers.\" They look very relieved.",
+      "start": 16.301,
+      "end": 19.981
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_2.mp3",
+      "clip": "b5_toy_shelf_magnet",
+      "text": "The tin soldiers wobble toward my magnet. Stay, soldiers! You have a shelf to guard.",
+      "start": 19.981,
+      "end": 25.413
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_2.mp3",
+      "clip": "b5_toy_shelf_rod",
+      "text": "One soldier leans right over to look at my fishing rod. Careful, you'll fall off!",
+      "start": 25.413,
+      "end": 30.663
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_2.mp3",
+      "clip": "rocking_horse_1n",
+      "text": "Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
+      "start": 30.663,
+      "end": 37.344
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_2.mp3",
+      "clip": "b5_rocking_horse_look",
+      "text": "Pepper, the rocking horse. She's the fastest horse that never goes anywhere.",
+      "start": 37.344
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_rocking_horse_magnet",
+      "text": "Pepper isn't metal, silly magnet. But my yo-yo up on her nose strap has a really long string!",
+      "end": 7.55
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_rocking_horse_yoyo",
+      "text": "I could hang my yo-yo back on Pepper's nose strap... but I think I need it.",
+      "start": 7.55,
+      "end": 13.397
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_rocking_horse_key",
+      "text": "Here, Pepper, a carrot! ...She doesn't want a key carrot. Fussy horse.",
+      "start": 13.397,
+      "end": 18.875
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_rocking_horse_rod",
+      "text": "Here, Pepper, catch! She doesn't even blink. She never blinks.",
+      "start": 18.875,
+      "end": 24.999
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_rocking_horse_drawing",
+      "text": "Pepper looks at the balloons. Pepper is a horse. Pepper can't read.",
+      "start": 24.999,
+      "end": 29.965
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_floor_crack_look",
+      "text": "Just a crack now. And a few very old, very wrinkly raisins. Hmm...",
+      "start": 29.965,
+      "end": 36.796
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_floor_crack_hand",
+      "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly.",
+      "start": 36.796,
+      "end": 43.101
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_floor_crack_hand_2",
+      "text": "No more raisins for me. Yuck!",
+      "start": 43.101,
+      "end": 46.013
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_3.mp3",
+      "clip": "b5_floor_crack_yoyo",
+      "text": "The string goes down, but the key won't hold on to string. I need something that grabs metal.",
+      "start": 46.013
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_floor_crack_drawing",
+      "text": "If I drop Grandpa's drawing down there, the raisins will get it. Nope!",
+      "end": 4.337
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_floor_crack_key",
+      "text": "Back down the crack? No way! It took me ages to fish it out.",
+      "start": 4.337,
+      "end": 9.248
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_toy_chest_talk",
+      "text": "\"Open sesame!\" Hmm. That only works in stories.",
+      "start": 9.248,
+      "end": 13.739
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_toy_chest_rod",
+      "text": "The magnet sticks to the lock. Sticking isn't the same as opening.",
+      "start": 13.739,
+      "end": 18.447
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_toy_chest_magnet",
+      "text": "Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut.",
+      "start": 18.447,
+      "end": 24.63
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_toy_chest_yoyo",
+      "text": "My yo-yo can't open a lock. It can only go up and down.",
+      "start": 24.63,
+      "end": 28.408
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_toy_chest_drawing",
+      "text": "Put it back in the chest? Grandpa hid it so I'd find it, not so I'd hide it again.",
+      "start": 28.408,
+      "end": 33.754
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_biscuit_cat_yoyo",
+      "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat.",
+      "start": 33.754,
+      "end": 41.112
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_4.mp3",
+      "clip": "b5_biscuit_cat_rod",
+      "text": "I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!",
+      "start": 41.112
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_biscuit_cat_magnet",
+      "text": "Biscuit sniffs the magnet. It doesn't stick to cats. Good!",
+      "end": 4.345
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_biscuit_cat_key",
+      "text": "\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then.",
+      "start": 4.345,
+      "end": 9.78
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_biscuit_cat_drawing",
+      "text": "Look, Biscuit, balloons! She likes the red one best. Probably.",
+      "start": 9.78,
+      "end": 14.806
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_biscuit_cat_move",
+      "text": "I can't walk through Biscuit, silly! The way out is the round door.",
+      "start": 14.806,
+      "end": 20.23
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_round_window_hand",
+      "text": "It's stuck shut. Good. It's very wet out there.",
+      "start": 20.23,
+      "end": 24.148
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_round_window_talk",
+      "text": "\"Rain, rain, go away, come again another day!\" ...It isn't going. Rain doesn't know that song.",
+      "start": 24.148,
+      "end": 31.241
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_round_window_key",
+      "text": "Now it's a raindrop key! It sparkles against the glass. Still not a window key.",
+      "start": 31.241,
+      "end": 36.976
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_round_window_magnet",
+      "text": "The window frame is wood. My magnet just slides right off.",
+      "start": 36.976,
+      "end": 40.831
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_round_window_yoyo",
+      "text": "Yo-yo, window, rain... that sounds like a song, not a plan.",
+      "start": 40.831,
+      "end": 45.889
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_5.mp3",
+      "clip": "b5_round_window_drawing",
+      "text": "Rainy-day balloons! If I opened the window they'd float right away.",
+      "start": 45.889
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_armchair_look",
+      "text": "Grandpa's reading chair. It smells like peppermints and old books.",
+      "end": 4.96
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_armchair_move",
+      "text": "I could sit in it... but the door is the way out!",
+      "start": 4.96,
+      "end": 8.853
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_armchair_talk",
+      "text": "\"Hi, chair.\" It's too comfy to answer.",
+      "start": 8.853,
+      "end": 12.308
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_armchair_key",
+      "text": "Hide the key in the cushion... and find it again. Found it! Okay, that was too easy.",
+      "start": 12.308,
+      "end": 18.253
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_armchair_magnet",
+      "text": "Magnet over the cushion... just cookie crumbs. Crumbs aren't metal.",
+      "start": 18.253,
+      "end": 22.791
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_armchair_yoyo",
+      "text": "Up, down, up, down, right off the armrest! Fun, but no clue.",
+      "start": 22.791,
+      "end": 28.233
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_armchair_drawing",
+      "text": "Grandpa will want to see this! But first, his door.",
+      "start": 28.233,
+      "end": 31.955
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_lantern_look",
+      "text": "Grandpa's old lantern. It makes the whole attic glow like honey.",
+      "start": 31.955,
+      "end": 36.868
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_lantern_hand",
+      "text": "Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it.",
+      "start": 36.868,
+      "end": 42.457
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_6.mp3",
+      "clip": "b5_lantern_talk",
+      "text": "\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days.",
+      "start": 42.457
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_lantern_magnet",
+      "text": "Up on my tiptoes, magnet high... The lantern is metal, but my arm isn't long enough!",
+      "end": 7.274
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_lantern_rod",
+      "text": "Fishing for lanterns? Then I imagine Grandpa's face. Nope!",
+      "start": 7.274,
+      "end": 12.263
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_wall_lamp_look",
+      "text": "A little brass lamp on the beam over the door. Grandpa shines it with his hanky.",
+      "start": 12.263,
+      "end": 17.501
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_wall_lamp_hand",
+      "text": "It's up on the beam over the door. Only Grandpa can reach that.",
+      "start": 17.501,
+      "end": 21.659
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_wall_lamp_talk",
+      "text": "\"Hi, little lamp.\" No answer. Lamps are shy.",
+      "start": 21.659,
+      "end": 25.723
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_wall_lamp_magnet",
+      "text": "Magnet up, arm up, tiptoes up... and the lamp is still a whole Grandpa too high.",
+      "start": 25.723,
+      "end": 33.21
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_wall_lamp_rod",
+      "text": "Ting! The magnet taps the lamp. It goes on being a lamp.",
+      "start": 33.21,
+      "end": 38.113
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_wall_lamp_key",
+      "text": "The little lamp makes my key shine gold. Pretty! But there's nothing up there to unlock.",
+      "start": 38.113,
+      "end": 44.107
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_7.mp3",
+      "clip": "b5_wall_lamp_yoyo",
+      "text": "The lamp is right over the door. One wobbly yo-yo and... no. Not today, yo-yo.",
+      "start": 44.107
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_8.mp3",
+      "clip": "b5_wall_lamp_drawing",
+      "text": "In the lamplight the yellow balloon almost disappears. I'd better remember it's there!",
+      "end": 5.529
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_8.mp3",
+      "clip": "b5_balloon_drawing_drawing",
+      "text": "Pin it back? Nuh-uh. This drawing is coming to the door with me.",
+      "start": 5.529,
+      "end": 10.08
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_8.mp3",
+      "clip": "b5_teddy_bear_drawing",
+      "text": "Look, Mr. Buttons, Grandpa's balloons! His button eye looks very impressed.",
+      "start": 10.08,
+      "end": 15.383
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_8.mp3",
+      "clip": "b5_toy_boat_drawing",
+      "text": "I hold the drawing up like a sail. Full speed ahead, captain! To the round door!",
+      "start": 15.383,
+      "end": 20.756
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_8.mp3",
+      "clip": "b5_lock",
+      "text": "Hmm... Grandpa's balloons, left to right. The first one is...",
+      "start": 20.756
     }
   ],
   "_note2": "Round 11: drawing_unpin_head, drawing_take_along and drawing_thanks are cut (start/end) from existing takes, no new recording: the short take of the drawing after a Look, and her thanks without the repeat about the lid.",
-  "_note3": "Round 11 item answers (Dec 5 2026): shelf_key, light_key, light_yoyo, window_rod, armchair_rod, shelf_drawing and light_drawing, Aspyn, Eleven v4, one take each with a performance tag ([thoughtful], [matter-of-fact], [mischievous], [playful], [excited, then ...], [proud], [wondering]); ElevenLabs flow 4Kte05dtqETafiiaTNY7."
+  "_note3": "Round 11 item answers (Dec 5 2026): shelf_key, light_key, light_yoyo, window_rod, armchair_rod, shelf_drawing and light_drawing, Aspyn, Eleven v4, one take each with a performance tag ([thoughtful], [matter-of-fact], [mischievous], [playful], [excited, then ...], [proud], [wondering]); ElevenLabs flow 4Kte05dtqETafiiaTNY7.",
+  "_note4": "Batch b5 (Dec 10 2026): every line left silent, and the two Pepper lines re-recorded for the nose strap the yo-yo hangs on (rocking_horse_1n, rocking_horse_2n). Tilly: Aspyn (qrcHUXM58k6UZG4mHyR0); Grandpa: Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), warm and a little raspy, calling up the stairs (fx: the distance). Eleven v4, one generation each, never retried: Tilly's lines in nine takes of five to ten lines (audio/voice/source/b5/tilly_take_N.mp3), each with its cue in brackets (scripts/runbook.json's cues) and a [pause] between lines, cut apart at the takes' word timings snapped to the silence between lines (start/end); Grandpa's kettle line alone, his other five in one take. About 4,040 credits."
 }
