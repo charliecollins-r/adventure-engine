@@ -1436,7 +1436,7 @@ WIN_LINE = ("I walked out of the Hole at Blackmarsh Supermax through a 1911 stea
             " for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.")
 # VOICES (exact line text -> clip) is loaded at the top: spoken choices need it
 WIN_HEAD, WIN_TAIL = WIN_LINE.split(" Preacher won")   # the spoken line names him Preacher; the card, as the player knew him
-def win_card():
+def win_card(king=False):
     """The ending's card is about people, not points (the panel's round 8): Preacher is Abel Tate to a player who
     thanked him by name, Danny's letter if it went, and Shoes's radio either way (the score badge keeps the points).
     One game_over: the card's later parts are its epilogue, each where its condition holds. The voice is on the part
@@ -1449,7 +1449,8 @@ def win_card():
         {"when": [F("thanks_passed")], "text": "In the chow hall, Tank never got Preacher's answer. He already knew."},
         {"when": [F("radio_returned")], "text": "On D-tier, a tinny saxophone played Shoes through the night shift."},
         {"when": [NF("radio_returned")], "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."},
-    ], **({"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
+    ], **({"image": "backgrounds/ending_marsh_card_king.webp"} if king and have("backgrounds/ending_marsh_card_king.webp") else
+          {"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
           {"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {}))}
 
 LINE_OUT = M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.")
@@ -1468,9 +1469,10 @@ def in_turn(lines, last):
     return SEQ(*beats, in_view=False)
 KING_UP = [SF("king_up"), PLAY_ANIM("gus_king")] if MARSH else []
 WIN_END = [win_card()]
+WIN_END_KING = [win_card(king=True)]   # the card's picture as the ending leaves him: the king held high (build_marsh.py)
 LINES_AFTER = [IF([HAS("white_king")],
-                  [IF([F("letter_sent")], [in_turn([KING_UP + [KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END)],
-                                          [in_turn([KING_UP + [KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END)])],
+                  [IF([F("letter_sent")], [in_turn([KING_UP + [KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END_KING)],
+                                          [in_turn([KING_UP + [KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END_KING)])],
                   [IF([F("letter_sent")], [in_turn([LETTER_LINE, SIREN_LINE], WIN_END)],
                                           [in_turn([BROTHER_LINE, SIREN_LINE], WIN_END)])])]
 # the drone's loop around him (bottom centre, 960x720): out left, over his head, round the right and back, dipping low

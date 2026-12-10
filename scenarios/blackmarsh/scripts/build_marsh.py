@@ -16,6 +16,7 @@ first one, in git history as ending_marsh_raw_v1.webp), so the people in it are 
                             build_props.py) without the sock it carried into the yard.
   backgrounds/ending_marsh_card.webp   the win card's picture: the marsh with Gus (arms down) and the drone pasted at their
                             places in the game, on the marsh's own 5x cells (each sprite pixel drawn 4x4, as in the game).
+  backgrounds/ending_marsh_card_king.webp   the same with the king held high (the card when he carried the king out).
 Run from the scenario folder, after build_backgrounds.py and build_props.py. Prints the sprite fields for the generator.
 """
 import numpy as np
@@ -116,7 +117,13 @@ if __name__ == '__main__':
         big = np.repeat(np.repeat(f, 4, 0), 4, 1)
         x0 = int(round(bx * 2 - big.shape[1] / 2)); y0 = int(round(by * 1.5)) - big.shape[0]
         B.paste(card, big, x0, y0)
-    put(cells[0], gx, GUS_AT[1])
-    put(drones[0], *DRONE_AT)
-    Image.fromarray(card[..., :3]).save('backgrounds/ending_marsh_card.webp', lossless=True)
-    print('wrote backgrounds/ending_marsh_card.webp')
+    marsh = card.copy()
+    # two cards (the panel's round 12: the card showed him arms down after he held the king up): arms down for a
+    # player who left the king behind, the king held high (the sheet's last frame, as the ending holds it) for one
+    # who carried it out
+    for frame, name in ((cells[0], 'ending_marsh_card'), (cells[-1], 'ending_marsh_card_king')):
+        card = marsh.copy()
+        put(frame, gx, GUS_AT[1])
+        put(drones[0], *DRONE_AT)
+        Image.fromarray(card[..., :3]).save(f'backgrounds/{name}.webp', lossless=True)
+        print(f'wrote backgrounds/{name}.webp')
