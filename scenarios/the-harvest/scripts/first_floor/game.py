@@ -655,7 +655,7 @@ LOCALE = "en-GB"
 def card_stats(s):
     """The adventure card's numbers, counted from the built scenario (never typed): Act 1's hand-built screens and maze
     screens, its paintings (distinct backgrounds), its voiced lines (distinct words with a clip), its ways to die
-    (distinct death titles) and its points (setting.max_score). Returns (rooms, made_stats)."""
+    (distinct death titles) and its points (setting.max_score). Returns (rooms, made_stats, made_note)."""
     def deep(n, out):
         if isinstance(n, dict):
             out.append(n)
@@ -688,8 +688,12 @@ def card_stats(s):
         {"n": str(len(hand)), "label": "hand-built screens"},
         {"n": str(len(views) - len(hand)), "label": "screens in a generated maze"},
         {"n": str(len(paintings)), "label": "paintings"},
-        {"n": str(said), "label": f"voiced lines (about 1 in {round(len(voiced) / said)})" if said else "voiced lines"},
+        {"n": str(said), "label": "lines voiced so far"},
         {"n": str(len(deaths)), "label": "ways to die"},
         {"n": str(s['setting'].get('max_score', 0)), "label": "points to earn"},
     ]
-    return f"{len(hand)} + a vent maze", stats
+    # the About panel's words, in the same hand as the other two showcases' ("a person"), with the counted screens
+    note = (f"Act 1 of a horror adventure in the Sierra mould: {len(hand)} screens on and around the ship and a vent maze "
+            f"of {len(views) - len(hand)} more, with more acts to come. A person chose the story, made and picked every "
+            "picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.")
+    return f"{len(hand)} + a vent maze", stats, note

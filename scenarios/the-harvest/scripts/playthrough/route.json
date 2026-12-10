@@ -4,6 +4,10 @@
   "text": "The Harvest's first floor, from the wake-up in the Stasis Hold to the ventilation shaft (the spacewalk prologue and the vent maze are not in it). The shortest routes of the three proven legs (tools/softlock-search.mjs --emit-route), joined; route-check.mjs replays it in CI."
  },
  {
+  "do": "start",
+  "opening": "skip"
+ },
+ {
   "do": "note",
   "text": "Across the gap: the hook, the strap, the grappling line"
  },

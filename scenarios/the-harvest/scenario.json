@@ -52,7 +52,7 @@
     "play_time": "2–4 hours (Act 1)",
     "rooms": "20 + a vent maze",
     "made_stats_title": "By the numbers",
-    "made_note": "A horror adventure in the Sierra mould: Act 1 is playable today, a hand-built deck and a generated vent maze, with more acts planned. A human chose the story, made and picked the pictures with Gemini, chose the voices and played it through.",
+    "made_note": "Act 1 of a horror adventure in the Sierra mould: 20 screens on and around the ship and a vent maze of 180 more, with more acts to come. A person chose the story, made and picked every picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.",
     "made_stats": [
       {
         "n": "20",
@@ -68,7 +68,7 @@
       },
       {
         "n": "172",
-        "label": "voiced lines (about 1 in 5)"
+        "label": "lines voiced so far"
       },
       {
         "n": "13",

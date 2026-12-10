@@ -96,7 +96,7 @@ def build(s):
     report['setting'] = game(s)
     # the card's numbers, counted from the file as built (the maze's views are the last build's: make.py's idempotence
     # run builds twice, so a maze change shows up there)
-    s['metadata']['rooms'], s['metadata']['made_stats'] = FF.game.card_stats(s)
+    s['metadata']['rooms'], s['metadata']['made_stats'], s['metadata']['made_note'] = FF.game.card_stats(s)
     # every object a declared view lists must be declared (or be someone else's on purpose)
     declared = {o['id'] for o in FF.OBJECTS}
     have = {o['id'] for o in s['objects']}
