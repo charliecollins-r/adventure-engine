@@ -777,7 +777,7 @@ if (showcase) {
   const nohint = scopeViews.filter((v) => !v.back_label && (v.objects || []).length >= 3 && !(v.hints || []).length).map((v) => v.id);
   if (nohint.length) warnings.push(`showcase: ${nohint.length} room(s) with no hints: ${nohint.slice(0, 5).join(', ')}${nohint.length > 5 ? ', …' : ''}`);
   const scores = new Map();
-  for (const e of deepTypes(effectLists.map(([l]) => l).flat())) if (e.type === 'add_score' && e.id) scores.set(e.id, e.points || 0);
+  for (const e of deepTypes(effectLists.map(([l]) => l).flat())) if (e.type === 'add_score' && e.id && e.bonus !== true) scores.set(e.id, e.points || 0);   // bonus points are apart from max_score
   const total = [...scores.values()].reduce((a, b) => a + b, 0);
   if (scores.size && st.max_score !== total && !prefix) warnings.push(`showcase: setting.max_score is ${st.max_score ?? 'unset'}, but the points on offer (add_score, counted once per id) add up to ${total}`);
   const card = ['tagline', 'difficulty_rating', 'play_time', 'cover', 'credits'].filter((k) => md[k] == null || md[k] === '');

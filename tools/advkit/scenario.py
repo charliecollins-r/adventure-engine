@@ -106,9 +106,13 @@ def VIEW(view_id, at=None, **kw):
     d.update(kw)
     return d
 
-def SCORE(score_id, points):
-    """add_score: counted once per id, so a repeatable action can't farm points."""
-    return {"type": "add_score", "id": score_id, "points": points}
+def SCORE(score_id, points, bonus=False):
+    """add_score: counted once per id, so a repeatable action can't farm points. bonus=True: bonus points (an extra
+    off the main path), counted apart from the score and setting.max_score (setting.max_bonus, bonus_format)."""
+    d = {"type": "add_score", "id": score_id, "points": points}
+    if bonus:
+        d["bonus"] = True
+    return d
 
 def DELAY(seconds, effects, **kw):
     """delay_then: run `effects` after `seconds` (a death after a fall). kw: chain=True (cancelled by a room change).
@@ -844,12 +848,13 @@ def pocket(id, name, desc, icon, look, folder="items"):
     """An item with its own art at <folder>/<id>.png and a built-in `icon` as the fallback."""
     return item(id, name, desc, look, icon=icon, icon_file=f"{folder}/{id}.png")
 
-def score_total(scenario):
-    """The points on offer: every add_score id once (a score given in two places counts once, like the engine)."""
+def score_total(scenario, bonus=False):
+    """The points on offer: every add_score id once (a score given in two places counts once, like the engine).
+    bonus=True: the bonus points instead (add_score with `bonus: true`, never part of max_score)."""
     found = {}
     def walk(node):
         if isinstance(node, dict):
-            if node.get("type") == "add_score":
+            if node.get("type") == "add_score" and bool(node.get("bonus") is True) == bonus:
                 found[node["id"]] = node["points"]
             for v in node.values():
                 walk(v)
@@ -860,10 +865,14 @@ def score_total(scenario):
     return sum(found.values())
 
 def check_score(scenario):
-    """Raise unless setting.max_score is exactly the points on offer (the win card's "n of N" must be reachable)."""
+    """Raise unless setting.max_score is exactly the points on offer (the win card's "n of N" must be reachable), and
+    setting.max_bonus, when set or when there are bonus points, exactly the bonus points on offer."""
     total, said = score_total(scenario), scenario.get("setting", {}).get("max_score")
     if said != total:
         raise AssertionError(f"max_score {said} != the points on offer, {total}")
+    extra, said_extra = score_total(scenario, bonus=True), scenario.get("setting", {}).get("max_bonus")
+    if (extra or said_extra is not None) and said_extra != extra:
+        raise AssertionError(f"max_bonus {said_extra} != the bonus points on offer, {extra}")
     return total
 
 def check_views(scenario):

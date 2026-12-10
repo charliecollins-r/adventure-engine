@@ -89,7 +89,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
     row(when.some((c) => c?.type === 'has_item' || c?.type === 'flag_is'), `Keypad ${w.id} shows its reference once the hero holds the clue (reference.when)`, 'set reference.when: [{type: "has_item", item: <the clue>}]');
   }
   const scores = new Map();
-  for (const e of effects) if (e.type === 'add_score' && e.id) scores.set(e.id, e.points || 0);
+  for (const e of effects) if (e.type === 'add_score' && e.id && e.bonus !== true) scores.set(e.id, e.points || 0);   // bonus points are apart from max_score
   const total = [...scores.values()].reduce((a, b) => a + b, 0);
   if (!prefix) row(total > 0 && st.max_score === total, 'Points for each step (add_score with ids, about 20 in a one-room game; setting.max_score equal to their sum)', `the points on offer add up to ${total}, setting.max_score is ${st.max_score ?? 'unset'}`);
 

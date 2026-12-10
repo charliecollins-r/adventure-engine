@@ -175,6 +175,14 @@ class ShowcaseConventions(unittest.TestCase):
         scn["setting"]["max_score"] = 8
         with self.assertRaises(AssertionError):
             check_score(scn)
+        # bonus points (an extra off the main path) are apart from max_score, and must match max_bonus
+        scn["setting"]["max_score"] = 5
+        scn["objects"][1]["interactions"].append(I("talk", [SCORE("giggle", 1, bonus=True)]))
+        with self.assertRaises(AssertionError):
+            check_score(scn)
+        scn["setting"]["max_bonus"] = 1
+        self.assertEqual(check_score(scn), 5)
+        self.assertEqual(score_total(scn, bonus=True), 1)
         scn["objects"].append({"id": "c", "interactions": []})
         with self.assertRaises(AssertionError):
             check_views(scn)

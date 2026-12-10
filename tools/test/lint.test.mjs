@@ -786,6 +786,7 @@ test('validator: a sprite sheet that does not match its declared frames is an er
 test('passwords: codes that can be typed and told apart, a state each, shown to the player (errors and warnings)', async () => {
   const pw = await import('../lint/passwords.mjs');
   const sc = clone(BASE);
+  sc.metadata.estimated_minutes = 60;   // a game longer than a sitting (a short one needs no codes)
   // a shortcut but no passwords: a warning to give players codes
   sc.setting.dev_skip = [{ label: 'Skip: yard', effects: [{ type: 'set_flag', flag: 'out', value: 'true' }, { type: 'message', text: 'Skipped (testing only)' }, ...go('yard')] }];
   assert.ok(has(pw.check(sc), /1 setting.dev_skip milestone\(s\) but no setting.passwords/), pw.check(sc).join('\n'));
@@ -818,6 +819,27 @@ test('passwords: codes that can be typed and told apart, a state each, shown to 
   assert.ok(has(e, /"yard": no "title"/), e.join('\n'));
   // the lint pass runs the warnings
   assert.ok(has(lint(sc), /passwords: /));
+});
+
+test('passwords: a short or young-audience game needs none; a reveal mid-moment is warned about', async () => {
+  const pw = await import('../lint/passwords.mjs');
+  const sc = clone(BASE);
+  sc.setting.dev_skip = [{ label: 'Skip: yard', effects: [{ type: 'set_flag', flag: 'out', value: 'true' }, ...go('yard')] }];
+  sc.metadata = { ...(sc.metadata || {}), audience: 'young' };
+  assert.ok(!has(pw.check(sc), /no setting.passwords/), pw.check(sc).join('\n'));
+  sc.metadata = { ...sc.metadata, audience: 'all', estimated_minutes: 10 };
+  assert.ok(!has(pw.check(sc), /no setting.passwords/));
+  sc.metadata.estimated_minutes = 45;
+  assert.ok(has(pw.check(sc), /no setting.passwords/));
+  // the flag that reveals the code set beside the pose that stages the moment: warned
+  const obj = sc.objects[0];
+  obj.interactions = [{ verb: 'hand', when: [], then: [{ type: 'play_pose', object: 'kneel', seconds: 2 }, { type: 'set_flag', flag: 'caught', value: 'true' }] }];
+  sc.setting.passwords = [{ id: 'caught', title: 'Caught it', code: 'CAUGHT', effects: go('yard'), reveal_when: [{ type: 'flag_is', flag: 'caught' }] }];
+  assert.ok(has(pw.check(sc), /1 reveal\(s\) in the middle of a staged moment.*caught \(door_a hand: set_flag caught beside a play_pose\)/), pw.check(sc).join('\n'));
+  // in the pose's then (after the moment) it is fine, and so is a flag beside a single line
+  obj.interactions = [{ verb: 'hand', when: [], then: [{ type: 'play_pose', object: 'kneel', seconds: 2, then: [{ type: 'set_flag', flag: 'caught', value: 'true' }] }] },
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'Got it.', voice: 'a.mp3' }, { type: 'set_flag', flag: 'caught', value: 'true' }] }];
+  assert.ok(!has(pw.check(sc), /middle of a staged moment/), pw.check(sc).join('\n'));
 });
 
 test('passwords: the validator checks their references and fails on a bad code', () => {
