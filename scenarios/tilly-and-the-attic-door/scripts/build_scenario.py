@@ -780,34 +780,33 @@ metadata = {
     "estimated_minutes": 10,
     # what makes it distinct (SCENARIO_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
     "tags": ["theme: for kids", "theme: one-room escape", "feature: colour-code lock", "style: painterly",
-             "feature: poses", "theme: no deaths", "style: voiced hero"],
+             "feature: poses", "theme: no deaths", "style: fully voiced"],
     "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
     # the Community card: keep these honest
     "made_by": "an AI agent, with some human love",
     "rooms": 1,
-    "made_note": "Made by an AI agent, with some human love. An AI agent built the playable game from one sentence in about two minutes. Tilly was our first "
-                 "test, so a person helped polish it over several rounds: feedback on poses and timing, the Gemini "
-                 "pictures, her two poses and the two songs. "
-                 "Everything else, including the build scripts, was written by agents. Her voice used under 10,000 "
-                 "ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
+    "made_note": "Tilly began as one sentence, given to an AI agent (the prompt is below), which built a rough playable "
+                 "draft from it. A person then shaped it over many rounds: notes on every pose and pause, the pictures "
+                 "made in Gemini, her two poses, the two songs, and choosing the voices for Tilly and Grandpa. Agents "
+                 "wrote the script and the build scripts and tested every change.",
     "cover": "covers/cover.webp",
     # the cover come alive on hover: filmed live by `node tools/cover-video.mjs scenarios/tilly-and-the-attic-door --width 800`
     # (800 px keeps the package under its 10 MB budget)
     "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],
-    # human time: an estimate from the git history (24 pictures delivered over about 4 sittings, ~5 min each, plus
-    # about 8 feedback rounds); the voice credits are the ones logged per batch in CLAUDE.md (~4,200)
+    "made_stats_title": "By the numbers",
+    # "VOICED" is counted from the built scenario at the end (every line with a take, as voice.py --report counts them)
     "made_stats": [
-        {"n": "1", "label": "prompt to a playable game"},
-        {"n": "~2 min", "label": "for a first playable draft"},
-        {"n": "~2–4 h", "label": "of a person's time, est. (pictures and feedback)"},
-        {"n": "24", "label": "free Gemini pictures, made by a person"},
-        {"n": "<10k", "label": "ElevenLabs credits for her voice (about a free month's worth)"},
-        {"n": "2 + 2", "label": "poses and songs, made by a person"},
+        {"n": "1", "label": "attic, one round door"},
+        {"n": "VOICED", "label": "lines, every one voiced"},
+        {"n": "2", "label": "voices: Tilly and Grandpa"},
+        {"n": "24", "label": "pictures a person made in Gemini"},
+        {"n": "2", "label": "songs made for it"},
+        {"n": str(len(GIGGLES)), "label": "secret giggles to find"},
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: \"Attic Door Adventure\" and \"The "
+    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the licence. Music: \"Attic Door Adventure\" and \"The "
                "Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. "
                "Footsteps and the other effects: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a "
@@ -1002,6 +1001,14 @@ check_views(scenario)      # every object in its view
 
 # Lines recorded after their text was written get their clips by exact text (VOICES, read at the top)
 voicekit.attach(scenario, VOICES, keys=(("text", "voice"), ("nudge", "nudge_voice")))
+# the card's voiced lines, counted from the game (voice.py --report's count), so the number can't go stale; the label
+# says "every one voiced" only while no line is silent
+_vr = voicekit.report(scenario, VOICES)
+for _st in metadata["made_stats"]:
+    if _st["n"] == "VOICED":
+        _st["n"] = str(_vr["voiced"])
+        if _vr["unvoiced"]:
+            _st["label"] = f"lines voiced (of {_vr['voiced'] + _vr['unvoiced']})"
 
 write_json(scenario, OUT)
 print(f"wrote {OUT}: {len(objects)} objects, {len(items)} items, {len(scenario['views'])} views")
