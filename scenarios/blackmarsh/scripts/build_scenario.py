@@ -488,8 +488,14 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     *SAW_THE_DOOR,
 ], walk_to=AT_DOOR))
 
+# The window's Look says who is in it: whoever's face is shown now (object_visible), first match; with no face in it,
+# the plain tier. Shoes's face goes away whenever a guard takes the glass (at_window, kroll_at_window, bribe, the yard
+# call) and stays away for the morning, so his Look is never time alone. Faces have no close-up (closeup_on_look).
 add(obj("door_window", "Door Window", "A narrow pane of wired glass.", 816, 141, 34, 159, [
-    I("look", [M("Through the wired glass: Shoes, grinning, with his cart."), M("\"Morning, D-14!\"", speaker="Shoes")], [MORNING, NOT_OUT]),
+    I("look", M("Kroll's face hangs in the dark glass, lit from below by his own flashlight."), [SHOWN("kroll_face")]),
+    I("look", M("Kroll, at the glass. He looks at me the way he looks at a spill on the tier."), [SHOWN("kroll_day_face")]),
+    I("look", M("Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me."), [SHOWN("dunleavy_face")]),
+    I("look", [M("Through the wired glass: Shoes, grinning, with his cart."), M("\"Morning, D-14!\"", speaker="Shoes")], [MORNING, NOT_OUT, SHOWN("shoes_face")]),
     I("look", M("Through the wired glass: a strip of tier, a mop bucket, a CO's back going away. The world, in a slot."), [INV("cell")]),
     I("look", M("The tier is dark except for the night lamp. Every hour the count goes by: a flashlight in the window, a grunt, gone.")),
     I("hand", M("Wired glass. You could hit it with a chair for a week. You'd need a week, and a chair.")),
@@ -536,7 +542,7 @@ add(obj("food_slot", "Food Slot", "A steel flap at waist height.", 807, 339, 51,
     *DOOR_HOURS,
     I("hand", M("Shut and locked from the outside. It opens when they want it to.")),
     I("talk", M("I put my mouth to the slot. \"Hello?\" It smells of oatmeal and despair.")),
-    I("use_item", shoes_return(), [MORNING, NOT_OUT], item="fixed_radio"),
+    I("use_item", shoes_return(), [MORNING, NOT_OUT, SHOWN("shoes_face")], item="fixed_radio"),   # only while he's at the glass
     I("use_item", M("Shoes is the man to give that to, and he only comes by with breakfast."), item="fixed_radio"),
     *copy.deepcopy(SAW_THE_DOOR),
 ], walk_to=AT_DOOR))
@@ -1874,8 +1880,8 @@ add(obj("dunleavy_waiting_body", "Dunleavy", "Dunleavy, through the food slot.",
 # the rest of the door takes the payment too, first; while only Shoes is there it says so (not "nobody's there")
 def _shoes_not_dunleavy(item):
     return [I("use_item", M("That's Shoes at the slot, not Dunleavy. Dunleavy's business waits for a yard-day morning, when he works the door."),
-              [MORNING, NOT_OUT, F("knows_debt")], item=item),
-            I("use_item", M("That's Shoes at the slot. He's the one paying me in stamps, not the other way round."), [MORNING, NOT_OUT], item=item)]
+              [MORNING, NOT_OUT, SHOWN("shoes_face"), F("knows_debt")], item=item),
+            I("use_item", M("That's Shoes at the slot. He's the one paying me in stamps, not the other way round."), [MORNING, NOT_OUT, SHOWN("shoes_face")], item=item)]
 NOT_SHOES = [I("use_item", M("Shoes's radio goes back to Shoes, and it's Dunleavy at the glass this morning. Shoes comes by tomorrow."), PAY_DUE, item=x)
              for x in ("fixed_radio",)]
 for _oid in ("door_window", "food_slot", "tray", "shoes_face"):
@@ -1896,6 +1902,8 @@ def closeup_on_look(oid, pic_name, skip_when=None):
     for inter in next(o for o in objects if o["id"] == oid)["interactions"]:
         if inter["verb"] != "look" or (skip_when and skip_when in inter.get("when", [])):
             continue
+        if any(c.get("type") == "object_visible" for c in inter.get("when", [])):
+            continue   # a face in the glass: the words are about the face, not the empty tier behind it
         light = "day" if any(c.get("view") == "cell" for c in inter.get("when", [])) else "night"
         pic = pics.get(light)   # never the day picture at night: the words would contradict it
         if pic:

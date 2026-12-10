@@ -15264,6 +15264,10 @@
               "value": "true"
             },
             {
+              "type": "object_visible",
+              "object": "shoes_face"
+            },
+            {
               "type": "flag_is",
               "flag": "knows_debt",
               "value": "true"
@@ -15290,6 +15294,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -15313,6 +15321,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             },
             {
               "type": "flag_is",
@@ -15341,6 +15353,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -15348,6 +15364,51 @@
               "type": "message",
               "text": "That's Shoes at the slot. He's the one paying me in stamps, not the other way round.",
               "voice": "audio/voice/c3_002.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "kroll_face"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kroll's face hangs in the dark glass, lit from below by his own flashlight."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "kroll_day_face"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kroll, at the glass. He looks at me the way he looks at a spill on the tier."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "dunleavy_face"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me."
             }
           ]
         },
@@ -15363,6 +15424,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -15871,6 +15936,10 @@
               "value": "true"
             },
             {
+              "type": "object_visible",
+              "object": "shoes_face"
+            },
+            {
               "type": "flag_is",
               "flag": "knows_debt",
               "value": "true"
@@ -15897,6 +15966,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -15920,6 +15993,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             },
             {
               "type": "flag_is",
@@ -15948,6 +16025,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -17252,6 +17333,10 @@
               "value": "true"
             },
             {
+              "type": "object_visible",
+              "object": "shoes_face"
+            },
+            {
               "type": "flag_is",
               "flag": "knows_debt",
               "value": "true"
@@ -17278,6 +17363,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -17301,6 +17390,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             },
             {
               "type": "flag_is",
@@ -17329,6 +17422,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -18212,6 +18309,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -18829,6 +18930,10 @@
               "value": "true"
             },
             {
+              "type": "object_visible",
+              "object": "shoes_face"
+            },
+            {
               "type": "flag_is",
               "flag": "knows_debt",
               "value": "true"
@@ -18855,6 +18960,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
@@ -18878,6 +18987,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             },
             {
               "type": "flag_is",
@@ -18906,6 +19019,10 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
             }
           ],
           "then": [
