@@ -866,6 +866,8 @@ setting = {
     "score_format": "{score} of {max} stars!",
     "max_bonus": len(GIGGLES),
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
+    # none found: an invitation, never "0 of 6" (round 13's panel)
+    "bonus_none": f"Secret giggles: none yet. There are {['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][len(GIGGLES)]} hiding up here.",
     # round 13: a child didn't find the Items tab; it pulses (with the new thing's picture) every time she gets one,
     # and the first tip says where it is
     "item_tab_pulse": "every",

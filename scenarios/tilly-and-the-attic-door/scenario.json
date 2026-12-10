@@ -153,6 +153,7 @@
     "score_format": "{score} of {max} stars!",
     "max_bonus": 6,
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
+    "bonus_none": "Secret giggles: none yet. There are six hiding up here.",
     "item_tab_pulse": "every",
     "item_tip": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.",
     "subtitle_scale": 1.2,
