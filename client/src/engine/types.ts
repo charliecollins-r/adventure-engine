@@ -5,7 +5,11 @@ export interface Metadata {
   author: string;
   difficulty: string;
   estimated_minutes: number;
-  tags: string[];
+  /** Short tags that say what makes this adventure distinct, shown as small chips on its adventure card (the first
+   *  few; all of them in its About panel) and, later, as its Steam Workshop tags (docs/STEAM_WORKSHOP.md). A tag is a
+   *  few words, with an optional family prefix that picks the chip's colour: "theme: prison break", "feature: day loop",
+   *  "style: VGA pixel art"; a plain tag ("cozy") is fine. At most 10, each 24 characters or fewer after the prefix (tools/lint/tags.mjs). */
+  tags?: string[];
   version: string;
   patterns_used?: string[];
   /** A short credits line shown on the scenario's main-menu card, e.g. "Voices by ElevenLabs (elevenlabs.io)". */
@@ -20,13 +24,14 @@ export interface Metadata {
   tagline?: string;
   /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
   made_note?: string;
-  /** Who made it, shown at the top of its Community card ("Made by an AI agent"; on the showcase "Showcase · by …"). */
+  /** Who made it, kept for the record (every card shows the same maker line). */
   made_by?: string;
   /** Honest numbers shown as a tidy grid in its Community card's "How it was made" block, e.g. [{"n": "118 s", "label": "to build"}]. */
   made_stats?: { n: string; label: string }[];
   /** The heading of that block. Default "How it was made". */
   made_stats_title?: string;
-  /** Marks the engine creator's own showcase: it leads the Community page as a large, highlighted card. */
+  /** Marks one of the Showcase adventures that ship with the engine (The Harvest, Tilly, Blackmarsh): its card wears a
+   *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
   showcase?: boolean;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;

@@ -137,7 +137,7 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
   "author": "scenario-creator-name",
   "difficulty": "medium",
   "estimated_minutes": 10,
-  "tags": ["medical", "suspense", "classic"],
+  "tags": ["theme: gothic horror", "feature: hiding", "style: painterly", "suspense"],
   "version": "1.0"
 }
 ```
@@ -154,17 +154,17 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `audience` | string | no | `"young"` for a game made for young children, `"all"` (the default) otherwise. Read only by the validator, which then errors on any death and on a meter that kills, and warns when `setting.simple_verbs` is off or a conditional hint has no `nudge` (agent guide → Ground Rules → Audience). |
 | `play_time` | string | no | How long a first play takes, as a short range, shown on its adventure card ("5–15 min", "about 2 hours"). Without it the card shows "about `estimated_minutes` min". |
 | `rooms` | number or string | no | How many rooms (`1`, `4`, `"20 + a vent maze"`). Kept for listings; the adventure card's **At a glance** row shows the points to earn (`setting.max_score`) instead. |
-| `made_by` | string | no | Kept for the record. Every card shows the same maker line, "Made by an AI agent with some human love", so all adventures (the showcase, community and Steam Workshop ones) read alike. |
+| `made_by` | string | no | Kept for the record. Every card shows the same maker line, "Made by an AI agent with some human love", so all adventures (the Showcase, community and Steam Workshop ones) read alike. |
 | `made_note` | string | no | A line on how this adventure was made, shown in its card's **About** panel. |
 | `made_stats` | array | no | Honest numbers shown as a tidy grid in the card's **About** panel: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to six, labels short, and count them from the files). |
 | `made_stats_title` | string | no | The block's heading. Default "How it was made" (The Harvest: "By the numbers"). |
-| `showcase` | boolean | no | The engine creator's own showcase adventure: it comes first on the Play an adventure page and its card wears a small **★ Showcase** badge; other cards carry no badge (every card is otherwise the same size and layout). One scenario has it (The Harvest). |
+| `showcase` | boolean | no | One of the **Showcase adventures** that ship with the engine (The Harvest, Tilly and the Attic Door, Blackmarsh Supermax): its card wears a small **★ Showcase** badge and the first one in `scenarios/manifest.json` leads the Play an adventure page; other cards carry no badge (every card is otherwise the same size and layout). |
 | `made_prompt` | string | no | The prompt it was made from, shown on its adventure card as a quote with a **Try this prompt** button, which copies the Build page's agent brief with this idea filled in. |
-| `credits` | string | no | A short credits line, shown in its adventure card's **About** panel and, for the showcase, under the menu's doors ("Voices by ElevenLabs (elevenlabs.io)"). |
+| `credits` | string | no | A short credits line, shown in its adventure card's **About** panel and, for the first Showcase adventure, under the menu's doors ("Voices by ElevenLabs (elevenlabs.io)"). |
 | `tagline` | string | no | A one-line, spoiler-free teaser: the card's two-line brief description (the description can give away too much there). Default: `description`. |
 | `cover` | string | no | The adventure's picture (path in the scenario folder): the 16:9 cover on its card and its small chip on the menu's **Play an adventure** door. A collage of a few rooms with the hero in them sells it best (`tools/advkit/cover.py`; The Harvest's `covers/cover_collage.webp`). Draw each room as the player first sees it, with every sprite that shows (`room_as_played()`): a cover without the pickups gives away which things can be picked up. Default: the first view's background. |
 | `cover_video` | string or string[] | no | The cover come alive: a short, muted, seamless loop with exactly the cover's framing, played over it while the pointer is on the card (or the card has keyboard focus): the sprites animate and the lights flicker as in live play, and the card's slow push-in drifts the camera. A list gives the files in the order to try (`["covers/cover_live.webm", "covers/cover_live.mp4"]`: VP9 first, H.264 for browsers without it). Nothing is downloaded until the first hover; players who prefer reduced motion see the still. Make it with `node tools/cover-video.mjs scenarios/<id>` (it films the cover's own panels in the running game), 4–6 s, 960 px wide, under about 1.5 MB per file. |
-| `menu_audio` | string | no | A looping ambience (path in the scenario folder) for the menu. The menu plays its own title theme; the showcase's `menu_audio` plays only if that theme can't load. Faded in, starts on the first click or key if the browser blocks autoplay, stops when the game starts. Make it a seamless loop. |
+| `menu_audio` | string | no | A looping ambience (path in the scenario folder) for the menu. The menu plays its own title theme; the first Showcase adventure's `menu_audio` plays only if that theme can't load. Faded in, starts on the first click or key if the browser blocks autoplay, stops when the game starts. Make it a seamless loop. |
 | `menu_audio_volume` | number | no | Its volume, 0..1. Default 0.7. |
 | `status` | `"under_construction"` | no | Marks an adventure that is still being built. Its card (every place cards appear) gets a striped amber **Under construction** ribbon on the cover and the `status_note`, its About panel repeats them, and **Play** from the menu first shows a short notice ("Under construction" + the note, **Play anyway** / **Back**; Enter plays, Escape goes back). Direct links (`?play=<id>`) and opened package files start at once. Omit it once the adventure is finished. |
 | `status_note` | string | no | One line on what is playable so far, shown with `status` ("Much of Act 1 is playable; more acts are coming."). Default: "Still being built: some of it may be missing or rough." |
@@ -172,8 +172,27 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `size` | string | no | How big it is in words ("One room", "Act 1 of 5 · 200 screens"), kept for listings. |
 | `generated_by` | string | no | The script that writes this `scenario.json` (`"scripts/build_scenario.py"`). The visual editor's floor save refuses a generated scenario (the next build would wipe the edit), and `tools/new-scenario.mjs --generated` sets it. |
 | `patterns_used` | string[] | no | The [Design Patterns](#design-patterns) the scenario uses, by name; for the record, not read by the engine. |
-| `tags` | string[] | no | Searchable tags for the marketplace. |
+| `tags` | string[] | no | What makes this adventure distinct, as short tags: small chips on its adventure card and, later, its Steam Workshop tags. See [Tags](#tags) below. |
 | `version` | string | no | Scenario version for updates. |
+
+### Tags
+
+`metadata.tags` says, in a few words each, what makes this adventure different from the others: its theme, the engine features it shows off, its look. The adventure card shows the first four as small chips under the tagline (one line, the card keeps its size; the rest show in its **About** panel and in the chip row's tooltip), and they become its Steam Workshop tags ([docs/STEAM_WORKSHOP.md](STEAM_WORKSHOP.md)). Put the most telling ones first.
+
+A tag is a plain string with an optional **family** prefix, which picks the chip's colour (the prefix itself is not shown on the chip):
+
+| Family | Says | Examples |
+|--------|------|----------|
+| `theme:` | What it is about: genre, setting, audience | `"theme: prison break"`, `"theme: sci-fi horror"`, `"theme: for kids"` |
+| `feature:` | Engine features it shows off | `"feature: day loop"`, `"feature: patrols"`, `"feature: playable prologue"` |
+| `style:` | How it looks and sounds | `"style: VGA pixel art"`, `"style: painterly"`, `"style: fully voiced"` |
+| (none) | Anything else | `"cozy"`, `"retro"` |
+
+```json
+"tags": ["theme: prison break", "style: VGA pixel art", "feature: day loop", "feature: hiding", "theme: bribery and kites"]
+```
+
+Keep each tag's words to 24 characters or fewer (the family prefix doesn't count) and the list to 10 or fewer, and name a feature only if the player really meets it. The validator warns on a longer tag, more tags, a tag given twice and an unknown family (`tools/lint/tags.mjs`).
 
 ---
 
