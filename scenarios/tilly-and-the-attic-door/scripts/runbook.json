@@ -42,6 +42,41 @@
    "speaker": "Grandpa"
   },
   {
+   "id": "drawing_round_door",
+   "title": "Grandpa's drawing: make its little door round, like the attic's",
+   "tool": "Gemini, a Nano Banana edit",
+   "why": "The clue of the whole game draws the door as a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and every line says 'Grandpa drew our round door'. A child comparing them (and any skeptic with a screenshot) sees the words and the picture disagree.",
+   "attach": [
+    {
+     "label": "The close-up with the drawing's little door masked in magenta",
+     "path": "backgrounds/edit_masks/chest_closeup_round_door_masked.png",
+     "mask": {
+      "base": "backgrounds/chest_closeup.webp",
+      "boxes": [
+       [
+        652,
+        316,
+        764,
+        428
+       ]
+      ],
+      "grow": 4
+     }
+    },
+    {
+     "label": "The attic painting (the real round door, for its shape)",
+     "path": "backgrounds/attic.webp"
+    },
+    {
+     "label": "The close-up painting as it is (for style)",
+     "path": "backgrounds/chest_closeup.webp"
+    }
+   ],
+   "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
+   "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the item and the big drawing (scripts/build_drawing_item.py, which the keypad shows as its reference) and checks the lid and the keypad in the game.",
+   "done_when": "backgrounds/edit_raw/chest_closeup_round_door.webp"
+  },
+  {
    "id": "empty_lid",
    "title": "Repaint the empty chest lid (where the drawing was)",
    "tool": "Gemini, a Nano Banana edit",

@@ -54,7 +54,33 @@ ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a
 
 **Then:** Drop the five takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).
 
-## 2. A half-open lid frame for the chest opening
+## 2. Grandpa's drawing: make its little door round, like the attic's
+
+The clue of the whole game draws the door as a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and every line says 'Grandpa drew our round door'. A child comparing them (and any skeptic with a screenshot) sees the words and the picture disagree.
+
+**Attach, in this order (Gemini, a Nano Banana edit):**
+
+1. The close-up with the drawing's little door masked in magenta (`backgrounds/edit_masks/chest_closeup_round_door_masked.png`)
+
+   ![The close-up with the drawing's little door masked in magenta](backgrounds/edit_masks/chest_closeup_round_door_masked.png)
+
+2. The attic painting (the real round door, for its shape) (`backgrounds/attic.webp`)
+
+   ![The attic painting (the real round door, for its shape)](backgrounds/attic.webp)
+
+3. The close-up painting as it is (for style) (`backgrounds/chest_closeup.webp`)
+
+   ![The close-up painting as it is (for style)](backgrounds/chest_closeup.webp)
+
+**Prompt (Gemini, a Nano Banana edit):**
+
+```text
+Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.
+```
+
+**Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the item and the big drawing (scripts/build_drawing_item.py, which the keypad shows as its reference) and checks the lid and the keypad in the game.
+
+## 3. A half-open lid frame for the chest opening
 
 The chest pops from shut to fully open in one frame; a lid a third of the way up makes it lift.
 
@@ -76,7 +102,7 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
 
-## 3. Her remaining silent lines, in one batch
+## 4. Her remaining silent lines, in one batch
 
 These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
 
