@@ -994,6 +994,7 @@ The plugin only serves the dev server. A production build has no scenario route 
 ### The editor's save endpoint
 
 A second dev-server plugin (`editorSave` in the same file) answers `POST /__editor/walk-area`: the visual editor's Floor tab saves a view's `walk_area` straight into `scenarios/<id>/scenario.json` (indent 2, `[x, y]` pairs on one line), refreshes the arrival spots into that view and returns the validator's findings. It refuses a generated scenario (`metadata.generated_by`, or a `scripts/build_scenario.py`): the floor belongs in the generator.
+It also answers `POST /__editor/new-scenario` with `{id, title}`: it runs `node tools/new-scenario.mjs <id> --title <title>` (a winnable one-room scenario and its manifest entry) and replies `{ok, id, play: "/?play=<id>", editor: "/editor.html?scenario=<id>"}`; it refuses an id that isn't lowercase letters, digits and hyphens, or a folder that already exists (409). The editor opens the scenario named by `?scenario=`. Both routes exist only on the dev server; a production build has neither.
 
 ---
 

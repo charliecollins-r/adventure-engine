@@ -75,7 +75,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   ├── guide/                ← Symlinks for the in-app reader: ADVENTURE_BUILDER.md, docs/*.md, AGENT_GUIDE.md (the scenario-builder SKILL.md), TOOLS.md (tools/README.md)
 │   │   ├── menu/                 ← Menu paintings (splash.webp, community.webp, build.webp), the title theme (music/, from tools/make-menu-music.py), UI sounds (sfx/, from tools/make-menu-sfx.py), the owner's originals (source/)
 │   │   └── editor.html           ← Standalone visual editor (/editor.html: hotspots, sprites, shadows, Floor tab with save)
-│   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save endpoint
+│   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save and /__editor/new-scenario endpoints
 │   └── package.json
 ├── scenarios/
 │   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
