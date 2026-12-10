@@ -149,7 +149,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 74. [firm] Pin it back in the lid? No way! I need it for the door.
 75. [proud] Look, Mr. Buttons, Grandpa's balloons! His button eye looks very impressed.
 76. [excited, then matter-of-fact] Balloons on a boat! Full sail! ...Okay, back in my Items it goes.
-77. [thinking it through, trailing off] Hmm... I copy the balloons in Grandpa's drawing, right next to the buttons. The first one on the left is...
+77. [thinking it through, trailing off] Hmm... Grandpa's balloons, left to right. The first one is...
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -537,9 +537,9 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "Balloons on a boat! Full sail! ...Okay, back in my Items it goes."
  },
  {
-  "take": "audio/voice/source/r12/hmm_i_copy_the.mp3",
-  "clip": "hmm_i_copy_the",
-  "text": "Hmm... I copy the balloons in Grandpa's drawing, right next to the buttons. The first one on the left is..."
+  "take": "audio/voice/source/r12/hmm_grandpa_s_balloons.mp3",
+  "clip": "hmm_grandpa_s_balloons",
+  "text": "Hmm... Grandpa's balloons, left to right. The first one is..."
  }
 ]
 ```

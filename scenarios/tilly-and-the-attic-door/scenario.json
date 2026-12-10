@@ -4829,7 +4829,7 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "Hmm... I copy the balloons in Grandpa's drawing, right next to the buttons. The first one on the left is..."
+                  "text": "Hmm... Grandpa's balloons, left to right. The first one is..."
                 }
               ],
               "else": [

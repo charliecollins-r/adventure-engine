@@ -286,6 +286,48 @@
   }
  },
  {
+  "name": "13b-password-after-fishing",
+  "effects": [
+   {
+    "type": "set_state",
+    "object": "rocking_horse",
+    "state": "no_yoyo"
+   },
+   {
+    "type": "hide_object",
+    "object": "yoyo_on_horse"
+   },
+   {
+    "type": "set_state",
+    "object": "toy_shelf",
+    "state": "empty"
+   },
+   {
+    "type": "hide_object",
+    "object": "magnet_on_shelf"
+   },
+   {
+    "type": "add_item",
+    "item": "magnet_on_string"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "floor_crack",
+    "verb": "use_item",
+    "item": "magnet_on_string"
+   }
+  ],
+  "wait": 16000,
+  "expect": {
+   "hidden": [
+    "key_glint"
+   ],
+   "heroes": 1
+  }
+ },
+ {
   "name": "14-attic-key-in-hand",
   "effects": [
    {

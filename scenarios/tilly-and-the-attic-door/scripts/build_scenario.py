@@ -631,8 +631,7 @@ color_lock = {
                 IF([NF("lock_tried")],
                    # round 13: with the drawing held, its picture sits beside the keys: the line points at it
                    [IF([F("drawing_seen"), HAS("grandpas_drawing")],
-                       [SAY("Hmm... I copy the balloons in Grandpa's drawing, right next to the buttons. The first one "
-                            "on the left is...")],
+                       [SAY("Hmm... Grandpa's balloons, left to right. The first one is...")],
                     [IF([F("drawing_seen")],
                        [SAY("Hmm... I'll go one balloon at a time, starting on the left!")],
                        [SAY("Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!")])]),
