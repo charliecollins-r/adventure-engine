@@ -49,14 +49,18 @@ export function ratio(a, b) {
 
 const norm = (t) => String(t).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
 
-/** Every spoken line with no voice: messages, end cards (game_over reason) and hints (text and nudge). */
+/** Every spoken line with no voice: messages, end cards (game_over reason, and the reason with each epilogue part) and
+ *  hints (text and nudge). */
 export function unvoicedLines(s) {
   const out = [];
   (function walk(x) {
     if (Array.isArray(x)) { x.forEach(walk); return; }
     if (!x || typeof x !== 'object') return;
     if (x.type === 'message' && typeof x.text === 'string' && !x.voice) out.push(x.text);
-    else if (x.type === 'game_over' && typeof x.reason === 'string' && !x.voice && !(x.epilogue || []).some((p) => p?.voice)) out.push(x.reason);
+    else if (x.type === 'game_over' && typeof x.reason === 'string' && !x.voice && !(x.epilogue || []).some((p) => p?.voice)) {
+      // the card as composed: a take recorded for the reason with one part pairs with it when the card is split
+      out.push(x.reason, ...(x.epilogue || []).filter((p) => typeof p?.text === 'string').map((p) => `${x.reason} ${p.text}`));
+    }
     else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x || 'when' in x)) {
       if (!x.voice) out.push(x.text);
       if (typeof x.nudge === 'string' && !x.nudge_voice) out.push(x.nudge);

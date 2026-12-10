@@ -1053,3 +1053,13 @@ test('repetition: a phrase across many lines and a "Nobody …" opener are tics;
   s.objects.find((o) => o.id === 'lamp').interactions[0].then = [...fold.slice(0, 2), ...fold.slice(2).map((m) => ({ ...m, speaker: 'Shoes' }))];
   assert.deepEqual(rep.find(s).phrases, []);
 });
+
+test('reworded: a take for the reason and one epilogue part pairs with the split card', () => {
+  const s = clone(BASE);
+  s.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [{ type: 'game_over', result: 'win', reason: 'I walked out, and for once,',
+    epilogue: [{ when: [{ type: 'flag_is', flag: 'abel' }], text: 'Abel won something.' }, { text: 'Preacher won something.' }] }] }];
+  assert.ok(reworded.unvoicedLines(s).includes('I walked out, and for once, Preacher won something.'));
+  const p = reworded.pairs(s, { 'I walked out, and for once, Preacher won something.': 'audio/voice/win.mp3' }, ['audio/voice/win.mp3']);
+  assert.equal(p.length, 1);
+  assert.equal(p[0].now, 'I walked out, and for once, Preacher won something.');
+});

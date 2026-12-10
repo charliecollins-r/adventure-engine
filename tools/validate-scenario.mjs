@@ -631,6 +631,16 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
         line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
         // a part's own voice reads the reason with that part (the card's voice when the game_over has none)
         for (const p of x.epilogue || []) if (p && p.voice) line(`${x.reason} ${p.text}`, p.voice, `${c} epilogue`, true);
+        // the card's own voice reads a part that shows only sometimes: on the other cards it says words that aren't
+        // there (Blackmarsh's win take said "Preacher won" to a player who called him Abel)
+        if (x.voice && byClip.has(x.voice)) for (const p of x.epilogue || []) {
+          if (!p || !(p.when || []).length || p.voice) continue;
+          if (byClip.get(x.voice).some((t) => norm(t).startsWith(norm(`${x.reason} ${p.text}`))))
+          {
+            const w = `voice reads a part that shows only sometimes: ${c}: ${x.voice} reads "${String(p.text).slice(0, 40)}", an epilogue part with a "when", so the other cards hear words they don't show. Put the voice on that part (game_over.epilogue[].voice) and record a take for each other variant`;
+            if (!warnings.includes(w)) warnings.push(w);
+          }
+        }
       }
       else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x)) { line(x.text, x.voice, `${c} hint`); line(x.nudge, x.nudge_voice, `${c} hint nudge`); }
       for (const [k, v] of Object.entries(x)) if (!(x.type === 'game_over' && k === 'epilogue')) walk(v, c);
