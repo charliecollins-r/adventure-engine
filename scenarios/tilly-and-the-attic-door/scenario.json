@@ -64,6 +64,12 @@
       "clues": {
         "color_lock": "drawing_seen=true"
       },
+      "accept": {
+        "voice-unattached": {
+          "count": 2,
+          "why": "the win card (twice in the file) is voiced through its epilogue parts"
+        }
+      },
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
@@ -1275,29 +1281,8 @@
                   "result": "win",
                   "title": "Hooray, Tilly!",
                   "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
-                  "voice": "audio/voice/win_cocoa.mp3",
                   "image": "closeups/win_cocoa.webp",
                   "epilogue": [
-                    {
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "raisin_eaten",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
-                    },
-                    {
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "raisin_eaten",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "Biscuit gets her own chair."
-                    },
                     {
                       "when": [
                         {
@@ -1306,7 +1291,30 @@
                           "value": "true"
                         }
                       ],
-                      "text": "And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
+                      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+                      "voice": "audio/voice/win_cocoa_note.mp3"
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "raisin_eaten",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!",
+                      "voice": "audio/voice/win_cocoa.mp3"
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "raisin_eaten",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "Biscuit gets her own chair.",
+                      "voice": "audio/voice/win_cocoa.mp3"
                     }
                   ]
                 }
@@ -1387,29 +1395,8 @@
                   "result": "win",
                   "title": "Hooray, Tilly!",
                   "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
-                  "voice": "audio/voice/win_cocoa.mp3",
                   "image": "closeups/win_cocoa.webp",
                   "epilogue": [
-                    {
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "raisin_eaten",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
-                    },
-                    {
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "raisin_eaten",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "Biscuit gets her own chair."
-                    },
                     {
                       "when": [
                         {
@@ -1418,7 +1405,30 @@
                           "value": "true"
                         }
                       ],
-                      "text": "And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
+                      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+                      "voice": "audio/voice/win_cocoa_note.mp3"
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "raisin_eaten",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!",
+                      "voice": "audio/voice/win_cocoa.mp3"
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "raisin_eaten",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "Biscuit gets her own chair.",
+                      "voice": "audio/voice/win_cocoa.mp3"
                     }
                   ]
                 }
@@ -2065,6 +2075,16 @@
               "type": "message",
               "text": "\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.",
               "voice": "audio/voice/rocking_horse_3.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3.9,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/rocker_nod.mp3"
+                }
+              ]
             }
           ]
         },
@@ -2951,6 +2971,25 @@
               "type": "message",
               "text": "Biscuit sniffs the magnet. It doesn't stick to cats. Good!",
               "voice": "audio/voice/b5_biscuit_cat_magnet.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.5,
+              "effects": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "biscuit_peek",
+                      "seconds": 3.0
+                    }
+                  ],
+                  "instead_of": [
+                    "biscuit_loaf"
+                  ],
+                  "hide_player": false
+                }
+              ]
             }
           ]
         },

@@ -142,12 +142,19 @@ NOTE = "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
 # The card remembers the game (game_over.epilogue, parts by condition). Round 14: a child who ate the raisin checks
 # the cookies in the painting (chocolate chips) first; a player who never turned Grandpa's drawing over still gets his
 # note, under her words; one who read it on the back of the drawing doesn't get it twice.
-WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT, voice=V("win_cocoa"),
+# Round 15: the card is voiced as it reads. It plays one file, chosen from its parts (the first shown part with a
+# voice; game_over has none of its own): with the note on the card, her win line joined to her own reading of the
+# note (win_cocoa_note: master_audio.py joins win_cocoa and the note cut from the take that reads the back of the
+# drawing); without it, the win line alone. The note comes straight after her line, as she reads it; the one short
+# line about the raisin or Biscuit's chair is last, a caption under the painting.
+NOTE_SAID = f"{NOTE} ...He knew I'd do it!"
+WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT,
                image="closeups/win_cocoa.webp",   # the owner's painting (build_win_cocoa.py)
                # one short line after her words, never two: the raisin callback takes the chair's place
-               epilogue=[{"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"},
-                         {"when": [NF("raisin_eaten")], "text": "Biscuit gets her own chair."},
-                         {"when": [NF("drawing_turned")], "text": f"And on the back of his drawing: {NOTE}"}])
+               epilogue=[{"when": [NF("drawing_turned")], "text": NOTE_SAID, "voice": V("win_cocoa_note")},
+                         {"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!",
+                          "voice": V("win_cocoa")},
+                         {"when": [NF("raisin_eaten")], "text": "Biscuit gets her own chair.", "voice": V("win_cocoa")}])
 WALK_OUT = [
     # her feet pass the rim's bottom (y 462) onto the old stairs: the rim is drawn in front of her from then on
     TRAVERSE([(400, 532), (398, 500), (394, 474), (392, 446)], 1.8, "walk_away",
@@ -242,7 +249,10 @@ rocking_horse = obj(
                         lock=True),
                     SOUND("audio/sfx/rocker_creak.mp3"),
                     play_pose("tilly_ride", 6.2, also=["pepper_gone"]), GIGGLE("ride")]),
-        I("talk", SAY("\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.", "rocking_horse_3")),
+        # round 15: the creak of one rock as she says "she rocks" (3.9 s into rocking_horse_3, between "Well, she
+        # rocks." and "Same thing.")
+        I("talk", [SAY("\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.", "rocking_horse_3"),
+                   DELAY(3.9, [SOUND("audio/sfx/rocker_nod.mp3")])]),
         U("magnet", SAY("Pepper isn't metal, silly magnet. But my yo-yo up on her nose strap has a really long string!"),
             [ST("rocking_horse", "has_yoyo")]),
         U("yoyo", SAY("I could hang my yo-yo back on Pepper's nose strap... but I think I need it.")),
@@ -354,7 +364,8 @@ biscuit_cat = obj(
         U("yoyo", [SAY("Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat."),
                    *BISCUIT_PEEKS(0.6)]),
         U("magnet_on_string", SAY("I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!")),
-        U("magnet", SAY("Biscuit sniffs the magnet. It doesn't stick to cats. Good!")),
+        # round 15: she opens her eyes at it as she sniffs (her peek), then back to her nap
+        U("magnet", [SAY("Biscuit sniffs the magnet. It doesn't stick to cats. Good!"), *BISCUIT_PEEKS(0.5)]),
         U("little_key", SAY("\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then.")),
         U("grandpas_drawing", [SAY("Look, Biscuit, balloons! She likes the red one best. Probably."),
                                  GIGGLE("biscuit_drawing")]),
@@ -817,6 +828,10 @@ metadata = {
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
     "lint": {"clues": {"color_lock": "drawing_seen=true"},
+             # round 15: the win card's voice is on its parts (the note read or not), so its own reason has no voice
+             # and the validator offers to attach win_cocoa to it (that would override the parts' voices); shared
+             # request filed for the check to see a card voiced through its parts
+             "accept": {"voice-unattached": {"count": 2, "why": "the win card (twice in the file) is voiced through its epilogue parts"}},
              "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
@@ -1004,9 +1019,24 @@ voicekit.attach(scenario, VOICES, keys=(("text", "voice"), ("nudge", "nudge_voic
 # the card's voiced lines, counted from the game (voice.py --report's count), so the number can't go stale; the label
 # says "every one voiced" only while no line is silent
 _vr = voicekit.report(scenario, VOICES)
+# the report counts each variant of the win card (her line with each epilogue part) as a line: the card is one line
+# here, however many variants it has, so the number is what a player hears said, not how the card is built
+_cards = [n for _t, _k, n in voicekit._lines(scenario, []) if str(n.get(_t, "")).startswith(WIN_SAID)]
+_card_count = 0
+def _count_cards(node):
+    global _card_count
+    if isinstance(node, dict):
+        if node.get("type") == "game_over":
+            _card_count += 1
+        for v in node.values():
+            _count_cards(v)
+    elif isinstance(node, list):
+        for v in node:
+            _count_cards(v)
+_count_cards(scenario)
 for _st in metadata["made_stats"]:
     if _st["n"] == "VOICED":
-        _st["n"] = str(_vr["voiced"])
+        _st["n"] = str(_vr["voiced"] - sum(1 for n in _cards if n.get("voice")) + _card_count)
         if _vr["unvoiced"]:
             _st["label"] = f"lines voiced (of {_vr['voiced'] + _vr['unvoiced']})"
 
