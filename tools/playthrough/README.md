@@ -30,7 +30,10 @@ no pending delay, sequence beat, traverse, cutscene or line; and `window.__uiBus
 cinematic) for `still` ms, instead of a fixed sleep. `lines: false` ignores lines being said; `lines: 'last'` waits for
 lines still waiting their turn but not the one being said (so a screenshot keeps it). `busyReasons(page)` says what
 keeps the game busy. `play.cjs` waits with it before and after every step, and a tour stop with `"wait_for": "idle"`;
-The Harvest's suites use it through `lib.cjs` → `L.idle(g, maxMs)`.
+The Harvest's suites use it through `lib.cjs` → `L.idle(g, maxMs)`. `overlaps(page)` lists the on-screen boxes that
+cover each other (the subtitle, the password banner, a keypad and the HUD's controls: items, hint, ☰, score, status
+line, room name); every screenshot `play.cjs` and `tour.cjs` take is read with it, and an overlap is a route or step
+error (exit 1). Give each new piece of UI a tour stop at the moment it appears, so its shot is read.
 
 ## route.json: the winning route
 

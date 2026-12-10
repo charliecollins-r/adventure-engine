@@ -27,7 +27,7 @@
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons } = require('./common.cjs');
+const { parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons, overlaps } = require('./common.cjs');
 
 /** Wait until the game has come to rest (common.idle: nothing timed still to run, no line waiting its turn, no
  *  lock_input line, walk, traverse or cinematic), keeping the line being said on screen for the shot. Logs what kept
@@ -112,7 +112,13 @@ async function main(argv) {
   const logOver = (st) => { if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`); };
   const opening = await state();
   log.push(`**Start** in \`${opening.view}\`: ${opening.messages.join(' ') || '(no line)'}`, '');
-  await page.screenshot({ path: path.join(out, 'shots', '000-start.png') });
+  let n = 0, failures = 0;
+  // every screenshot is also read for boxes that cover each other (subtitle, password banner, keypad, HUD)
+  const shot = async (file) => {
+    await page.screenshot({ path: path.join(out, 'shots', file) });
+    for (const o of await overlaps(page)) { failures += 1; log.push(`> ROUTE ERROR: ${o} in ${file}`); console.log(`overlap in ${file}: ${o}`); }
+  };
+  await shot('000-start.png');
 
   // A close-up (show_closeup) stays up until the player's next click closes it (CloseupOverlay's onClose). The route
   // acts through the engine, not clicks, so once a step's lines have shown and its shot is taken, close it the same
@@ -125,7 +131,6 @@ async function main(argv) {
     });
     if (was) { log.push(`*(closes the close-up ${path.basename(was)})*`, ''); await page.waitForTimeout(200); }
   };
-  let n = 0, failures = 0;
   let lastLogged = opening.messages.slice();   // a line still on screen from the step before isn't logged twice
   const fresh = (ms) => { const o = ms.filter((m) => !lastLogged.includes(m)); lastLogged = ms.slice(); return o; };
   // {"do": "answers", "map": {"prompt prefix": "choice words"}}: from then on, a dialogue whose prompt starts with a
@@ -182,7 +187,7 @@ async function main(argv) {
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
       logOver(st);
       log.push('');
-      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
+      if (step.shot !== false) await shot(`${sid}.png`);
       if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
       await closeCloseup();
       continue;
@@ -193,7 +198,7 @@ async function main(argv) {
         .then(() => true, () => false);
       let how = 'nothing was open';
       if (open) {
-        if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}a-widget.png`) });
+        if (step.shot !== false) await shot(`${sid}a-widget.png`);
         const btn = page.locator('[data-keypad-close]').first();
         if (await btn.count()) { await btn.click(); how = 'Step away'; } else { await page.keyboard.press('Escape'); how = 'Escape'; }
         await page.waitForTimeout(300);
@@ -204,7 +209,7 @@ async function main(argv) {
       log.push(`**${sid}. closes the puzzle widget: ${how}** (in \`${st.view}\`)`);
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
       log.push('');
-      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
+      if (step.shot !== false) await shot(`${sid}.png`);
       continue;
     }
     if (step.do === 'keypad') {
@@ -217,7 +222,7 @@ async function main(argv) {
         pressed.push(k);
         await page.waitForTimeout(350);
       }
-      if (step.shotBefore !== false && !err) await page.screenshot({ path: path.join(out, 'shots', `${sid}a-keypad.png`) });
+      if (step.shotBefore !== false && !err) await shot(`${sid}a-keypad.png`);
       await page.waitForTimeout(step.wait ?? 1500);
       const st = await state();
       const fb = await page.evaluate(() => { const el = document.querySelector('[data-keypad-look]'); return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; });
@@ -227,7 +232,7 @@ async function main(argv) {
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
       logOver(st);
       log.push('');
-      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
+      if (step.shot !== false) await shot(`${sid}.png`);
       continue;
     }
     if (step.do === 'choose') {
@@ -293,7 +298,7 @@ async function main(argv) {
     if (st.dialogue) log.push(`> *Dialogue:* ${st.dialogue.prompt}`, ...st.dialogue.choices.map((c) => `>   - ${c}`));
     logOver(st);
     log.push('');
-    if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
+    if (step.shot !== false) await shot(`${sid}.png`);
     if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
     await closeCloseup();
   }

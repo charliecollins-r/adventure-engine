@@ -78,4 +78,44 @@ function busyReasons(page) {
   });
 }
 
-module.exports = { ROOT, parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons };
+/** The on-screen boxes that must never cover each other: the subtitle, the password banner, the keypad and the HUD's
+ *  controls (items tab or tray, hint, ☰, score, status line, room name). Returns one line per pair that intersects by
+ *  more than 4 px each way, e.g. "password banner over subtitle"; empty when the screen reads cleanly. A box that is
+ *  invisible (no size, display none, opacity 0, faded HUD) is not counted. */
+function overlaps(page) {
+  return page.evaluate(() => {
+    const parts = [
+      ['subtitle', '[data-subtitle-style]'], ['password banner', '[data-code-reveal]'], ['keypad', '[data-keypad-look]'],
+      ['items tab', '[data-items-tab]'], ['items', '[data-items-tray][data-items-open]'], ['hint button', '[data-hint-button]'],
+      ['menu button', '[data-hud-menu]'], ['score', '[data-score]'], ['status line', '[data-status-line]'], ['room name', '[data-room-name]'],
+    ];
+    const seen = (el) => {
+      for (let e = el; e && e !== document.body; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return false;
+      }
+      return true;
+    };
+    const boxes = [];
+    for (const [name, sel] of parts) {
+      for (const el of document.querySelectorAll(sel)) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2 || !seen(el)) continue;
+        boxes.push({ name, el, r });
+      }
+    }
+    const hud = (n) => !['subtitle', 'password banner', 'keypad'].includes(n);
+    const out = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a.name === b.name || (hud(a.name) && hud(b.name))) continue;   // the HUD lays itself out; nested boxes are one thing
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w > 4 && h > 4) out.push(`${a.name} over ${b.name} (${Math.round(w)}x${Math.round(h)} px)`);
+    }
+    return out;
+  });
+}
+
+module.exports = { ROOT, parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons, overlaps };

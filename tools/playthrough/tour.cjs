@@ -40,7 +40,7 @@
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, scenarioInfo, defaultFile, load, idle } = require('./common.cjs');
+const { parseArgs, scenarioInfo, defaultFile, load, idle, overlaps } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base http://localhost:5173]';
 /** The kind of moment a stop claims, from its "kind" or its name (death-…, pose-…, win-…): such a stop needs an expect. */
@@ -275,6 +275,8 @@ async function main(argv) {
     }
     const file = `${stop.name}.png`;
     await page.screenshot({ path: path.join(out, file) });
+    // boxes that cover each other in the shot (subtitle, password banner, keypad, HUD) are a step error
+    for (const o of await overlaps(page)) miss.push(`overlap: ${o}`);
     await page.clock.resume();
     r.bad.push(...miss);
     for (const b of r.bad) stepErrors.push(`${stop.name}: ${b}`);
