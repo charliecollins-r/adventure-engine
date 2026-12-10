@@ -68,7 +68,7 @@ ITEMS = [
         "nutrient_paste_tube",
         "Nutrient Paste Tube",
         "A tube of grey nutrient slurry from the feeding station. Smells like wet cardboard and pennies.",
-        "Specimen feed, nutritionally complete for a dozen species and appetising to none. It could be bait: the drones are programmed to retrieve spilled feed.",
+        "Specimen feed, nutritionally complete for a dozen species and appetizing to none. The things in the cages might not be so fussy.",
         icon="tube",
         icon_file="items/nutrient_paste_tube.png",
     ),
@@ -79,7 +79,7 @@ ITEMS = [
         "icon": "tag",
         "examine": [
             I("look", [
-                M("Four characters, scratched in order on the front: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."),
+                M("Four characters, scratched in order on the front: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens at zero, but the alarm brought it closer."),
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched"), F("security_locks_overridden")]),
             I("look", [
@@ -90,7 +90,7 @@ ITEMS = [
                 M("Four characters, scratched in order on the front: the cataloguer's code. On the back, a ring of seven marks, six of them dark."),
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched")]),
-            I("look", M("A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."), when=[F("security_locks_overridden")]),
+            I("look", M("A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens at zero, but the alarm brought it closer."), when=[F("security_locks_overridden")]),
             I("look", M("A ring of seven marks on the back. The last of the seven marks has started to glow. Low priority, I thought. Not any more."), when=[F("curator_glimpsed")]),
             I("look", M("On the back, a ring of seven marks, six of them dark. A countdown, and I'm the last mark. I'd rather not see it go out.")),
         ],
@@ -319,7 +319,7 @@ EVENTS = [
             SHOW("alarm_hunter_processing_lab"),
             SOUND("alarm"),
             M("Two lenses turn to the doorway at once. The lab is full of hunters, and they were waiting for this."),
-            DELAY(1.6, [DIE("Caught", "The lab was full of hunters, waiting for exactly this. Back on the table you go, strapped in with your own strap.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
+            DELAY(1.6, [DIE("Caught", "Two hunters were waiting over the tables, and the tables have plenty of straps left.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },
     {
@@ -330,7 +330,7 @@ EVENTS = [
             SHOW("alarm_hunter_security_hub"),
             SOUND("alarm"),
             M("I go back for one last look. So does the hunter drone already hovering over the console."),
-            DELAY(1.6, [DIE("Caught", "You went back for one last look, and so did the hunter drone. The big red button has made its last decision for you.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
+            DELAY(1.6, [DIE("Caught", "You went back for one last look, and so did the hunter drone. It was already sitting on the big red button, as if it knew whose hand had pressed it.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },
     {
@@ -352,7 +352,7 @@ EVENTS = [
             SHOW("alarm_hunter_specimen_archive"),
             SOUND("alarm"),
             M("In the spinning hologram's light, a hunter drone drifts between the shelves. It's already seen me."),
-            DELAY(1.6, [DIE("Caught", "In the hologram's light, a hunter drone saw you first. You are archived, cross-referenced and very, very still.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
+            DELAY(1.6, [DIE("Caught", "In the hologram's light, a hunter drone saw you first. Your crystal goes on the shelf with all the others.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },
     {

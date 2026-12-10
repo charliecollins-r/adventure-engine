@@ -6,7 +6,7 @@
     cd scenarios/the-harvest && python3 scripts/build_idle_life.py      # or: python3 scripts/make.py art
 
 Reads backgrounds/act1_processing_lab.webp, act1_morgue.webp, act1_ventilation_shaft.webp,
-act1_containment_corridor.webp and act1_feeding_station.webp; writes
+act1_containment_corridor.webp, act1_feeding_station.webp and act1_security_hub.webp; writes
 sprites/idle_<name>.png and scripts/idle_life.json (each loop's sprite block and position, read by
 scripts/first_floor/ through sidecar()). Re-run it whenever one of those paintings changes (a merged edit), so the
 loops keep matching the picture under them. Only ceiling lights are cut, never a screen or anything the owner's
@@ -36,6 +36,9 @@ LOOPS = {
     # the shaft: the big red tube at the upper left breathes slowly; the small one on the right stutters
     'shaft_tube_left':   ('act1_ventilation_shaft', 'pulse', (346, 0, 512, 132), 4, {'amount': 0.22, 'frames': 12, 'tint': (255, 60, 50)}),
     'shaft_tube_right':  ('act1_ventilation_shaft', 'flicker', (916, 146, 980, 204), 8, {'pattern': 'mmmmammmmmmmmmamammmmmmmm', 'amount': 0.6}),
+    # the security hub: the green lamp left of the seat breathes; the small capsule light up by the ceiling stutters
+    'hub_lamp':          ('act1_security_hub', 'pulse', (212, 380, 314, 440), 4, {'amount': 0.24, 'frames': 12, 'tint': (110, 255, 210)}),
+    'hub_capsule':       ('act1_security_hub', 'flicker', (976, 80, 1048, 124), 8, {'pattern': 'mmmmmmmmmmammmmmmmmmmmmamam', 'amount': 0.55}),
 }
 
 

@@ -434,7 +434,7 @@ PASSWORDS = [
     {"id": "across_gap", "title": "Across the gap in the Stasis Hold", "code": "KHAR 24", "effects": _state(4),
      "reveal_when": [{"type": "flag_is", "flag": "gap_crossed", "value": "true"}]},
     {"id": "override", "title": "The security locks are overridden", "code": "ZOTH 37", "effects": _state(5),
-     "reveal_when": [{"type": "flag_is", "flag": "security_locks_overridden", "value": "true"}]},
+     "reveal_when": [{"type": "flag_is", "flag": "override_settled", "value": "true"}]},
     {"id": "vents", "title": "Into the vents: the Ventilation Shaft", "code": "OSSK 59", "effects": _state(0),
      "reveal_when": [{"type": "view_is", "view": "act1_ventilation_shaft"}]},
     {"id": "gut", "title": "The Gut: the Warren ledge, no helmet", "code": "THRAX 68", "effects": _state(1),
@@ -527,6 +527,7 @@ FLAGS = {
     "lab_code_known": "false",
     "security_hub_accessed": "false",
     "security_locks_overridden": "false",
+    "override_settled": "false",   # the override's last beat has been said (its password's reveal)
     "archive_accessed": "false",
     "convergence_history_known": "false",
     "feeding_station_visited": "false",

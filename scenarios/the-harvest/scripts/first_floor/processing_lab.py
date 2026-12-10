@@ -104,7 +104,7 @@ examination_tables = obj("examination_tables", "Examination Tables",
         I("look", M("Two examination tables, their organic clamps sized for things far larger than a man. They've seen a lot of use.", voice=VO("pl_tables_look"))),
         I("hand", M("I touch the restraints and they twitch, sensing a meal of biomass. I step back quickly.")),
         I("move", M("I put my shoulder to the table. The table, which weighs about as much as a car, does not notice.")),
-        I("talk", M("\"Whatever they did here, they did it to a lot of us.\"")),
+        I("talk", M("\"How many went through here before me?\" The straps are worn shiny where the buckles bite.")),
         I("use_item", M("I tap the table with the scalpel. It flinches. So do I."), item="surgical_probe"),
         I("use_item", M("I put my tag down on the table. It looks far too at home there. I take it back."), item="specimen_tag"),
     ])
@@ -151,7 +151,7 @@ lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
         I("look", M("Not with the hunter drone hanging right beside it. I'll leave the lab and come back when it's gone."), when=[F("hunter_in_lab")]),
         I("hand", [
             M("I reach for the terminal. The drone's lens snaps onto me."),
-            DIE("Caught", "The drone was waiting for exactly that. It pins you to the terminal until whatever owns it arrives. Next time, leave the lab and let it lose interest.", sound="audio/deaths/caught_drone.mp3"),
+            DIE("Caught", "You reached past a hunter drone to touch its terminal. It pins your hand to the keys and hums until its owner comes to look. Next time, leave the lab and let it lose interest.", sound="audio/deaths/caught_drone.mp3"),
         ], when=[F("hunter_in_lab")]),
         I("look", [
             M("The screens cycle through intake, classification, preservation, disposal. Below them, a terminal with an alien keypad. I lean in...", voice=VO("pl_screens_look")),
@@ -208,7 +208,7 @@ corridor_drag_marks = obj("corridor_drag_marks", "Drag Marks",
     520, 544, 170, 116, visible=False, color="#3a1a1a", label="Marks",
     sprite=sprite_file("sprites/drag_marks.png", scale=0.14, filter=LIT_BY_ITSELF),
     interactions=[
-        I("look", M("Claw gouges leading to the examination tables, dark stains beside them. They weren't here before. Something was processed while I was out.")),
+        I("look", M("Claw gouges leading to the examination tables, dark stains beside them. They weren't here the first time I came in, and whatever made them didn't walk out.")),
         I("hand", M("Five parallel grooves under my fingers. Claws, or fingers, and whoever made them didn't want to go.")),
         I("talk", M("Claw marks don't make conversation. Their message is clear enough anyway: don't get caught.")),
     ])
@@ -245,7 +245,7 @@ nav_act1_processing_lab_to_act1_containment_corridor = obj("nav_act1_processing_
     "A passage leading to the Containment Corridor.",
     559, 45, 139, 323, color="rgba(70, 130, 180, 0.25)", label="Archway",
     interactions=[
-        I("look", M("A wide archway at the back of the lab leads to the containment corridor. Orange light flickers beyond.")),
+        I("look", M("A wide archway at the back of the lab leads to the Containment Corridor. Orange light flickers beyond.")),
         I("move", [
             IF([F("hunter_in_lab")], [
                 SF("hunter_in_lab", "false"),
@@ -255,7 +255,7 @@ nav_act1_processing_lab_to_act1_containment_corridor = obj("nav_act1_processing_
             IF([F("corridor_visited"), NF("cat_petted")], [SHOW("black_cat"), SF("cat_seen")]),
             SF("corridor_visited"),
             VIEW("act1_containment_corridor", at={"x": 230, "y": 554, "facing": "right"}),
-            M("I pass under the archway into the containment corridor."),
+            M("I pass under the archway into the Containment Corridor."),
         ]),
         I("hand", M("The doorframe contracts slightly under my palm. The ship knows I'm here.")),
         I("talk", M("Out in the corridor I at least have choices about where to go.")),
@@ -270,7 +270,7 @@ lab_hunter_drone = obj("lab_hunter_drone", "Hunter Drone",
         I("look", M("A hunter drone hangs by the terminal, lens sweeping, humming the same three notes over and over like a song it is proud of. Waiting for whoever tripped the alarm. Touch nothing near it. Leave the lab and let it lose interest.", voice=VO("pl_drone_look"))),
         I("hand", [
             M("I reach for the drone. It is much faster than I am."),
-            DIE("Caught", "The hunter drone pins you to the floor in a blink and hums until whatever owns it arrives. Next time, leave the lab and let it lose interest.", sound="audio/deaths/caught_drone.mp3"),
+            DIE("Caught", "You reached for a hunter drone, and it reached back faster. It holds you to the floor and hums until its owner arrives. Next time, leave the lab and let it fold itself back into the ceiling.", sound="audio/deaths/caught_drone.mp3"),
         ]),
         I("talk", M("Its lens snaps toward my voice. I stop talking.")),
     ])

@@ -93,7 +93,7 @@ corridor_pipes = {
         I("look", M("Overhead conduits pulse with green fluid. The ship's veins, more or less.")),
         I("hand", M("Warm, pulsing, and far too much like skin. I take my hand back.")),
         I("move", M("I hug the pipes and heave. They pulse warmly back. I let go before this turns into a relationship.")),
-        I("talk", M("Ear to the pipe: a wet, steady gurgle. Something is being pumped through the ship.")),
+        I("talk", M("Ear to the pipe: a wet, steady gurgle, about sixty to the minute. Close enough to a resting pulse.")),
     ],
 }
 
@@ -106,7 +106,7 @@ floor_grating = {
     "initial_state": "default",
     "initially_visible": True,
     "interactions": [
-        I("look", M("Metal grating over green-glowing tubes. Something below hums like a slow heartbeat.")),
+        I("look", M("Metal grating over green-glowing tubes. Warm air comes up through it, smelling of stasis fluid.")),
         I("hand", M("I heave at the grating. It doesn't give at all.")),
         I("move", M("The rivets have grown into the floor. It won't budge.")),
         I("talk", M("I whisper into the grate. The dark below swallows it without an echo.")),
@@ -152,7 +152,7 @@ corridor_emergency_panel = obj("corridor_emergency_panel", "Emergency Status Pan
         I("talk", M("\"Status report?\" It answers with two bright notes, the same two it gave the drone."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
         I("look", M("The panel strobes orange now, the repeating symbol crossed out: containment breach. Somewhere a very organized alien is having a very bad day.", voice=VO("cc_panel_look_breach")), when=[F("security_locks_overridden")]),
         I("look", M("A status panel pulses red, one symbol repeating, probably about me. Red means danger in any language. The room to the right is wall-to-wall screens; maybe that's where all this is run.", voice=VO("cc_panel_look_red")), when=[NF("security_hub_accessed")]),
-        I("look", M("The same deck map as the security console: a red marker crawling room to room on a loop. Something is patrolling the deck."), when=[F("security_hub_accessed")]),
+        I("look", M("The same deck map as the security console: a red marker crawling room to room on a loop. The drone keeps a timetable."), when=[F("security_hub_accessed")]),
         I("hand", M("It chirps and cycles screens of alien text. Without the security systems I can't read it, but the flashing sections show which parts of the deck are breached.")),
         I("talk", M("\"Status report?\" The panel chirps once, which I decide means \"bad\".")),
         I("use_item", M("No slot. The panel only tells me things. It doesn't take things."), item="containment_key_card"),
@@ -209,7 +209,7 @@ nav_act1_containment_corridor_to_act1_stasis_hold = obj("nav_act1_containment_co
         I("look", M("The archway back to the Stasis Hold, where I woke up. Amber pod-light spills out.")),
         I("move", [
             VIEW("act1_stasis_hold", at={"x": 243, "y": 466, "facing": "down"}),
-            M("I head back into the stasis hold."),
+            M("I head back into the Stasis Hold."),
         ]),
         I("hand", M("The archway is warm and damp, like the inside of a throat.")),
         I("talk", M("A hundred occupied pods hum back there. I'd rather not go back, but I might have to.")),
@@ -233,7 +233,7 @@ nav_act1_containment_corridor_to_act1_processing_lab = obj("nav_act1_containment
             IF([F("lab_visited"), NF("lab_drag_marks_revealed")], [
                 SHOW("corridor_drag_marks"),
                 SF("lab_drag_marks_revealed"),
-                M("Something's changed. Fresh drag marks score the lab floor toward the examination tables. Something was processed while I was gone."),
+                M("Fresh drag marks score the lab floor toward the examination tables. They weren't there before. The lab had a visitor while I was out."),
             ]),
             IF([F("lab_drag_marks_revealed"), NF("lab_growth_revealed")], [
                 SHOW("corridor_organic_growth"),
@@ -242,7 +242,7 @@ nav_act1_containment_corridor_to_act1_processing_lab = obj("nav_act1_containment
             IF([NF("lab_visited")], [SF("lab_visited")]),
         ]),
         I("hand", M("The membrane door yields with a wet suck.")),
-        I("talk", M("An acid, organic smell drifts out of the doorway. Somebody's been cutting something up in there.")),
+        I("talk", M("An acid, organic smell drifts out of the doorway, like a school biology room in August.")),
         I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
     ])
 
@@ -300,7 +300,7 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
             VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"}),
             M("I heave the grate aside and squeeze down into the shaft. Below, everything is red.", voice=VO("cc_vent_down")),
         ], when=[F("security_locks_overridden")]),
-        I("hand", M("The bio-locks hold firm. Whatever seals the doors keeps this shut too."), when=[NF("security_locks_overridden")]),
+        I("hand", M("The bio-locks hold firm. The lockdown that holds the doors holds this too."), when=[NF("security_locks_overridden")]),
         I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light."), when=[F("security_locks_overridden")]),
         I("talk", M("Air moves through the grate in slow gusts. In, out. The ship breathes through these vents.")),
         I("use_item", M("I work the tip into a bio-bolt. The bolt flinches and clamps tighter. It's locked from somewhere else."), when=[NF("security_locks_overridden")], item="surgical_probe"),

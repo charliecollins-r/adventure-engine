@@ -83,7 +83,7 @@ autopsy_slab = obj("autopsy_slab", "Autopsy Slab",
     "A central examination slab with drainage channels and overhead lights.",
     475, 336, 187, 118, color="#3a3a3a", label="Slab",
     interactions=[
-        I("look", M("A dissection slab, draining to the recycling vats, its lights aimed at a torso that isn't there. Freshly cleaned. Whoever runs this place is tidy.")),
+        I("look", M("A dissection slab, draining to the recycling vats, its lights aimed at a torso that isn't there. Freshly hosed down, the drain still wet. They clean up after every one.")),
         I("hand", M("A thin film coats the slab. I wipe my fingers on my suit and think about something else.")),
         I("talk", M("\"I don't want to know what happened here.\" The drainage grooves tell me anyway.")),
         I("move", M("The slab is cabled to the floor. I'm not getting any closer than I have to.")),
@@ -97,19 +97,19 @@ recycling_vats = obj("recycling_vats", "Recycling Vats",
         I("look", M("Three vats of bubbling green. Failed specimens become hull, gardens and instruments. Nothing is wasted, and nobody leaves.")),
         I("hand", M("The heat off the rim warns me away. I listen to it.")),
         I("talk", M("The vats gurgle, almost like a stomach. They really don't waste anything.")),
-        I("move", M("Each vat is sunk into the floor to its rim. Whatever goes in doesn't come out.")),
-        I("use_item", M("I'm not bottling that. Whatever it was, it should be allowed to rest."), item="empty_sample_jar"),
+        I("move", M("Each vat is sunk into the floor to its rim. No lip to grip, and I don't want one.")),
+        I("use_item", M("I'm not bottling what's left of somebody. They've been in enough jars."), item="empty_sample_jar"),
     ])
 
 morgue_chemical_cabinet = obj("morgue_chemical_cabinet", "Chemical Storage Cabinet",
     "A wall cabinet with bio-organic seals and alien hazard symbols.",
     482, 182, 38, 150, walk_to=(500, 613, "right"), state="sealed", color="#2a3a2a", label="Cabinet",
     interactions=[
-        I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Whatever's inside bites.")),
-        I("hand", M("Bio-locks, shaped for broad Choir hands, not fingers. Whatever bites in there, it can keep.")),
+        I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Some warnings don't need a translator.")),
+        I("hand", M("Bio-locks, shaped for broad Choir hands, not fingers. The cabinet can keep its secrets.")),
         I("talk", M("I keep my voice down. Choir locks answer to hands, not words.")),
         I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
-        I("use_item", M("I work the tip into the bio-lock. It clenches shut around the scalpel and I yank it back. Whatever's in there can stay in there."), item="surgical_probe"),
+        I("use_item", M("I work the tip into the bio-lock. It clenches around the scalpel like a fist, and I only just get the blade back."), item="surgical_probe"),
     ], look_range=120)
 
 morgue_drain_channel = obj("morgue_drain_channel", "Drainage Channel",
@@ -173,14 +173,14 @@ nav_act1_morgue_to_act1_feeding_station = obj("nav_act1_morgue_to_act1_feeding_s
     "A passage leading back to the Feeding Station.",
     563, 633, 359, 87, color="rgba(70, 130, 180, 0.25)", label="Back",
     interactions=[
-        I("look", M("Back to the feeding station. I can hear the energy barriers humming.")),
+        I("look", M("Back to the Feeding Station. I can hear the energy barriers humming.")),
         I("move", [
             VIEW("act1_feeding_station", at={"x": 139, "y": 642, "facing": "right"}),
             SF("feeding_station_visited"),
-            M("I head back to the feeding station."),
+            M("I head back to the Feeding Station."),
         ]),
         I("hand", M("The membrane gives under my hand, then draws back to let me through.")),
-        I("talk", M("A mechanical hum from the next chamber. Something's running in there.")),
+        I("talk", M("A mechanical hum from the next chamber: the nutrient pumps, still feeding the cages.")),
     ])
 
 alarm_hunter_morgue = obj("alarm_hunter_morgue", "Hunter Drone",

@@ -153,7 +153,7 @@ nav_act1_specimen_archive_to_act1_feeding_station = obj("nav_act1_specimen_archi
     "A passage leading back to the Feeding Station.",
     280, 640, 440, 80, color="rgba(70, 130, 180, 0.25)", label="Exit",
     interactions=[
-        I("look", M("The heavy door back to the feeding station.")),
+        I("look", M("The heavy door back to the Feeding Station.")),
         I("move", [
             VIEW("act1_feeding_station", at={"x": 712, "y": 669, "facing": "left"}),
             SF("feeding_station_visited"),

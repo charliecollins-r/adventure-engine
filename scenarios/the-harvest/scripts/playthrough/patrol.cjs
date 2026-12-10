@@ -35,7 +35,14 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   //    time it finds him it lets him go (drone_grace), the next sweep catches him, and Undo gives him room
   let g = await fresh({ grace: true });
   await L.dismiss(g); await unheld(g);   // a voiced line (the Hold's lines are being voiced) holds the clock: wait it out
-  const t0 = await clockText(g); await g.p.waitForTimeout(2200); const t1 = await clockText(g);
+  // the Hold is fully voiced, so a timed line (the pod draining, a specimen stirring) can start inside the window and
+  // hold the clock again: measure again after it, a few times, before calling the clock stopped
+  let t0, t1;
+  for (let i = 0; i < 4; i++) {
+    await unheld(g); await L.dismiss(g);
+    t0 = await clockText(g); await g.p.waitForTimeout(2200); t1 = await clockText(g);
+    if (t0 !== t1) break;
+  }
   if (!/^Time \d:\d\d$/.test(t0 || '') || t0 === t1) fail(`clock not running: ${t0} -> ${t1}`); else ok(`clock runs in the title bar (${t0} -> ${t1})`);
   await setClock(g, 54);
   // a timed warning waits for the line being said (SCENARIO_SCHEMA: Timed lines wait their turn), so poll for it

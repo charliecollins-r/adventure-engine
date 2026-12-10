@@ -74,7 +74,7 @@ wall_scratches = obj("wall_scratches", "Scratch Marks",
             SCORE("ventilation_map_found", 3),
         ], when=[NHAS("ventilation_map")]),
         I("talk", M("\"Thanks,\" I tell whoever made these. The grooves are too deep for fingernails.")),
-        I("move", M("The scratches are cut into the wall itself. Whoever made them is long gone.")),
+        I("move", M("The scratches are cut into the wall itself. I can take the map with me. The wall stays.")),
     ], look_range=130)
 
 vent_old_remains = obj("vent_old_remains", "Old Bones",
@@ -84,7 +84,7 @@ vent_old_remains = obj("vent_old_remains", "Old Bones",
     sprite=sprite_file("sprites/vent_old_remains.png", scale=0.16),
     interactions=[
         I("look", M("Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here.", voice=VO("shaft_bones_okafor")), when=[HAS("wedding_ring")]),
-        I("look", M("Old, dry bones, scraps of pod-stuff, and one finger worn down to the knuckle. Whoever drew the map on these walls, I think I'm sitting next to them.")),
+        I("look", M("Old, dry bones, scraps of pod-stuff, and one finger worn down to the knuckle. I think that finger drew the map on these walls. It never got to use it.")),
         I("talk", M("\"I'll make it,\" I tell the bones. They're polite enough not to mention how many have said that.")),
     ], look_range=150)
 
@@ -94,7 +94,7 @@ vent_maintenance_hatch = obj("vent_maintenance_hatch", "Maintenance Hatch",
     sprite=sprite_file("sprites/maintenance_hatch.png", scale=0.22),
     interactions=[
         I("look", M("A maintenance hatch, its organic rivets calcified shut. Through its little window: a tangle of pumping veins and nerve-like fibres."), when=[ST("vent_maintenance_hatch", "sealed")]),
-        I("hand", M("The rivets flex but hold; the ship has grown them shut. Whatever pumps behind it, it isn't my way."), when=[ST("vent_maintenance_hatch", "sealed")]),
+        I("hand", M("The rivets flex but hold; the ship has grown them shut. And the veins behind that window don't look like a way out."), when=[ST("vent_maintenance_hatch", "sealed")]),
         I("talk", M("I knock. A hollow echo: there's space behind it.")),
     ], look_range=150)
 
@@ -102,10 +102,10 @@ nav_act1_ventilation_shaft_to_act1_containment_corridor = obj("nav_act1_ventilat
     "The shaft opening leads back up to the containment corridor.",
     300, 657, 387, 63, color="rgba(70, 130, 180, 0.25)", label="Back",
     interactions=[
-        I("look", M("The opening behind me leads back up to the containment corridor.")),
+        I("look", M("The opening behind me leads back up to the Containment Corridor.")),
         I("move", [
             VIEW("act1_containment_corridor", at={"x": 480, "y": 578, "facing": "down"}),
-            M("I haul myself back up into the containment corridor."),
+            M("I haul myself back up into the Containment Corridor."),
         ]),
         I("hand", M("I brace against the walls and pull myself back toward the corridor.")),
         I("talk", M("My voice bounces up the shaft toward the corridor.")),

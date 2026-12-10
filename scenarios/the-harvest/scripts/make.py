@@ -98,7 +98,15 @@ def scenario():
     first_floor_json(SCN)
     maze_json(SCN)
 
-PACK_BUDGET_MB = 46   # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks.
+# The first floor's strict showcase bar: Act 1 without the v6 maze and the maze-era views the vent story patches (the
+# junction … the Earth close-up, out of the first floor and waiting for their own generator: ENGINE_PURITY_PLAN.md).
+# Accepted warnings by class and count (tools/lint/accept.mjs), each with its reason; a count can only go down.
+FIRST_FLOOR_EXCLUDE = 'act1_v6,act1_vent_,act1_airlock,act1_earth'
+FIRST_FLOOR_ACCEPT = {
+    'showcase': {'count': 1, 'why': 'the first floor ends at the vent: the titled, voiced win is in the Airlock Bay, out of this scope'},
+}
+
+PACK_BUDGET_MB = 46  # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks.
 # 41 -> 46 (Dec 5 2026): the first floor's main-path voices (71 clips, about 10 minutes) and 4 held takes add about 5 MB
 
 def floors_check():
@@ -120,6 +128,11 @@ def check():
     # checklist): its errors fail the check (warnings are gaps to close, listed)
     print('\n--- showcase bar, Act 1 without the v6 maze (errors fail; warnings are gaps to close) ---', flush=True)
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', 'act1_v6'], ROOT)
+    # the first floor (the opening's rooms are not act1*: the validator's own run above covers them) is the showcase a
+    # player meets: --strict fails on any warning there that FIRST_FLOOR_ACCEPT doesn't name by class and count
+    print('\n--- the first floor, strict (a warning not accepted below fails the check) ---', flush=True)
+    run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', FIRST_FLOOR_EXCLUDE,
+         '--no-media', '--strict', '--accept', json.dumps(FIRST_FLOOR_ACCEPT)], ROOT)
     print('\n--- voice coverage ---', flush=True)
     run([PY, 'tools/advkit/voice.py', '--report', JSON, '--views', 'act1', '--exclude', 'act1_v6', '--payoff'], ROOT)
     pack()

@@ -126,5 +126,37 @@
     },
     "x": 661.4,
     "y": 191.2
+  },
+  "hub_lamp": {
+    "room": "act1_security_hub",
+    "sprite": {
+      "file": "sprites/idle_hub_lamp.png",
+      "frame_width": 102,
+      "frame_height": 60,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 183.5,
+    "y": 412.5
+  },
+  "hub_capsule": {
+    "room": "act1_security_hub",
+    "sprite": {
+      "file": "sprites/idle_hub_capsule.png",
+      "frame_width": 72,
+      "frame_height": 44,
+      "columns": 27,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 706.0,
+    "y": 116.2
   }
 }
