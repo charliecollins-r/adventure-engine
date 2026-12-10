@@ -56,7 +56,7 @@ export function unvoicedLines(s) {
     if (Array.isArray(x)) { x.forEach(walk); return; }
     if (!x || typeof x !== 'object') return;
     if (x.type === 'message' && typeof x.text === 'string' && !x.voice) out.push(x.text);
-    else if (x.type === 'game_over' && typeof x.reason === 'string' && !x.voice) out.push(x.reason);
+    else if (x.type === 'game_over' && typeof x.reason === 'string' && !x.voice && !(x.epilogue || []).some((p) => p?.voice)) out.push(x.reason);
     else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x || 'when' in x)) {
       if (!x.voice) out.push(x.text);
       if (typeof x.nudge === 'string' && !x.nudge_voice) out.push(x.nudge);

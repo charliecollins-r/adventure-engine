@@ -210,6 +210,7 @@ function effs(es, ctx) {
     }
     if (e.type === 'game_over' && e.sound && !s.setting?.sounds?.[e.sound]) asset(e.sound, `${ctx} game_over sound`);
     if (e.type === 'game_over' && e.voice) asset(e.voice, `${ctx} game_over voice`);
+    if (e.type === 'game_over') for (const p of e.epilogue || []) if (p?.voice) asset(p.voice, `${ctx} game_over epilogue voice`);
     if (e.type === 'game_over' && e.image) asset(e.image, `${ctx} game_over image`);
     if (e.type === 'game_over' && e.image_fit && !['cover', 'contain'].includes(e.image_fit)) errors.push(`${ctx}: game_over image_fit "${e.image_fit}" must be "cover" or "contain"`);
     if (e.type === 'sense') for (const k of e.kinds || []) {
@@ -626,9 +627,13 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       if (!x || typeof x !== 'object') return;
       const c = x.id ? `${ctx ? ctx + ' › ' : ''}${x.id}` : ctx;
       if (x.type === 'message') line(x.text, x.voice, c);
-      else if (x.type === 'game_over') line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
+      else if (x.type === 'game_over') {
+        line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
+        // a part's own voice reads the reason with that part (the card's voice when the game_over has none)
+        for (const p of x.epilogue || []) if (p && p.voice) line(`${x.reason} ${p.text}`, p.voice, `${c} epilogue`, true);
+      }
       else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x)) { line(x.text, x.voice, `${c} hint`); line(x.nudge, x.nudge_voice, `${c} hint nudge`); }
-      for (const v of Object.values(x)) walk(v, c);
+      for (const [k, v] of Object.entries(x)) if (!(x.type === 'game_over' && k === 'epilogue')) walk(v, c);
     })(s, '');
     for (const r of reworded) errors.push(`voice says other words: ${r}. The line was reworded after recording: re-record it, or attach voices by exact text (advkit.voice.attach) so it goes unvoiced instead.`);
     if (attachable.length) warnings.push(`${attachable.length} line(s) have a recorded take in audio/voice/voices.json but no "voice" (run advkit.voice.attach in the generator): "${attachable[0].slice(0, 60)}"${attachable.length > 1 ? ', …' : ''}`);
@@ -783,7 +788,7 @@ if (showcase) {
   const card = ['tagline', 'difficulty_rating', 'play_time', 'cover', 'credits'].filter((k) => md[k] == null || md[k] === '');
   if (card.length) warnings.push(`showcase: metadata has no ${card.join(', ')} (SKILL → The Showcase Recipe → The card)`);
   const wins = effectLists.flatMap(([l]) => l).filter((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
-  const flat = wins.filter((e) => !e.title || !e.voice);
+  const flat = wins.filter((e) => !e.title || !(e.voice || (e.epilogue || []).some((p) => p?.voice)));   // a part's voice is the card's too
   if (wins.length && flat.length === wins.length) warnings.push('showcase: the win has no title or its line (reason) has no voice (Ground Rule 15: a titled, voiced, first-person win)');
   // in a voiced game, the payoffs are voiced: lines said where points are scored, the win, the opening
   const msgs = deepTypes(effectLists.map(([l]) => l).flat()).filter((e) => e.type === 'message');

@@ -2728,24 +2728,29 @@ export class ScenarioEngine {
           }
           break;
 
-        case 'game_over':
+        case 'game_over': {
+          const shown = (e.epilogue ?? []).filter((p) => p.text && this.evaluateConditions(p.when));
+          // the card's voice: the game_over's own, else the first shown part's (a take that reads the reason with
+          // that part: one ending, a take per variant, e.g. a name the player learned or never did)
+          const cardVoice = e.voice ?? shown.find((p) => p.voice)?.voice;
           this._gameOver = {
             won: e.result === 'win',
             conditionId: 'effect_triggered',
             // epilogue: the parts whose conditions hold, after the reason (an ending that remembers what he did)
             text: [e.reason ?? (e.result === 'win' ? 'You win!' : 'Game over.'),
-              ...(e.epilogue ?? []).filter((p) => p.text && this.evaluateConditions(p.when)).map((p) => p.text)].join(' '),
+              ...shown.map((p) => p.text)].join(' '),
             ...(e.title ? { title: e.title } : {}),
             ...(e.sound ? { sound: this.scenario.setting.sounds?.[e.sound] ?? e.sound } : {}),
             // the end screen's line, said out loud: the player plays it when the end screen appears, so it never
             // cuts off the last line's voice while that line is still on screen
-            ...(e.voice ? { voice: e.voice } : {}),
+            ...(cardVoice ? { voice: cardVoice } : {}),
             // the end screen's own picture, drawn behind the title and text instead of the dimmed room
             ...(e.image ? { image: e.image, ...(e.image_fit ? { imageFit: e.image_fit } : {}) } : {}),
             // confetti on the end screen: unset means wins yes, losses no
             ...(typeof e.celebrate === 'boolean' ? { celebrate: e.celebrate } : {}),
           };
           break;
+        }
 
         case 'advance_phase':
           if (e.phase && this.scenario.phases) {

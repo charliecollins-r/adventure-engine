@@ -100,7 +100,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
   const winOut = scoped && !wins.length;
   const WIN_ROW = 'The win has a title and a voiced first-person line (Ground Rule 15)';
   if (winOut) outOfScope(WIN_ROW, 'no winning game_over in the views in scope; check it on the whole game');
-  else row(wins.some((e) => e.title && e.voice), WIN_ROW, 'give the winning game_over a title, a reason in the hero\'s words and its voice');
+  else row(wins.some((e) => e.title && (e.voice || (e.epilogue || []).some((p) => p?.voice))), WIN_ROW, 'give the winning game_over a title, a reason in the hero\'s words and its voice');
   // the win follows a traverse that leaves: one with hide_at_end or front, or one followed (in its own then or the
   // same effect list) by a set_view to the ending, in an action that wins (Blackmarsh's gate: traverse, then the tunnel)
   const winsIn = (es) => deep(es).some((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));

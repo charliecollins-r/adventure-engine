@@ -82,6 +82,20 @@ describe('game_over.epilogue', () => {
     e.interact('end', 'hand');
     expect(e.getGameOverResult()?.text).toBe('I walked out. Abel Tate won. Shoes played on.');
   });
+  it("a shown part's voice is the card's voice when the game_over has none (a take per variant)", () => {
+    const card = (voice?: string) => ({ type: 'game_over', result: 'win', reason: 'I walked out.', ...(voice ? { voice } : {}), epilogue: [
+      { when: [{ type: 'flag_is', flag: 'abel' }], text: 'Abel won.', voice: 'abel.mp3' },
+      { when: [{ type: 'flag_not', flag: 'abel' }], text: 'Preacher won.', voice: 'preacher.mp3' }, { text: 'Shoes played on.' }] });
+    let e = make();
+    e.runEffects([card() as never]);
+    expect(e.getGameOverResult()?.voice).toBe('preacher.mp3');
+    e = make();
+    e.runEffects([{ type: 'set_flag', flag: 'abel', value: 'true' }, card() as never]);
+    expect(e.getGameOverResult()?.voice).toBe('abel.mp3');
+    e = make();
+    e.runEffects([card('whole.mp3') as never]);
+    expect(e.getGameOverResult()?.voice).toBe('whole.mp3');   // the game_over's own voice wins
+  });
 });
 
 describe('character.talk_facing', () => {

@@ -858,8 +858,10 @@ export interface Effect {
   /** game_over: heading for the end screen. */
   title?: string;
   /** game_over: parts added after `reason` on the end card, each where its `when` holds (in order, joined with a space):
-   *  an ending that remembers what the player did, in one effect instead of a tree of endings. `voice` stays on `reason`. */
-  epilogue?: { when?: Condition[]; text: string }[];
+   *  an ending that remembers what the player did, in one effect instead of a tree of endings. A part's `voice` is the
+   *  card's voice when that part shows and the game_over has no `voice` of its own: a take that reads the reason with
+   *  this part (the first shown part with one wins), so each variant of an ending can have its own recording. */
+  epilogue?: { when?: Condition[]; text: string; voice?: string }[];
   seconds?: number;
   effects?: Effect[];
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or

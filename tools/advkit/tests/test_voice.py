@@ -391,3 +391,14 @@ class Chain(unittest.TestCase):
         delay = seq["beats"][0]["effects"][0]                              # a deed: runs at once
         self.assertEqual(delay["effects"][0]["type"], "sequence")          # and its own talk was chained in turn
         self.assertEqual(voice.unmarked({"m": [voice.beat(M("silent"), 1)]}), ["silent"])
+
+
+def test_report_epilogue_part_voice():
+    """A game_over with no voice whose epilogue part carries one (a take reading the reason with that part, the card's
+    voice when that part shows): the clip is used, not reworded, and the reason is not counted silent on its own."""
+    from advkit import voice as v
+    card = {"type": "game_over", "result": "win", "reason": "I walked out.", "epilogue": [
+        {"when": [], "text": "Abel won."}, {"when": [], "text": "Preacher won.", "voice": "audio/voice/win.mp3"}]}
+    r = v.report({"objects": [{"interactions": [{"then": [card]}]}]}, {"I walked out. Preacher won.": "audio/voice/win.mp3"})
+    assert r["unused"] == [] and r["reworded"] == [] and r["voiced"] == 1 and r["unvoiced"] == 0
+    assert v.payoff({"objects": [{"interactions": [{"then": [card]}]}]}) == []

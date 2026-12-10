@@ -624,7 +624,16 @@ def _lines(node, out):
         if node.get("type") == "message" and isinstance(node.get("text"), str):
             out.append(("text", "voice", node))
         elif node.get("type") == "game_over" and isinstance(node.get("reason"), str):
-            out.append(("reason", "voice", node))
+            parts = [p for p in node.get("epilogue") or [] if isinstance(p, dict) and p.get("voice")]
+            if node.get("voice") or not parts:
+                out.append(("reason", "voice", node))
+            # a part's own voice reads the reason with that part (the card's voice when the game_over has none)
+            for p in parts:
+                out.append(("text", "voice", {"text": f"{node['reason']} {p.get('text', '')}", "voice": p["voice"]}))
+            for k, v in node.items():
+                if k != "epilogue":
+                    _lines(v, out)
+            return out
         elif "type" not in node and isinstance(node.get("text"), str) and ("nudge" in node or "voice" in node):
             out.append(("text", "voice", node))
             if isinstance(node.get("nudge"), str):
@@ -844,7 +853,8 @@ def payoff(scenario):
         elif isinstance(node, dict):
             if node.get("type") == "message" and not node.get("voice"):
                 note(node.get("text"), why)
-            elif node.get("type") == "game_over" and not node.get("voice"):
+            elif node.get("type") == "game_over" and not node.get("voice") and not any(
+                    isinstance(p, dict) and p.get("voice") for p in node.get("epilogue") or []):
                 note(node.get("reason"), ["win" if str(node.get("result", "")).lower() == "win" else "death"])
             for k, v in node.items():
                 if k not in ("when", "conditions", "trigger"):
