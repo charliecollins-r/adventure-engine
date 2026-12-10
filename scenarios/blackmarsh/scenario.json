@@ -30,7 +30,7 @@
     ],
     "showcase": true,
     "version": "0.1",
-    "made_by": "Made by AI agents",
+    "made_by": "an AI agent, with some human love",
     "made_stats_title": "How it was made",
     "made_stats": [
       {
@@ -54,7 +54,7 @@
         "label": "of ~6,000 build-script lines written by a person"
       }
     ],
-    "made_note": "Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
+    "made_note": "Made by an AI agent, with some human love. Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
     "lint": {
       "no_portrait": [
         "Gus",

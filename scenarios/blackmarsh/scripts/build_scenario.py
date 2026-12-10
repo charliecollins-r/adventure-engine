@@ -2150,7 +2150,7 @@ scenario = {
                  "feature: hiding", "feature: patrols", "style: voiced cast", "feature: passwords"],
         "showcase": True,   # one of the three Showcase adventures: a small badge on its card
         "version": "0.1",
-        "made_by": "Made by AI agents",
+        "made_by": "an AI agent, with some human love",
         "made_stats_title": "How it was made",
         "made_stats": [
             {"n": "1", "label": "prompt from a person"},
@@ -2159,7 +2159,7 @@ scenario = {
             {"n": str(_ROUNDS), "label": "review rounds by an AI panel"},
             {"n": "0", "label": f"of ~{round(_SCRIPT_LINES / 1000):,},000 build-script lines written by a person"},
         ],
-        "made_note": "Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
+        "made_note": "Made by an AI agent, with some human love. Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
     },
     "setting": {
         "initial_view": "cell",
