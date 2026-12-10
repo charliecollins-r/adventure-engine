@@ -868,7 +868,7 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     # the long look once by day and once by night, then a short one that keeps its clue (a hacksaw; cover for the noise)
     I("look", [M("A rusted iron grille at floor level, four bolt heads, and around it the mortar's crumbling like old cake. Somebody started on it a long time ago. Steel bolts want a hacksaw."), SF("grille_known"), SF("grille_seen")], [ST("vent_grille", "bolted"), INV("cell"), NF("grille_seen")]),
     I("look", M("Four rusted bolts. Bolts want a hacksaw."), [ST("vent_grille", "bolted"), INV("cell")]),
-    I("look", [M("The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it."), SF("grille_known"), SF("grille_seen_night")], [ST("vent_grille", "bolted"), NF("grille_seen_night")]),
+    I("look", [M("The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it."), SF("grille_known"), SF("grille_seen_night")], [ST("vent_grille", "bolted"), NF("grille_seen_night")]),
     I("look", [M("Four bolts. A saw needs something louder covering it."), SF("grille_known")], [ST("vent_grille", "bolted")]),
     I("look", M("Two bolts cut, two still holding. Pushed square, it looks untouched from the door."), [ST("vent_grille", "half")]),
     I("look", M("The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door."), [ST("vent_grille", "cut")]),
@@ -1487,8 +1487,9 @@ ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH 
                     BEAT_(*LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
 AT_GATE = (330, 606, "up")
 # what he pictures, not hears: the valve's roar has swallowed the flushing (the panel's round 12 caught the contradiction)
-GATE_BREATH = ("Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it."
-               " I don't look back. I look back anyway.")
+GATE_BREATH = "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway."
+# the night count's warning, read by Gus (voice batch 5): the patrol plays its clip with the line (patrols[].warn_voice)
+KROLL_WARN = "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it."
 # through the gate, then into the dark: the walk's own `then`, so it stays in step if the walk's seconds change
 ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2]), [336, 592], [342, 578]], "seconds": 1.3, "sprite_set": "walk", "facing": "up",
            "then": [START_HIDING, SF("escaped"), DELAY(1.1, ([VIEW("marsh")] if MARSH else []) + ESCAPE_LINES)]}]
@@ -2277,7 +2278,7 @@ scenario = {
     "patrols": [{
         "id": "kroll_round", "when": [NIGHT], "first_after": 30, "period": 75, "warn_seconds": 7, "notice_seconds": 1.5,
         "warn_sound": "kroll_round", "warn_cue": {"shake": 1, "color": [255, 228, 150]},
-        "warn_message": "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
+        "warn_message": KROLL_WARN, **({"warn_voice": VOICES[KROLL_WARN]} if KROLL_WARN in VOICES else {}),
         "sprite": sp("face_kroll_night", 5, 47, 8, 2),
         "stops": [{"views": ["cell_night"], "enter": 0, "leave": 6, "path": [list(SLIT_NIGHT), list(SLIT_NIGHT)], "safe_when": [ST("bunk", "dummy")]}],
         # the first time, he lets it go with a warning, so the rule is learnt before it kills (the fair-hunt rule)

@@ -46,7 +46,7 @@
         "label": "voices a person cast (ElevenLabs)"
       },
       {
-        "n": "681",
+        "n": "684",
         "label": "different lines voiced in them"
       }
     ],
@@ -9349,34 +9349,52 @@
                   ],
                   "then": [
                     {
-                      "type": "show_object",
-                      "object": "yard_drone"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "yard_drone",
-                      "path": [
-                        [560, 196],
-                        [330, 206],
-                        [240, 226]
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "yard_drone"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "yard_drone",
+                              "path": [
+                                [560, 196],
+                                [330, 206],
+                                [240, 226]
+                              ],
+                              "seconds": 6.5,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "fade_out": 0.8
+                            },
+                            {
+                              "type": "message",
+                              "text": "A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.",
+                              "voice": "audio/voice/b5_drone_glimpse.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "drone_buzz"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Hear that? Patient boy.\"",
+                              "speaker": "Preacher",
+                              "voice": "audio/voice/b5_drone_preacher.mp3"
+                            }
+                          ]
+                        }
                       ],
-                      "seconds": 6.5,
-                      "facing": "left",
-                      "hide_at_end": true,
-                      "fade_out": 0.8
-                    },
-                    {
-                      "type": "message",
-                      "text": "A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns."
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "drone_buzz"
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Hear that? Patient boy.\"",
-                      "speaker": "Preacher"
+                      "in_view": true
                     }
                   ]
                 }
@@ -31595,8 +31613,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it.",
-              "voice": "audio/voice/c_vent_grille_2.mp3"
+              "text": "The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.",
+              "voice": "audio/voice/b5_grille_night.mp3"
             },
             {
               "type": "set_flag",
@@ -41028,8 +41046,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it. I don't look back. I look back anyway.",
-                      "voice": "audio/voice/b4_gate_breath.mp3"
+                      "text": "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.",
+                      "voice": "audio/voice/b5_gate_breath.mp3"
                     }
                   ]
                 },
@@ -50526,6 +50544,7 @@
         ]
       },
       "warn_message": "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
+      "warn_voice": "audio/voice/b5_kroll_warn.mp3",
       "sprite": {
         "file": "sprites/face_kroll_night.png",
         "frame_width": 5,

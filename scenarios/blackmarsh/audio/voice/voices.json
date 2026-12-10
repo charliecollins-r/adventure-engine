@@ -173,7 +173,6 @@
   "I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it.": "audio/voice/c_toothpaste_tube_2.mp3",
   "\"Minty.\" Barely.": "audio/voice/c_toothpaste_tube_3.mp3",
   "Plastic on rusted bolts? It just bends. ...Bends. Folded double, it'd be stiff enough for a screw, maybe.": "audio/voice/c_vent_grille_1.mp3",
-  "The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it.": "audio/voice/c_vent_grille_2.mp3",
   "Two bolts cut, two still holding. Pushed square, it looks untouched from the door.": "audio/voice/c_vent_grille_3.mp3",
   "The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door.": "audio/voice/c_vent_grille_4.mp3",
   "A black square into the crawlspace. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.": "audio/voice/c_vent_grille_5.mp3",
@@ -663,7 +662,6 @@
   "I wedge the scoop under the drain grate and step on the handle. It folds flat with a crack I feel in my teeth: stiff enough to turn a screw.": "audio/voice/b4_drain_spork.mp3",
   "Once Preacher's told me what he has in mind, it'll still be hanging here next shower day.": "audio/voice/b4_mirror_wait.mp3",
   "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.": "audio/voice/b4_valve.mp3",
-  "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it. I don't look back. I look back anyway.": "audio/voice/b4_gate_breath.mp3",
   "Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping.": "audio/voice/b4_gate_torch.mp3",
   "I can hear him say it, plain as if he was down here: \"Sleep tight, Mulvaney.\"": "audio/voice/b4_gate_sleeptight.mp3",
   "Shiny's good. Shiny that can't get past a detector is just a pie tin.": "audio/voice/b4_dish_shiny.mp3",
@@ -679,5 +677,10 @@
   "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river.": "audio/voice/b4_death_9.mp3",
   "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.": "audio/voice/b4_death_10.mp3",
   "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.": "audio/voice/b4_death_11.mp3",
-  "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.": "audio/voice/b4_death_12.mp3"
+  "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.": "audio/voice/b4_death_12.mp3",
+  "A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.": "audio/voice/b5_drone_glimpse.mp3",
+  "\"Hear that? Patient boy.\"": "audio/voice/b5_drone_preacher.mp3",
+  "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.": "audio/voice/b5_kroll_warn.mp3",
+  "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.": "audio/voice/b5_gate_breath.mp3",
+  "The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.": "audio/voice/b5_grille_night.mp3"
 }

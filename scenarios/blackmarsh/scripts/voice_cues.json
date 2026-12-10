@@ -1,5 +1,5 @@
 {
-  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings.",
+  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line).",
   "voices": {
     "gus": {
       "name": "Jerry B.",
@@ -2006,17 +2006,6 @@
           "voice": "gus",
           "take": "c_vent_grille_1",
           "prompt": "[low, dry] Plastic on rusted bolts? It just bends. ...Bends. Folded double, it'd be stiff enough for a screw, maybe."
-        }
-      ]
-    },
-    "c_vent_grille_2": {
-      "text": "The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it.",
-      "file": "audio/voice/c_vent_grille_2.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "c_vent_grille_2",
-          "prompt": "[hushed, tense] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it."
         }
       ]
     },
@@ -8003,19 +7992,6 @@
         }
       ]
     },
-    "b4_gate_breath": {
-      "text": "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it. I don't look back. I look back anyway.",
-      "file": "audio/voice/b4_gate_breath.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "b4_gus_out",
-          "prompt": "[breathless, aching, over a roar] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it. I don't look back. I look back anyway.",
-          "start": 63.373,
-          "end": 72.573
-        }
-      ]
-    },
     "b4_gate_torch": {
       "text": "Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping.",
       "file": "audio/voice/b4_gate_torch.mp3",
@@ -8217,6 +8193,66 @@
           "take": "b4_narrator_3",
           "prompt": "[dry, deadpan, measured] Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.",
           "start": 51.777
+        }
+      ]
+    },
+    "b5_drone_glimpse": {
+      "text": "A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.",
+      "file": "audio/voice/b5_drone_glimpse.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b5_gus",
+          "prompt": "[low, half to himself, uneasy] A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.",
+          "end": 6.867
+        }
+      ]
+    },
+    "b5_drone_preacher": {
+      "text": "\"Hear that? Patient boy.\"",
+      "file": "audio/voice/b5_drone_preacher.mp3",
+      "parts": [
+        {
+          "voice": "preacher_yard",
+          "take": "b5_preacher",
+          "prompt": "[through the fence, quiet, proud, a smile in it] Hear that? Patient boy."
+        }
+      ]
+    },
+    "b5_kroll_warn": {
+      "text": "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
+      "file": "audio/voice/b5_kroll_warn.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b5_gus",
+          "prompt": "[a hurried whisper] Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
+          "start": 6.867,
+          "end": 13.559
+        }
+      ]
+    },
+    "b5_gate_breath": {
+      "text": "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.",
+      "file": "audio/voice/b5_gate_breath.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b5_gus",
+          "prompt": "[quiet, guilty, steady] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.",
+          "start": 13.559
+        }
+      ]
+    },
+    "b5_grille_night": {
+      "text": "The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.",
+      "file": "audio/voice/b5_grille_night.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b5_gus_grille",
+          "prompt": "[flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.",
+          "start": 1.1
         }
       ]
     }

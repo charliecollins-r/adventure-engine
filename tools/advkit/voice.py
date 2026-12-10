@@ -640,7 +640,7 @@ def _messages(node, out, types=("message",)):
 # ── what is voiced, and what lost its voice ───────────────────────────────────────────────────────────────────────
 def _lines(node, out):
     """(text field, voice field, owner dict) for every spoken line: messages, random_message lines, dialogue prompts,
-    hints (text and nudge), end screens."""
+    hints (text and nudge), end screens, patrol warnings (warn_message, warn_voice)."""
     if isinstance(node, dict):
         if node.get("type") == "message" and isinstance(node.get("text"), str):
             out.append(("text", "voice", node))
@@ -661,6 +661,8 @@ def _lines(node, out):
                 if k != "epilogue":
                     _lines(v, out)
             return out
+        elif isinstance(node.get("warn_message"), str):   # a patrol's (or a stop's) warning, read with warn_voice
+            out.append(("warn_message", "warn_voice", node))
         elif "type" not in node and isinstance(node.get("text"), str) and ("nudge" in node or "voice" in node):
             out.append(("text", "voice", node))
             if isinstance(node.get("nudge"), str):
