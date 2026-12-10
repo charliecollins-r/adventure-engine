@@ -76,7 +76,7 @@ Three adventures ship with the engine. Each shows a different kind of game.
       <em>Snatched off a spacewalk by a living ship. Wake up, get out, get home.</em>
       <p>Painted science-fiction horror. A playable spacewalk, then the ship: 20 hand-built screens, a 180-screen vent maze with a breath meter and things hunting you behind the walls, and the airlock over Earth. 13 ways to die. About one line in five is voiced.</p>
       <p><b>Difficulty</b> 8/10 · <b>Length</b> 2–4 hours · <b>Points</b> 123<br/>
-      <b>Status</b> Act 1 is playable and still being worked on; later acts are drafts.</p>
+      <b>Status</b> Playable from the spacewalk to the airlock; the vent maze and the escape are still being finished.</p>
     </td>
     <td width="33%" valign="top">
       <a href="scenarios/tilly-and-the-attic-door/"><img src="scenarios/tilly-and-the-attic-door/covers/cover.webp" alt="Tilly and the Attic Door cover" /></a>
@@ -316,7 +316,7 @@ reviews/                the review panel's scores, as data
 - [x] The validator, the exhaustive soft-lock search, the playthrough harness
 - [x] An agent guide a fresh agent can build a winnable adventure from
 - [x] Packages that play from a single `.zip`
-- [ ] The three showcases to 9 out of 10 with every reviewer; The Harvest built only from engine features ([ENGINE_PURITY_PLAN.md](scenarios/the-harvest/ENGINE_PURITY_PLAN.md)), then its later acts
+- [ ] The three showcases to 9 out of 10 with every reviewer; The Harvest built only from engine features ([ENGINE_PURITY_PLAN.md](scenarios/the-harvest/ENGINE_PURITY_PLAN.md)), its vent maze story and its escape finished (one game, no acts)
 - [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
 - [ ] The antagonist AI (`killer_is`), or retire it in favour of patrols and pursuers
 - [ ] A desktop build for Steam, and Workshop publishing and subscribing ([the plan](docs/STEAM_WORKSHOP.md))

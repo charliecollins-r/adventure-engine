@@ -5,7 +5,7 @@
     "title": "The Harvest",
     "tagline": "Snatched off a spacewalk by a living ship. Wake up, get out, get home. Go in knowing nothing.",
     "status": "under_construction",
-    "status_note": "Much of Act 1 is playable; more acts are coming.",
+    "status_note": "Playable from the spacewalk to the airlock. The vent maze and the escape are still being finished.",
     "description": "A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.",
     "author": "Adventure Engine",
     "difficulty": "Hard",
@@ -49,10 +49,10 @@
     "showcase": true,
     "made_by": "an AI agent, with some human love",
     "difficulty_rating": 8,
-    "play_time": "2–4 hours (Act 1)",
+    "play_time": "2–4 hours",
     "rooms": "20 + a vent maze",
     "made_stats_title": "By the numbers",
-    "made_note": "Act 1 of a horror adventure in the Sierra mould: 20 screens on and around the ship and a vent maze of 180 more, with more acts to come. A person chose the story, made and picked every picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.",
+    "made_note": "A horror adventure in the Sierra mould: 20 screens on and around the ship and a vent maze of 180 more. A person chose the story, made and picked every picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.",
     "made_stats": [
       {
         "n": "20",
@@ -216,7 +216,7 @@
           },
           {
             "type": "message",
-            "text": "Skipped to the maze (testing only): you carry the Act 1 items, and the Keth-Vari was promised its freedom (its helmet waits at the junction)."
+            "text": "Skipped to the maze (testing only): you carry the items so far, and the Keth-Vari was promised its freedom (its helmet waits at the junction)."
           }
         ]
       },
@@ -366,7 +366,7 @@
           },
           {
             "type": "message",
-            "text": "Skipped to the Gut (testing only): the Act 1 items, the lever pulled, helmet torn off at the Warren ledge, full breath."
+            "text": "Skipped to the Gut (testing only): the items so far, the lever pulled, helmet torn off at the Warren ledge, full breath."
           }
         ]
       },
@@ -21854,7 +21854,7 @@
           ]
         },
         {
-          "text": "The override panel is open. You've escaped the containment deck: this is as far as Act 1 goes.",
+          "text": "The override panel is open. You've escaped the containment deck: this is as far as the game goes for now.",
           "when": [
             {
               "type": "object_state",
@@ -34890,8 +34890,8 @@
             {
               "type": "game_over",
               "result": "win",
-              "title": "End of Act 1",
-              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The Harvest continues in Act 2."
+              "title": "Out of the Vents",
+              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The way off this ship is still being built: this is as far as The Harvest goes for now."
             }
           ]
         },
@@ -34920,8 +34920,8 @@
             {
               "type": "game_over",
               "result": "win",
-              "title": "End of Act 1",
-              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The Harvest continues in Act 2."
+              "title": "Out of the Vents",
+              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The way off this ship is still being built: this is as far as The Harvest goes for now."
             }
           ]
         },
@@ -34950,8 +34950,8 @@
             {
               "type": "game_over",
               "result": "win",
-              "title": "End of Act 1",
-              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The Harvest continues in Act 2."
+              "title": "Out of the Vents",
+              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The way off this ship is still being built: this is as far as The Harvest goes for now."
             }
           ]
         },
@@ -34980,8 +34980,8 @@
             {
               "type": "game_over",
               "result": "win",
-              "title": "End of Act 1",
-              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The Harvest continues in Act 2."
+              "title": "Out of the Vents",
+              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The way off this ship is still being built: this is as far as The Harvest goes for now."
             }
           ]
         }

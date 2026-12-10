@@ -269,7 +269,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 
 | Scenario | Folder | What it is | Built by |
 |----------|--------|-----------|----------|
-| The Harvest | `scenarios/the-harvest/` | Flagship sci-fi horror (Act 1 playable, under construction) | Hand-written JSON patched by ordered scripts (`scripts/make.py`) |
+| The Harvest | `scenarios/the-harvest/` | Flagship sci-fi horror (playable to the airlock; maze and escape being finished) | Hand-written JSON patched by ordered scripts (`scripts/make.py`) |
 | Tilly and the Attic Door | `scenarios/tilly-and-the-attic-door/` | Kids' one-room escape, complete | Generator `scripts/build_scenario.py` |
 | Blackmarsh Supermax | `scenarios/blackmarsh/` | Pixel-art prison break, art in, voices in progress | Generator `scripts/build_scenario.py` |
 
@@ -308,6 +308,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 - **9+ before anyone sees it (owner, Dec 10 2026):** showcases are judged harshly by anti-AI players; the panel has an AI Skeptic and green needs every persona at 9 or more.
 - **Write the lessons down as you go.** Whatever the owner corrects, and every mistake made while building a scenario, goes into the agent guide (`.claude/skills/scenario-builder/SKILL.md`), so the next scenario doesn't repeat it. "Build Scripts: Let Code Line Up the Art" holds the art pipeline lessons from Blackmarsh.
 - **Generators live in the repo.** A scenario's `scripts/build_scenario.py` (or similar) is its JSON's source of truth, committed from day one, never only in a scratch folder.
+- **The Harvest is one game, no acts (owner, Dec 10 2026).** What was called "Act 1" is the whole game: the spacewalk, the first floor, the vent maze and the Airlock Bay, where it ends. There will be no Act 2 or 3; future games are self-contained at Blackmarsh's level of complexity. The maze and its story are finished later (likely next month), and the Airlock Bay ending will be reframed as the way off the ship (the owner's idea: an old human ship the harvester swallowed long ago, docked inside it; a dashboard "Big idea" card, not built). Player-facing words never say "Act 1" or "more acts"; code ids such as `act1_*` views, `--views act1` and the `act1` package scope are internal and stay as they are.
 - **Adventure Engine and its showcase adventures are free, forever.** When rating or reviewing (critic, player and fan reports), judge them as free games and a free tool: weigh polish, fun and how far a few minutes of effort go, not the content volume expected of a paid release.
 
 ---
@@ -321,7 +322,7 @@ Keep this section to the current truth, a page or two. Record what you did, blow
 Each is reviewed by the seven-persona panel (the AI Skeptic joined Dec 10 2026; green now needs every persona at 9+, so the greens below are on the older Critic-8 bar) (results in `reviews/<id>/latest.json`, shown on the Adventure Progress dashboard).
 
 **The Harvest** (`scenarios/the-harvest/`, `metadata.status: "under_construction"`): the flagship sci-fi horror.
-- **Act 1** is the *Outrider*'s pilot, taken from orbit over Earth, escaping a living alien ship.
+- **One game, no acts** (owner, Dec 10 2026): the *Outrider*'s pilot, taken from orbit over Earth, escaping a living alien ship, from the spacewalk through the first floor and the vent maze to the Airlock Bay, where it ends (for now: the way off the ship comes later).
   - **The opening** is a playable spacewalk prologue (`intro_spacewalk`, `intro_panel_closeup`), the `abduction` cutscene and the wake-up.
   - **The first floor** is the Stasis Hold, the corridor hub, Processing Lab, Security Hub, Feeding Station, Morgue, Specimen Archive and Ventilation Shaft.
   - **The v6 vent maze** "The Colony" has 180 generated screens in three zones: Outer Ducts, the Gut, the Purge Core.
@@ -639,7 +640,7 @@ Latest results per milestone are in docs/HISTORY.md and the review files.
 
 ## Roadmap
 
-1. The showcases to green on the review panel (see the dashboard): The Harvest's first-floor generator and engine-purity migration (`scenarios/the-harvest/ENGINE_PURITY_PLAN.md`), Blackmarsh's remaining art and voices, Tilly's last two pictures.
+1. The showcases to green on the review panel (see the dashboard): The Harvest's first-floor generator and engine-purity migration (`scenarios/the-harvest/ENGINE_PURITY_PLAN.md`), then its maze story and escape (one game, no acts), Blackmarsh's remaining art and voices, Tilly's last two pictures.
 2. Inline puzzle widgets (dial, combination lock, toggle panel, sequence).
 3. Killer AI state machine (or retire it from the schema in favour of patrols and pursuers).
 4. Steam release and Workshop publishing on top of the package format: the plan and its milestones are `docs/STEAM_WORKSHOP.md` (Electron + steamworks.js, subscribed folders on the Play grid with the same card, the validator and soft-lock proof as the publish gate, `metadata.tags` → Workshop tags).

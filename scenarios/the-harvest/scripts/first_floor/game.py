@@ -190,7 +190,7 @@ DEV_SKIP = [
             {"type": "set_view", "view": "act1_ventilation_shaft", "at": {"x": 494, "y": 718, "facing": "down"}},
             {
                 "type": "message",
-                "text": "Skipped to the maze (testing only): you carry the Act 1 items, and the Keth-Vari was promised its freedom (its helmet waits at the junction).",
+                "text": "Skipped to the maze (testing only): you carry the items so far, and the Keth-Vari was promised its freedom (its helmet waits at the junction).",
             },
         ],
     },
@@ -229,7 +229,7 @@ DEV_SKIP = [
             {"type": "set_checkpoint", "id": "gut", "text": "the Warren ledge", "no_undo": True},
             {
                 "type": "message",
-                "text": "Skipped to the Gut (testing only): the Act 1 items, the lever pulled, helmet torn off at the Warren ledge, full breath.",
+                "text": "Skipped to the Gut (testing only): the items so far, the lever pulled, helmet torn off at the Warren ledge, full breath.",
             },
         ],
     },
@@ -647,7 +647,7 @@ LOCALE = "en-GB"
 
 
 def card_stats(s):
-    """The adventure card's numbers, counted from the built scenario (never typed): Act 1's hand-built screens and maze
+    """The adventure card's numbers, counted from the built scenario (never typed): the game's hand-built screens and maze
     screens, its paintings (distinct backgrounds), its voiced lines (distinct words with a clip), its ways to die
     (distinct death titles) and its points (setting.max_score). Returns (rooms, made_stats, made_note)."""
     def deep(n, out):
@@ -685,7 +685,7 @@ def card_stats(s):
         {"n": str(s['setting'].get('max_score', 0)), "label": "points to earn"},
     ]
     # the About panel's words, in the same hand as the other two showcases' ("a person"), with the counted screens
-    note = (f"Act 1 of a horror adventure in the Sierra mould: {len(hand)} screens on and around the ship and a vent maze "
-            f"of {len(views) - len(hand)} more, with more acts to come. A person chose the story, made and picked every "
+    note = (f"A horror adventure in the Sierra mould: {len(hand)} screens on and around the ship and a vent maze "
+            f"of {len(views) - len(hand)} more. A person chose the story, made and picked every "
             "picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.")
     return f"{len(hand)} + a vent maze", stats, note
