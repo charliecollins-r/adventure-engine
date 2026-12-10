@@ -136,7 +136,7 @@ def BISCUIT_PEEKS(after=0.0):
 # up. Her voice says the first sentence (win_cocoa: the head of the win_1 take, scripts/voice_takes.json); round 13:
 # the card is what a child hears, plus one short line (the painting shows the cocoa and the cookies).
 WIN_SAID = "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me."
-WIN_TEXT = f"{WIN_SAID} Biscuit gets her own chair."
+WIN_TEXT = WIN_SAID   # (round 14: the short line after it is an epilogue part)
 NOTE = "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
 # (the secret giggles found are the card's own line under the stars: setting.bonus_format)
 # The card remembers the game (game_over.epilogue, parts by condition). Round 14: a child who ate the raisin checks
@@ -144,7 +144,9 @@ NOTE = "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
 # note, under her words; one who read it on the back of the drawing doesn't get it twice.
 WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT, voice=V("win_cocoa"),
                image="closeups/win_cocoa.webp",   # the owner's painting (build_win_cocoa.py)
+               # one short line after her words, never two: the raisin callback takes the chair's place
                epilogue=[{"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"},
+                         {"when": [NF("raisin_eaten")], "text": "Biscuit gets her own chair."},
                          {"when": [NF("drawing_turned")], "text": f"And on the back of his drawing: {NOTE}"}])
 WALK_OUT = [
     # her feet pass the rim's bottom (y 462) onto the old stairs: the rim is drawn in front of her from then on

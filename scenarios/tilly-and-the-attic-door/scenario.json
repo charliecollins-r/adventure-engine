@@ -1260,7 +1260,7 @@
                   "type": "game_over",
                   "result": "win",
                   "title": "Hooray, Tilly!",
-                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Biscuit gets her own chair.",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
                   "voice": "audio/voice/win_cocoa.mp3",
                   "image": "closeups/win_cocoa.webp",
                   "epilogue": [
@@ -1273,6 +1273,16 @@
                         }
                       ],
                       "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "raisin_eaten",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "Biscuit gets her own chair."
                     },
                     {
                       "when": [
@@ -1362,7 +1372,7 @@
                   "type": "game_over",
                   "result": "win",
                   "title": "Hooray, Tilly!",
-                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Biscuit gets her own chair.",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
                   "voice": "audio/voice/win_cocoa.mp3",
                   "image": "closeups/win_cocoa.webp",
                   "epilogue": [
@@ -1375,6 +1385,16 @@
                         }
                       ],
                       "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "raisin_eaten",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "Biscuit gets her own chair."
                     },
                     {
                       "when": [
