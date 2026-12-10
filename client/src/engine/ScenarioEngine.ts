@@ -57,7 +57,7 @@ export interface EngineSnapshot {
   gameOver: GameOverResult | null; phase: string | null; hiding: boolean; hidePose?: string | null; poseOnly?: boolean; characterOverride: Partial<CharacterPlacement> | null;
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
-  score: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
+  score: number; bonus?: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
   meters?: Record<string, number>; meterEmptied?: string[];
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
@@ -204,6 +204,8 @@ export class ScenarioEngine {
   /** While timedDepth > 0: whether a line queued now has gone stale by the time it would be said. */
   private timedStale: () => boolean = () => false;
   private _score = 0;
+  /** Bonus points (add_score `bonus: true`): counted apart from the score and setting.max_score. */
+  private _bonus = 0;
   private scoredIds = new Set<string>();
   /** Hints (view id + index) whose nudge the player has already seen: the next ask gives the full text. */
   private hintsNudged = new Set<string>();
@@ -1201,6 +1203,8 @@ export class ScenarioEngine {
   }
 
   getScore(): number { return this._score; }
+  /** Bonus points (add_score with `bonus: true`): extras off the main path, never part of setting.max_score. */
+  getBonus(): number { return this._bonus; }
 
 
   // ── Meters, cycles, pursuers, checkpoints, sensing, actions ─────────────
@@ -1416,7 +1420,7 @@ export class ScenarioEngine {
   /** The sense effect: what is within reach (screens through exits), with directions from map_xy. */
   private sense(e: Effect): string {
     const radius = e.radius ?? 2;
-    const reach = e.bonus && this.evaluateConditions(e.bonus.when) ? Math.max(radius, e.bonus.radius) : radius;
+    const reach = typeof e.bonus === 'object' && this.evaluateConditions(e.bonus.when) ? Math.max(radius, e.bonus.radius) : radius;
     // breadth-first over the exits
     const start = this._currentViewId;
     const dist = new Map<string, number>([[start, 0]]);
@@ -1581,6 +1585,19 @@ export class ScenarioEngine {
     const words = opts.lines !== false && (this.isTalking() || this.lineQueue.length > 0 || this.voiceWaiters.length > 0);
     return words || this.pendingWork > 0 || !!this._pendingCutscene || !!this._traverse || !!this._walkIn || this._lineRider !== null
       || this.getObjectMoves().length > 0;
+  }
+
+  /**
+   * Is the game at rest: nothing said or waiting its turn, no sequence beat or chained delay still to come, no pose,
+   * traverse, walk-in, cutscene or object run playing, no conversation or puzzle open, not over? Unlike isBusy() it
+   * ignores plain timers (a kettle due in a minute, an idea held back for 45 s), which can run for a long time. The UI
+   * shows a reached password (setting.passwords) only at rest, so a code never pops up in the middle of a moment.
+   */
+  isAtRest(): boolean {
+    if (this.isTalking() || this.lineQueue.length > 0 || this.voiceWaiters.length > 0 || this.voiceStarters.length > 0) return false;
+    if (this.chainWork.size > 0 || this._posing.size > 0) return false;
+    if (this._pendingCutscene || this._traverse || this._walkIn || this._lineRider !== null || this.getObjectMoves().length > 0) return false;
+    return !this._dialoguePrompt && !this._activeWidgetId && !this._gameOver;
   }
 
   /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
@@ -2573,7 +2590,8 @@ export class ScenarioEngine {
         case 'add_score':
           if (e.id && this.scoredIds.has(e.id)) break;
           if (e.id) this.scoredIds.add(e.id);
-          this._score += e.points ?? 0;
+          if (e.bonus === true) this._bonus += e.points ?? 0;
+          else this._score += e.points ?? 0;
           break;
 
         case 'traverse': {
@@ -2989,7 +3007,7 @@ export class ScenarioEngine {
       gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, hidePose: this._hidePose, poseOnly: this._poseOnly, characterOverride: this._characterOverride,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
-      score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
+      score: this._score, bonus: this._bonus, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
       meters: this.meterValues, meterEmptied: [...this.meterEmptied], pursuers: this.pursuerState, checkpoint: this._checkpoint,
       hintsNudged: [...this.hintsNudged],
       journal: this.journalLog, journalPinned: this.journalPinned, journalSeq: this.journalSeq,
@@ -3007,7 +3025,7 @@ export class ScenarioEngine {
     this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._hidePose = s.hidePose ?? null; this._poseOnly = !!s.poseOnly; this._characterOverride = s.characterOverride;
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
-    this._score = s.score; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
+    this._score = s.score; this._bonus = s.bonus ?? 0; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
     this._clock = s.clock ?? 0; this.patrolSeen = {}; this.patrolSpared.clear(); this.patrolStarted = { ...(s.patrolStarted ?? {}) };
     if (s.meters) this.meterValues = s.meters;
     this.meterEmptied = new Set(s.meterEmptied ?? []);

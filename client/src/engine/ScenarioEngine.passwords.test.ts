@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScenarioEngine } from './ScenarioEngine';
 import { codeProblem, findPassword, inlinePasswords, loadReachedCodes, normalizeCode, passwordEffects, saveReachedCodes } from './passwords';
 import type { Password, Scenario } from './types';
@@ -116,6 +116,50 @@ describe('revealing a password', () => {
     const e = new ScenarioEngine(scenario([{ id: 'secret', title: 'Secret', code: 'SECRET', effects: [] }]));
     e.interact('door', 'move');
     expect(e.takePasswordReveals()).toEqual([]);
+  });
+});
+
+describe('isAtRest: when the player may show a reached code', () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const staged = () => [...(scenario([]).objects as unknown[]),
+    obj('crack', [{ verb: 'hand', when: [], then: [{ type: 'play_pose', object: 'kneel', seconds: 2 }, { type: 'set_flag', flag: 'caught', value: 'true' }] }]),
+    obj('kneel', [], { initially_visible: false }),
+    obj('clock', [{ verb: 'hand', when: [], then: [{ type: 'delay_then', seconds: 60, effects: [{ type: 'set_flag', flag: 'kettle', value: 'true' }] }] }]),
+  ];
+  const s2 = () => { const s = scenario([]); return { ...s, objects: staged(), views: [{ ...s.views[0], objects: ['kite_on_floor', 'door', 'crack', 'kneel', 'clock'] }, s.views[1]] } as unknown as Scenario; };
+
+  it('is false while a pose plays, true once it ends', () => {
+    vi.useFakeTimers();
+    const e = new ScenarioEngine(s2(), { begin: false });
+    expect(e.isAtRest()).toBe(true);
+    e.interact('crack', 'hand');
+    expect(e.isAtRest()).toBe(false);
+    vi.advanceTimersByTime(2100);
+    expect(e.isAtRest()).toBe(true);
+  });
+
+  it('ignores a plain timer a long way off (unlike isBusy)', () => {
+    vi.useFakeTimers();
+    const e = new ScenarioEngine(s2(), { begin: false });
+    e.interact('clock', 'hand');
+    expect(e.isBusy()).toBe(true);
+    expect(e.isAtRest()).toBe(true);
+  });
+});
+
+describe('bonus points (add_score bonus: true)', () => {
+  it('count apart from the score, once per id', () => {
+    const s = scenario([]);
+    const e = new ScenarioEngine({ ...s, objects: [...s.objects, obj('giggle', [{ verb: 'hand', when: [], then: [{ type: 'add_score', id: 'g1', points: 1, bonus: true }, { type: 'add_score', id: 'main', points: 2 }] }])],
+      views: [{ ...s.views[0], objects: ['kite_on_floor', 'door', 'giggle'] }, s.views[1]] } as unknown as Scenario, { begin: false });
+    e.interact('giggle', 'hand');
+    e.interact('giggle', 'hand');
+    expect(e.getScore()).toBe(2);
+    expect(e.getBonus()).toBe(1);
+    const snap = e.snapshot();
+    const f = new ScenarioEngine(s, { begin: false });
+    f.restore(snap);
+    expect(f.getBonus()).toBe(1);
   });
 });
 

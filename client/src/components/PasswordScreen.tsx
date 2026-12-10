@@ -107,20 +107,30 @@ export function wrongCodeLine(code: string, adventure: string): string {
   return `That code doesn't open anything in ${adventure}. Check each letter and try again.`;
 }
 
-/** The password reveal: a banner over the game ("Password: KITE-47 · write it down"). */
-export function PasswordReveal({ title, code, onDone }: { title: string; code: string; onDone: () => void }) {
+/**
+ * The password reveal: a banner over the game ("Password PEPPER · write it down"), drawn like the win card (cream and
+ * gold, serif), never in the subtitle band: `at` says which edge of the picture it sits at (the player puts it at the
+ * top while the lines are at the bottom, and the other way round). `young` (metadata.audience "young") words it for
+ * the grown-up beside the child. The player shows it only once the game is at rest (ScenarioEngine.isAtRest).
+ */
+export function PasswordReveal({ title, code, onDone, at = 'top', young = false }: {
+  title: string; code: string; onDone: () => void; at?: 'top' | 'bottom'; young?: boolean;
+}) {
   // the caller's onDone is a new function each render: keep the latest in a ref, so a re-render never restarts the
   // 9 s timer (it once did on every frame, and the first code stayed on screen for the whole game)
   const done = useRef(onDone);
   done.current = onDone;
-  useEffect(() => { const t = window.setTimeout(() => done.current(), 9000); return () => window.clearTimeout(t); }, []);
+  useEffect(() => { const t = window.setTimeout(() => done.current(), young ? 12000 : 9000); return () => window.clearTimeout(t); }, [young]);
   return (
-    <div data-code-reveal role="status" style={st.reveal} onClick={onDone}>
+    <div data-code-reveal data-code-reveal-at={at} role="status" style={{ ...st.reveal, ...(at === 'bottom' ? st.revealBottom : null) }} onClick={onDone}>
       <style>{CSS}</style>
-      <div style={st.revealKicker}>Password</div>
+      <div style={st.revealInner} />
+      <div style={st.revealKicker}>{young ? 'For grown-ups · a password' : 'Password'}</div>
       <div data-code-reveal-code style={st.revealCode}>{code}</div>
       <div style={st.revealTitle}>{title}</div>
-      <div style={st.revealNote}>Write it down: it brings you back here. (In the menu ☰ under Codes, too.)</div>
+      <div style={st.revealNote}>{young
+        ? <>Grown-ups: the code <b>{code}</b> starts the game here next time (☰ → Codes).</>
+        : 'Write it down: it brings you back here. (In the menu ☰ under Codes, too.)'}</div>
     </div>
   );
 }
@@ -161,10 +171,13 @@ const st: Record<string, CSSProperties> = {
   pick: { display: 'flex', alignItems: 'baseline', gap: '14px', textAlign: 'left', padding: '8px 12px', background: 'rgba(6,10,34,0.6)', border: '1px solid #33408a', borderRadius: '4px', color: '#e8e4ff', cursor: 'pointer' },
   pickCode: { fontFamily: MONO, fontSize: '14px', letterSpacing: '2px', color: '#fff6d0', whiteSpace: 'nowrap' },
   pickTitle: { fontSize: '13px', color: '#c8ccf0' },
-  reveal: { position: 'fixed', left: '50%', top: '9%', transform: 'translate(-50%, 0)', zIndex: 55, minWidth: 'min(420px, 86%)', maxWidth: '90%', boxSizing: 'border-box', padding: '14px 26px 16px', display: 'grid', gap: '6px', justifyItems: 'center', textAlign: 'center',
-    background: 'linear-gradient(180deg, rgba(26,42,108,0.96), rgba(10,16,48,0.96))', border: '4px double #e8e4ff', borderRadius: '6px', boxShadow: '0 0 0 3px #0a1030, 0 14px 40px rgba(0,0,0,0.6)', color: '#e8e4ff', cursor: 'pointer', animation: 'ae-code-in 0.35s ease-out both' },
-  revealKicker: { fontFamily: MONO, fontSize: '11px', letterSpacing: '4px', textTransform: 'uppercase', color: '#9fb4ff' },
-  revealCode: { fontFamily: MONO, fontSize: '30px', fontWeight: 700, letterSpacing: '6px', color: '#fff6d0', textShadow: '0 3px 0 #060a22' },
-  revealTitle: { fontFamily: SERIF, fontSize: '17px', color: '#f0d27a' },
-  revealNote: { fontSize: '12px', color: '#c8ccf0' },
+  // the win card's skin (EndScreen): cream paper, a gold rule, a serif hand
+  reveal: { position: 'fixed', left: '50%', top: '9%', transform: 'translate(-50%, 0)', zIndex: 55, width: 'max-content', minWidth: 'min(360px, 80%)', maxWidth: 'min(560px, 62%)', boxSizing: 'border-box', padding: '12px 26px 14px', display: 'grid', gap: '4px', justifyItems: 'center', textAlign: 'center',
+    background: 'linear-gradient(180deg, #fffaf0 0%, #fbeccb 60%, #f3d99c 100%)', border: '3px solid #c8952e', borderRadius: '14px', boxShadow: '0 0 0 4px rgba(255,236,180,0.35), 0 14px 40px rgba(70,35,0,0.45)', color: '#3b2410', fontFamily: SERIF, cursor: 'pointer', animation: 'ae-code-in 0.35s ease-out both' },
+  revealBottom: { top: 'auto', bottom: '11%' },
+  revealInner: { position: 'absolute', inset: 5, border: '1px solid rgba(176, 124, 34, 0.45)', borderRadius: 10, pointerEvents: 'none' },
+  revealKicker: { fontSize: '12px', letterSpacing: '3px', textTransform: 'uppercase', color: '#8a4f0e' },
+  revealCode: { fontFamily: SERIF, fontSize: '30px', fontWeight: 700, letterSpacing: '6px', color: '#8a4f0e', textShadow: '0 1px 0 #fff6dc, 0 0 14px rgba(255, 196, 80, 0.5)' },
+  revealTitle: { fontSize: '17px', color: '#3b2410' },
+  revealNote: { fontSize: '13px', fontStyle: 'italic', color: '#6a3e0c' },
 };

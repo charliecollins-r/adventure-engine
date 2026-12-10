@@ -1046,6 +1046,24 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const a = voiceRef.current;
     return (!!a && !a.paused && !a.ended) || (engine.getMessages().length > 0 && engine.isTalking()) || engine.isChainBusy();
   }, [engine]);
+  // A reached password waits until the game is at rest (no line said or to come, no pose, traverse, walk, puzzle,
+  // close-up, conversation or menu) for about a second, so the banner never lands in the middle of the moment that
+  // earned it. A moment that never comes to rest (a beat waiting on a voice that never plays) lets it through after 30 s.
+  const [revealReady, setRevealReady] = useState(false);
+  useEffect(() => {
+    if (!revealing) { setRevealReady(false); return; }
+    if (revealReady) return;
+    let calm = 0;
+    const since = Date.now();
+    const t = window.setInterval(() => {
+      const e = engineRef.current;
+      const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
+      const rest = e.isAtRest() && !talkingNow() && !uiBusy && !e.getCloseupImage() && !codeScreenOpen && !journalOpen && !hudMenuOpen;
+      calm = rest ? calm + 1 : 0;
+      if (calm >= 4 || Date.now() - since > 30000) setRevealReady(true);
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [revealing, revealReady, talkingNow, codeScreenOpen, journalOpen, hudMenuOpen]);
   /** Skip the line being said (a click, Esc, Space, Enter): its voice stops, its subtitle clears, and the next line of
    *  the chain comes. A line the player must hear (lock_input) is skipped too, but its staged sequence carries on.
    *  `click`: a click within 300 ms of the line starting is taken as a double-click and skips nothing. Returns whether
@@ -1213,7 +1231,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   // Points: a short sting when the score rises (setting.sounds.score, else discovery).
   const prevScore = useRef(0);
   useEffect(() => {
-    const sc = engine.getScore();
+    const sc = engine.getScore() + engine.getBonus();
     if (sc > prevScore.current) { const s = scenario.setting.sounds?.score ?? scenario.setting.sounds?.discovery; if (s) playSound(s); }
     prevScore.current = sc;
   });
@@ -2015,6 +2033,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const fmt = scenario.setting.score_format ?? (max ? 'Score: {score} of {max}' : 'Score: {score}');
     return fmt.replace(/\{score\}/g, String(engine.getScore())).replace(/\{max\}/g, String(max ?? ''));
   };
+  // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of it
+  const bonusText = (): string | null => {
+    const max = scenario.setting.max_bonus;
+    if (!max && engine.getBonus() === 0) return null;
+    const fmt = scenario.setting.bonus_format ?? (max ? 'Bonus: {bonus} of {max_bonus}' : 'Bonus: {bonus}');
+    return fmt.replace(/\{bonus\}/g, String(engine.getBonus())).replace(/\{max_bonus\}/g, String(max ?? ''));
+  };
   useEffect(() => {
     if (itemTip !== 'shown') return;
     const t = window.setTimeout(() => setItemTip('done'), 9000);
@@ -2169,14 +2194,21 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     );
   }
 
+  // A reached code: only once the game is at rest (revealReady), never over a dialogue or the end card, and at the
+  // picture's other edge from the subtitle band (linesTop: the lines are at the top, so the banner goes to the bottom)
+  const revealBanner = (linesTop: boolean) => revealing && revealReady && !engine.getDialogue() && !engine.isGameOver() ? (
+    <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} at={linesTop ? 'bottom' : 'top'}
+      young={scenario.metadata.audience === 'young'} onDone={() => { setRevealReady(false); setRevealQueue((q) => q.slice(1)); }} />
+  ) : null;
+
   const overlays = (
     <>
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>Code accepted · {codeToast}</div>
       )}
-      {/* a reached code waits while a dialogue is open or the game has ended, so it never covers the choices or the card */}
-      {revealing && !engine.getDialogue() && !engine.isGameOver() && <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} onDone={() => setRevealQueue((q) => q.slice(1))} />}
+      {/* the reached code (revealBanner, below): framed play draws it here; full screen draws it beside the subtitles */}
+      {!fullscreen && revealBanner(false)}
       {codeScreenOpen && (
         <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)}
           onTry={(code) => {
@@ -2242,6 +2274,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           result={gameOverResult}
           scenarioId={scenario.metadata.id}
           scoreLine={(scenario.setting.max_score || engine.getScore() > 0) ? scoreText() : null}
+          bonusLine={bonusText()}
           fullscreen={fullscreen}
           stageScale={stageScale}
           checkpointLabel={engine.getCheckpoint()?.label ?? null}
@@ -2755,6 +2788,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
                 // a show_closeup picture (z 500) never hides the line that comes with it
                 ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}
         </div>
+        {revealBanner(linesTop)}
         {overlays}
       </div>
     );

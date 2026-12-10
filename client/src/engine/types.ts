@@ -5,6 +5,9 @@ export interface Metadata {
   author: string;
   difficulty: string;
   estimated_minutes: number;
+  /** "young" for a game made for young children ("all", the default, otherwise). The validator holds it to the kids'
+   *  rules; the player words a reached password's banner for the grown-up beside the child. */
+  audience?: 'young' | 'all';
   /** Short tags that say what makes this adventure distinct, shown as small chips on its adventure card (the first
    *  few; all of them in its About panel) and, later, as its Steam Workshop tags (docs/STEAM_WORKSHOP.md). A tag is a
    *  few words, with an optional family prefix that picks the chip's colour: "theme: prison break", "feature: day loop",
@@ -229,6 +232,12 @@ export interface Setting {
    *  the player character's feet and patrol units, so a line never covers what is about to catch him. false: the
    *  band never moves (a line's `position` still can). */
   subtitle_avoid?: boolean;
+  /** Bonus points on offer (add_score with `bonus: true`): the {max_bonus} in bonus_format. Not part of max_score. */
+  max_bonus?: number;
+  /** The end screen's bonus line, under the score: {bonus} and {max_bonus} are filled in (e.g. "Secret giggles: {bonus}
+   *  of {max_bonus}"). Default "Bonus: {bonus} of {max_bonus}" (or "Bonus: {bonus}"). Shown when max_bonus is set or a
+   *  bonus point was earned. */
+  bonus_format?: string;
   /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
@@ -995,7 +1004,10 @@ export interface Effect {
   position?: 'top' | 'bottom';
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
-  bonus?: { when: Condition[]; radius: number };
+  /** add_score: `true` makes these bonus points (extras off the main path): counted apart from the score, never part of
+   *  setting.max_score, shown on the end card as their own line (setting.bonus_format).
+   *  sense: a bigger reach while conditions hold. */
+  bonus?: boolean | { when: Condition[]; radius: number };
   /** sense: what can be sensed: views where something is, or a patrol (where it is right now). */
   kinds?: { label: string; views?: string[]; patrol?: string }[];
 }

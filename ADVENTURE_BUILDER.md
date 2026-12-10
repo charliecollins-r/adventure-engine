@@ -819,7 +819,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `remove_item` | `item` | Remove item from inventory |
 | `transform_item` | `item`, `into` | Replace one inventory item with another |
 | `set_view` | `view`, `at`?, `sound`?, `walk_in`? | Navigate to a different view (`sound`: this move's transition sound, `null` = silent; `walk_in: false`: he appears standing at `at` instead of walking in) |
-| `add_score` | `points`, `id`? | Award points (once per `id`). Set `setting.max_score` to show "Score: x of max". |
+| `add_score` | `points`, `id`?, `bonus`? | Award points (once per `id`). Set `setting.max_score` to show "Score: x of max". `bonus: true`: an extra off the main path, counted apart from the score and `max_score` and shown on the end card as its own line (`setting.max_bonus`, `bonus_format`). |
 | `play_animation` | `object` | Show an object and replay its sprite from frame 1 (use `sprite.loop: false` for one-shot animations) |
 | `show_object` | `object` | Make a hidden object visible |
 | `hide_object` | `object` | Make an object invisible |
@@ -1550,7 +1550,7 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 
 - A win shows a bright card with the score, the ending's `image` framed at the top, and confetti (`celebrate: false` turns it off; `true` gives a joke death some).
 - A death shows the dark curtain, with `image` as its backdrop if you give one, its own `sound`, and **Undo last move**, **Restart** and **Main menu**. Write the `reason` as a Sierra punchline with a hint in it.
-- `setting.score_format` words the score line ("{score} of {max} stars!").
+- `setting.score_format` words the score line ("{score} of {max} stars!"); extras off the main path are `add_score` with `bonus: true`, shown as their own line (`setting.max_bonus`, `bonus_format`: "Secret giggles found: 2 of 6"), so a child who wins without them reads "20 of 20 stars!".
 
 ### Young Players and Pixel Art
 
