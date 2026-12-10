@@ -840,7 +840,8 @@ metadata = {
     # poses checked by eye in the game (tools/preview-hotspots.mjs --pose): the validator's size/anchor check accepts them
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
-    "lint": {"clues": {"color_lock": "drawing_seen=true"},
+    "lint": {"locale": "en-US",  # one spelling: American, as the script is written ("colors")
+             "clues": {"color_lock": "drawing_seen=true"},
              "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",

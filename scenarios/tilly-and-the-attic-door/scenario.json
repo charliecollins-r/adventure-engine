@@ -61,6 +61,7 @@
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_scenario.py",
     "lint": {
+      "locale": "en-US",
       "clues": {
         "color_lock": "drawing_seen=true"
       },
