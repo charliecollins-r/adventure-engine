@@ -948,10 +948,15 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
         if (Array.isArray(x)) { x.forEach(walk); return; }
         if (x && typeof x === 'object') {
           const o = x as Record<string, unknown>;
-          if (typeof o.voice === 'string' && typeof o.text === 'string') {
-            const moves = heroMouthMoves(o as MouthLine, scenario.character);
-            map.set(o.voice, (map.get(o.voice) ?? true) && moves);
-          }
+          const note = (voice: unknown, text: unknown) => {
+            if (typeof voice !== 'string' || typeof text !== 'string') return;
+            const moves = heroMouthMoves({ ...(o as MouthLine), text }, scenario.character);
+            map.set(voice, (map.get(voice) ?? true) && moves);
+          };
+          if (o.type === 'show_dialogue') note(o.voice, o.prompt);   // a prompt said aloud: as a message with its speaker
+          else if (o.type === 'random_message' && Array.isArray(o.voices) && Array.isArray(o.messages))
+            o.voices.forEach((v, i) => note(v, (o.messages as unknown[])[i]));
+          else note(o.voice, o.text);
           Object.values(o).forEach(walk);
         }
       };
@@ -1861,11 +1866,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   const handleDialogueSelect = useCallback(
     (index: number) => {
       undoRef.current = engine.snapshot();
+      // the prompt's own voice (show_dialogue.voice) stops as he answers
+      const asked = engine.getDialogue()?.voice;
+      if (asked && voiceRef.current?.dataset.voiceFile === asked) stopVoice();
       engine.selectDialogueChoice(index);
       playPendingSounds();
       bump();
     },
-    [engine, bump, playPendingSounds],
+    [engine, bump, playPendingSounds, stopVoice],
   );
 
   const handleWidgetKey = useCallback(() => { engine.pressWidgetKey(); }, [engine]);

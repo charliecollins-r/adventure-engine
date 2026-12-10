@@ -132,8 +132,20 @@ def install(takes, voice_dir="audio/voice", target=-16.0, force=False, map_file=
 def attach(node, voices, keys=(("text", "voice"),), only_missing=True):
     """Walk a scenario (or any part of it) and set `voice` on every message whose text is a key of `voices`
     (exact match). `keys` lists (text field, voice field) pairs to look at on any dict: add ("nudge",
-    "nudge_voice") for hints, ("reason", "voice") for end screens. Returns how many were attached."""
+    "nudge_voice") for hints, ("reason", "voice") for end screens. A show_dialogue's `prompt` gets its `voice`, and a
+    random_message's `messages` their `voices` (same order, null for a line with no take). Returns how many were attached."""
     n = 0
+    if isinstance(node, dict) and node.get("type") == "show_dialogue":
+        p = node.get("prompt")
+        if isinstance(p, str) and p in voices and not (only_missing and node.get("voice")):
+            node["voice"] = voices[p]
+            n += 1
+    if isinstance(node, dict) and node.get("type") == "random_message" and isinstance(node.get("messages"), list):
+        old = list(node.get("voices") or [])
+        got = [(old[i] if i < len(old) and old[i] and only_missing else voices.get(m)) for i, m in enumerate(node["messages"])]
+        if any(got):
+            n += sum(1 for i, g in enumerate(got) if g and not (i < len(old) and old[i] == g))
+            node["voices"] = got
     if isinstance(node, dict):
         is_line = node.get("type") == "message" or "nudge" in node or node.get("type") == "game_over" \
             or ("text" in node and "type" not in node)
@@ -210,7 +222,12 @@ set_character show_closeup""".split())
 
 
 def _voiced(e):
-    return isinstance(e, dict) and e.get("type") == "message" and bool(e.get("voice"))
+    """A line with a voice: a voiced message, or a random_message with a clip for any of its lines."""
+    if not isinstance(e, dict):
+        return False
+    if e.get("type") == "message":
+        return bool(e.get("voice"))
+    return e.get("type") == "random_message" and any(e.get("voices") or [])
 
 
 def _split(e):
@@ -396,17 +413,17 @@ def queue_lines(node, gap=0.4, in_view=True, lock=False, hold_pose_until_end=Fal
 #   - a delay_then that ends a pose (stop_hiding) always waits for the last line, and that talk follows him out;
 #   - a deed may not change what a later line's branch reads, and a branch may say one voiced line at most
 #     (AssertionError naming the line: write two talks instead).
-CHAIN_WORDS = frozenset({"message", "play_sound"})
+CHAIN_WORDS = frozenset({"message", "random_message", "play_sound"})   # words: said in their turn, never run ahead as deeds
 
 
 def _said(e):
-    """The voiced lines an effect says now: a voiced message, or a conditional line's voiced branches."""
+    """The voiced lines an effect says now: a voiced message (or random_message), or a conditional line's voiced branches."""
     if not isinstance(e, dict):
         return []
-    if e.get("type") == "message":
-        return [e] if e.get("voice") else []
+    if e.get("type") in ("message", "random_message"):
+        return [e] if _voiced(e) else []
     if e.get("type") == "conditional_effect":
-        return [x for x in e.get("then", []) + e.get("else", []) if x.get("type") == "message" and x.get("voice")]
+        return [x for x in e.get("then", []) + e.get("else", []) if isinstance(x, dict) and _voiced(x)]
     return []
 
 
@@ -581,7 +598,7 @@ def speakers_by_clip(cues, voice_dir="audio/voice"):
 
 
 def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
-    """Set `speaker` on every voiced message from who speaks its clip in the voice cues (no guessing from the text):
+    """Set `speaker` on every voiced message (and dialogue prompt, and random_message) from who speaks its clip in the voice cues (no guessing from the text):
     `names` maps a cue voice to the speaker's name (setting.speakers key), or None for the hero narrating (left
     unnamed). A clip spoken in one voice gets that voice's name; a clip with several voices gets no speaker and
     `lip_sync: false` when any of them isn't the hero's (`names` value None), so his mouth stays still while someone
@@ -589,8 +606,11 @@ def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
     by_clip = speakers_by_clip(cues, voice_dir)
     hero = {v for v, n in names.items() if n is None}
     n = 0
-    for m in _messages(scenario, []):
-        vs = by_clip.get(m.get("voice"))
+    for m in _messages(scenario, [], ("message", "show_dialogue", "random_message")):
+        if m.get("type") == "random_message":   # every voiced line of it, one speaker between them
+            vs = set().union(*[by_clip.get(c) or set() for c in m.get("voices") or [] if c]) if any(m.get("voices") or []) else None
+        else:
+            vs = by_clip.get(m.get("voice"))
         if not vs or "speaker" in m or m.get("portrait"):
             continue
         if len(vs) == 1:
@@ -605,24 +625,31 @@ def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
     return n
 
 
-def _messages(node, out):
+def _messages(node, out, types=("message",)):
     if isinstance(node, dict):
-        if node.get("type") == "message":
+        if node.get("type") in types:
             out.append(node)
         for v in node.values():
-            _messages(v, out)
+            _messages(v, out, types)
     elif isinstance(node, list):
         for v in node:
-            _messages(v, out)
+            _messages(v, out, types)
     return out
 
 
 # ── what is voiced, and what lost its voice ───────────────────────────────────────────────────────────────────────
 def _lines(node, out):
-    """(text field, voice field, owner dict) for every spoken line: messages, hints (text and nudge), end screens."""
+    """(text field, voice field, owner dict) for every spoken line: messages, random_message lines, dialogue prompts,
+    hints (text and nudge), end screens."""
     if isinstance(node, dict):
         if node.get("type") == "message" and isinstance(node.get("text"), str):
             out.append(("text", "voice", node))
+        elif node.get("type") == "show_dialogue" and isinstance(node.get("prompt"), str):
+            out.append(("prompt", "voice", node))
+        elif node.get("type") == "random_message" and isinstance(node.get("messages"), list):
+            vs = node.get("voices") or []
+            for i, m in enumerate(node["messages"]):
+                out.append(("text", "voice", {"text": m, "voice": vs[i] if i < len(vs) else None}))
         elif node.get("type") == "game_over" and isinstance(node.get("reason"), str):
             parts = [p for p in node.get("epilogue") or [] if isinstance(p, dict) and p.get("voice")]
             if node.get("voice") or not parts:

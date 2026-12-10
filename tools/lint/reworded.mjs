@@ -57,6 +57,8 @@ export function unvoicedLines(s) {
     if (Array.isArray(x)) { x.forEach(walk); return; }
     if (!x || typeof x !== 'object') return;
     if (x.type === 'message' && typeof x.text === 'string' && !x.voice) out.push(x.text);
+    else if (x.type === 'show_dialogue' && typeof x.prompt === 'string' && !x.voice) out.push(x.prompt);
+    else if (x.type === 'random_message') (x.messages || []).forEach((m, i) => { if (typeof m === 'string' && !(x.voices || [])[i]) out.push(m); });
     else if (x.type === 'game_over' && typeof x.reason === 'string' && !x.voice && !(x.epilogue || []).some((p) => p?.voice)) {
       // the card as composed: a take recorded for the reason with one part pairs with it when the card is split
       out.push(x.reason, ...(x.epilogue || []).filter((p) => typeof p?.text === 'string').map((p) => `${x.reason} ${p.text}`));

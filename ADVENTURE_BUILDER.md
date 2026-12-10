@@ -811,7 +811,7 @@ Effects change the game world. They execute in order within a `then` array.
 | Type | Fields | What It Does |
 |------|--------|-------------|
 | `message` | `text`; `voice`?, `style`?, `static`?, `lock_input`?, `journal`?, `portrait`?, `position`?, `spoken`? | Show a line. `voice` plays a clip with it; `style` is `"radio"`, `"comms"` or `"telepathic"` (`static`, 0 to 1, degrades a radio line); `lock_input: true` ignores clicks while a must-hear line plays; `journal: true` pins it in the player's journal; `portrait` frames the speaker's face beside it; `position: "top"` puts the subtitle at the top of the picture. See [Words on Screen](#words-on-screen) |
-| `random_message` | `messages` (string[]) | Show one random message from the array |
+| `random_message` | `messages` (string[]), `voices`?, `speaker`? | Say one random line from the array, as a `message` (`voices`: a clip per line, same order, `null` for a silent one) |
 | `set_flag` | `flag`, `value` (or `add`) | Set a global flag; `add: 1` counts instead (a day number shown with `{flag:day}` in `setting.status_line`; never read a counter in a condition) |
 | `set_state` | `object`, `state` | Change an object's state |
 | `add_item` | `item` | Add item to inventory |
@@ -838,7 +838,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` stops glimmer/pulse effects. Use to suppress attention-drawing animations after an object has been fully interacted with. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map_v6.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
 | `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. A `facing` alone turns him where he stands until his next walk (`{"type": "set_character", "facing": "down"}`: he turns to the camera). To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
-| `show_dialogue` | `prompt`, `choices`, `portrait`?, `speaker`? | Open a branching dialogue (`portrait` frames the speaker's talking head beside the box; `speaker` alone gets their `setting.speakers` face). See [Dialogue Choices](#dialogue-choices). |
+| `show_dialogue` | `prompt`, `choices`, `portrait`?, `speaker`?, `voice`? | Open a branching dialogue (`portrait` frames the speaker's talking head beside the box; `speaker` alone gets their `setting.speakers` face; `voice` says the prompt aloud as it opens, stopped when a choice is clicked). See [Dialogue Choices](#dialogue-choices). |
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
 

@@ -402,3 +402,39 @@ def test_report_epilogue_part_voice():
     r = v.report({"objects": [{"interactions": [{"then": [card]}]}]}, {"I walked out. Preacher won.": "audio/voice/win.mp3"})
     assert r["unused"] == [] and r["reworded"] == [] and r["voiced"] == 1 and r["unvoiced"] == 0
     assert v.payoff({"objects": [{"interactions": [{"then": [card]}]}]}) == []
+
+
+def test_chain_keeps_a_random_line_in_its_turn():
+    """The tier news (Blackmarsh, Dec 10 2026): a spoken choice, then a conditional answer whose else is a
+    random_message. The random line is words, not a deed: it waits in the answer's beat instead of being said ahead of
+    the choice (where his voice cut it off and nothing was heard)."""
+    from advkit.scenario import RANDOM
+    ask = M('"Any news on the tier?"', voice="audio/voice/ch_news.mp3")
+    news = RANDOM('"Kroll wrote up D-9."', '"Dunleavy owes somebody."')
+    news["voices"] = ["audio/voice/n0.mp3", "audio/voice/n1.mp3"]
+    answer = IF([F("form")], [M('"Fill out a form."', voice="audio/voice/form.mp3")], [news])
+    out = voice.chain([ask, answer])
+    beats = out[0]["beats"]
+    assert beats[0]["effects"] == [ask]
+    assert beats[1]["after_voice"] and beats[1]["effects"][0]["else"] == [news]
+    # an unvoiced random answer still waits its turn
+    plain = IF([F("form")], [M('"Fill out a form."', voice="audio/voice/form.mp3")], [RANDOM('"Mm."')])
+    assert voice.chain([ask, plain])[0]["beats"][1]["effects"][0]["else"][0]["type"] == "random_message"
+
+
+def test_attach_prompts_and_random_lines():
+    dlg = {"type": "show_dialogue", "prompt": '"Yard?"', "choices": []}
+    rnd = {"type": "random_message", "messages": ["A.", "B.", "C."]}
+    n = voice.attach({"x": [dlg, rnd]}, {'"Yard?"': "audio/voice/yard.mp3", "A.": "a.mp3", "C.": "c.mp3"})
+    assert n == 3 and dlg["voice"] == "audio/voice/yard.mp3" and rnd["voices"] == ["a.mp3", None, "c.mp3"]
+    r = voice.report({"x": [dlg, rnd]}, {'"Yard?"': "audio/voice/yard.mp3", "A.": "a.mp3", "C.": "c.mp3"})
+    assert r["voiced"] == 3 and r["unvoiced"] == 1 and r["unused"] == []
+
+
+def test_stamp_speakers_on_prompts_and_random_lines():
+    dlg = {"type": "show_dialogue", "prompt": '"Yard?"', "voice": "audio/voice/yard.mp3", "choices": []}
+    rnd = {"type": "random_message", "messages": ["A."], "voices": ["audio/voice/a.mp3"]}
+    cues = {"lines": {"yard": {"file": "audio/voice/yard.mp3", "parts": [{"voice": "dunleavy"}]},
+                      "a": {"file": "audio/voice/a.mp3", "parts": [{"voice": "shoes"}]}}}
+    assert voice.stamp_speakers({"x": [dlg, rnd]}, cues, {"dunleavy": "Dunleavy", "shoes": "Shoes", "gus": None}) == 2
+    assert dlg["speaker"] == "Dunleavy" and rnd["speaker"] == "Shoes"

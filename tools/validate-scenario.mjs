@@ -203,6 +203,11 @@ function effs(es, ctx) {
     if (e.type === 'play_cutscene' && !s.setting?.cutscenes?.[e.cutscene]) errors.push(`${ctx}: play_cutscene for unknown cutscene "${e.cutscene}" (setting.cutscenes)`);
     if (e.type === 'message' && e.style && !['radio', 'comms', 'telepathic'].includes(e.style)) errors.push(`${ctx}: message style "${e.style}" must be "radio", "comms" or "telepathic"`);
     if (e.type === 'message' && e.voice) asset(e.voice, `${ctx} message voice`);
+    if (e.type === 'show_dialogue' && e.voice) asset(e.voice, `${ctx} show_dialogue voice`);   // the prompt said aloud
+    if (e.type === 'random_message') {
+      if (e.voices != null && (!Array.isArray(e.voices) || e.voices.length > (e.messages || []).length)) errors.push(`${ctx}: random_message "voices" must be a list no longer than "messages" (one clip or null per line)`);
+      for (const v of Array.isArray(e.voices) ? e.voices : []) if (v) asset(v, `${ctx} random_message voice`);
+    }
     if ((e.type === 'message' || e.type === 'show_dialogue') && e.portrait) {   // a talking head beside the line
       const pt = typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait;
       if (!pt.image) errors.push(`${ctx}: ${e.type} portrait has no "image"`); else asset(pt.image, `${ctx} ${e.type} portrait`);
@@ -627,6 +632,8 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       if (!x || typeof x !== 'object') return;
       const c = x.id ? `${ctx ? ctx + ' › ' : ''}${x.id}` : ctx;
       if (x.type === 'message') line(x.text, x.voice, c);
+      else if (x.type === 'show_dialogue') line(x.prompt, x.voice, `${c} dialogue prompt`);
+      else if (x.type === 'random_message') (x.messages || []).forEach((m, i) => line(m, (x.voices || [])[i], `${c} random line #${i + 1}`));
       else if (x.type === 'game_over') {
         line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
         // a part's own voice reads the reason with that part (the card's voice when the game_over has none)

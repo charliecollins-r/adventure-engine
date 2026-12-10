@@ -928,7 +928,10 @@ export interface Effect {
   image_fit?: 'cover' | 'contain';
   /** game_over: a burst of confetti as the end screen appears. Default true for a win, false for a loss; false turns it off. */
   celebrate?: boolean;
+  /** random_message: the lines to pick from (one at random, said as a `message` is). */
   messages?: string[];
+  /** random_message: a voice clip per line of `messages`, same order (null or a missing entry: that line is silent). */
+  voices?: (string | null)[];
   when?: Condition[];
   /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse and move_object:
    *  effects when the route ends (after its `seconds`). start_hiding: effects once he is in the pose (after its
@@ -951,6 +954,8 @@ export interface Effect {
   /** add_score: points to add; with `id`, awarded only once per id. */
   points?: number;
   id?: string;
+  /** message: the line's recorded clip. show_dialogue: the prompt said aloud as the box opens (stopped when a choice is
+   *  clicked; lip-sync and speaker as for a message). game_over: the end card's voice. */
   voice?: string;
   widget?: string;
   /** meter_add / meter_set / meter_transfer: the meter. */

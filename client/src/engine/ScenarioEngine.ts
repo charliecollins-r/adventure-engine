@@ -264,6 +264,8 @@ export class ScenarioEngine {
   /** message.speaker: who says a line (by its text), named on the "box" subtitle. */
   private lineSpeakers = new Map<string, string>();
   private _dialoguePortrait: Portrait | null = null;
+  /** show_dialogue.voice: the open prompt's voice clip (null when it has none). */
+  private _dialogueVoice: string | null = null;
   /** message.position: lines whose subtitle sits at the top of the picture (by text). */
   private topLines = new Set<string>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
@@ -2207,12 +2209,13 @@ export class ScenarioEngine {
     this._closeupImage = null;
   }
 
-  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait } | null {
+  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string } | null {
     if (!this._dialoguePrompt) return null;
     const available = this._dialogueChoices.filter(
       c => !c.when || this.evaluateConditions(c.when)
     );
-    return { prompt: this._dialoguePrompt, choices: available, ...(this._dialoguePortrait ? { portrait: this._dialoguePortrait } : {}) };
+    return { prompt: this._dialoguePrompt, choices: available, ...(this._dialoguePortrait ? { portrait: this._dialoguePortrait } : {}),
+      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}) };
   }
 
   selectDialogueChoice(index: number): string[] {
@@ -2221,6 +2224,7 @@ export class ScenarioEngine {
     const choice = dialogue.choices[index];
     this._dialoguePrompt = null;
     this._dialogueChoices = [];
+    this._dialogueVoice = null;
     this._messages = [];
     const messages = this.asAction(() => this.applyEffects(choice.then));
     this.checkGameEndConditions();
@@ -2230,6 +2234,7 @@ export class ScenarioEngine {
   dismissDialogue(): void {
     this._dialoguePrompt = null;
     this._dialogueChoices = [];
+    this._dialogueVoice = null;
   }
 
   getActiveWidget(): PuzzleWidget | null {
@@ -2483,6 +2488,21 @@ export class ScenarioEngine {
     return messages;
   }
 
+  /** A message effect said now, or queued behind the line being said when a timer brought it (random_message too). */
+  private sayMessage(e: Effect, ending: boolean, messages: string[]): void {
+    if (!e.text) return;
+    // cut off by a new action (cutTalk): the words go to the journal unsaid; a line that ends the game is said
+    if (!ending && this.isHushed()) { this.logLine(e.text, e.journal); return; }
+    if (e.voice) this.beatSaid = { voice: e.voice, text: e.text };
+    else this.beatUnvoiced.push(e.text);
+    // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt
+    // (message.interrupt, or a line that comes with the game's end). The player's own clicks always interrupt.
+    if (this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending
+      && (this.lineQueue.length > 0 || this.isTalking())) { this.queueLine(e); return; }
+    messages.push(e.text);
+    this.deliverLine(e, this.timedDepth > 0);
+  }
+
   private applyEffects(effects: Effect[]): string[] {
     const messages: string[] = [];
     // a line that comes with the game's end is said now: queued, it would be dropped by the end screen
@@ -2491,25 +2511,17 @@ export class ScenarioEngine {
     for (const e of effects) {
       switch (e.type) {
         case 'message':
-          if (e.text) {
-            // cut off by a new action (cutTalk): the words go to the journal unsaid; a line that ends the game is said
-            if (!ending && this.isHushed()) { this.logLine(e.text, e.journal); break; }
-            if (e.voice) this.beatSaid = { voice: e.voice, text: e.text };
-            else this.beatUnvoiced.push(e.text);
-            // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt
-            // (message.interrupt, or a line that comes with the game's end). The player's own clicks always interrupt.
-            if (this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending
-              && (this.lineQueue.length > 0 || this.isTalking())) { this.queueLine(e); break; }
-            messages.push(e.text);
-            this.deliverLine(e, this.timedDepth > 0);
-          }
+          this.sayMessage(e, ending, messages);
           break;
 
         case 'random_message':
-          if (e.messages && e.messages.length > 0 && (ending || !this.isHushed())) {
-            const text = e.messages[Math.floor(Math.random() * e.messages.length)];
-            messages.push(text);
-            this.say(text);
+          // one of `messages`, said exactly as a message is (its voice from `voices` at the same index, its speaker,
+          // waiting its turn when a timer brings it)
+          if (e.messages && e.messages.length > 0) {
+            const i = Math.floor(Math.random() * e.messages.length);
+            const { messages: _m, voices: _v, ...rest } = e;
+            const voice = e.voices?.[i];
+            this.sayMessage({ ...rest, type: 'message', text: e.messages[i], ...(voice ? { voice } : {}) }, ending, messages);
           }
           break;
 
@@ -2883,6 +2895,9 @@ export class ScenarioEngine {
             this._dialoguePrompt = e.prompt;
             this._dialogueChoices = e.choices;
             this._dialoguePortrait = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : this.speakerPortrait(e.speaker);
+            // the prompt said aloud as it shows (the player stops it when a choice is clicked)
+            this._dialogueVoice = e.voice && !this.isHushed() ? e.voice : null;
+            if (this._dialogueVoice) this._pendingSounds.push(this._dialogueVoice);
           }
           break;
 
@@ -3039,7 +3054,7 @@ export class ScenarioEngine {
     this.hintsNudged = new Set(s.hintsNudged ?? []);
     if (s.journal) { this.journalLog = s.journal; this.journalPinned = s.journalPinned ?? []; this.journalSeq = s.journalSeq ?? this.journalSeq; }
     this.cyclePhaseSeen = {};
-    this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = [];
+    this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = []; this._dialogueVoice = null;
     this._activeWidgetId = null; this._closeupImage = null;
     this.patrolShift = { ...(s.patrolShift ?? {}) };
     if (opts.patrolGrace) this.giveRoomFromPatrols(opts.patrolGrace);
