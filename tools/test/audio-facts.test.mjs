@@ -33,3 +33,18 @@ print(json.dumps({"voices": sorted(voices), "unvoiced": [t for _, t in unvoiced]
   assert.deepEqual(out.voices, ['abel', 'beat_1', 'branch_else', 'branch_then', 'warn', 'win'].map((n) => `audio/voice/${n}.mp3`));
   assert.deepEqual(out.unvoiced, ['Plain, no clip.']);
 });
+
+test('script dump facts: the sentences that place or count the same item sit side by side', () => {
+  const py = `import json, sys; sys.path.insert(0, ${JSON.stringify(HERE)}); import script_dump
+s = {"items": [{"id": "tag", "name": "Specimen Tag"}, {"id": "jar", "name": "Jar"}]}
+rows = [("line", "a.hand", "", "I snap the tag free. On the back, seven marks in a ring."),
+        ("line", "tag.look", "", "Four characters on the back. On the front, a ring of seven marks."),
+        ("line", "b.look", "", "A plain jar."), ("hint", "hall", "", "The tag is useful.")]
+print(json.dumps(script_dump.facts(s, rows)))`;
+  const r = spawnSync('python3', ['-c', py], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.length, 1);                                  // the jar has no fact sentence; the tag has three
+  assert.equal(out[0][0], 'Specimen Tag');
+  assert.deepEqual(out[0][1].map((x) => x[1]), ['On the back, seven marks in a ring.', 'Four characters on the back.', 'On the front, a ring of seven marks.']);   // the pickup's second sentence counts: its line names the tag
+});
