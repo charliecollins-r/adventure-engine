@@ -1043,8 +1043,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               <div data-build-formula style={styles.headFormula} aria-label="scenario.json plus images plus audio equals a whole adventure">
                 <span style={styles.bigChip}>scenario.json</span><span style={styles.plus}>+</span>
                 <span style={styles.bigChip}>images</span><span style={styles.plus}>+</span>
-                <span style={styles.bigChip}>audio</span><span style={styles.plus}>=</span>
-                <span style={{ color: '#f0d27a' }}>a whole adventure</span>
+                <span style={styles.bigChip}>audio</span>
+                {/* "=" and its answer wrap together, never an "=" left alone at a line's end (a phone) */}
+                <span style={{ whiteSpace: 'nowrap' }}><span style={styles.plus}>=</span> <span style={{ color: '#f0d27a' }}>a whole adventure</span></span>
               </div>
             </div>
             <div data-build-tabs style={{ ...styles.tabs, zoom: headZoom }} role="tablist">
@@ -1139,10 +1140,18 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                   </div>
                   <div style={{ ...styles.panel, ...accentPanel(ACCENT.green) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.green) }}>❀ Tools</div>
-                    <div style={{ display: 'grid', gap: '10px' }}>
-                      <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
+                    {/* each tool says what it does, like the guides beside it (round 15: a column of bare links read unfinished) */}
+                    <div data-tool="editor" style={styles.guide}>
                       <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
-                      <button data-doc-link style={{ ...styles.docLink, textAlign: 'left' }} onClick={() => fileRef.current?.click()}>Test your scenario.json or package (.zip)…</button>
+                      <div style={styles.stepText}>Drag hotspots onto your painting, draw the floor your hero walks on, line up sprites and their shadows.</div>
+                    </div>
+                    <div data-tool="open" style={styles.guide}>
+                      <button data-doc-link style={styles.docLink} onClick={() => fileRef.current?.click()}>Play your own file →</button>
+                      <div style={styles.stepText}>Open a scenario.json or a package (.zip) and play it here, as a player will.</div>
+                    </div>
+                    <div data-tool="repo" style={styles.guide}>
+                      <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub ↗</a>
+                      <div style={styles.stepText}>The engine, the tools and all three showcase adventures with their build scripts. Free.</div>
                     </div>
                   </div>
                 </div>
