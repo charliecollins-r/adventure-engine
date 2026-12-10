@@ -54,6 +54,7 @@ Rules that matter:
 - **Anchor a palette per scenario** and repeat it in every prompt (The Harvest: bioluminescent teal/green, amber stasis fluid, rust, bone).
 - **Leave walkable floor** in the lower third where the character stands.
 - Describe interactive scenery explicitly ("an open morgue drawer at upper left", "a gap in the walkway with torn railing stubs on both sides") so hotspots have something to sit on.
+- **No writing anywhere.** Gemini letters every sign, screen and label it paints, in readable English ("CONTAINMENT BREACH - LEVEL RED" on The Harvest's alien corridor) or near-letters, and anti-AI players spot it first. Say "no letters, words, numbers or symbols that look like writing anywhere: screens show abstract shapes and light", and check every screen, sign and label by eye at 2x before installing the painting (OCR and edge heuristics were tried on The Harvest's rooms and were wrong as often as right). A screen that must show something legible gets a glyph sheet attached; a lettered painting gets a masked edit (`advkit.edits`), not a code repair.
 
 Full background workflow and more examples: `.claude/skills/scenario-builder/SKILL.md` § 2.
 

@@ -417,6 +417,7 @@ palette colors]. No text, no UI elements, no characters.
 - If results have wrong aspect ratio, re-emphasize "16:9 aspect ratio, 1920x1080"
 - If you get 3D renders, add: "hand-painted, painterly style, lush detailed backgrounds"
 - Always end with "No text, no UI elements, no characters" — Gemini will add UI chrome otherwise
+- **Painted words are the AI tell skeptics find first.** Gemini fills signs, screens and labels with readable English ("CONTAINMENT BREACH - LEVEL RED" on an alien ship) or near-letters. Every prompt says "no letters, words, numbers or symbols that look like writing anywhere: screens show abstract shapes and light", and every installed painting is checked by eye at 2x on every screen, sign and label before it goes in (OCR and edge heuristics were tried on The Harvest's paintings and flagged clean rooms as often as lettered ones). A screen that must say something gets a glyph sheet attached to the prompt.
 - Describe ALL doors/passages/exits explicitly — the player needs visual navigation cues
 - Name a consistent color palette across all prompts for the same scenario (e.g., "teal and amber" for all rooms)
 
@@ -1417,6 +1418,13 @@ Text is most of what the player experiences. The house style (King's Quest V/VI,
 - **No formulas.** A generator makes it cheap to answer eight objects with one sentence ("It folds double … A screwdriver, if you squint.") or to end forty lines on the same punchline shape ("Nobody …"); a player reads that as machine-made (Blackmarsh's round 12 skeptic, 6.6). Answer each object in its own terms, one specific detail per joke, and let the validator's `repetition` lint (6+ words in 3+ lines of one speaker, a non-name sentence opener in 2%+ of them) catch what slips through. Fix tics before recording: a voiced line reworded loses its take.
 - **Don't contradict the senses.** If a line says he can't hear something any more, a later line can't have him hear it stop: make it what he pictures ("I can't hear it. I know it.").
 - **Keep the story consistent.** One backstory, one name per thing, and nothing that contradicts what an earlier room said. Re-read the whole script once at the end.
+- **A deed needs a picture.** "I close his eyes", "I scrape the frost off" or "I set the chair upright" promise a change the room must then show (a state sprite, a `set_state` with art); with no art for it, write what he does without changing the thing ("I tilt the shard to catch the light through the frost"). The validator's `words-picture` check reads these deeds in Hand, use and Move lines.
+- **One reflex joke per object.** A wry quip on the first Hand is charm; the same shape on every Talk and Move of every object reads as filler. Keep the best few in the game, and give the rest one plain, specific line about the thing.
+- **Hints are one first-person sentence.** The hero's own thought, in the style of his other lines, naming the thing and what to do with it ("The scalpel from the lab cuts the strap; then the hook and the strap make a grapple."), never an ALL-CAPS verb or the player's "you".
+- **One spelling for the whole game.** Pick British or American and declare it (`metadata.lint.locale`); the validator lists every word spelt the other way. Respell only unvoiced lines: a voiced line reworded loses its take.
+- **Facts agree across rooms.** The tag's front and back, a count of marks, a name: `tools/playthrough/script_dump.py` ends with a Facts section that puts every line about each item side by side, so a contradiction shows before a reviewer finds it.
+- **Count the card's numbers from the scenario.** Rooms, paintings, voiced lines, ways to die and points on the card are computed by the generator (The Harvest's `game.card_stats`), never typed: a stale "about 200 screens" is the kind of sloppiness a skeptic quotes.
+- **Prove a part of the game in CI.** A game still under construction keeps a `route.json` that ends with a `reach` step (the first floor to the vent) so `route-check.mjs` replays it on every push.
 
 ### Sound and Voices
 
