@@ -210,7 +210,7 @@ Every guide below can also be read inside the app with `?docs=builder`, `schema`
 | [docs/SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md) | Builders and agents | The JSON reference: every field, condition and effect, and 30 puzzle design patterns |
 | [docs/ART_GUIDE.md](docs/ART_GUIDE.md) | Builders and agents | Art that matches: prompt templates, blue-screen keying, sizing and placing sprites, editing a painting with masks, floor masks, pixel-art games |
 | [docs/HOTSPOT_POSITIONING_GUIDE.md](docs/HOTSPOT_POSITIONING_GUIDE.md) | Builders | Image pixels to hotspot coordinates, with worked numbers |
-| [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md) | Builders | Click-to-walk: floors, routing, stand points, arrival spots, depth scaling |
+| [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md) | Anyone curious | The original click-to-walk design and its reasoning (historical: [SCENARIO_SCHEMA → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk) is the reference) |
 | [Agent guide](.claude/skills/scenario-builder/SKILL.md) | AI agents | How an agent builds a scenario, from a one-room game to a showcase, and proves it. A small reference game ships with it: [`snowbound-observatory`](.claude/skills/scenario-builder/examples/snowbound-observatory/) |
 | [tools/README.md](tools/README.md) | Builders and agents | Every tool and its usual command |
 | [TECHNICAL_DEEP_DIVE.md](TECHNICAL_DEEP_DIVE.md) | Engine contributors | The engine's internals: `ScenarioEngine`, the components, rendering |

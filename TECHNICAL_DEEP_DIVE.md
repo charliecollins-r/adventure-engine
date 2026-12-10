@@ -525,6 +525,7 @@ App
     │       ├── ParticleCanvas (view.particles: a "back" canvas over the painting, a "front" one over the sprites)
     │       ├── SpriteObject (sprite objects: sync_cycle, frame_when, fade_in/out, Mouth / TalkOverlayPatch) and hotspot divs
     │       ├── CharacterSprite (placement + set_character override + walked position; TetherLine; talk frames from talkSignal)
+│       ├── ObjectRunner (a move_object run: the sprite drawn along its path) and ObjectLineEl (object.line, the rope traverse.along follows)
     │       ├── CctvFeed (view.cctv) and ScreenFeedEl (object.screen_feed)
     │       ├── Exit hint pill (setting.exit_hints), back button (view.back_label)
     │       └── EyeOpenTransition (setting.wake: black, eyes opening, the standup set)
@@ -1069,7 +1070,7 @@ Every effect type in [SCENARIO_SCHEMA → Effect Types](docs/SCENARIO_SCHEMA.md#
 | Layer | Technology | Version | Notes |
 |-------|-----------|---------|-------|
 | Frontend | React + TypeScript + Vite | 19 / 5.7 / 6 | React DOM rendering; canvases for ambient lighting, particles and feeds |
-| Engine | TypeScript `ScenarioEngine` | — | Pure state machine, about 3,000 lines; Vitest suites |
+| Engine | TypeScript `ScenarioEngine` | — | Pure state machine, about 3,200 lines; Vitest suites |
 | Rendering | React components + CSS | — | Objects as positioned divs and CSS sprite sheets on painted backgrounds |
 | Packages | fflate | 0.8.2 | Unzips adventure packages in the browser |
 | Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | — | Validator, soft-lock search, build scripts, browser suites |
@@ -1258,10 +1259,6 @@ There is no multiplayer code today (an early Spring Boot WebSocket prototype was
 - **Asymmetric**: one player controls the antagonist
 
 The engine's serializable state (`snapshot()`) is what a server would synchronize.
-
----
-
-> **AI Agent Maintenance Rule:** When you modify the engine, add new features, change architecture, or update the tech stack — update this document. A new contributor should be able to read this and understand the entire system.
 
 ---
 
