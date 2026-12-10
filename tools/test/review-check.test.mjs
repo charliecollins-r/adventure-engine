@@ -20,3 +20,11 @@ test('review check: a cut must be gone, a rewrite must be there, owner rows and 
     ['add', 'Too old to crawl, too stubborn to die.', false],
   ]);
 });
+
+test('review check: a quoted fragment is matched without its ellipses', () => {
+  const round = { personas: [{ improvements: [
+    { title: 'Vary the similes', fix: "Ring of Steel → \"…rings down the tier like a dropped tray.\"", needs_owner: false },
+  ] }] };
+  const scn = { objects: [{ reason: 'One stroke at 1 a.m. rings down the tier like a dropped tray. Kroll came.' }] };
+  assert.deepEqual(check(round, scn).map((x) => [x.words, x.kept]), [['rings down the tier like a dropped tray.', true]]);
+});

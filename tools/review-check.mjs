@@ -27,7 +27,9 @@ export function promises(imp) {
     const w = m[1].trim();
     if (w.split(/\s+/).length >= 4) out.push({ kind: 'add', words: w });
   }
-  return out.map((p) => ({ ...p, where: imp.where || '', title: imp.title || '' }));
+  // a quoted fragment ("…rings down the tier like a dropped tray.") is matched without its ellipses
+  const bare = (w) => w.replace(/^(?:…|\.\.\.)\s*/, '').replace(/\s*(?:…|\.\.\.)$/, '');
+  return out.map((p) => ({ ...p, words: bare(p.words), where: imp.where || '', title: imp.title || '' }));
 }
 
 /** Every agent promise of a round checked against the scenario's text: [{ kind, words, title, kept }]. */
