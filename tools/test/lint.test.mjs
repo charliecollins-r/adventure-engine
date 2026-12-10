@@ -16,6 +16,7 @@ import * as poseFit from '../lint/pose-fit.mjs';
 import { lint } from '../lint/index.mjs';
 import * as shadowed from '../lint/shadowed.mjs';
 import * as reworded from '../lint/reworded.mjs';
+import * as tagsLint from '../lint/tags.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -215,6 +216,18 @@ test('pose fit: the legacy pose chain (start_hiding of a sprite, or start_hiding
   assert.deepEqual(poseFit.check(s), []);
   host.interactions[host.interactions.length - 1].then[0].then[1].effects[0].at = { x: 500, y: 720 };
   assert.ok(has(poseFit.check(s), /rise anchored at \(600, 720\), 100 units from the start_hiding at of lamp's hand \(500, 720\)/), poseFit.check(s).join('\n'));
+});
+
+test('tags: too long, too many, twice, an unknown family; plain and family tags pass', () => {
+  const s = (tags) => ({ metadata: { tags } });
+  assert.deepEqual(tagsLint.check(s(['theme: prison break', 'style: VGA pixel art', 'retro'])), []);
+  assert.deepEqual(tagsLint.check({ metadata: {} }), []);
+  assert.ok(has(tagsLint.check(s(['feature: a very long feature name here'])), /over 24/));
+  assert.ok(has(tagsLint.check(s(Array.from({ length: 11 }, (_, i) => `t${i}`))), /11 tags, more than 10/));
+  assert.ok(has(tagsLint.check(s(['theme: Kids', 'theme:  kids'])), /given twice/));
+  assert.ok(has(tagsLint.check(s(['genre: horror'])), /unknown family "genre:"/));
+  assert.ok(has(tagsLint.check(s(['ok', ''])), /not a non-empty string/));
+  assert.deepEqual(tagsLint.parseTag('Feature: day loop'), { family: 'feature', text: 'day loop' });
 });
 
 test('lint() runs every check and never throws', () => {
