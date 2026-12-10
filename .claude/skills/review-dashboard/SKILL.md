@@ -1,6 +1,6 @@
 ---
 name: review-dashboard
-description: Run the six-persona review panel on every game component (the showcase scenarios The Harvest, Tilly and the Attic Door, Blackmarsh, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across scenarios, or "where are we".
+description: Run the seven-persona review panel on every game component (the showcase scenarios The Harvest, Tilly and the Attic Door, Blackmarsh, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across scenarios, or "where are we".
 ---
 
 # Review dashboard
@@ -8,9 +8,11 @@ description: Run the six-persona review panel on every game component (the showc
 The owner wants to see, at a glance, how close each showcase scenario is to their completion bar, and what to work on
 next. This skill runs the review panel on each scenario, saves the results as data, and refreshes one dashboard.
 
-**The completion bar (green):** every one of the six personas says "ready for a human", and the Critic scores it at
-least 8 out of 10. Yellow: playable, but held back by something only the owner can supply (a picture, a recording).
-Red: anything else.
+**The completion bar (green):** every one of the seven personas says "ready for a human" **and every persona scores 9
+or more** out of 10 (owner, Dec 10 2026: "9+ before I show anyone beyond my wife"; the showcases will be judged
+harshly by anti-AI players, so the bar is high and the AI Skeptic is on the panel). Yellow: playable, but every persona
+below 9 or not ready is held back only by something the owner must supply (a picture, a recording). Red: anything
+else (an agent fix still open, or a persona not ready for a reason the agent can fix).
 
 ## 1. Which game components
 
@@ -46,11 +48,11 @@ keyboard order (Tab, Enter, Escape) on the doors and on each page; console error
 sounds' and the menu music's loudness as heard (file LUFS + 20 log10 of the volume they play at). The personas read it as
 a front door: the Veteran asks whether it feels like a Sierra-era front end and gets you into a game fast, the Builder
 whether the Build page sells and explains the platform, the AI Agent whether an agent could find what it needs from
-it, and Art and Sound is extra strict on overlap, legibility, proportions, crispness and loudness.
+it, the AI Skeptic whether it looks like a stock AI template (generic copy, mismatched paintings), and Art and Sound is extra strict on overlap, legibility, proportions, crispness and loudness.
 
 ## 3. Run the panel
 
-Six sub-agents in parallel, each with fresh eyes and only the material above (method: the agent guide,
+Seven sub-agents in parallel, each with fresh eyes and only the material above (method: the agent guide,
 `.claude/skills/scenario-builder/SKILL.md`, "The Review Panel"):
 
 | Persona | Judges |
@@ -61,6 +63,7 @@ Six sub-agents in parallel, each with fresh eyes and only the material above (me
 | `builder` | Does it showcase the engine, is the package clean, could they build something like it, what tools are missing. |
 | `art_sound` | One consistent look, animation, sound in every room, loudness, placeholders, and above all whether every sprite looks natural in its space (scale, perspective, contact with the floor, light, occlusion). Be extra critical (owner, Dec 2026) about sprites overlapping each other or the hero, sprites hard to see against their painting, and proportions against the hero and the room. Music is an angle too (owner, Dec 2026): where a recorded score would make the most impact (a main theme, the finale, the win, an emotional scene, short stingers on discoveries), and where silence or a room bed serves better; chiptune stand-ins count as placeholders. Sprites and music the game still needs are listed as owner asks with their complete prompts (a music prompt: mood, instruments, tempo, length, loop or not, where it plays). |
 | `agent` | An AI agent judging how easy this would be to build first try from one prompt and a few pictures and sounds: gaps in the docs, mistakes the tools don't catch, engine/schema/advkit changes that would make the next scenario easier. See "The AI Agent persona" below. |
+| `skeptic` | An AI Skeptic: a player and critic who distrusts AI-made games and hunts for reasons to dismiss this one (art, writing and voice tells, padding, sloppiness, no point of view), and names what feels hand-made. See "The AI Skeptic persona" below. |
 
 ### The AI Agent persona
 
@@ -93,6 +96,36 @@ the helper's signature). `score` answers: how close would an agent with a single
 8-rated version of this scenario on the first try (10: it would nail it; 5: it would need the owner's help throughout).
 `ready` means the docs and tools as they are would get a fresh agent there. Its improvements are almost always agent
 work (docs, tools, engine), so they do not need the owner.
+
+### The AI Skeptic persona
+
+The owner (Dec 10 2026): the showcases "will be judged harshly by anti-AI people". The `skeptic` persona is that
+audience: a player and critic who distrusts AI-made games, knows this one was built with AI, and is **looking for
+reasons to dismiss it**. It plays the same material as the others (playthrough, tour screenshots, script dump, audio
+facts, and listens to the clips) and hunts for the tells:
+
+- **Art that doesn't match itself:** style drift between rooms, or between sprites and the paintings they stand in;
+  Gemini artifacts (mangled hands, extra fingers, smeared or melted details, nonsense text or glyphs, objects that
+  merge into each other); inconsistent pixel grids or palettes in a pixel-art game; objects and people that don't sit
+  in their space (scale, light, perspective, floor contact).
+- **Writing that reads generated:** stock phrasing ("a testament to", "little did he know", "a symphony of"), tidy
+  triplets, over-explained jokes, every line the same length and rhythm, purple prose, names and details with no
+  specificity, characters who all sound alike.
+- **Voices that sound like TTS:** flat prosody, wrong emphasis, mispronounced names, the same delivery for every
+  emotion, breaths or artifacts in odd places, loudness jumps between lines.
+- **Padding and filler:** lines that say nothing, rooms with nothing to do, hotspots that exist only to be described.
+- **Sloppiness a human author would have caught:** typos, contradictions, a line that says something changed when
+  the picture doesn't, a name used before the hero could know it, a placeholder left in.
+- **No authored point of view:** nothing surprising, personal or opinionated; a game that could have been made from
+  the genre's average.
+
+It also lists what **does** feel hand-made (a joke that lands, a specific detail, a performance, a room with a real
+sense of place) so fixes keep it. `score` answers: "would I, an AI skeptic, play this to the end and admit it's
+good?" (10: yes, and I'd say so publicly; 5: I'd post it as an example of AI slop). `ready` means it would survive a
+hostile skeptic's first session without a screenshot worth mocking. Each improvement names the exact line (quoted),
+sprite, room or clip and the fix (the rewritten line, the re-cut take, the cropped or re-prompted picture). Art and
+voice redos that need the owner are owner asks (`needs_owner: true`) with the full card: `prompt`, `attach` in order
+and `result`, per the format below.
 
 Ask each for **exactly this JSON** (and nothing else), so the dashboard can read it:
 
@@ -143,14 +176,14 @@ Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json
   "round": 1,
   "status": "red",
   "why": "Two or three sentences: what holds it back from green.",
-  "personas": [ ...the six persona objects above, in the order critic, veteran, casual, builder, art_sound, agent... ],
+  "personas": [ ...the seven persona objects above, in the order critic, veteran, casual, builder, art_sound, agent, skeptic... ],
   "next": [ "The three highest-value improvements across all personas, best first" ],
   "owner_asks": [ "Each thing only the owner can supply, as a complete runbook step" ]
 }
 ```
 
-`status` follows the completion bar: green when all six `ready` and the critic's `score` is 8 or more, yellow when
-the only blockers have `needs_owner`, red otherwise. Commit the reviews with a one-line summary of the scores.
+`status` follows the completion bar: green when all seven are `ready` and every persona's `score` is 9 or more,
+yellow when the only blockers (a persona not ready or under 9) have `needs_owner`, red otherwise. Commit the reviews with a one-line summary of the scores.
 
 ## 5. Refresh the dashboard (it is live: update it as you go, not only at the end)
 
@@ -177,7 +210,7 @@ Writes to an existing row need its `version` (read it first). The page itself (`
 the owner asks for a different view. It shows:
 
 - a status light per scenario (green, yellow, red) with its `why`;
-- a column per scenario: each persona's score against the bar, its potential, its verdict;
+- a column per scenario: each of the seven personas' score against the bar (9 for every persona), its potential, its verdict;
 - the improvements for the chosen scenario and round, biggest `gain` first, filterable by reviewer, by who does it
   and by status: each a one-line row (reviewer, title, gain, effort, Needs you or Agent, status) that expands into
   its card: summary, where, the fix, how it looks now, and for owner asks a numbered "Do this" (the pictures to
@@ -186,4 +219,4 @@ the owner asks for a different view. It shows:
 - the score history per scenario, so progress over time is visible;
 - at the top: which scenario is closest to green, and the single highest-value next step for each.
 
-Then tell the owner in two or three lines: each scenario's light and Critic score, and the one thing to do next.
+Then tell the owner in two or three lines: each scenario's light and lowest persona score, and the one thing to do next.

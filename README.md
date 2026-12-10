@@ -20,7 +20,7 @@ The goal is a platform for point-and-click adventures on **Steam, with Steam Wor
 
 ## Play the showcase adventures
 
-Three adventures ship with the engine, each showing a different side of what a builder can make. Every one is reviewed by a six-persona panel (Critic, Adventure Veteran, Casual Player, Builder, Art and Sound Director, AI Agent); a game is **green** when every persona calls it ready and the Critic gives 8 or more. The scores live in [`reviews/`](reviews/).
+Three adventures ship with the engine, each showing a different side of what a builder can make. Every one is reviewed by a seven-persona panel (Critic, Adventure Veteran, Casual Player, Builder, Art and Sound Director, AI Agent, AI Skeptic); a game is **green** when every persona calls it ready and every persona scores 9 or more. The scores live in [`reviews/`](reviews/).
 
 <table>
   <tr>
@@ -316,7 +316,7 @@ scenarios/              the playable adventures (listed in manifest.json)
 tools/                  validator, soft-lock search, packager, preview, playthrough harness, advkit, sound tools
 docs/                   schema reference, art guide, hotspot and walking guides, architecture, build log
 .claude/skills/         the agent guide (scenario-builder) and the review-dashboard skill
-reviews/                the six-persona review panel's scores, saved as data
+reviews/                the seven-persona review panel's scores, saved as data
 ADVENTURE_BUILDER.md    the builder's guide
 TECHNICAL_DEEP_DIVE.md  engine internals
 CLAUDE.md               project bible for AI agents

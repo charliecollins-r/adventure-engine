@@ -2170,7 +2170,7 @@ python3 tools/playthrough/walkthrough.py blackmarsh /tmp/blackmarsh/play/log.md 
 
 `make.py play <dir>` runs all five. A step that can't be taken (no such choice, no dialogue open) counts as a **route
 error**. The run must end with the win and 0 route errors. The walkthrough is generated from the route, so it can never
-describe a route that doesn't win. The six-persona review panel (agent guide, "The Review Panel") reads these files and
+describe a route that doesn't win. The seven-persona review panel (agent guide, "The Review Panel") reads these files and
 judges what a player sees, hears and reads.
 
 ### Prove it in milestones
