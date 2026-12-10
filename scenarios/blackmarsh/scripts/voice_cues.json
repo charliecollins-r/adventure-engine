@@ -3303,17 +3303,6 @@
         }
       ]
     },
-    "c_toilet_17b": {
-      "text": "I pocket it.",
-      "file": "audio/voice/c_toilet_17b.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "c_toilet_17_2",
-          "prompt": "[low, dry] I pocket it."
-        }
-      ]
-    },
     "bunk_lie_still": {
       "text": "I lie on my back with my eyes open. Pipes ticking, the tier breathing, keys somewhere far off. I can be up in one step.",
       "file": "audio/voice/bunk_lie_still.mp3",
@@ -3333,17 +3322,6 @@
           "voice": "gus",
           "take": "bunk_not_yet_night",
           "prompt": "[tired, dry] Not yet. The night's young, and so am I. [beat] Relatively."
-        }
-      ]
-    },
-    "shower_call_1": {
-      "text": "The door bangs.",
-      "file": "audio/voice/shower_call_1.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "c_cell_door_7_1",
-          "prompt": "[low] The door bangs."
         }
       ]
     },
@@ -7567,7 +7545,7 @@
       ]
     },
     "b4_shoes_ruiz": {
-      "text": "Shoes: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+      "text": "\"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
       "file": "audio/voice/b4_shoes_ruiz.mp3",
       "parts": [
         {
@@ -7580,7 +7558,7 @@
       ]
     },
     "b4_shoes_tank": {
-      "text": "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
+      "text": "\"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
       "file": "audio/voice/b4_shoes_tank.mp3",
       "parts": [
         {
@@ -7593,7 +7571,7 @@
       ]
     },
     "b4_shoes_detector": {
-      "text": "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\"",
+      "text": "\"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\"",
       "file": "audio/voice/b4_shoes_detector.mp3",
       "parts": [
         {
@@ -7754,19 +7732,6 @@
           "prompt": "[low, thinking it through] Half an inch of riveted steel, ten feet from Kroll's desk? The grille's the soft spot, and Preacher already did half the work.",
           "start": 72.732,
           "end": 79.869
-        }
-      ]
-    },
-    "b4_pipe_pause": {
-      "text": "A pause down the pipe.",
-      "file": "audio/voice/b4_pipe_pause.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "b4_gus_cell_b",
-          "prompt": "[quiet, listening] A pause down the pipe.",
-          "start": 79.869,
-          "end": 81.382
         }
       ]
     },

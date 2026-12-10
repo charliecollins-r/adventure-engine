@@ -6,7 +6,7 @@
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_scenario.py",
     "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
-    "tagline": "A classic old-school prison break, with a few twists of its own.",
+    "tagline": "A classic old-school prison break: sixty days in the Hole, and an old man on the other end of the toilet pipe.",
     "cover": "covers/cover_collage.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -39,18 +39,18 @@
       },
       {
         "n": "62",
-        "label": "pictures a person drew (Gemini), from the agents' runbooks"
+        "label": "pictures a person made in Gemini from the agents' prompts, and picked"
       },
       {
         "n": "9",
         "label": "voices a person cast (ElevenLabs)"
       },
       {
-        "n": "684",
+        "n": "681",
         "label": "different lines voiced in them"
       }
     ],
-    "made_note": "Made by an AI agent, with some human love. Agents designed, built and tested Blackmarsh Supermax from one prompt. A person drew every picture from the agents' runbooks, cast the voices and played it through.",
+    "made_note": "Made by an AI agent, with some human love. Agents designed, built and tested Blackmarsh Supermax from one prompt. A person made every picture in Gemini from the agents' prompts and picked the keepers, cast the voices in ElevenLabs and played it through.",
     "lint": {
       "no_portrait": [
         "Gus",
@@ -1002,7 +1002,7 @@
         "I try the {a} with the {b}. Nothing. Wrong order, or wrong idea."
       ],
       "use_item": [
-        "That doesn't go with that. Not even in here.",
+        "That doesn't go with that. I've tried dumber things today, but not many.",
         "I try it. Nothing. Wrong tool, Gus."
       ],
       "empty": {
@@ -1010,7 +1010,7 @@
           "Concrete. Painted, unpainted, peeling. It's all concrete in the end."
         ],
         "hand": [
-          "I grab a handful of air. It's the only thing in here they don't count."
+          "I grab a handful of air. Plenty of that. They ration everything else."
         ],
         "talk": [
           "I talk to nobody. Nobody listens. Fair."
@@ -11691,20 +11691,13 @@
                       "object": "kroll_day_face"
                     },
                     {
-                      "type": "message",
-                      "text": "The door bangs.",
-                      "lock_input": true,
-                      "voice": "audio/voice/shower_call_1.mp3"
-                    },
-                    {
                       "type": "play_sound",
                       "sound": "slot_clank"
                     }
                   ]
                 },
                 {
-                  "wait": 0.3,
-                  "after_voice": true,
+                  "wait": 0.8,
                   "effects": [
                     {
                       "type": "message",
@@ -11978,20 +11971,13 @@
                       "object": "kroll_day_face"
                     },
                     {
-                      "type": "message",
-                      "text": "The door bangs.",
-                      "lock_input": true,
-                      "voice": "audio/voice/shower_call_1.mp3"
-                    },
-                    {
                       "type": "play_sound",
                       "sound": "slot_clank"
                     }
                   ]
                 },
                 {
-                  "wait": 0.3,
-                  "after_voice": true,
+                  "wait": 0.8,
                   "effects": [
                     {
                       "type": "message",
@@ -12265,20 +12251,13 @@
                       "object": "kroll_day_face"
                     },
                     {
-                      "type": "message",
-                      "text": "The door bangs.",
-                      "lock_input": true,
-                      "voice": "audio/voice/shower_call_1.mp3"
-                    },
-                    {
                       "type": "play_sound",
                       "sound": "slot_clank"
                     }
                   ]
                 },
                 {
-                  "wait": 0.3,
-                  "after_voice": true,
+                  "wait": 0.8,
                   "effects": [
                     {
                       "type": "message",
@@ -17410,20 +17389,13 @@
                       "object": "kroll_day_face"
                     },
                     {
-                      "type": "message",
-                      "text": "The door bangs.",
-                      "lock_input": true,
-                      "voice": "audio/voice/shower_call_1.mp3"
-                    },
-                    {
                       "type": "play_sound",
                       "sound": "slot_clank"
                     }
                   ]
                 },
                 {
-                  "wait": 0.3,
-                  "after_voice": true,
+                  "wait": 0.8,
                   "effects": [
                     {
                       "type": "message",
@@ -21399,20 +21371,13 @@
                       "object": "kroll_day_face"
                     },
                     {
-                      "type": "message",
-                      "text": "The door bangs.",
-                      "lock_input": true,
-                      "voice": "audio/voice/shower_call_1.mp3"
-                    },
-                    {
                       "type": "play_sound",
                       "sound": "slot_clank"
                     }
                   ]
                 },
                 {
-                  "wait": 0.3,
-                  "after_voice": true,
+                  "wait": 0.8,
                   "effects": [
                     {
                       "type": "message",
@@ -25642,20 +25607,13 @@
                       "object": "kroll_day_face"
                     },
                     {
-                      "type": "message",
-                      "text": "The door bangs.",
-                      "lock_input": true,
-                      "voice": "audio/voice/shower_call_1.mp3"
-                    },
-                    {
                       "type": "play_sound",
                       "sound": "slot_clank"
                     }
                   ]
                 },
                 {
-                  "wait": 0.3,
-                  "after_voice": true,
+                  "wait": 0.8,
                   "effects": [
                     {
                       "type": "message",
@@ -33326,19 +33284,13 @@
                                           "after_voice": true,
                                           "effects": [
                                             {
-                                              "type": "message",
-                                              "text": "A pause down the pipe.",
-                                              "voice": "audio/voice/b4_pipe_pause.mp3"
-                                            },
-                                            {
                                               "type": "play_sound",
                                               "sound": "cough_pipe"
                                             }
                                           ]
                                         },
                                         {
-                                          "wait": 0.5,
-                                          "after_voice": true,
+                                          "wait": 1.4,
                                           "effects": [
                                             {
                                               "type": "message",
@@ -33606,17 +33558,6 @@
                               "text": "\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\"",
                               "voice": "audio/voice/c_toilet_17.mp3",
                               "speaker": "Preacher"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "I pocket it.",
-                              "voice": "audio/voice/c_toilet_17b.mp3"
                             }
                           ]
                         },
@@ -42089,9 +42030,9 @@
             {
               "type": "random_message",
               "messages": [
-                "Shoes: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
-                "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
-                "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\""
+                "\"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+                "\"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
+                "\"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\""
               ],
               "voices": [
                 "audio/voice/b4_shoes_ruiz.mp3",
@@ -48042,9 +47983,9 @@
             {
               "type": "random_message",
               "messages": [
-                "Shoes: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
-                "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
-                "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\""
+                "\"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+                "\"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
+                "\"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\""
               ],
               "voices": [
                 "audio/voice/b4_shoes_ruiz.mp3",

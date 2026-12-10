@@ -283,9 +283,8 @@ def forced_shower():
         in_view=False)
     return [SEQ(
         BEAT_(SF("went_out", "true"),   # at once: a click in a gap between the lines can't call him twice
-              HIDE("shoes_face"), SHOW("kroll_day_face"), M("The door bangs.", sfx="slot_clank", lock_input=True)),
-        BEAT_(M("\"Shower, Mulvaney. Hands through the slot.\"", lock_input=True, speaker="Kroll"),
-              after_voice=True, wait=0.3),
+              HIDE("shoes_face"), SHOW("kroll_day_face"), SOUND("slot_clank")),
+        BEAT_(M("\"Shower, Mulvaney. Hands through the slot.\"", lock_input=True, speaker="Kroll"), wait=0.8),
         BEAT_(HIDE("kroll_day_face"), SOUND("door_clunk"), *walk_out([arrive]), after_voice=True, wait=0.4),
         in_view=False)]
 
@@ -964,8 +963,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
                 CH("Tank, in the chow hall. Big man. Says you looked after him.", [
                     SF("thanks_passed"),
                     M("\"That boy. Ate my cornbread for twelve months.\"", speaker="Preacher"),
-                    M("A pause down the pipe.", sfx="cough_pipe"),
-                    M("\"Tell him... no. He knows.\"", speaker="Preacher"),
+                    BEAT(M("\"Tell him... no. He knows.\"", speaker="Preacher"), 1.4, "cough_pipe"),
                     DLG(GOODBYE_PROMPT, goodbye_choices())],
                    [NF("chow_left", "3"), NF("thanks_passed")]),
                 *goodbye_choices()])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
@@ -975,7 +973,6 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
             ADD("white_king"), SF("cover"), SCORE("cover", 1),
             M("\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\""),
             M("\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\""),
-            M("I pocket it."),
             M("\"Go on.\"", sfx="flush")],
            [INV("cell_night"), NF("cover"), SAWING, ANY(HAS("wrapped_blade"), HAS("hacksaw_blade")), NHAS("white_king")]),
         CH("Cover me tonight. I'm cutting the grille.", [
@@ -1614,9 +1611,9 @@ add(obj("serving_line", "Serving Line", "The steam table, and Shoes behind it.",
     I("look", M("The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.")),
     I("hand", M("I take a tray. Chili mac. It's mostly mac. The chili is a rumour.", sfx="tray_clank")),
     I("talk", RANDOM(
-        "Shoes: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
-        "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
-        "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\"")),
+        "\"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+        "\"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
+        "\"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\"")),
     I("use_item", [M(SHOES_MAGIC, sfx="radio_sax", speaker="Shoes"),
                    M(SHOES_STAMPS, speaker="Shoes"),
                    REM("fixed_radio"), ADD("stamp_book"), SF("radio_returned"), SCORE("radio_fixed", 2), SCORE("stamps", 1)], item="fixed_radio"),
@@ -2141,7 +2138,7 @@ scenario = {
         "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins.",
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_scenario.py",
         "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
-        "tagline": "A classic old-school prison break, with a few twists of its own.",
+        "tagline": "A classic old-school prison break: sixty days in the Hole, and an old man on the other end of the toilet pipe.",
         "cover": "covers/cover_collage.webp",
         "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],   # the hover loop: tools/cover-video.mjs
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
@@ -2155,11 +2152,11 @@ scenario = {
         "made_stats_title": "How it was made",
         "made_stats": [
             {"n": "1", "label": "prompt from a person"},
-            {"n": str(_PICTURES), "label": "pictures a person drew (Gemini), from the agents' runbooks"},
+            {"n": str(_PICTURES), "label": "pictures a person made in Gemini from the agents' prompts, and picked"},
             {"n": str(_CAST), "label": "voices a person cast (ElevenLabs)"},
             {"n": "VOICED", "label": "different lines voiced in them"},
         ],
-        "made_note": "Made by an AI agent, with some human love. Agents designed, built and tested Blackmarsh Supermax from one prompt. A person drew every picture from the agents' runbooks, cast the voices and played it through.",
+        "made_note": "Made by an AI agent, with some human love. Agents designed, built and tested Blackmarsh Supermax from one prompt. A person made every picture in Gemini from the agents' prompts and picked the keepers, cast the voices in ElevenLabs and played it through.",
     },
     "setting": {
         "initial_view": "cell",
@@ -2222,8 +2219,8 @@ scenario = {
             "talk": ["I talk to it. Sixty days of this and it'll start answering.", "\"Hello?\" Silence. Tough crowd."],
             "move": ["Walk into that? I've had enough walls for one lifetime."],
             "combine": ["The {a} and the {b}? Not even in here.", "I try the {a} with the {b}. Nothing. Wrong order, or wrong idea."],
-            "use_item": ["That doesn't go with that. Not even in here.", "I try it. Nothing. Wrong tool, Gus."],
-            "empty": {"look": ["Concrete. Painted, unpainted, peeling. It's all concrete in the end."], "hand": ["I grab a handful of air. It's the only thing in here they don't count."], "talk": ["I talk to nobody. Nobody listens. Fair."], "move": ["Three steps that way and I'm at a wall. Three steps back. Repeat for sixty days."], "use_item": ["Nothing there to use it on."]},
+            "use_item": ["That doesn't go with that. I've tried dumber things today, but not many.", "I try it. Nothing. Wrong tool, Gus."],
+            "empty": {"look": ["Concrete. Painted, unpainted, peeling. It's all concrete in the end."], "hand": ["I grab a handful of air. Plenty of that. They ration everything else."], "talk": ["I talk to nobody. Nobody listens. Fair."], "move": ["Three steps that way and I'm at a wall. Three steps back. Repeat for sixty days."], "use_item": ["Nothing there to use it on."]},
             "self": {"look": ["Gus Mulvaney. Forty, broke, and doing twelve years for my kid brother's worst Tuesday."], "hand": ["I pinch myself. Still here."], "talk": ["\"You're going to get out of here, Gus.\" I almost believe me."], "use_item": ["I'd rather not."]},
         },
         "status_line": STATUS_LINE,   # what time it is, and the next goal (below the scenario's flags)
