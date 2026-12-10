@@ -36,10 +36,12 @@ def main(argv):
             t = e.get('type')
             if t == 'message': rows.append(('line', where + (' [voiced]' if e.get('voice') else ''), c, e['text']))
             elif t == 'random_message':
-                for m in e.get('messages', []): rows.append(('line', where + ' [random]', c, m))
+                vs = e.get('voices') or []
+                for k, m in enumerate(e.get('messages', [])):
+                    rows.append(('line', where + ' [random]' + (' [voiced]' if k < len(vs) and vs[k] else ''), c, m))
             elif t == 'game_over': rows.append(('win' if e.get('result') == 'win' else 'death', where + (' [voiced]' if e.get('voice') else ''), c, f"{e.get('title', '')}: {e.get('reason', '')}"))
             elif t == 'show_dialogue':
-                if e.get('prompt'): rows.append(('line', where + ' [dialogue prompt]', c, e['prompt']))
+                if e.get('prompt'): rows.append(('line', where + ' [dialogue prompt]' + (' [voiced]' if e.get('voice') else ''), c, e['prompt']))
                 for ch in e.get('choices', []):
                     cc = cond(ch.get('when'))
                     rows.append(('choice', where, cc, ch.get('label', '')))
@@ -87,6 +89,10 @@ def main(argv):
         elif isinstance(x, dict):
             for k, v in x.items(): fb(v, p + '.' + k)
     fb(s['setting'].get('fallbacks', {}), 'fallbacks')
+    for pt in s.get('patrols', []):
+        pid = 'patrol ' + pt.get('id', '')
+        if pt.get('warn_message'): rows.append(('line', pid + ' [warning]' + (' [voiced]' if pt.get('warn_voice') else ''), '', pt['warn_message']))
+        walk(pt.get('on_caught'), pid + '.on_caught', '')
     for ev in s.get('events', []): walk(ev.get('effects') or ev.get('then'), 'event ' + ev.get('id', ''), cond(ev.get('trigger', {}).get('conditions') if isinstance(ev.get('trigger'), dict) else None))
 
     kinds = collections.Counter(k for k, *_ in rows)
