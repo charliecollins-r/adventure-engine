@@ -53,6 +53,16 @@ act1_specimen_archive = {
     "ambient_audio": "audio/ambient_archive.mp3",
     "walk_area": FLOOR("act1_specimen_archive"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(SPECIMEN_ARCHIVE_LIGHTS, alarm=False),
+    # the data crystals glint in their racks (on the painting's own lit crystals), and a few motes ride up the
+    # hologram's beam over the reading device (behind him; still under reduced motion)
+    "particles": [
+        {"kind": "twinkle", "region": [[0, 20], [300, 20], [300, 360], [0, 360]], "anchor": "bright", "threshold": 170,
+         "count": 7, "period": [3, 7], "size": [1.2, 2.2], "color": [215, 205, 255], "opacity": 0.7},
+        {"kind": "twinkle", "region": [[775, 20], [960, 20], [960, 340], [775, 340]], "anchor": "bright", "threshold": 170,
+         "count": 5, "period": [3, 7], "size": [1.2, 2.2], "color": [215, 205, 255], "opacity": 0.7},
+        {"kind": "drift", "region": [[492, 250], [548, 250], [560, 400], [480, 400]], "count": 6, "angle": -90,
+         "spread": 10, "speed": 7, "sway": 2, "size": [1, 2], "period": [5, 9], "color": [170, 240, 255], "opacity": 0.3},
+    ],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────

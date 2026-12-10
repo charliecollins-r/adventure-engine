@@ -150,7 +150,7 @@ nav_act1_vent_entry_to_act1_vent_junction = {
                 CHECKPOINT("outer", text="the vent junction", no_undo=True),
             ],
         ),
-        I("hand", M("Warm air flows from ahead. Onward, then.")),
+        I("hand", M("Air flows from ahead, warm as breath. Onward, then.")),
         I("talk", M("My voice echoes down the shaft and comes back wrong.")),
     ],
 }

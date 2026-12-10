@@ -62,6 +62,15 @@ act1_feeding_station = {
         **FLOOR("act1_feeding_station"),   # traced from its floor mask (scripts/build_floor_masks.py)
     },
     "lighting_variants": deck_lighting(FEEDING_STATION_LIGHTS),
+    # the nearest barrier spits a few violet sparks now and then while it holds (gone once the override drops it), and
+    # warm breath curls off the paste in the trough (behind him)
+    "particles": [
+        {"kind": "sparks", "region": [[212, 200], [282, 200], [282, 300], [212, 300]], "count": 5, "every": [4, 9],
+         "first": 3, "angle": 60, "spread": 50, "speed": 90, "gravity": 260, "period": [0.3, 0.7], "size": [1, 2],
+         "color": [205, 170, 255], "opacity": 0.8, "when": [NF("security_locks_overridden")]},
+        {"kind": "drift", "region": [[515, 360], [645, 360], [650, 430], [505, 430]], "count": 6, "angle": -90,
+         "spread": 20, "speed": 5, "sway": 5, "size": [3, 5], "period": [6, 10], "color": [200, 225, 205], "opacity": 0.1},
+    ],
     "ambient_audio": "audio/ambient_feeding.mp3",
 }
 
@@ -89,8 +98,8 @@ feeding_troughs = obj("feeding_troughs", "Feeding Troughs",
     interactions=[
         I("look", M("Half-eaten paste, topped up automatically. Fresh scoop marks: something fed here recently.")),
         I("hand", M("Thick, lukewarm, faintly coppery. I wipe my finger on my suit.")),
-        I("move", M("They're shallow dips grown into the floor, worn smooth by mouths.")),
-        I("talk", M("\"What did they feed in here?\" Something bigger than me, and the scrape marks say it didn't come willingly.")),
+        I("move", M("The trough stands on legs that grow out of the deck. I push; the paste doesn't even ripple. The rim is worn smooth by mouths.")),
+        I("talk", M("\"What did they feed in here?\" The scrape marks on the rim all run toward the cages, not away.")),
         I("use_item", M("Scoop up a sample of the trough? I'm not that hungry. Yet."), item="empty_sample_jar"),
     ], look_range=180)
 
@@ -130,6 +139,8 @@ def FEED_PASTE():
     return SEQ(
         BEAT(M("I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down.", voice=VO("pilot_keth_paste")),
              SF("prisoner_fed"), SCORE("prisoner_fed", 3), REM("nutrient_paste_tube")),
+        # the gulp on "then wolfs it down" (the take's pauses: "It sniffs," ends 4.38 s, "then wolfs" starts 4.72 s)
+        BEAT(SOUND("throat_gulp"), at_voice=4.9),
         BEAT(M("Warm. Thank you. You have a friend in this place now.", style="telepathic", voice="audio/voice/keth_fed.mp3"), after_voice=True),
     )
 

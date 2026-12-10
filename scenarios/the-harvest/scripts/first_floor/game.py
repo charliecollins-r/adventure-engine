@@ -17,7 +17,7 @@ SETTING = {
     "ambient_audio": "audio/ambient_ship_drone.mp3",
     "music": "audio/music_explore.mp3",
     "music_volume": 0.28,
-    "clock": {"show": True, "hold_for_voice": True, "hold_in_closeups": True},
+    "clock": {"show": False, "hold_for_voice": True, "hold_in_closeups": True},
     "fallbacks": {
         "look": [
             "Alien. Organic. Not helping.",
@@ -81,6 +81,12 @@ SETTING = {
 }
 
 # setting.sounds names a file once so effects can say play_sound "alarm"; merged (the maze adds its own).
+# Lines that say a thing reacts where the reactions lint (tools/lint/reactions.mjs) sees nothing drawn: each is shown
+# another way the lint doesn't read (metadata.lint.reactions, set by build_first_floor.py).
+LINT_REACTIONS = {
+    "corridor_organic_growth": "its flinch is shown: FLINCH() sets growth_flinching, which the sprite's glow reads (a flare, then it settles)",
+}
+
 SOUNDS = {
     "room_transition": "audio/door_open_close.mp3",
     "item_pickup": "audio/item_pickup.wav",
@@ -96,6 +102,7 @@ SOUNDS = {
     "death": "audio/death_sting.mp3",
     "patrol": "audio/patrol_skitter.mp3",
     "patrol_far": "audio/patrol_skitter_far.mp3",
+    "panel_chirp": "audio/panel_chirp.mp3",   # the corridor status panel answering (make_panel_chirp.py)
 }
 
 # The Curator on the hub monitors (curator_glimpse in shared.py plays it).

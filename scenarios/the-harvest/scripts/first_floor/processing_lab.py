@@ -105,7 +105,7 @@ examination_tables = obj("examination_tables", "Examination Tables",
         I("hand", M("I touch the restraints and they twitch, sensing a meal of biomass. I step back quickly.")),
         I("move", M("I put my shoulder to the table. The table, which weighs about as much as a car, does not notice.")),
         I("talk", M("\"How many went through here before me?\" The straps are worn shiny where the buckles bite.")),
-        I("use_item", M("I tap the table with the scalpel. It flinches. So do I."), item="surgical_probe"),
+        I("use_item", M("I tap the table with the scalpel. The surface gives like a bruise. I stop."), item="surgical_probe"),
         I("use_item", M("I put my tag down on the table. It looks far too at home there. I take it back."), item="specimen_tag"),
     ])
 
@@ -164,7 +164,7 @@ lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
             VIEW("act1_lab_terminal_closeup"),
         ]),
         I("move", M("It's grown into the wall, wired in like a nerve.")),
-        I("talk", M("\"Hello?\" A symbol flickers politely. I feel like I've just tried French on a fax machine.")),
+        I("talk", M("\"Hello?\" The symbols scroll on without me. I feel like I've just tried French on a fax machine.")),
     ], look_range=160)
 
 anatomy_display = obj("anatomy_display", "Anatomy Display",
@@ -310,8 +310,8 @@ lab_terminal_keypad = obj("lab_terminal_keypad", "Alien Keypad",
         I("hand", WIDGET("lab_terminal_lock"), when=[NF("terminal_unlocked")]),
         I("hand", M("The keypad is already green and the terminal unlocked. No need to enter the code again."), when=[F("terminal_unlocked")]),
         I("talk", M("\"Open sesame.\" The keypad, which has never heard of Ali Baba, stays shut.")),
-        I("use_item", M("Picking an organic lock with a scalpel. It squeals. Let's not."), item="surgical_probe"),
-        I("use_item", M("Picking an organic lock with a shard of glass. It squeals. Let's not."), item="pod_glass_shard"),
+        I("use_item", M("Picking an organic lock with a scalpel. The keys clench around the tip like gums. Let's not."), item="surgical_probe"),
+        I("use_item", M("Picking an organic lock with a shard of glass. The keys clench around it like gums. Let's not."), item="pod_glass_shard"),
         I("use_item", M("I wave my tag at the keys. They don't care who I am. They want four characters."), item="specimen_tag"),
     ])
 

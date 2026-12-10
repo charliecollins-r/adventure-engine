@@ -77,6 +77,15 @@ act1_containment_corridor = {
         "depth_scale": {"far_y": 383, "far": 0.3, "near_y": 546, "near": 1},
     },
     "lighting_variants": deck_lighting(CONTAINMENT_CORRIDOR_LIGHTS, alarm_extra=[light(0.49, 0.8, 0.09, [255, 50, 30], 1, 0.35, 0.45)]),
+    # dust turning under the two near lamps, and warm air rising faintly through the floor grating (behind him)
+    "particles": [
+        {"kind": "drift", "region": [[190, 70], [300, 70], [320, 260], [170, 260]], "count": 6, "angle": 100,
+         "spread": 30, "speed": 4, "sway": 3, "size": [1, 2], "period": [8, 14], "color": [255, 220, 170], "opacity": 0.22},
+        {"kind": "drift", "region": [[650, 60], [760, 60], [780, 250], [630, 250]], "count": 5, "angle": 100,
+         "spread": 30, "speed": 4, "sway": 3, "size": [1, 2], "period": [8, 14], "color": [255, 220, 170], "opacity": 0.2},
+        {"kind": "drift", "region": [[340, 470], [610, 470], [640, 560], [320, 560]], "count": 6, "angle": -90,
+         "spread": 15, "speed": 5, "sway": 5, "size": [3, 6], "period": [6, 10], "color": [190, 235, 200], "opacity": 0.09},
+    ],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
@@ -148,13 +157,13 @@ corridor_emergency_panel = obj("corridor_emergency_panel", "Emergency Status Pan
     846, 325, 96, 111, visual={"color": "#2a1a1a", "label": "Panel", "animation": "pulse"},
     interactions=[
         I("look", M("A status panel glows a calm green: rows of flowing glyphs, ship status, not any four-character code. As far as this ship knows, everything is under control. Nobody's noticed I'm awake.", voice=VO("cc_panel_look_green")), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
-        I("hand", M("It chirps and cycles through calm green screens of alien text. As far as the ship knows, nothing on this deck is wrong."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
-        I("talk", M("\"Status report?\" It answers with two bright notes, the same two it gave the drone."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
+        I("hand", [SOUND("panel_chirp"), M("It chirps and cycles through calm green screens of alien text. As far as the ship knows, nothing on this deck is wrong.")], when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
+        I("talk", [SOUND("panel_chirp"), M("\"Status report?\" It answers with two bright notes, the same two it gave the drone.")], when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
         I("look", M("The panel strobes orange now, the repeating symbol crossed out: containment breach. Somewhere a very organized alien is having a very bad day.", voice=VO("cc_panel_look_breach")), when=[F("security_locks_overridden")]),
         I("look", M("A status panel pulses red, one symbol repeating, probably about me. Red means danger in any language. The room to the right is wall-to-wall screens; maybe that's where all this is run.", voice=VO("cc_panel_look_red")), when=[NF("security_hub_accessed")]),
         I("look", M("The same deck map as the security console: a red marker crawling room to room on a loop. The drone keeps a timetable."), when=[F("security_hub_accessed")]),
-        I("hand", M("It chirps and cycles screens of alien text. Without the security systems I can't read it, but the flashing sections show which parts of the deck are breached.")),
-        I("talk", M("\"Status report?\" The panel chirps once, which I decide means \"bad\".")),
+        I("hand", [SOUND("panel_chirp"), M("It chirps and cycles screens of alien text. Without the security systems I can't read it, but the flashing sections show which parts of the deck are breached.")]),
+        I("talk", [SOUND("panel_chirp"), M("\"Status report?\" The panel chirps once, which I decide means \"bad\".")]),
         I("use_item", M("No slot. The panel only tells me things. It doesn't take things."), item="containment_key_card"),
     ], look_range=160)
 
@@ -183,7 +192,7 @@ black_cat = obj("black_cat", "Shadow Cat",
     walk_to=(668, 584, "right"),   # beside it, not on it: the cat stays in sight under his hand, then runs off past him
     interactions=[
         I("look", M("A black cat watches me with purple-amber eyes, its fur faintly shimmering like starlight. How did it get here?", voice=VO("cc_cat_look"))),
-        I("talk", M("I whisper to the cat. It blinks slowly, twice, deciding whether I'm worth its time.")),
+        I("talk", M("I whisper to the cat. Its eyes hold mine without a blink, deciding whether I'm worth its time.")),
         I("hand", [SEQ(
             BEAT(M("The cat pushes into my palm and leans on my shin, purring like a small engine. Then it trots off, tail up, and looks back once, as if to make sure I'll remember it.", voice=VO("cc_cat_hand")),
                  SF("cat_petted"),
@@ -194,7 +203,7 @@ black_cat = obj("black_cat", "Shadow Cat",
             in_view=False)], when=[NF("cat_petted")]),   # the run is a state change: it must finish wherever he is
         I("hand", M("The cat is gone. A few black hairs on the grating say it was here."), when=[F("cat_petted")]),
         I("move", M("I grab for the cat. Better men have tried. It's gone before my hand arrives.")),
-        I("use_item", M("It sniffs the paste and gives me a look of pure contempt. Fair."), item="nutrient_paste_tube"),
+        I("use_item", M("I hold out the paste. The cat's whole face says contempt. Fair."), item="nutrient_paste_tube"),
     ], look_range=160)
 
 nav_act1_containment_corridor_to_act1_stasis_hold = obj("nav_act1_containment_corridor_to_act1_stasis_hold", "Stasis Hold",
@@ -303,7 +312,7 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
         I("hand", M("The bio-locks hold firm. The lockdown that holds the doors holds this too."), when=[NF("security_locks_overridden")]),
         I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light."), when=[F("security_locks_overridden")]),
         I("talk", M("Air moves through the grate in slow gusts. In, out. The ship breathes through these vents.")),
-        I("use_item", M("I work the tip into a bio-bolt. The bolt flinches and clamps tighter. It's locked from somewhere else."), when=[NF("security_locks_overridden")], item="surgical_probe"),
+        I("use_item", M("I work the tip into a bio-bolt. It's like trying to pick a knuckle. This lock is held from somewhere else."), when=[NF("security_locks_overridden")], item="surgical_probe"),
         I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), when=[NF("security_locks_overridden")], item="containment_key_card"),
         I("use_item", M("Nothing to hook. The grate's flush with the floor, and locked besides."), when=[NF("security_locks_overridden")], item="grappling_line"),
     ])

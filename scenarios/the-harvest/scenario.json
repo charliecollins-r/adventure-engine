@@ -109,7 +109,10 @@
       "words_picture": {
         "human_body": "'I close his eyes' (a voiced line): the painting still shows them open until the owner's repaint of Okafor with his eyes shut is in (an owner ask on the dashboard)"
       },
-      "locale": "en-GB"
+      "locale": "en-GB",
+      "reactions": {
+        "corridor_organic_growth": "its flinch is shown: FLINCH() sets growth_flinching, which the sprite's glow reads (a flare, then it settles)"
+      }
     }
   },
   "setting": {
@@ -1249,7 +1252,8 @@
       "bellows_stop": "audio/vents/bellows_stop.mp3",
       "queen": "audio/vents/queen.mp3",
       "combine": "audio/combine.mp3",
-      "win": "audio/sting_earth.mp3"
+      "win": "audio/sting_earth.mp3",
+      "panel_chirp": "audio/panel_chirp.mp3"
     },
     "wake": {
       "hold_seconds": 0.4,
@@ -1394,7 +1398,7 @@
     "music_volume": 0.28,
     "max_score": 123,
     "clock": {
-      "show": true,
+      "show": false,
       "hold_for_voice": true,
       "hold_in_closeups": true
     },
@@ -4217,6 +4221,51 @@
             "flicker": true
           }
         }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [560, 480],
+            [740, 480],
+            [760, 720],
+            [545, 720]
+          ],
+          "count": 7,
+          "angle": -90,
+          "spread": 15,
+          "speed": 5,
+          "sway": 4,
+          "size": [1, 2.5],
+          "period": [7, 12],
+          "color": [
+            150,
+            255,
+            200
+          ],
+          "opacity": 0.28
+        },
+        {
+          "kind": "flash",
+          "region": [
+            [575, 90],
+            [705, 90],
+            [705, 290],
+            [575, 290]
+          ],
+          "anchor": "bright",
+          "threshold": 150,
+          "every": [9, 16],
+          "first": 6,
+          "period": [0.6, 1],
+          "size": [26, 40],
+          "color": [
+            120,
+            255,
+            190
+          ],
+          "opacity": 0.14
+        }
       ]
     },
     {
@@ -5234,6 +5283,74 @@
             "flicker": true
           }
         }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [190, 70],
+            [300, 70],
+            [320, 260],
+            [170, 260]
+          ],
+          "count": 6,
+          "angle": 100,
+          "spread": 30,
+          "speed": 4,
+          "sway": 3,
+          "size": [1, 2],
+          "period": [8, 14],
+          "color": [
+            255,
+            220,
+            170
+          ],
+          "opacity": 0.22
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [650, 60],
+            [760, 60],
+            [780, 250],
+            [630, 250]
+          ],
+          "count": 5,
+          "angle": 100,
+          "spread": 30,
+          "speed": 4,
+          "sway": 3,
+          "size": [1, 2],
+          "period": [8, 14],
+          "color": [
+            255,
+            220,
+            170
+          ],
+          "opacity": 0.2
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [340, 470],
+            [610, 470],
+            [640, 560],
+            [320, 560]
+          ],
+          "count": 6,
+          "angle": -90,
+          "spread": 15,
+          "speed": 5,
+          "sway": 5,
+          "size": [3, 6],
+          "period": [6, 10],
+          "color": [
+            190,
+            235,
+            200
+          ],
+          "opacity": 0.09
+        }
       ]
     },
     {
@@ -5931,6 +6048,61 @@
             ],
             "flicker": true
           }
+        }
+      ],
+      "particles": [
+        {
+          "kind": "sparks",
+          "region": [
+            [212, 200],
+            [282, 200],
+            [282, 300],
+            [212, 300]
+          ],
+          "count": 5,
+          "every": [4, 9],
+          "first": 3,
+          "angle": 60,
+          "spread": 50,
+          "speed": 90,
+          "gravity": 260,
+          "period": [0.3, 0.7],
+          "size": [1, 2],
+          "color": [
+            205,
+            170,
+            255
+          ],
+          "opacity": 0.8,
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [515, 360],
+            [645, 360],
+            [650, 430],
+            [505, 430]
+          ],
+          "count": 6,
+          "angle": -90,
+          "spread": 20,
+          "speed": 5,
+          "sway": 5,
+          "size": [3, 5],
+          "period": [6, 10],
+          "color": [
+            200,
+            225,
+            205
+          ],
+          "opacity": 0.1
         }
       ],
       "ambient_audio": "audio/ambient_feeding.mp3"
@@ -21556,6 +21728,70 @@
             ]
           }
         }
+      ],
+      "particles": [
+        {
+          "kind": "twinkle",
+          "region": [
+            [0, 20],
+            [300, 20],
+            [300, 360],
+            [0, 360]
+          ],
+          "anchor": "bright",
+          "threshold": 170,
+          "count": 7,
+          "period": [3, 7],
+          "size": [1.2, 2.2],
+          "color": [
+            215,
+            205,
+            255
+          ],
+          "opacity": 0.7
+        },
+        {
+          "kind": "twinkle",
+          "region": [
+            [775, 20],
+            [960, 20],
+            [960, 340],
+            [775, 340]
+          ],
+          "anchor": "bright",
+          "threshold": 170,
+          "count": 5,
+          "period": [3, 7],
+          "size": [1.2, 2.2],
+          "color": [
+            215,
+            205,
+            255
+          ],
+          "opacity": 0.7
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [492, 250],
+            [548, 250],
+            [560, 400],
+            [480, 400]
+          ],
+          "count": 6,
+          "angle": -90,
+          "spread": 10,
+          "speed": 7,
+          "sway": 2,
+          "size": [1, 2],
+          "period": [5, 9],
+          "color": [
+            170,
+            240,
+            255
+          ],
+          "opacity": 0.3
+        }
       ]
     },
     {
@@ -22962,7 +23198,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I whisper to the cat. It blinks slowly, twice, deciding whether I'm worth its time."
+              "text": "I whisper to the cat. Its eyes hold mine without a blink, deciding whether I'm worth its time."
             }
           ]
         },
@@ -23066,7 +23302,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It sniffs the paste and gives me a look of pure contempt. Fair."
+              "text": "I hold out the paste. The cat's whole face says contempt. Fair."
             }
           ]
         }
@@ -23611,7 +23847,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I tap the table with the scalpel. It flinches. So do I."
+              "text": "I tap the table with the scalpel. The surface gives like a bruise. I stop."
             }
           ]
         },
@@ -23977,7 +24213,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hello?\" A symbol flickers politely. I feel like I've just tried French on a fax machine."
+              "text": "\"Hello?\" The symbols scroll on without me. I feel like I've just tried French on a fax machine."
             }
           ]
         }
@@ -24201,7 +24437,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Picking an organic lock with a scalpel. It squeals. Let's not."
+              "text": "Picking an organic lock with a scalpel. The keys clench around the tip like gums. Let's not."
             }
           ]
         },
@@ -24212,7 +24448,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Picking an organic lock with a shard of glass. It squeals. Let's not."
+              "text": "Picking an organic lock with a shard of glass. The keys clench around it like gums. Let's not."
             }
           ]
         },
@@ -24912,7 +25148,7 @@
           "then": [
             {
               "type": "message",
-              "text": "They're shallow dips grown into the floor, worn smooth by mouths."
+              "text": "The trough stands on legs that grow out of the deck. I push; the paste doesn't even ripple. The rim is worn smooth by mouths."
             }
           ]
         },
@@ -24922,7 +25158,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"What did they feed in here?\" Something bigger than me, and the scrape marks say it didn't come willingly."
+              "text": "\"What did they feed in here?\" The scrape marks on the rim all run toward the cages, not away."
             }
           ]
         },
@@ -26320,7 +26556,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The glass is warm and hums. The shell turns a fraction in the fluid. I'd like to think that was the ship."
+              "text": "The glass is warm, with a deep vibration under my palm, like an engine two decks down. The shell inside couldn't care less."
             }
           ]
         },
@@ -26361,7 +26597,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Something bigger than I am fills the centre tank, all legs and mandibles. The green display scrolls glyphs beside a specimen number. Wherever it came from, I'm glad it's in there."
+              "text": "The centre tank holds a thing taller than me, folded up like a deckchair: all legs and mandibles. The green display scrolls glyphs beside a specimen number. I check the glass for cracks. Twice."
             }
           ]
         },
@@ -26371,7 +26607,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I press my palm to the glass. A leg twitches and the mandibles click once. I take my palm back."
+              "text": "I press my palm to the glass. This close, each mandible is as long as my forearm. I take my palm back."
             }
           ]
         },
@@ -27739,6 +27975,10 @@
           ],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "panel_chirp"
+            },
+            {
               "type": "message",
               "text": "It chirps and cycles through calm green screens of alien text. As far as the ship knows, nothing on this deck is wrong."
             }
@@ -27759,6 +27999,10 @@
             }
           ],
           "then": [
+            {
+              "type": "play_sound",
+              "sound": "panel_chirp"
+            },
             {
               "type": "message",
               "text": "\"Status report?\" It answers with two bright notes, the same two it gave the drone."
@@ -27820,6 +28064,10 @@
           "when": [],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "panel_chirp"
+            },
+            {
               "type": "message",
               "text": "It chirps and cycles screens of alien text. Without the security systems I can't read it, but the flashing sections show which parts of the deck are breached."
             }
@@ -27829,6 +28077,10 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_sound",
+              "sound": "panel_chirp"
+            },
             {
               "type": "message",
               "text": "\"Status report?\" The panel chirps once, which I decide means \"bad\"."
@@ -29636,7 +29888,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I work the tip into a bio-bolt. The bolt flinches and clamps tighter. It's locked from somewhere else."
+              "text": "I work the tip into a bio-bolt. It's like trying to pick a knuckle. This lock is held from somewhere else."
             }
           ]
         },
@@ -29922,7 +30174,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The corridor hums beyond the doorway."
+              "text": "I listen at the doorway. Only the corridor's pipes, gurgling at their sixty to the minute."
             }
           ]
         }
@@ -31656,6 +31908,15 @@
                           ]
                         },
                         {
+                          "at_voice": 4.9,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "throat_gulp"
+                            }
+                          ]
+                        },
+                        {
                           "after_voice": true,
                           "effects": [
                             {
@@ -31755,6 +32016,15 @@
                     {
                       "type": "remove_item",
                       "item": "nutrient_paste_tube"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 4.9,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "throat_gulp"
                     }
                   ]
                 },
@@ -32078,7 +32348,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm air flows from ahead. Onward, then."
+              "text": "Air flows from ahead, warm as breath. Onward, then."
             }
           ]
         },
@@ -34770,7 +35040,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Who's a good alien-ship cat?\" It blinks slowly. I've been judged and found adequate."
+              "text": "\"Who's a good alien-ship cat?\" It holds my stare and doesn't blink. I've been judged and found adequate."
             }
           ]
         },
@@ -35417,7 +35687,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm glass. It won't stay dark much longer."
+              "text": "The glass is still warm. It won't stay dark much longer."
             }
           ]
         },

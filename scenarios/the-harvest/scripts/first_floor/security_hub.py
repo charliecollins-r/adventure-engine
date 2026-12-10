@@ -201,7 +201,7 @@ hub_screen_middle = obj("hub_screen_middle", "Middle Monitor",
     },
     interactions=[
         I("look", M("Dark too, the glass faintly warm, like a lamp just switched off."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
-        I("hand", M("Warm glass. It won't stay dark much longer."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("hand", M("The glass is still warm. It won't stay dark much longer."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
         I("look", [
             SF("cctv_camera", "act1_feeding_station"),
             M("The feeding room, live. The thing in the cage is still pacing."),
@@ -352,7 +352,7 @@ nav_act1_security_hub_to_act1_containment_corridor = obj("nav_act1_security_hub_
             M("I step back through the translucent panels into the corridor."),
         ]),
         I("hand", M("I push aside a curtain of dangling neural fibres and step into the corridor.")),
-        I("talk", M("The corridor hums beyond the doorway.")),
+        I("talk", M("I listen at the doorway. Only the corridor's pipes, gurgling at their sixty to the minute.")),
     ])
 
 security_black_cat = obj("security_black_cat", "Black Cat",
@@ -367,7 +367,7 @@ security_black_cat = obj("security_black_cat", "Black Cat",
             M("It allows exactly one scratch behind the ear. Then, holding my gaze, it pushes a stylus off the console. On purpose."),
             SCORE("cat_followed", 2),
         ]),
-        I("talk", M("\"Who's a good alien-ship cat?\" It blinks slowly. I've been judged and found adequate.")),
+        I("talk", M("\"Who's a good alien-ship cat?\" It holds my stare and doesn't blink. I've been judged and found adequate.")),
         I("move", M("I try to shoo it off the console. It flattens its ears and stays.")),
     ])
 

@@ -89,6 +89,14 @@ act1_stasis_hold = {
         },
     ],
     "lighting_variants": deck_lighting(STASIS_HOLD_LIGHTS, alarm=False),
+    # a few green motes rising out of the dark of the gap, and now and then a soft glow travelling the veins in the back
+    # wall (behind him; still under reduced motion)
+    "particles": [
+        {"kind": "drift", "region": [[560, 480], [740, 480], [760, 720], [545, 720]], "count": 7, "angle": -90,
+         "spread": 15, "speed": 5, "sway": 4, "size": [1, 2.5], "period": [7, 12], "color": [150, 255, 200], "opacity": 0.28},
+        {"kind": "flash", "region": [[575, 90], [705, 90], [705, 290], [575, 290]], "anchor": "bright", "threshold": 150,
+         "every": [9, 16], "first": 6, "period": [0.6, 1.0], "size": [26, 40], "color": [120, 255, 190], "opacity": 0.14},
+    ],
 }
 
 # ── the view act1_cataloguer_closeup ────────────────────────────────────────────────────────────────────────────────────
@@ -340,7 +348,7 @@ specimen_tank_left = obj("specimen_tank_left", "Tentacled Shell-Thing",
     248, 56, 133, 417, state="sealed", color="rgba(180, 140, 60, 0.15)",
     interactions=[
         I("look", M("Part octopus, part nautilus, its skin still shifting colour. The green display below scrolls glyphs beside a specimen number.")),
-        I("hand", M("The glass is warm and hums. The shell turns a fraction in the fluid. I'd like to think that was the ship.")),
+        I("hand", M("The glass is warm, with a deep vibration under my palm, like an engine two decks down. The shell inside couldn't care less.")),
         I("talk", M("I mutter at the shell. Its chambers glow one after another, like a sequence trying to answer.")),
     ])
 
@@ -348,8 +356,8 @@ specimen_tank_center = obj("specimen_tank_center", "Giant Weaver-Spider",
     "Specimen 7319-102: eight legs, an armoured shell and mandibles bigger than my hands.",
     413, 57, 140, 418, state="sealed", color="rgba(180, 140, 60, 0.15)",
     interactions=[
-        I("look", M("Something bigger than I am fills the centre tank, all legs and mandibles. The green display scrolls glyphs beside a specimen number. Wherever it came from, I'm glad it's in there.")),
-        I("hand", M("I press my palm to the glass. A leg twitches and the mandibles click once. I take my palm back.")),
+        I("look", M("The centre tank holds a thing taller than me, folded up like a deckchair: all legs and mandibles. The green display scrolls glyphs beside a specimen number. I check the glass for cracks. Twice.")),
+        I("hand", M("I press my palm to the glass. This close, each mandible is as long as my forearm. I take my palm back.")),
         I("talk", M("\"What happened to you?\" Hundreds of dark facets stare back, each holding a tiny copy of my face.")),
     ])
 

@@ -72,6 +72,7 @@ def game(s):
     lint['stand_spot'] = G.STAND_SPOT
     lint['words_picture'] = G.WORDS_PICTURE
     lint['locale'] = G.LOCALE
+    lint['reactions'] = G.LINT_REACTIONS
     # the old "goblin_self" placeholder the hand-owned maze views still named (no such object exists)
     for v in s['views']:
         if (v.get('character') or {}).get('object_id') == 'goblin_self':
