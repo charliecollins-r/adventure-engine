@@ -1111,7 +1111,12 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                           <div style={styles.realKicker}>A real one, from one sentence</div>
                           <div style={styles.realTitle}>{fromPrompt.title}</div>
                           <div style={styles.realPrompt}>“{fromPrompt.madePrompt}”</div>
-                          <button data-build-real-play style={styles.realPlay} onClick={() => start(fromPrompt.id)}>▶ Play it</button>
+                          {/* play it, then see what it is made of: its one JSON file and its folder (a builder's first question) */}
+                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 14px' }}>
+                            <button data-build-real-play style={styles.realPlay} onClick={() => start(fromPrompt.id)}>▶ Play it</button>
+                            <a data-doc-link data-build-real-json style={styles.ghLink} href={GH(`scenarios/${fromPrompt.id}/scenario.json`)} target="_blank" rel="noopener">its scenario.json ↗</a>
+                            <a data-doc-link data-build-real-folder style={styles.ghLink} href={`${REPO}/tree/main/scenarios/${fromPrompt.id}`} target="_blank" rel="noopener">its folder ↗</a>
+                          </div>
                         </div>
                       </div>
                     )}
