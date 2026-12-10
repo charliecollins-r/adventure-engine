@@ -24,6 +24,14 @@
 > `advkit.keying` (the soft blue/green-screen key with despill that six art scripts each had a copy of). Still open
 > here: K1 (the Harvest's own loudness code, which would change the mastered clips), K4/K5/K7, `build_curator_sheet`'s
 > background-distance key and `build_eva_tune`'s despill (each a one-off).
+>
+> **10 Dec 2026 (round 9 fixes): the seven maze-era views are still the one hand-owned part.** act1_vent_junction ...
+> act1_earth_closeup are patched in place by `vent_story_v6.py` and `build_vent_maze_v6.py`; the round 9 panel's
+> leftovers there (the stand spot at the gas source, four shadowed lines, the collapsed skeleton's words-picture line,
+> "vapor" spelt the American way three times, the win card with no title or voice) are theirs and wait for the
+> maze-era rooms to move into a generator of their own (§5.1 `story.py`). The first floor's leftovers from that round
+> are fixed in `scripts/first_floor/`. Script inputs the validator listed as unreferenced (the helmet drawings, the
+> panel paintings, the grate frame, two audio beds) now live in `source/` folders.
 
 Read-only audit, 2 Dec 2026. Nothing in the repo was edited. Generators were run only on copies under
 `scratchpad/purity/` (`the-harvest/` = one full rebuild, `probe/` = an ownership probe, explained in §2).
