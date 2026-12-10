@@ -308,8 +308,15 @@ async function backFromGame(browser) {
     await page.waitForTimeout(300);
     await page.locator('[data-hud-menu-panel] button', { hasText: /^Menu$/ }).click();
     await page.waitForSelector('[data-doors]', { timeout: 10000 });
-    await page.waitForTimeout(1800);
-    let s = await sounding(page);
+    // the theme fades in over about 1 s; under load the fade's timers run late, so wait for it (up to 6 s) instead of
+    // reading it at a fixed moment (a fixed 1.8 s read 0.19-0.20 on a busy machine)
+    const fadedIn = async () => {
+      let last;
+      for (let t = 0; t < 30; t++) { last = await sounding(page); if (last.theme && last.volume > 0.2) break; await page.waitForTimeout(200); }
+      return last;
+    };
+    await page.waitForTimeout(800);
+    let s = await fadedIn();
     check(s.theme && s.volume > 0.2, 'after ☰ → Menu, the title theme plays (faded in)', JSON.stringify(s));
     check(!s.others.length, "after ☰ → Menu, none of the game's sounds play on", s.others.join(', '));
     // 2. an ending: the end screen's Main menu
@@ -321,8 +328,8 @@ async function backFromGame(browser) {
     await page.waitForTimeout(1200);
     await btn.click();
     await page.waitForSelector('[data-doors]', { timeout: 10000 });
-    await page.waitForTimeout(1800);
-    s = await sounding(page);
+    await page.waitForTimeout(800);
+    s = await fadedIn();
     check(s.theme && s.volume > 0.2, 'after an ending → Main menu, the title theme plays (faded in)', JSON.stringify(s));
     check(!s.others.length, "after an ending → Main menu, none of the game's sounds play on", s.others.join(', '));
     check(!errors.length, 'no console errors (back from a game)', errors.slice(0, 3).join(' | '));
