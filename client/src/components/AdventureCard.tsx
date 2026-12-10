@@ -7,8 +7,8 @@ import { resolveAsset } from '../engine/assetResolver';
  * one maker line (the same for every adventure: MAKER_LINE), a brief description (metadata.tagline), an "at a glance"
  * row (difficulty, play time, points to earn) and a big Play button. The longer story (description, made_stats, made_note,
  * made_prompt, credits, every tag) opens over the card itself under "About", so cards stay the same height. A Showcase
- * adventure only gets a small badge. metadata.tags show as one line of small chips under the brief (the first
- * TAGS_SHOWN, coloured by family). Community and Steam Workshop adventures use exactly this card.
+ * adventure only gets a small badge. metadata.tags show as one line of small chips under the brief (as many as fit,
+ * then "+N"; coloured by family). Community and Steam Workshop adventures use exactly this card.
  * `AdventureChip` is the same design in miniature, for lists inside other things (the menu's play door).
  */
 export interface AdventureInfo {
@@ -50,7 +50,7 @@ const MONO = 'ui-monospace, Menlo, monospace';
 const GOLD = '#f0d27a';
 
 /** Every adventure says the same thing about who made it. */
-export const MAKER_LINE = 'Made by an AI agent plus some human love';
+export const MAKER_LINE = 'Made by an AI agent, with some human love';
 export function makerLine(_a?: AdventureInfo): string {
   return MAKER_LINE;
 }
@@ -171,9 +171,6 @@ function Badge({ showcase }: { showcase?: boolean }) {
   return showcase ? <span data-card-badge style={s.badge}>★ Showcase</span> : null;
 }
 
-/** How many tag chips the card shows; the rest are in the row's tooltip and the About panel. */
-export const TAGS_SHOWN = 4;
-
 /** A tag's family (SCENARIO_SCHEMA → Tags) picks its chip's colour; the prefix itself is not shown. */
 const TAG_FAMILIES: Record<string, { label: string; color: string; border: string; bg: string }> = {
   theme: { label: 'Theme', color: '#f0d27a', border: 'rgba(240,210,122,0.45)', bg: 'rgba(240,210,122,0.08)' },
@@ -202,6 +199,34 @@ function TagChip({ tag }: { tag: string }) {
   return <span data-card-tag={family ?? 'plain'} role="listitem" title={label} aria-label={label} style={{ ...s.tag, color: f.color, borderColor: f.border, background: f.bg }}>{text}</span>;
 }
 
+/** The card's one line of tags: as many chips as fit, then "+N" for the rest (all of them are in About). Measured, so
+ *  a count is never clipped out of sight (round 2: two cards hid their "+N" and showed different numbers of chips). */
+function TagRow({ tags }: { tags?: string[] }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [hidden, setHidden] = useState(0);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const measure = () => {
+      const chips = Array.from(el.children) as HTMLElement[];
+      const top = chips[0]?.offsetTop ?? 0;
+      setHidden(chips.filter((c) => c.offsetTop > top + 2).length);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tags]);
+  const list = tags ?? [];
+  return (
+    <div data-card-tags style={s.tagLine} role="list" aria-label="Tags"
+      title={hidden ? list.map((x) => parseTag(x).text).join(' · ') : undefined}>
+      <div ref={wrap} style={s.tags}>{list.map((x) => <TagChip key={x} tag={x} />)}</div>
+      {hidden > 0 && <span data-card-tags-more style={s.tagMore}>+{hidden}</span>}
+    </div>
+  );
+}
+
 export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode }: {
   a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
   onPlay: () => void; onTry?: () => void;
@@ -224,14 +249,16 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
     { key: 'difficulty', label: 'Difficulty', hot: true, title: rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated',
       value: rating != null ? <span style={{ display: 'grid', gap: '3px' }}><span style={s.hot}>{rating}<span style={s.hotOf}>/10</span></span><Stars rating={rating} size={10} /></span> : '—' },
     { key: 'time', label: 'Play time', value: a.playTime ?? '—', title: 'How long a first play takes' },
-    { key: 'points', label: 'Points to earn', value: a.points ? `${a.points}` : '—', title: a.points ? `${a.points} points to earn` : 'No score' },
+    { key: 'points', label: 'Points', value: a.points ? `${a.points}` : '—', title: a.points ? `${a.points} points to earn` : 'No score' },
   ];
 
   return (
     <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} data-under-construction={building ? '' : undefined} style={s.card}
       data-card-live={hover || focused ? '' : undefined}
       onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHover(true); }} onPointerLeave={() => setHover(false)}
-      onFocus={() => setFocused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}>
+      // only keyboard focus wakes the card: the menu focuses the first Play button for the keyboard, and a mouse
+      // visitor must not see that card lifted and lit as if it were special (round 2)
+      onFocus={(e) => { if ((e.target as HTMLElement).matches?.(':focus-visible')) setFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}>
       <div data-card-cover style={s.cover} onClick={() => { if (!disabled) onPlay(); }}>
         <div data-card-art style={{ ...s.art, backgroundImage: img ? `url("${img}")` : undefined }}>
           <CoverVideo a={a} live={(hover || focused) && !open} />
@@ -250,11 +277,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
         </div>
         <p style={s.tagline}>{a.tagline || a.description || ' '}</p>
         {/* one line, always there (empty without tags), so every card keeps the same height */}
-        <div data-card-tags style={s.tags} role="list" aria-label="Tags"
-          title={a.tags && a.tags.length > TAGS_SHOWN ? a.tags.map((x) => parseTag(x).text).join(' · ') : undefined}>
-          {(a.tags ?? []).slice(0, TAGS_SHOWN).map((x) => <TagChip key={x} tag={x} />)}
-          {a.tags && a.tags.length > TAGS_SHOWN && <span data-card-tags-more style={s.tagMore}>+{a.tags.length - TAGS_SHOWN}</span>}
-        </div>
+        <TagRow tags={a.tags} />
 
         <section data-card-glance style={{ ...s.row, gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)' }} aria-label="At a glance">
           {glance.map((g) => (
@@ -333,7 +356,15 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
   );
 }
 
-/** The card in miniature: the same cover, badge, title and maker, for a line in a list (the menu's play door). */
+/** The chip's second line: the first tag and the play time ("Sci-fi horror · 2–4 hours"), or the maker line. */
+export function chipLine(a: AdventureInfo): string {
+  const first = a.tags?.[0] ? parseTag(a.tags[0]).text : '';
+  const kind = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+  const parts = [kind, a.playTime].filter(Boolean);
+  return parts.length ? parts.join(' · ') : makerLine(a);
+}
+
+/** The card in miniature: the same cover, badge and title, with its kind and play time, for a line in a list (the menu's play door). */
 export function AdventureChip({ a }: { a: AdventureInfo }) {
   const img = coverUrl(a);
   return (
@@ -345,7 +376,8 @@ export function AdventureChip({ a }: { a: AdventureInfo }) {
           <span data-chip-title style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase} />
           {underConstruction(a) && <span data-chip-construction title={statusNote(a)} style={s.chipTag}>Under construction</span>}
         </div>
-        <span style={s.chipBy}>{makerLine(a)}</span>
+        {/* what kind of game and how long, not the maker line again (it is on every card; round 2: six times on one screen) */}
+        <span data-chip-line style={s.chipBy}>{chipLine(a)}</span>
       </div>
     </div>
   );
@@ -357,7 +389,7 @@ export const ADVENTURE_CARD_CSS = `
 @keyframes kq-card-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(260%) skewX(-18deg); opacity: 0; } }
 @keyframes kq-card-push { 0%, 100% { transform: scale(1.04) translate(0, 0); } 50% { transform: scale(1.09) translate(-0.6%, -0.8%); } }
 [data-adventure-card] { transition: transform 0.4s ease, border-color 0.3s ease, box-shadow 0.45s ease; }
-[data-adventure-card]:hover, [data-adventure-card]:focus-within { transform: translateY(-3px); border-color: ${GOLD} !important; box-shadow: 0 0 0 1px rgba(240,210,122,0.45), 0 14px 44px rgba(0,0,0,0.6), 0 0 40px rgba(217,181,74,0.2) !important; }
+[data-adventure-card]:hover, [data-adventure-card]:has(:focus-visible) { transform: translateY(-3px); border-color: ${GOLD} !important; box-shadow: 0 0 0 1px rgba(240,210,122,0.45), 0 14px 44px rgba(0,0,0,0.6), 0 0 40px rgba(217,181,74,0.2) !important; }
 [data-card-art] { transform: scale(1.02); transition: transform 1.2s ease, filter 0.6s ease; }
 [data-adventure-card]:hover [data-card-art], [data-adventure-card][data-card-live] [data-card-art] { filter: brightness(1.06) saturate(1.08) !important; animation: kq-card-push 8s ease-in-out infinite; }
 [data-card-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.18) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
@@ -366,7 +398,7 @@ export const ADVENTURE_CARD_CSS = `
 @keyframes kq-pixel-glint { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 55% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
 [data-card-cover]::after { content: ''; position: absolute; z-index: 1; top: 16%; right: 18%; width: 2px; height: 2px; background: #fffbe6; pointer-events: none; opacity: 0;
   box-shadow: 0 -2px #fff4c8, 0 2px #fff4c8, -2px 0 #fff4c8, 2px 0 #fff4c8, 0 -4px #f0d27a, 0 4px #f0d27a, -4px 0 #f0d27a, 4px 0 #f0d27a, 0 -6px rgba(240,210,122,0.6), 0 6px rgba(240,210,122,0.6), -6px 0 rgba(240,210,122,0.6), 6px 0 rgba(240,210,122,0.6); }
-[data-adventure-card]:hover [data-card-cover]::after, [data-adventure-card]:focus-within [data-card-cover]::after { animation: kq-pixel-glint 0.7s steps(5, end) 0.25s 1 both; }
+[data-adventure-card]:hover [data-card-cover]::after, [data-adventure-card]:has(:focus-visible) [data-card-cover]::after { animation: kq-pixel-glint 0.7s steps(5, end) 0.25s 1 both; }
 [data-adventure-card] [data-play-community]:hover:not(:disabled), [data-adventure-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
 [data-made-toggle]:hover:not(:disabled), [data-made-toggle]:focus-visible { color: ${GOLD} !important; border-color: ${GOLD} !important; outline: none; }
 [data-construction-play]:hover, [data-construction-play]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
@@ -391,12 +423,13 @@ const s: Record<string, CSSProperties> = {
     background: 'rgba(10,9,7,0.72)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap', flexShrink: 0,
   },
   // one line of chips: the row is one chip tall and chips that don't fit wrap out of sight (the About panel has them all)
-  tags: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '5px', height: '18px', overflow: 'hidden', marginTop: '-3px' },
+  tagLine: { display: 'flex', alignItems: 'center', gap: '6px', height: '18px', marginTop: '-3px', minWidth: 0 },
+  tags: { flex: '0 1 auto', minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '5px', height: '18px', overflow: 'hidden' },
   tag: {
     fontFamily: MONO, fontSize: '10px', letterSpacing: '0.6px', lineHeight: '16px', height: '18px', boxSizing: 'border-box', padding: '0 7px',
     border: '1px solid', borderRadius: '999px', whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: 0,
   },
-  tagMore: { fontFamily: MONO, fontSize: '10px', lineHeight: '18px', color: '#9d8c66', whiteSpace: 'nowrap' },
+  tagMore: { flex: 'none', fontFamily: MONO, fontSize: '10px', lineHeight: '18px', color: '#b3a582', whiteSpace: 'nowrap' },
   body: { flex: 1, display: 'flex', flexDirection: 'column', gap: '11px', padding: '12px 16px 16px' },
   title: { margin: 0, fontWeight: 'normal', fontSize: '23px', color: GOLD, letterSpacing: '0.5px', lineHeight: 1.12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   maker: { fontSize: '13px', color: '#b3a582', fontStyle: 'italic' },
@@ -429,7 +462,8 @@ const s: Record<string, CSSProperties> = {
   // "How it was made", opened over the card so the card keeps its size
   panel: {
     position: 'absolute', inset: 0, zIndex: 2, display: 'flex', flexDirection: 'column', gap: '12px', padding: '14px 16px 16px', overflowY: 'auto',
-    background: 'linear-gradient(180deg, rgba(26,21,11,0.98), rgba(10,9,7,0.98))', borderTop: `2px solid ${GOLD}`,
+    // opaque: the card under it must not show through (round 2: its title and buttons ghosted through the numbers)
+    background: 'linear-gradient(180deg, #1a150b, #0a0907) #0c0a07', borderTop: `2px solid ${GOLD}`,
   },
   closeBtn: { background: 'transparent', border: '1px solid rgba(217,181,74,0.5)', color: GOLD, borderRadius: '4px', width: '28px', height: '28px', cursor: 'pointer', fontSize: '13px', flexShrink: 0 },
   allStats: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px 12px' },

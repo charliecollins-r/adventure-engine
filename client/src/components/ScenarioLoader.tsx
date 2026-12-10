@@ -6,7 +6,7 @@ import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
 import { openAdventureFile } from '../packageLoader';
-import { unloadPackage } from '../engine/assetResolver';
+import { resolveAsset, unloadPackage } from '../engine/assetResolver';
 import { PasswordScreen, wrongCodeLine } from './PasswordScreen';
 import { findPassword, loadReachedCodes } from '../engine/passwords';
 import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL } from '../uiSound';
@@ -54,7 +54,7 @@ interface ScenarioMeta extends AdventureInfo {
 }
 
 /** The line under the title: what this is, for the person deciding what to click. */
-const MENU_SUBTITLE = 'Painted worlds, clever puzzles and the occasional untimely death. Play one, or build your own.';
+const MENU_SUBTITLE = 'Old-style point-and-click adventures: look at everything, take what isn\'t nailed down, die now and then.';
 
 /** Golden motes that rise through a door while it is hovered: left %, size px, seconds, delay, sideways drift px. */
 const MOTES = Array.from({ length: 18 }, (_, i) => {
@@ -76,13 +76,11 @@ function DoorLife() {
 
 /** Kinds of game one scenario.json can be, each with what makes it possible (all in docs/SCENARIO_SCHEMA.md today). */
 const GENRES = [
-  { name: 'Point-and-click adventure', how: 'Rooms to explore, items to combine, characters to talk to.' },
   { name: 'Escape room', how: 'One room, a locked door, codes hidden in plain sight. A first one takes minutes.' },
   { name: 'Mystery', how: 'Clues you carry in your head, suspects with branching dialogue, several endings.' },
   { name: 'Horror and survival', how: 'Air or light running out, something hunting you from behind the walls.' },
   { name: 'Stealth', how: 'Guards on a patrol clock, places to hide, security cameras to plan by.' },
   { name: 'Puzzle box', how: 'Keypads, rhythm locks, machines that only open in the right order.' },
-  { name: 'Interactive story', how: 'Choices that change what people remember, cutscenes, full voice acting.' },
   { name: "Kids' storybook", how: 'Gentle puzzles, friendly voices, no deaths at all. Your call.' },
 ];
 
@@ -155,7 +153,7 @@ export const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
   { n: String(TOOLBOX.effects.working), label: 'working effects', short: 'effects' },
   { n: String(TOOLBOX.conditions.working), label: 'working conditions', short: 'conditions' },
   { n: String(TOOLBOX.patterns), label: 'puzzle patterns', short: 'patterns' },
-  { n: '0', label: 'lines of code' },
+  { n: '0', label: 'lines of code in a game', short: 'lines of code' },
 ];
 
 /** A taste of the format: one interaction, the whole idea. */
@@ -277,6 +275,20 @@ function SplashDissolve({ ms = 1100, delay = 60, block = 22 }: { ms?: number; de
 
 /** Where the splash picture's cover crop sits (background-position), shared with its life layer (GalleryLife). */
 const SPLASH_ART_POSITION: [number, number] = [0.55, 0.5];
+/** On a portrait screen the centre of the painting is its plain back wall: show the left wall's paintings instead. */
+const SPLASH_ART_POSITION_PORTRAIT: [number, number] = [0.14, 0.5];
+function usePortrait(): boolean {
+  const q = '(orientation: portrait) and (max-width: 760px)';
+  const [p, setP] = useState(() => { try { return window.matchMedia(q).matches; } catch { return false; } });
+  useEffect(() => {
+    let m: MediaQueryList;
+    try { m = window.matchMedia(q); } catch { return; }
+    const on = () => setP(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return p;
+}
 
 /** The splash (see SPLASH_CSS). `reveal` "playing" runs the reveal; "done" shows it finished. */
 function Splash({ reveal, skipped, leaving, art, onClick, onTyped }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; onClick: () => void; onTyped: () => void }) {
@@ -293,12 +305,13 @@ function Splash({ reveal, skipped, leaving, art, onClick, onTyped }: { reveal: '
   }, [reveal]);
   const typing = reveal === 'playing' && typed < MENU_SUBTITLE.length;
   const typedDone = typed >= MENU_SUBTITLE.length;
+  const artPos = usePortrait() ? SPLASH_ART_POSITION_PORTRAIT : SPLASH_ART_POSITION;
   const typedRef = useRef(onTyped);
   typedRef.current = onTyped;
   useEffect(() => { if (typedDone) typedRef.current(); }, [typedDone]);
   return (
     <div data-splash={leaving ? 'leaving' : ''} data-reveal={reveal} data-skipped={skipped ? '' : undefined} data-go={typedDone ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
-      <div data-splash-art style={{ ...styles.splashArt, backgroundImage: art }}><GalleryLife src={ART.splash.file} position={SPLASH_ART_POSITION} /></div>
+      <div data-splash-art style={{ ...styles.splashArt, backgroundImage: art, backgroundPosition: `${artPos[0] * 100}% ${artPos[1] * 100}%` }}><GalleryLife src={ART.splash.file} position={artPos} /></div>
       <div data-splash-vignette aria-hidden="true" style={styles.splashVignette} />
       {reveal === 'playing' && <SplashDissolve />}
       <div data-splash-box style={styles.splashBox}>
@@ -365,8 +378,7 @@ const styles: Record<string, CSSProperties> = {
   doorName: { fontSize: 'clamp(24px, 2.6vw, 38px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a', textShadow: '0 2px 16px rgba(0,0,0,0.8)' },
   doorLine: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.45, maxWidth: '38ch', textShadow: '0 1px 3px #000' },
   doorGo: { justifySelf: 'start', marginTop: '6px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', color: '#120e06', background: '#d9b54a', padding: '7px 14px', borderRadius: '3px', textTransform: 'uppercase' },
-  credits: { fontFamily: MONO, fontSize: '11px', color: '#7a6a4a', textAlign: 'right' },
-  // under the doors: Exit on the left, the featured Showcase adventure's credits on the right
+  // under the doors: Exit (each adventure's credits are in its card's About)
   foot: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '0 max(16px, 4vw) 12px' },
   exit: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'rgba(5,5,4,0.6)', border: '1px solid rgba(120,100,60,0.55)', borderRadius: '4px', padding: '6px 14px', cursor: 'pointer' },
   // the splash: a King's Quest-style box over the community painting, until the first click or key
@@ -448,6 +460,13 @@ const styles: Record<string, CSSProperties> = {
   stepTitle: { color: '#e8dcc0', fontSize: '16px' },
   stepText: { color: '#9a8c6c', fontSize: '14px', lineHeight: 1.5, marginTop: '2px' },
   links: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '6px 16px' },
+  realGame: { display: 'grid', gap: '12px', marginTop: 'auto', paddingTop: '14px', borderTop: '1px solid rgba(240,201,90,0.25)' },
+  realArt: { aspectRatio: '16 / 9', borderRadius: '6px', backgroundSize: 'cover', backgroundPosition: 'center', border: '1px solid rgba(240,210,122,0.4)', boxShadow: '0 6px 20px rgba(0,0,0,0.5)' },
+  realKicker: { fontFamily: MONO, fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9b582' },
+  realTitle: { fontSize: '20px', color: '#f0d27a' },
+  realPrompt: { fontSize: '14px', color: '#e8dcc0', fontStyle: 'italic', lineHeight: 1.45 },
+  realPlay: { justifySelf: 'start', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#120e06', background: '#d9b54a', border: 'none', borderRadius: '4px', padding: '8px 14px', cursor: 'pointer' },
+  ghLink: { color: '#9d8c66', textDecoration: 'none', fontFamily: MONO, fontSize: '11px', letterSpacing: '0.5px', whiteSpace: 'nowrap' },
   docLink: { color: '#d9b54a', textDecoration: 'none', fontSize: '15px', padding: '4px 0', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: SERIF },
 };
 
@@ -719,6 +738,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const others = metas.filter((m) => m !== featured);
   // every adventure as an equal card, the featured one first (a Showcase adventure only gets a badge)
   const ordered = featured ? [featured, ...others] : metas;
+  // the Build page's example of a real game made from one sentence: the first adventure that shows its prompt
+  const fromPrompt = ordered.find((m) => m.madePrompt && m.cover && !m.loading && !m.error);
   // The title theme (MENU_MUSIC), looping under the splash and the menu, faded in; browsers that block autoplay start
   // it on the first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes
   // away. If it can't load, the showcase's metadata.menu_audio plays instead (at its menu_audio_volume).
@@ -945,24 +966,23 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
             <div style={styles.doorKicker}>I'm here to make one</div>
             <div data-door-name style={styles.doorName}>Build your own</div>
-            <div data-infinite style={styles.infinite}>Infinite possibilities.</div>
+            <div data-infinite style={styles.infinite}>Every game next door is made this way.</div>
             <div data-door-genres style={styles.genreChips}>
               {GENRES.map((g) => <span key={g.name} style={styles.genreChip}>{g.name}</span>)}
             </div>
-            <div style={{ ...styles.formula, fontSize: '12px' }}><span style={styles.chip}>JSON</span><span style={styles.plus}>+</span><span style={styles.chip}>images</span><span style={styles.plus}>+</span><span style={styles.chip}>audio</span><span style={{ color: '#e8dcc0' }}>That's it.</span></div>
+            <div style={{ ...styles.formula, fontSize: '12px' }}><span style={styles.chip}>JSON</span><span style={styles.plus}>+</span><span style={styles.chip}>images</span><span style={styles.plus}>+</span><span style={styles.chip}>audio</span></div>
             <div data-door-numbers style={styles.doorNumbers}>
               {BUILD_NUMBERS.map((x) => (
                 <div key={x.label} style={styles.doorNumber}><div style={styles.doorNumberN}>{x.n}</div><div style={styles.doorNumberL}>{x.short ?? x.label}</div></div>
               ))}
             </div>
-            <div style={styles.doorLine}>Generate one in minutes with your own AI agent, or build it by hand with real tools.</div>
+            <div style={styles.doorLine}>Describe one to your own AI agent and let it build it, or write the JSON yourself with the editor and the checkers.</div>
             <span data-door-go style={styles.doorGo}>Start building</span>
           </div>
         </button>
       </div>
       <div data-menu-foot data-palette-in={doorsIn ? 'late' : undefined} style={styles.foot} inert={menuCovered} aria-hidden={menuCovered || undefined}>
         <button data-menu-exit style={styles.exit} onClick={exitApp} title="Leave Adventure Engine">⏻ Exit</button>
-        {featured?.credits && <div data-credits style={styles.credits}>{featured.title}: {featured.credits}</div>}
       </div>
 
       {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(ART.splash)} onClick={leaveSplash} onTyped={onTyped} />}
@@ -1018,11 +1038,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <div style={{ ...styles.frameHead, zoom: headZoom }}>
               <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
               <div style={styles.frameTitle}>Build your own</div>
-              <div data-build-formula style={styles.headFormula} aria-label="scenario.json plus images plus audio equals a whole adventure. That's it.">
+              <div data-build-formula style={styles.headFormula} aria-label="scenario.json plus images plus audio equals a whole adventure">
                 <span style={styles.bigChip}>scenario.json</span><span style={styles.plus}>+</span>
                 <span style={styles.bigChip}>images</span><span style={styles.plus}>+</span>
                 <span style={styles.bigChip}>audio</span><span style={styles.plus}>=</span>
-                <span style={{ color: '#f0d27a' }}>a whole adventure. That's it.</span>
+                <span style={{ color: '#f0d27a' }}>a whole adventure</span>
               </div>
             </div>
             <div data-build-tabs style={{ ...styles.tabs, zoom: headZoom }} role="tablist">
@@ -1033,7 +1053,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               ))}
               <div data-build-numbers style={styles.headNumbers}>
                 {BUILD_NUMBERS.map((x, k) => (
-                  <div key={x.label} style={styles.headNumber}><div style={{ ...styles.headNumberN, color: NUMBER_COLORS[k], textShadow: `0 0 14px ${NUMBER_COLORS[k]}59` }}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
+                  <div key={x.label} style={styles.headNumber}><div style={{ ...styles.headNumberN, color: NUMBER_COLORS[k], textShadow: `0 0 14px ${NUMBER_COLORS[k]}59` }}>{x.n}</div><div style={styles.numberL}>{narrow ? (x.short ?? x.label) : x.label}</div></div>
                 ))}
               </div>
             </div>
@@ -1044,8 +1064,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 <div data-build-routes style={buildCols}>
                   <div data-route="agent" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Generate it with your AI agent</div>
-                    <div style={styles.routeTitle}>An adventure in minutes</div>
-                    <div style={styles.stepText}>Copy the prompt below into your AI agent. It asks you a few questions, then designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes.</div>
+                    <div style={styles.routeTitle}>Start from one sentence</div>
+                    <div style={styles.stepText}>Copy the prompt below into a coding agent. It asks you a few questions, designs the puzzles, writes the JSON and the art prompts, and runs the validator and the soft-lock search on its own work. {fromPrompt ? `${fromPrompt.title} began this way: one sentence (on the right), and a playable draft a few minutes later. Making it good took a person several rounds of notes.` : 'Making it good still takes a person: you play it and say what feels off.'}</div>
                     {/* the prompt, collapsed: its first lines (a click opens it whole) and a big Copy button */}
                     <div data-agent-prompt-box style={styles.promptBox}>
                       <button data-agent-prompt data-show-prompt-preview aria-label="Show the full prompt" title="Show the full prompt" style={styles.promptPreview} onClick={() => setPromptOpen(true)}>
@@ -1058,12 +1078,12 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         <span aria-live="polite" style={promptStyles.sr}>{copied && !promptOpen ? 'Prompt copied to the clipboard' : ''}</span>
                       </div>
                     </div>
-                    <div style={styles.stepText}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then walks you through the art and the voices one step at a time.</div>
+                    <div style={styles.stepText}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then takes you through the pictures and the voices one at a time.</div>
                     <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
                   </div>
                   <div data-route="hand" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Build it by hand</div>
-                    <div style={styles.routeTitle}>Every detail, your way</div>
+                    <div style={styles.routeTitle}>Write it yourself</div>
                     <div data-build style={{ display: 'grid', gap: '12px' }}>
                       {BUILD_STEPS.map((st) => (
                         <div key={st.n} style={styles.step}>
@@ -1081,6 +1101,17 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     {/* sized to the panel so the JSON keeps its shape (wrapped JSON reads badly) */}
                     <pre data-build-example style={{ ...styles.code, fontSize: 'clamp(9px, 2.45cqi, 13px)' }}>{JSON_EXAMPLE}</pre>
                     <div style={styles.stepText}>Use the rope on something, if you have it: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.</div>
+                    {fromPrompt && (
+                      <div data-build-real style={styles.realGame}>
+                        <div style={{ ...styles.realArt, backgroundImage: `url("${resolveAsset(fromPrompt.id, fromPrompt.cover!)}")` }} />
+                        <div style={{ display: 'grid', gap: '6px', alignContent: 'start' }}>
+                          <div style={styles.realKicker}>A real one, from one sentence</div>
+                          <div style={styles.realTitle}>{fromPrompt.title}</div>
+                          <div style={styles.realPrompt}>“{fromPrompt.madePrompt}”</div>
+                          <button data-build-real-play style={styles.realPlay} onClick={() => start(fromPrompt.id)}>▶ Play it</button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -1090,8 +1121,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Guides for people</div>
                     {HUMAN_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
-                        <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
-                        <div style={styles.stepText}>{g.text} <button data-doc-link data-read-here={g.doc} style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
+                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc)}>{g.title} →</button>
+                        <div style={styles.stepText}>{g.text} <a data-doc-link data-github style={styles.ghLink} href={GH(g.path)} target="_blank" rel="noopener">on GitHub ↗</a></div>
                       </div>
                     ))}
                   </div>
@@ -1099,8 +1130,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Guides for AI agents</div>
                     {AI_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
-                        <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
-                        <div style={styles.stepText}>{g.text} <button data-doc-link data-read-here={g.doc} style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
+                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc)}>{g.title} →</button>
+                        <div style={styles.stepText}>{g.text} <a data-doc-link data-github style={styles.ghLink} href={GH(g.path)} target="_blank" rel="noopener">on GitHub ↗</a></div>
                       </div>
                     ))}
                   </div>

@@ -102,7 +102,8 @@ async function desktop(browser) {
   await page.waitForSelector('[data-splash]');
   await page.waitForTimeout(700);
   await page.keyboard.press('Space');
-  await page.waitForTimeout(450);
+  // the prompt's quick fade is 0.3 s; a loaded headless browser can start it a few frames late, so wait for it (1.5 s cap)
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity) > 0.95, null, { timeout: 1500 }).catch(() => {});
   const skip = await page.evaluate(() => ({ reveal: document.querySelector('[data-splash]').getAttribute('data-reveal'),
     typed: document.querySelector('[data-menu-question] > span').textContent === document.querySelector('[data-menu-question]').getAttribute('aria-label'),
     go: Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity) }));
@@ -139,6 +140,24 @@ async function desktop(browser) {
   check((await clippedTitles(page, '[data-adventure-card] h2')).length === 0, 'no card title is cut off', (await clippedTitles(page, '[data-adventure-card] h2')).join(', '));
   const workshop = await page.$$eval('body *', (els) => els.filter((e) => e.children.length === 0 && /Steam Workshop/.test(e.textContent || '')).length);
   check(workshop <= 2, 'Steam Workshop is mentioned once (its card)', `${workshop} mentions`);
+  // every card's tag row: the chips that fit, then a visible "+N" for the rest (round 2: the count was clipped away)
+  const tagRows = await page.$$eval('[data-card-tags]', (rows) => rows.map((r) => {
+    const box = r.getBoundingClientRect(), more = r.querySelector('[data-card-tags-more]');
+    const chips = [...r.querySelectorAll('[data-card-tag]')];
+    const shown = chips.filter((c) => c.getBoundingClientRect().top < box.bottom - 2).length;
+    const m = more ? more.getBoundingClientRect() : null;
+    return { shown, total: chips.length, more: more ? Number(more.textContent.replace('+', '')) : 0, moreIn: !m || (m.right <= box.right + 1 && m.width > 0) };
+  }));
+  check(tagRows.every((t) => t.shown + t.more === t.total && t.moreIn), 'every tag row adds up: chips shown + "+N" = all tags, "+N" in sight', JSON.stringify(tagRows));
+  const maker = await page.$$eval('[data-card-maker]', (els) => [...new Set(els.map((e) => e.textContent))]);
+  check(maker.length === 1, 'every card says the same maker line', maker.join(' | '));
+  // the About panel hides the card under it (round 2: the card ghosted through)
+  await page.click('[data-adventure-card] [data-made-toggle]');
+  await page.waitForTimeout(400);
+  const panelBg = await page.$eval('[data-made-panel]', (e) => getComputedStyle(e).backgroundColor);
+  check(/rgb\(/.test(panelBg) && !/rgba/.test(panelBg), 'the About panel is opaque', panelBg);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
   await shot(page, '04_adventures');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(700);

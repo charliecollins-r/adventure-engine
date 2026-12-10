@@ -25,11 +25,11 @@ const SERIF = '"Georgia", "Times New Roman", serif';
 const styles: Record<string, CSSProperties> = {
   page: { minHeight: '100vh', background: '#0b0a08', color: '#e2d8bf', fontFamily: SERIF, display: 'flex' },
   nav: { width: '260px', flexShrink: 0, padding: '28px 20px', borderRight: '1px solid #2a241a', position: 'sticky', top: 0, height: '100vh', boxSizing: 'border-box', overflowY: 'auto' },
-  brand: { fontSize: '13px', letterSpacing: '4px', textTransform: 'uppercase', color: '#d9b54a', textDecoration: 'none', display: 'block', marginBottom: '28px' },
+  brand: { fontSize: '13px', letterSpacing: '4px', textTransform: 'uppercase', color: '#d9b54a', textDecoration: 'none', display: 'block', marginBottom: '14px' },
   link: { display: 'block', padding: '8px 10px', borderRadius: '4px', color: '#b8a878', textDecoration: 'none', marginBottom: '4px' },
   linkOn: { background: '#1d1810', color: '#f0d27a' },
   blurb: { display: 'block', fontSize: '12px', color: '#7a6c4c', marginTop: '2px' },
-  main: { flex: 1, minWidth: 0, padding: '32px clamp(16px, 5vw, 64px) 80px', maxWidth: '920px', lineHeight: 1.65, fontSize: '16px' },
+  main: { flex: 1, minWidth: 0, padding: '32px clamp(16px, 5vw, 64px) 80px', maxWidth: '920px', margin: '0 auto', boxSizing: 'border-box', lineHeight: 1.65, fontSize: '16px' },
   // phones: a slim sticky bar instead of the side list
   bar: { position: 'sticky', top: 0, zIndex: 2, display: 'none', alignItems: 'center', gap: '12px', padding: '10px 16px', background: 'rgba(11,10,8,0.96)', borderBottom: '1px solid #2a241a' },
   barMenu: { fontFamily: 'ui-monospace, Menlo, monospace', fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#f0d27a', textDecoration: 'none', border: '1px solid rgba(217,181,74,0.5)', borderRadius: '3px', padding: '7px 10px', whiteSpace: 'nowrap' },
@@ -93,6 +93,7 @@ export function DocsViewer({ docId }: { docId: string }) {
       </div>
       <nav data-docs-nav style={styles.nav}>
         <a href={MENU_URL} style={styles.brand}>Adventure Engine</a>
+        <a data-docs-back href={MENU_URL} style={{ ...styles.barMenu, display: 'inline-block', marginBottom: '22px' }}>‹ Menu</a>
         {GUIDES.map((g) => (
           <a key={g.id} href={`?docs=${g.id}`} onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); go(g.id); } }} style={{ ...styles.link, ...(g.id === guide.id ? styles.linkOn : {}) }}>
             {g.title}<span style={styles.blurb}>{g.blurb}</span>

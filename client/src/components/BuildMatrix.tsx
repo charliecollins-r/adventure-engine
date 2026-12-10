@@ -259,23 +259,24 @@ export function BuildMatrix() {
 
         <div style={st.right}>
           <div data-block-detail style={{ ...st.detail, borderColor: hover ? groupOf.get(hover)!.color : 'rgba(120,100,60,0.5)', boxShadow: hover ? `0 0 24px ${groupOf.get(hover)!.color}33` : 'none' }}>
-            {hover ? (
-              <>
-                <div style={{ ...st.detailKicker, color: groupOf.get(hover)!.color }}>{groupOf.get(hover)!.glyph} {groupOf.get(hover)!.title}</div>
-                <div style={st.detailTitle}>{hover.name}</div>
-                <div style={st.detailEg}>{hover.eg}</div>
-                <div style={st.detailJson}>
-                  {[...(hover.effects ?? []), ...(hover.conditions ?? []), ...(hover.json ?? [])].map((k) => <code key={k} style={st.code}>{k}</code>)}
-                  {(hover.patterns ?? []).map((n) => <span key={n} style={{ ...st.patTag, background: groupOf.get(hover)!.color }}>#{n} {PATTERNS[n - 1][1]}</span>)}
-                </div>
-              </>
-            ) : (
-              <>
-                <div style={st.detailKicker}>Hover a block</div>
-                <div style={st.detailTitle}>See the JSON behind it</div>
-                <div style={st.detailEg}>Everything a {g.name.toLowerCase()} is made of is lit below, in its group's colour. Hover any chip for what it does.</div>
-              </>
-            )}
+            {(() => {
+              // a block is always shown: the hovered one, else the first one this kind of game uses ("For example"), so
+              // the panel is never an empty instruction (round 2)
+              const b = hover ?? inGenre[0];
+              if (!b) return <div style={st.detailEg}>Hover a block to see the JSON behind it.</div>;
+              const gr = groupOf.get(b)!;
+              return (
+                <>
+                  <div style={{ ...st.detailKicker, color: gr.color }}>{hover ? `${gr.glyph} ${gr.title}` : `For example · hover any block for its JSON`}</div>
+                  <div style={st.detailTitle}>{b.name}</div>
+                  <div style={st.detailEg}>{b.eg}</div>
+                  <div style={st.detailJson}>
+                    {[...(b.effects ?? []), ...(b.conditions ?? []), ...(b.json ?? [])].map((k) => <code key={k} style={st.code}>{k}</code>)}
+                    {(b.patterns ?? []).map((n) => <span key={n} style={{ ...st.patTag, background: gr.color }}>#{n} {PATTERNS[n - 1][1]}</span>)}
+                  </div>
+                </>
+              );
+            })()}
           </div>
           <div style={st.toolRow}>
             <div style={st.box}>
@@ -357,9 +358,9 @@ const st: Record<string, CSSProperties> = {
   cornerCell: { width: '218px', flex: '0 0 218px' },
   colHead: { width: '24px', flex: '0 0 24px', padding: '6px 0 5px', display: 'flex', justifyContent: 'center', cursor: 'pointer', borderRadius: '6px 6px 0 0' },
   colOn: { background: 'rgba(240,210,122,0.14)' },
-  colText: { writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontFamily: MONO, fontSize: '10.5px', letterSpacing: '0.5px', whiteSpace: 'nowrap' },
+  colText: { writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontFamily: MONO, fontSize: '12px', letterSpacing: '0.5px', whiteSpace: 'nowrap' },
   groupBlock: { marginTop: '6px' },
-  groupTitle: { display: 'flex', alignItems: 'center', gap: '7px', fontFamily: MONO, fontSize: '10.5px', letterSpacing: '2px', textTransform: 'uppercase', padding: '4px 6px 3px' },
+  groupTitle: { display: 'flex', alignItems: 'center', gap: '7px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', padding: '4px 6px 3px' },
   groupBar: { width: '3px', height: '11px', borderRadius: '2px' },
   row: { display: 'flex', alignItems: 'center', borderRadius: '7px', cursor: 'default' },
   blockName: { width: '218px', flex: '0 0 218px', fontSize: '14px', padding: '2px 8px 2px 16px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -367,26 +368,26 @@ const st: Record<string, CSSProperties> = {
   cellCol: { background: 'rgba(240,210,122,0.12)' },
   dot: { display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%' },
   detail: { minHeight: '124px', background: PANEL, border: '1px solid', borderRadius: '14px', padding: '12px 16px', display: 'grid', gap: '6px', alignContent: 'start', transition: 'border-color 0.25s ease, box-shadow 0.25s ease' },
-  detailKicker: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '2px', textTransform: 'uppercase', color: '#9a8a68' },
+  detailKicker: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#9a8a68' },
   detailTitle: { fontSize: '19px', color: '#f4e6c0' },
   detailEg: { fontSize: '14px', color: '#c9b78a', fontStyle: 'italic', lineHeight: 1.45 },
   detailJson: { display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '2px' },
   code: { fontFamily: MONO, fontSize: '11.5px', color: '#f0e2b8', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(217,181,74,0.35)', borderRadius: '6px', padding: '2px 7px' },
-  patTag: { fontFamily: MONO, fontSize: '11px', color: '#0d0b08', borderRadius: '6px', padding: '2px 7px' },
+  patTag: { fontFamily: MONO, fontSize: '12.5px', color: '#0d0b08', borderRadius: '6px', padding: '2px 7px' },
   toolRow: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.25fr) minmax(0, 1fr)', gap: '10px' },
   box: { background: PANEL, border: '1px solid rgba(120,100,60,0.4)', borderRadius: '14px', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '9px' },
   boxHead: { fontSize: '15px', color: '#e2d6b8', display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' },
   boxN: { fontSize: '26px', color: '#f0d27a', lineHeight: 1 },
-  boxSub: { fontFamily: MONO, fontSize: '11px', color: '#9a8a68', letterSpacing: '1px' },
+  boxSub: { fontFamily: MONO, fontSize: '12.5px', color: '#9a8a68', letterSpacing: '1px' },
   chips: { display: 'flex', flexWrap: 'wrap', gap: '4px' },
-  chip: { fontFamily: MONO, fontSize: '11px', color: '#8a7c60', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(120,100,60,0.3)', borderRadius: '6px', padding: '2px 7px' },
+  chip: { fontFamily: MONO, fontSize: '12.5px', color: '#8a7c60', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(120,100,60,0.3)', borderRadius: '6px', padding: '2px 7px' },
   chipPlanned: { borderStyle: 'dashed', opacity: 0.7 },
   patGroups: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '10px 12px', flex: 1, alignContent: 'start' },
   patGroup: { display: 'grid', gap: '4px', alignContent: 'start' },
-  patGroupName: { fontFamily: MONO, fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9a95a' },
+  patGroupName: { fontFamily: MONO, fontSize: '11.5px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9a95a' },
   pat: { fontSize: '13px', color: '#8a7c60', display: 'flex', gap: '8px', alignItems: 'center', padding: '2px 6px 2px 3px', borderRadius: '8px', border: '1px solid transparent' },
-  patN: { fontFamily: MONO, fontSize: '10.5px', color: '#c9a95a', minWidth: '20px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '5px', background: 'rgba(255,255,255,0.05)' },
-  legend: { fontFamily: MONO, fontSize: '11px', color: '#9a8a68', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' },
+  patN: { fontFamily: MONO, fontSize: '12px', color: '#c9a95a', minWidth: '20px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '5px', background: 'rgba(255,255,255,0.05)' },
+  legend: { fontFamily: MONO, fontSize: '12.5px', color: '#9a8a68', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' },
   tip: { position: 'absolute', zIndex: 50, maxWidth: '300px', pointerEvents: 'none', background: 'rgba(16,12,6,0.97)', border: '1px solid', borderRadius: '10px', padding: '9px 12px', fontSize: '13.5px', lineHeight: 1.45, color: '#efe3c4', boxShadow: '0 10px 30px rgba(0,0,0,0.6)' },
   tipTitle: { fontFamily: MONO, fontSize: '12px', marginBottom: '3px' },
 };
