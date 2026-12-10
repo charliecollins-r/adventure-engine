@@ -13,7 +13,7 @@ export interface ReachedCode { id: string; title: string; code: string }
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const SERIF = '"Georgia", "Times New Roman", serif';
 
-export function PasswordScreen({ adventure, onTry, onClose, reached = [] }: {
+export function PasswordScreen({ adventure, onTry, onClose, reached = [], tone = 'game' }: {
   /** The adventure's title, shown at the top. */
   adventure: string;
   /** Try a code: null when it opened (the screen goes), else the line to show. */
@@ -21,7 +21,11 @@ export function PasswordScreen({ adventure, onTry, onClose, reached = [] }: {
   onClose: () => void;
   /** The codes this player has reached so far (the ☰ menu's Codes): shown under the tiles, a click fills them in. */
   reached?: ReachedCode[];
+  /** "menu" when it opens from an adventure's card: the menu's gold and dark wood instead of the game's console blue
+   *  (round 3: a royal-blue box on the gold front door read as another template). */
+  tone?: 'game' | 'menu';
 }) {
+  const m = tone === 'menu';
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,17 +58,17 @@ export function PasswordScreen({ adventure, onTry, onClose, reached = [] }: {
   };
 
   return (
-    <div data-code-backdrop style={st.backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}
+    <div data-code-backdrop data-code-tone={tone} style={m ? { ...st.backdrop, ...mt.backdrop } : st.backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }}>
       <style>{CSS}</style>
-      <div data-code-screen role="dialog" aria-modal="true" aria-labelledby="ae-code-title" style={st.panel}>
-        <div style={st.kicker}>{adventure}</div>
-        <div id="ae-code-title" style={st.title}>Enter a code</div>
-        <div style={st.lead}>Each code starts a new game at a point you have reached. The game shows you one at each milestone: write it down.</div>
+      <div data-code-screen role="dialog" aria-modal="true" aria-labelledby="ae-code-title" style={m ? { ...st.panel, ...mt.panel } : st.panel}>
+        <div style={m ? { ...st.kicker, ...mt.kicker } : st.kicker}>{adventure}</div>
+        <div id="ae-code-title" style={m ? { ...st.title, ...mt.title } : st.title}>Enter a code</div>
+        <div style={m ? { ...st.lead, ...mt.lead } : st.lead}>Each code starts a new game at a point you have reached. The game shows you one at each milestone: write it down.</div>
 
         <label data-code-tiles key={shake} className={shake ? 'ae-code-shake' : undefined} style={st.tiles}>
           {Array.from({ length: slots }, (_, i) => (
-            <span key={i} data-code-tile style={{ ...st.tile, ...(i === code.length ? st.tileCursor : null), ...(code[i] ? st.tileFull : null) }}>
+            <span key={i} data-code-tile style={{ ...st.tile, ...(m ? mt.tile : null), ...(i === code.length ? st.tileCursor : null), ...(code[i] ? (m ? mt.tileFull : st.tileFull) : null) }}>
               {code[i] ?? (i === code.length ? <span className="ae-code-caret">▮</span> : '')}
             </span>
           ))}
@@ -82,7 +86,7 @@ export function PasswordScreen({ adventure, onTry, onClose, reached = [] }: {
         <div data-code-error aria-live="polite" style={{ ...st.error, visibility: error ? 'visible' : 'hidden' }}>{error ?? ' '}</div>
 
         <div style={st.buttons}>
-          <button data-code-close onClick={close} style={st.back}>‹ Back</button>
+          <button data-code-close onClick={close} style={m ? { ...st.back, ...mt.back } : st.back}>‹ Back</button>
           <button data-code-go onClick={() => void submit()} disabled={busy} style={{ ...st.go, ...(code ? null : st.goIdle) }}>{busy ? 'Opening…' : 'Go ▶'}</button>
         </div>
 
@@ -147,6 +151,18 @@ const CSS = `
 [data-code-tiles]:focus-within [data-code-tile] { border-color: #8fb4ff; }
 @media (prefers-reduced-motion: reduce) { .ae-code-caret, .ae-code-shake, [data-code-reveal] { animation: none !important; } }
 `;
+
+/** The menu tone's overrides (gold, dark wood, serif), the same family as the adventure cards and the notices. */
+const mt: Record<string, CSSProperties> = {
+  backdrop: { background: 'rgba(5,4,2,0.78)', backdropFilter: 'blur(6px)' },
+  panel: { background: 'linear-gradient(180deg, #1a150b, #0a0907)', border: '1px solid rgba(240,210,122,0.7)', borderRadius: '12px', boxShadow: '0 20px 70px rgba(0,0,0,0.75), 0 0 50px rgba(217,181,74,0.15)', color: '#e8dcc0', fontFamily: SERIF },
+  kicker: { color: '#c9b582' },
+  title: { textShadow: '0 0 18px rgba(240,210,122,0.35)' },
+  lead: { color: '#d8ccae' },
+  tile: { background: '#0c0a07', border: '2px solid rgba(217,181,74,0.45)' },
+  tileFull: { background: '#2a2110', borderColor: '#d9b54a', color: '#fff6d0', textShadow: '0 2px 0 #000' },
+  back: { color: '#c9b582', border: '1px solid rgba(217,181,74,0.45)' },
+};
 
 const st: Record<string, CSSProperties> = {
   backdrop: { position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(4,6,14,0.82)', backdropFilter: 'blur(3px)', display: 'grid', placeItems: 'center', padding: '16px', boxSizing: 'border-box' },

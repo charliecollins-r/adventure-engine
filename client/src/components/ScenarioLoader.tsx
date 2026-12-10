@@ -111,6 +111,7 @@ const AGENT_PROMPT = `You are going to help me build a point-and-click adventure
 SETUP
 1. Clone https://github.com/charliecollins-r/adventure-engine (branch main). In .claude/skills/scenario-builder/SKILL.md, read these first, closely: the Ground Rules, the Fast path and The Showcase Recipe (how Tilly and the Attic Door got from one prompt to a finished showcase). Keep the rest of the guide as your reference while you work. The Ground Rules are not optional. If you can start sub-agents, follow "Work in Parallel: Sub-agents Make It Fast": split the script, art, sound, engine work, docs and the review panel across agents (one owner per file) and keep checking for work that has become unblocked. Use .claude/skills/scenario-builder/examples/snowbound-observatory/ as your reference package, and scenarios/tilly-and-the-attic-door/ as the example of the finished quality to aim for.
 2. Start the engine so I can play as we go: cd client && npm install && npm run dev, then tell me the exact link to open (http://localhost:5173/?play=<my-scenario-id>).
+   If you can only chat (no commands, no files): say so, read the guide from the link I give you, and write scenario.json and design.md here in full; I will put them in scenarios/<id>/ and run the two checks in step 4 for you, pasting back what they say.
 
 INTERVIEW ME FIRST (one short question at a time, offer 2-4 suggestions for each, and accept "you pick")
 - The idea: a theme, a place and a goal in one line ("Escape a flooding submarine", "Find Grandma's lost cat in a haunted toy shop").
@@ -1027,7 +1028,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       )}
 
       {codeMeta && (
-        <PasswordScreen adventure={codeMeta.title} onTry={tryCode} onClose={() => setCodeFor(null)}
+        <PasswordScreen tone="menu" adventure={codeMeta.title} onTry={tryCode} onClose={() => setCodeFor(null)}
           reached={(() => { const got = new Set(loadReachedCodes(codeMeta.id)); return (codeMeta.passwords ?? []).filter((p) => got.has(p.id)); })()} />
       )}
       {noticeMeta && <ConstructionNotice a={noticeMeta} onPlay={() => { playUiSound('select'); play(noticeMeta.id); }} onBack={() => { playUiSound('back'); setNotice(null); }} />}

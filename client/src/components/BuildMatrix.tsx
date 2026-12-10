@@ -160,6 +160,8 @@ export function BuildMatrix() {
   const [genre, setGenre] = useState<string>('F');
   const [hover, setHover] = useState<Block | null>(null);
   const [tip, setTip] = useState<Tip | null>(null);
+  // the effect and condition chips: only the lit ones (this kind of game, or the hovered block) until "Show all"
+  const [showAll, setShowAll] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const g = GENRES.find((x) => x.id === genre)!;
   const blocks = GROUPS.flatMap((gr) => gr.blocks);
@@ -223,13 +225,10 @@ export function BuildMatrix() {
             </div>
           </div>
           <div data-matrix style={st.matrix}>
+            {/* one column: the chosen kind of game (round 3: twenty columns of dots were a wall; the genre buttons above switch it) */}
             <div style={st.headRow}>
-              <div style={st.cornerCell} />
-              {GENRES.map((x) => (
-                <div key={x.id} style={{ ...st.colHead, ...(x.id === genre ? st.colOn : null) }} onMouseEnter={() => setGenre(x.id)} title={x.name}>
-                  <span style={{ ...st.colText, color: x.id === genre ? '#fff0c0' : '#a89870' }}>{x.short}</span>
-                </div>
-              ))}
+              <div style={st.cornerCell}>Building blocks</div>
+              <div style={st.colOneHead}>{g.short}</div>
             </div>
             {GROUPS.map((gr) => (
               <div key={gr.title} style={st.groupBlock}>
@@ -240,15 +239,9 @@ export function BuildMatrix() {
                     <div key={b.name} data-block={b.name} onMouseEnter={() => setHover(b)} onMouseLeave={() => setHover(null)}
                       style={{ ...st.row, opacity: on || hover === b ? 1 : 0.38, ...(hover === b ? { background: `${gr.color}1f` } : null) }}>
                       <div style={{ ...st.blockName, color: on ? '#f4e6c0' : '#a89878' }}>{b.name}</div>
-                      {GENRES.map((x) => {
-                        const has = b.genres.includes(x.id);
-                        const col = x.id === genre;
-                        return (
-                          <div key={x.id} style={{ ...st.cell, ...(col ? st.cellCol : null) }} {...(has ? tipProps(x.name, `${b.name}: ${b.eg}`, gr.color) : {})}>
-                            {has && <span data-dot style={{ ...st.dot, background: col ? gr.color : `${gr.color}66`, ...(col ? { boxShadow: `0 0 10px ${gr.color}`, transform: 'scale(1.45)' } : null) }} />}
-                          </div>
-                        );
-                      })}
+                      <div style={{ ...st.cellOne }} {...(on ? tipProps(g.name, `${b.name}: ${b.eg}`, gr.color) : {})}>
+                        {on && <span data-dot style={{ ...st.dot, background: gr.color, boxShadow: `0 0 10px ${gr.color}`, transform: 'scale(1.45)' }} />}
+                      </div>
                     </div>
                   );
                 })}
@@ -280,12 +273,13 @@ export function BuildMatrix() {
           </div>
           <div style={st.toolRow}>
             <div style={st.box}>
-              <div style={st.boxHead}><span style={st.boxN}>{TOOLBOX.effects.working}</span> working effects <span style={st.boxSub}>what happens{TOOLBOX.effects.listed > TOOLBOX.effects.working ? ` · ${TOOLBOX.effects.listed - TOOLBOX.effects.working} more planned` : ''}</span></div>
-              <div style={st.chips}>{EFFECTS.map(([e, d]) => <code key={e} data-chip={e} {...tipProps(e, d, litE.get(e))} style={chipStyle(litE.get(e), PLANNED.has(e))}>{e}</code>)}</div>
+              <div style={st.boxHead}><span style={st.boxN}>{TOOLBOX.effects.working}</span> working effects <span style={st.boxSub}>what happens{TOOLBOX.effects.listed > TOOLBOX.effects.working ? ` · ${TOOLBOX.effects.listed - TOOLBOX.effects.working} more planned` : ''}</span>
+                <button data-chips-all aria-pressed={showAll} style={st.showAll} onClick={() => setShowAll((v) => !v)}>{showAll ? 'Only the lit ones' : `Show all ${EFFECTS.length + CONDITIONS.length}`}</button></div>
+              <div style={st.chips}>{EFFECTS.filter(([e]) => showAll || litE.has(e)).map(([e, d]) => <code key={e} data-chip={e} {...tipProps(e, d, litE.get(e))} style={chipStyle(litE.get(e), PLANNED.has(e))}>{e}</code>)}</div>
             </div>
             <div style={st.box}>
               <div style={st.boxHead}><span style={st.boxN}>{TOOLBOX.conditions.working}</span> working conditions <span style={st.boxSub}>when it happens{TOOLBOX.conditions.listed > TOOLBOX.conditions.working ? ` · ${TOOLBOX.conditions.listed - TOOLBOX.conditions.working} more planned` : ''}</span></div>
-              <div style={st.chips}>{CONDITIONS.map(([c, d]) => <code key={c} data-chip={c} {...tipProps(c, d, litC.get(c))} style={chipStyle(litC.get(c), PLANNED.has(c))}>{c}</code>)}</div>
+              <div style={st.chips}>{CONDITIONS.filter(([c]) => showAll || litC.has(c)).map(([c, d]) => <code key={c} data-chip={c} {...tipProps(c, d, litC.get(c))} style={chipStyle(litC.get(c), PLANNED.has(c))}>{c}</code>)}</div>
             </div>
           </div>
           <div style={{ ...st.box, flex: 1 }}>
@@ -355,17 +349,15 @@ const st: Record<string, CSSProperties> = {
   recipe: { fontFamily: MONO, fontSize: '11.5px', color: '#9a8a68', marginLeft: 'auto' },
   matrix: { flex: 1, background: PANEL, border: '1px solid rgba(120,100,60,0.4)', borderRadius: '14px', padding: '6px 8px 10px' },
   headRow: { display: 'flex', alignItems: 'flex-end' },
-  cornerCell: { width: '218px', flex: '0 0 218px' },
-  colHead: { width: '24px', flex: '0 0 24px', padding: '6px 0 5px', display: 'flex', justifyContent: 'center', cursor: 'pointer', borderRadius: '6px 6px 0 0' },
-  colOn: { background: 'rgba(240,210,122,0.14)' },
-  colText: { writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontFamily: MONO, fontSize: '12px', letterSpacing: '0.5px', whiteSpace: 'nowrap' },
+  cornerCell: { width: '238px', flex: '0 0 238px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#9a8a68', padding: '6px 8px 4px 16px' },
+  colOneHead: { width: '96px', flex: '0 0 96px', fontFamily: MONO, fontSize: '12px', letterSpacing: '1px', textAlign: 'center', color: '#fff0c0', background: 'rgba(240,210,122,0.14)', borderRadius: '6px 6px 0 0', padding: '6px 4px 4px' },
+  cellOne: { width: '96px', flex: '0 0 96px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'help', background: 'rgba(240,210,122,0.12)' },
+  showAll: { marginLeft: 'auto', fontFamily: MONO, fontSize: '12px', letterSpacing: '1px', color: '#f0d27a', background: 'transparent', border: '1px solid rgba(240,210,122,0.5)', borderRadius: '6px', padding: '3px 9px', cursor: 'pointer' },
   groupBlock: { marginTop: '6px' },
   groupTitle: { display: 'flex', alignItems: 'center', gap: '7px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', padding: '4px 6px 3px' },
   groupBar: { width: '3px', height: '11px', borderRadius: '2px' },
   row: { display: 'flex', alignItems: 'center', borderRadius: '7px', cursor: 'default' },
-  blockName: { width: '218px', flex: '0 0 218px', fontSize: '14px', padding: '2px 8px 2px 16px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  cell: { width: '24px', flex: '0 0 24px', height: '21px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'help' },
-  cellCol: { background: 'rgba(240,210,122,0.12)' },
+  blockName: { width: '238px', flex: '0 0 238px', fontSize: '15px', padding: '2px 8px 2px 16px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   dot: { display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%' },
   detail: { minHeight: '124px', background: PANEL, border: '1px solid', borderRadius: '14px', padding: '12px 16px', display: 'grid', gap: '6px', alignContent: 'start', transition: 'border-color 0.25s ease, box-shadow 0.25s ease' },
   detailKicker: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#9a8a68' },
