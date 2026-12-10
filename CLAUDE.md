@@ -370,7 +370,7 @@ Each is reviewed by the seven-persona panel (the AI Skeptic joined Dec 10 2026; 
   - The win card is her voiced sentence plus one short epilogue part (the raisin callback for a child who ate it, else Biscuit's chair) and Grandpa's note only if the drawing wasn't turned.
   - New runbook step: the drawing's little door repainted round (a magenta mask over it, `drawing_round_door`).
   - Left for other owners: the reached-code banner staying into the next moment (ScenarioPlayer), a zero-giggles line, `play.cjs` never walking the hero (its shots read as telekinesis), lints for reaction words and two-line repeats.
-- **Panel round 15 (Dec 10 2026, words frozen: every line voiced):** red, average 8.6 (Critic 8.8, Veteran 8.9, Casual 8.9 and Builder 8.8 ready, Art and Sound 8.3, AI Agent 8.5, AI Skeptic 8.0). Agent fixes, staging and sound only (0 reworded):
+- **Panel round 15 (Dec 10 2026, words frozen: every line voiced):** red, average 8.6 (Critic 8.8, Veteran 8.9, Casual 8.9 and Builder 8.8 ready (three of seven), Art and Sound 8.3, AI Agent 8.5, AI Skeptic 8.0). Agent fixes, staging and sound only (0 reworded):
   - The b5 takes cut without word timings (takes 4 and 6) measured: every cut sits in a silence between lines; no fix needed.
   - The win card is voiced through its parts: Grandpa's note read in her voice after her sentence (`win_cocoa_note`, joined by `master_audio.py` from her b5 take), else her sentence alone; the raisin and chair captions stay silent (owner ask).
   - Told reactions staged: Pepper's nod creaks (`rocker_nod`, `make_sfx.py`), Biscuit peeks at the magnet.
