@@ -414,10 +414,22 @@ if (fairKeypads) {
   }
   if (CLUE.size) console.log(`fair keypads: each code is entered only after its clue: ${[...CLUE].map(([w, [f, v]]) => `${w} after ${f}=${v}`).join(', ')}`);
 }
+const OBJ_BY_ID = new Map(scenario.objects.map((o) => [o.id, o]));
+/** What object_visible / object_hidden on `id` reads (ScenarioEngine.isObjectShown): its own show/hide state, its
+ *  visible_with leader's (all the way up), and whatever its visible_when reads. */
+function shownReads(id, r, seen = new Set()) {
+  if (seen.has(id)) return;
+  seen.add(id);
+  const o = OBJ_BY_ID.get(id);
+  r.add('vis:' + id);
+  if (o?.visible_with) shownReads(o.visible_with, r, seen);
+  for (const c of o?.visible_when || []) { if (c.type === 'object_visible' || c.type === 'object_hidden') shownReads(c.object, r, seen); else condReads([c], r); }
+}
 function condReads(cs, r) {
   for (const c of cs || []) {
     if (c.type === 'flag_is' || c.type === 'flag_not') r.add('flag:' + c.flag);
     else if (c.type === 'object_state') r.add('state:' + c.object);
+    else if (c.type === 'object_visible' || c.type === 'object_hidden') shownReads(c.object, r);
     else if (c.type === 'has_item' || c.type === 'not_has_item' || c.type === 'item_count') r.add('item:' + c.item);
     else if (c.type === 'widget_solved') r.add('wsolved:' + c.widget);
     else if (c.type === 'meter_below' || c.type === 'meter_above') r.add('meter:' + c.meter);
@@ -722,7 +734,8 @@ const RET = { candidates: [], guardFlags: new Set(), guardStates: new Set(), loo
 if (RETIRE) {
   const COND_TYPES = new Set(['flag_is', 'flag_not', 'object_state', 'has_item', 'not_has_item', 'item_count', 'view_is', 'not_in_view',
     'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
-    'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of']);
+    'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of',
+    'object_visible', 'object_hidden']);
   // what only changes what is shown (and dev_skip, which sets up a start, not a move)
   const SHOWN = new Set(['hints', 'lighting_variants', 'status_line', 'walk_area_variants', 'frame_when', 'layers', 'dev_skip', 'passwords']);
   const varOf = (c) => ((c.type === 'flag_is' || c.type === 'flag_not') && c.flag ? 'f:' + c.flag : c.type === 'object_state' && c.object ? 's:' + c.object
@@ -738,7 +751,17 @@ if (RETIRE) {
     const v = varOf(c); if (v && countReads && !K.has(v)) { note(reads, v, guards); readRoots.add(v + '|' + curRoot); }
     if (c.type === 'any_of') for (const s of c.conditions || []) visitCond(s, guards, K);   // or: its siblings guard nothing
     if (c.type === 'all_of') andList(c.conditions || [], guards, K);
+    // object_visible / object_hidden read what the object's visible_when reads (and its visible_with leader's), here
+    if ((c.type === 'object_visible' || c.type === 'object_hidden') && shownDepth < 8) {
+      shownDepth++;
+      for (let o = OBJ_BY_ID.get(c.object), n = 0; o && n < 8; o = OBJ_BY_ID.get(o.visible_with), n++) {
+        for (const w of o.visible_when || []) visitCond(w, guards, K);
+        if (!o.visible_with) break;
+      }
+      shownDepth--;
+    }
   };
+  let shownDepth = 0;
   // an AND list: each condition counts only when all the others hold
   const andList = (list, ctx, K) => list.forEach((c, i) => visitCond(c, [...ctx, ...list.filter((_, j) => j !== i)], K));
   const isCondList = (x) => x.length > 0 && x.every((c) => c && typeof c === 'object' && COND_TYPES.has(c.type));

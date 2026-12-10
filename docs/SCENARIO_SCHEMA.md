@@ -1064,6 +1064,8 @@ Conditions gate when interactions, events, and phase transitions fire.
 | `widget_solved` | `widget` | The puzzle widget with this id has been solved |
 | `view_is` | `view` | Player is on this view |
 | `not_in_view` | `view` | Player is NOT on this view |
+| `object_visible` | `object` | That object is shown now: not hidden by `hide_object` (or `initially_visible: false`), and its `visible_with` leader and `visible_when` hold (the object fields `visible_with` and `visible_when`). Use it for words about who or what is there: a Look at a window that names the face in it |
+| `object_hidden` | `object` | That object is NOT shown now (the opposite of `object_visible`) |
 | `meter_below` / `meter_above` | `meter`, `threshold` | That meter's value is below / above threshold (see [Meters](#meters)) |
 | `cycle_is` | `cycle`, `phase` | That cycle is in that phase now (see [Cycles](#cycles)) |
 | `patrol_active` | `patrol` | That patrol is mid-sweep anywhere (not just in the player's room): a surge is under way |

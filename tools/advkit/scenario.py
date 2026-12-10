@@ -24,7 +24,7 @@ __all__ = [
     "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "lie_down", "steps_seconds",
     "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
-    "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
+    "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE", "SHOWN", "GONE",
     # interactions, objects, items, hints, sprites, lights
     "I", "U", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
@@ -47,7 +47,7 @@ pursuer_divert pursuer_reset sense sequence move_object
 CONDITION_TYPES = frozenset("""
 flag_is flag_not object_state has_item not_has_item view_is not_in_view noise_above noise_below phase_is time_after
 time_before item_count is_hiding not_hiding killer_is widget_solved any_of all_of patrol_near meter_below meter_above
-cycle_is patrol_active pursuer_near checkpoint_is
+cycle_is patrol_active pursuer_near checkpoint_is object_visible object_hidden
 """.split())
 
 # ── effects ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -454,6 +454,14 @@ def BEFORE(seconds):
 def PHASE(phase_id):
     """phase_is."""
     return {"type": "phase_is", "phase": phase_id}
+
+def SHOWN(obj_id):
+    """object_visible: the object is shown now (not hidden, and its visible_with / visible_when hold)."""
+    return {"type": "object_visible", "object": obj_id}
+
+def GONE(obj_id):
+    """object_hidden: the object is not shown now (hidden, or its visible_with / visible_when don't hold)."""
+    return {"type": "object_hidden", "object": obj_id}
 
 def ANY(*conditions):
     return {"type": "any_of", "conditions": list(conditions)}

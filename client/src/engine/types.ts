@@ -787,6 +787,8 @@ export interface Condition {
   type: string;
   flag?: string;
   value?: string;
+  /** object_state: the object whose state is compared. object_visible / object_hidden: the object that is (not) shown
+   *  now: not hidden by hide_object (or initially_visible false), and its visible_with leader and visible_when hold. */
   object?: string;
   state?: string;
   item?: string;

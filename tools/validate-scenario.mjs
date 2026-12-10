@@ -145,6 +145,7 @@ function conds(cs, ctx) {
   for (const c of cs || []) {
     if (['has_item', 'not_has_item', 'item_count'].includes(c.type)) { checkItem(c.item, ctx); if (c.type === 'has_item') required.add(c.item); }
     if (c.type === 'object_state' && !objIds.has(c.object)) errors.push(`${ctx}: condition on unknown object "${c.object}"`);
+    if ((c.type === 'object_visible' || c.type === 'object_hidden') && !objIds.has(c.object)) errors.push(`${ctx}: ${c.type} on unknown object "${c.object}"`);
     if (c.type === 'widget_solved' && !widgetIds.has(c.widget)) errors.push(`${ctx}: widget_solved on unknown widget "${c.widget}"`);
     if (c.type === 'view_is' && !viewIds.has(c.view)) errors.push(`${ctx}: condition on unknown view "${c.view}"`);
     if (c.type === 'patrol_near' && !(s.patrols || []).some((p) => p.id === c.patrol)) errors.push(`${ctx}: patrol_near on unknown patrol "${c.patrol}"`);
@@ -564,7 +565,7 @@ for (const v of scopeViews) if (v.character?.object_id && !objIds.has(v.characte
 // Every effect list in the file, with a context: a generic walk (lists of objects that carry a "type"), so nothing
 // (dialogue choices, dev skips, events, sequences) is missed.
 const CONDITION_LIKE = new Set(['flag_is', 'flag_not', 'object_state', 'has_item', 'not_has_item', 'item_count', 'view_is', 'not_in_view',
-  'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
+  'phase_is', 'is_hiding', 'not_hiding', 'object_visible', 'object_hidden', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
   'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of', 'timer']);
 const STATE_EFFECTS = new Set(['set_flag', 'set_state', 'add_item', 'remove_item', 'transform_item', 'show_object', 'hide_object', 'move_object',
   'add_score', 'advance_phase', 'equip_item', 'unequip_item', 'set_checkpoint', 'meter_set', 'meter_add', 'meter_transfer']);

@@ -197,8 +197,8 @@ The complete spec is `docs/SCENARIO_SCHEMA.md`. Key concepts:
 ### Verbs
 No verb buttons. Right-click cycles **look → move → hand → talk** (default look), each with its own pixel-art cursor (`client/src/cursors.ts`). `setting.simple_verbs` adds a smart "auto" verb (Hand if the thing answers to it, an exit if it is one, else Look). Selecting an item and clicking a thing runs `use_item` (item id, never the object id). `hand` falls back to legacy `take`. Every click gets feedback; `setting.fallbacks` (and `view.fallbacks`) give the catch-all lines in the hero's voice.
 
-### Conditions (26 types in the engine)
-`flag_is` (no `value` = `"true"`), `flag_not`, `object_state`, `has_item`, `not_has_item`, `item_count`, `view_is`, `not_in_view`, `phase_is`, `is_hiding`, `not_hiding`, `noise_above`, `noise_below`, `time_after`, `time_before` (game clock), `widget_solved`, `meter_below`, `meter_above`, `cycle_is`, `patrol_near`, `patrol_active`, `pursuer_near`, `checkpoint_is`, `killer_is` (**stub: always false**), and the composites `all_of`, `any_of`. SCENARIO_SCHEMA → Conditions has 23 table rows (meter_below/above share one) plus the two composites; 22 of them work.
+### Conditions (28 types in the engine)
+`flag_is` (no `value` = `"true"`), `flag_not`, `object_state`, `object_visible`/`object_hidden` (shown now: `hide_object`, `visible_with`, `visible_when`), `has_item`, `not_has_item`, `item_count`, `view_is`, `not_in_view`, `phase_is`, `is_hiding`, `not_hiding`, `noise_above`, `noise_below`, `time_after`, `time_before` (game clock), `widget_solved`, `meter_below`, `meter_above`, `cycle_is`, `patrol_near`, `patrol_active`, `pursuer_near`, `checkpoint_is`, `killer_is` (**stub: always false**), and the composites `all_of`, `any_of`. SCENARIO_SCHEMA → Conditions has 25 table rows (meter_below/above share one) plus the two composites; 24 of them work.
 
 ### Effects (44 types in the engine)
 - **Words and story**: `message` (`style`: radio, comms, telepathic; `voice`, `spoken`, `lock_input`, `journal`, `portrait`, `position`), `random_message`, `show_dialogue`, `show_closeup`, `play_cutscene` (a named `setting.cutscenes` cinematic; `wake: true` ends a prologue).
@@ -237,8 +237,8 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 | `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `all_of`, `any_of` | Yes | H T B |
 | `time_after`, `time_before`, `cycle_is`, `patrol_near` | Yes | H B |
 | `not_in_view`, `phase_is`, `meter_above`, `patrol_active`, `pursuer_near` | Yes | H |
-| `is_hiding`, `not_hiding` | Yes | B |
-| `meter_below`, `checkpoint_is`, `widget_solved`, `item_count`, `noise_above`, `noise_below` | Yes | none |
+| `is_hiding`, `not_hiding`, `object_visible` | Yes | B |
+| `meter_below`, `checkpoint_is`, `widget_solved`, `item_count`, `noise_above`, `noise_below`, `object_hidden` | Yes | none |
 | `killer_is` | Stub (false) | none |
 
 ### Effects

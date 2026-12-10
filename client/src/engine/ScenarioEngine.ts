@@ -102,6 +102,8 @@ export class ScenarioEngine {
   private flags: Record<string, string>;
   private objectStates: Record<string, string>;
   private objectVisibility: Record<string, boolean>;
+  /** The objects whose visible_when is being evaluated right now (isObjectShown: a loop through object_visible). */
+  private shownAsking = new Set<string>();
   private objectAnimations: Record<string, string>;
   /** move_object: where moved sprite objects stand now (their feet), and the way they face (true = mirrored). */
   private objectPositions: Record<string, { x: number; y: number }> = {};
@@ -398,7 +400,11 @@ export class ScenarioEngine {
     const o = this.objectIndex.get(id);
     if (o?.visible_with && depth < 8) { if (!this.isObjectShown(o.visible_with, depth + 1)) return false; }
     else if (this.objectVisibility[id] === false) return false;
-    return !o?.visible_when || this.evaluateConditions(o.visible_when);
+    if (!o?.visible_when) return true;
+    // a visible_when that asks (through object_visible) whether this same object is shown: not shown, never a loop
+    if (this.shownAsking.has(id)) return false;
+    this.shownAsking.add(id);
+    try { return this.evaluateConditions(o.visible_when); } finally { this.shownAsking.delete(id); }
   }
 
   /** The object where it stands now: moved by move_object (its position and facing), else as the scenario places it. */
@@ -2389,6 +2395,10 @@ export class ScenarioEngine {
         return this._currentViewId === c.view;
       case 'not_in_view':
         return this._currentViewId !== c.view;
+      case 'object_visible':   // shown now: not hidden by hide_object, and its visible_with / visible_when hold
+        return !!c.object && this.isObjectShown(c.object);
+      case 'object_hidden':
+        return !!c.object && !this.isObjectShown(c.object);
       case 'phase_is':
         return this._currentPhaseId === c.phase;
       case 'is_hiding':   // with `object`: hiding in that pose (lying in the bunk, not kneeling at the bowl)

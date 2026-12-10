@@ -754,6 +754,7 @@ Conditions gate when interactions, events, and phases fire. A `when` array is AN
 | `not_has_item` | `item` | Player does NOT have item | `{"type": "not_has_item", "item": "rusty_key"}` |
 | `view_is` | `view` | Player is on this view | `{"type": "view_is", "view": "main_room"}` |
 | `not_in_view` | `view` | Player is NOT on this view | `{"type": "not_in_view", "view": "closet"}` |
+| `object_visible` / `object_hidden` | `object` | That object is / is not shown now: `hide_object`, `visible_with` and `visible_when` all count. Gate words about who is there on it (a Look at a window names the face in it) | `{"type": "object_visible", "object": "shoes_face"}` |
 | `phase_is` | `phase` | Current game phase matches | `{"type": "phase_is", "phase": "hunted"}` |
 | `noise_above` | `threshold` | Noise level > threshold | `{"type": "noise_above", "threshold": 50}` |
 | `noise_below` | `threshold` | Noise level < threshold | `{"type": "noise_below", "threshold": 20}` |

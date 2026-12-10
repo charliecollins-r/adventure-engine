@@ -1080,6 +1080,7 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `not_hiding` | — | Player is NOT hiding |
 | `item_count` | `count` | Player has >= this many items |
 | `not_in_view` | `view` | Player is NOT in this view |
+| `object_visible` / `object_hidden` | `object` | That object is / is not shown now (`hide_object`, `visible_with`, `visible_when`). Gate a line about who is at a window on the face being there, never on the time alone |
 | `widget_solved` | `widget` | A puzzle widget has been solved |
 | `meter_below` / `meter_above` | `meter`, `threshold` | A meter's value is < / > the threshold |
 | `cycle_is` | `cycle`, `phase` | A `cycles` rhythm is in this phase |

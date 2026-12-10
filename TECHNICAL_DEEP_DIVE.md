@@ -178,6 +178,8 @@ An empty `when` array always passes — unconditional interactions fire regardle
 | `not_has_item` | Player does NOT have an item | `item` | Implemented |
 | `view_is` | Player is in a specific view | `view` | Implemented |
 | `not_in_view` | Player is NOT in a specific view | `view` | Implemented |
+| `object_visible` | An object is shown now (`isObjectShown`: not hidden, its `visible_with` leader and `visible_when` hold) | `object` | Implemented |
+| `object_hidden` | An object is NOT shown now | `object` | Implemented |
 | `phase_is` | Game is in a specific phase | `phase` | Implemented |
 | `is_hiding` | Player is currently hiding | *(none)* | Implemented |
 | `not_hiding` | Player is NOT hiding | *(none)* | Implemented |
@@ -1047,9 +1049,9 @@ Usage is counted across the three showcase scenarios: **H**arvest, **T**illy, **
 |-----------|-------------|---------|
 | `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `all_of`, `any_of` | Yes | H T B |
 | `patrol_near`, `cycle_is`, `time_after` / `time_before` | Yes | H B |
-| `is_hiding`, `not_hiding` | Yes | B |
+| `is_hiding`, `not_hiding`, `object_visible` | Yes | B |
 | `phase_is`, `not_in_view`, `meter_above`, `patrol_active`, `pursuer_near` | Yes | H |
-| `meter_below`, `checkpoint_is`, `noise_above`, `noise_below`, `item_count`, `widget_solved` | Yes | none yet |
+| `meter_below`, `checkpoint_is`, `noise_above`, `noise_below`, `item_count`, `widget_solved`, `object_hidden` | Yes | none yet |
 | `killer_is` | **Stub (returns false)** | none |
 
 ### Effects
