@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
-import { capLines, bandTopFraction, bandAvoids, cornerCovers } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Password, Scenario, ScenarioObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
@@ -2146,6 +2146,20 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
       : !engine.isHiding() ? engine.getCharacterPosition() ?? engine.getCharacterPlacement() : null;
     return at ? { x: at.x / 960, y: at.y / 720 } : null;
   };
+  /** The hero's figure as drawn (fractions of the picture): his feet (heroOnScreen, or mid-walk where he is drawn)
+   *  and his frame at that depth. A speaker's portrait keeps off it. */
+  const heroBox = (): FigureBox | null => {
+    const walking = pose?.x !== undefined && pose?.y !== undefined && !engine.isHiding() && !engine.getHeroPosesShown().length;
+    const feet = walking ? { x: pose!.x! / 960, y: pose!.y! / 720 } : heroOnScreen();
+    const ch = scenario.character;
+    if (!feet || !ch) return null;
+    const pl = engine.getCharacterPlacement();
+    const set = ch.sprite_sets?.[pl?.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
+    const area = engine.getWalkArea();
+    const k = (set?.scale ?? ch.scale ?? 1) * (pl?.scale ?? 1) * (area ? depthScaleAt(area, feet.y * 720, feet.x * 960) : 1);
+    const w = ((set?.frame_width ?? ch.frame_width) * k) / 960, h = ((set?.frame_height ?? ch.frame_height) * k) / 0.75 / 720;
+    return { x0: feet.x - w / 2, x1: feet.x + w / 2, y0: feet.y - h, y1: feet.y };
+  };
   /** The end card is up: the HUD (items, room name, hint button) steps aside for it. */
   const endCardUp = !!endSig && endShown === endSig;
   // its voice (game_over `voice`) is said as the card appears
@@ -2657,6 +2671,28 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
   const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0);
   const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, scenario.setting.subtitle_max_lines ?? 1)) : messages;
+  // Full screen: where the line goes (the top or the bottom of the picture) and its portrait's side
+  const hasLine = fullscreen && !cinematicUp && !wakeQuiet && messages.length > 0;
+  // the band moves to the top while a play_pose figure stands under it (by default), and with
+  // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
+  const avoid = scenario.setting.subtitle_avoid;
+  const linesAvoid = hasLine && !activeWidget && avoid !== false && (() => {
+    let hero: { x: number; y: number } | null = null;
+    if (avoid && !engine.isHiding()) {
+      const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
+      if (at) hero = { x: at.x, y: at.y };
+    }
+    const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
+    // the box style's speaker name adds most of a line on top
+    const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
+    return bandAvoids(avoid, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
+  })();
+  const linesUp = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
+  // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
+  // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
+  const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
+  const portraitAt = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
+  const linesTop = linesUp || !!portraitAt?.top;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
@@ -2688,7 +2724,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           </div>);
           // message.portrait: the speaker's talking head, framed beside the subtitle (Sierra style)
           return portrait ? (
-            <div data-line-portrait style={{ display: 'flex', alignItems: 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: portrait.side === 'right' ? 'row-reverse' : 'row' }}>
+            <div data-line-portrait data-portrait-side={portraitAt?.side ?? portrait.side ?? 'left'} style={{ display: 'flex', alignItems: 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: (portraitAt?.side ?? portrait.side) === 'right' ? 'row-reverse' : 'row' }}>
               <PortraitFrame portrait={portrait} scenarioId={scenario.metadata.id} height={Math.round((fullscreen ? 540 * stageScale : 540) * 0.3)} pixelArt={!!scenario.setting.pixel_art} />
               {band}
             </div>
@@ -2700,22 +2736,6 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   );
 
   if (fullscreen) {
-    const hasLine = !cinematicUp && !wakeQuiet && messages.length > 0;
-    // the band moves to the top while a play_pose figure stands under it (by default), and with
-    // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
-    const avoid = scenario.setting.subtitle_avoid;
-    const linesAvoid = hasLine && !activeWidget && avoid !== false && (() => {
-      let hero: { x: number; y: number } | null = null;
-      if (avoid && !engine.isHiding()) {
-        const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
-        if (at) hero = { x: at.x, y: at.y };
-      }
-      const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
-      // the box style's speaker name adds most of a line on top
-      const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
-      return bandAvoids(avoid, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
-    })();
-    const linesTop = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>

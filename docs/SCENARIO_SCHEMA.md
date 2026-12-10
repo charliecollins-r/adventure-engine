@@ -2035,7 +2035,7 @@ Sierra's KQ5 and KQ6 showed who was talking as a framed **talking head** beside 
 | Field | Meaning |
 |---|---|
 | `image` | The picture, relative to the scenario folder. A head and shoulders, about as wide as tall, with its own backdrop. |
-| `side` | `"left"` (default) or `"right"`: which side of the subtitle or dialogue box it sits on. |
+| `side` | `"left"` (default) or `"right"`: which side of the subtitle or dialogue box it sits on. In full screen the portrait keeps off the hero: it goes to the side away from him when he stands off the middle, and when he is low and would be under it on either side the line goes up with it (`subtitleBand.portraitPlace`); beside a conversation it sits on the box's outer side once the box moves away from him. `side` is the choice when he is clear of both. |
 | `name` | Optional, shown under the picture. |
 
 **One portrait per speaker: `setting.speakers`.** Rather than putting the same `portrait` on every line, name who speaks (`message.speaker`, `show_dialogue.speaker`) and give each speaker their face once. A line with a `speaker` and no `portrait` of its own is framed with the speaker's: the first `variants` entry whose `when` holds, else `portrait`. The talk box then names them by the portrait's `name` (default: the key), so the box and the frame never disagree. A `portrait` on the line itself always wins.

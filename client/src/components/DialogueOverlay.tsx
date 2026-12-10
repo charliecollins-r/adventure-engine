@@ -68,7 +68,7 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, p
 
   return (
     <div style={{ ...styles.backdrop, ...clearOf(avoid) }} data-dialogue data-dialogue-side={avoid ? sideOf(avoid) : 'centre'}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait?.side === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
+      <div data-dialogue-portrait-side={portrait ? portraitSide(portrait.side, avoid) : undefined} style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait && portraitSide(portrait.side, avoid) === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
       {portrait && scenarioId && <PortraitFrame portrait={portrait} scenarioId={scenarioId} height={Math.round(540 * scale * 0.36)} pixelArt={pixelArt} />}
       <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; }'}</style>
       <div style={{ ...styles.panel, width: `min(${Math.max(480, width)}px, 94vw)`, padding: `${Math.round(font * 1.1)}px ${Math.round(font * 1.4)}px` }}>
@@ -108,6 +108,13 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, p
 /** Which way the box goes to keep clear of the hero: away from his side when he stands off-centre, else centred. */
 export function sideOf(at: { x: number; y: number }): 'left' | 'right' | 'centre' {
   return at.x < 0.42 ? 'right' : at.x > 0.58 ? 'left' : 'centre';
+}
+
+/** The portrait's side of the box: the box's outer side when it moves away from the hero (so the face never reaches
+ *  back over him), else the author's `portrait.side`. */
+export function portraitSide(side: 'left' | 'right' | undefined, avoid?: { x: number; y: number } | null): 'left' | 'right' {
+  const away = avoid ? sideOf(avoid) : 'centre';
+  return away === 'centre' ? side ?? 'left' : away;
 }
 
 function clearOf(at?: { x: number; y: number } | null): CSSProperties {
