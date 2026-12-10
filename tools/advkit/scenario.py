@@ -29,6 +29,7 @@ __all__ = [
     "I", "U", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
+    "password_from_route",
     "design_prompt", "check_painted_keypad", "check_painted_hotspots",
     # passes and output
     "Cues", "says", "shows", "effect_is", "walk_effects", "patch", "dumps", "write_json",
@@ -874,6 +875,34 @@ def check_score(scenario):
     if (extra or said_extra is not None) and said_extra != extra:
         raise AssertionError(f"max_bonus {said_extra} != the bonus points on offer, {extra}")
     return total
+
+def password_from_route(scenario, route, id, title, code, reveal_when=None, repo=None):
+    """A setting.passwords entry whose state is the one a player reaches by playing `route` (route.json steps:
+    tools/playthrough/README.md) from the start, replayed through the real engine (route-check.mjs --state): flags,
+    object states, shown and hidden things, animations, the points by id (so none is earned twice), items, and a
+    set_view last. Never a hand-typed list: a puzzle change (a new flag, a renamed state) changes the code's state with
+    it, and a route a player can no longer take fails the build. With `reveal_when`, the build also fails unless it
+    holds where the route ends (the code is shown where it starts). `scenario` is the dict being built (its own
+    passwords are not read)."""
+    import subprocess
+    import tempfile
+    repo = repo or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    with tempfile.TemporaryDirectory() as tmp:
+        sp, rp = os.path.join(tmp, "scenario.json"), os.path.join(tmp, "route.json")
+        with open(sp, "w", encoding="utf-8") as f:
+            json.dump(scenario, f)
+        with open(rp, "w", encoding="utf-8") as f:
+            json.dump(list(route), f)
+        cmd = ["node", os.path.join(repo, "tools", "playthrough", "route-check.mjs"), sp, rp, "--state"]
+        if reveal_when:
+            cmd += ["--reveal", json.dumps(reveal_when)]
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=repo)
+    if r.returncode != 0:
+        raise AssertionError(f"password {id}: {(r.stderr or r.stdout).strip()}")
+    p = {"id": id, "title": title, "code": code, "effects": json.loads(r.stdout)}
+    if reveal_when:
+        p["reveal_when"] = list(reveal_when)
+    return p
 
 def check_views(scenario):
     """Raise unless every object is listed by exactly one view and every view lists only objects that exist (an

@@ -23,6 +23,12 @@
 // Before every action step no dialogue may be open (a player can't act past one), as in play.cjs.
 // Exits 1 at the first step that can't be taken (printing the room, what is shown, the dialogue's choices) or when
 // the route ends anywhere but a win; 0 with a one-line summary otherwise.
+//
+//   --state [--reveal '<conditions JSON>']   a password's state from a route (advkit.scenario.password_from_route):
+//              the route may end anywhere; prints, as JSON, the effects that build the state it ends in from a fresh
+//              game (flags, object states, shown and hidden things, animations, the points by id, items, a set_view
+//              last), the shape of setting.passwords[].effects. With --reveal, exits 1 unless those conditions hold
+//              there (the password's reveal_when: the code is shown where it starts).
 import { readFileSync, existsSync, mkdtempSync, statSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { tmpdir } from 'os';
@@ -32,7 +38,10 @@ import { fileURLToPath } from 'url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
 const verbose = args.includes('--verbose');
-const pos = args.filter((a) => !a.startsWith('--'));
+const stateMode = args.includes('--state');
+const revealAt = args.indexOf('--reveal');
+const revealWhen = revealAt >= 0 ? JSON.parse(args[revealAt + 1]) : null;
+const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1));
 if (!pos.length) {
   console.error('usage: node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]');
   process.exit(2);
@@ -77,7 +86,7 @@ const over = () => e.getGameOverResult();
 /** Stop at step n: what went wrong, and what the game looked like then. */
 function fail(n, step, why) {
   const d = e.getDialogue();
-  console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: step ${n} (${what(step)}) fails: ${why}`);
+  (stateMode ? console.error : console.log)(`route-check: ${scenario.metadata?.id ?? scenarioFile}: step ${n} (${what(step)}) fails: ${why}`);
   console.log(`  room: ${view()}`);
   console.log(`  shown here: ${shown().join(', ') || '(nothing)'}`);
   console.log(`  holding: ${held().join(', ') || '(nothing)'}`);
@@ -170,6 +179,45 @@ for (const step of route) {
   if (verbose) console.log(`${String(n).padStart(3, '0')}. ${what(step)} → ${view()}${e.getMessages().length ? `: ${e.getMessages()[0].slice(0, 80)}` : ''}`);
   const end = over();
   if (end && !end.won) fail(n, step, `the route dies here: ${end.text}`);
+}
+/** --state: the effects that build the engine's state from a fresh game (setting.passwords[].effects). */
+function stateEffects() {
+  const fresh = new ScenarioEngine(scenario, { begin: false });
+  fresh.immediateDelays = true; fresh.patrolsEnabled = false; fresh.autoCutscenes = true;
+  if (!scenario.setting?.prologue) fresh.beginGame();
+  const a = fresh.snapshot(), b = e.snapshot();
+  const points = new Map();
+  (function walk(x) {
+    if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === 'object') { if (x.type === 'add_score' && x.id) points.set(x.id, x); Object.values(x).forEach(walk); }
+  })({ objects: scenario.objects, items: scenario.items, combinations: scenario.combinations, events: scenario.events,
+    views: scenario.views, phases: scenario.phases, puzzle_widgets: scenario.puzzle_widgets });
+  const out = [];
+  const keys = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].sort();
+  for (const f of keys(a.flags, b.flags)) if (a.flags[f] !== b.flags[f] && b.flags[f] !== undefined) out.push({ type: 'set_flag', flag: f, value: b.flags[f] });
+  for (const o of keys(a.objectStates, b.objectStates)) if (a.objectStates[o] !== b.objectStates[o] && b.objectStates[o] !== undefined) out.push({ type: 'set_state', object: o, state: b.objectStates[o] });
+  for (const o of keys(a.objectVisibility, b.objectVisibility)) {
+    const was = a.objectVisibility[o] !== false, now = b.objectVisibility[o] !== false;
+    if (was !== now) out.push({ type: now ? 'show_object' : 'hide_object', object: o });
+  }
+  for (const o of keys(a.objectAnimations, b.objectAnimations)) if ((a.objectAnimations[o] ?? null) !== (b.objectAnimations[o] ?? null)) out.push({ type: 'set_animation', object: o, value: b.objectAnimations[o] ?? '' });
+  const scored = new Set(a.scoredIds);
+  for (const id of b.scoredIds) if (!scored.has(id)) {
+    const p = points.get(id);
+    out.push({ type: 'add_score', id, points: p?.points ?? 0, ...(p?.bonus === true ? { bonus: true } : {}) });
+  }
+  for (const it of a.inventory) if (!b.inventory.includes(it)) out.push({ type: 'remove_item', item: it });
+  for (const it of b.inventory) if (!a.inventory.includes(it)) out.push({ type: 'add_item', item: it });
+  out.push({ type: 'set_view', view: b.view });
+  return out;
+}
+if (stateMode) {
+  const g = over();
+  if (g) { console.error(`route-check --state: the route ends the game (${g.won ? 'won' : 'lost'}): a password needs a state to start in`); process.exit(1); }
+  if (e.getDialogue()) { console.error(`route-check --state: the route ends with a dialogue open ("${e.getDialogue().prompt}")`); process.exit(1); }
+  if (revealWhen && !e.conditionsHold(revealWhen)) { console.error(`route-check --state: reveal_when ${JSON.stringify(revealWhen)} does not hold where the route ends (in ${view()}): the code would never be shown there`); process.exit(1); }
+  console.log(JSON.stringify(stateEffects()));
+  process.exit(0);
 }
 const end = over();
 if (!end) {
