@@ -108,7 +108,7 @@ FIRST_FLOOR_ACCEPT = {
     'showcase': {'count': 1, 'why': 'the first floor ends at the vent: the titled, voiced win is in the Airlock Bay, out of this scope'},
 }
 
-PACK_BUDGET_MB = 46  # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks.
+PACK_BUDGET_MB = 47  # the act1 package (voices mono 48 kbps, the owner's score at 128 kbps: 46.3 MB on Dec 10 2026; pack.json holds the options); lower it as the art shrinks.
 # 41 -> 46 (Dec 5 2026): the first floor's main-path voices (71 clips, about 10 minutes) and 4 held takes add about 5 MB
 
 def floors_check():
