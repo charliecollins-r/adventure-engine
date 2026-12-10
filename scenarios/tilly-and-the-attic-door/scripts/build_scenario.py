@@ -162,6 +162,11 @@ WALK_OUT = [
 ASK_GRANDPA = SAY("Grandpa! Is there a clue?")
 WARMER = GRANDPA("Did I hear something go clink up there? Getting warmer!")
 TREASURE = GRANDPA("Every good puzzle has a treasure chest, Tilly!")
+# round 14 (the skeptic): his clue followed the game no further than the chest; once it is open he points at the lid,
+# once the drawing is seen he says how to read it (his runbook step records all three)
+LOOK_UP = GRANDPA("Did you look inside my chest? Look up, Tilly, not down!")
+LIKE_A_BOOK = GRANDPA("Read my balloons like a book, Tilly. Left to right!")
+GRANDPA_CLUE = IF([ST("toy_chest", "locked")], [TREASURE], [IF([F("drawing_seen")], [LIKE_A_BOOK], [LOOK_UP])])
 round_door = obj(
     "round_door", "Round Door", "A little round wooden door with four rows of colored buttons.",
     316, 262, 200, 215, color="rgba(100, 150, 255, 0.2)", label="Door", state="locked", walk_to=(400, 532), interactions=[
@@ -175,14 +180,14 @@ round_door = obj(
         I("move", OPEN_LOCK_AFTER(SAY("I push and push. The door just giggles... no, that was me.", "round_door_3")),
           [DOOR_LOCKED]),
         # her call, then Grandpa's answer as his own line (round 12: his words were inside hers), then the lock
-        I("talk", SEQ(BEAT(ASK_GRANDPA), AFTER(ASK_GRANDPA, TREASURE),
+        I("talk", SEQ(BEAT(ASK_GRANDPA), AFTER(ASK_GRANDPA, GRANDPA_CLUE),
                       AFTER(TREASURE, IF([DOOR_LOCKED], [OPEN_LOCK])), in_view=True), [DOOR_LOCKED]),
-        I("talk", SAY("\"Thank you, door!\" It creaks. I think that means you're welcome.")),
+        I("talk", [SAY("\"Thank you, door!\" Creeeak. You're welcome, Tilly."), SOUND("audio/door_creak.mp3")]),
         U("little_key", SAY("This door wants buttons, not keys. My star key is looking for a star... like the one on "
                             "the toy chest!")),
         U("magnet_on_string", SAY("Clonk! The magnet bumps the brass knob and swings back. Doors don't bite on fishing "
                                   "rods.")),
-        U("magnet", SAY("Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!")),
+        U("magnet", SAY("Tunk! It sticks to the door's big ring. But the door wants buttons pressed, not magnets!")),
         U("yoyo", SAY("Walk the dog, right up to the door! It doesn't open for yo-yo tricks.")),
         # the drawing held up to the lock (the lock shows it as its reference picture whenever she has it)
         U("grandpas_drawing", [SAY("Grandpa's balloons, right next to his buttons. Now I can copy the colors!"),
@@ -211,7 +216,7 @@ toy_shelf = obj(
         U("yoyo", [SAY("I take the magnet. It tries to grab my hair clip!", "toy_shelf_1"), *TAKE_MAGNET],
             [ST("toy_shelf", "has_magnet")]),
         # the magnet tried on the metal things in the room (round 11): each answers
-        U("magnet", SAY("The tin soldiers wobble toward my magnet! Ten-hut! But they're not a key.")),
+        U("magnet", SAY("The tin soldiers wobble toward my magnet. Stay, soldiers! You have a shelf to guard.")),
         U("magnet_on_string", SAY("One soldier leans right over to look at my fishing rod. Careful, you'll fall off!")),
         U("little_key", SAY("The soldiers don't have a keyhole. But this key has a star on it... just like my toy "
                             "chest!")),
@@ -322,7 +327,7 @@ toy_chest = obj(
         U("magnet", SAY("Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut."),
             [ST("toy_chest", "locked")]),
         U("yoyo", SAY("My yo-yo can't open a lock. It can only go up and down.")),
-        U("grandpas_drawing", SAY("Back in the lid? No way! I need it for the door.")),
+        U("grandpas_drawing", SAY("Put it back in the chest? Grandpa hid it so I'd find it, not so I'd hide it again.")),
     ])
 
 biscuit_cat = obj(
@@ -337,11 +342,15 @@ biscuit_cat = obj(
         I("hand", SEQ(BEAT(SAY("I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
                                "biscuit_cat_2"), play_pose("tilly_pet", PET_S), GIGGLE("pet")),
                       BEAT(SOUND("audio/sfx/purr.mp3"), at_voice=MARK("biscuit_cat_2", "Purr")))),
-        I("talk", SAY("\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.", "biscuit_cat_3")),
-        U("yoyo", SAY("Dangle, dangle... a paw bats the yo-yo twice. Then she goes back to her nap. Busy cat.")),
-        U("magnet_on_string", SAY("Biscuit's nose twitches at the magnet. One sniff... and back to sleep. Rude!")),
+        # round 14: her line has Biscuit answer, and the loaf answered nothing; she opens her eyes at "yawn" (no yawn
+        # frames yet: an owner ask)
+        I("talk", [SAY("\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.", "biscuit_cat_3"),
+                   *BISCUIT_PEEKS(2.0)]),
+        U("yoyo", [SAY("Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat."),
+                   *BISCUIT_PEEKS(0.6)]),
+        U("magnet_on_string", SAY("I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!")),
         U("magnet", SAY("Biscuit sniffs the magnet. It doesn't stick to cats. Good!")),
-        U("little_key", SAY("\"Is this your key, Biscuit?\" She sniffs it and closes her eyes. Not hers.")),
+        U("little_key", SAY("\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then.")),
         U("grandpas_drawing", [SAY("Look, Biscuit, balloons! She likes the red one best. Probably."),
                                  GIGGLE("biscuit_drawing")]),
         # (the room's move fallback names the thing: "the biscuit the cat" reads wrong, so she has her own)
@@ -353,7 +362,7 @@ round_window = obj(
     758, 58, 150, 190, color="rgba(180, 210, 255, 0.25)", label="Window", interactions=[
         I("look", SAY("Raindrops are racing down the glass. The left one is winning!", "round_window_1")),
         I("hand", SAY("It's stuck shut. Good. It's very wet out there.")),
-        I("talk", SAY("\"Rain, rain, go away.\" It doesn't listen either.")),
+        I("talk", SAY("\"Rain, rain, go away, come again another day!\" ...It isn't going. Rain doesn't know that song.")),
         U("little_key", SAY("Now it's a raindrop key! It sparkles against the glass. Still not a window key.")),
         U("magnet", SAY("The window frame is wood. My magnet just slides right off.")),
         U("yoyo", SAY("Yo-yo, window, rain... that sounds like a song, not a plan.")),
@@ -394,26 +403,26 @@ lantern = obj(
     "lantern", "Hanging Lantern", "An old oil lantern hanging from the rafters.",
     370, 22, 76, 150, color="rgba(255, 200, 100, 0.25)", label="Lantern", interactions=[
         I("look", SAY("Grandpa's old lantern. It makes the whole attic glow like honey.")),
-        I("hand", SAY("It's way up high. Grandpa says lanterns are for looking at, not for touching.")),
-        I("talk", SAY("\"Thank you for the light, lantern.\" It flickers. I think that's a yes.")),
-        U("magnet", SAY("Up on my tiptoes, magnet high... The lantern is metal, but it's way too far up!")),
+        I("hand", SAY("Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it.")),
+        I("talk", SAY("\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days.")),
+        U("magnet", SAY("Up on my tiptoes, magnet high... The lantern is metal, but my arm isn't long enough!")),
         U("magnet_on_string", SAY("Fishing for lanterns? Then I imagine Grandpa's face. Nope!")),
         U("little_key", LIGHT_KEY), U("yoyo", LIGHT_YOYO), U("grandpas_drawing", LIGHT_DRAWING),
     ])
 
 wall_lamp = obj(
-    "wall_lamp", "Little Brass Lamp", "A shiny little brass lamp on the wall.",
+    "wall_lamp", "Little Brass Lamp", "A shiny little brass lamp on the beam over the door.",
     454, 122, 56, 74, color="rgba(255, 220, 130, 0.25)", label="Lamp", interactions=[
-        I("look", SAY("A shiny little brass lamp. It's already on, so the attic stays cosy.")),
-        I("hand", SAY("I can't reach it. It's up on the wall, keeping watch.")),
-        I("talk", SAY("\"Hi, little lamp.\" It just keeps glowing.")),
-        U("magnet", SAY("A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key.")),
+        I("look", SAY("A little brass lamp on the beam over the door. Grandpa shines it with his hanky.")),
+        I("hand", SAY("It's up on the beam over the door. Only Grandpa can reach that.")),
+        I("talk", SAY("\"Hi, little lamp.\" No answer. Lamps are shy.")),
+        U("magnet", SAY("Magnet up, arm up, tiptoes up... and the lamp is still a whole Grandpa too high.")),
         # round 13: its own answers, not the lantern's word for word (the lantern keeps the recorded ones)
         U("magnet_on_string", SAY("Ting! The magnet taps the lamp. It goes on being a lamp.")),
-        U("little_key", SAY("The little lamp makes my key shine gold. Pretty! But there's nothing on the wall to "
+        U("little_key", SAY("The little lamp makes my key shine gold. Pretty! But there's nothing up there to "
                             "unlock.")),
         U("yoyo", SAY("The lamp is right over the door. One wobbly yo-yo and... no. Not today, yo-yo.")),
-        U("grandpas_drawing", SAY("The little lamp makes Grandpa's balloons glow gold. Four of them, all in a row!")),
+        U("grandpas_drawing", SAY("In the lamplight the yellow balloon almost disappears. I'd better remember it's there!")),
     ])
 
 # The art over the attic painting. The painting has no magnet, yo-yo, key glint or open door: each is a sprite here,
@@ -510,7 +519,7 @@ balloon_drawing = obj(
                       AFTER(UNPIN, SF("drawing_taken")), in_view=False)),
         I("talk", [SAY("I count the balloons out loud. One, two, three, four! Four balloons, four buttons!",
                         "balloon_drawing_2"), *SEEN_DRAWING]),
-        U("grandpas_drawing", SAY("Pin it back in the lid? No way! I need it for the door.")),
+        U("grandpas_drawing", SAY("Pin it back? Nuh-uh. This drawing is coming to the door with me.")),
     ])
 
 teddy_bear = obj(
@@ -530,7 +539,7 @@ toy_boat = obj(
         I("look", SAY("A little sailboat. Its sail has red and white stripes, like a candy cane.", "boat_look")),
         I("hand", SAY("I sail it across the chest. Whoosh! It lands safely on a sock.", "boat_hand")),
         I("talk", SAY("\"Ahoy, captain!\" The captain is a sock. The sock says nothing.", "boat_talk")),
-        U("grandpas_drawing", SAY("Balloons on a boat! Full sail! ...Okay, back in my Items it goes.")),
+        U("grandpas_drawing", SAY("I hold the drawing up like a sail. Full speed ahead, captain! To the round door!")),
     ])
 
 # The order of the objects list is the order of the file (hotspots, then close-up things, then the art).
@@ -844,7 +853,7 @@ setting = {
         "move": ["I can't walk through the {object}, silly! The way out is the round door.",
                  "That's not a door. The door is the round one!"],
         "use_item": ["Hmm. My {item} doesn't do anything there.", "I try my {item}. Nope! That's not what it's for.",
-                     "Silly me. My {item} isn't for that."],
+                     "My {item} and that? They don't go together."],
         "empty": {   # clicks on nothing
             "look": ["Nothing special there. Just attic. And some dust bunnies.", "Nothing there. Just the rain going pitter-patter.",
                      "I look and look. Nope, nothing."],
@@ -895,7 +904,7 @@ ROUTE_DRAWING = ROUTE_KEY + [{"do": "interact", "obj": "toy_chest", "verb": "use
                              {"do": "back"}]
 PASSWORDS = [
     ("key", "I fished the little key out of the crack!", "PEPPER", ROUTE_KEY, [F("key_caught")]),
-    ("drawing", "The chest is open, and Grandpa's drawing is in my pocket!", "BISCUIT", ROUTE_DRAWING,
+    ("drawing", "The chest is open, and Grandpa's drawing is in my Items!", "BISCUIT", ROUTE_DRAWING,
      [F("drawing_taken")]),
 ]
 

@@ -6,16 +6,18 @@ Everything below needs a person: voices and pictures. Each step has its pictures
 
 ## 1. Let us hear Grandpa
 
-Grandpa is the heart of the story, but the player never hears him: his three lines (the clue at the door, the CLINK, the open door) are silent text.
+Grandpa is the heart of the story, but the player never hears him: his five lines (the clue at the door, which follows the game: the chest, the lid, the balloons; the CLINK; the open door) are silent text.
 
-**3 lines, one take each. Prompt:**
+**5 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a soft chuckle, slightly muffled as if calling up a staircase from the kitchen below. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
 
 1. [calling up the stairs, playful] Every good puzzle has a treasure chest, Tilly!
-2. [calling up, a little teasing chuckle] Did I hear something go clink up there? Getting warmer!
-3. [delighted, a little chuckle, calling up] That's my puzzle-solver! The cocoa's on the stove!
+2. [calling up the stairs, a knowing hint] Did you look inside my chest? Look up, Tilly, not down!
+3. [calling up, warm, encouraging] Read my balloons like a book, Tilly. Left to right!
+4. [calling up, a little teasing chuckle] Did I hear something go clink up there? Getting warmer!
+5. [delighted, a little chuckle, calling up] That's my puzzle-solver! The cocoa's on the stove!
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -26,6 +28,16 @@ ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a
   "take": "audio/voice/source/grandpa/grandpa_treasure.mp3",
   "clip": "grandpa_treasure",
   "text": "Every good puzzle has a treasure chest, Tilly!"
+ },
+ {
+  "take": "audio/voice/source/grandpa/grandpa_look_up.mp3",
+  "clip": "grandpa_look_up",
+  "text": "Did you look inside my chest? Look up, Tilly, not down!"
+ },
+ {
+  "take": "audio/voice/source/grandpa/grandpa_like_a_book.mp3",
+  "clip": "grandpa_like_a_book",
+  "text": "Read my balloons like a book, Tilly. Left to right!"
  },
  {
   "take": "audio/voice/source/grandpa/grandpa_warmer.mp3",
@@ -40,7 +52,7 @@ ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a
 ]
 ```
 
-**Then:** Drop the three takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).
+**Then:** Drop the five takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).
 
 ## 2. A half-open lid frame for the chest opening
 
@@ -86,16 +98,16 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 11. [proud, giggly] A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once.
 12. [reading slowly, then touched and happy] I turn the drawing over. There's writing on the back! "For my best puzzle-solver. The cocoa's warm. Love, Grandpa." ...He knew I'd do it!
 13. [calling up into the air] Grandpa! Is there a clue?
-14. [polite, then amused] "Thank you, door!" It creaks. I think that means you're welcome.
+14. [polite, then a creaky door voice, giggly] "Thank you, door!" Creeeak. You're welcome, Tilly.
 15. [thoughtful] This door wants buttons, not keys. My star key is looking for a star... like the one on the toy chest!
 16. [matter-of-fact] Clonk! The magnet bumps the brass knob and swings back. Doors don't bite on fishing rods.
-17. [playful] Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!
+17. [playful] Tunk! It sticks to the door's big ring. But the door wants buttons pressed, not magnets!
 18. [playful] Walk the dog, right up to the door! It doesn't open for yo-yo tricks.
 19. [excited] Grandpa's balloons, right next to his buttons. Now I can copy the colors!
 20. [excited] Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!
 21. [playful, mock serious] Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers.
 22. [mock serious, then giggly] "At ease, soldiers." They look very relieved.
-23. [delighted] The tin soldiers wobble toward my magnet! Ten-hut! But they're not a key.
+23. [bossy, mock serious] The tin soldiers wobble toward my magnet. Stay, soldiers! You have a shelf to guard.
 24. [playful] One soldier leans right over to look at my fishing rod. Careful, you'll fall off!
 25. [fond] Pepper, the rocking horse. She's the fastest horse that never goes anywhere.
 26. [giggly, then thinking] Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!
@@ -113,15 +125,15 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 38. [thoughtful] The magnet sticks to the lock. Sticking isn't the same as opening.
 39. [matter-of-fact] Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut.
 40. [matter-of-fact] My yo-yo can't open a lock. It can only go up and down.
-41. [firm] Back in the lid? No way! I need it for the door.
-42. [amused] Dangle, dangle... a paw bats the yo-yo twice. Then she goes back to her nap. Busy cat.
-43. [amused] Biscuit's nose twitches at the magnet. One sniff... and back to sleep. Rude!
+41. [matter-of-fact] Put it back in the chest? Grandpa hid it so I'd find it, not so I'd hide it again.
+42. [amused] Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat.
+43. [amused] I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!
 44. [relieved] Biscuit sniffs the magnet. It doesn't stick to cats. Good!
-45. [gentle] "Is this your key, Biscuit?" She sniffs it and closes her eyes. Not hers.
+45. [gentle] "Is this your key, Biscuit?" Not one whisker moves. Not hers, then.
 46. [fond] Look, Biscuit, balloons! She likes the red one best. Probably.
 47. [giggling] I can't walk through Biscuit, silly! The way out is the round door.
 48. [matter-of-fact] It's stuck shut. Good. It's very wet out there.
-49. [sing-song, then a little sigh] "Rain, rain, go away." It doesn't listen either.
+49. [sing-song, then disappointed] "Rain, rain, go away, come again another day!" ...It isn't going. Rain doesn't know that song.
 50. [matter-of-fact] Now it's a raindrop key! It sparkles against the glass. Still not a window key.
 51. [matter-of-fact] The window frame is wood. My magnet just slides right off.
 52. [serious, quoting a rule] Yo-yo, window, rain... that sounds like a song, not a plan.
@@ -134,21 +146,21 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 59. [playful] Up, down, up, down, right off the armrest! Fun, but no clue.
 60. [excited] Grandpa will want to see this! But first, his door.
 61. [wondering] Grandpa's old lantern. It makes the whole attic glow like honey.
-62. [quoting a rule] It's way up high. Grandpa says lanterns are for looking at, not for touching.
-63. [gentle] "Thank you for the light, lantern." It flickers. I think that's a yes.
-64. [straining, reaching up] Up on my tiptoes, magnet high... The lantern is metal, but it's way too far up!
+62. [quoting a rule] Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it.
+63. [polite, then proud] "Thank you for the light, lantern." It came from Grandpa's grandma's farm. It's seen a LOT of rainy days.
+64. [straining, reaching up] Up on my tiptoes, magnet high... The lantern is metal, but my arm isn't long enough!
 65. [mischievous, then catching herself] Fishing for lanterns? Then I imagine Grandpa's face. Nope!
-66. [pleased] A shiny little brass lamp. It's already on, so the attic stays cosy.
-67. [matter-of-fact] I can't reach it. It's up on the wall, keeping watch.
-68. [friendly] "Hi, little lamp." It just keeps glowing.
-69. [thoughtful] A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key.
+66. [pleased] A little brass lamp on the beam over the door. Grandpa shines it with his hanky.
+67. [matter-of-fact] It's up on the beam over the door. Only Grandpa can reach that.
+68. [friendly] "Hi, little lamp." No answer. Lamps are shy.
+69. [straining, then giggly] Magnet up, arm up, tiptoes up... and the lamp is still a whole Grandpa too high.
 70. [giggly] Ting! The magnet taps the lamp. It goes on being a lamp.
-71. [admiring, then matter-of-fact] The little lamp makes my key shine gold. Pretty! But there's nothing on the wall to unlock.
+71. [admiring, then matter-of-fact] The little lamp makes my key shine gold. Pretty! But there's nothing up there to unlock.
 72. [tempted, then sensible] The lamp is right over the door. One wobbly yo-yo and... no. Not today, yo-yo.
-73. [delighted] The little lamp makes Grandpa's balloons glow gold. Four of them, all in a row!
-74. [firm] Pin it back in the lid? No way! I need it for the door.
+73. [noticing, a little worried] In the lamplight the yellow balloon almost disappears. I'd better remember it's there!
+74. [firm] Pin it back? Nuh-uh. This drawing is coming to the door with me.
 75. [proud] Look, Mr. Buttons, Grandpa's balloons! His button eye looks very impressed.
-76. [excited, then matter-of-fact] Balloons on a boat! Full sail! ...Okay, back in my Items it goes.
+76. [adventurous] I hold the drawing up like a sail. Full speed ahead, captain! To the round door!
 77. [thinking it through, trailing off] Hmm... Grandpa's balloons, left to right. The first one is...
 ```
 
@@ -222,9 +234,9 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "Grandpa! Is there a clue?"
  },
  {
-  "take": "audio/voice/source/r12/thank_you_door_it.mp3",
-  "clip": "thank_you_door_it",
-  "text": "\"Thank you, door!\" It creaks. I think that means you're welcome."
+  "take": "audio/voice/source/r12/thank_you_door_creeeak.mp3",
+  "clip": "thank_you_door_creeeak",
+  "text": "\"Thank you, door!\" Creeeak. You're welcome, Tilly."
  },
  {
   "take": "audio/voice/source/r12/this_door_wants_buttons.mp3",
@@ -237,9 +249,9 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "Clonk! The magnet bumps the brass knob and swings back. Doors don't bite on fishing rods."
  },
  {
-  "take": "audio/voice/source/r12/clink_it_sticks_to.mp3",
-  "clip": "clink_it_sticks_to",
-  "text": "Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!"
+  "take": "audio/voice/source/r12/tunk_it_sticks_to.mp3",
+  "clip": "tunk_it_sticks_to",
+  "text": "Tunk! It sticks to the door's big ring. But the door wants buttons pressed, not magnets!"
  },
  {
   "take": "audio/voice/source/r12/walk_the_dog_right.mp3",
@@ -269,7 +281,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
  {
   "take": "audio/voice/source/r12/the_tin_soldiers_wobble.mp3",
   "clip": "the_tin_soldiers_wobble",
-  "text": "The tin soldiers wobble toward my magnet! Ten-hut! But they're not a key."
+  "text": "The tin soldiers wobble toward my magnet. Stay, soldiers! You have a shelf to guard."
  },
  {
   "take": "audio/voice/source/r12/one_soldier_leans_right.mp3",
@@ -357,19 +369,19 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "My yo-yo can't open a lock. It can only go up and down."
  },
  {
-  "take": "audio/voice/source/r12/back_in_the_lid.mp3",
-  "clip": "back_in_the_lid",
-  "text": "Back in the lid? No way! I need it for the door."
+  "take": "audio/voice/source/r12/put_it_back_in.mp3",
+  "clip": "put_it_back_in",
+  "text": "Put it back in the chest? Grandpa hid it so I'd find it, not so I'd hide it again."
  },
  {
-  "take": "audio/voice/source/r12/dangle_dangle_a_paw.mp3",
-  "clip": "dangle_dangle_a_paw",
-  "text": "Dangle, dangle... a paw bats the yo-yo twice. Then she goes back to her nap. Busy cat."
+  "take": "audio/voice/source/r12/dangle_dangle_biscuit_opens.mp3",
+  "clip": "dangle_dangle_biscuit_opens",
+  "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat."
  },
  {
-  "take": "audio/voice/source/r12/biscuit_s_nose_twitches.mp3",
-  "clip": "biscuit_s_nose_twitches",
-  "text": "Biscuit's nose twitches at the magnet. One sniff... and back to sleep. Rude!"
+  "take": "audio/voice/source/r12/i_dangle_the_magnet.mp3",
+  "clip": "i_dangle_the_magnet",
+  "text": "I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!"
  },
  {
   "take": "audio/voice/source/r12/biscuit_sniffs_the_magnet.mp3",
@@ -379,7 +391,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
  {
   "take": "audio/voice/source/r12/is_this_your_key.mp3",
   "clip": "is_this_your_key",
-  "text": "\"Is this your key, Biscuit?\" She sniffs it and closes her eyes. Not hers."
+  "text": "\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then."
  },
  {
   "take": "audio/voice/source/r12/look_biscuit_balloons_she.mp3",
@@ -399,7 +411,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
  {
   "take": "audio/voice/source/r12/rain_rain_go_away.mp3",
   "clip": "rain_rain_go_away",
-  "text": "\"Rain, rain, go away.\" It doesn't listen either."
+  "text": "\"Rain, rain, go away, come again another day!\" ...It isn't going. Rain doesn't know that song."
  },
  {
   "take": "audio/voice/source/r12/now_it_s_a.mp3",
@@ -462,19 +474,19 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "Grandpa's old lantern. It makes the whole attic glow like honey."
  },
  {
-  "take": "audio/voice/source/r12/it_s_way_up.mp3",
-  "clip": "it_s_way_up",
-  "text": "It's way up high. Grandpa says lanterns are for looking at, not for touching."
+  "take": "audio/voice/source/r12/even_on_my_tiptoes.mp3",
+  "clip": "even_on_my_tiptoes",
+  "text": "Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it."
  },
  {
   "take": "audio/voice/source/r12/thank_you_for_the.mp3",
   "clip": "thank_you_for_the",
-  "text": "\"Thank you for the light, lantern.\" It flickers. I think that's a yes."
+  "text": "\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days."
  },
  {
   "take": "audio/voice/source/r12/up_on_my_tiptoes.mp3",
   "clip": "up_on_my_tiptoes",
-  "text": "Up on my tiptoes, magnet high... The lantern is metal, but it's way too far up!"
+  "text": "Up on my tiptoes, magnet high... The lantern is metal, but my arm isn't long enough!"
  },
  {
   "take": "audio/voice/source/r12/fishing_for_lanterns_then.mp3",
@@ -482,24 +494,24 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "Fishing for lanterns? Then I imagine Grandpa's face. Nope!"
  },
  {
-  "take": "audio/voice/source/r12/a_shiny_little_brass.mp3",
-  "clip": "a_shiny_little_brass",
-  "text": "A shiny little brass lamp. It's already on, so the attic stays cosy."
+  "take": "audio/voice/source/r12/a_little_brass_lamp.mp3",
+  "clip": "a_little_brass_lamp",
+  "text": "A little brass lamp on the beam over the door. Grandpa shines it with his hanky."
  },
  {
-  "take": "audio/voice/source/r12/i_can_t_reach.mp3",
-  "clip": "i_can_t_reach",
-  "text": "I can't reach it. It's up on the wall, keeping watch."
+  "take": "audio/voice/source/r12/it_s_up_on.mp3",
+  "clip": "it_s_up_on",
+  "text": "It's up on the beam over the door. Only Grandpa can reach that."
  },
  {
-  "take": "audio/voice/source/r12/hi_little_lamp_it.mp3",
-  "clip": "hi_little_lamp_it",
-  "text": "\"Hi, little lamp.\" It just keeps glowing."
+  "take": "audio/voice/source/r12/hi_little_lamp_no.mp3",
+  "clip": "hi_little_lamp_no",
+  "text": "\"Hi, little lamp.\" No answer. Lamps are shy."
  },
  {
-  "take": "audio/voice/source/r12/a_shiny_brass_lamp.mp3",
-  "clip": "a_shiny_brass_lamp",
-  "text": "A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key."
+  "take": "audio/voice/source/r12/magnet_up_arm_up.mp3",
+  "clip": "magnet_up_arm_up",
+  "text": "Magnet up, arm up, tiptoes up... and the lamp is still a whole Grandpa too high."
  },
  {
   "take": "audio/voice/source/r12/ting_the_magnet_taps.mp3",
@@ -509,7 +521,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
  {
   "take": "audio/voice/source/r12/the_little_lamp_makes.mp3",
   "clip": "the_little_lamp_makes",
-  "text": "The little lamp makes my key shine gold. Pretty! But there's nothing on the wall to unlock."
+  "text": "The little lamp makes my key shine gold. Pretty! But there's nothing up there to unlock."
  },
  {
   "take": "audio/voice/source/r12/the_lamp_is_right.mp3",
@@ -517,14 +529,14 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "The lamp is right over the door. One wobbly yo-yo and... no. Not today, yo-yo."
  },
  {
-  "take": "audio/voice/source/r12/the_little_lamp_makes_2.mp3",
-  "clip": "the_little_lamp_makes_2",
-  "text": "The little lamp makes Grandpa's balloons glow gold. Four of them, all in a row!"
+  "take": "audio/voice/source/r12/in_the_lamplight_the.mp3",
+  "clip": "in_the_lamplight_the",
+  "text": "In the lamplight the yellow balloon almost disappears. I'd better remember it's there!"
  },
  {
-  "take": "audio/voice/source/r12/pin_it_back_in.mp3",
-  "clip": "pin_it_back_in",
-  "text": "Pin it back in the lid? No way! I need it for the door."
+  "take": "audio/voice/source/r12/pin_it_back_nuh.mp3",
+  "clip": "pin_it_back_nuh",
+  "text": "Pin it back? Nuh-uh. This drawing is coming to the door with me."
  },
  {
   "take": "audio/voice/source/r12/look_mr_buttons_grandpa.mp3",
@@ -532,9 +544,9 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "Look, Mr. Buttons, Grandpa's balloons! His button eye looks very impressed."
  },
  {
-  "take": "audio/voice/source/r12/balloons_on_a_boat.mp3",
-  "clip": "balloons_on_a_boat",
-  "text": "Balloons on a boat! Full sail! ...Okay, back in my Items it goes."
+  "take": "audio/voice/source/r12/i_hold_the_drawing.mp3",
+  "clip": "i_hold_the_drawing",
+  "text": "I hold the drawing up like a sail. Full speed ahead, captain! To the round door!"
  },
  {
   "take": "audio/voice/source/r12/hmm_grandpa_s_balloons.mp3",

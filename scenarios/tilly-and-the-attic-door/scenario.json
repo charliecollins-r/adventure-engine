@@ -109,7 +109,7 @@
       "use_item": [
         "Hmm. My {item} doesn't do anything there.",
         "I try my {item}. Nope! That's not what it's for.",
-        "Silly me. My {item} isn't for that."
+        "My {item} and that? They don't go together."
       ],
       "empty": {
         "look": [
@@ -274,7 +274,7 @@
       },
       {
         "id": "drawing",
-        "title": "The chest is open, and Grandpa's drawing is in my pocket!",
+        "title": "The chest is open, and Grandpa's drawing is in my Items!",
         "code": "BISCUIT",
         "effects": [
           {
@@ -1466,9 +1466,47 @@
                   "wait": 3.4,
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "Every good puzzle has a treasure chest, Tilly!",
-                      "speaker": "Grandpa"
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "object_state",
+                          "object": "toy_chest",
+                          "state": "locked"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "Every good puzzle has a treasure chest, Tilly!",
+                          "speaker": "Grandpa"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "drawing_seen",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Read my balloons like a book, Tilly. Left to right!",
+                              "speaker": "Grandpa"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "message",
+                              "text": "Did you look inside my chest? Look up, Tilly, not down!",
+                              "speaker": "Grandpa"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -1504,7 +1542,11 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Thank you, door!\" It creaks. I think that means you're welcome."
+              "text": "\"Thank you, door!\" Creeeak. You're welcome, Tilly."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/door_creak.mp3"
             }
           ]
         },
@@ -1537,7 +1579,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!"
+              "text": "Tunk! It sticks to the door's big ring. But the door wants buttons pressed, not magnets!"
             }
           ]
         },
@@ -1783,7 +1825,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The tin soldiers wobble toward my magnet! Ten-hut! But they're not a key."
+              "text": "The tin soldiers wobble toward my magnet. Stay, soldiers! You have a shelf to guard."
             }
           ]
         },
@@ -2658,7 +2700,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Back in the lid? No way! I need it for the door."
+              "text": "Put it back in the chest? Grandpa hid it so I'd find it, not so I'd hide it again."
             }
           ]
         }
@@ -2765,6 +2807,25 @@
               "type": "message",
               "text": "\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.",
               "voice": "audio/voice/biscuit_cat_3.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.0,
+              "effects": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "biscuit_peek",
+                      "seconds": 3.0
+                    }
+                  ],
+                  "instead_of": [
+                    "biscuit_loaf"
+                  ],
+                  "hide_player": false
+                }
+              ]
             }
           ]
         },
@@ -2775,7 +2836,26 @@
           "then": [
             {
               "type": "message",
-              "text": "Dangle, dangle... a paw bats the yo-yo twice. Then she goes back to her nap. Busy cat."
+              "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat."
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.6,
+              "effects": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "biscuit_peek",
+                      "seconds": 3.0
+                    }
+                  ],
+                  "instead_of": [
+                    "biscuit_loaf"
+                  ],
+                  "hide_player": false
+                }
+              ]
             }
           ]
         },
@@ -2786,7 +2866,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Biscuit's nose twitches at the magnet. One sniff... and back to sleep. Rude!"
+              "text": "I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!"
             }
           ]
         },
@@ -2808,7 +2888,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Is this your key, Biscuit?\" She sniffs it and closes her eyes. Not hers."
+              "text": "\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then."
             }
           ]
         },
@@ -2908,7 +2988,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Rain, rain, go away.\" It doesn't listen either."
+              "text": "\"Rain, rain, go away, come again another day!\" ...It isn't going. Rain doesn't know that song."
             }
           ]
         },
@@ -3179,7 +3259,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's way up high. Grandpa says lanterns are for looking at, not for touching."
+              "text": "Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it."
             }
           ]
         },
@@ -3189,7 +3269,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Thank you for the light, lantern.\" It flickers. I think that's a yes."
+              "text": "\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days."
             }
           ]
         },
@@ -3200,7 +3280,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Up on my tiptoes, magnet high... The lantern is metal, but it's way too far up!"
+              "text": "Up on my tiptoes, magnet high... The lantern is metal, but my arm isn't long enough!"
             }
           ]
         },
@@ -3256,7 +3336,7 @@
     {
       "id": "wall_lamp",
       "name": "Little Brass Lamp",
-      "description": "A shiny little brass lamp on the wall.",
+      "description": "A shiny little brass lamp on the beam over the door.",
       "position": {
         "x": 454,
         "y": 122
@@ -3278,7 +3358,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A shiny little brass lamp. It's already on, so the attic stays cosy."
+              "text": "A little brass lamp on the beam over the door. Grandpa shines it with his hanky."
             }
           ]
         },
@@ -3288,7 +3368,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't reach it. It's up on the wall, keeping watch."
+              "text": "It's up on the beam over the door. Only Grandpa can reach that."
             }
           ]
         },
@@ -3298,7 +3378,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hi, little lamp.\" It just keeps glowing."
+              "text": "\"Hi, little lamp.\" No answer. Lamps are shy."
             }
           ]
         },
@@ -3309,7 +3389,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key."
+              "text": "Magnet up, arm up, tiptoes up... and the lamp is still a whole Grandpa too high."
             }
           ]
         },
@@ -3331,7 +3411,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The little lamp makes my key shine gold. Pretty! But there's nothing on the wall to unlock."
+              "text": "The little lamp makes my key shine gold. Pretty! But there's nothing up there to unlock."
             }
           ]
         },
@@ -3353,7 +3433,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The little lamp makes Grandpa's balloons glow gold. Four of them, all in a row!"
+              "text": "In the lamplight the yellow balloon almost disappears. I'd better remember it's there!"
             }
           ]
         }
@@ -3628,7 +3708,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Pin it back in the lid? No way! I need it for the door."
+              "text": "Pin it back? Nuh-uh. This drawing is coming to the door with me."
             }
           ]
         }
@@ -3790,7 +3870,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Balloons on a boat! Full sail! ...Okay, back in my Items it goes."
+              "text": "I hold the drawing up like a sail. Full speed ahead, captain! To the round door!"
             }
           ]
         }
