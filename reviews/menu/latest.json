@@ -3,17 +3,17 @@
   "title": "Menu and splash screen",
   "kind": "component",
   "date": "2026-12-10",
-  "commit": "6d00ad8",
-  "round": 5,
+  "commit": "0489c03",
+  "round": 6,
   "status": "red",
-  "average": 8.53,
+  "average": 8.67,
   "panel_note": "Played by one reviewer agent taking the seven personas in turn, strictly and separately, from the same material (no sub-agent tool in this session).",
   "material": "Playwright screenshots at 1920x1080, 1366x768 and 390x844 (splash at 0.3-6 s, doors and hovers, the grid, every About panel, the Code screen, the three Build tabs, the agent prompt dialog, three guides in the reader), a reduced-motion pass, twelve GalleryLife frames under ?galleryDemo, the text of every card and About panel, and tools/playthrough/menu.cjs (74/74).",
-  "why": "Round 5 (one reviewer playing the seven personas in turn; no sub-agent tool in this session): average 8.53, up from 8.41. Six of seven ready; nobody at 9. Fixed: the About panels in one honest voice (Tilly fully voiced; The Harvest; Blackmarsh filed with its agent), the phone menu fits one screen, the Tools column described, the gallery mask refitted. Left: Blackmarsh's About words (its agent) and the owner's gallery repaint.",
+  "why": "Round 6 (re-review of the personas Blackmarsh's About and the Build page touch; one reviewer playing each in turn): average 8.67, up from 8.53. Six of seven ready; nobody at 9. All three About panels now say what a person did in one voice (Tilly fully voiced), the phone menu fits one screen, the Build page's tools are described and its one-sentence game links its JSON. What stands between the menu and 9 is the owner's gallery repaint (and an upscale after it); for the Builder and AI Agent, a big idea: start a new adventure from the Build page (shared).",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.4,
+      "score": 8.6,
       "potential": 9.3,
       "ready": true,
       "verdict": "A front door with taste: the splash reveal, the two doors, cards that look like the same family. The About panels finally read like a maker talking, not a press release, at least on two of three. What keeps it under 9 is still the wall of generic fantasy paintings in the one picture everyone sees first.",
@@ -83,18 +83,29 @@
           "summary": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word.",
           "where": "scenarios/blackmarsh/scripts/build_scenario.py metadata (made_note, made_stats); routed: scratchpad/r15/shared-requests.md \"menu → blackmarsh\"",
           "fix": "Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "status": "open"
+          "status": "fixed"
         },
         {
           "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "gain": 0,
           "effort": "S",
           "needs_owner": false,
           "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
           "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "status": "fixed"
+        },
+        {
+          "title": "Fixed in round 6",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "status": "fixed",
+          "summary": "Blackmarsh's About panel rewritten (its agent, f2f6b32): \"By the numbers\", what the person did, no maker line repeated. The Build page links the one-sentence game's scenario.json and folder beside Play it (0489c03).",
+          "where": "scenarios/blackmarsh/scripts/build_scenario.py, ScenarioLoader.tsx",
+          "fix": "f2f6b32, 0489c03.",
+          "detail": ""
         }
       ]
     },
@@ -163,13 +174,13 @@
         },
         {
           "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "gain": 0,
           "effort": "S",
           "needs_owner": false,
           "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
           "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "status": "fixed"
         }
       ]
@@ -239,24 +250,35 @@
         },
         {
           "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "gain": 0,
           "effort": "S",
           "needs_owner": false,
           "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
           "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "status": "fixed"
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 8.7,
+      "score": 8.9,
       "potential": 9.3,
       "ready": true,
-      "verdict": "The Build page answers \"how\" in one screen: two honest ways in, a real game from one sentence beside its prompt, a capability map that lights up per kind of game, and now a Tools column that says what each tool is for. The About panels say who did what, which is what a builder wants to know.",
+      "verdict": "The Build page answers \"how\" in one screen: two honest ways in, a real game from one sentence beside its prompt, a capability map that lights up per kind of game, and now a Tools column that says what each tool is for. The About panels say who did what, which is what a builder wants to know. One click from the one-sentence game to its scenario.json is the proof a builder wants. What is left is a terminal step to start a new game.",
       "improvements": [
+        {
+          "title": "Big idea: start a new adventure from the Build page",
+          "gain": 0.2,
+          "effort": "L",
+          "needs_owner": false,
+          "status": "open",
+          "summary": "Everything on the Build page points outward (copy a prompt, open GitHub, open the editor). A builder who has the engine running still has to drop to a terminal for node tools/new-scenario.mjs to get a first playable room.",
+          "where": "ScenarioLoader.tsx Build page + a dev-server endpoint beside the editor's /__editor/walk-area save (vite.config.ts, shared)",
+          "fix": "A \"New adventure\" button under ?dev or the dev server that runs new-scenario.mjs with a title and opens the new one-room game, then the editor on it.",
+          "detail": "Shared request filed (menu: start a new adventure from the Build page)."
+        },
         {
           "title": "Blackmarsh's About panel: say what the person did",
           "detail": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word. Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
@@ -266,18 +288,29 @@
           "summary": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word.",
           "where": "scenarios/blackmarsh/scripts/build_scenario.py metadata (made_note, made_stats); routed: scratchpad/r15/shared-requests.md \"menu → blackmarsh\"",
           "fix": "Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "status": "open"
+          "status": "fixed"
         },
         {
           "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "gain": 0,
           "effort": "S",
           "needs_owner": false,
           "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
           "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "status": "fixed"
+        },
+        {
+          "title": "Fixed in round 6",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "status": "fixed",
+          "summary": "Blackmarsh's About panel rewritten (its agent, f2f6b32): \"By the numbers\", what the person did, no maker line repeated. The Build page links the one-sentence game's scenario.json and folder beside Play it (0489c03).",
+          "where": "scenarios/blackmarsh/scripts/build_scenario.py, ScenarioLoader.tsx",
+          "fix": "f2f6b32, 0489c03.",
+          "detail": ""
         }
       ]
     },
@@ -357,24 +390,35 @@
         },
         {
           "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "gain": 0,
           "effort": "S",
           "needs_owner": false,
           "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
           "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "status": "fixed"
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 8.6,
+      "score": 8.8,
       "potential": 9.3,
       "ready": true,
-      "verdict": "As the next builder's agent I would get far from this front door: the prompt has a first step for chat-only agents, the guides read in the app, the numbers are counted from the code, and the About panels now state what the human did, which is the honest model a new builder copies. Blackmarsh's panel still has the old wording and a stale voiced count.",
+      "verdict": "As the next builder's agent I would get far from this front door: the prompt has a first step for chat-only agents, the guides read in the app, the numbers are counted from the code, and the About panels now state what the human did, which is the honest model a new builder copies. All three About panels now say it the same way.",
       "improvements": [
+        {
+          "title": "Big idea: start a new adventure from the Build page",
+          "gain": 0.1,
+          "effort": "L",
+          "needs_owner": false,
+          "status": "open",
+          "summary": "Everything on the Build page points outward (copy a prompt, open GitHub, open the editor). A builder who has the engine running still has to drop to a terminal for node tools/new-scenario.mjs to get a first playable room.",
+          "where": "ScenarioLoader.tsx Build page + a dev-server endpoint beside the editor's /__editor/walk-area save (vite.config.ts, shared)",
+          "fix": "A \"New adventure\" button under ?dev or the dev server that runs new-scenario.mjs with a title and opens the new one-room game, then the editor on it.",
+          "detail": "Shared request filed (menu: start a new adventure from the Build page)."
+        },
         {
           "title": "Blackmarsh's About panel: say what the person did",
           "detail": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word. Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
@@ -384,27 +428,38 @@
           "summary": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word.",
           "where": "scenarios/blackmarsh/scripts/build_scenario.py metadata (made_note, made_stats); routed: scratchpad/r15/shared-requests.md \"menu → blackmarsh\"",
           "fix": "Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "status": "open"
+          "status": "fixed"
         },
         {
           "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "gain": 0,
           "effort": "S",
           "needs_owner": false,
           "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
           "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "status": "fixed"
+        },
+        {
+          "title": "Fixed in round 6",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "status": "fixed",
+          "summary": "Blackmarsh's About panel rewritten (its agent, f2f6b32): \"By the numbers\", what the person did, no maker line repeated. The Build page links the one-sentence game's scenario.json and folder beside Play it (0489c03).",
+          "where": "scenarios/blackmarsh/scripts/build_scenario.py, ScenarioLoader.tsx",
+          "fix": "f2f6b32, 0489c03.",
+          "detail": ""
         }
       ]
     },
     {
       "persona": "skeptic",
-      "score": 8.0,
+      "score": 8.4,
       "potential": 9.1,
       "ready": false,
-      "verdict": "Fewer tells than last time: no landing-page copy, the maker line once per card, About panels that say a person picked every picture and voice and played it through instead of bragging about two minutes. I still would not post it: the gallery is the most generic AI-fantasy picture possible (floating castle, galaxy dome, mushroom cottage) and it is the first thing anyone sees. Blackmarsh's About still leads with \"1 prompt from a person\".",
+      "verdict": "Fewer tells than last time: no landing-page copy, the maker line once per card, About panels that say a person picked every picture and voice and played it through instead of bragging about two minutes. I still would not post it: the gallery is the most generic AI-fantasy picture possible (floating castle, galaxy dome, mushroom cottage) and it is the first thing anyone sees.",
       "improvements": [
         {
           "title": "Hang our three games in the splash gallery",
@@ -471,7 +526,7 @@
           "summary": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word.",
           "where": "scenarios/blackmarsh/scripts/build_scenario.py metadata (made_note, made_stats); routed: scratchpad/r15/shared-requests.md \"menu → blackmarsh\"",
           "fix": "Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "status": "open"
+          "status": "fixed"
         },
         {
           "title": "The splash painting at twice the size",
@@ -486,28 +541,39 @@
         },
         {
           "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "gain": 0,
           "effort": "S",
           "needs_owner": false,
           "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
           "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest).",
+          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
           "status": "fixed"
+        },
+        {
+          "title": "Fixed in round 6",
+          "gain": 0,
+          "effort": "S",
+          "needs_owner": false,
+          "status": "fixed",
+          "summary": "Blackmarsh's About panel rewritten (its agent, f2f6b32): \"By the numbers\", what the person did, no maker line repeated. The Build page links the one-sentence game's scenario.json and folder beside Play it (0489c03).",
+          "where": "scenarios/blackmarsh/scripts/build_scenario.py, ScenarioLoader.tsx",
+          "fix": "f2f6b32, 0489c03.",
+          "detail": ""
         }
       ]
     }
   ],
   "next": [
-    "Blackmarsh's agent applies the filed About words (routed)",
     "Owner: hang our three games in the splash gallery (dashboard card menu-5-art_sound-gallery: five pictures, one prompt)",
-    "Owner: then the finished painting at twice the size (card menu-1-art_sound-13)"
+    "Owner: then the finished painting at twice the size (card menu-1-art_sound-13)",
+    "Shared (big idea): start a new adventure from the Build page"
   ],
   "owner_asks": [
     "Hang our three games in the splash gallery: Edit picture 1, a painting of a candle-lit picture gallery. Repaint ONLY the three areas that are solid magenta in picture 2 (picture 2 is picture 1 with those areas filled in); keep every other pixel of picture 1 exactly as it is: the carved wood, every gold frame and its shadow, the other paintings, the candles, the lanterns, the telescope, the books, the rug and the light. Each magenta area is the canvas inside one gold frame. Paint a new picture on each of those three canvases, filling the whole canvas up to the frame's inner edge, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish, the same soft light falling from the left), turned to the wall's perspective the way the old canvas was:\n- The tall frame high on the left wall: the attic of picture 3, recomposed for a tall canvas: the round wooden door in the middle of the back wall with the sloping roof beams above it, the blue toy chest with gold stars at the lower left, the dapple-grey rocking horse at the right, the brass lantern hanging from the beam, warm lamplight.\n- The tall arched frame high on the right wall: the scene of picture 4, recomposed for a tall arched canvas: the gold satellite with its white dish and blue solar panels and the small white shuttle beside it, above the curve of the blue Earth at night with its city lights, stars behind.\n- The frame low on the right wall: the prison cell of picture 5, painted in the gallery's gouache, NOT as pixel art, recomposed for a tall canvas: the green cinder-block walls with patches of bare grey, the steel bunk with a folded grey blanket, the steel toilet and sink, the riveted grey steel door with its narrow window, the caged lamp on the ceiling throwing a pool of yellow light on the concrete floor.\nNo people and no animals in the three new pictures. No text, no numbers or labels. Keep the picture the same size and shape as picture 1."
   ],
   "previous": {
-    "round": 4,
-    "average": 8.41
+    "round": 5,
+    "average": 8.53
   }
 }
