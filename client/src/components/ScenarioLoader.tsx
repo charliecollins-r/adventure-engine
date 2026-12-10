@@ -855,7 +855,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       if (promptOpen) { if (e.key === 'Escape') { e.preventDefault(); playUiSound('back'); setPromptOpen(false); } return; }   // the prompt dialog has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
       if (e.key === 'Escape' && section) { playUiSound('back'); setSection(null); return; }
-      if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'BUTTON') return;
+      if (e.key !== 'Enter' || /^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '')) return;   // Enter in a field submits its form
       // Enter opens the adventures; on that page, Enter plays the first card (the featured Showcase adventure)
       e.preventDefault();
       if (!section) { playUiSound('open'); openSection('community'); }
@@ -1097,6 +1097,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     </div>
                     <div style={styles.stepText}>With tools that catch mistakes as you go:</div>
                     {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: ACCENT.teal }}>✦</span> {t}</div>)}
+                    {import.meta.env.DEV && <NewAdventure />}
                     <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
                   </div>
                   <div style={{ ...styles.panel, ...accentPanel(ACCENT.gold), gap: '10px', containerType: 'inline-size' }}>
@@ -1169,3 +1170,88 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     </div>
   );
 }
+
+/** A scenario id from a title: "The Haunted Lighthouse" → "the-haunted-lighthouse" (the dev server's rule: 2-48 of a-z,
+ *  0-9 and hyphens, starting with a letter or digit). */
+export function slugify(title: string): string {
+  return title.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '');
+}
+const ID_RULE = /^[a-z0-9][a-z0-9-]{1,47}$/;
+
+/**
+ * "Start a new adventure" on the Build page, dev server only (`import.meta.env.DEV`; a production build has neither
+ * this nor the route): a title and an id, and Create posts them to the dev server's /__editor/new-scenario
+ * (client/vite.config.ts), which runs tools/new-scenario.mjs: a one-room adventure that already validates and can be
+ * won, in scenarios/<id>/ with its manifest entry. It answers with the Play and Editor links shown here.
+ */
+function NewAdventure() {
+  const [title, setTitle] = useState('');
+  const [id, setId] = useState('');
+  const [idTouched, setIdTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [made, setMade] = useState<{ id: string; play: string; editor: string; folder: string } | null>(null);
+  const shownId = idTouched ? id : slugify(title);
+  const idOk = ID_RULE.test(shownId);
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setError(null); setMade(null);
+    if (!title.trim()) { setError('Give it a title first.'); return; }
+    if (!idOk) { setError('The id is 2-48 of a-z, 0-9 and hyphens, starting with a letter or digit.'); return; }
+    setBusy(true);
+    try {
+      const r = await fetch('/__editor/new-scenario', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: shownId, title: title.trim() }) });
+      const body = await r.json().catch(() => ({}));
+      if (r.ok) { setMade(body); setTitle(''); setId(''); setIdTouched(false); }
+      else if (r.status === 409) setError(`There is already an adventure called "${shownId}" (scenarios/${shownId}/). Pick another id.`);
+      else if (r.status === 400) setError(`The dev server refused that: ${body.error ?? 'bad id or title'}.`);
+      else if (r.status === 404) setError('This server has no new-adventure route. Run the dev server (cd client && npm run dev).');
+      else setError(`It didn't work (${r.status}): ${body.error ?? r.statusText}`);
+    } catch (err) {
+      setError(`The dev server didn't answer: ${String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form data-new-adventure onSubmit={create} style={newStyles.box} aria-labelledby="new-adventure-head">
+      <div id="new-adventure-head" style={newStyles.head}>✦ Start a new adventure <span style={newStyles.dev}>dev server</span></div>
+      <div style={newStyles.row}>
+        <label style={newStyles.label}>Title
+          <input data-new-title style={newStyles.input} value={title} maxLength={80} placeholder="The Haunted Lighthouse" disabled={busy}
+            onChange={(e) => setTitle(e.target.value)} />
+        </label>
+        <label style={newStyles.label}>Id (its folder)
+          <input data-new-id style={{ ...newStyles.input, fontFamily: MONO, ...(shownId && !idOk ? { borderColor: '#ff6b6b' } : null) }} value={shownId} maxLength={48}
+            placeholder="the-haunted-lighthouse" disabled={busy} aria-invalid={!!shownId && !idOk} spellCheck={false}
+            onChange={(e) => { setIdTouched(true); setId(e.target.value.toLowerCase()); }} />
+        </label>
+        <button data-new-create type="submit" style={{ ...newStyles.create, ...(busy ? { opacity: 0.6, cursor: 'wait' } : null) }} disabled={busy}>{busy ? 'Creating…' : 'Create'}</button>
+      </div>
+      <div aria-live="polite">
+        {error && <div data-new-error role="alert" style={newStyles.error}>{error}</div>}
+        {made && (
+          <div data-new-made style={newStyles.made}>
+            <span>Made <code style={{ fontFamily: MONO }}>{made.folder}</code>: a one-room adventure that already validates and can be won.</span>
+            <span style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+              <a data-new-play data-doc-link style={styles.docLink} href={made.play}>▶ Play it →</a>
+              <a data-new-editor data-doc-link style={styles.docLink} href={made.editor} target="_blank" rel="noopener">Open it in the editor ↗</a>
+            </span>
+          </div>
+        )}
+      </div>
+    </form>
+  );
+}
+const newStyles: Record<string, CSSProperties> = {
+  box: { display: 'grid', gap: '8px', padding: '10px 12px', border: `1px dashed ${ACCENT.teal}88`, borderRadius: '6px', background: `${ACCENT.teal}0d` },
+  head: { color: ACCENT.teal, fontSize: '15px' },
+  dev: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1px', textTransform: 'uppercase', color: '#7d7058', border: '1px solid #7d705888', borderRadius: '3px', padding: '1px 5px', marginLeft: '6px', verticalAlign: 'middle' },
+  row: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'end' },
+  label: { display: 'grid', gap: '3px', flex: '1 1 150px', color: '#9a8c6c', fontSize: '12px' },
+  input: { background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(120,100,60,0.6)', borderRadius: '4px', color: '#e8dcc0', padding: '6px 8px', fontSize: '14px', minWidth: 0 },
+  create: { fontFamily: MONO, fontSize: '12px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '8px 14px', background: ACCENT.teal, color: '#0b1a18', border: 'none', borderRadius: '4px', cursor: 'pointer' },
+  error: { color: '#ffb4a0', fontSize: '13px', lineHeight: 1.4 },
+  made: { display: 'grid', gap: '4px', color: '#d8ccae', fontSize: '13px', lineHeight: 1.4 },
+};

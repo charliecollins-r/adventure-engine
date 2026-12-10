@@ -2099,6 +2099,11 @@ Without `--generated` you get just `scenario.json` and `design.md`, for editing 
 scenario somewhere else, so you can try it in a scratch folder first. The manifest is only changed if that folder has
 one. `--force` writes into an existing folder, overwriting its files.
 
+From the menu: with the dev server running (`cd client && npm run dev`), **Build your own → Two ways to build → Build it
+by hand → Start a new adventure** does the same without a terminal. Type a title (the id follows it, or type your
+own), press **Create**, and it answers with **Play it** and **Open it in the editor**. It makes the plain one-room
+scenario (no `--generated`); an id that already exists is refused. A built or packaged copy of the menu doesn't show it.
+
 | File | What it is |
 | --- | --- |
 | `scripts/build_scenario.py` | the generator, on advkit: grow the game here |

@@ -188,6 +188,19 @@ async function desktop(browser) {
   }
   await page.click('[data-build-tab="ways"]');
   await page.waitForTimeout(500);
+  // "Start a new adventure" (dev server only): the id follows the title; an id that exists gets a clear 409 line
+  if (await page.$('[data-new-adventure]')) {
+    await page.fill('[data-new-title]', 'Tilly and the Attic Door');
+    check(await page.$eval('[data-new-id]', (e) => e.value) === 'tilly-and-the-attic-door', 'Start a new adventure: the id follows the title');
+    await page.focus('[data-new-title]');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-new-error]', { timeout: 5000 }).catch(() => {});
+    check(/already an adventure/.test(await page.$eval('[data-new-error]', (e) => e.textContent).catch(() => '')), 'Start a new adventure: Enter submits, an existing id says so (409)');
+    check(await pageOpen(page) === 'build', 'Enter in the form stays on the Build page');
+    // the browser logs the expected 409 as a failed resource: not an error of the page's
+    for (let i = errors.length - 1; i >= 0; i--) if (/409 \(Conflict\)/.test(errors[i])) errors.splice(i, 1);
+    await page.fill('[data-new-title]', '');
+  } else check(false, 'Start a new adventure shows on the dev server');
   await page.click('[data-copy-prompt]');
   await page.waitForTimeout(300);
   const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
