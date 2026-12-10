@@ -167,6 +167,7 @@ TREASURE = GRANDPA("Every good puzzle has a treasure chest, Tilly!")
 # round 14 (the skeptic): his clue followed the game no further than the chest; once it is open he points at the lid,
 # once the drawing is seen he says how to read it (his runbook step records all three)
 LOOK_UP = GRANDPA("Did you look inside my chest? Look up, Tilly, not down!")
+KETTLE_CALL = GRANDPA("Kettle's on! Take your time, puzzle-solver.")
 LIKE_A_BOOK = GRANDPA("Read my balloons like a book, Tilly. Left to right!")
 GRANDPA_CLUE = IF([ST("toy_chest", "locked")], [TREASURE], [IF([F("drawing_seen")], [LIKE_A_BOOK], [LOOK_UP])])
 round_door = obj(
@@ -971,7 +972,9 @@ events = [{
     "description": "Grandpa's kettle whistles downstairs, once, about a minute in (the ambient text's kettle, round 12)",
     "trigger": ALL(INV("attic")),
     "one_shot": True,
-    "effects": [DELAY(60, [IF([NF("walking_out")], [SOUND("audio/sfx/kettle.mp3")])])],
+    # round 14 (the critic): Grandpa is a presence before the end, calling up over his kettle (silent until his voice)
+    "effects": [DELAY(60, [IF([NF("walking_out")], [SOUND("audio/sfx/kettle.mp3"),
+                                                    DELAY(2.5, [IF([NF("walking_out")], [KETTLE_CALL])])])])],
 }, {
     "id": "drawing_missed",
     "description": "She leaves the open chest's close-up without looking at the drawing",

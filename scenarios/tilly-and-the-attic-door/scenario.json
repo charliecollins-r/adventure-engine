@@ -5276,6 +5276,29 @@
                 {
                   "type": "play_sound",
                   "sound": "audio/sfx/kettle.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.5,
+                  "effects": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "walking_out",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "Kettle's on! Take your time, puzzle-solver.",
+                          "speaker": "Grandpa"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }

@@ -6,11 +6,16 @@
    "id": "grandpa_voice",
    "kind": "voice",
    "title": "Let us hear Grandpa",
-   "why": "Grandpa is the heart of the story, but the player never hears him: his five lines (the clue at the door, which follows the game: the chest, the lid, the balloons; the CLINK; the open door) are silent text.",
+   "why": "Grandpa is the heart of the story, but the player never hears him: his six lines (the kettle a minute in; the clue at the door, which follows the game: the chest, the lid, the balloons; the CLINK; the open door) are silent text.",
    "voice": "a warm, gentle grandfather in his seventies with a soft chuckle, slightly muffled as if calling up a staircase from the kitchen below",
    "model": "Eleven v4",
    "batch": "grandpa",
    "lines": [
+    {
+     "clip": "grandpa_kettle",
+     "cue": "calling up the stairs over a whistling kettle, cheerful",
+     "text": "Kettle's on! Take your time, puzzle-solver."
+    },
     {
      "clip": "grandpa_treasure",
      "cue": "calling up the stairs, playful",
@@ -37,7 +42,7 @@
      "text": "That's my puzzle-solver! The cocoa's on the stove!"
     }
    ],
-   "result": "Drop the five takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).",
+   "result": "Drop the six takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).",
    "done_when": "audio/voice/grandpa_solved.mp3",
    "speaker": "Grandpa"
   },

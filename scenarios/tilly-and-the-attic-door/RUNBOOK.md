@@ -6,24 +6,30 @@ Everything below needs a person: voices and pictures. Each step has its pictures
 
 ## 1. Let us hear Grandpa
 
-Grandpa is the heart of the story, but the player never hears him: his five lines (the clue at the door, which follows the game: the chest, the lid, the balloons; the CLINK; the open door) are silent text.
+Grandpa is the heart of the story, but the player never hears him: his six lines (the kettle a minute in; the clue at the door, which follows the game: the chest, the lid, the balloons; the CLINK; the open door) are silent text.
 
-**5 lines, one take each. Prompt:**
+**6 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a soft chuckle, slightly muffled as if calling up a staircase from the kitchen below. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
 
-1. [calling up the stairs, playful] Every good puzzle has a treasure chest, Tilly!
-2. [calling up the stairs, a knowing hint] Did you look inside my chest? Look up, Tilly, not down!
-3. [calling up, warm, encouraging] Read my balloons like a book, Tilly. Left to right!
-4. [calling up, a little teasing chuckle] Did I hear something go clink up there? Getting warmer!
-5. [delighted, a little chuckle, calling up] That's my puzzle-solver! The cocoa's on the stove!
+1. [calling up the stairs over a whistling kettle, cheerful] Kettle's on! Take your time, puzzle-solver.
+2. [calling up the stairs, playful] Every good puzzle has a treasure chest, Tilly!
+3. [calling up the stairs, a knowing hint] Did you look inside my chest? Look up, Tilly, not down!
+4. [calling up, warm, encouraging] Read my balloons like a book, Tilly. Left to right!
+5. [calling up, a little teasing chuckle] Did I hear something go clink up there? Getting warmer!
+6. [delighted, a little chuckle, calling up] That's my puzzle-solver! The cocoa's on the stove!
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
 
 ```json
 [
+ {
+  "take": "audio/voice/source/grandpa/grandpa_kettle.mp3",
+  "clip": "grandpa_kettle",
+  "text": "Kettle's on! Take your time, puzzle-solver."
+ },
  {
   "take": "audio/voice/source/grandpa/grandpa_treasure.mp3",
   "clip": "grandpa_treasure",
@@ -52,7 +58,7 @@ ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a
 ]
 ```
 
-**Then:** Drop the five takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).
+**Then:** Drop the six takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).
 
 ## 2. Grandpa's drawing: make its little door round, like the attic's
 
