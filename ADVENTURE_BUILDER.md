@@ -8,7 +8,7 @@
   <em>Everything in this scene (the room, the prisoner behind the energy barrier, the floor he walks on, the dialogue, the puzzles) is defined in a single JSON file.</em>
 </p>
 
-This guide takes you from an empty folder to a finished, shareable adventure. You never touch the engine's source: everything is in the JSON. Start with the [Quick Start](#quick-start--your-first-scenario), which builds a complete one-room game you can win in four clicks; the rest of the guide is reference you dip into. The complete field-by-field spec is [docs/SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md).
+This guide takes you from an empty folder to a finished, shareable adventure. You never touch the engine's source: everything is in the JSON. Start with the [Quick Start](#quick-start--your-first-scenario), which builds a complete game (a room and a close-up of its desk) you can win in four moves; the rest of the guide is reference you dip into. The complete field-by-field spec is [docs/SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md).
 
 ---
 
