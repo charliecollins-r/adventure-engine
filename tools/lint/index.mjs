@@ -23,8 +23,9 @@ import * as passwords from './passwords.mjs';
 import * as shadowed from './shadowed.mjs';
 import * as tags from './tags.mjs';
 import * as repetition from './repetition.mjs';
+import * as locale from './locale.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'delay-after-pose': delayAfterPose, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'delay-after-pose': delayAfterPose, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale };
 
 export function lint(s, ctx = {}) {
   const out = [];

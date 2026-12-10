@@ -46,7 +46,8 @@ Pillow (SciPy for advkit, OpenCV for `advkit.floors`), and ffmpeg for anything t
 | `tags.mjs` | `metadata.tags`: more than 10, one over 24 characters (not counting a `theme:`/`feature:`/`style:` prefix), a duplicate, an unknown family, a non-string |
 | `item-icon-path.mjs` | An item whose `icon` is a file path (a picture belongs in `icon_file`) |
 | `passwords.mjs` | `setting.passwords`: errors for codes that can't be typed or matched, duplicates, a `from_dev_skip` naming no shortcut; warnings for milestones with no passwords (not in a young-audience or under-20-minute game), a password never revealed, tester lines shown to players, a reveal in the middle of a staged moment (the effect that makes `reveal_when` true beside a `play_pose`, `traverse` or `sequence`) |
-| `words-picture.mjs` | `--showcase`: a line that says the room changed with nothing in the picture showing it (`metadata.lint.change_words`, `words_picture`) |
+| `words-picture.mjs` | `--showcase`: a line that says the room changed with nothing in the picture showing it, or the hero's own deed on a thing ("I close his eyes", "I set it upright") in a Hand, use or Move that draws nothing (`metadata.lint.change_words`, `deed_words`, `words_picture`) |
+| `locale.mjs` | One spelling (opt-in, `metadata.lint.locale` `"en-GB"` or `"en-US"`): a word spelt the other side's way (colour/color, grey/gray, centre/center, about 80 one-meaning pairs; -ize is fine in en-GB) in any line, hint, name or description in scope |
 | `item-coverage.mjs` | `--showcase`: things that answer an item only with the generic fallback; runs alone too |
 | `showcase-checklist.mjs` | `--showcase`: the Showcase Recipe as a pass, fail or by-eye checklist (the hero's talk row passes, with the reason shown, on an owner's decision: `metadata.lint.hero_talk` a string and `character.talk_facing: "camera"`) |
 

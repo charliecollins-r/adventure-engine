@@ -76,7 +76,7 @@ morgue_drawers = obj("morgue_drawers", "Specimen Drawers",
         I("hand", M("The sealed ones are cold. Through one frosted window, something scaled and grey-green, built much like me. Different species. Same drawer.")),
         I("talk", M("\"How many have they processed?\" The drawers just go on and on.")),
         I("move", M("The drawers are part of the wall, every one of them full or waiting.")),
-        I("use_item", M("I scrape the frost off one window with the shard. Scales, grey-green, eyes shut. I wish I hadn't."), item="pod_glass_shard"),
+        I("use_item", M("I tilt the shard to catch the light through one frosted window: scales, grey-green, eyes shut. I wish I hadn't looked."), item="pod_glass_shard"),
     ])
 
 autopsy_slab = obj("autopsy_slab", "Autopsy Slab",

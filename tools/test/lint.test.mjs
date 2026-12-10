@@ -645,6 +645,31 @@ test('words vs picture: change phrases, not bare words; a reaction that says the
   assert.deepEqual(check(sc, { showcase: true }), []);
 });
 
+test('words vs picture: the hero\'s own deed on a thing ("I close his eyes") must show in the picture', async () => {
+  const { check } = await import('../lint/words-picture.mjs');
+  const sc = clone(BASE);
+  sc.views[0].objects.push('body', 'chair');
+  const close = [{ type: 'message', text: 'A man, like me. I close his eyes. Cold, but not stiff.' }];
+  sc.objects.push(obj('body', [{ verb: 'hand', when: [], then: close }]),
+    obj('chair', [{ verb: 'hand', when: [], then: [{ type: 'message', text: 'I set it upright. It falls straight back over.' }] }]));
+  const out = check(sc, { showcase: true });
+  assert.ok(has(out, /words vs picture: 2 line.*body hand does "I close his eyes" and the picture doesn't change/), out.join('\n'));
+  assert.ok(has(out, /chair hand does "I set it upright"/), out.join('\n'));
+  // not deeds: a pronoun without a result, a wish, a Look, someone else's words
+  sc.objects.find((o) => o.id === 'chair').interactions[0].then[0].text = 'I could set it upright, but I open it gently and I wipe my hands.';
+  close[0].text = 'His eyes are open. I want to close them.';
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  close[0].text = 'A man, like me. I close his eyes.';
+  // drawn: a state sprite for the closed eyes; or accepted by id; or the deeds turned off
+  close.push({ type: 'set_state', object: 'body', state: 'eyes_closed' });
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  close.pop();
+  sc.metadata.lint = { words_picture: { body: 'the repaint with his eyes shut is on its way' } };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  sc.metadata.lint = { deed_words: false };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+});
+
 test('vanish: an animated sprite a click hides pops out of existence unless something carries it off', async () => {
   const { check } = await import('../lint/vanish.mjs');
   const sc = clone(BASE);
@@ -1062,4 +1087,23 @@ test('reworded: a take for the reason and one epilogue part pairs with the split
   const p = reworded.pairs(s, { 'I walked out, and for once, Preacher won something.': 'audio/voice/win.mp3' }, ['audio/voice/win.mp3']);
   assert.equal(p.length, 1);
   assert.equal(p[0].now, 'I walked out, and for once, Preacher won something.');
+});
+
+test('locale: one spelling, opt-in (metadata.lint.locale); -ize is fine in en-GB, ids and colour fields are not words', async () => {
+  const { check, find } = await import('../lint/locale.mjs');
+  const sc = clone(BASE);
+  sc.objects.find((o) => o.id === 'lamp').interactions = [
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'A grey lamp, its color gone. I memorize the shape of its centre.' }] },
+    { verb: 'hand', when: [], then: [{ type: 'message', text: 'Colors everywhere, and a gray rag.' }] }];
+  sc.objects.find((o) => o.id === 'lamp').visual = { color: 'rgba(0,0,0,0)' };
+  assert.deepEqual(check(sc), []);                                   // no locale set: no check
+  sc.metadata.lint = { locale: 'en-GB' };
+  const out = check(sc);
+  assert.ok(has(out, /locale: 3 word\(s\) spelt the American way in an en-GB game.*"color" for "colour" ×2 \(lamp\).*"gray" for "grey" ×1/), out.join('\n'));
+  sc.metadata.lint.locale = 'en-US';
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want, h.count]), [['grey', 'gray', 1], ['centre', 'center', 1]]);
+  // hints and object names count; a word with two meanings (meter, story) is never flagged the wrong way
+  sc.views[0].hints = [{ text: 'The meter by the theatre tells the story.' }];
+  assert.ok(find(sc).some((h) => h.word === 'theatre'));
+  assert.ok(!find(sc).some((h) => h.word === 'meter' || h.word === 'story'));
 });

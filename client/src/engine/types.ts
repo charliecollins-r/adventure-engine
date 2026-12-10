@@ -76,6 +76,12 @@ export interface Metadata {
     /** The words the --showcase words-vs-picture check looks for in Look and entry lines gated on a flag ("dark",
      *  "open", "gone"…), replacing its default list; false turns the check off (tools/lint/words-picture.mjs). */
     change_words?: string[] | false;
+    /** The hero's deeds on a visible thing the same check looks for in Hand, use and Move lines ("I close his eyes",
+     *  "I set it upright"), replacing its default list; false turns the deed half off (tools/lint/words-picture.mjs). */
+    deed_words?: string[] | false;
+    /** The spelling the game is written in, "en-GB" (colour, grey, centre; -ize is fine, Oxford style) or "en-US"
+     *  (color, gray, center): tools/lint/locale.mjs warns on a word spelt the other way. */
+    locale?: 'en-GB' | 'en-US';
     /** A flag → why such a line may name it with nothing in the room's picture reading it (tools/lint/words-picture.mjs). */
     words_picture?: Record<string, string>;
     /** An item id → the object ids it should answer with its own use_item, not the generic fallback
