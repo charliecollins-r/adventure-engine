@@ -2176,7 +2176,7 @@ scenario = {
             {"n": "4", "label": "rooms, and a night run"},
             {"n": str(_PICTURES), "label": "pictures a person made in Gemini"},
             {"n": str(_CAST), "label": "voices a person cast"},
-            {"n": "VOICED", "label": "lines voiced"},
+            {"n": "VOICED", "label": "VOICED_LABEL"},
             {"n": "DEATHS", "label": "ways to die"},
             {"n": "MAX_SCORE", "label": "points to earn"},
         ],
@@ -2525,6 +2525,10 @@ scenario["metadata"]["lint"]["stand_spot"] = {
 # the distinct lines with a take, so the card can't go stale when lines are voiced or reworded (it said 579 from
 # voices.json, which counts takes, not lines in the game)
 _voiced = {_n.get(_t) for _t, _k, _n in voicekit._lines(scenario, []) if _n.get(_k)}
+# and the voiced places a line is said, as `voice.py --report`'s "lines voiced" counts them (the same words said at
+# two objects count twice there). The card gives both, so a reader who runs the report gets the same numbers. (The
+# report's per-room "unique" sum is neither: cell and cell_night share their objects, so it counts those twice.)
+_voiced_all = sum(1 for _t, _k, _n in voicekit._lines(scenario, []) if _n.get(_k))
 # ways to die = the distinct death cards (a lose card's title), points = setting.max_score: counted, never typed
 _deaths = set()
 def _find_deaths(node):
@@ -2537,8 +2541,8 @@ def _find_deaths(node):
         for _v in node:
             _find_deaths(_v)
 _find_deaths(scenario)
-_counted = {"VOICED": f"{len(_voiced):,}", "DEATHS": str(len(_deaths)), "MAX_SCORE": str(scenario["setting"]["max_score"])}
+_counted = {"VOICED": f"{len(_voiced):,}", "VOICED_LABEL": f"different lines voiced ({_voiced_all:,} counting repeats)", "DEATHS": str(len(_deaths)), "MAX_SCORE": str(scenario["setting"]["max_score"])}
 for _st in scenario["metadata"]["made_stats"]:
-    _st["n"] = _counted.get(_st["n"], _st["n"])
+    _st["n"], _st["label"] = _counted.get(_st["n"], _st["n"]), _counted.get(_st["label"], _st["label"])
 write_json(scenario, OUT)
 print("objects", len(objects), "items", len(items), "views", len(views))
