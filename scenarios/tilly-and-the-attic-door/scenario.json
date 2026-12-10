@@ -1257,32 +1257,32 @@
               "hide_player": false,
               "then": [
                 {
-                  "type": "conditional_effect",
-                  "when": [
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "Hooray, Tilly!",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Biscuit gets her own chair.",
+                  "voice": "audio/voice/win_cocoa.mp3",
+                  "image": "closeups/win_cocoa.webp",
+                  "epilogue": [
                     {
-                      "type": "flag_is",
-                      "flag": "drawing_turned",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "raisin_eaten",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+                    },
                     {
-                      "type": "game_over",
-                      "result": "win",
-                      "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Biscuit gets her own chair.",
-                      "voice": "audio/voice/win_cocoa.mp3",
-                      "image": "closeups/win_cocoa.webp"
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "game_over",
-                      "result": "win",
-                      "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Biscuit gets her own chair. And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
-                      "voice": "audio/voice/win_cocoa.mp3",
-                      "image": "closeups/win_cocoa.webp"
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "drawing_turned",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
                     }
                   ]
                 }
@@ -1359,32 +1359,32 @@
               "hide_player": false,
               "then": [
                 {
-                  "type": "conditional_effect",
-                  "when": [
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "Hooray, Tilly!",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Biscuit gets her own chair.",
+                  "voice": "audio/voice/win_cocoa.mp3",
+                  "image": "closeups/win_cocoa.webp",
+                  "epilogue": [
                     {
-                      "type": "flag_is",
-                      "flag": "drawing_turned",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "raisin_eaten",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+                    },
                     {
-                      "type": "game_over",
-                      "result": "win",
-                      "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Biscuit gets her own chair.",
-                      "voice": "audio/voice/win_cocoa.mp3",
-                      "image": "closeups/win_cocoa.webp"
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "game_over",
-                      "result": "win",
-                      "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Biscuit gets her own chair. And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
-                      "voice": "audio/voice/win_cocoa.mp3",
-                      "image": "closeups/win_cocoa.webp"
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "drawing_turned",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
                     }
                   ]
                 }

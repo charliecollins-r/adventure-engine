@@ -138,12 +138,14 @@ def BISCUIT_PEEKS(after=0.0):
 WIN_SAID = "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me."
 WIN_TEXT = f"{WIN_SAID} Biscuit gets her own chair."
 NOTE = "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
-WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT, voice=V("win_cocoa"),
-               image="closeups/win_cocoa.webp")   # the owner's painting (build_win_cocoa.py)
 # (the secret giggles found are the card's own line under the stars: setting.bonus_format)
-# a player who never turned Grandpa's drawing over still gets his note: on the win card, under her words; one who
-# read it on the back of the drawing doesn't get it twice
-WIN_CARD_NOTE = {**WIN_CARD, "reason": f"{WIN_TEXT} And on the back of his drawing: {NOTE}"}
+# The card remembers the game (game_over.epilogue, parts by condition). Round 14: a child who ate the raisin checks
+# the cookies in the painting (chocolate chips) first; a player who never turned Grandpa's drawing over still gets his
+# note, under her words; one who read it on the back of the drawing doesn't get it twice.
+WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT, voice=V("win_cocoa"),
+               image="closeups/win_cocoa.webp",   # the owner's painting (build_win_cocoa.py)
+               epilogue=[{"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"},
+                         {"when": [NF("drawing_turned")], "text": f"And on the back of his drawing: {NOTE}"}])
 WALK_OUT = [
     # her feet pass the rim's bottom (y 462) onto the old stairs: the rim is drawn in front of her from then on
     TRAVERSE([(400, 532), (398, 500), (394, 474), (392, 446)], 1.8, "walk_away",
@@ -156,7 +158,7 @@ WALK_OUT = [
     play_pose(steps=[(TROT_SEGS[i], round((TROT["segments"][i + 1]["start"] if i + 1 < len(TROT["segments"])
                                           else TROT["seconds"] + 0.3) - seg["start"], 3))
                      for i, seg in enumerate(TROT["segments"])],
-              hide_player=False, then=[IF([F("drawing_turned")], [WIN_CARD], [WIN_CARD_NOTE])]),
+              hide_player=False, then=[WIN_CARD]),
 ]
 
 ASK_GRANDPA = SAY("Grandpa! Is there a clue?")
@@ -555,7 +557,7 @@ objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit
 # pocket(): advkit's item with its art in items/<id>.png (and a built-in icon as a fallback)
 
 # Grandpa's note on the back of his drawing: found by looking at the drawing in her items (pinned in the journal);
-# a player who never looks gets it on the win card (WIN_CARD_NOTE)
+# a player who never looks gets it on the win card (WIN_CARD's epilogue)
 DREW = ("Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his "
         "lock!")                                                                                       # drawing_code
 BACK_NOTE = f"I turn the drawing over. There's writing on the back! {NOTE} ...He knew I'd do it!"
