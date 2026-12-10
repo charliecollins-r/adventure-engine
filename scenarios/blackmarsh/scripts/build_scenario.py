@@ -369,13 +369,15 @@ def into_the_wall(verbs, when=()):
 PENLIGHT_LINE = ("Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock,"
                  " and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow.")
 VALVE_LINE = "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN."
-def light_up():
-    return [M(PENLIGHT_LINE), M(VALVE_LINE), SF("chase_lit"), SCORE("lit", 1), VIEW("chase")]
+LIT = [SF("chase_lit"), SCORE("lit", 1)]
+def light_up(deeds=True):
+    return [M(PENLIGHT_LINE), M(VALVE_LINE), *(LIT if deeds else []), VIEW("chase")]
 
 def lit_after(line):
     """A line said in the dark, then the light: the beam, the room lit and its words once the line is said (AFTER: its
-    voice, or its reading time). Leaving by the hole before then drops the light with the rest (nothing is lit)."""
-    return SEQ(BEAT_(M(line)), AFTER(line, *light_up(), gap=0.3))
+    voice, or its reading time). The deeds go first (a later beat holds only words and staging): leaving by the hole
+    mid-line, he comes back to the lit tunnel."""
+    return SEQ(BEAT_(M(line), *LIT), AFTER(line, *light_up(deeds=False), gap=0.3))
 
 def wet_fingers_warning(spork):
     return I("use_item", [M("I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that."), SF("light_warned")],
@@ -707,7 +709,7 @@ def decode_kite():
              "is": f"Our, soul, is: that's three. {recount}", "escaped": f"Our, soul, is, escaped: that's four. {recount}",
              "as": f"Our, soul, is, escaped, as: that's five. {recount}", "a": f"Our, soul, is, escaped, as, a: six. So close. {recount}",
              "out": f"Out's the eighth. One too far. {recount}", "of": f"Of is the ninth. Too far. {recount}",
-             "the": f"The's the tenth. Way past. {recount}"}
+             "the": "The's the tenth. Way past. Start over at 'Our'."}
     def miss(word):
         return CH(f"\"{word}\"", [M(wrong[word])])
     return DLG("124:7:7. Only the Psalms run to 124. Verse 7: \"Our soul is escaped as a bird out of the snare of the fowlers.\" The seventh word is...", [
@@ -2478,7 +2480,12 @@ scenario["metadata"]["lint"]["accept"] = {
     "portraits": {"count": 1, "why": "owner ask: Tank's portrait (and his voice: not cast yet)"},
     "choice-voice": {"count": 16, "why": "owner ask: Gus saying \"Not yet.\" aloud (no take of it exists; CH(say=) wires one)"},
     "payoff-voice": {"count": 7, "why": "owner ask: the next voice batch (the gate climax lines, the deaths' narration)"},
+    # the round 12 tics (tools/lint/repetition.mjs) that remain are all in voiced lines: rewording one loses its take,
+    # so they wait for the next voice batch (the spork's fold, "Nobody …", the Psalms recount, the chess set's look)
+    "repetition": {"count": 4, "why": "voiced lines: the spork fold, the Nobody punchlines, the recount and the chess look are rewritten with the next voice batch"},
 }
+# phrases quoted on purpose: the two verses and the kite's words, read again where the player counts them
+scenario["metadata"]["lint"]["repetition"] = {"allow": ["And God said, Let there be light", "Our soul is escaped as a bird", "when the watcher looks away"]}
 scenario["metadata"]["lint"]["stand_spot"] = {
     "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
     "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",

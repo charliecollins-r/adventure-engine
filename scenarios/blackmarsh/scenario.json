@@ -83,7 +83,18 @@
         "payoff-voice": {
           "count": 7,
           "why": "owner ask: the next voice batch (the gate climax lines, the deaths' narration)"
+        },
+        "repetition": {
+          "count": 4,
+          "why": "voiced lines: the spork fold, the Nobody punchlines, the recount and the chess look are rewritten with the next voice batch"
         }
+      },
+      "repetition": {
+        "allow": [
+          "And God said, Let there be light",
+          "Our soul is escaped as a bird",
+          "when the watcher looks away"
+        ]
       },
       "stand_spot": {
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
@@ -28508,7 +28519,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "The's the tenth. Way past. I count again, on my fingers this time."
+                      "text": "The's the tenth. Way past. Start over at 'Our'."
                     }
                   ]
                 },
@@ -38371,6 +38382,16 @@
                       "type": "message",
                       "text": "I fumble the penlight out of my sock pocket.",
                       "voice": "audio/voice/r_chase_penlight_fumble.mp3"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "chase_lit",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "lit",
+                      "points": 1
                     }
                   ]
                 },
@@ -38386,16 +38407,6 @@
                     {
                       "type": "message",
                       "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN."
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "chase_lit",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "lit",
-                      "points": 1
                     },
                     {
                       "type": "set_view",
@@ -38426,6 +38437,16 @@
                       "type": "message",
                       "text": "Black. I can't see my own hand. Good thing that sock had a light in it.",
                       "voice": "audio/voice/r_chase_dark_black.mp3"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "chase_lit",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "lit",
+                      "points": 1
                     }
                   ]
                 },
@@ -38441,16 +38462,6 @@
                     {
                       "type": "message",
                       "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN."
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "chase_lit",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "lit",
-                      "points": 1
                     },
                     {
                       "type": "set_view",
