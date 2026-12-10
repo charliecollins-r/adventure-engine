@@ -97,6 +97,11 @@ EFFECTS = {   # file: (recipe, loudness)
     'tray_clank':   (lambda: sfx.clank(0.72, 0.5), -19),   # a tray set down hard on a steel table (the chow hall)
     'fence_rattle': (lambda: sfx.load(FENCE, 0.1, 1.5), -19),   # a hand on the yard's chain-link (Preacher's fence)
     'siren_distant': (lambda: siren_distant(), -22),  # the six o'clock count siren, far across the marsh (the ending)
+    # sounds for lines that say a thing answers (tools/lint/reactions.mjs: the words never narrate a silent picture)
+    'door_bang':    (lambda: sfx.knock(3, gap=0.24, pitch=0.5), -18),      # a fist on the steel cell door
+    'mirror_rattle': (lambda: sfx.np.concatenate([sfx.clank(2.3, 0.12) * 0.6, sfx.clank(2.0, 0.12) * 0.8, sfx.clank(2.4, 0.3) * 0.5]), -21),   # the shower mirror wobbling on its last screw
+    'cart_squeak':  (lambda: sfx.servo(0.55, 1500, 2100) * 0.8, -21),     # a mop cart's dry wheel across the tiles
+    'steam_hiss':   (lambda: sfx.hiss(1.6, swells=1), -20),               # the tunnel's steam answering back
 }
 
 def radio_sax():

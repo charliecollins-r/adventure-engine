@@ -74,8 +74,17 @@
         "allow": [
           "And God said, Let there be light",
           "Our soul is escaped as a bird",
-          "when the watcher looks away"
+          "when the watcher looks away",
+          "A black square into the crawlspace",
+          "across the hair from the drain",
+          "It needs something to bind it",
+          "Pipes ticking, the tier breathing, keys somewhere far off"
         ]
+      },
+      "reactions": {
+        "treeline": "the butter foil 'winks at the sun' in Gus's own hand: the item glinting, not the pines reacting",
+        "yard_camera": "the same foil line; the camera's own whir plays camera_servo",
+        "shower_fan": "the fan hums all the time: its blades turn on screen and its hum is in the showers' room bed"
       },
       "stand_spot": {
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
@@ -987,12 +996,12 @@
         "In here, even that's interesting. For about a minute."
       ],
       "hand": [
-        "I give it a try. It gives me nothing back. Very prison of it.",
+        "I try it with both hands. Nothing moves but me.",
         "Nothing doing. It's as stuck as I am."
       ],
       "talk": [
         "I talk to it. Sixty days of this and it'll start answering.",
-        "\"Hello?\" Silence. Tough crowd."
+        "I say something to it. The lights hum back. That's the whole conversation."
       ],
       "move": [
         "Walk into that? I've had enough walls for one lifetime."
@@ -1002,7 +1011,7 @@
         "I try the {a} with the {b}. Nothing. Wrong order, or wrong idea."
       ],
       "use_item": [
-        "That doesn't go with that. I've tried dumber things today, but not many.",
+        "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
         "I try it. Nothing. Wrong tool, Gus."
       ],
       "empty": {
@@ -1013,7 +1022,7 @@
           "I grab a handful of air. Plenty of that. They ration everything else."
         ],
         "talk": [
-          "I talk to nobody. Nobody listens. Fair."
+          "I say it to the empty air. Even the man next door coughs back, sometimes."
         ],
         "move": [
           "Three steps that way and I'm at a wall. Three steps back. Repeat for sixty days."
@@ -7634,7 +7643,11 @@
       "paper_tear": "audio/paper_tear.mp3",
       "fence_rattle": "audio/fence_rattle.mp3",
       "tray_clank": "audio/tray_clank.mp3",
-      "siren_distant": "audio/siren_distant.mp3"
+      "siren_distant": "audio/siren_distant.mp3",
+      "door_bang": "audio/door_bang.mp3",
+      "mirror_rattle": "audio/mirror_rattle.mp3",
+      "cart_squeak": "audio/cart_squeak.mp3",
+      "steam_hiss": "audio/steam_hiss.mp3"
     },
     "pixel_art": {
       "width": 480,
@@ -7859,7 +7872,7 @@
               "value": "true"
             }
           ],
-          "nudge": "Somebody always comes by this door in the mornings. Maybe it opens for me, too."
+          "nudge": "Somebody always comes by this door in the mornings. Maybe it opens for you, too."
         },
         {
           "text": "Nothing more today. Lie on the bunk to pass the night.",
@@ -8126,7 +8139,7 @@
           "nudge": "You've found the verse. Read it, and count."
         },
         {
-          "text": "Light with light: something shiny. The shower mirror has one screw left, and the spork bends on any hard edge in here.",
+          "text": "Something shiny to flash. The shower mirror hangs on its last screw, and the spork folds on any hard edge in here.",
           "when": [
             {
               "type": "flag_is",
@@ -8344,7 +8357,7 @@
               ]
             }
           ],
-          "nudge": "Bare blades bite. Tonight you'll need a grip, a stand-in for the count, and a lot of noise."
+          "nudge": "A blade with no handle opens your hand before it opens a bolt. Tonight you'll need a grip, a stand-in for the count, and a lot of noise."
         },
         {
           "text": "Before you write the order: look closely at the floor grille. What would get you through it?",
@@ -8533,7 +8546,7 @@
               ]
             }
           ],
-          "nudge": "Tonight's the night. Let the day end."
+          "nudge": "No more errands. Whatever happens next happens after lights-out."
         },
         {
           "text": "That's Dunleavy's face at the door window, not Shoes. Use the stamps or Ruiz's marker on him (or the window, or the slot) before you go out.",
@@ -8911,7 +8924,7 @@
               "item": "hacksaw_blade"
             }
           ],
-          "nudge": "Bare blades bite."
+          "nudge": "Hold a hacksaw blade bare and it saws your palm before the bolt."
         },
         {
           "text": "Preacher's flushing. Use the wrapped blade on the grille.",
@@ -8927,7 +8940,7 @@
               "state": "bolted"
             }
           ],
-          "nudge": "The pipes are singing. Now's the time."
+          "nudge": "The pipes are roaring. Saw while they do."
         },
         {
           "text": "Two bolts to go. Wait out Kroll's round (the dummy in the bunk, or you in it), then saw again.",
@@ -9437,7 +9450,7 @@
               "value": "true"
             }
           ],
-          "nudge": "Guards talk where they think nobody's listening."
+          "nudge": "Dunleavy's money trouble is no secret in the showers. The tiles carry every word."
         },
         {
           "text": "Dunleavy owes three hundred. On a yard-day morning he comes to your door window himself: pay him with Shoes's stamps, or Ruiz's marker.",
@@ -9483,7 +9496,7 @@
               "value": "true"
             }
           ],
-          "nudge": "Light answers light. You need something shiny."
+          "nudge": "The pines are waiting for a flash. You need something shiny."
         },
         {
           "text": "Your mirror's behind the toilet in your cell. Bring it next yard day.",
@@ -9728,7 +9741,7 @@
           "text": "Ten minutes alone in a stall, with the guards talking outside. Listen, and look around."
         },
         {
-          "text": "That mirror has one screw left. Something flat and stiff would turn it: a spork, folded double. Light answers light.",
+          "text": "That mirror has one screw left. Something flat and stiff would turn it: a spork, folded double.",
           "when": [
             {
               "type": "flag_not",
@@ -10216,7 +10229,7 @@
               "value": "true"
             }
           ],
-          "nudge": "Nobody can hear a thing down here now."
+          "nudge": "The valve's roar fills the tunnel. Cut while it does."
         },
         {
           "text": "Through the gate, toward the river.",
@@ -14300,6 +14313,10 @@
               "type": "message",
               "text": "I bang on the door. Somewhere down the tier, Kroll laughs. I stop banging.",
               "voice": "audio/voice/c_cell_door_13.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "door_bang"
             }
           ]
         },
@@ -36220,6 +36237,10 @@
               "type": "message",
               "text": "\"Morning, camera.\" It whirs. That's either hello or a report.",
               "voice": "audio/voice/y3_048.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "camera_servo"
             }
           ]
         },
@@ -38879,6 +38900,10 @@
               "type": "message",
               "text": "\"Mirror, mirror, on the wall...\" It wobbles. That's as far as it gets.",
               "voice": "audio/voice/s3_098.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "mirror_rattle"
             }
           ]
         },
@@ -39193,6 +39218,10 @@
               "type": "message",
               "text": "I give it a push. It squeaks across the tiles and bumps the wall. Kroll looks round. I look innocent. I'm very good at looking innocent; I had a whole trial's practice.",
               "voice": "audio/voice/s3_105.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "cart_squeak"
             }
           ]
         },
@@ -41456,6 +41485,10 @@
               "type": "message",
               "text": "The tunnel hisses back. I don't speak boiler, but I know a threat when I hear one.",
               "voice": "audio/voice/t3_182.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "steam_hiss"
             }
           ]
         },
@@ -42110,6 +42143,39 @@
               "speaker": "Dunleavy"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one."
+            }
+          ]
         }
       ]
     },
@@ -42237,6 +42303,50 @@
                 }
               ],
               "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes sees the shape under my shirt and gets very interested in his ladle. \"Didn't see that, D-14. Don't make me see it twice.\""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still ladling. \"They wand you, then they wand me.\""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "broken_radio",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes winces at his dead radio. \"Don't show me the body, D-14. Bring it back breathing.\""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "cleaned_radio",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes turns the dial. Nothing. \"Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.\""
             }
           ]
         }
@@ -42625,6 +42735,54 @@
               "type": "message",
               "text": "Tank looks at it, looks at me, goes back to his cornbread.",
               "voice": "audio/voice/b4_tank_look.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank already has a spoon. By the size of him he's had several of everybody's."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."
             }
           ]
         },
@@ -42829,7 +42987,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Tank looks at the {item}. Then at me. Then back at his cornbread. The cornbread wins."
+          "Tank chews, swallows, and lets the {item} go by without comment."
         ]
       }
     },
@@ -42887,6 +43045,54 @@
               "type": "message",
               "text": "Tank looks at it, looks at me, goes back to his cornbread.",
               "voice": "audio/voice/b4_tank_look.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank already has a spoon. By the size of him he's had several of everybody's."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."
             }
           ]
         },
@@ -43091,7 +43297,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Tank looks at the {item}. Then at me. Then back at his cornbread. The cornbread wins."
+          "Tank chews, swallows, and lets the {item} go by without comment."
         ]
       }
     },
@@ -43670,6 +43876,54 @@
               "type": "message",
               "text": "Tank looks at it, looks at me, goes back to his cornbread.",
               "voice": "audio/voice/b4_tank_look.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank already has a spoon. By the size of him he's had several of everybody's."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."
             }
           ]
         },
@@ -43870,7 +44124,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Tank looks at the {item}. Then at me. Then back at his cornbread. The cornbread wins."
+          "Tank chews, swallows, and lets the {item} go by without comment."
         ]
       }
     },
@@ -48192,6 +48446,50 @@
               "in_view": true
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes sees the shape under my shirt and gets very interested in his ladle. \"Didn't see that, D-14. Don't make me see it twice.\""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still ladling. \"They wand you, then they wand me.\""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "broken_radio",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes winces at his dead radio. \"Don't show me the body, D-14. Bring it back breathing.\""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "cleaned_radio",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes turns the dial. Nothing. \"Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.\""
+            }
+          ]
         }
       ],
       "sprite": {
@@ -48753,6 +49051,39 @@
               ],
               "voice": "audio/voice/b4_dun_done.mp3",
               "speaker": "Dunleavy"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one."
             }
           ]
         }
