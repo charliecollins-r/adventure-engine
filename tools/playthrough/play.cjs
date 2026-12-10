@@ -112,7 +112,7 @@ async function main(argv) {
   const logOver = (st) => { if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`); };
   const opening = await state();
   log.push(`**Start** in \`${opening.view}\`: ${opening.messages.join(' ') || '(no line)'}`, '');
-  let n = 0, failures = 0;
+  let n = 0, failures = 0, reached = false;
   // every screenshot is also read for boxes that cover each other (subtitle, password banner, keypad, HUD)
   const shot = async (file) => {
     await page.screenshot({ path: path.join(out, 'shots', file) });
@@ -170,6 +170,12 @@ async function main(argv) {
       }
     }
     if (step.do === 'note') { log.push('', `## ${step.text}`, ''); continue; }
+    if (step.do === 'reach') { // a route that proves a part of the game ends here (README → route.json)
+      const at = await page.evaluate(() => window.__engine.currentViewId);
+      if (step.view && at !== step.view) { failures += 1; log.push(`> ROUTE ERROR: the route is in ${at}, not ${step.view}`, ''); }
+      else reached = true;
+      break;
+    }
     if (step.do === 'waitcycle') {
       try {
         await page.waitForFunction(([c, ph]) => window.__engine.getCyclePhase(c) === ph, [step.cycle, step.phase], { timeout: step.timeout ?? 20000, polling: 100 });
@@ -312,7 +318,7 @@ async function main(argv) {
   console.log(`${id}: steps ${n}, route errors ${failures}, page errors ${errors.length}, end ${end.over ? end.over.result : end.view}`
     + (reloads ? `, PAGE RELOADED ${reloads}x mid-run (hot reload?): run it again` : ''));
   await browser.close();
-  return { failures: failures + reloads, pageErrors: errors.length, reloads, won: !!(end.over && end.over.result === 'win') };
+  return { failures: failures + reloads, pageErrors: errors.length, reloads, won: reached || !!(end.over && end.over.result === 'win') };
 }
 
 module.exports = { main, pickChoice };

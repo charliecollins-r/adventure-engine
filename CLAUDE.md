@@ -551,7 +551,7 @@ Each `scripts/README.md` says what every script reads and writes.
 ### Browser checks (dev server running)
 ```bash
 node scenarios/the-harvest/scripts/playthrough/run-all.cjs      # every Harvest suite (regression, intro, alarm, rope, prisoner, features, guard, patrol, walk, vents, full); --package plays the packed zip
-node tools/playthrough/route-check.mjs <scenario-id>            # no dev server: route.json replayed through the engine in Node; exits 1 at a step a player couldn't take or without a win (CI runs it for Tilly and Blackmarsh)
+node tools/playthrough/route-check.mjs <scenario-id>            # no dev server: route.json replayed through the engine in Node; exits 1 at a step a player couldn't take or without a win, or a closing `reach` step not met (CI runs it for Tilly, Blackmarsh and The Harvest's first floor)
 node tools/playthrough/play.cjs <scenario-id> <out-dir>         # shared harness: plays scripts/playthrough/route.json, exits 1 unless it wins (closes a close-up after each step's shot; a choice by exact label, id, then prefix)
 node tools/playthrough/tour.cjs <scenario-id> <out-dir>         # screenshots of every stop in tour.json (until_end_card waits out the voices, then the card, 90 s cap)
 node tools/playthrough/footsteps.cjs <scenario-id> [view]       # every footstep against the walk frame on screen; exits 1 if one lands off a plant frame

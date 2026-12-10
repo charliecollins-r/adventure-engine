@@ -90,6 +90,17 @@ test('route-check: a route that ends without a win fails', () => {
   assert.match(r.stdout, /the route ends without a win \(in cell, holding key\)/);
 });
 
+test('route-check: a "reach" step ends a route that proves a part of the game', () => {
+  let r = run([...WIN.slice(0, 4), { do: 'reach', view: 'cell', when: [{ type: 'has_item', item: 'key' }] }]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /rc: 5 steps, reaches cell \(a part of the game\)/);
+  r = run([...WIN.slice(0, 2), { do: 'reach', when: [{ type: 'has_item', item: 'coin' }] }]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /step 3 \(reach \) fails: its conditions don't hold/);
+  r = run([{ do: 'reach', view: 'cell' }, WIN[1]]);
+  assert.match(r.stdout, /must be the route's last/);
+});
+
 test('route-check: the showcases\' routes (Tilly) replay to a win', () => {
   const r = spawnSync(process.execPath, [TOOL, 'tilly-and-the-attic-door'], { encoding: 'utf8', cwd: ROOT });
   assert.equal(r.status, 0, r.stdout + r.stderr);

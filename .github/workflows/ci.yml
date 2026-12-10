@@ -80,11 +80,13 @@ jobs:
         run: node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 
       # The winning routes play.cjs plays in a browser, replayed through the
-      # engine in Node: a step a player couldn't take, or no win, fails.
-      - name: Route check (Tilly and Blackmarsh)
+      # engine in Node: a step a player couldn't take, or no win (or for a
+      # part of a game, not reaching its "reach" step), fails.
+      - name: Route check (Tilly, Blackmarsh, The Harvest's first floor)
         run: |
           node tools/playthrough/route-check.mjs tilly-and-the-attic-door
           node tools/playthrough/route-check.mjs blackmarsh
+          node tools/playthrough/route-check.mjs the-harvest   # the first floor, wake-up to the vent (a "reach" step, no win yet)
 
       # The generated showcases: the validator and the showcase bar, then
       # scenario.json (and Blackmarsh's puzzle graph and the walkthrough's

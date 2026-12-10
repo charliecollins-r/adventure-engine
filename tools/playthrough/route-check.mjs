@@ -19,6 +19,8 @@
 //   closewidget  closes an open widget (nothing open is fine).
 //   waitcycle  advances the game clock (up to `timeout` ms, default 20 s) until the cycle is in the phase.
 //   answers    from then on, a dialogue whose prompt starts with a key is answered with that choice.
+//   reach      the last step of a route that proves a part of the game, not the win (The Harvest's first floor, to
+//              the vent): the room is `view` (if given) and the `when` conditions (if given) hold; then it passes.
 //   note, wait nothing to check.
 // Before every action step no dialogue may be open (a player can't act past one), as in play.cjs.
 // Exits 1 at the first step that can't be taken (printing the room, what is shown, the dialogue's choices) or when
@@ -77,7 +79,7 @@ if (!scenario.setting?.prologue) e.beginGame();
 const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad']);
 const what = (s) => (s.do === 'interact' ? `${s.verb}${s.item ? ` ${s.item} on` : ''} ${s.obj}`
   : s.do === 'combine' ? `combine ${s.a} + ${s.b}` : s.do === 'examine' ? `look at ${s.item}`
-  : s.do === 'choose' ? `choose "${s.label ?? s.id}"` : s.do === 'keypad' ? `keypad ${(s.keys || []).join(', ')}` : s.do);
+  : s.do === 'reach' ? `reach ${s.view ?? ''}` : s.do === 'choose' ? `choose "${s.label ?? s.id}"` : s.do === 'keypad' ? `keypad ${(s.keys || []).join(', ')}` : s.do);
 const view = () => e.getCurrentView().id;
 const held = () => e.getInventoryIds();
 const shown = () => e.getVisibleObjects().map((o) => o.id);
@@ -109,6 +111,14 @@ for (const step of route) {
   n += 1;
   if (step.do === 'answers') { answersMap = { ...answersMap, ...(step.map || {}) }; continue; }
   if (step.do === 'note' || step.do === 'wait') continue;
+  if (step.do === 'reach') {
+    if (n !== route.length) fail(n, step, 'a "reach" step must be the route\'s last');
+    if (step.view && view() !== step.view) fail(n, step, `the route is in ${view()}, not ${step.view}`);
+    if (step.when && !e.conditionsHold(step.when)) fail(n, step, `its conditions don't hold: ${JSON.stringify(step.when)}`);
+    if (over()) fail(n, step, 'the game is already over');
+    console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, reaches ${step.view ?? JSON.stringify(step.when)} (a part of the game), score ${e.getScore()}`);
+    process.exit(0);
+  }
   const g = over();
   if (g) fail(n, step, `the game is already over (${g.won ? 'won' : 'lost'}) with route steps left`);
   if (ACTS.has(step.do)) {

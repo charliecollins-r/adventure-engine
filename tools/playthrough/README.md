@@ -53,6 +53,7 @@ call it. Each step's lines go in the log; a screenshot is taken after it. Write 
 | `wait` | `ms` (default 3000), optional `text` | stands still (the opening's lines, a pose finishing); logs only new lines |
 | `waitcycle` | `cycle`, `phase`, optional `timeout` (default 20000) | waits for a cycle's phase, as a player watching would |
 | `note` | `text` | a heading in the log and the walkthrough (not a step) |
+| `reach` | optional `view`, `when` (conditions) | the last step of a route that proves a part of the game rather than the win (The Harvest's first floor, to the vent): `route-check.mjs` passes when the room and conditions hold there |
 
 On any step: `"wait"` (ms at least after it, default 300; then the route waits until the game is at rest, `idle()` with
 `lines: 'last'`, so poses, delays and sequences need no longer wait), `"maxWait"` (the cap on that rest, default 45000),
