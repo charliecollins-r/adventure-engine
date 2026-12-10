@@ -2103,6 +2103,15 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     window.addEventListener('keydown', onInput, true);
     return () => { done = true; clearInterval(poll); window.removeEventListener('pointerdown', onInput, true); window.removeEventListener('keydown', onInput, true); };
   }, [endSig, engine, fullscreen]);
+  /** Where the hero is drawn, as fractions of the picture (0-1): a pose of his that shows (kneeling at the bowl,
+   *  in the bunk) or, unless he hides, where he stands; null when neither. The dialogue box keeps clear of it. */
+  const heroOnScreen = (): { x: number; y: number } | null => {
+    const shown = new Set(engine.getHeroPosesShown());
+    const o = engine.getVisibleObjects().find((v) => shown.has(v.id));
+    const at = o ? (o.sprite ? o.position : { x: o.position.x + o.size.width / 2, y: o.position.y + o.size.height })   // a sprite's position is its feet
+      : !engine.isHiding() ? engine.getCharacterPosition() ?? engine.getCharacterPlacement() : null;
+    return at ? { x: at.x / 960, y: at.y / 720 } : null;
+  };
   /** The end card is up: the HUD (items, room name, hint button) steps aside for it. */
   const endCardUp = !!endSig && endShown === endSig;
   // its voice (game_over `voice`) is said as the card appears
@@ -2239,6 +2248,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           choices={dialogue.choices}
           onSelect={handleDialogueSelect}
           scale={fullscreen ? stageScale : 1}
+          avoid={fullscreen ? heroOnScreen() : null}
           portrait={dialogue.portrait}
           scenarioId={scenario.metadata.id}
           pixelArt={!!scenario.setting.pixel_art}

@@ -12,6 +12,10 @@ interface DialogueOverlayProps {
    * the picture's width, so a dialogue reads the same at 1080p as in the 960x540 frame.
    */
   scale?: number;
+  /** Where the hero is drawn (fractions of the picture, his feet): the box moves to the side away from him, and up
+   *  when he is in the lower half, so a conversation never covers his pose (the panel's round 12: the box sat over
+   *  Gus kneeling at the bowl). Null or unset: centred. */
+  avoid?: { x: number; y: number } | null;
   /** show_dialogue.portrait: the speaker's talking head, framed beside the box. */
   portrait?: Portrait;
   scenarioId?: string;
@@ -22,7 +26,7 @@ interface DialogueOverlayProps {
  * A branching conversation: the prompt, then the choices. Mouse, number keys (1-9) or the arrow keys and
  * Enter choose. The highlighted choice is gold; the rest are a warm off-white.
  */
-export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, portrait, scenarioId, pixelArt }: DialogueOverlayProps) {
+export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, portrait, scenarioId, pixelArt }: DialogueOverlayProps) {
   const [active, setActive] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = useRef(false);
@@ -63,7 +67,7 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, portrait
   const width = Math.round(960 * scale * 0.55);
 
   return (
-    <div style={styles.backdrop} data-dialogue>
+    <div style={{ ...styles.backdrop, ...clearOf(avoid) }} data-dialogue data-dialogue-side={avoid ? sideOf(avoid) : 'centre'}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait?.side === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
       {portrait && scenarioId && <PortraitFrame portrait={portrait} scenarioId={scenarioId} height={Math.round(540 * scale * 0.36)} pixelArt={pixelArt} />}
       <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; }'}</style>
@@ -99,6 +103,23 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, portrait
       </div>
     </div>
   );
+}
+
+/** Which way the box goes to keep clear of the hero: away from his side when he stands off-centre, else centred. */
+export function sideOf(at: { x: number; y: number }): 'left' | 'right' | 'centre' {
+  return at.x < 0.42 ? 'right' : at.x > 0.58 ? 'left' : 'centre';
+}
+
+function clearOf(at?: { x: number; y: number } | null): CSSProperties {
+  if (!at) return {};
+  const side = sideOf(at);
+  return {
+    justifyContent: side === 'right' ? 'flex-end' : side === 'left' ? 'flex-start' : 'center',
+    // up top while he is in the lower half (his figure rises from his feet); centred on him otherwise
+    alignItems: at.y > 0.45 ? 'flex-start' : 'center',
+    padding: '6vh 3vw',
+    boxSizing: 'border-box',
+  };
 }
 
 const styles: Record<string, CSSProperties> = {
