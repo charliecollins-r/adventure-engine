@@ -2068,6 +2068,7 @@ _PICTURES = (_count_files('backgrounds/raw', lambda n: n.startswith('chow_hall_r
 # voices cast = the distinct ElevenLabs voices in scripts/voice_cues.json (Preacher up the pipe and in the yard are one)
 with open(os.path.join(HERE, "voice_cues.json")) as _f:
     _CAST = len({_v["voice_id"] for _v in json.load(_f)["voices"].values()})
+_CAST_WORD = "zero one two three four five six seven eight nine ten eleven twelve".split()[_CAST] if _CAST <= 12 else str(_CAST)
 # Look range (SCENARIO_SCHEMA → Look range): small print, a label, a tiny thing on a shelf or a face behind glass
 # can't be made out from across the room, so a Look on one walks him into range first (game units, from his feet to
 # the object's stand point; the rooms are small, so these only trigger from the far side). No default: walls, the
@@ -2170,14 +2171,16 @@ scenario = {
         "showcase": True,   # one of the three Showcase adventures: a small badge on its card
         "version": "0.1",
         "made_by": "an AI agent, with some human love",
-        "made_stats_title": "How it was made",
+        "made_stats_title": "By the numbers",
         "made_stats": [
-            {"n": "1", "label": "prompt from a person"},
-            {"n": str(_PICTURES), "label": "pictures a person made in Gemini from the agents' prompts, and picked"},
-            {"n": str(_CAST), "label": "voices a person cast (ElevenLabs)"},
-            {"n": "VOICED", "label": "different lines voiced in them"},
+            {"n": "4", "label": "rooms, and a night run"},
+            {"n": str(_PICTURES), "label": "pictures a person made in Gemini"},
+            {"n": str(_CAST), "label": "voices a person cast"},
+            {"n": "VOICED", "label": "lines voiced"},
+            {"n": "DEATHS", "label": "ways to die"},
+            {"n": "MAX_SCORE", "label": "points to earn"},
         ],
-        "made_note": "Made by an AI agent, with some human love. Agents designed, built and tested Blackmarsh Supermax from one prompt. A person made every picture in Gemini from the agents' prompts and picked the keepers, cast the voices in ElevenLabs and played it through.",
+        "made_note": f"A person gave AI agents one prompt, and the agents designed, wrote, built and tested the game from it. The same person made every picture in Gemini from the agents' prompts and picked the keepers, cast the {_CAST_WORD} voices in ElevenLabs, and played it through again and again, sending back notes.",
     },
     "setting": {
         "initial_view": "cell",
@@ -2522,8 +2525,20 @@ scenario["metadata"]["lint"]["stand_spot"] = {
 # the distinct lines with a take, so the card can't go stale when lines are voiced or reworded (it said 579 from
 # voices.json, which counts takes, not lines in the game)
 _voiced = {_n.get(_t) for _t, _k, _n in voicekit._lines(scenario, []) if _n.get(_k)}
+# ways to die = the distinct death cards (a lose card's title), points = setting.max_score: counted, never typed
+_deaths = set()
+def _find_deaths(node):
+    if isinstance(node, dict):
+        if node.get("type") == "game_over" and node.get("result") == "lose":
+            _deaths.add(node.get("title") or node.get("reason"))
+        for _v in node.values():
+            _find_deaths(_v)
+    elif isinstance(node, list):
+        for _v in node:
+            _find_deaths(_v)
+_find_deaths(scenario)
+_counted = {"VOICED": f"{len(_voiced):,}", "DEATHS": str(len(_deaths)), "MAX_SCORE": str(scenario["setting"]["max_score"])}
 for _st in scenario["metadata"]["made_stats"]:
-    if _st["n"] == "VOICED":
-        _st["n"] = f"{len(_voiced):,}"
+    _st["n"] = _counted.get(_st["n"], _st["n"])
 write_json(scenario, OUT)
 print("objects", len(objects), "items", len(items), "views", len(views))

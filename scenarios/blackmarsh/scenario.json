@@ -31,26 +31,34 @@
     "showcase": true,
     "version": "0.1",
     "made_by": "an AI agent, with some human love",
-    "made_stats_title": "How it was made",
+    "made_stats_title": "By the numbers",
     "made_stats": [
       {
-        "n": "1",
-        "label": "prompt from a person"
+        "n": "4",
+        "label": "rooms, and a night run"
       },
       {
         "n": "62",
-        "label": "pictures a person made in Gemini from the agents' prompts, and picked"
+        "label": "pictures a person made in Gemini"
       },
       {
         "n": "9",
-        "label": "voices a person cast (ElevenLabs)"
+        "label": "voices a person cast"
       },
       {
         "n": "684",
-        "label": "different lines voiced in them"
+        "label": "lines voiced"
+      },
+      {
+        "n": "11",
+        "label": "ways to die"
+      },
+      {
+        "n": "34",
+        "label": "points to earn"
       }
     ],
-    "made_note": "Made by an AI agent, with some human love. Agents designed, built and tested Blackmarsh Supermax from one prompt. A person made every picture in Gemini from the agents' prompts and picked the keepers, cast the voices in ElevenLabs and played it through.",
+    "made_note": "A person gave AI agents one prompt, and the agents designed, wrote, built and tested the game from it. The same person made every picture in Gemini from the agents' prompts and picked the keepers, cast the nine voices in ElevenLabs, and played it through again and again, sending back notes.",
     "lint": {
       "no_portrait": [
         "Gus",
