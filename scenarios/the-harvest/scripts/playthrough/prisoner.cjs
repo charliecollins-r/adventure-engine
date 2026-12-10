@@ -18,7 +18,9 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   if (!later.some((c) => /ducts/.test(c)) || !later.some((c) => /promise/.test(c)) || !later.some((c) => /have to go/.test(c))) fail(`later talk choices: ${JSON.stringify(later)}`); else ok(`later talk offers: ${later.length} choices`);
   if (later.some((c) => /nutrient/.test(c))) fail('paste offer shown without the paste');
   // he says the question aloud first; the Keth-Vari's answer waits for his line
-  await choose('Do you know the ducts'); const m = await L.waitLine(g, /breathe hot|scorched black/i); if (!/breathe hot|scorched black/i.test(m || '')) fail('ducts answer missing'); else ok('asks about the ducts: warns about the purge vents');
+  await choose('Do you know the ducts');
+  // the answer waits for his question's voice (a sequence beat): watch the engine's lines rather than clicking through them
+  const m = await g.p.waitForFunction(() => window.__engine.getMessages().find((t) => /breathe hot|scorched black/i.test(t)), null, { timeout: 30000 }).then((h) => h.jsonValue(), () => null); if (!/breathe hot|scorched black/i.test(m || '')) fail('ducts answer missing'); else ok('asks about the ducts: warns about the purge vents');
   await L.dismiss(g); await L.A(g, 'talk', 'caged_prisoner'); await choose('I\'ll find a way'); await L.dismiss(g);
   await L.A(g, 'talk', 'caged_prisoner'); if ((await choices()).some((c) => /promise/.test(c))) fail('promise offered twice'); else ok('promise made (and not offered again)');
   await choose('I have to go'); await L.dismiss(g);

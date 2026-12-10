@@ -1,5 +1,5 @@
 // Runs every browser suite one after another (they share the dev server, so never in parallel).
-// Usage: node run-all.cjs [--package]   (dev server on :5173)
+// Usage: node run-all.cjs [--package]   (dev server on :5173, or PLAYTHROUGH_BASE=http://localhost:PORT)
 //   --package also packs the adventure (tools/pack-scenario.mjs, to a temp dir) and opens the package in the browser
 //   the way a player does (tools/check-package-in-browser.cjs): about 45 s more.
 const { spawnSync } = require('child_process');

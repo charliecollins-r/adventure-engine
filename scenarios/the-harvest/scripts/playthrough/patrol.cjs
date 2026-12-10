@@ -34,6 +34,7 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   // 1. The clock shows and runs; the first warning comes at 0:51 in the Stasis Hold (9 s ahead), the bot at 1:00; the first
   //    time it finds him it lets him go (drone_grace), the next sweep catches him, and Undo gives him room
   let g = await fresh({ grace: true });
+  await L.dismiss(g); await unheld(g);   // a voiced line (the Hold's lines are being voiced) holds the clock: wait it out
   const t0 = await clockText(g); await g.p.waitForTimeout(2200); const t1 = await clockText(g);
   if (!/^Time \d:\d\d$/.test(t0 || '') || t0 === t1) fail(`clock not running: ${t0} -> ${t1}`); else ok(`clock runs in the title bar (${t0} -> ${t1})`);
   await setClock(g, 54);
@@ -65,11 +66,16 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
 
   // 2. Hiding in the pod: it passes you by
   g = await fresh();
-  await setClock(g, 55.5);
+  // just after the 9 s warning (0:51): at his walk pace (walk_speed 107) the pod is up to 5 s away, so a click at 0:55
+  // got him caught on the way, as it would a player
+  await setClock(g, 51.5);
+  await g.p.waitForTimeout(2000); await L.dismiss(g);   // the warning comes first (voiced: it holds the clock): click it away, as a player would
   const hide = await L.A(g, 'hand', 'broken_pod');
   if (!/Hold still/.test(hide || '')) fail(`pod hiding: ${hide}`); else ok('HAND the pod while it comes: you hide');
   await L.dismiss(g);
-  const hidden = await g.p.evaluate(() => window.__engine.isHiding() && ![...document.querySelectorAll('div')].some((d) => /character_idle/.test(d.style.backgroundImage)));
+  // he walks to the pod first (the line comes on arrival), then he is in: give the walk and the climb a few seconds
+  // (data-keep-sheet: the 1 px copy of his sheets heroSheets.ts keeps painted while he is out of sight)
+  const hidden = await g.p.waitForFunction(() => window.__engine.isHiding() && ![...document.querySelectorAll('div:not([data-keep-sheet])')].some((d) => /character_idle/.test(d.style.backgroundImage)), null, { timeout: 8000 }).then(() => true, () => false);
   if (!hidden) fail('not hidden (or still drawn) after climbing into the pod'); else ok('he is hidden and not drawn');
   await setClock(g, 61);
   await g.p.waitForTimeout(2500);
@@ -80,7 +86,7 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   // 3. Getting out of its way: corridor -> processing lab
   g = await fresh();
   await L.go(g, 'act1_containment_corridor');
-  await setClock(g, 59.5);
+  await setClock(g, 56.5);   // the corridor's warning (its stop is 0:05-0:10 of the sweep, warned 9 s ahead): time to walk to the lab door
   await g.p.waitForTimeout(800);
   if (!/ticking up from the Stasis Hold/.test(await page(g))) fail('no corridor warning'); else ok('corridor warning');
   await L.dismiss(g);
