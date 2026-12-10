@@ -62,7 +62,8 @@ scripts' old copies (every output compared byte for byte, Dec 2026).
 | `gut_panel.py` | `intro/backgrounds/source/intro_panel_empty.webp` | `intro/backgrounds/intro_panel_gutted.webp` |
 | `extract_glyphs.py` | `closeups/cataloguer_specimens.webp` | `ui/glyph_*.png` (keypad keys: the code traced from the painting, decoys drawn) |
 | `build_breach_panel.py` | the corridor painting, `ui/glyph_*.png` (decoys only) | `sprites/breach_panel_{green,alarm,override}.png` |
-| `build_vent_open.py` | the corridor painting | `sprites/vent_cover_open.png` |
+| `build_glyph_screens.py` | `backgrounds/edit_raw/*_before_glyphs.webp`, the owner's glyph edits (`*_glyphs.webp`) and their masks | `closeups/lab_terminal.webp`, `backgrounds/act1_processing_lab.webp`, `backgrounds/act1_specimen_archive.webp`, `closeups/cataloguer_specimens.webp`: the ship's screens and labels in its own glyph script, the cataloguer's keyboard grown into glyph keys (only the masked areas, aligned and sharpened with `advkit.edits`) |
+| `build_vent_open.py` | the corridor painting, the owner's open-vent edit (`backgrounds/edit_raw/act1_corridor_vent_open.webp`) and its mask | `sprites/vent_cover_open.png` (the painted open hatch and lifted grate: what the edit changed, cut as a sprite; the painting stays closed) |
 | `build_hub_screens.py` | `backgrounds/edit_raw/act1_security_hub_before_screens.webp`, the edit and its mask | `backgrounds/act1_security_hub.webp`, `hub_screens.json` (the glass boxes) |
 | `build_hub_cover.py` | `backgrounds/edit_raw/act1_security_hub_cover_*`, its mask | `backgrounds/act1_security_hub.webp` (cover shut), `sprites/hub_cover_open.png` |
 | `build_hub_override_cap.py` | the hub painting, the open-cover painting | `sprites/hub_override_cap.png` (the button's cap, cover shut and open), `scripts/hub_override_cap.json` (its place); the engine adds the glow |

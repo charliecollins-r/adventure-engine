@@ -169,7 +169,7 @@ lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
 
 anatomy_display = obj("anatomy_display", "Anatomy Display",
     "A large holographic screen showing anatomical cross-sections.",
-    698, 155, 121, 220, visual={"color": "#1a3a2a", "label": "Anatomy Screen", "animation": "pulse"},
+    838, 95, 122, 300, visual={"color": "#1a3a2a", "label": "Anatomy Screen", "animation": "pulse"},
     interactions=[
         I("look", M("Cross-sections of... me. A human nervous system in green lines, the pain receptors picked out in red, filed beside dozens more species mapped just as thoroughly. Catalogued.")),
         I("talk", M("\"I'm not just a number.\" The hologram flips to a little drawing of a man talking to a box, filed under something with a lot of red ticks. Noted.")),

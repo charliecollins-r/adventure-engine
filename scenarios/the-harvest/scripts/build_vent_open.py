@@ -1,51 +1,47 @@
-"""Make sprites/vent_cover_open.png: the corridor's painted floor hatch with its grate lifted out and dropped to
-the left, and the shaft glowing red below.
+"""Make sprites/vent_cover_open.png: the corridor's floor hatch open, cut from the owner's painted edit (Dec 10 2026):
+the grate wrenched off and tilted against the left lip, the shaft dropping away into red emergency light.
 
     cd scenarios/the-harvest && python3 scripts/build_vent_open.py
 
-Built from the corridor painting itself (the hatch is painted into backgrounds/act1_containment_corridor.webp),
-so the sprite is made in the painting's own pixels: drawn at scale 960/1376 it lines up exactly when its
-bottom-centre anchor is at ANCHOR (printed). Only the hole, the lifted grate and its shadow are opaque.
+The edit (backgrounds/edit_raw/act1_corridor_vent_open.webp, a screenshot-sized whole picture of the corridor) is
+aligned to the corridor painting on everything outside the hatch (advkit.edits), sharpened to the painting's own
+detail, and only what it changed is kept: the hatch's magenta area (backgrounds/edit_masks/
+act1_containment_corridor_vent_masked.png) plus whatever clearly changed around it (the lifted grate lies past the
+patch, over the floor grating). That is the sprite's alpha; everything else is transparent. The corridor painting
+itself stays closed: the sprite shows only once the vent is open (`vent_cover_open`). It is cut in the painting's own
+pixels, so drawn at scale 960/1376 it lines up exactly when its bottom-centre anchor is at ANCHOR (printed; the
+first floor's `vent_cover_open` position).
 """
+import os
+import sys
+import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.environ.get('ADVKIT_TOOLS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import edits  # noqa: E402
 
 BG = 'backgrounds/act1_containment_corridor.webp'
-bg = Image.open(BG).convert('RGBA')
-W, H = bg.size
+EDIT = 'backgrounds/edit_raw/act1_corridor_vent_open.webp'
+MASK = 'backgrounds/edit_masks/act1_containment_corridor_vent_masked.png'
+
+orig = cv2.imread(BG, cv2.IMREAD_COLOR)
+H, W = orig.shape[:2]
 fx, fy = W / 960, H / 720                       # json units -> painting px
-# canvas: json x 340..545, y 505..585 (room on the left for the grate)
-X0, Y0, X1, Y1 = int(340 * fx), int(505 * fy), int(545 * fx), int(585 * fy)
-canvas = Image.new('RGBA', (X1 - X0, Y1 - Y0), (0, 0, 0, 0))
+edit = cv2.imread(EDIT, cv2.IMREAD_COLOR)
+edit = cv2.resize(edit, (W, H), interpolation=cv2.INTER_LANCZOS4) if edit.shape[:2] != (H, W) else edit
+region = edits.region_from_mask(cv2.imread(MASK, cv2.IMREAD_COLOR), orig.shape)
 
-# the grate opening inside the hatch frame (json 438..518 x 523..562)
-gx0, gy0, gx1, gy1 = int(438 * fx), int(523 * fy), int(518 * fx), int(562 * fy)
-grate = bg.crop((gx0, gy0, gx1, gy1))
-gw, gh = grate.size
+Hm, inliers, n = edits.align(orig, edit, edits.keep_outside(region))
+edit = edits.warp(edit, Hm, orig)
+# canvas: json x 340..545, y 495..585 (room on the left for the lifted grate); its centre stays at x 442.5
+X0, Y0, X1, Y1 = int(340 * fx), int(495 * fy), int(545 * fx), int(585 * fy)
+edit, amount = edits.match_sharpness(edit, orig, (X0, Y0, X1, Y1))
+changed = edits.changed_near(orig, edit, (X0, Y0, X1, Y1), threshold=60, open_px=3, close_px=11, grow_px=5)
+alpha = edits.weight(region, also=changed, grow_px=7, feather=2.0)
+alpha[:Y0], alpha[Y1:], alpha[:, :X0], alpha[:, X1:] = 0, 0, 0, 0
 
-# the hole: the opening filled with depth (dark rim, red glow deep in the shaft)
-yy, xx = np.mgrid[0:gh, 0:gw]
-r = np.sqrt(((xx - gw / 2) / (gw * 0.55)) ** 2 + ((yy - gh * 0.62) / (gh * 0.6)) ** 2)
-glow = np.clip(1 - r, 0, 1) ** 1.5
-rgb = np.stack([16 + 210 * glow, 5 + 38 * glow, 7 + 26 * glow], -1)
-hole = Image.fromarray(rgb.astype(np.uint8), 'RGB').convert('RGBA')
-lip = Image.new('L', (gw, gh), 0)
-ImageDraw.Draw(lip).rectangle([0, 0, gw, int(gh * 0.3)], fill=210)
-hole.alpha_composite(Image.merge('RGBA', [Image.new('L', (gw, gh), 6)] * 3 + [lip.filter(ImageFilter.GaussianBlur(6))]))
-canvas.alpha_composite(hole, (gx0 - X0, gy0 - Y0))
-
-# the grate, lifted out and dropped on the floor to the left, a little askew, with a soft shadow and a dark edge
-lid = Image.new('RGBA', (gw + 6, gh + 6), (20, 18, 14, 255))
-lid.alpha_composite(grate, (3, 3))
-lid = lid.rotate(6, resample=Image.BICUBIC, expand=True)
-shadow = Image.new('RGBA', lid.size, (0, 0, 0, 0))
-shadow.putalpha(lid.getchannel('A').point(lambda v: int(v * 0.6)))
-shadow = shadow.filter(ImageFilter.GaussianBlur(6))
-lx, ly = 8, canvas.height - lid.height - 10
-canvas.alpha_composite(shadow, (lx + 8, ly + 9))
-canvas.alpha_composite(lid, (lx, ly))
-
-canvas.save('sprites/vent_cover_open.png', optimize=True)
-ax = (X0 + canvas.width / 2) / fx
-ay = Y1 / fy
-print('sprites/vent_cover_open.png', canvas.size, f'scale {960 / W:.4f}, ANCHOR json ({ax:.0f}, {ay:.0f})')
+rgba = cv2.cvtColor(edit, cv2.COLOR_BGR2BGRA)
+rgba[..., 3] = (np.clip(alpha, 0, 1) * 255).astype(np.uint8)
+cv2.imwrite('sprites/vent_cover_open.png', rgba[Y0:Y1, X0:X1])
+print(f'sprites/vent_cover_open.png {X1 - X0}x{Y1 - Y0}: aligned on {inliers}/{n}, sharpened {amount}; '
+      f'scale {960 / W:.4f}, ANCHOR json ({(X0 + (X1 - X0) / 2) / fx:.0f}, {Y1 / fy:.0f})')

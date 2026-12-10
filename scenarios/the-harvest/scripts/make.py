@@ -53,8 +53,9 @@ ART = [
     'build_walk_v3.py', 'clean_player_sprites.py', 'build_helmet_back.py', 'build_talk_sheet.py', 'build_helmet_anchors.py',
     # the opening: the pilot, the panel, the cutscene poses (first_floor/opening.py reads their sizes and eva_rail_v3.json)
     'build_eva_v3.py', 'build_eva_tune.py', 'build_intro_v2_sprites.py', 'build_intro_sprites.py', 'gut_panel.py',
-    # the first floor: glyph keys before the panel that uses them; the hub screens, then the cover, then the glow
-    'extract_glyphs.py', 'build_breach_panel.py', 'build_vent_open.py',
+    # the first floor: the glyph screens merged in, the glyph keys before the panel that uses them; the hub screens,
+    # then the cover, then the glow
+    'build_glyph_screens.py', 'extract_glyphs.py', 'build_breach_panel.py', 'build_vent_open.py',
     'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'draw_line_ends.py',
     'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',
     'build_idle_life.py',   # the rooms' ceiling lights breathing and stuttering, cut from the paintings above

@@ -4574,7 +4574,7 @@
           [485, 551],
           [493, 540],
           [506, 533],
-          [580, 507]
+          [579, 508]
         ],
         "depth_scale": {
           "far_y": 367,
@@ -29998,7 +29998,7 @@
       "sprite": {
         "file": "sprites/vent_cover_open.png",
         "frame_width": 294,
-        "frame_height": 86,
+        "frame_height": 96,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -30785,12 +30785,12 @@
       "name": "Anatomy Display",
       "description": "A large holographic screen showing anatomical cross-sections.",
       "position": {
-        "x": 698,
-        "y": 155
+        "x": 838,
+        "y": 95
       },
       "size": {
-        "width": 121,
-        "height": 220
+        "width": 122,
+        "height": 300
       },
       "visual": {
         "color": "#1a3a2a",
