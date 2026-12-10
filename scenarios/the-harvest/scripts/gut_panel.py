@@ -1,6 +1,11 @@
 """Paint the panel's insides out: the story says every board is gone, but both panel paintings show green boards.
-Writes intro/backgrounds/intro_panel_gutted.webp from intro_panel_empty.webp (the door-less painting the close-up
-uses): the board area becomes a dark, empty backplane with bare slot rails, scraped contacts and one cut cable.
+Writes backgrounds/edit_raw/intro_panel_gutted_original.webp from intro_panel_empty.webp (the door-less painting the
+close-up uses): the board area becomes a dark, empty backplane with bare slot rails, scraped contacts and one cut cable.
+
+That drawn backplane is only the base the owner's Gemini edit was made on: the picture the game shows,
+intro/backgrounds/intro_panel_gutted.webp, is the owner's painted backplane (backgrounds/edit_raw/
+intro_panel_empty_edit.webp) merged into this base with scripts/merge_bg_edit.py, a hand step, so this script never
+writes it (it used to, and every art run put the drawn version back over the owner's).
 
     cd scenarios/the-harvest && python3 scripts/gut_panel.py
 """
@@ -8,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
-SRC, OUT = 'intro/backgrounds/source/intro_panel_empty.webp', 'intro/backgrounds/intro_panel_gutted.webp'
+SRC, OUT = 'intro/backgrounds/source/intro_panel_empty.webp', 'backgrounds/edit_raw/intro_panel_gutted_original.webp'
 im = Image.open(SRC).convert('RGB')
 a = np.asarray(im).astype(int)
 r, g, b = a[..., 0], a[..., 1], a[..., 2]

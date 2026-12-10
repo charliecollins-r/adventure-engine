@@ -496,7 +496,7 @@ BOARDS_GONE = [
 PANEL_VIEW = {
     'id': PANEL, 'name': 'LUMEN-7 Service Panel',
     'fallbacks': PILOT_SELF,
-    'background_key': PANEL, 'background_file': 'intro/backgrounds/intro_panel_gutted.webp',   # door removed, boards painted out (scripts/gut_panel.py)
+    'background_key': PANEL, 'background_file': 'intro/backgrounds/intro_panel_gutted.webp',   # door removed, boards painted out (the owner's edit over scripts/gut_panel.py's base)
     # the door and the pilot are sprites over the painting with its door removed: the door swings open as he pulls
     'objects': ['pn_space', 'pn_door_swing', 'pn_pilot_open', 'pn_pilot_turn', 'pn_boards', 'pn_door', 'pn_handrail', 'pn_earth'],
     # the door swings open a moment after he arrives (a sequence beat; in_view false like the delay it replaced, so

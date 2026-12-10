@@ -60,7 +60,7 @@ scripts' old copies (every output compared byte for byte, Dec 2026).
 | `build_eva_tune.py` | `intro/sprites/raw/eva_tune_raw.webp` | `intro/sprites/eva_tune.png` |
 | `build_intro_v2_sprites.py` | `intro/sprites/raw/harvester_edge.webp`, `intro/backgrounds/source/intro_panel{,_empty}.webp` | `intro/sprites/harvester_edge.png`, `panel_door.png` |
 | `build_intro_sprites.py` | `intro/sprites/raw/<sprite>_<frame>.*` | `intro/sprites/specimen_limp.png`, `pod_float.png` (the abduction cutscene) |
-| `gut_panel.py` | `intro/backgrounds/source/intro_panel_empty.webp` | `intro/backgrounds/intro_panel_gutted.webp` |
+| `gut_panel.py` | `intro/backgrounds/source/intro_panel_empty.webp` | `backgrounds/edit_raw/intro_panel_gutted_original.webp` (the drawn backplane the owner's edit was made on; the game's `intro/backgrounds/intro_panel_gutted.webp` is that edit, `edit_raw/intro_panel_empty_edit.webp`, merged in by `merge_bg_edit.py`, a hand step) |
 | `extract_glyphs.py` | `closeups/cataloguer_specimens.webp` | `ui/glyph_*.png` (keypad keys: the code traced from the centre data plate, its characters found in the picture by contrast, no stored coordinates; decoys drawn) |
 | `build_breach_panel.py` | the corridor painting, `ui/glyph_*.png` (decoys only) | `sprites/breach_panel_{green,alarm,override}.png` |
 | `build_glyph_screens.py` | `backgrounds/edit_raw/*_before_glyphs.webp`, the owner's glyph edits (`*_glyphs.webp`) and their masks | `closeups/lab_terminal.webp`, `backgrounds/act1_processing_lab.webp`, `backgrounds/act1_specimen_archive.webp`, `closeups/cataloguer_specimens.webp`: the ship's screens and labels in its own glyph script, the cataloguer's keyboard grown into glyph keys (only the masked areas, aligned and sharpened with `advkit.edits`) |
