@@ -63,7 +63,7 @@
         "label": "paintings"
       },
       {
-        "n": "160",
+        "n": "172",
         "label": "voiced lines (about 1 in 5)"
       },
       {
@@ -3678,7 +3678,9 @@
       "hints": [
         {
           "text": "The archway leads out to the rest of the deck, and holding Tab (or Space) shows me everything I can click.",
-          "nudge": "Somewhere on this ship is a way off it. Everything in here is worth a second look."
+          "nudge": "Somewhere on this ship is a way off it. Everything in here is worth a second look.",
+          "voice": "audio/voice/st_hint_archway.mp3",
+          "nudge_voice": "audio/voice/st_nudge_look.mp3"
         },
         {
           "text": "The tag hanging by my pod has my identification on it, and a Hand on it takes it.",
@@ -3688,7 +3690,9 @@
               "item": "specimen_tag"
             }
           ],
-          "nudge": "Something's dangling by my pod. Labelled. Like luggage."
+          "nudge": "Something's dangling by my pod. Labelled. Like luggage.",
+          "voice": "audio/voice/st_hint_tag.mp3",
+          "nudge_voice": "audio/voice/st_nudge_tag.mp3"
         },
         {
           "text": "A Hand on my shattered pod gets me a shard of its glass, a rough blade.",
@@ -3698,7 +3702,9 @@
               "item": "pod_glass_shard"
             }
           ],
-          "nudge": "My pod's in pieces. Pieces can be useful."
+          "nudge": "My pod's in pieces. Pieces can be useful.",
+          "voice": "audio/voice/st_hint_shard.mp3",
+          "nudge_voice": "audio/voice/st_nudge_shard.mp3"
         },
         {
           "text": "Jumping that gap would kill me, but a hook on a long, strong line could catch the far railing.",
@@ -3713,7 +3719,9 @@
               "value": "true"
             }
           ],
-          "nudge": "Jumping is out. But that railing over there looks like it could take a lot of weight. What could reach it from here?"
+          "nudge": "Jumping is out. But that railing over there looks like it could take a lot of weight. What could reach it from here?",
+          "voice": "audio/voice/st_hint_gap.mp3",
+          "nudge_voice": "audio/voice/st_nudge_gap.mp3"
         },
         {
           "text": "A line won't catch and a hook won't hold on their own, so I select one in my items and click the other to tie them together.",
@@ -3741,7 +3749,9 @@
               ]
             }
           ],
-          "nudge": "Half a way across is no way across. What goes with what I've got?"
+          "nudge": "Half a way across is no way across. What goes with what I've got?",
+          "voice": "audio/voice/st_hint_combine.mp3",
+          "nudge_voice": "audio/voice/st_nudge_combine.mp3"
         },
         {
           "text": "My grappling line is ready: I select it in my items and use it on the gap.",
@@ -3756,7 +3766,9 @@
               "item": "grappling_line"
             }
           ],
-          "nudge": "I made something for exactly this gap."
+          "nudge": "I made something for exactly this gap.",
+          "voice": "audio/voice/st_hint_use_line.mp3",
+          "nudge_voice": "audio/voice/st_nudge_use_line.mp3"
         },
         {
           "text": "My line is rigged across the pit, and a Hand on it climbs me over to the cataloguer.",
@@ -3777,7 +3789,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The line's rigged. Whatever the cataloguer was guarding is waiting."
+          "nudge": "The line's rigged. Whatever the cataloguer was guarding is waiting.",
+          "voice": "audio/voice/st_hint_climb.mp3",
+          "nudge_voice": "audio/voice/st_nudge_climb.mp3"
         },
         {
           "text": "I'm across, so a close Look at the cataloguer and its specimen jars is next.",
@@ -3798,7 +3812,9 @@
               "value": "true"
             }
           ],
-          "nudge": "Up close, those jars have little screens. Screens have words on them."
+          "nudge": "Up close, those jars have little screens. Screens have words on them.",
+          "voice": "audio/voice/st_hint_jars.mp3",
+          "nudge_voice": "audio/voice/st_nudge_jars.mp3"
         },
         {
           "text": "The amber fluid in the drainage channel will matter later, and the sample jars in the Processing Lab could carry it.",
@@ -3818,7 +3834,9 @@
               "value": "true"
             }
           ],
-          "nudge": "This room's still leaking amber goo, and I've got nothing to carry it in."
+          "nudge": "This room's still leaking amber goo, and I've got nothing to carry it in.",
+          "voice": "audio/voice/st_hint_fluid.mp3",
+          "nudge_voice": "audio/voice/st_nudge_fluid.mp3"
         },
         {
           "text": "I use my empty sample jar on the drainage channel to collect some amber stasis fluid.",
@@ -3833,7 +3851,9 @@
               "value": "true"
             }
           ],
-          "nudge": "An empty jar, and a room that's leaking. Hm."
+          "nudge": "An empty jar, and a room that's leaking. Hm.",
+          "voice": "audio/voice/st_hint_jar.mp3",
+          "nudge_voice": "audio/voice/st_nudge_jar.mp3"
         },
         {
           "text": "I have everything this room can give me (the shard, my tag, the code and the stasis fluid), so the archway it is.",
@@ -23187,7 +23207,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pour it back? It took me long enough to get out of the stuff."
+              "text": "Pour it back? It took me long enough to get out of the stuff.",
+              "voice": "audio/voice/st_pod_use_vial.mp3"
             }
           ]
         }
@@ -23409,7 +23430,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Break another pod? I'd be letting out who-knows-what, and it might not be grateful."
+              "text": "Break another pod? I'd be letting out who-knows-what, and it might not be grateful.",
+              "voice": "audio/voice/st_pods_use_shard.mp3"
             }
           ]
         }
@@ -26226,7 +26248,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold up my tag. The cataloguer's lens flicks over it, files me, and goes back to its jars. Rude."
+              "text": "I hold up my tag. The cataloguer's lens flicks over it, files me, and goes back to its jars. Rude.",
+              "voice": "audio/voice/st_robot_use_tag.mp3"
             }
           ]
         }
@@ -30174,7 +30197,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I grip the torn railing and look across. Four metres, maybe five, and nothing below but amber dark. A run-up wouldn't hurt... the landing would."
+              "text": "I grip the torn railing and look across. Four metres, maybe five, and nothing below but amber dark. A run-up wouldn't hurt... the landing would.",
+              "voice": "audio/voice/st_gap_eye.mp3"
             },
             {
               "type": "set_flag",
@@ -30195,7 +30219,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing."
+              "text": "Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing.",
+              "voice": "audio/voice/st_gap_look.mp3"
             }
           ]
         },
@@ -30300,7 +30325,8 @@
                       "result": "lose",
                       "title": "Look Before You Leap",
                       "reason": "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.",
-                      "sound": "audio/deaths/fall_gap.mp3"
+                      "sound": "audio/deaths/fall_gap.mp3",
+                      "voice": "audio/voice/death_look_before_you_leap.mp3"
                     }
                   ]
                 }
@@ -30421,7 +30447,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The surgical scalpel is a delicate instrument, not a grappling hook."
+              "text": "The surgical scalpel is a delicate instrument, not a grappling hook.",
+              "voice": "audio/voice/st_gap_use_scalpel.mp3"
             }
           ]
         },
@@ -34116,7 +34143,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "It was standing right here. The railing's still warm where its hand was. I'm not thinking about that. I'm reading jars."
+                      "text": "It was standing right here. The railing's still warm where its hand was. I'm not thinking about that. I'm reading jars.",
+                      "voice": "audio/voice/st_ledge_warm.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -35942,7 +35970,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't look at it. Don't look at it. ...I looked at it."
+              "text": "Don't look at it. Don't look at it. ...I looked at it.",
+              "voice": "audio/voice/st_curator_look.mp3"
             }
           ]
         },
@@ -35952,7 +35981,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Absolutely not."
+              "text": "Absolutely not.",
+              "voice": "audio/voice/st_curator_talk.mp3"
             }
           ]
         },
@@ -35962,7 +35992,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's across the gap, and I'd like to keep it that way. My heart is going hard enough to hear."
+              "text": "It's across the gap, and I'd like to keep it that way. My heart is going hard enough to hear.",
+              "voice": "audio/voice/st_curator_hand.mp3"
             },
             {
               "type": "play_sound",
@@ -77235,7 +77266,8 @@
       "effects": [
         {
           "type": "message",
-          "text": "The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving."
+          "text": "The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving.",
+          "voice": "audio/voice/st_pod_drains.mp3"
         },
         {
           "type": "play_sound",
@@ -77313,7 +77345,8 @@
       "effects": [
         {
           "type": "message",
-          "text": "A nearby pod rattles. The thing inside opens its eyes, unfocused, and closes them. Not all the specimens are dead."
+          "text": "A nearby pod rattles. The thing inside opens its eyes, unfocused, and closes them. Not all the specimens are dead.",
+          "voice": "audio/voice/st_pod_rattles.mp3"
         },
         {
           "type": "play_sound",
@@ -77706,7 +77739,8 @@
               "result": "lose",
               "title": "Caught",
               "reason": "A hunter drone was waiting by your old pod, and it is delighted to see you. You are filed as 'recovered' before the door has finished opening.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
-              "sound": "audio/deaths/caught_drone.mp3"
+              "sound": "audio/deaths/caught_drone.mp3",
+              "voice": "audio/voice/death_caught_stasis.mp3"
             }
           ]
         }

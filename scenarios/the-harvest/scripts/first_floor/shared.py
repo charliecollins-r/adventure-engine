@@ -163,7 +163,7 @@ EVENTS = [
         "trigger": ALL(AFTER(10), INV("act1_stasis_hold"), BEFORE(60)),
         "one_shot": True,
         "effects": [
-            M("The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving."),
+            M("The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving.", voice=VO("st_pod_drains")),
             SOUND("audio/pod_drain.mp3"),
         ],
     },
@@ -205,7 +205,7 @@ EVENTS = [
         )),
         "one_shot": True,
         "effects": [
-            M("A nearby pod rattles. The thing inside opens its eyes, unfocused, and closes them. Not all the specimens are dead."),
+            M("A nearby pod rattles. The thing inside opens its eyes, unfocused, and closes them. Not all the specimens are dead.", voice=VO("st_pod_rattles")),
             SOUND("audio/pod_rattle.mp3"),
             CUE("shake"),
         ],
@@ -308,7 +308,7 @@ EVENTS = [
             SHOW("alarm_hunter_stasis_hold"),
             SOUND("alarm"),
             M("A hunter drone drifts between the pods, lens sweeping. It finds me before the door has finished opening.", voice="audio/voice/drone_alarm.mp3"),
-            DELAY(1.6, [DIE("Caught", "A hunter drone was waiting by your old pod, and it is delighted to see you. You are filed as 'recovered' before the door has finished opening.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
+            DELAY(1.6, [DIE("Caught", "A hunter drone was waiting by your old pod, and it is delighted to see you. You are filed as 'recovered' before the door has finished opening.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3", **NARRATED("death_caught_stasis"))]),
         ],
     },
     {
