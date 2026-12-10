@@ -192,36 +192,48 @@ export function cardTags(v: unknown): string[] | undefined {
   return list.length ? list : undefined;
 }
 
-function TagChip({ tag }: { tag: string }) {
+function TagChip({ tag, measure }: { tag: string; measure?: boolean }) {
   const { family, text } = parseTag(tag);
   const f = (family && TAG_FAMILIES[family]) || PLAIN_TAG;
   const label = family ? `${f.label}: ${text}` : text;
+  if (measure) return <span style={{ ...s.tag, color: f.color, borderColor: f.border, background: f.bg }}>{text}</span>;
   return <span data-card-tag={family ?? 'plain'} role="listitem" title={label} aria-label={label} style={{ ...s.tag, color: f.color, borderColor: f.border, background: f.bg }}>{text}</span>;
 }
 
 /** The card's one line of tags: as many chips as fit, then "+N" for the rest (all of them are in About). Measured, so
  *  a count is never clipped out of sight (round 2: two cards hid their "+N" and showed different numbers of chips). */
 function TagRow({ tags }: { tags?: string[] }) {
-  const wrap = useRef<HTMLDivElement>(null);
-  const [hidden, setHidden] = useState(0);
+  const row = useRef<HTMLDivElement>(null);
+  const ruler = useRef<HTMLDivElement>(null);
+  const list = tags ?? [];
+  const [fit, setFit] = useState(list.length);
   useEffect(() => {
-    const el = wrap.current;
-    if (!el) return;
+    const el = row.current, r = ruler.current;
+    if (!el || !r) return;
+    // the ruler holds every chip, unseen, at its natural width: as many as fit go in the row, then "+N" right after them
     const measure = () => {
-      const chips = Array.from(el.children) as HTMLElement[];
-      const top = chips[0]?.offsetTop ?? 0;
-      setHidden(chips.filter((c) => c.offsetTop > top + 2).length);
+      const widths = (Array.from(r.children) as HTMLElement[]).map((c) => c.offsetWidth);
+      const room = el.clientWidth, gap = 5, more = 30;
+      let used = 0, n = 0;
+      for (let i = 0; i < widths.length; i++) {
+        const need = used + (n ? gap : 0) + widths[i];
+        const last = i === widths.length - 1;
+        if (need + (last ? 0 : gap + more) > room) break;
+        used = need; n++;
+      }
+      setFit(n);
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, [tags]);
-  const list = tags ?? [];
+  const hidden = list.length - fit;
   return (
-    <div data-card-tags style={s.tagLine} role="list" aria-label="Tags"
+    <div ref={row} data-card-tags style={s.tagLine} role="list" aria-label="Tags"
       title={hidden ? list.map((x) => parseTag(x).text).join(' · ') : undefined}>
-      <div ref={wrap} style={s.tags}>{list.map((x) => <TagChip key={x} tag={x} />)}</div>
+      <div ref={ruler} data-tag-ruler aria-hidden="true" style={s.tagRuler}>{list.map((x) => <TagChip key={x} tag={x} measure />)}</div>
+      {list.slice(0, fit).map((x) => <TagChip key={x} tag={x} />)}
       {hidden > 0 && <span data-card-tags-more style={s.tagMore}>+{hidden}</span>}
     </div>
   );
@@ -423,8 +435,8 @@ const s: Record<string, CSSProperties> = {
     background: 'rgba(10,9,7,0.72)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap', flexShrink: 0,
   },
   // one line of chips: the row is one chip tall and chips that don't fit wrap out of sight (the About panel has them all)
-  tagLine: { display: 'flex', alignItems: 'center', gap: '6px', height: '18px', marginTop: '-3px', minWidth: 0 },
-  tags: { flex: '0 1 auto', minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '5px', height: '18px', overflow: 'hidden' },
+  tagLine: { position: 'relative', display: 'flex', alignItems: 'center', gap: '5px', height: '18px', marginTop: '-3px', minWidth: 0, overflow: 'hidden' },
+  tagRuler: { position: 'absolute', left: 0, top: 0, display: 'flex', gap: '5px', visibility: 'hidden', pointerEvents: 'none', whiteSpace: 'nowrap' },
   tag: {
     fontFamily: MONO, fontSize: '10px', letterSpacing: '0.6px', lineHeight: '16px', height: '18px', boxSizing: 'border-box', padding: '0 7px',
     border: '1px solid', borderRadius: '999px', whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: 0,

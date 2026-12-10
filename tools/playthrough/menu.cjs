@@ -144,9 +144,9 @@ async function desktop(browser) {
   const tagRows = await page.$$eval('[data-card-tags]', (rows) => rows.map((r) => {
     const box = r.getBoundingClientRect(), more = r.querySelector('[data-card-tags-more]');
     const chips = [...r.querySelectorAll('[data-card-tag]')];
-    const shown = chips.filter((c) => c.getBoundingClientRect().top < box.bottom - 2).length;
+    const shown = chips.filter((c) => c.getBoundingClientRect().right <= box.right + 1).length;
     const m = more ? more.getBoundingClientRect() : null;
-    return { shown, total: chips.length, more: more ? Number(more.textContent.replace('+', '')) : 0, moreIn: !m || (m.right <= box.right + 1 && m.width > 0) };
+    return { shown, total: r.querySelector('[data-tag-ruler]')?.children.length ?? chips.length, more: more ? Number(more.textContent.replace('+', '')) : 0, moreIn: !m || (m.right <= box.right + 1 && m.width > 0) };
   }));
   check(tagRows.every((t) => t.shown + t.more === t.total && t.moreIn), 'every tag row adds up: chips shown + "+N" = all tags, "+N" in sight', JSON.stringify(tagRows));
   const maker = await page.$$eval('[data-card-maker]', (els) => [...new Set(els.map((e) => e.textContent))]);
