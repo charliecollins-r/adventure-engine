@@ -82,8 +82,11 @@ tested kit, not private helpers (`pocket`, an item with its art in `items/`, is 
 are this game's conventions: `SAY` (a line by clip name), `art` (a sprite at the painting's scale),
 `THEN`/`OPEN_LOCK_AFTER` (her line, then something once it is said), `AFTER` (a sequence beat once the line before it
 is said: after its voice, or its reading time), `GRANDPA` (his line, `speaker: "Grandpa"`), `GIGGLE` (a secret
-giggle's star) and `TAKE_MAGNET` (the shelf pickup, shared by Hand and the yo-yo). The script checks that `max_score` equals the points on offer and that every
-object is in a view.
+giggle's bonus point, `add_score` with `bonus: true`) and `TAKE_MAGNET` (the shelf pickup, shared by Hand and the
+yo-yo). The script checks that `max_score` equals the points on offer (and `max_bonus` the giggles) and that every
+object is in a view. The two passwords' states are not typed: `PASSWORDS` names a route to each milestone and
+`advkit.scenario.password_from_route` replays it through the engine at build time (`make.py check --strict` fails if
+the committed states drift; the build fails if a route can't be taken or its `reveal_when` doesn't hold).
 
 Every pose is one `play_pose` effect (SCENARIO_SCHEMA → Effect Types): the ride (with the empty floor under Pepper as
 `also`), the tug, fishing (a sequence: the key comes up at the CLINK, `at_voice`, Biscuit peeks, and Grandpa calls
@@ -114,12 +117,12 @@ art script behind its sprite. Search `build_scenario.py` for the name in the thi
 | `06-`, `07-pose-ride*` | riding Pepper, her mouth moving | `rocking_horse` Hand (`play_pose(..., also=["pepper_gone"])`) | `play_pose`; `talk_overlay` | `build_sprites.py` (`tilly_ride`, `pepper_gone`) |
 | `08-`, `09-`, `10-pose-*` | climbing into the armchair, sitting, climbing down | `armchair` Hand (`play_pose(steps=...)`) | `play_pose` steps | `build_sprites.py` (`tilly_climb`, `tilly_sit`) |
 | `11-pose-tug` | tugging the locked lid | `toy_chest` Hand | `play_pose` | `build_sprites.py` (`tilly_tug`) |
-| `12-`, `13-pose-fish*`, `14-attic-key-in-hand` | fishing; the key at the CLINK; Biscuit peeks; Grandpa calls up | `floor_crack` `U("magnet_on_string")`, `BISCUIT_PEEKS`, `GRANDPA` | `sequence` (`at_voice` from `audio/voice/marks.json`); `message.speaker` | `build_sprites.py` (`tilly_fish`, `biscuit_peek`) |
+| `12-`, `13-pose-fish*`, `14-attic-key-in-hand` | fishing; the clink at the CLINK; Biscuit peeks; the key in her Items as she stands; Grandpa calls up; then the PEPPER code | `floor_crack` `U("magnet_on_string")`, `BISCUIT_PEEKS`, `WARMER`, `PASSWORDS` | `sequence` (`at_voice` from `audio/voice/marks.json`); `play_pose.then`; `message.speaker`; Passwords (`reveal_when` on `key_caught`, set in the last beat) | `build_sprites.py` (`tilly_fish`, `biscuit_peek`) |
 | `15-chest-closeup` | the drawing pinned in the lid | `chest_closeup`, `balloon_drawing` | Views (`back_label`); `lid_lining` state sprite | `build_lid_lining.py`, `build_drawing_item.py` |
 | `16-attic-chest-open` | the lid pops open | `toy_chest` `U("little_key")` | `sequence`; sprite `loop: false` (`chest_lift`) | `build_chest_lift.py` |
 | `17-keypad-open` | the colour lock, the drawing beside the keys | `color_lock` (`reference`, `on_fail` ladder) | Puzzle Widgets → keypad | `build_drawing_item.py` (the reference) |
 | `18-attic-door-open`, `19-walking-out` | the door open; she walks into the doorway, Biscuit trots after | `color_lock.on_solve`, `WALK_OUT` | `traverse` (`front`, `hide_at_end`); `play_pose` steps (`hide_player: false`) | `build_door_rim.py`, `build_walkout_poses.py` (`tilly_walk_away`, `biscuit_trot_*`) |
-| `20-win` | the cocoa card, the giggles count | `WIN_CARD` (`epilogue`) | `game_over` (`image`, `epilogue`) | `build_win_cocoa.py` |
+| `20-win` | the cocoa card: her voiced sentence, 20 of 20 stars, the giggles on their own line, Grandpa's note if the drawing wasn't turned over | `WIN_CARD`, `WIN_CARD_NOTE`, `setting.bonus_format` | `game_over` (`image`); `add_score` `bonus` | `build_win_cocoa.py` |
 | `21-`, `22-raisin-*` | the raisin gag, Biscuit's verdict | `floor_crack` Hand (SEQ) | `sequence` (after_voice), `play_pose` | `build_walkout_poses.py` (`tilly_raisin`) |
 | `23-`, `24-pose-pet*` | kneeling at the pouf, scratching Biscuit | `biscuit_cat` Hand | `play_pose`; object `shadow`; the purr at a mark (`at_voice`) | `build_walkout_poses.py` (`pet`) |
 
