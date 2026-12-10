@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { marked } from 'marked';
+import { preloadUiSounds, playUiSound } from '../uiSound';
 
 /**
  * The creator guides, read in the app (?docs=<id>): the Markdown files in the repository, served by Vite through
@@ -69,7 +70,9 @@ export function DocsViewer({ docId }: { docId: string }) {
     return () => { live = false; };
   }, [guide]);
 
-  const go = (id: string) => { window.history.pushState(null, '', `?docs=${id}`); window.dispatchEvent(new PopStateEvent('popstate')); };
+  useEffect(() => { preloadUiSounds(); }, []);
+  // the menu's click sound (uiSound.ts): choosing a guide in the reader sounds like every other menu click
+  const go = (id: string) => { playUiSound('select'); window.history.pushState(null, '', `?docs=${id}`); window.dispatchEvent(new PopStateEvent('popstate')); };
   // Links between the guides stay in the reader; everything else behaves as a normal link.
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     const a = (e.target as HTMLElement).closest('a');
@@ -91,7 +94,7 @@ export function DocsViewer({ docId }: { docId: string }) {
       <nav data-docs-nav style={styles.nav}>
         <a href={MENU_URL} style={styles.brand}>Adventure Engine</a>
         {GUIDES.map((g) => (
-          <a key={g.id} href={`?docs=${g.id}`} style={{ ...styles.link, ...(g.id === guide.id ? styles.linkOn : {}) }}>
+          <a key={g.id} href={`?docs=${g.id}`} onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); go(g.id); } }} style={{ ...styles.link, ...(g.id === guide.id ? styles.linkOn : {}) }}>
             {g.title}<span style={styles.blurb}>{g.blurb}</span>
           </a>
         ))}
