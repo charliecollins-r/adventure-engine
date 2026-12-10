@@ -153,7 +153,8 @@ export const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
   { n: String(TOOLBOX.effects.working), label: 'working effects', short: 'effects' },
   { n: String(TOOLBOX.conditions.working), label: 'working conditions', short: 'conditions' },
   { n: String(TOOLBOX.patterns), label: 'puzzle patterns', short: 'patterns' },
-  { n: '0', label: 'lines of code in a game', short: 'lines of code' },
+  // not "0 lines of code": the showcases' own build scripts are code, and the About panels say so (round 2's skeptic)
+  { n: '1', label: 'JSON file per game', short: 'JSON file' },
 ];
 
 /** A taste of the format: one interaction, the whole idea. */
