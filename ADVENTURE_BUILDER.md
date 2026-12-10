@@ -1,7 +1,6 @@
 # Adventure Builder Guide
 
-> **Create point-and-click adventure games without writing any code.**
-> Define your game in a single JSON file, drop in background art and audio, and it's playable.
+> How to make a point-and-click adventure for this engine: one JSON file, your pictures and sounds, no programming.
 
 <p align="center">
   <img src="docs/images/builder-feeding-station.webp" width="800" alt="The Harvest: the Feeding Station, the pilot by the door and the Keth-Vari behind its energy barrier" />
@@ -9,7 +8,7 @@
   <em>Everything in this scene (the room, the prisoner behind the energy barrier, the floor he walks on, the dialogue, the puzzles) is defined in a single JSON file.</em>
 </p>
 
-This guide covers everything you need to build a scenario package for the Adventure Engine. You don't need to understand the engine's source code — the JSON schema is the product.
+This guide takes you from an empty folder to a finished, shareable adventure. You never touch the engine's source: everything is in the JSON. Start with the [Quick Start](#quick-start--your-first-scenario), which builds a complete one-room game you can win in four clicks; the rest of the guide is reference you dip into. The complete field-by-field spec is [docs/SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md).
 
 ---
 
@@ -79,7 +78,7 @@ The engine discovers your scenario by its folder name and reads `scenario.json` 
 
 ## Quick Start — Your First Scenario
 
-Here's a complete 2-room scenario. A locked room with a key hidden in a desk drawer. Find the key, unlock the door, escape.
+Here is a complete scenario: a locked room and a close-up of its desk, with a key in the drawer. Find the key, unlock the door, get out.
 
 Create `scenarios/my-first-escape/scenario.json`:
 
@@ -254,7 +253,7 @@ Create `scenarios/my-first-escape/scenario.json`:
         },
         {
           "verb": "look",
-          "when": [{ "type": "object_state", "object": "desk_drawer", "state": "open" }],
+          "when": [{ "type": "flag_is", "flag": "drawer_opened" }],
           "then": [
             { "type": "message", "text": "The drawer is empty now." }
           ]
@@ -329,7 +328,7 @@ Create `scenarios/my-first-escape/scenario.json`:
 - **`metadata`** — Who you are, what this game is. The title and description show on the scenario selection screen. Every adventure's card on the Play an adventure page is built the same way: the cover, the title, one maker line (the same for all), `tagline` as a one-line brief description, an **At a glance** row of `difficulty_rating` (1–10, shown as stars), `play_time` (a short range) and the points to earn (`setting.max_score`), and **Play**. Its **About** panel shows `description`, `made_stats` (up to six honest numbers), `made_stats_title`, `made_note`, `made_prompt` and `credits`. See SCENARIO_SCHEMA → Metadata.
 - **`setting`** — Which view the player starts in, atmospheric flavor text, fallback colors when no background image exists.
 - **`views`** — Two screens: the bedroom and a desk close-up. Each lists which objects appear there.
-- **`flags`** — Global state variables. Simple key-value strings. Track progress like "has the drawer been opened?"
+- **`flags`** — Global state variables, as strings. Here `drawer_opened` is set when the drawer opens and read by the drawer's second Look. (An object state, like the drawer's `open`, would do the same job; a flag is for facts that belong to no one object.)
 - **`items`** — Inventory objects the player can carry. The rusty key has an examine interaction for when the player inspects it from their inventory.
 - **`objects`** — Everything clickable in the world. Each has a position, size, visual appearance, state, and a list of interactions.
 - **`win_conditions`** — What triggers the victory screen. Here: unlocking the door.
@@ -840,7 +839,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map_v6.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
 | `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. A `facing` alone turns him where he stands until his next walk (`{"type": "set_character", "facing": "down"}`: he turns to the camera). To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
 | `show_dialogue` | `prompt`, `choices`, `portrait`?, `speaker`? | Open a branching dialogue (`portrait` frames the speaker's talking head beside the box; `speaker` alone gets their `setting.speakers` face). See [Dialogue Choices](#dialogue-choices). |
-| `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads-implemented). |
+| `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
 
 **Atmosphere fields** (all optional, see SCENARIO_SCHEMA): `setting.music` + view `music` (a music channel that carries on across rooms), view `enter_sound` (`null` for silent close-ups, `"crawl"` in ducts), view `lighting_variants` (lighting that changes with game state), `setting.noise_decay` (noise fades as the player moves on), `setting.noise_sound_min`, and `setting.max_score` with `add_score` for a KQ-style score.
@@ -1308,7 +1307,7 @@ Multiple win/lose conditions give players different endings. The engine checks t
 
 ## Advanced Features
 
-### Puzzle Widgets: Keypads *(implemented)*
+### Puzzle Widgets: Keypads
 
 A keypad is a modal panel the player opens from a world object. They press keys, the display fills, and the code submits itself. Keys can be text (`"7"`) or images (alien glyphs).
 
@@ -1437,7 +1436,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). The original design notes ([docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md)) are historical: where they differ, the schema wins.
 
-### Breath, rhythms, checkpoints and hunters *(implemented)*
+### Breath, rhythms, checkpoints and hunters
 
 These general features built The Harvest's vent maze. Full fields: [SCENARIO_SCHEMA.md → Meters … Rhythm widget](docs/SCENARIO_SCHEMA.md#meters).
 
@@ -1584,9 +1583,9 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 - `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.
 - `tags`: a few short tags that say what makes your adventure distinct, with an optional family prefix that colours the chip: `"theme: prison break"`, `"feature: day loop"`, `"style: VGA pixel art"`, or a plain `"cozy"`. The card shows the first four as small chips under the tagline (all of them in **About**); later they become its Steam Workshop tags. At most 10, each 24 characters or fewer (SCENARIO_SCHEMA → Tags).
 
-### Killer AI *(Planned)*
+### Killer AI (not built yet)
 
-An AI antagonist that patrols, responds to noise, searches for the player, and has configurable personality dialogue. Define the killer in the `killer` object with base behavior (check intervals, noise thresholds), search behavior (thoroughness, evidence awareness), and personality (approach/search/catch dialogue). See [SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md) for full configuration.
+The engine does not run this yet: `killer_is` always returns false. Use patrols and pursuers for danger today. The design: an AI antagonist that patrols, responds to noise, searches for the player, and has configurable personality dialogue. Define the killer in the `killer` object with base behavior (check intervals, noise thresholds), search behavior (thoroughness, evidence awareness), and personality (approach/search/catch dialogue). See [SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md) for full configuration.
 
 ### Events
 
@@ -1845,7 +1844,7 @@ npm install      # First time only
 npm run dev      # Start dev server at http://localhost:5173
 ```
 
-Click through the splash, open **Play an adventure** and press **Play** on your adventure's card (or go straight to it with `?play=<id>`). The dev server hot-reloads — edit your JSON, save, and the browser updates. Add `?view=<view_id>` to the URL to start in a specific view, or `?skipIntro` to skip the opening narration.
+Click through the splash, open **Play an adventure** and press **Play** on your adventure's card (or go straight to it with `?play=<id>`). The dev server reads your JSON fresh on every load: edit, save, refresh the page. Add `?view=<view_id>` to the URL to start in a specific view, or `?skipIntro` to skip the opening narration.
 
 ### Type-Check
 
