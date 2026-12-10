@@ -198,6 +198,7 @@ class Report(unittest.TestCase):
         r = voice.report(part, voice.map_from_scenario(scn))
         self.assertEqual((r["voiced"], r["unvoiced"]), (2, 2))
         self.assertIs(voice.scoped(scn), scn)
+
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "scenario.json")
             with open(path, "w") as f:
@@ -208,6 +209,14 @@ class Report(unittest.TestCase):
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("act1_hold: 1/3", out.stdout)
             self.assertNotIn("act1_x_maze", out.stdout)
+
+    def test_coverage_total_counts_a_shared_room_line_once(self):
+        # cell and cell_night share their objects: per room each counts the line, the game-wide total once
+        look = lambda *ms: {"interactions": [{"verb": "look", "then": list(ms)}]}
+        scn = {"objects": [{"id": "bunk", **look(M("A bunk.", voice="audio/voice/bunk.mp3"))}, {"id": "moon", **look(M("The moon."))}],
+               "views": [{"id": "cell", "objects": ["bunk"]}, {"id": "cell_night", "objects": ["bunk", "moon"]}]}
+        self.assertEqual(voice.coverage(scn), [("cell", 1, 1), ("cell_night", 1, 2)])
+        self.assertEqual(voice.coverage_total(scn), (1, 2))
 
     def test_payoff_lines_first(self):
         # the unvoiced lines said as the player scores, dies, wins or opens a phase: the batch to record first

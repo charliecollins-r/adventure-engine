@@ -827,7 +827,12 @@ def coverage(scenario, prefix="", exclude=None):
     """Voice coverage by room: for each view (id starting with `prefix`, not with any `exclude` prefix), the unique
     spoken texts in its objects' interactions, its hints, its on_enter and the events that fire in it, and how many
     are voiced. Works from the lines' own `voice` fields (no voices.json needed). Returns [(view id, voiced, total)]."""
-    rows = []
+    return [(vid, sum(seen.values()), len(seen)) for vid, seen in _coverage_seen(scenario, prefix, exclude)]
+
+
+def _coverage_seen(scenario, prefix="", exclude=None):
+    """[(view id, {text: voiced})] for coverage() and coverage_total()."""
+    out = []
     for v, objs in _objects_by_view(scenario, prefix, exclude):
         seen = {}
         for tk, vk, n in _lines([objs, v.get("hints", []), v.get("on_enter", []), _view_events(scenario, v["id"])], []):
@@ -835,8 +840,18 @@ def coverage(scenario, prefix="", exclude=None):
             if isinstance(t, str) and t.strip():
                 seen[t] = seen.get(t) or bool(n.get(vk))
         if seen:
-            rows.append((v["id"], sum(seen.values()), len(seen)))
-    return rows
+            out.append((v["id"], seen))
+    return out
+
+
+def coverage_total(scenario, prefix="", exclude=None):
+    """The rooms' lines counted once across the game (a line two rooms share, like cell and cell_night's objects,
+    counts once): (voiced, total). coverage()'s per-room rows summed count such a line in each room."""
+    allseen = {}
+    for _, seen in _coverage_seen(scenario, prefix, exclude):
+        for t, ok in seen.items():
+            allseen[t] = allseen.get(t) or ok
+    return sum(allseen.values()), len(allseen)
 
 
 PAYOFF = {"add_score": "scores", "advance_phase": "opens a phase", "game_over": None}
@@ -951,9 +966,10 @@ def main(argv):
                 print(f"  [{x['why']}] {x['text'][:100]}")
         rows = coverage(scn, prefix, exclude)
         if rows:
-            tv, tt = sum(x[1] for x in rows), sum(x[2] for x in rows)
+            tv, tt = coverage_total(scn, prefix, exclude)
             print(f"coverage by room{f' ({prefix}*)' if prefix else ''}{f', not {exclude}*' if exclude else ''}: "
-                  f"{tv} of {tt} unique lines voiced ({100 * tv // max(1, tt)}%)")
+                  f"{tv} of {tt} different lines voiced ({100 * tv // max(1, tt)}%; each counted once, though a "
+                  f"room's own count below includes the lines it shares with another room)")
             for vid, a, b in sorted(rows, key=lambda x: x[1] / x[2]):
                 print(f"  {vid}: {a}/{b}")
         return 1 if r["reworded"] else 0
