@@ -10,12 +10,15 @@
     "author": "the creator of Adventure Engine",
     "difficulty": "Hard",
     "tags": [
-      "sci-fi",
-      "horror",
-      "alien",
-      "space",
-      "cosmic-horror",
-      "survival"
+      "theme: sci-fi horror",
+      "theme: alien abduction",
+      "feature: playable prologue",
+      "feature: telepathic alien",
+      "feature: patrols",
+      "feature: vent maze",
+      "feature: breath meter",
+      "feature: cutscenes",
+      "style: painterly"
     ],
     "version": "1.0",
     "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io)",
