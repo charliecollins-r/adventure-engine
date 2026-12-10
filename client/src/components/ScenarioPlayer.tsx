@@ -30,6 +30,7 @@ import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
 import { PasswordReveal, PasswordScreen, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes } from '../engine/passwords';
+import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
 import { EndScreen } from './EndScreen';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
@@ -1069,6 +1070,31 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     }, 250);
     return () => window.clearInterval(t);
   }, [revealing, revealReady, talkingNow, codeScreenOpen, journalOpen, hudMenuOpen]);
+  const closeBanner = useCallback(() => { setRevealReady(false); setRevealQueue((q) => q.slice(1)); }, []);
+  const bannerUp = !!revealing && revealReady && codeBannerMayShow({
+    dialogue: !!engine.getDialogue(), widget: !!engine.getActiveWidget(), closeup: !!engine.getCloseupImage(), gameOver: engine.isGameOver() });
+  // Once up, the banner goes at the first of: the player's next action (any click or key but one on the banner), a
+  // new line that isn't the moment that earned it, something opening over the picture, or about 6 s (codeBanner.ts)
+  useEffect(() => {
+    if (!bannerUp) return;
+    const watch = { shownAt: Date.now(), lines: engineRef.current.getMessages().slice() };
+    let acted = false, done = false;
+    const check = () => {
+      if (done) return;
+      const e = engineRef.current;
+      const why = codeBannerClose(watch, { now: Date.now(), lines: e.getMessages(), acted,
+        dialogue: !!e.getDialogue(), widget: !!e.getActiveWidget(), closeup: !!e.getCloseupImage(), gameOver: e.isGameOver() });
+      if (why) { done = true; closeBanner(); }
+    };
+    const onInput = (ev: Event) => {
+      if ((ev.target as Element | null)?.closest?.('[data-code-reveal]')) return;   // a click on it closes it itself
+      acted = true; check();
+    };
+    window.addEventListener('pointerdown', onInput, true);
+    window.addEventListener('keydown', onInput, true);
+    const t = window.setInterval(check, 200);
+    return () => { done = true; window.clearInterval(t); window.removeEventListener('pointerdown', onInput, true); window.removeEventListener('keydown', onInput, true); };
+  }, [bannerUp, closeBanner]);
   /** Skip the line being said (a click, Esc, Space, Enter): its voice stops, its subtitle clears, and the next line of
    *  the chain comes. A line the player must hear (lock_input) is skipped too, but its staged sequence carries on.
    *  `click`: a click within 300 ms of the line starting is taken as a double-click and skips nothing. Returns whether
@@ -2213,9 +2239,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
 
   // A reached code: only once the game is at rest (revealReady), never over a dialogue or the end card, and at the
   // picture's other edge from the subtitle band (linesTop: the lines are at the top, so the banner goes to the bottom)
-  const revealBanner = (linesTop: boolean) => revealing && revealReady && !engine.getDialogue() && !engine.isGameOver() ? (
+  // (codeBanner.ts: never over a conversation, the keypad or any widget, a close-up or the end card)
+  const revealBanner = (linesTop: boolean) => bannerUp && revealing ? (
     <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} at={linesTop ? 'bottom' : 'top'}
-      young={scenario.metadata.audience === 'young'} onDone={() => { setRevealReady(false); setRevealQueue((q) => q.slice(1)); }} />
+      young={scenario.metadata.audience === 'young'} onDone={closeBanner} />
   ) : null;
 
   const overlays = (
