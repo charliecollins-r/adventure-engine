@@ -6,8 +6,9 @@ import { resolveAsset } from '../engine/assetResolver';
  * the same card, the same size and the same layout, driven only by its scenario metadata: a cover painting, the title,
  * one maker line (the same for every adventure: MAKER_LINE), a brief description (metadata.tagline), an "at a glance"
  * row (difficulty, play time, points to earn) and a big Play button. The longer story (description, made_stats, made_note,
- * made_prompt, credits) opens over the card itself under "About", so cards stay the same height. The showcase only
- * gets a small badge. Community and Steam Workshop adventures use exactly this card.
+ * made_prompt, credits, every tag) opens over the card itself under "About", so cards stay the same height. A Showcase
+ * adventure only gets a small badge. metadata.tags show as one line of small chips under the brief (the first
+ * TAGS_SHOWN, coloured by family). Community and Steam Workshop adventures use exactly this card.
  * `AdventureChip` is the same design in miniature, for lists inside other things (the menu's play door).
  */
 export interface AdventureInfo {
@@ -26,6 +27,8 @@ export interface AdventureInfo {
   madePrompt?: string;
   credits?: string;
   showcase?: boolean;
+  /** metadata.tags: "theme: prison break", "feature: day loop", "style: VGA pixel art", or a plain tag */
+  tags?: string[];
   /** metadata.rooms, else counted from the views (those without back_label); kept, not shown on the card */
   rooms?: number | string;
   /** setting.max_score: the points there are to earn */
@@ -163,9 +166,40 @@ function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   );
 }
 
-// Only the showcases carry a badge (owner: the others aren't "community" adventures, so no tag at all)
+// Only the Showcase adventures carry a badge (owner: the others aren't "community" adventures, so no badge at all)
 function Badge({ showcase }: { showcase?: boolean }) {
   return showcase ? <span data-card-badge style={s.badge}>★ Showcase</span> : null;
+}
+
+/** How many tag chips the card shows; the rest are in the row's tooltip and the About panel. */
+export const TAGS_SHOWN = 4;
+
+/** A tag's family (SCENARIO_SCHEMA → Tags) picks its chip's colour; the prefix itself is not shown. */
+const TAG_FAMILIES: Record<string, { label: string; color: string; border: string; bg: string }> = {
+  theme: { label: 'Theme', color: '#f0d27a', border: 'rgba(240,210,122,0.45)', bg: 'rgba(240,210,122,0.08)' },
+  feature: { label: 'Feature', color: '#8fd6c8', border: 'rgba(120,200,185,0.45)', bg: 'rgba(120,200,185,0.08)' },
+  style: { label: 'Style', color: '#c9b4f2', border: 'rgba(180,150,240,0.45)', bg: 'rgba(180,150,240,0.08)' },
+};
+const PLAIN_TAG = { label: 'Tag', color: '#d8ccae', border: 'rgba(217,204,174,0.35)', bg: 'rgba(217,204,174,0.06)' };
+
+/** "feature: day loop" → { family: "feature", text: "day loop" }; a plain or unknown-family tag keeps its words. */
+export function parseTag(tag: string): { family: string | null; text: string } {
+  const m = /^\s*([a-z]+)\s*:\s*(.+?)\s*$/i.exec(tag);
+  if (m && TAG_FAMILIES[m[1].toLowerCase()]) return { family: m[1].toLowerCase(), text: m[2] };
+  return { family: null, text: tag.trim() };
+}
+
+/** metadata.tags, kept to non-empty strings. */
+export function cardTags(v: unknown): string[] | undefined {
+  const list = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : [];
+  return list.length ? list : undefined;
+}
+
+function TagChip({ tag }: { tag: string }) {
+  const { family, text } = parseTag(tag);
+  const f = (family && TAG_FAMILIES[family]) || PLAIN_TAG;
+  const label = family ? `${f.label}: ${text}` : text;
+  return <span data-card-tag={family ?? 'plain'} role="listitem" title={label} aria-label={label} style={{ ...s.tag, color: f.color, borderColor: f.border, background: f.bg }}>{text}</span>;
 }
 
 export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode }: {
@@ -215,6 +249,12 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
           <div data-card-maker style={s.maker}>{makerLine(a)}</div>
         </div>
         <p style={s.tagline}>{a.tagline || a.description || ' '}</p>
+        {/* one line, always there (empty without tags), so every card keeps the same height */}
+        <div data-card-tags style={s.tags} role="list" aria-label="Tags"
+          title={a.tags && a.tags.length > TAGS_SHOWN ? a.tags.map((x) => parseTag(x).text).join(' · ') : undefined}>
+          {(a.tags ?? []).slice(0, TAGS_SHOWN).map((x) => <TagChip key={x} tag={x} />)}
+          {a.tags && a.tags.length > TAGS_SHOWN && <span data-card-tags-more style={s.tagMore}>+{a.tags.length - TAGS_SHOWN}</span>}
+        </div>
 
         <section data-card-glance style={{ ...s.row, gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)' }} aria-label="At a glance">
           {glance.map((g) => (
@@ -258,6 +298,11 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
             </div>
           )}
           {a.description && a.description !== a.tagline && <p data-card-description style={s.desc}>{a.description}</p>}
+          {!!a.tags?.length && (
+            <div data-made-tags role="list" aria-label="Tags" style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+              {a.tags.map((x) => <TagChip key={x} tag={x} />)}
+            </div>
+          )}
           {!!a.madeStats?.length && <div style={{ ...s.label, color: '#c9b582' }}>{a.madeStatsTitle ?? 'How it was made'}</div>}
           {!!a.madeStats?.length && (
             <div data-made-stats style={s.allStats}>
@@ -345,6 +390,13 @@ const s: Record<string, CSSProperties> = {
     fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: GOLD, border: '1px solid rgba(240,210,122,0.6)',
     background: 'rgba(10,9,7,0.72)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap', flexShrink: 0,
   },
+  // one line of chips: the row is one chip tall and chips that don't fit wrap out of sight (the About panel has them all)
+  tags: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '5px', height: '18px', overflow: 'hidden', marginTop: '-3px' },
+  tag: {
+    fontFamily: MONO, fontSize: '10px', letterSpacing: '0.6px', lineHeight: '16px', height: '18px', boxSizing: 'border-box', padding: '0 7px',
+    border: '1px solid', borderRadius: '999px', whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: 0,
+  },
+  tagMore: { fontFamily: MONO, fontSize: '10px', lineHeight: '18px', color: '#9d8c66', whiteSpace: 'nowrap' },
   body: { flex: 1, display: 'flex', flexDirection: 'column', gap: '11px', padding: '12px 16px 16px' },
   title: { margin: 0, fontWeight: 'normal', fontSize: '23px', color: GOLD, letterSpacing: '0.5px', lineHeight: 1.12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   maker: { fontSize: '13px', color: '#b3a582', fontStyle: 'italic' },

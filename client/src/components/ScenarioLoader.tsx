@@ -1,7 +1,7 @@
 import { BuildMatrix, TOOLBOX } from './BuildMatrix';
 import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
-import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -366,7 +366,7 @@ const styles: Record<string, CSSProperties> = {
   doorLine: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.45, maxWidth: '38ch', textShadow: '0 1px 3px #000' },
   doorGo: { justifySelf: 'start', marginTop: '6px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', color: '#120e06', background: '#d9b54a', padding: '7px 14px', borderRadius: '3px', textTransform: 'uppercase' },
   credits: { fontFamily: MONO, fontSize: '11px', color: '#7a6a4a', textAlign: 'right' },
-  // under the doors: Exit on the left, the showcase's credits on the right
+  // under the doors: Exit on the left, the featured Showcase adventure's credits on the right
   foot: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '0 max(16px, 4vw) 12px' },
   exit: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'rgba(5,5,4,0.6)', border: '1px solid rgba(120,100,60,0.55)', borderRadius: '4px', padding: '6px 14px', cursor: 'pointer' },
   // the splash: a King's Quest-style box over the community painting, until the first click or key
@@ -642,6 +642,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         madeStats: data.metadata?.made_stats,
                         madeStatsTitle: data.metadata?.made_stats_title,
                         showcase: !!data.metadata?.showcase,
+                        tags: cardTags(data.metadata?.tags),
                         rooms: data.metadata?.rooms ?? countRooms(data.views),
                         points: typeof data.setting?.max_score === 'number' ? data.setting.max_score : undefined,
                         madePrompt: data.metadata?.made_prompt,
@@ -713,10 +714,10 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     onDrop: (e: React.DragEvent) => { e.preventDefault(); dragDepth.current = 0; setDragging(false); void openFile(e.dataTransfer.files?.[0]); },
   };
 
-  // the creator's showcase (metadata.showcase) leads the Community page; without one, the first adventure in the manifest
+  // the first Showcase adventure (metadata.showcase) leads the Play an adventure page; without one, the first in the manifest
   const featured = metas.find((m) => m.showcase) ?? metas[0];
   const others = metas.filter((m) => m !== featured);
-  // every adventure as an equal card, the showcase first (it only gets a badge)
+  // every adventure as an equal card, the featured one first (a Showcase adventure only gets a badge)
   const ordered = featured ? [featured, ...others] : metas;
   // The title theme (MENU_MUSIC), looping under the splash and the menu, faded in; browsers that block autoplay start
   // it on the first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes
@@ -832,7 +833,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
       if (e.key === 'Escape' && section) { playUiSound('back'); setSection(null); return; }
       if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'BUTTON') return;
-      // Enter opens the adventures; on that page, Enter plays the showcase
+      // Enter opens the adventures; on that page, Enter plays the first card (the featured Showcase adventure)
       e.preventDefault();
       if (!section) { playUiSound('open'); openSection('community'); }
       else if (section === 'community' && featured && !featured.loading && !featured.error && !loadingId) { playUiSound('select'); start(featured.id); }
@@ -843,7 +844,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
 
   // Keyboard focus follows what is on screen: the doors and the foot are inert while the splash, a page or a notice
   // covers them (Tab never walks through hidden doors); the splash's end focuses the Play door; a page opening focuses
-  // its first control (the showcase's Play, or the open Build tab), and closing it focuses the door it came from. The
+  // its first control (the first card's Play, or the open Build tab), and closing it focuses the door it came from. The
   // hover tick is held for a moment, so a focus the menu moves itself doesn't tick over the open/back sound.
   const lastDoor = useRef<'community' | 'build'>('community');
   const openSection = (sec: 'community' | 'build') => { lastDoor.current = sec; setSection(sec); };
@@ -929,7 +930,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
             <div style={styles.doorKicker}>I'm here to play</div>
             <div data-door-name style={styles.doorName}>Play an adventure</div>
-            <div style={styles.doorLine}>Pick one and play. Start with the showcase:</div>
+            <div style={styles.doorLine}>Pick one and play. Start with a Showcase adventure:</div>
             <div data-door-picks style={styles.doorPicks}>
               {featured && <div data-door-showcase><AdventureChip a={featured} /></div>}
               {others.slice(0, 2).map((o) => <AdventureChip key={o.id} a={o} />)}
@@ -973,7 +974,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <div style={styles.frameHead}>
               <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
               <div style={styles.frameTitle}>Play an adventure</div>
-              <div style={styles.frameLead}>Every adventure made with Adventure Engine, starting with the showcase. Play one here, or load an adventure file someone sent you.</div>
+              <div style={styles.frameLead}>Every adventure made with Adventure Engine, starting with the Showcase adventures. Play one here, or load an adventure file someone sent you.</div>
             </div>
             {/* phones lay the cards out readable and scroll; a desktop window still fits it all on one screen */}
             {/* the cards fill the page: laid out at a width, then scaled (up on a big screen, down on a small one) until
