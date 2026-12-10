@@ -1,13 +1,12 @@
 # Hotspot Positioning Guide
 
-> Deep reference for placing objects accurately in the Adventure Engine.
-> For the quick-start version, see the **Coordinate System** section in [ADVENTURE_BUILDER.md](../ADVENTURE_BUILDER.md).
+How to turn a spot on a painting into a hotspot's numbers. The short version is the **Coordinate System** section of [ADVENTURE_BUILDER.md](../ADVENTURE_BUILDER.md); this page has the formulas, worked numbers and the usual mistakes.
 
 ---
 
 ## Three Coordinate Spaces
 
-The engine uses three distinct coordinate spaces. Mixing them up is the #1 source of misplaced hotspots.
+There are three coordinate spaces. Mixing them up is the most common cause of a misplaced hotspot.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -40,7 +39,7 @@ The engine uses three distinct coordinate spaces. Mixing them up is the #1 sourc
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Key insight**: You never write viewport coordinates directly. You write JSON coordinates (960×720) and the engine compresses Y by 25% to render in the 960×540 viewport.
+You never write viewport coordinates. You write JSON coordinates (960×720), and the engine squeezes Y by a quarter to fit the 960×540 viewport.
 
 ---
 
@@ -174,7 +173,7 @@ If someone circles or boxes a region on a screenshot:
 
 ## Debug Mode
 
-Toggle **Debug Mode** from the title bar in-game (or open the game with `?debug`, or `?dev` for the full dev panel) to show all hotspot boundaries:
+Open the game with `?debug` (or `?dev` for the full developer panel) to outline every hotspot. In the framed layout (`?framed` or `?dev`) the **Debug** button in the top bar turns the outlines on and off.
 
 - **Gold outlines** — regular interactive objects
 - **Red outlines** — navigation hotspots (`nav_` prefix), highlighted blue on hover
@@ -192,7 +191,7 @@ Objects with a `sprite` are drawn by the sprite renderer and are anchored differ
 2. Run `cd client && npm run dev` → load the scenario (add `?view=<view_id>` to jump straight to the view)
 3. Toggle Debug Mode on
 4. Compare outlines to the painted background
-5. Adjust JSON values → save → the page hot-reloads
+5. Adjust the JSON values, save, and refresh the page
 6. Repeat until all hotspots align with their visual targets
 
 ---
@@ -211,9 +210,9 @@ Objects with a `sprite` are drawn by the sprite renderer and are anchored differ
 
 ---
 
-## AI Agent Checklist
+## Checklist
 
-When generating or modifying object positions:
+When placing or moving objects (by hand or by agent):
 
 - [ ] Check actual background image dimensions (don't assume 1920×1080)
 - [ ] Apply correct conversion factor: `960/IMG_W` for X, `720/IMG_H` for Y
