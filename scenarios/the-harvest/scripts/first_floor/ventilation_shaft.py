@@ -14,6 +14,8 @@ act1_ventilation_shaft = {
     "id": "act1_ventilation_shaft",
     "name": "Ventilation Shaft",
     "objects": [
+        "idle_shaft_tube_left",
+        "idle_shaft_tube_right",
         "wall_scratches",
         "vent_old_remains",
         "vent_maintenance_hatch",
@@ -24,11 +26,11 @@ act1_ventilation_shaft = {
     "background_file": "backgrounds/act1_ventilation_shaft.webp",
     "sprite_filter": "brightness(0.65) sepia(0.2)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF); 0.65: at 0.8 he, the bones and the hatch were 80-115% brighter than the dark shaft (sprite-light lint)
     "hints": [
-        H("The ventilation shaft branches ahead. Someone escaped this way before you.",
+        H("Someone escaped up this shaft before me, and it branches ahead.",
           nudge="Someone came through here before me. In a hurry.", nudge_voice=VO("vs_nudge_before")),
-        H("HAND on the scratch marks to copy the map they draw: the way through the ducts, and the skulls that mark the ducts that breathe fire.", when=[NHAS("ventilation_map")],
+        H("A Hand on the scratch marks copies their map: the way through the ducts, and the skulls on the ducts that breathe fire.", when=[NHAS("ventilation_map")],
           nudge="Those marks on the wall aren't random.", nudge_voice=VO("vs_nudge_marks")),
-        H("LOOK at your map in your inventory. From the junction it's EAST, then the long way round to the north-west. The left tunnel is a dead end.", when=[HAS("ventilation_map")],
+        H("A Look at my map in my items: from the junction it's east, then the long way round to the north-west, and the left tunnel is a dead end.", when=[HAS("ventilation_map")],
           nudge="I've got a map. I should probably look at it."),
     ],
     "character": {"x": 542, "y": 598, "facing": "up", "sprite_set": "idle"},
@@ -44,6 +46,14 @@ act1_ventilation_shaft = {
     "walk_area": FLOOR("act1_ventilation_shaft"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "music": "audio/music_ducts.mp3",
     "enter_sound": "crawl",
+    # red dust hanging in the draught, and now and then a hot drop falling from the right-hand tube's end
+    "particles": [
+        {"kind": "drift", "region": [[330, 150], [1000, 150], [1000, 640], [330, 640]], "count": 10, "angle": 200,
+         "spread": 30, "speed": 6, "sway": 4, "size": [1, 2.2], "period": [8, 14], "color": [255, 150, 120], "opacity": 0.18},
+        {"kind": "sparks", "region": {"x": 684, "y": 92, "width": 24, "height": 10}, "first": 4, "every": [6, 12],
+         "count": 2, "angle": 95, "spread": 15, "speed": 30, "gravity": 260, "period": [0.7, 1.1], "size": [1.5, 2.5],
+         "color": [255, 120, 80], "opacity": 0.8},
+    ],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
@@ -52,6 +62,8 @@ wall_scratches = obj("wall_scratches", "Scratch Marks",
     "Deep scratches gouged into the shaft walls. Someone escaped this way before.",
     128, 281, 169, 292, visual={"color": "#4a3a2a", "label": "Scratches", "animation": "glimmer"},
     interactions=[
+        I("look", M("My map, cut into the wall: east from the junction to the lever, back west past the skull, and on. The left tunnel is the dead end. And the Keth-Vari's three crossed squares, which this wall doesn't know about."), when=[HAS("ventilation_map"), F("vent_route_known")]),
+        I("look", M("My map, cut into the wall: east from the junction to the lever, back west past the skull, and on. The left tunnel is the dead end. I've got all of it."), when=[HAS("ventilation_map")]),
         I("look", M("Gouges in the walls: arrows and a crude map of the ducts. A junction ahead splits left and right. The right way is marked with arrows; the left ends in a deep, angry X.", voice=VO("vs_scratches_look"))),
         I("hand", [
             M("I memorize the scratch-map, drawn north-up: from the junction an arrow runs EAST to a little lever, then all the way back WEST past here to a skull (bad air) and on, deeper. Little skulls mark ducts that breathe fire.", voice=VO("vs_scratches_hand")),
@@ -61,7 +73,7 @@ wall_scratches = obj("wall_scratches", "Scratch Marks",
             SF("ventilation_map_found"),
             SCORE("ventilation_map_found", 3),
         ], when=[NHAS("ventilation_map")]),
-        I("talk", M("\"Thanks,\" I tell whoever made these. They're too deep for fingernails, which raises questions.")),
+        I("talk", M("\"Thanks,\" I tell whoever made these. The grooves are too deep for fingernails.")),
         I("move", M("The scratches are cut into the wall itself. Whoever made them is long gone.")),
     ], look_range=130)
 
@@ -78,11 +90,11 @@ vent_old_remains = obj("vent_old_remains", "Old Bones",
 
 vent_maintenance_hatch = obj("vent_maintenance_hatch", "Maintenance Hatch",
     "A sealed maintenance panel in the shaft wall.",
-    778, 456, 137, 206, state="sealed", color="#3a3a4a", label="Hatch",
+    778, 456, 137, 206, state="sealed", color="#3a3a4a", label="Hatch", walk_to=(692, 702, "right"),
     sprite=sprite_file("sprites/maintenance_hatch.png", scale=0.22),
     interactions=[
         I("look", M("A maintenance hatch, its organic rivets calcified shut. Through its little window: a tangle of pumping veins and nerve-like fibres."), when=[ST("vent_maintenance_hatch", "sealed")]),
-        I("hand", M("The rivets flex but hold; they've fused over time. I'd need something sharp to pry them loose."), when=[ST("vent_maintenance_hatch", "sealed")]),
+        I("hand", M("The rivets flex but hold; the ship has grown them shut. Whatever pumps behind it, it isn't my way."), when=[ST("vent_maintenance_hatch", "sealed")]),
         I("talk", M("I knock. A hollow echo: there's space behind it.")),
     ], look_range=150)
 
@@ -145,6 +157,8 @@ nav_act1_vent_entry_to_act1_vent_junction = {
 
 VIEWS = [act1_ventilation_shaft]
 OBJECTS = [
+    IDLE("shaft_tube_left", "Ceiling tube"),
+    IDLE("shaft_tube_right", "Ceiling tube"),
     wall_scratches,
     vent_old_remains,
     vent_maintenance_hatch,

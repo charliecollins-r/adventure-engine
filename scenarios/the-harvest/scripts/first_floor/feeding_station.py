@@ -24,6 +24,7 @@ act1_feeding_station = {
     "id": "act1_feeding_station",
     "name": "Feeding Station",
     "objects": [
+        "idle_feeding_tube",
         "nutrient_dispenser",
         "feeding_troughs",
         "energy_barrier_enclosures",
@@ -38,21 +39,21 @@ act1_feeding_station = {
     "background_file": "backgrounds/act1_feeding_station.webp",
     "sprite_filter": "brightness(0.85) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
-        H("The feeding station joins the morgue (left), the specimen archive (right) and the corridor. Explore both.",
+        H("The morgue is to the left and the specimen archive to the right, and both are worth exploring.",
           nudge="Passages left and right. Something here feeds the prisoners. Something else... doesn't."),
-        H("The nutrient dispenser still works. The paste isn't appetizing, but it might have other uses.", when=[NHAS("nutrient_paste_tube")],
+        H("The nutrient dispenser still works, and its paste might have uses besides eating.", when=[NHAS("nutrient_paste_tube")],
           nudge="That dispenser's still working. Breakfast, maybe. Maybe not for me."),
-        H("The morgue is through the left passage, and the specimen archive is to the right. Both may hold items you need.", when=[HAS("nutrient_paste_tube"), NF("morgue_visited")],
+        H("The morgue through the left passage and the archive to the right may both hold things I need.", when=[HAS("nutrient_paste_tube"), NF("morgue_visited")],
           nudge="I haven't been through the left passage yet."),
-        H("Search the morgue and the archive thoroughly. Your way off this deck is down a vent, beyond the ventilation shaft.", when=[HAS("nutrient_paste_tube"), F("morgue_visited"), NF("airlock_visited")],
+        H("My way off this deck is a vent beyond the ventilation shaft, but first I search the morgue and the archive properly.", when=[HAS("nutrient_paste_tube"), F("morgue_visited"), NF("airlock_visited")],
           nudge="I've seen most of this end. Have I looked properly, though?"),
-        H("The caged creature seems to want something from you. Talk to it again: it may have more to say now.", when=[F("prisoner_spoken"), NF("promised_freedom"), NF("prisoner_freed")],
+        H("The caged creature wants something from me, so I Talk to it again.", when=[F("prisoner_spoken"), NF("promised_freedom"), NF("prisoner_freed")],
           nudge="The Keth-Vari keeps watching me. I don't think it's finished talking."),
-        H("You promised to open its cage. Whatever controls the locks on this deck, the override in Security, will do it.", when=[F("promised_freedom"), NF("prisoner_freed")],
+        H("I promised to open its cage, and the override in Security opens every lock on this deck.", when=[F("promised_freedom"), NF("prisoner_freed")],
           nudge="I made a promise. Whatever opens the locks on this deck opens that cage."),
-        H("The cage is open. Look at the scratches on its floor: the creature left them for you.", when=[F("prisoner_freed"), NF("vent_route_known"), ANY(F("promised_freedom"), F("prisoner_fed"))],
+        H("The cage is open, and the creature left scratches on its floor for me to Look at.", when=[F("prisoner_freed"), NF("vent_route_known"), ANY(F("promised_freedom"), F("prisoner_fed"))],
           nudge="The cage is empty. Not quite empty: something's scratched into the floor."),
-        H("The drone is coming! Step out to the morgue or the archive until it has passed.", when=[NEAR("hunter_patrol")]),
+        H("The drone is coming: out to the morgue or the archive until it passes.", when=[NEAR("hunter_patrol")]),
     ],
     "character": {"x": 161, "y": 637, "facing": "right", "sprite_set": "idle"},
     "ambient_lighting": FEEDING_STATION_LIGHTS,
@@ -77,7 +78,7 @@ nutrient_dispenser = obj("nutrient_dispenser", "Nutrient Dispenser",
             ADD("nutrient_paste_tube"),
             SF("nutrient_paste_taken"),
         ], when=[NHAS("nutrient_paste_tube")]),
-        I("move", M("I push the dispenser. It squelches. I stop pushing the dispenser.")),
+        I("move", M("It's plumbed into the wall. Something inside sloshes when I push.")),
         I("talk", M("Pale green fluid still cycles through the tubes. Something here is still being fed.")),
         I("use_item", M("I hold the jar under the spout. Nothing comes out. Probably for the best."), item="empty_sample_jar"),
     ], look_range=180)
@@ -88,7 +89,7 @@ feeding_troughs = obj("feeding_troughs", "Feeding Troughs",
     interactions=[
         I("look", M("Half-eaten paste, topped up automatically. Fresh scoop marks: something fed here recently.")),
         I("hand", M("Thick, lukewarm, faintly coppery. I wipe my finger on my suit.")),
-        I("move", M("They're dips in the floor. I can't move a dip. I'd look silly trying.")),
+        I("move", M("They're shallow dips grown into the floor, worn smooth by mouths.")),
         I("talk", M("\"What did they feed in here?\" Something bigger than me, and the scrape marks say it didn't come willingly.")),
         I("use_item", M("Scoop up a sample of the trough? I'm not that hungry. Yet."), item="empty_sample_jar"),
     ], look_range=180)
@@ -101,7 +102,7 @@ energy_barrier_enclosures = obj("energy_barrier_enclosures", "Specimen Enclosure
         I("look", M("Behind flickering barriers pace a dog-like thing with too many legs and something mostly tentacles. They watch me like another prisoner, which I am.")),
         I("talk", M("I make a sound at the nearest creature. It answers with a low, mournful one. No shared language, but a shared situation.")),
         I("hand", M("Inches away, the hair on my arm stands up. Invisible barrier, very real static. I'll pass.")),
-        I("move", M("The emitters are buried in ceiling and floor. I'd have to move the room first.")),
+        I("move", M("The emitters are sunk into the ceiling and the floor, out of reach.")),
         I("use_item", M("The shard sparks off the static and nearly takes my eyebrows with it."), item="pod_glass_shard"),
     ])
 
@@ -210,7 +211,16 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
         I("use_item", FEED_PASTE(), when=[HAS("nutrient_paste_tube"), NF("prisoner_fed")], item="nutrient_paste_tube"),
         I("use_item", M("The shard sparks off the static and nearly takes my eyebrows with it."), item="pod_glass_shard"),
         I("use_item", M("I poke the scalpel at the barrier. It spits sparks up my arm. The Keth-Vari watches me with something like pity."), item="surgical_probe"),
-    ])
+        # it answers the likely items in its own (telepathic) voice; the rest get its fallback below
+        I("use_item", M("Someone's promise. Carry it home for them, small one.", style="telepathic"), item="wedding_ring"),
+        I("use_item", M("Not for my door. Mine opens from far away, in the room of watching eyes.", style="telepathic"), item="containment_key_card"),
+        I("use_item", M("Your mark. I wore one too, once. I bit it off.", style="telepathic"), item="specimen_tag"),
+        I("use_item", M("Sleep-water. I slept in it longer than you have been alive. Keep it close.", style="telepathic"), item="stasis_fluid_vial"),
+        I("use_item", M("A rope with a tooth. Clever. The wet ones are always clever when they are frightened.", style="telepathic"), item="grappling_line"),
+    ], fallbacks={"use_item": [
+        "I hold up the {item}. The Keth-Vari tilts its head, and the answer arrives in my skull: keep it, small one. Your hands need it more than mine.",
+        "The Keth-Vari looks at the {item}, then at me. Something like a laugh hums at the back of my head. Not that.",
+    ]})
 
 enclosure_monitors = obj("enclosure_monitors", "Enclosure Monitors",
     "Small screens above each enclosure showing specimen data.",
@@ -251,7 +261,7 @@ nav_act1_feeding_station_to_act1_containment_corridor = obj("nav_act1_feeding_st
             M("I head back toward the containment corridor."),
         ]),
         I("hand", M("I duck under an arch of fused bone and chitin, back toward the main corridor.")),
-        I("talk", M("The corridor echoes back, wet and hollow. I've had cosier conversations.")),
+        I("talk", M("The corridor echoes back, wet and hollow.")),
     ])
 
 nav_act1_feeding_station_to_act1_specimen_archive = obj("nav_act1_feeding_station_to_act1_specimen_archive", "Right Passage",
@@ -300,6 +310,7 @@ prisoner_cage_scratches = obj("prisoner_cage_scratches", "Scratches in the Empty
 
 VIEWS = [act1_feeding_station]
 OBJECTS = [
+    IDLE("feeding_tube", "Ceiling tube"),
     nutrient_dispenser,
     feeding_troughs,
     energy_barrier_enclosures,

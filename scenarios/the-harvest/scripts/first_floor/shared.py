@@ -79,15 +79,15 @@ ITEMS = [
         "icon": "tag",
         "examine": [
             I("look", [
-                M("Four characters, scratched in order on the back: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."),
+                M("Four characters, scratched in order on the front: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."),
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched"), F("security_locks_overridden")]),
             I("look", [
-                M("Four characters, scratched in order on the back: the cataloguer's code. The last of the seven marks has started to glow. Low priority, I thought. Not any more."),
+                M("Four characters, scratched in order on the front: the cataloguer's code. The last of the seven marks has started to glow. Low priority, I thought. Not any more."),
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched"), F("curator_glimpsed")]),
             I("look", [
-                M("Four characters, scratched in order on the back: the cataloguer's code. On the front, a ring of seven marks, six of them dark."),
+                M("Four characters, scratched in order on the front: the cataloguer's code. On the back, a ring of seven marks, six of them dark."),
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched")]),
             I("look", M("A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."), when=[F("security_locks_overridden")]),

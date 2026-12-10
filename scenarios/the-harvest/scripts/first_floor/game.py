@@ -620,6 +620,7 @@ STAND_SPOT = {
     "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
     "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
     "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
+    "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind",
 }
 
 RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']
@@ -630,3 +631,57 @@ RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']
 LINT_CHARACTERS = {
     'keth': {'names': ['Keth-Vari'], 'objects': ['caged_prisoner'],
              'forbid': ['four-armed', 'four arms', 'four hands', 'four-handed', 'of its four']}}
+
+# Words vs picture (tools/lint/words-picture.mjs): things whose words are right although the picture doesn't change yet.
+# Written to metadata.lint.words_picture.
+WORDS_PICTURE = {
+    "human_body": "'I close his eyes' (a voiced line): the painting still shows them open until the owner's repaint of "
+                  "Okafor with his eyes shut is in (an owner ask on the dashboard)",
+}
+
+# The spelling the game is written in (tools/lint/locale.mjs): British, with Oxford -ize (memorize, organized: the
+# voiced lines say it that way), so colour, centre, grey, metres, armoured. Written to metadata.lint.locale.
+LOCALE = "en-GB"
+
+
+def card_stats(s):
+    """The adventure card's numbers, counted from the built scenario (never typed): Act 1's hand-built screens and maze
+    screens, its paintings (distinct backgrounds), its voiced lines (distinct words with a clip), its ways to die
+    (distinct death titles) and its points (setting.max_score). Returns (rooms, made_stats)."""
+    def deep(n, out):
+        if isinstance(n, dict):
+            out.append(n)
+            for x in n.values():
+                deep(x, out)
+        elif isinstance(n, list):
+            for x in n:
+                deep(x, out)
+        return out
+    views = [v for v in s['views'] if v['id'].startswith(('act1', 'intro'))]
+    hand = [v for v in views if not v['id'].startswith('act1_v6')]
+    objs = {o['id']: o for o in s['objects']}
+    nodes = []
+    for v in views:
+        deep(v, nodes)
+        for oid in v.get('objects', []):
+            if oid in objs:
+                deep(objs[oid], nodes)
+    for key in ('events', 'phases', 'items', 'combinations', 'patrols'):
+        deep(s.get(key, []), nodes)
+    deep(s['setting'].get('cutscenes', {}), nodes)
+    voiced = {}
+    for n in nodes:
+        if n.get('type') == 'message' and n.get('text'):
+            voiced[n['text']] = voiced.get(n['text'], False) or bool(n.get('voice'))
+    said = sum(voiced.values())
+    deaths = {n.get('title') for n in nodes if n.get('type') == 'game_over' and n.get('result') != 'win'}
+    paintings = {v['background_file'] for v in views if v.get('background_file')}
+    stats = [
+        {"n": str(len(hand)), "label": "hand-built screens"},
+        {"n": str(len(views) - len(hand)), "label": "screens in a generated maze"},
+        {"n": str(len(paintings)), "label": "paintings"},
+        {"n": str(said), "label": f"voiced lines (about 1 in {round(len(voiced) / said)})" if said else "voiced lines"},
+        {"n": str(len(deaths)), "label": "ways to die"},
+        {"n": str(s['setting'].get('max_score', 0)), "label": "points to earn"},
+    ]
+    return f"{len(hand)} + a vent maze", stats

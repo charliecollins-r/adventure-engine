@@ -22,6 +22,8 @@ act1_morgue = {
     "id": "act1_morgue",
     "name": "Morgue",
     "objects": [
+        "idle_morgue_tube_left",
+        "idle_morgue_tube_right",
         "morgue_drawers",
         "autopsy_slab",
         "recycling_vats",
@@ -44,10 +46,10 @@ act1_morgue = {
         "baseline": 300,
     }],
     "hints": [
-        H("A grim place where the crew dispose of failed specimens. Search it: there may be something useful.",
+        H("Nobody searches a morgue, so there may be something useful left in this one.",
           nudge="Nobody wants to search a morgue. Which is why there might be something left in it.", nudge_voice=VO("mo_nudge_search")),
-        H("You've found what's useful here.", when=[ANY(F("carcass_hook_taken"), F("gap_crossed"))]),
-        H("A barbed carcass hook hangs on the rail over the drawers. It's made to catch and hold: handy where there's a gap to cross.", when=[NF("carcass_hook_taken"), NF("gap_crossed")],
+        H("I've found what's useful here.", when=[ANY(F("carcass_hook_taken"), F("gap_crossed"))]),
+        H("The barbed carcass hook on the rail over the drawers is made to catch and hold, handy for a gap.", when=[NF("carcass_hook_taken"), NF("gap_crossed")],
           nudge="Things here hang from that rail on something that bites. Something that bites would catch a railing.", nudge_voice=VO("mo_nudge_bites")),
     ],
     "character": {"x": 726, "y": 604, "facing": "right", "sprite_set": "idle"},
@@ -55,6 +57,13 @@ act1_morgue = {
     "ambient_audio": "audio/ambient_morgue.mp3",
     "walk_area": FLOOR("act1_morgue"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(MORGUE_LIGHTS, alarm=False),
+    # a cold mist curling up off the drainage channel, and the vats' warm breath above them (behind him)
+    "particles": [
+        {"kind": "drift", "region": [[478, 560], [584, 560], [596, 720], [466, 720]], "count": 8, "angle": -90,
+         "spread": 20, "speed": 6, "sway": 6, "size": [3, 6], "period": [6, 10], "color": [170, 235, 205], "opacity": 0.13},
+        {"kind": "drift", "region": [[532, 120], [742, 120], [742, 250], [532, 250]], "count": 7, "angle": -90,
+         "spread": 25, "speed": 5, "sway": 5, "size": [3, 5], "period": [7, 12], "color": [190, 240, 215], "opacity": 0.11},
+    ],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
@@ -66,7 +75,7 @@ morgue_drawers = obj("morgue_drawers", "Specimen Drawers",
         I("look", M("Drawers floor to ceiling, each big enough for a body. Most are sealed and frosted. One hangs open, and I'm trying not to look at who's in it.", voice=VO("mo_drawers_look"))),
         I("hand", M("The sealed ones are cold. Through one frosted window, something scaled and grey-green, built much like me. Different species. Same drawer.")),
         I("talk", M("\"How many have they processed?\" The drawers just go on and on.")),
-        I("move", M("Drawers are for opening, not carrying off. Even on an alien ship, I'm fairly sure of that.")),
+        I("move", M("The drawers are part of the wall, every one of them full or waiting.")),
         I("use_item", M("I scrape the frost off one window with the shard. Scales, grey-green, eyes shut. I wish I hadn't."), item="pod_glass_shard"),
     ])
 
@@ -88,7 +97,7 @@ recycling_vats = obj("recycling_vats", "Recycling Vats",
         I("look", M("Three vats of bubbling green. Failed specimens become hull, gardens and instruments. Nothing is wasted, and nobody leaves.")),
         I("hand", M("The heat off the rim warns me away. I listen to it.")),
         I("talk", M("The vats gurgle, almost like a stomach. They really don't waste anything.")),
-        I("move", M("I consider shoving a vat. Then I consider what's in it. I leave it exactly where it is.")),
+        I("move", M("Each vat is sunk into the floor to its rim. Whatever goes in doesn't come out.")),
         I("use_item", M("I'm not bottling that. Whatever it was, it should be allowed to rest."), item="empty_sample_jar"),
     ])
 
@@ -97,9 +106,8 @@ morgue_chemical_cabinet = obj("morgue_chemical_cabinet", "Chemical Storage Cabin
     482, 182, 38, 150, walk_to=(500, 613, "right"), state="sealed", color="#2a3a2a", label="Cabinet",
     interactions=[
         I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Whatever's inside bites.")),
-        I("hand", M("The seals are made for broad Choir appendages, not fingers. I'd need something sharp and thin to pry them open."), when=[ST("morgue_chemical_cabinet", "sealed")]),
-        I("look", M("The cabinet is open. Color-coded racks of bio-capsules, and I don't know Choir chemistry well enough to touch any of them."), when=[ST("morgue_chemical_cabinet", "open")]),
-        I("talk", M("\"Pretty please?\" The cabinet stays shut. Choir security is tactile, not polite.")),
+        I("hand", M("Bio-locks, shaped for broad Choir hands, not fingers. Whatever bites in there, it can keep.")),
+        I("talk", M("I keep my voice down. Choir locks answer to hands, not words.")),
         I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
         I("use_item", M("I work the tip into the bio-lock. It clenches shut around the scalpel and I yank it back. Whatever's in there can stay in there."), item="surgical_probe"),
     ], look_range=120)
@@ -146,7 +154,7 @@ human_body = obj("human_body", "Open Drawer",
 
 morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     "A barbed bio-metal hook hanging from a rail over the drawers.",
-    373, 237, 33, 60, walk_to=(480, 615, "left"), visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
+    373, 237, 33, 60, walk_to=(466, 612, "left"), visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
     sprite=sprite_file("sprites/carcass_hook.png", scale=0.08, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
     interactions=[
         I("look", M("A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.", voice=VO("mo_hook_look"))),
@@ -181,11 +189,13 @@ alarm_hunter_morgue = obj("alarm_hunter_morgue", "Hunter Drone",
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
     sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
     interactions=[
-        I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
+        I("look", M("It drifts over the slab, reading the dead one by one, looking for the one that's still warm.")),
     ])
 
 VIEWS = [act1_morgue]
 OBJECTS = [
+    IDLE("morgue_tube_left", "Ceiling tube"),
+    IDLE("morgue_tube_right", "Ceiling tube"),
     morgue_drawers,
     autopsy_slab,
     recycling_vats,

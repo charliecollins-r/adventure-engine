@@ -24,6 +24,7 @@ act1_containment_corridor = {
     "id": "act1_containment_corridor",
     "name": "Containment Corridor",
     "objects": [
+        "idle_corridor_tube",
         "corridor_pipes",
         "floor_grating",
         "breach_panel_alarm",
@@ -43,30 +44,30 @@ act1_containment_corridor = {
     "background_file": "backgrounds/act1_containment_corridor.webp",
     "sprite_filter": "brightness(0.88) sepia(0.12) saturate(0.9)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
-        H("This corridor joins everything: the lab through the left door, Security on the right, the cages down the far end, and the Stasis Hold behind you.",
+        H("This corridor joins everything: the lab on the left, Security on the right, the cages ahead and the Stasis Hold behind me.",
           nudge="Doors left, right and ahead. Somebody built this place to be walked.", nudge_voice=VO("cc_nudge_doors")),
-        H("The cataloguer across the gap in the Stasis Hold is guarding something. You'll need a line, and something on the end of it that catches. Search the rooms off this corridor.", when=[
+        H("To reach the cataloguer across the gap I need a line with something on the end that catches, and the rooms off this corridor should have both.", when=[
             NF("gap_crossed"),
             NF("security_locks_overridden"),
         ], nudge="Whatever the cataloguer guards is across that gap. The rooms off this corridor are full of things for holding and hanging.", nudge_voice=VO("cc_nudge_gap")),
-        H("Half a grappling line: the lab's restraint straps make a strong line, and somewhere past the cages, something hangs on a hook.", when=[NF("gap_crossed"), NHAS("grappling_line"), ANY(HAS("restraint_strap"), HAS("carcass_hook"))],
+        H("For the other half, the lab's restraint straps make a strong line, and past the cages something hangs on a hook.", when=[NF("gap_crossed"), NHAS("grappling_line"), ANY(HAS("restraint_strap"), HAS("carcass_hook"))],
           nudge="Half a grappling line. The other half's out here somewhere.", nudge_voice=VO("cc_nudge_half_line")),
-        H("Strap and hook: open your items, pick one, then click the other to tie them together.", when=[NF("gap_crossed"), HAS("restraint_strap"), HAS("carcass_hook")],
+        H("Strap and hook: I open my items, pick one, then click the other to tie them together.", when=[NF("gap_crossed"), HAS("restraint_strap"), HAS("carcass_hook")],
           nudge="A strap and a hook. I've seen worse plans. I've flown worse plans.", nudge_voice=VO("cc_nudge_strap_hook")),
-        H("Your grappling line is ready. Take it back to the gap in the Stasis Hold and use it on the torn railing.", when=[NF("gap_crossed"), HAS("grappling_line")],
+        H("My grappling line is ready for the torn railing across the gap in the Stasis Hold.", when=[NF("gap_crossed"), HAS("grappling_line")],
           nudge="Line's ready. The gap's waiting.", nudge_voice=VO("cc_nudge_line_ready")),
-        H("You're across the gap. Climb over and get a good look at the cataloguer's jars, up close.", when=[F("gap_crossed"), NF("lab_code_known")],
+        H("I'm across the gap, so a close Look at the cataloguer's jars is next.", when=[F("gap_crossed"), NF("lab_code_known")],
           nudge="I'm across. Now to see what the cataloguer was keeping.", nudge_voice=VO("cc_nudge_across")),
-        H("Four characters, in order. The lab terminal through the left door wants exactly that.", when=[F("lab_code_known"), NF("terminal_unlocked"), NF("security_locks_overridden")],
+        H("Four characters in order is exactly what the lab terminal through the left door wants.", when=[F("lab_code_known"), NF("terminal_unlocked"), NF("security_locks_overridden")],
           nudge="Four characters in my head, and a lab down here with a keypad.", nudge_voice=VO("cc_nudge_four_chars")),
-        H("The button in Security is armed. Before you press it, carry the key card and the scalpel. There's no coming back.", when=[F("terminal_unlocked"), NF("security_locks_overridden")],
+        H("The button in Security is armed, and before I press it I want the key card and the scalpel on me, because there's no coming back.", when=[F("terminal_unlocked"), NF("security_locks_overridden")],
           nudge="The override's armed. Once I press it, I don't think this deck stays quiet. Better pack first.", nudge_voice=VO("cc_nudge_armed")),
-        H("The override released the vent grate in the corridor floor. That's the way out.", when=[F("security_locks_overridden"), NF("alarm_hunters_out")],
+        H("The override released the vent grate in the corridor floor, and that's my way out.", when=[F("security_locks_overridden"), NF("alarm_hunters_out")],
           nudge="Something clanked in the floor when the locks let go.", nudge_voice=VO("cc_nudge_clank")),
-        H("The grate is open and the hunters are out behind the side doors. If the Keth-Vari owed you, look in its cage first. Then go down the vent.", when=[F("alarm_hunters_out")],
+        H("With the hunters out behind the side doors, I check the Keth-Vari's cage if it owes me, then go down the vent.", when=[F("alarm_hunters_out")],
           nudge="Time to go. Down. But I might owe somebody a look first.", nudge_voice=VO("cc_nudge_go_down")),
-        H("The drone is coming through here! Duck into a side room, the lab or Security, until it has passed.", when=[NEAR("hunter_patrol")]),
-        H("After the alarm a drone comes down this corridor every half minute. You'll hear it ticking first: go down the open vent, now.", when=[NEAR("alarm_corridor_drone")]),
+        H("The drone is coming through here: into a side room, the lab or Security, until it passes.", when=[NEAR("hunter_patrol")]),
+        H("Since the alarm a drone ticks down this corridor every half minute, so down the open vent, now.", when=[NEAR("alarm_corridor_drone")]),
     ],
     "character": {"x": 330, "y": 563, "facing": "right", "sprite_set": "idle"},
     "ambient_lighting": CONTAINMENT_CORRIDOR_LIGHTS,
@@ -106,7 +107,7 @@ floor_grating = {
     "initially_visible": True,
     "interactions": [
         I("look", M("Metal grating over green-glowing tubes. Something below hums like a slow heartbeat.")),
-        I("hand", M("I heave at the grating. It's bolted down, and it knows it.")),
+        I("hand", M("I heave at the grating. It doesn't give at all.")),
         I("move", M("The rivets have grown into the floor. It won't budge.")),
         I("talk", M("I whisper into the grate. The dark below swallows it without an echo.")),
     ],
@@ -147,8 +148,8 @@ corridor_emergency_panel = obj("corridor_emergency_panel", "Emergency Status Pan
     846, 325, 96, 111, visual={"color": "#2a1a1a", "label": "Panel", "animation": "pulse"},
     interactions=[
         I("look", M("A status panel glows a calm green: rows of flowing glyphs, ship status, not any four-character code. As far as this ship knows, everything is under control. Nobody's noticed I'm awake.", voice=VO("cc_panel_look_green")), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
-        I("hand", M("It chirps and cycles through calm green screens of alien text. Everything's fine, apparently. I'd love to see it try to explain me."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
-        I("talk", M("\"Status report?\" It chirps cheerfully. That makes one of us."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
+        I("hand", M("It chirps and cycles through calm green screens of alien text. As far as the ship knows, nothing on this deck is wrong."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
+        I("talk", M("\"Status report?\" It answers with two bright notes, the same two it gave the drone."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
         I("look", M("The panel strobes orange now, the repeating symbol crossed out: containment breach. Somewhere a very organized alien is having a very bad day.", voice=VO("cc_panel_look_breach")), when=[F("security_locks_overridden")]),
         I("look", M("A status panel pulses red, one symbol repeating, probably about me. Red means danger in any language. The room to the right is wall-to-wall screens; maybe that's where all this is run.", voice=VO("cc_panel_look_red")), when=[NF("security_hub_accessed")]),
         I("look", M("The same deck map as the security console: a red marker crawling room to room on a loop. Something is patrolling the deck."), when=[F("security_hub_accessed")]),
@@ -191,7 +192,7 @@ black_cat = obj("black_cat", "Shadow Cat",
             # purring under his hand, then it bolts for the Security Hub door on "Then it trots off" (a mark in his clip)
             BEAT(CAT_RUNS_OFF, at_voice=CAT_THEN),
             in_view=False)], when=[NF("cat_petted")]),   # the run is a state change: it must finish wherever he is
-        I("hand", M("The cat is gone. Cats are like that."), when=[F("cat_petted")]),
+        I("hand", M("The cat is gone. A few black hairs on the grating say it was here."), when=[F("cat_petted")]),
         I("move", M("I grab for the cat. Better men have tried. It's gone before my hand arrives.")),
         I("use_item", M("It sniffs the paste and gives me a look of pure contempt. Fair."), item="nutrient_paste_tube"),
     ], look_range=160)
@@ -205,8 +206,7 @@ nav_act1_containment_corridor_to_act1_stasis_hold = obj("nav_act1_containment_co
             SF("door_warned_stasis"),
             SOUND("patrol_far"),
         ], when=[F("alarm_hunters_out"), NF("door_warned_stasis")]),
-        I("look", M("The archway back to the Stasis Hold, where I woke up.")),
-        I("look", M("Behind me, the corridor opens back into the stasis hold. Amber pod-light spills out.")),
+        I("look", M("The archway back to the Stasis Hold, where I woke up. Amber pod-light spills out.")),
         I("move", [
             VIEW("act1_stasis_hold", at={"x": 243, "y": 466, "facing": "down"}),
             M("I head back into the stasis hold."),
@@ -226,7 +226,7 @@ nav_act1_containment_corridor_to_act1_processing_lab = obj("nav_act1_containment
             SOUND("patrol_far"),
         ], when=[F("alarm_hunters_out"), NF("door_warned_lab")]),
         I("look", M("The left door: the Processing Lab, with its straps and its terminal."), when=[F("lab_visited")]),
-        I("look", M("A heavy armored door on the left wall. Through its viewport: examination tables and specimen jars.")),
+        I("look", M("A heavy armoured door on the left wall. Through its viewport: examination tables and specimen jars.")),
         I("move", [
             VIEW("act1_processing_lab", at={"x": 589, "y": 457, "facing": "left"}),
             M("The heavy door grinds open. The chemical stink hits me at once."),
@@ -324,6 +324,7 @@ vent_cover_open = obj("vent_cover_open", "Open Vent",
 
 VIEWS = [act1_containment_corridor]
 OBJECTS = [
+    IDLE("corridor_tube", "Ceiling tube"),
     corridor_pipes,
     floor_grating,
     breach_panel_alarm,
