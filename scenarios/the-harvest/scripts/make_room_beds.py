@@ -7,8 +7,6 @@ Idempotent: originals are kept in audio/source/ (copied there the first time) an
   audio/door_open_close.mp3   the room-change door, mastered to -22.5 LUFS (the loudness table's effect floor) with its tail cut to 1.1 s (it was -12.9 LUFS,
                               as loud as a voice line on every room change). Source: audio/source/door_open_close.wav.
   audio/alarm.mp3             the ship alarm, mastered to -20 LUFS (was -13.6). Source: audio/source/alarm.mp3.
-  audio/music_stasis.mp3      the Stasis Hold's music, 3.9 dB quieter (the 0.18 the review asked for, at the global
-                              music_volume 0.28), so it sits under the room's voices. Source: audio/source/music_stasis.mp3.
   audio/ambient_ship_drone.mp3  the ship's default bed (replaces haunted.wav, which had no licence): a low organic
                               drone that breathes slowly, with far-off hull groans and ticks. -20 LUFS, a 60 s loop.
   audio/ambient_feeding.mp3   the Feeding Station's own bed: the energy barrier's hum and crackle, wet drips into the
@@ -95,8 +93,6 @@ def seamless(x, secs, xf=2.0):
 # ── levels ──
 ff_master(keep('door_open_close.wav'), 'audio/door_open_close.mp3', -22.5, 'atrim=0:1.1,afade=t=out:st=0.7:d=0.4')
 ff_master(keep('alarm.mp3'), 'audio/alarm.mp3', -20)
-src = keep('music_stasis.mp3')
-ff_master(src, 'audio/music_stasis.mp3', sfx.loudness(src) - 3.9)
 
 
 # ── the ship's drone ──

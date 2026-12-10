@@ -77,6 +77,7 @@ def audio():
                    'make_hold_beats.py', 'make_crt_power_on.py', 'make_panel_chirp.py',
                    'make_room_beds.py'):   # the last one rebuilds the first floor's beds and levels from audio/source/
         run([PY, f'scripts/{script}'], SCN)
+    run([PY, 'scripts/install_music.py'], SCN)         # the owner's score: seamless loops from audio/music/source/
     run([PY, 'scripts/master_intro_audio.py'], SCN)    # every mastered clip from its untouched source (any order: the
                                                        # opening waits for each voice, it never measures a clip)
 

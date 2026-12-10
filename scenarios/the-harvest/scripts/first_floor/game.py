@@ -10,13 +10,23 @@ sound names).
 from ._kit import *  # noqa: F401,F403
 from . import opening
 
+# the first floor's rooms and close-ups (not the opening, the shaft or the maze): where the alarm cue plays
+FIRST_FLOOR_ROOMS = ["act1_stasis_hold", "act1_cataloguer_closeup", "act1_processing_lab", "act1_lab_terminal_closeup",
+                     "act1_containment_corridor", "act1_morgue", "act1_feeding_station", "act1_security_hub",
+                     "act1_security_cctv", "act1_specimen_archive"]
+
 SETTING = {
     "initial_view": "act1_stasis_hold",
     "ambient_text": "A subsonic hum vibrates through my bones. Amber fluid drains from my cracked pod, pooling on the organic-metallic floor. Bioluminescent veins pulse in the walls. Somewhere, something clicks. Precise, mechanical, patient.",
     "room_style": {"background_color": "#050a0f", "wall_color": "#0a1a15", "floor_color": "#0c0e12"},
     "ambient_audio": "audio/ambient_ship_drone.mp3",
-    "music": "audio/music_explore.mp3",
+    # the owner's score (ElevenLabs Music, scripts/install_music.py): "Corridors" under every first-floor room that has
+    # no music of its own (the Stasis Hold and its close-up play "The Hold"); the vents keep theirs
+    "music": "audio/music/corridors.mp3",
     "music_volume": 0.28,
+    # "Alarm" while the hunters are out, in the first-floor rooms only (the shaft and the maze keep their own music)
+    "music_variants": [{"when": [F("alarm_hunters_out"), ANY(*[INV(v) for v in FIRST_FLOOR_ROOMS])],
+                        "music": "audio/music/alarm.mp3"}],
     "clock": {"show": False, "hold_for_voice": True, "hold_in_closeups": True},
     "fallbacks": {
         "look": [
@@ -115,7 +125,7 @@ CUTSCENES = {"curator_glimpse": [
                 {"file": "intro/audio/sting_dread.mp3", "cue": "line:4", "volume": 0.75},
                 {"file": "intro/audio/radio_squelch.mp3", "cue": "end", "delay": 0.3, "volume": 0.8},
             ],
-            "music": None,
+            "music": "audio/music/the_hold.mp3",   # the glimpse shows the Stasis Hold: its own theme
             "sprites": [
                 {
                     "file": "sprites/curator.png",

@@ -77,7 +77,7 @@ act1_stasis_hold = {
         **FLOOR("act1_stasis_hold"),   # traced from its floor mask (scripts/build_floor_masks.py)
         "depth_scale": {"far_y": 470, "far": 0.62, "near_y": 627, "near": 1},
     },
-    "music": "audio/music_stasis.mp3",
+    "music": "audio/music/the_hold.mp3",
     "walk_area_variants": [
         {
             "when": [F("on_far_ledge")],
@@ -113,7 +113,7 @@ act1_cataloguer_closeup = {
         H("I've memorized the four characters in order, and the ship's keypads use the same script.", when=[F("lab_code_known")]),
     ],
     "ambient_audio": "audio/ambient_stasis_hold.mp3",
-    "music": "audio/music_stasis.mp3",
+    "music": "audio/music/the_hold.mp3",
     "enter_sound": None,
 }
 

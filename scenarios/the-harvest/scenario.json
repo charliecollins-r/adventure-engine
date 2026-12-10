@@ -21,7 +21,7 @@
       "style: painterly"
     ],
     "version": "1.0",
-    "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io)",
+    "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io). Music: \"The Hold\", \"Corridors\" and \"Alarm\", made for this game with ElevenLabs Music.",
     "patterns_used": [
       "1-gateway-puzzle",
       "2-dependency-chain",
@@ -1391,7 +1391,7 @@
         }
       ]
     },
-    "music": "audio/music_explore.mp3",
+    "music": "audio/music/corridors.mp3",
     "music_volume": 0.28,
     "max_score": 123,
     "clock": {
@@ -2395,7 +2395,7 @@
               "volume": 0.8
             }
           ],
-          "music": null,
+          "music": "audio/music/the_hold.mp3",
           "sprites": [
             {
               "file": "sprites/curator.png",
@@ -3434,6 +3434,63 @@
           }
         ]
       }
+    ],
+    "music_variants": [
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "alarm_hunters_out",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "act1_stasis_hold"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_cataloguer_closeup"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_processing_lab"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_lab_terminal_closeup"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_containment_corridor"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_morgue"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_feeding_station"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_security_hub"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_security_cctv"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_specimen_archive"
+              }
+            ]
+          }
+        ],
+        "music": "audio/music/alarm.mp3"
+      }
     ]
   },
   "character": {
@@ -4049,7 +4106,7 @@
           "near": 1
         }
       },
-      "music": "audio/music_stasis.mp3",
+      "music": "audio/music/the_hold.mp3",
       "walk_area_variants": [
         {
           "when": [
@@ -4301,7 +4358,7 @@
         }
       ],
       "ambient_audio": "audio/ambient_stasis_hold.mp3",
-      "music": "audio/music_stasis.mp3",
+      "music": "audio/music/the_hold.mp3",
       "enter_sound": null
     },
     {
