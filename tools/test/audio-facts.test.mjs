@@ -22,6 +22,7 @@ test('audio facts: clips inside beats, branches, traverse.then, start_hiding and
             { type: 'start_hiding', object: 'bunk', then: [say('Else.', 'audio/voice/branch_else.mp3')] }] }] }] },
         { type: 'game_over', reason: 'Free.', voice: 'audio/voice/win.mp3', epilogue: [{ text: 'Abel won.', voice: 'audio/voice/abel.mp3' }] }] }] },
       say('Plain, no clip.'),
+      { type: 'random_message', messages: ['One.', 'Two.', 'Three.'], voices: ['audio/voice/r1.mp3', null] },
     ] }] }],
   };
   const py = `import json, sys; sys.path.insert(0, ${JSON.stringify(HERE)}); import audio_facts
@@ -30,8 +31,8 @@ print(json.dumps({"voices": sorted(voices), "unvoiced": [t for _, t in unvoiced]
   const r = spawnSync('python3', ['-c', py], { input: JSON.stringify(scn), encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const out = JSON.parse(r.stdout);
-  assert.deepEqual(out.voices, ['abel', 'beat_1', 'branch_else', 'branch_then', 'warn', 'win'].map((n) => `audio/voice/${n}.mp3`));
-  assert.deepEqual(out.unvoiced, ['Plain, no clip.']);
+  assert.deepEqual(out.voices, ['abel', 'beat_1', 'branch_else', 'branch_then', 'r1', 'warn', 'win'].map((n) => `audio/voice/${n}.mp3`));
+  assert.deepEqual(out.unvoiced, ['Plain, no clip.', 'Two.', 'Three.']);   // a random line with no clip of its own
 });
 
 test('script dump facts: the sentences that place or count the same item sit side by side', () => {

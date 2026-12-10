@@ -35,6 +35,14 @@ def collect(scn):
         if t == 'message' and isinstance(x.get('text'), str):
             if x.get('voice'): voices.setdefault(x['voice'], (w, x['text']))
             else: unvoiced.append((w, x['text']))
+        elif t == 'random_message' and isinstance(x.get('messages'), list):
+            # one line at random; `voices` is a clip per line, in the same order (None or missing: that line is silent)
+            vs = x.get('voices') if isinstance(x.get('voices'), list) else []
+            for i, m in enumerate(x['messages']):
+                text = m if isinstance(m, str) else (m or {}).get('text', '')
+                clip = vs[i] if i < len(vs) else None
+                if clip: voices.setdefault(clip, (w + ' [random]', text))
+                elif text: unvoiced.append((w + ' [random]', text))
         elif t == 'play_sound': note(x.get('sound'), f'play_sound in {w}')
         elif t == 'game_over':
             if x.get('sound'): note(x['sound'], f'game over sound ({w})')

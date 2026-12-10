@@ -231,8 +231,11 @@ function effs(es, ctx) {
         if (b.wait != null && !(typeof b.wait === 'number' && b.wait >= 0)) errors.push(`${ctx}: sequence beat #${i + 1} "wait" must be a number of seconds`);
         // (a line said inside a conditional_effect branch counts, as in the engine)
         const voiced = (es) => (es || []).some((d) => (d.type === 'message' && d.voice) || (d.type === 'conditional_effect' && (voiced(d.then) || voiced(d.else))));
-        if (b.after_voice && i > 0 && !voiced(e.beats[i - 1].effects))
-          warnings.push(`${ctx}: sequence beat #${i + 1} waits for a voice (after_voice), but beat #${i} has no voiced line, so it runs at once`);
+        // an at_voice beat (a sound on a word mid-line) carries the line before it through (keep_voice): look past it
+        let k = i - 1;
+        while (k > 0 && e.beats[k].at_voice != null && !voiced(e.beats[k].effects)) k--;
+        if (b.after_voice && i > 0 && !voiced(e.beats[k].effects))
+          warnings.push(`${ctx}: sequence beat #${i + 1} waits for a voice (after_voice), but beat #${k + 1} has no voiced line, so it runs at once`);
       });
       if (typeof e.in_view === 'string' && !viewIds.has(e.in_view)) errors.push(`${ctx}: sequence in_view names unknown view "${e.in_view}"`);
     }

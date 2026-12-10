@@ -8,6 +8,7 @@
 // not negated: "never blinks" describes), when nothing in that interaction (however deep: branches, delays, beats,
 // a pose's then) draws or plays anything: no play_pose, play_animation, set_animation, set_state, show_object,
 // hide_object, move_object, traverse, visual_cue, camera_zoom, set_character, play_sound (or a `sound` on any effect),
+// no set_flag of a flag a picture reads (a sprite's frame_when or glow, visible_when, lighting_variants, particles …),
 // and no cut away (set_view, show_closeup, play_cutscene, game_over). Looks are left out: they describe.
 // Fix: show it (a state sprite, play_animation, a pose; play_sound for a sound), or say it without the reaction.
 // A thing that is right as it is goes in metadata.lint.reactions: { "<object id>": "why" }.
@@ -56,8 +57,24 @@ export function reactionWords(text) {
   return out;
 }
 
+/** Flags a picture reads: a condition outside the words and actions (a sprite's frame_when or glow, visible_when,
+ *  lighting_variants, particles, foreground, walk_area_variants, screen feeds …). Setting one draws something. */
+export function shownFlags(s) {
+  const out = new Set();
+  const SKIP = new Set(['interactions', 'hints', 'on_enter', 'effects', 'fallbacks', 'examine', 'then', 'else', 'beats']);
+  const walk = (x) => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== 'object') return;
+    if ((x.type === 'flag_is' || x.type === 'flag_not') && x.flag) out.add(x.flag);
+    for (const [k, v] of Object.entries(x)) if (!SKIP.has(k)) walk(v);
+  };
+  walk(s.objects); walk(s.views);
+  return out;
+}
+
 export function check(s, ctx = {}) {
   const prefix = ctx.prefix || '';
+  const drawn = shownFlags(s);
   const accepted = s.metadata?.lint?.reactions || {};
   const inScope = new Set((s.views || []).filter((v) => v.id.startsWith(prefix)).flatMap((v) => v.objects || []));
   const found = [];
@@ -66,7 +83,7 @@ export function check(s, ctx = {}) {
     for (const i of o.interactions || []) {
       if (!['talk', 'hand', 'take', 'use_item'].includes(i.verb)) continue;
       const all = deep(i.then);
-      if (all.some((e) => SHOWS.has(e.type) || (typeof e.sound === 'string' && e.sound))) continue;
+      if (all.some((e) => SHOWS.has(e.type) || (typeof e.sound === 'string' && e.sound) || (e.type === 'set_flag' && drawn.has(e.flag)))) continue;
       const texts = [];
       for (const e of all) {
         if (e.type === 'message' && typeof e.text === 'string' && !e.speaker) texts.push(e.text);

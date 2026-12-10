@@ -2092,10 +2092,20 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   const itemTipOn = scenario.setting.item_tip !== false && !tipsOff && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial);
   const [itemTip, setItemTip] = useState<'pending' | 'shown' | 'done'>('pending');
   const itemTipBlocked = cinematicUp || engine.isGameOver();
+  // it waits until the game is at rest (as a reached password's banner does), so it never sits beside the line that
+  // gave the item, unvoiced in a voiced game; its 9 s start then
   useEffect(() => {
     if (itemTip !== 'pending' || !itemTipOn || inventory.length === 0 || itemTipBlocked) return;
-    setItemTip('shown');
-  }, [itemTip, itemTipOn, inventory.length, itemTipBlocked]);
+    let calm = 0;
+    const since = Date.now();
+    const t = window.setInterval(() => {
+      const e = engineRef.current;
+      const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
+      calm = e.isAtRest() && !talkingNow() && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
+      if (calm >= 4 || Date.now() - since > 30000) setItemTip('shown');
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [itemTip, itemTipOn, inventory.length, itemTipBlocked, talkingNow]);
   useEffect(() => { if (tipsOff && itemTip === 'shown') setItemTip('done'); }, [tipsOff, itemTip]);
   // it belongs to the screen where the item was found: leaving it (or selecting an item) retires the tip
   const itemTipView = useRef<string | null>(null);

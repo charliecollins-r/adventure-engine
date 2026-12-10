@@ -344,6 +344,23 @@ test('a cutscene feed must show a room that exists', () => {
   assert.doesNotMatch(r.stdout, /cutscene glimpse scene #1: feed/);
 });
 
+test('sequence: an after_voice beat after an at_voice beat waits for the line before it', () => {
+  const d = mkdtempSync(join(tmpdir(), 'seq-'));
+  const sc = clone(BASE);
+  const say = { type: 'message', text: 'I push the paste through.', voice: 'audio/voice/x.mp3' };
+  const gulp = { type: 'play_sound', sound: 'audio/gulp.mp3' };
+  const thanks = { type: 'message', text: 'Thank you.', speaker: 'Keth' };
+  sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'talk', when: [], then: [{ type: 'sequence', beats: [
+    { effects: [say] }, { at_voice: 2, effects: [gulp] }, { after_voice: true, effects: [thanks] }] }] }];
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  let r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  assert.doesNotMatch(r.stdout, /waits for a voice/);
+  sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].beats[0].effects = [{ ...say, voice: undefined }];
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  assert.match(r.stdout, /beat #3 waits for a voice \(after_voice\), but beat #1 has no voiced line/);
+});
+
 test('exit_steps: an unknown pose is an error; one with no sprite or outside the room is skipped with a warning', () => {
   const d = mkdtempSync(join(tmpdir(), 'exit-'));
   const sc = clone(BASE);
@@ -1120,6 +1137,12 @@ test('reactions: a talk line where the thing reacts but nothing is shown or play
   assert.deepEqual(re.reactionWords('"IT WOBBLES," says the note.'), []);
   assert.deepEqual(re.reactionWords("I nod. I've closed his eyes."), []);
   assert.deepEqual(re.reactionWords('Biscuit sniffs it and closes her eyes.'), ['sniffs', 'closes her eyes']);
+  // a flag a sprite's glow reads draws it
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'set_flag', flag: 'lamp_flare' }, { type: 'message', text: 'It flickers.' }] }];
+  assert.equal(re.check(s).length, 1);
+  lamp.sprite = { sheet: 'x.png', glow: { color: '#fff', when: [{ type: 'flag_is', flag: 'lamp_flare' }] } };
+  assert.deepEqual(re.check(s), []);
+  delete lamp.sprite;
   lamp.interactions = [{ verb: 'look', when: [], then: [{ type: 'message', text: 'It flickers.' }] }];
   assert.deepEqual(re.check(s), []);
   lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'message', text: 'It flickers.' }] }];
