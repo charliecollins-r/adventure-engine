@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Tests for the softlock-search.mjs options that make a big game's proof fit an agent's run: --cache (a segment whose
- * logic fingerprint matches a past exhaustive pass is skipped; --cache-status reads it without searching), --time-budget (a clean partial report), --profile and
+ * logic fingerprint matches a past exhaustive pass is skipped; each is saved as it finishes; --cache-status reads it without searching), --time-budget (a clean partial report), --profile and
  * --compare (which variables make the states), --emit-skip (a setting.dev_skip entry from a goal) and --emit-route
  * (the shortest route as tools/playthrough route.json steps).
  *
@@ -9,8 +9,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'fs';
-import { scenario, run, obj, door, pickup, has, flagIs, setFlag, addItem, hide, go, msg, win, tmpFile } from './softlock-search-fixtures.mjs';
+import { readFileSync, existsSync, writeFileSync, readdirSync } from 'fs';
+import { spawn } from 'child_process';
+import { dirname, basename } from 'path';
+import { scenario, run, TOOL, obj, door, pickup, has, flagIs, setFlag, addItem, hide, go, msg, win, tmpFile } from './softlock-search-fixtures.mjs';
 
 // hall: a key opens the study; study: a lever opens the vault; vault: the chest wins (with a dev_skip after the key)
 const vaultGame = ({ words = '', leverHint = 'Clunk.', keyAt = 10, extraLever = false } = {}) => {
@@ -62,6 +64,34 @@ test('--cache: a rerun skips proven segments; new words and positions keep the f
   assert.ok(rows(d.out).every((x) => x.result === 'ok'));
   const kept = JSON.parse(readFileSync(cache, 'utf8'));
   assert.equal(Object.keys(kept.segments).length, 2, 'a segment\'s older pass is replaced, not kept');
+});
+
+test('--cache: each segment is saved as it finishes, so a run killed part way keeps it', async () => {
+  const cache = tmpFile('cache.json'), p = tmpFile('vault.json');
+  writeFileSync(p, JSON.stringify(vaultGame()));
+  // run the proof, and kill it (the whole process group) the moment the first segment says ok
+  const seen = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [TOOL, p, '--milestones', '--cache', cache], { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
+    let err = '', got = null;
+    child.stderr.on('data', (d) => {
+      err += d;
+      if (got || !/\[1\] the start → 0: key: ok,/.test(err)) return;
+      got = { running: child.exitCode === null, cache: existsSync(cache) ? JSON.parse(readFileSync(cache, 'utf8')) : null };
+      try { process.kill(-child.pid, 'SIGKILL'); } catch { /* already gone */ }
+    });
+    child.on('close', () => (got ? resolve(got) : reject(new Error(`no first segment:\n${err}`))));
+  });
+  assert.ok(seen.running, 'the run was still going when the first segment was checked');
+  assert.ok(seen.cache, 'the cache file was written before the run ended');
+  assert.deepEqual(Object.values(seen.cache.segments).map((c) => c.label), ['the start → 0: key']);
+  assert.deepEqual(readdirSync(dirname(cache)).filter((f) => f.startsWith(basename(cache) + '.')), [], 'no temp file left behind');
+  // the rerun skips it and records the other
+  const b = run(vaultGame(), '--milestones', '--cache', cache);
+  assert.equal(b.code, 0, b.out);
+  assert.match(b.out, /2 segments \(1 cached\)/);
+  assert.match(b.err, /\[1\] the start → 0: key: cached \(proved \d{4}-\d\d-\d\d\)/);
+  assert.match(b.out, /--cache: 1 segment recorded/);
+  assert.equal(Object.keys(JSON.parse(readFileSync(cache, 'utf8')).segments).length, 2);
 });
 
 test('--cache-status: proven (date) or STALE per segment, nothing searched, the cache untouched', () => {

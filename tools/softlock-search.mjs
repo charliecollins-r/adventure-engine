@@ -61,15 +61,17 @@
  *                      below; the same answers, more states: a cross-check)
  *
  * A proof bigger than one run (see the agent guide, "A proof bigger than one run"):
- *   --cache <file>     With --milestones: skip a segment whose logic fingerprint, start and goal match a past exhaustive,
- *                      soft-lock-free pass recorded in <file> ("cached (proved <date>)"), and record every segment that
- *                      passes now. The fingerprint is the scenario with what can't change a move left out (the words,
- *                      voices, names and sounds kept only as "the same as / different from" each other; sprite pictures,
- *                      positions, floors, lighting, music, metadata but metadata.lint.clues), plus every engine source file
- *                      the search bundles, this tool's own source, the segment's two setting.dev_skip entries and the
- *                      options that change what is proved (--views, --exclude, --ignore-meters, --fair-keypads, --clue;
- *                      with --fair-keypads the words count too: the clue guess reads them). A miss says which part
- *                      changed. Not used with --hint-trail (the trail needs the run).
+ *   --cache <file>     With --milestones: skip a segment whose logic fingerprint, start and goal match a past
+ *                      exhaustive, soft-lock-free pass recorded in <file> ("cached (proved <date>)"), and record every
+ *                      segment that passes now, each as soon as it finishes (an atomic rewrite of <file>), so a run
+ *                      killed part way keeps the segments it finished. The fingerprint is the scenario with what can't
+ *                      change a move left out (the words, voices, names and sounds kept only as "the same as /
+ *                      different from" each other; sprite pictures, positions, floors, lighting, music, metadata but
+ *                      metadata.lint.clues), plus every engine source file the search bundles, this tool's own source,
+ *                      the segment's two setting.dev_skip entries and the options that change what is proved (--views,
+ *                      --exclude, --ignore-meters, --fair-keypads, --clue; with --fair-keypads the words count too: the
+ *                      clue guess reads them). A miss says which part changed. Not used with --hint-trail (the trail
+ *                      needs the run).
  *   --cache-status     With --milestones --cache: fingerprint each segment only (no search) and print "proven (date)" or
  *                      "STALE (what changed)" per segment and a one-line "proof status: N of M segments proven" (exit 0;
  *                      --summary-json gets { status: [...] }). Note that this tool's own source is in the fingerprint:
@@ -160,7 +162,7 @@
  * back is dropped and the search restarts without it). What stays in memory for every state is about 25 bytes plus
  * 4 per transition; only the layers being worked on keep their states' bytes.
  */
-import { readFileSync, mkdtempSync, writeFileSync, existsSync } from 'fs';
+import { readFileSync, mkdtempSync, writeFileSync, existsSync, renameSync } from 'fs';
 import { createHash } from 'crypto';
 import { createRequire } from 'module';
 import { tmpdir } from 'os';
@@ -2092,6 +2094,22 @@ async function runMilestones() {
       process.stderr.write(`  [${k + 1}] ${s.label}: cached (proved ${String(s.cached.proved).slice(0, 10)})\n`);
     } else if (s.miss) process.stderr.write(`  [${k + 1}] ${s.label}: not cached: ${s.miss.length ? `${s.miss.join(', ')} changed since its last pass` : 'its last pass did not finish clean'}\n`);
   }
+  // --cache: record a segment the moment it passes exhaustively, so a run killed later (a container restart) keeps it.
+  // Node runs the close handlers one at a time and record() is synchronous, so writes never overlap (--jobs N); each
+  // re-reads the file, merges this one entry and replaces the file atomically (temp file + rename).
+  let recorded = 0;
+  const record = (s) => {
+    const r = s.result;
+    if (!cache || hintTrail || !s.key || !r || r.cached || r.capped || r.locked > 0 || !r.canWin) return;
+    const disk = readCache(cacheFile);
+    for (const [key, c] of Object.entries(disk.segments)) if (c.label === s.label && c.parts?.options === s.parts.options) delete disk.segments[key];   // its older passes
+    const { states, shortest, seconds, locked, deaths, transitions } = r;
+    disk.segments[s.key] = { label: s.label, goal: s.goal, proved: new Date().toISOString(), parts: s.parts, result: { states, shortest, seconds, locked, deaths, transitions, canWin: true, capped: false } };
+    const part = `${cacheFile}.${process.pid}.tmp`;
+    writeFileSync(part, JSON.stringify(disk, null, 2) + '\n');
+    renameSync(part, cacheFile);
+    recorded++;
+  };
   const runSeg = (s, k) => new Promise((done) => {
     const sum = join(tmp, `seg${k}.json`), md = join(tmp, `seg${k}.md`);
     const a = [...process.execArgv, self, scenarioPath, ...(s.from === 'start' ? [] : ['--from-dev-skip', '--dev-skip', String(s.from)]),
@@ -2107,6 +2125,7 @@ async function runMilestones() {
       if (hintTrail) { try { s.trail = readFileSync(md, 'utf8'); } catch { s.trail = null; } }
       const ok = r && r.canWin && r.locked === 0;
       process.stderr.write(`  [${k + 1}] ${s.label}: ${r ? `${ok ? 'ok' : 'FAILED'}, ${r.states.toLocaleString()} states, ${r.seconds.toFixed(0)} s` : `crashed (exit ${code})`}\n`);
+      record(s);   // --cache: saved now, so a run killed later keeps this segment
       done();
     });
   });
@@ -2173,19 +2192,8 @@ async function runMilestones() {
     if (hintTrailFile) { writeFileSync(hintTrailFile, md); console.log(`\nhint trail → ${hintTrailFile} (warnings: ${summary})`); }
     else console.log('\n' + md + `\nhint warnings in all: ${summary}`);
   }
-  // --cache: record every segment that passed exhaustively now
-  if (cache && !hintTrail) {
-    let added = 0;
-    for (const s of segs) {
-      const r = s.result;
-      if (!s.key || !r || r.cached || r.capped || r.locked > 0 || !r.canWin) continue;
-      for (const [key, c] of Object.entries(cache.segments)) if (c.label === s.label && c.parts?.options === s.parts.options) delete cache.segments[key];   // its older passes
-      const { states, shortest, seconds, locked, deaths, transitions } = r;
-      cache.segments[s.key] = { label: s.label, goal: s.goal, proved: new Date().toISOString(), parts: s.parts, result: { states, shortest, seconds, locked, deaths, transitions, canWin: true, capped: false } };
-      added++;
-    }
-    if (added) { writeFileSync(cacheFile, JSON.stringify(cache, null, 2) + '\n'); console.log(`\n--cache: ${added} segment${added > 1 ? 's' : ''} recorded in ${cacheFile}`); }
-  }
+  // --cache: every segment that passed exhaustively was recorded as it finished (record() above)
+  if (recorded) console.log(`\n--cache: ${recorded} segment${recorded > 1 ? 's' : ''} recorded in ${cacheFile}`);
   if (summaryJson) writeFileSync(summaryJson, JSON.stringify({ segments: segs.map((s) => ({ label: s.label, from: s.from, goal: s.goal, cached: !!s.result?.cached, result: s.result })) }));
   console.log(failed ? `\nFAILED: ${failed} of ${segs.length} segments soft-lock or can't reach their goal`
     : outOfTime ? `\nOUT OF TIME: ${outOfTime} of ${segs.length} segments stopped at --time-budget before finishing (no soft-lock found so far; not proven)`
