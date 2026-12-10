@@ -1,7 +1,7 @@
 # Steam Workshop: the plan
 
-A plan, not built yet (Dec 2026). It says how an adventure package becomes a Steam Workshop item, what the engine
-already has for it, what is missing, and the order to build it in. CLAUDE.md → North Star point 3.
+Nothing on this page is built yet (December 2026). It says how an adventure package would become a Steam Workshop
+item, what the engine already has for it, what is missing, and the order to build it in.
 
 ## What already works
 
@@ -13,7 +13,7 @@ already has for it, what is missing, and the order to build it in. CLAUDE.md →
   (`client/src/packageLoader.ts`); `setAssetBase(url)` serves every scenario from another origin. The same scenario
   plays from `/scenarios/<id>/`, a CDN or a dropped file, with no change to it.
 - **One card.** Every adventure is shown with `AdventureCard` (cover, title, tagline, tags, difficulty, play time,
-  points, About). The Play an adventure page already holds a "Steam Workshop: coming soon" side card.
+  points, About). The Play an adventure page already has a "Steam Workshop: coming soon" card.
 - **The quality gate.** `tools/validate-scenario.mjs` (errors, `--strict` warnings, `--showcase` bar) and
   `tools/softlock-search.mjs` (exhaustive soft-lock proof, `--milestones` for big games).
 
@@ -85,8 +85,8 @@ three small things:
 
 1. The player subscribes on the Workshop page in Steam (or from a Browse panel in the app, through the UGC query API).
 2. Steam downloads the item's folder; the app's main process sees it installed.
-3. The Play an adventure page lists it after the Showcase adventures, with the same `AdventureCard` (no special
-   size or layout; at most a small badge, as the owner's rule says). The card's metadata is read from the folder's
+3. The Play an adventure page lists it after the Showcase adventures, with the same `AdventureCard` as every other
+   adventure: same size, same layout, at most a small badge. The card's metadata is read from the folder's
    `scenario.json`, exactly as the manifest's scenarios are.
 4. Unsubscribing removes it from the grid; its saves stay until the player clears them.
 

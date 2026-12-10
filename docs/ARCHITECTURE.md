@@ -1,6 +1,6 @@
 # Architecture
 
-> **How the Adventure Engine turns a JSON file into a playable game**: the map of the system, for engine developers.
+> How the Adventure Engine turns a JSON file into a playable game: a one-page map for people changing the engine.
 
 This page is the overview. The deep reference (every method, condition, effect, component and pipeline) is [TECHNICAL_DEEP_DIVE.md](../TECHNICAL_DEEP_DIVE.md); the JSON format is [SCENARIO_SCHEMA.md](SCENARIO_SCHEMA.md); the project overview is the [README](../README.md). Builders making an adventure never need this page.
 
@@ -49,7 +49,7 @@ The rules that keep it that way:
 | Path | What it is |
 |------|------------|
 | `client/src/engine/types.ts` | The schema as TypeScript types. `tools/schema-keys.json` is generated from it (`node tools/lint/schema-keys.mjs`) |
-| `client/src/engine/ScenarioEngine.ts` | The state machine: one class, about 3,000 lines |
+| `client/src/engine/ScenarioEngine.ts` | The state machine: one class, about 3,200 lines |
 | `client/src/engine/walkable.ts` | Click-to-walk geometry: exact shortest paths on a floor polygon with holes |
 | `client/src/engine/assetResolver.ts` | `resolveAsset()`, `setAssetBase()`, `registerPackage()`: every asset URL goes through it |
 | `client/src/engine/lines.ts`, `wearables.ts`, `particles.ts`, `passwords.ts`, `music.ts`, `introTimeline.ts`, `hotspotReveal.ts` | Pure helpers for object lines, worn items, particles, passwords, music, the intro's timing and hotspot reveals |
