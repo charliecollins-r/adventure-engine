@@ -38,7 +38,7 @@
         "label": "prompt from a person"
       },
       {
-        "n": "63",
+        "n": "62",
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
@@ -98,7 +98,8 @@
       },
       "stand_spot": {
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
-        "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him"
+        "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
+        "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should"
       }
     }
   },
@@ -256,6 +257,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "day",
+            "value": "3"
+          },
+          {
+            "type": "set_flag",
             "flag": "went_out",
             "value": "false"
           },
@@ -390,6 +396,11 @@
             "type": "set_flag",
             "flag": "sched",
             "value": "showers"
+          },
+          {
+            "type": "set_flag",
+            "flag": "day",
+            "value": "2"
           },
           {
             "type": "set_flag",
@@ -711,6 +722,11 @@
             "type": "set_flag",
             "flag": "sched",
             "value": "showers"
+          },
+          {
+            "type": "set_flag",
+            "flag": "day",
+            "value": "2"
           },
           {
             "type": "set_flag",
@@ -45649,12 +45665,12 @@
       "name": "Drips",
       "description": "Water dripping.",
       "position": {
-        "x": 479,
-        "y": 344
+        "x": 477,
+        "y": 570.7
       },
       "size": {
-        "width": 78,
-        "height": 213
+        "width": 18,
+        "height": 437
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -45664,12 +45680,12 @@
       "initially_visible": true,
       "interactions": [],
       "sprite": {
-        "file": "sprites/shower_drips.png",
-        "frame_width": 38,
-        "frame_height": 79,
-        "columns": 4,
+        "file": "sprites/shower_drip.png",
+        "frame_width": 9,
+        "frame_height": 164,
+        "columns": 16,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 8,
         "scale": 2.0,
         "pass_through": true
       }

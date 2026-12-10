@@ -18,7 +18,6 @@ Run from the scenario folder (after build_backgrounds.py and build_state_sprites
   sprites/sock_on_roof.png    the sock lying on the cage roof, without Gemini's square of mesh (Step 29)
   sprites/food_slot_open.png  the open food slot WITH the tray on its shelf (Step 26), from food_slot_open_empty.png
   sprites/shower_fan.png      the fan's blades turning inside the painted housing (Step 30)
-  sprites/shower_drips.png    drips and steam under the shower head (Step 31)
   sprites/shelf_*.png, dish_soap.png  the shelf items and the soap in the shower dish (Step 32)
   items/<item>.png            inventory icons (Steps 33 to 36 and 38), on their own grid, drawn at a whole-number scale
   sprites/chow_tank.png       Tank sitting behind the left chow hall table (Step 37, row 2)
@@ -273,26 +272,7 @@ def pad_to(f, H, W):
     c[:min(H, f.shape[0]), :min(W, f.shape[1])] = f[:H, :W]
     return c
 
-# ── Step 31: drips falling from the shower head and steam rising ──
-DRIP_K = 0.1125
-DRIP_TOP = (239.5, 50)                        # the shower head's face, game px: the frames hang from here
-def drips():
-    a, mask = keyed('sprites/raw/shower_drips_raw.webp')
-    lab, _ = ndimage.label(mask)
-    for i, sl in enumerate(ndimage.find_objects(lab), 1):
-        if sl[0].start < 5:                                   # Gemini drew the shower head anyway: drop it
-            mask[lab == i] = False
-    q = a.shape[1] // 4
-    out = []
-    for i in range(4):
-        sl = (slice(60, a.shape[0]), slice(i * q, (i + 1) * q))
-        c = shrink(rgba(a, sl, mask[sl]), a, DRIP_K, off(sl))
-        dark = (c[..., 3] > 0) & (c[..., :3].astype(int).sum(2) < 330)   # at this size the drops' outlines read as dirt
-        c[dark, :3] = (150, 196, 196)
-        out.append(c)
-    H, W = min(c.shape[0] for c in out), min(c.shape[1] for c in out)
-    save(np.concatenate([c[:H, :W] for c in out], axis=1), 'shower_drips')
-    print(f'shower_drips: frame {W}x{H}, 4 columns, position ({DRIP_TOP[0] * UX}, {(DRIP_TOP[1] + H) * UY:.1f}), scale 2.0')
+# (Step 31, the shower's keyed drips, is gone: build_idle_life.py draws the drip by code)
 
 # ── Step 32: the cell shelf's toilet paper, toothpaste and request form, and the soap in the shower dish ──
 SHELF = {   # name: (frame in the sheet, size in game px along its longest side)
@@ -684,7 +664,6 @@ if __name__ == '__main__':
     sock()
     tray()
     fan()
-    drips()
     shelf()
     icons()
     people()

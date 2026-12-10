@@ -1920,8 +1920,9 @@ add(obj("camera_head", "Camera", "A security camera on a pole.", 609, 218.7, 85,
         sprite=sp("yard_camera", 46, 42, 14, 0, pass_through=True, sync_cycle="camera_sweep")))
 add(obj("shower_fan_blades", "Fan", "An extractor fan behind bars.", 104, 152, 38, 87, [], color=PERSON,
         sprite=sp("shower_fan", 18, 32, 4, 8, pass_through=True)))
-add(obj("shower_drips", "Drips", "Water dripping.", 479, 344, 78, 213, [], color=PERSON,
-        sprite=sp("shower_drips", 38, 79, 4, 3, pass_through=True)))
+# a drop from the shower head's face to the tiles, drawn by code (build_idle_life.py shower_drip)
+add(obj("shower_drips", "Drips", "Water dripping.", 477, 570.7, 18, 437, [], color=PERSON,
+        sprite=sp("shower_drip", 9, 164, 16, 8, pass_through=True)))
 # idle life for the still rooms (scripts/build_idle_life.py: drawn by code from the rooms' colours, one sprite pixel
 # per game pixel): dust in the window light, a moth at the bulb, boots passing the door gap at night, steam and a drip
 # in the tunnel, and the boiler's glow breathing in the dark
@@ -2173,6 +2174,8 @@ scenario = {
         # up over 4 s (the owner found the quick fade abrupt) as Gus's first line starts (the opening's sequence, below)
         "wake": {"hold_seconds": WAKE_HOLD, "fade_seconds": 4.0},
         # milestones: the proof and the passwords start here; keep them (setting.passwords builds on them, scripts/passwords.py)
+        # each sets the day number the route reaches it on (DAY.counter, shown on the chip only), so a password's chip
+        # doesn't say "Day 1" on the drop day
         # drop day with Dunleavy already paid: the stamps (the radio back to Shoes) and Ruiz's marker (the radio to Ruiz) both
         # end in "bribed", so the milestone holds on either route (a shortcut holding the stamps made every Ruiz state look stuck)
         "dev_skip": [{"label": "Skip: drop day, Dunleavy paid", "effects": [
@@ -2180,13 +2183,13 @@ scenario = {
             *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "bribed",
                               "knows_debt", "tray_kept", "thread_taken", "pawn_taken", "strip_taken", "hair_taken", "soap_taken", "mirror_taken",
                               "reply_read", "grille_known", "tunnels_known", "shakedown_done", "dummy_made")],
-            SF("time", "morning"), SF("sched", "yard"), SF("went_out", "false"), SS("toilet", "dry"),
+            SF("time", "morning"), SF("sched", "yard"), SF(DAY.counter, "3"), SF("went_out", "false"), SS("toilet", "dry"),
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")],
             VIEW("cell")]}, {"label": "Skip: plan sent", "effects": [
             *[ADD(i) for i in ("styrofoam_cup", "bent_spork", "fishing_line", "pencil_stub", "toilet_paper", "broken_radio", "toothpaste", "butter_foil")],
             *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "tray_kept", "thread_taken", "pawn_taken",
                               "reply_read", "grille_known", "tunnels_known")],
-            SF("time", "morning"), SF("sched", "showers"), SF("went_out", "false"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
+            SF("time", "morning"), SF("sched", "showers"), SF(DAY.counter, "2"), SF("went_out", "false"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube")],
             VIEW("cell")]}, {"label": "Skip: kite read", "effects": [
             *[ADD(i) for i in ("styrofoam_cup", "spork", "butter_foil", "fishing_line", "kite")],
@@ -2210,7 +2213,7 @@ scenario = {
             *[ADD(i) for i in ("styrofoam_cup", "bent_spork", "fishing_line", "pencil_stub", "fixed_radio", "dummy_head", "steel_mirror")],
             *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "tray_kept", "thread_taken", "pawn_taken",
                               "reply_read", "grille_known", "tunnels_known", "knows_debt", "soap_taken", "hair_taken", "mirror_taken", "dummy_made")],
-            SF("time", "night"), SF("sched", "showers"), SF("went_out", "true"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
+            SF("time", "night"), SF("sched", "showers"), SF(DAY.counter, "2"), SF("went_out", "true"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")], SHOW("mirror_gone"),
             VIEW("cell_night")]}],
         "passwords": __import__("passwords").PASSWORDS,   # a code at each milestone above, for players (scripts/passwords.py)
@@ -2489,6 +2492,7 @@ scenario["metadata"]["lint"]["repetition"] = {"allow": ["And God said, Let there
 scenario["metadata"]["lint"]["stand_spot"] = {
     "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
     "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
+    "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should",
 }
 # the card's voiced lines, counted from the scenario itself (advkit.voice's lines, as `voice.py --report` reads them):
 # the distinct lines with a take, so the card can't go stale when lines are voiced or reworded (it said 579 from

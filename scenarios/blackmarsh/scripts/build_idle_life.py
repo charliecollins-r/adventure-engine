@@ -14,6 +14,9 @@ at scale 2.0), so nothing is resampled and nothing new has to be painted.
                            door is knockable"): still, then one boot shifts its weight. 8 frames.
   sprites/chase_steam.png  puffs of steam rising and thinning in the right-hand arch (chase; chase_dark dimmed). 12 frames.
   sprites/chase_drip.png   a drop swelling on the overhead pipe joint, falling, and splashing on the floor. 16 frames.
+  sprites/shower_drip.png  a drop swelling on the shower head's face, falling past the pipe and the push button and
+                           splashing at the foot of the wall (showers). 16 frames. It replaces a keyed sheet of
+                           four unrelated puffs that flickered halfway down the pipe (the panel's round 13).
   sprites/chase_glow.png   the boiler's orange glow breathing on the arch floor, so the dark tunnel shows the way
                            it warns about. 8 frames.
   sprites/torch_spot.png   the pool of Kroll's torch in the night near miss (the panel's round 10): a pale yellow
@@ -99,6 +102,14 @@ def door_waiting():
     save([frame(0)] * 6 + [frame(1)] * 2, 'door_waiting', int(x0), int(y0))
 
 
+# ── the showers ──
+def shower_drip():
+    # from the shower head's face (game about x 238, y 52; the pipe runs straight down under it to the push button
+    # at y 118-134) to the foot of the wall, where it splashes (the wall meets the floor at about y 214)
+    X0, Y0, W, H = 234, 50, 9, 164
+    save(idle_loop('drip', H, frames=16, width=W, colour=(64, 112, 118), highlight=(236, 250, 250)), 'shower_drip', X0, Y0)
+
+
 # ── the pipe chase ──
 def steam():
     # inside the right-hand arch (game x about 262-388, floor at about y 228)
@@ -141,6 +152,7 @@ if __name__ == '__main__':
     moth()
     door_gap()
     door_waiting()
+    shower_drip()
     steam()
     drip()
     glow()
