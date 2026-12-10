@@ -13,7 +13,7 @@ song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), th
 The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3):
     music_cell      the cell by day (the theme: Am Am F E | Am Dm E Am on harmonica), 48 s loop
     music_night     the cell at night, the theme at half speed, 48 s loop
-    music_yard      the yard, C major, a little hope, 21 s loop
+    music_yard      the yard, C major, a little hope: the tune, the harmonica answering it, an F G Em Am bridge, 63 s loop
     music_showers   the showers: sparse pad and a bell echoing off the tiles, 70 bpm, 62 s loop
     music_chow      the chow hall: walking bass, clattery hi-hat, the theme on harmonica in the middle, 104 bpm, 60 s loop
     music_escape    the pipe chase: the theme fast, a counter-riff, a brass B section, 132 bpm, 58 s loop
