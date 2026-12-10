@@ -1612,10 +1612,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   }, [engine, scenario]);
 
   const handleObjectClick = useCallback(
-    (objectId: string) => {
+    // `as`: the verb (and item) to click with instead of the cursor's (play.cjs drives a route through here)
+    (objectId: string, as?: { verb: string; item?: string }) => {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
-      const itemId = selectedItem ?? undefined;
-      const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      const itemId = as ? as.item : selectedItem ?? undefined;
+      const verb = itemId ? 'use_item' : as ? as.verb : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      const cursorVerb = as ? as.verb : activeVerb;
       // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
       // (and that click is its own action, not the hotspot's: clickAction.ts)
       const pt = clickPointRef.current;
@@ -1631,11 +1633,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
       cutTalk(action);
       {
         if (own) {
-          if (!itemId) markVerbUsed(activeVerb);
+          if (!itemId) markVerbUsed(cursorVerb);
           setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own); bump(); return;
         }
       }
-      if (!itemId) markVerbUsed(activeVerb);
+      if (!itemId) markVerbUsed(cursorVerb);
       if (itemId) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
       if (prologueActive && verb !== 'move' && !scenario.objects.find((o) => o.id === objectId)?.interactions.some((x) => x.verb === verb || (verb === 'hand' && x.verb === 'take'))) {
@@ -1761,21 +1763,26 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     tutorialEvent('verb_changed');
   }, [tutorialEvent]);
 
+  /** One item used on another in the items panel: they combine (or say why not). */
+  const combineNow = useCallback((a: string, b: string) => {
+    cutTalk(`combine|${a}|${b}`);
+    undoRef.current = engine.snapshot();
+    const result = engine.combineItems(a, b);
+    if (result.success) {
+      setCombinedOnce(true);
+      // A successful combination sounds like getting a new item (setting.sounds.combine, else item_pickup).
+      const combineSound = scenario.setting.sounds?.combine ?? scenario.setting.sounds?.item_pickup;
+      if (combineSound) playSound(combineSound);
+    }
+    setSelectedItem(null);
+    playPendingSounds();
+    bump();
+    return result;
+  }, [engine, bump, playPendingSounds, playSound, scenario, cutTalk]);
   const handleItemSelect = useCallback(
     (itemId: string) => {
       if (selectedItem && selectedItem !== itemId) {
-        cutTalk(`combine|${selectedItem}|${itemId}`);
-        undoRef.current = engine.snapshot();
-        const result = engine.combineItems(selectedItem, itemId);
-        if (result.success) {
-          setCombinedOnce(true);
-          // A successful combination sounds like getting a new item (setting.sounds.combine, else item_pickup).
-          const combineSound = scenario.setting.sounds?.combine ?? scenario.setting.sounds?.item_pickup;
-          if (combineSound) playSound(combineSound);
-        }
-        setSelectedItem(null);
-        playPendingSounds();
-        bump();
+        combineNow(selectedItem, itemId);
       } else if (selectedItem === itemId) {
         setSelectedItem(null);
       } else {
@@ -1788,7 +1795,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
         }
       }
     },
-    [engine, selectedItem, bump, playPendingSounds, playSound, scenario, tutorialEvent, cutTalk],
+    [engine, selectedItem, bump, tutorialEvent, combineNow],
   );
 
   const handleItemExamine = useCallback(
@@ -1903,6 +1910,24 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     [engine, bump, playPendingSounds, stopVoice],
   );
 
+  // tools/playthrough/play.cjs plays a route as the player does: each step through the player's own click handlers, so
+  // walking, stand spots, look and talk ranges, traverses and the next-line rule run as they do for a real click.
+  // `__playerClick` clicks an object's middle with a verb (and item); false while he can't act (mid-crossing).
+  // The route waits for rest, not for the last line to end, so a repeated action is never read as "next line".
+  Object.assign(window as unknown as Record<string, unknown>, {
+    __playerClick: (objectId: string, verb: string, item?: string): boolean => {
+      if (walkRef.current?.locked) return false;
+      const f = engine.getObjectFocus(objectId);
+      clickPointRef.current = f ? { x: f.x, y: f.y } : null;
+      lastAction.current = '';
+      handleObjectClick(objectId, { verb, item });
+      return true;
+    },
+    __playerCombine: (a: string, b: string) => combineNow(a, b),
+    __playerChoose: (index: number) => handleDialogueSelect(index),
+    __playerExamine: (itemId: string) => handleItemExamine(itemId),
+    __playerBack: () => handleNavigateBack(),
+  });
   const handleWidgetKey = useCallback(() => { engine.pressWidgetKey(); }, [engine]);
   const handleWidgetSubmit = useCallback(
     (entry: string[]) => {

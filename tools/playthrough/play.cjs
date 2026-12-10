@@ -4,7 +4,11 @@
 // heroes on screen (the character and one of his poses, or two poses) is a route error.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
-//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]
+//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine]
+//
+// Each step goes through the player's own click handlers (window.__playerClick and friends in ScenarioPlayer), as a
+// click would: he walks to his stand spot, into look and talk range, along a traverse, before the thing answers.
+// --engine acts through the engine directly instead (the older, faster way: no walking; route-check.mjs is that, in Node).
 //
 // route.json defaults to scenarios/<id>/scripts/playthrough/route.json. Needs the dev server (cd client && npm run dev)
 // and Playwright with Chromium. --settle: ms the game runs after loading before the first step (default 3000).
@@ -69,10 +73,11 @@ function distance(a, b) {
   return row[b.length];
 }
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine]';
 
 async function main(argv) {
-  const { pos, opts, base } = parseArgs(argv, USAGE, { settle: 3000 });
+  const direct = argv.includes('--engine');   // act through the engine, not the player's click path
+  const { pos, opts, base } = parseArgs(argv.filter((a) => a !== '--engine'), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -99,7 +104,7 @@ async function main(argv) {
     }, 1000);
   });
 
-  const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps.`, ''];
+  const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps, ${direct ? 'through the engine (--engine)' : "through the player's clicks"}.`, ''];
   const state = () => page.evaluate(() => {
     const e = window.__engine;
     const d = e.getDialogue();
@@ -113,6 +118,7 @@ async function main(argv) {
   const opening = await state();
   log.push(`**Start** in \`${opening.view}\`: ${opening.messages.join(' ') || '(no line)'}`, '');
   let n = 0, failures = 0, reached = false;
+  const offscreen = [];   // steps on an object a player couldn't click (not on screen): acted through the engine
   // every screenshot is also read for boxes that cover each other (subtitle, password banner, keypad, HUD)
   const shot = async (file) => {
     await page.screenshot({ path: path.join(out, 'shots', file) });
@@ -247,26 +253,43 @@ async function main(argv) {
       if (pick && pick.error) console.error(`step ${sid}: ${pick.error}`);
       step = { ...step, index: pick ? (pick.error ? -1 : pick.index) : undefined, pickError: pick && pick.error };
     }
-    const result = await page.evaluate((s) => {
+    const result = await page.evaluate(([s, direct]) => {
       const e = window.__engine;
-      e.dismissMessages();
+      // the player's click path (ScenarioPlayer's __playerClick …), unless --engine or an older player without it
+      const click = !direct && typeof window.__playerClick === 'function';
+      if (!click) e.dismissMessages();
       let r;
       try {
-        if (s.do === 'interact') r = e.interact(s.obj, s.verb, s.item);
-        else if (s.do === 'combine') r = e.combineItems(s.a, s.b);
-        else if (s.do === 'examine') r = e.examineItem(s.item, s.verb || 'look');
-        else if (s.do === 'back') { if (!e.canGoBack()) return { error: 'no back button here' }; e.navigateBack(); r = {}; }
+        if (s.do === 'interact') {
+          if (!click) r = e.interact(s.obj, s.verb, s.item);
+          else if (!e.getVisibleObjects().some((o) => o.id === s.obj)) {
+            // a player couldn't click it (a timed event took it away while the route waited for its lines): say so,
+            // and act through the engine so the rest of the route still plays
+            e.dismissMessages();
+            r = e.interact(s.obj, s.verb, s.item);
+            window.__bump && window.__bump();
+            return { ok: true, offscreen: `${s.obj} is not on screen in ${e.getCurrentView().id}: a player couldn't click it (acted through the engine)`, said: e.getMessages() };
+          } else if (!window.__playerClick(s.obj, s.item ? 'use_item' : s.verb, s.item)) return { error: `the click on ${s.obj} was refused (he is mid-crossing)` };
+        } else if (s.do === 'combine') {
+          const held = e.getInventoryIds();
+          const missing = [s.a, s.b].filter((i) => !held.includes(i));
+          if (missing.length) return { error: `combine ${s.a} + ${s.b}: not held: ${missing.join(', ')}` };
+          r = click && window.__playerCombine ? window.__playerCombine(s.a, s.b) : e.combineItems(s.a, s.b);
+          if (r && r.success === false) return { error: `${s.a} and ${s.b} don't combine: ${(r.messages || []).join(' ')}`, said: e.getMessages() };
+        }
+        else if (s.do === 'examine') { if (click) window.__playerExamine(s.item); else r = e.examineItem(s.item, s.verb || 'look'); }
+        else if (s.do === 'back') { if (!e.canGoBack()) return { error: 'no back button here' }; if (click) window.__playerBack(); else e.navigateBack(); r = {}; }
         else if (s.do === 'choose') {
           const d = e.getDialogue();
           if (!d) return { error: 'no dialogue open' };
           if (s.index == null || s.index < 0) return { error: s.pickError || `choice not found: "${s.label ?? s.id}"` };
-          e.selectDialogueChoice(s.index);
+          if (click) window.__playerChoose(s.index); else e.selectDialogueChoice(s.index);
           r = {};
         } else return { error: `unknown step "do": ${JSON.stringify(s.do)}` };
       } catch (err) { return { error: String(err) }; }
       window.__bump && window.__bump();
       return { ok: true, handled: r && r.handled, said: e.getMessages() };
-    }, step);
+    }, [step, direct]);
     // the step's own wait, then (below) as long as a player would have to: every line said meanwhile is collected
     const heard = [];
     const listen = () => page.evaluate(() => {
@@ -285,6 +308,7 @@ async function main(argv) {
       : step.do === 'back' ? 'back to the room' : step.do === 'choose' ? `choose "${step.label}"` : String(step.do);
     log.push(`**${sid}. ${what}** (in \`${st.view}\`)`);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
+    if (result.offscreen) { offscreen.push(`${sid} ${step.obj}`); log.push(`> ROUTE WARNING: ${result.offscreen}`); }
     // One hero at a time: the character drawn while one of his poses shows, or two poses at once, is a double hero
     const heroes = await page.evaluate(() => {
       const e = window.__engine;
@@ -313,9 +337,11 @@ async function main(argv) {
   if (stuck) { failures += 1; log.push('', `> ERROR: a password banner stayed on screen over 20 s ("${stuck}")`); console.log(`stuck password banner: ${stuck}`); }
   log.push('', `**End:** view \`${end.view}\`, score ${end.score}, ${end.over ? `game over (${end.over.result})` : 'still playing'}.`);
   log.push(`Route errors: ${failures}. Page errors: ${errors.length ? errors.join(' | ') : 'none'}.`);
+  if (offscreen.length) log.push(`Steps on an object not on screen (a player couldn't click it; acted through the engine): ${offscreen.join(', ')}.`);
   if (reloads) log.push(`The page reloaded ${reloads} time(s) during the run (a dev-server hot reload after a file changed?): the game restarted, so the steps after it are not a real playthrough. Run it again.`);
   fs.writeFileSync(path.join(out, 'log.md'), log.join('\n') + '\n');
   console.log(`${id}: steps ${n}, route errors ${failures}, page errors ${errors.length}, end ${end.over ? end.over.result : end.view}`
+    + (offscreen.length ? `, ${offscreen.length} step(s) on an object not on screen (${offscreen.join(', ')}): see the log` : '')
     + (reloads ? `, PAGE RELOADED ${reloads}x mid-run (hot reload?): run it again` : ''));
   await browser.close();
   return { failures: failures + reloads, pageErrors: errors.length, reloads, won: reached || !!(end.over && end.over.result === 'win') };
