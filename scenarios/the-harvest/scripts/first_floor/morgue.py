@@ -31,6 +31,10 @@ act1_morgue = {
         "morgue_drain_channel",
         "human_body",
         "morgue_carcass_hook",
+        "pilot_hook_step",
+        "pilot_hook_grip",
+        "pilot_hook_reach",
+        "pilot_hook_holding",
         "nav_act1_morgue_to_act1_feeding_station",
         "alarm_hunter_morgue",
     ],
@@ -154,20 +158,44 @@ human_body = obj("human_body", "Open Drawer",
 
 morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     "A barbed bio-metal hook hanging from a rail over the drawers.",
-    373, 237, 33, 60, walk_to=(466, 612, "left"), visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
-    sprite=sprite_file("sprites/carcass_hook.png", scale=0.08, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
+    # drawn at the size it is in his hand (frame 2 of his hook climb): its ring on the rail as before (sprite left
+    # and top kept), 21 x 37 (was 33 x 60, two-thirds of his height)
+    366, 214, 21, 37, walk_to=(466, 612, "left"), visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
+    sprite=sprite_file("sprites/carcass_hook.png", scale=0.05, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
     interactions=[
         I("look", M("A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.", voice=VO("mo_hook_look"))),
         I("hand", [
             M("I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. It's been in better men than me. One of them is right there in the drawer. Sorry, friend.", voice=VO("mo_hook_take")),
-            ADD("carcass_hook"),
-            SF("carcass_hook_taken"),
-            SCORE("carcass_hook_taken", 1),
-            HIDE("morgue_carcass_hook"),
+            # he climbs the drawer fronts to it, works it off the rail, climbs down with it (HOOK_CLIMB below)
+            play_pose(steps=[("pilot_hook_step", 0.5), ("pilot_hook_grip", 0.5), ("pilot_hook_reach", 1.6)], then=[
+                HIDE("morgue_carcass_hook"),
+                play_pose(steps=[("pilot_hook_grip", 0.4), ("pilot_hook_step", 0.4), ("pilot_hook_holding", 1.2)], then=[
+                    ADD("carcass_hook"),
+                    SF("carcass_hook_taken"),
+                    SCORE("carcass_hook_taken", 1),
+                ]),
+            ]),
         ], when=[NF("carcass_hook_taken")]),
         I("talk", M("I eye the hook and its rail. \"Not me,\" I mutter. \"Not today.\"")),
         I("move", M("It's hung fast on its rail. I'd have to work it free by hand.")),
-    ])
+    ], look_range=160)
+
+# The hook climb: the owner's three-frame sheet (scripts/build_pilot_poses.py, his walk sheet's cells and scale), one
+# frame per pose object (sprite.sequence). The rail is three of his heights up the drawer wall, so he climbs it: a boot
+# on the body drawer's back rim, then up the drawer fronts by their handles, hands on the hook's shank at the top
+# (frame 1's hands are 102 units above its feet and 19 left of its middle), then down again and on the floor with it.
+def _hook_pose(id, frame, x, y):
+    return prop(id, "The pilot", x, y, sprite_file("sprites/character_hook_climb.png", columns=3, frame_rate=1,
+                scale=0.35, sequence=[frame], pass_through=True, filter=HOOK_CLIMB_LIGHT), visible=False,
+                desc="The pilot, climbing to the hook.")
+
+# the sheet came warmer than his walk sheet: the room's own filter with less colour, so he reads cool like his walk
+HOOK_CLIMB_LIGHT = "brightness(0.82) saturate(0.5)"
+
+pilot_hook_step = _hook_pose("pilot_hook_step", 0, 404, 505)      # a boot up on the body drawer's back rim
+pilot_hook_grip = _hook_pose("pilot_hook_grip", 0, 394, 405)      # up the drawer fronts, hands on a handle above
+pilot_hook_reach = _hook_pose("pilot_hook_reach", 1, 385, 297)    # stretched up, hands on the hook under the rail
+pilot_hook_holding = _hook_pose("pilot_hook_holding", 2, 466, 612)  # back on the floor where he stood, the hook in hand
 
 nav_act1_morgue_to_act1_feeding_station = obj("nav_act1_morgue_to_act1_feeding_station", "Back to Feeding Station",
     "A passage leading back to the Feeding Station.",
@@ -203,6 +231,10 @@ OBJECTS = [
     morgue_drain_channel,
     human_body,
     morgue_carcass_hook,
+    pilot_hook_step,
+    pilot_hook_grip,
+    pilot_hook_reach,
+    pilot_hook_holding,
     nav_act1_morgue_to_act1_feeding_station,
     alarm_hunter_morgue,
 ]

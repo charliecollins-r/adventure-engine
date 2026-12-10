@@ -183,15 +183,21 @@ platform_gap = obj("platform_gap", "Torn Railing",
         ], when=[NF("gap_crossed"), NF("gap_eyed")]),
         I("look", M("Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing.", voice=VO("st_gap_look")), when=[NF("gap_crossed")]),
         I("look", M("My grappling line spans the gap, hook bitten into the far railing. I can cross whenever I like.", voice="audio/voice/gap_look_rigged.mp3"), when=[F("gap_crossed")]),
-        I("hand", SEQ(   # each beat waits for the line before it, so the leap never talks over itself
-            BEAT(M("I back up, take a run at it and leap. For one glorious moment I'm flying.", voice="audio/voice/gap_jump.mp3", lock_input=True)),
-            BEAT(TRAVERSE([[500, 714], [535, 662], [575, 626], [615, 610], [660, 616]], 0.8, "walk"), after_voice=True),
-            BEAT(M("Then I'm not.", voice="audio/voice/gap_jump_fall.mp3"),
-                 TRAVERSE([[660, 474], [664, 520], [668, 620], [672, 800], [674, 980]], 1.4, "rope"), wait=0.8),
-            BEAT(SOUND("drop"), wait=1.5),
-            BEAT(M("I tumble into the pit. The last thing I see is amber fluid closing over my face.", voice="audio/voice/gap_jump_death.mp3"),
-                 DIE("Look Before You Leap", "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.", sound="audio/deaths/fall_gap.mp3", **NARRATED("death_look_before_you_leap")),
-                 wait=0.5),
+        I("hand", SEQ(   # the leap is staged by the traverses' own ends (then), so it never races the voice
+            BEAT(M("I back up, take a run at it and leap. For one glorious moment I'm flying.", voice="audio/voice/gap_jump.mp3", lock_input=True),
+                 # crouched at the edge through "I back up, take a run at it and leap"
+                 TRAVERSE([[500, 714], [506, 714]], 2.9, "crouch", then=[
+                     # the leap through "For one glorious moment I'm flying" (hands-up sets: points are the frame's top, feet - 142)
+                     TRAVERSE([[506, 572], [535, 520], [575, 484], [615, 468], [660, 474]], 3.0, "leap", then=[
+                         M("Then I'm not.", voice="audio/voice/gap_jump_fall.mp3"),
+                         TRAVERSE([[660, 474], [662, 560], [666, 680], [670, 800]], 1.0, "fall", hide_at_end=True, then=[
+                             SEQ(BEAT(SOUND("drop")),
+                                 BEAT(M("I tumble into the pit. The last thing I see is amber fluid closing over my face.", voice="audio/voice/gap_jump_death.mp3"),
+                                      DIE("Look Before You Leap", "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.", sound="audio/deaths/fall_gap.mp3", **NARRATED("death_look_before_you_leap")),
+                                      wait=1.2), in_view=False),
+                         ]),
+                     ]),
+                 ])),
         ), when=[NF("gap_crossed")]),
         I("hand", M("Hand over hand above the pit. No easier the second time, but I know it holds.", voice="audio/voice/gap_cross_again.mp3"), when=[F("gap_crossed")]),
         I("use_item", [

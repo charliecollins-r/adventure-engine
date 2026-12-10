@@ -505,6 +505,14 @@ CHARACTER = {
             "directions": ["right"],
             "anchor": "top",
         },
+        # The gap death (stasis_hold.py), one traverse each: crouched at the edge, the leap, the fall (build_pilot_poses).
+        # The leap and the fall hang from the frame's top, so no shadow follows him into the air.
+        "crouch": {"file": "sprites/character_crouch.png", "columns": 1, "rows": 1, "frame_rate": 0,
+                   "directions": ["right"]},
+        "leap": {"file": "sprites/character_leap.png", "columns": 1, "rows": 1, "frame_rate": 0,
+                 "directions": ["right"], "anchor": "top"},
+        "fall": {"file": "sprites/character_fall.png", "columns": 2, "rows": 1, "frame_rate": 2.5,
+                 "directions": ["right"], "anchor": "top", "loop": False},
         "talk": {
             "file": "sprites/character_talk.png",
             "anchors": {"head": HEAD["talk"]},
@@ -632,7 +640,15 @@ STAND_SPOT = {
     "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
     "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
     "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
+    "morgue_carcass_hook": "the hook hangs three of his heights up the drawer wall, past the floor's end at the slab: he stands at the floor's nearest point and climbs the drawer fronts to it (play_pose steps, the owner's hook-climb sheet)",
     "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind",
+}
+
+# Poses that play away from the hero's stand spot on purpose (tools/lint/pose-fit.mjs). Written to metadata.lint.pose_fit.
+POSE_FIT = {
+    "pilot_hook_step": "the first step of his climb up the morgue's drawer wall to the hook: a boot up behind the slab's end",
+    "pilot_hook_grip": "half way up the drawer wall to the hook, hands on a drawer front",
+    "pilot_hook_reach": "at the top of his climb, hands on the hook under the rail three of his heights up the wall",
 }
 
 RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']

@@ -104,12 +104,18 @@
         "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
         "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
         "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
+        "morgue_carcass_hook": "the hook hangs three of his heights up the drawer wall, past the floor's end at the slab: he stands at the floor's nearest point and climbs the drawer fronts to it (play_pose steps, the owner's hook-climb sheet)",
         "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind"
       },
       "words_picture": {
         "human_body": "'I close his eyes' (a voiced line): the painting still shows them open until the owner's repaint of Okafor with his eyes shut is in (an owner ask on the dashboard)"
       },
-      "locale": "en-GB"
+      "locale": "en-GB",
+      "pose_fit": {
+        "pilot_hook_step": "the first step of his climb up the morgue's drawer wall to the hook: a boot up behind the slab's end",
+        "pilot_hook_grip": "half way up the drawer wall to the hook, hands on a drawer front",
+        "pilot_hook_reach": "at the top of his climb, hands on the hook under the rail three of his heights up the wall"
+      }
     }
   },
   "setting": {
@@ -3592,6 +3598,36 @@
         ],
         "anchor": "top"
       },
+      "crouch": {
+        "file": "sprites/character_crouch.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "right"
+        ]
+      },
+      "leap": {
+        "file": "sprites/character_leap.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "right"
+        ],
+        "anchor": "top"
+      },
+      "fall": {
+        "file": "sprites/character_fall.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2.5,
+        "directions": [
+          "right"
+        ],
+        "anchor": "top",
+        "loop": false
+      },
       "talk": {
         "file": "sprites/character_talk.png",
         "anchors": {
@@ -5420,6 +5456,10 @@
         "morgue_drain_channel",
         "human_body",
         "morgue_carcass_hook",
+        "pilot_hook_step",
+        "pilot_hook_grip",
+        "pilot_hook_reach",
+        "pilot_hook_holding",
         "nav_act1_morgue_to_act1_feeding_station",
         "alarm_hunter_morgue"
       ],
@@ -30574,72 +30614,82 @@
                       "text": "I back up, take a run at it and leap. For one glorious moment I'm flying.",
                       "lock_input": true,
                       "voice": "audio/voice/gap_jump.mp3"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
+                    },
                     {
                       "type": "traverse",
                       "path": [
                         [500, 714],
-                        [535, 662],
-                        [575, 626],
-                        [615, 610],
-                        [660, 616]
+                        [506, 714]
                       ],
-                      "seconds": 0.8,
-                      "sprite_set": "walk"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.8,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Then I'm not.",
-                      "voice": "audio/voice/gap_jump_fall.mp3"
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [660, 474],
-                        [664, 520],
-                        [668, 620],
-                        [672, 800],
-                        [674, 980]
-                      ],
-                      "seconds": 1.4,
-                      "sprite_set": "rope"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.5,
-                  "effects": [
-                    {
-                      "type": "play_sound",
-                      "sound": "drop"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "I tumble into the pit. The last thing I see is amber fluid closing over my face.",
-                      "voice": "audio/voice/gap_jump_death.mp3"
-                    },
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Look Before You Leap",
-                      "reason": "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.",
-                      "sound": "audio/deaths/fall_gap.mp3",
-                      "voice": "audio/voice/death_look_before_you_leap.mp3"
+                      "seconds": 2.9,
+                      "sprite_set": "crouch",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [506, 572],
+                            [535, 520],
+                            [575, 484],
+                            [615, 468],
+                            [660, 474]
+                          ],
+                          "seconds": 3.0,
+                          "sprite_set": "leap",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Then I'm not.",
+                              "voice": "audio/voice/gap_jump_fall.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [660, 474],
+                                [662, 560],
+                                [666, 680],
+                                [670, 800]
+                              ],
+                              "seconds": 1.0,
+                              "sprite_set": "fall",
+                              "hide_at_end": true,
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "drop"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "I tumble into the pit. The last thing I see is amber fluid closing over my face.",
+                                          "voice": "audio/voice/gap_jump_death.mp3"
+                                        },
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Look Before You Leap",
+                                          "reason": "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.",
+                                          "sound": "audio/deaths/fall_gap.mp3",
+                                          "voice": "audio/voice/death_look_before_you_leap.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -31310,7 +31360,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A lean, lilac-grey creature with three eyes and long, shackled hands crouches behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."
+              "text": "A lean, lilac-grey creature with three eyes and long, shackled hands paces behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."
             }
           ]
         },
@@ -31331,7 +31381,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Keth-Vari watches me, long hands folded. Two prisoners, both a long way from home."
+              "text": "The Keth-Vari watches me, its chain hanging between its wrists. Two prisoners, both a long way from home."
             }
           ]
         },
@@ -31475,6 +31525,11 @@
                                     },
                                     {
                                       "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
                                       "flag": "prisoner_spoken",
                                       "value": "true"
                                     },
@@ -31482,11 +31537,6 @@
                                       "type": "add_score",
                                       "id": "prisoner_spoken",
                                       "points": 2
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "keth_talking",
-                                      "value": "false"
                                     },
                                     {
                                       "type": "set_flag",
@@ -31530,6 +31580,11 @@
                                     },
                                     {
                                       "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
                                       "flag": "prisoner_spoken",
                                       "value": "true"
                                     },
@@ -31537,11 +31592,6 @@
                                       "type": "add_score",
                                       "id": "prisoner_spoken",
                                       "points": 2
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "keth_talking",
-                                      "value": "false"
                                     },
                                     {
                                       "type": "set_flag",
@@ -31590,6 +31640,11 @@
                                     },
                                     {
                                       "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
                                       "flag": "prisoner_spoken",
                                       "value": "true"
                                     },
@@ -31607,11 +31662,6 @@
                                       "type": "set_flag",
                                       "flag": "choir_nature_known",
                                       "value": "true"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "keth_talking",
-                                      "value": "false"
                                     }
                                   ]
                                 },
@@ -31650,6 +31700,11 @@
                                     },
                                     {
                                       "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
                                       "flag": "prisoner_spoken",
                                       "value": "true"
                                     },
@@ -31657,11 +31712,6 @@
                                       "type": "add_score",
                                       "id": "prisoner_spoken",
                                       "points": 2
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "keth_talking",
-                                      "value": "false"
                                     },
                                     {
                                       "type": "set_flag",
@@ -31715,8 +31765,13 @@
           ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "keth_talking",
+              "value": "true"
+            },
+            {
               "type": "show_dialogue",
-              "prompt": "The Keth-Vari comes to the barrier, long hands resting against the static.",
+              "prompt": "The Keth-Vari stops pacing and turns to me, chain swinging.",
               "choices": [
                 {
                   "label": "\"Do you know a way out of here?\"",
@@ -31730,6 +31785,11 @@
                               "type": "message",
                               "text": "\"Do you know a way out of here?\"",
                               "voice": "audio/voice/pilot_keth_way_out.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
                             },
                             {
                               "type": "set_flag",
@@ -31776,6 +31836,11 @@
                             },
                             {
                               "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
+                            },
+                            {
+                              "type": "set_flag",
                               "flag": "choir_nature_known",
                               "value": "true"
                             }
@@ -31816,6 +31881,11 @@
                               "type": "message",
                               "text": "\"Do you know the ducts? Is there a safe way through?\"",
                               "voice": "audio/voice/pilot_keth_ducts.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
                             },
                             {
                               "type": "set_flag",
@@ -31894,6 +31964,11 @@
                             },
                             {
                               "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
+                            },
+                            {
+                              "type": "set_flag",
                               "flag": "promised_freedom",
                               "value": "true"
                             },
@@ -31958,6 +32033,11 @@
                             {
                               "type": "remove_item",
                               "item": "nutrient_paste_tube"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
                             }
                           ]
                         },
@@ -32009,6 +32089,11 @@
                               "type": "message",
                               "text": "\"I have to go.\"",
                               "voice": "audio/voice/pilot_keth_go.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
                             }
                           ]
                         },
@@ -32070,6 +32155,11 @@
                     {
                       "type": "remove_item",
                       "item": "nutrient_paste_tube"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "keth_talking",
+                      "value": "false"
                     }
                   ]
                 },
@@ -32183,12 +32273,29 @@
       ],
       "sprite": {
         "file": "sprites/caged_prisoner.png",
-        "frame_width": 248,
-        "frame_height": 173,
+        "frame_width": 156,
+        "frame_height": 336,
         "columns": 4,
         "rows": 1,
-        "frame_rate": 3,
-        "scale": 0.275
+        "frame_rate": 2,
+        "scale": 0.35,
+        "sequence": [
+          0,
+          1,
+          2
+        ],
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "keth_talking",
+                "value": "true"
+              }
+            ],
+            "frame": 3
+          }
+        ]
       },
       "fallbacks": {
         "use_item": [
@@ -34282,12 +34389,12 @@
       "name": "Carcass Hook",
       "description": "A barbed bio-metal hook hanging from a rail over the drawers.",
       "position": {
-        "x": 373,
-        "y": 237
+        "x": 366,
+        "y": 214
       },
       "size": {
-        "width": 33,
-        "height": 60
+        "width": 21,
+        "height": 37
       },
       "visual": {
         "color": "#5a5a4a",
@@ -34324,22 +34431,60 @@
               "voice": "audio/voice/mo_hook_take.mp3"
             },
             {
-              "type": "add_item",
-              "item": "carcass_hook"
-            },
-            {
-              "type": "set_flag",
-              "flag": "carcass_hook_taken",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "carcass_hook_taken",
-              "points": 1
-            },
-            {
-              "type": "hide_object",
-              "object": "morgue_carcass_hook"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pilot_hook_step",
+                  "seconds": 0.5
+                },
+                {
+                  "object": "pilot_hook_grip",
+                  "seconds": 0.5
+                },
+                {
+                  "object": "pilot_hook_reach",
+                  "seconds": 1.6
+                }
+              ],
+              "then": [
+                {
+                  "type": "hide_object",
+                  "object": "morgue_carcass_hook"
+                },
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "pilot_hook_grip",
+                      "seconds": 0.4
+                    },
+                    {
+                      "object": "pilot_hook_step",
+                      "seconds": 0.4
+                    },
+                    {
+                      "object": "pilot_hook_holding",
+                      "seconds": 1.2
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "add_item",
+                      "item": "carcass_hook"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "carcass_hook_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "carcass_hook_taken",
+                      "points": 1
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -34376,9 +34521,10 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.08,
+        "scale": 0.05,
         "filter": "saturate(0.6) hue-rotate(-12deg) brightness(0.9)"
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "gap_grappling_line",
@@ -77397,6 +77543,138 @@
         }
       ],
       "look_range": false
+    },
+    {
+      "id": "pilot_hook_step",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 404,
+        "y": 505
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.35,
+        "sequence": [
+          0
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.82) saturate(0.5)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_grip",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 394,
+        "y": 405
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.35,
+        "sequence": [
+          0
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.82) saturate(0.5)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_reach",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 385,
+        "y": 297
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.35,
+        "sequence": [
+          1
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.82) saturate(0.5)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_holding",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 466,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.35,
+        "sequence": [
+          2
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.82) saturate(0.5)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
     }
   ],
   "puzzle_widgets": [

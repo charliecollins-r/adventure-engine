@@ -138,7 +138,7 @@ def KETH_CHOIR():
 def FEED_PASTE():
     return SEQ(
         BEAT(M("I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down.", voice=VO("pilot_keth_paste")),
-             SF("prisoner_fed"), SCORE("prisoner_fed", 3), REM("nutrient_paste_tube")),
+             SF("prisoner_fed"), SCORE("prisoner_fed", 3), REM("nutrient_paste_tube"), SF("keth_talking", "false")),
         # the gulp on "then wolfs it down" (the take's pauses: "It sniffs," ends 4.38 s, "then wolfs" starts 4.72 s)
         BEAT(SOUND("throat_gulp"), at_voice=4.9),
         BEAT(M("Warm. Thank you. You have a friend in this place now.", style="telepathic", voice="audio/voice/keth_fed.mp3"), after_voice=True),
@@ -147,10 +147,14 @@ def FEED_PASTE():
 caged_prisoner = obj("caged_prisoner", "Caged Creature",
     "A creature pacing behind the nearest energy barrier, watching me with clever, sad eyes.",
     242, 448, 75, 69, state="pacing", color="#3a2a4a", label="Prisoner",
-    sprite=sprite_file("sprites/caged_prisoner.png", columns=4, frame_rate=3, scale=0.275),
+    # the owner's sheet (build_keth_sheet.py): paces on frames 0-2 (side-on, facing the room), turns to face the pilot
+    # on frame 3 from his first word until he picks what to say (keth_talking); a head taller than him (332 px x 0.35),
+    # inside the barrier's frame
+    sprite=sprite_file("sprites/caged_prisoner.png", columns=4, frame_rate=2, scale=0.35, sequence=[0, 1, 2],
+                       frame_when=[{"when": [F("keth_talking")], "frame": 3}]),
     interactions=[
-        I("look", M("A lean, lilac-grey creature with three eyes and long, shackled hands crouches behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."), when=[NF("prisoner_spoken"), NF("prisoner_freed")]),
-        I("look", M("The Keth-Vari watches me, long hands folded. Two prisoners, both a long way from home."), when=[F("prisoner_spoken"), NF("prisoner_freed")]),
+        I("look", M("A lean, lilac-grey creature with three eyes and long, shackled hands paces behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."), when=[NF("prisoner_spoken"), NF("prisoner_freed")]),
+        I("look", M("The Keth-Vari watches me, its chain hanging between its wrists. Two prisoners, both a long way from home."), when=[F("prisoner_spoken"), NF("prisoner_freed")]),
         I("hand", SEQ(
             BEAT(M("Static crackles as I reach out.", voice=VO("pilot_keth_static"))),
             BEAT(M("No. The light bites. I have counted its teeth.", style="telepathic", voice="audio/voice/keth_light.mp3"), after_voice=True),
@@ -166,42 +170,43 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
             BEAT(M("Keth-Vari. That is what I am. You are the new one. The wet one.", style="telepathic", voice="audio/voice/keth_name.mp3", lock_input=True), after_voice=True, wait=0.4),
             BEAT(DLG("It waits, humming at the back of my skull. What do I say?", [
                 CH(PRISONERS, SEQ(
-                    BEAT(ASK(PRISONERS, "pilot_keth_prisoners"),
-                         SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("keth_talking", "false"), SF("prisoner_bond", "empathy")),
+                    BEAT(ASK(PRISONERS, "pilot_keth_prisoners"), SF("keth_talking", "false"),
+                         SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("prisoner_bond", "empathy")),
                     BEAT(KETH_RUN(), SOUND("discovery"), after_voice=True),
                 )),
                 CH(WAY_OUT, SEQ(
-                    BEAT(ASK(WAY_OUT, "pilot_keth_way_out"),
-                         SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("keth_talking", "false"), SF("prisoner_bond", "pragmatic"),
+                    BEAT(ASK(WAY_OUT, "pilot_keth_way_out"), SF("keth_talking", "false"),
+                         SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("prisoner_bond", "pragmatic"),
                          SF("airlock_hinted")),
                     BEAT(KETH_WAY(), SOUND("discovery"), after_voice=True),
                 )),
                 CH(WHAT_ARE_THEY, SEQ(
-                    BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"),
-                         SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("prisoner_bond", "knowledge"), SF("choir_nature_known"),
-                         SF("keth_talking", "false")),
+                    BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("keth_talking", "false"),
+                         SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("prisoner_bond", "knowledge"), SF("choir_nature_known")),
                     BEAT(KETH_CHOIR(), SOUND("discovery"), after_voice=True),
                 )),
                 CH("[Say nothing. Just nod]", SEQ(
-                    BEAT(M("I just nod.", voice=VO("pilot_keth_nod")),
-                         SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("keth_talking", "false"), SF("prisoner_bond", "silent")),
+                    BEAT(M("I just nod.", voice=VO("pilot_keth_nod")), SF("keth_talking", "false"),
+                         SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("prisoner_bond", "silent")),
                     BEAT(M("Quiet. Good. The quiet ones last longest here. Remember me.", style="telepathic", voice="audio/voice/keth_quiet.mp3"),
                          SOUND("discovery"), after_voice=True),
                 )),
             ]), after_voice=True),
             in_view=True,
         ), when=[NF("prisoner_spoken")]),
-        I("talk", DLG("The Keth-Vari comes to the barrier, long hands resting against the static.", [
+        # it stops pacing and faces him while the choices are open (keth_talking: every choice clears it with its
+        # deeds, and keth_talk_dropped if he walks out with the choices open)
+        I("talk", [SF("keth_talking"), DLG("The Keth-Vari stops pacing and turns to me, chain swinging.", [
             CH(WAY_OUT, SEQ(
-                BEAT(ASK(WAY_OUT, "pilot_keth_way_out"), SF("airlock_hinted")),
+                BEAT(ASK(WAY_OUT, "pilot_keth_way_out"), SF("keth_talking", "false"), SF("airlock_hinted")),
                 BEAT(KETH_WAY(), after_voice=True),
             ), when=[NF("airlock_hinted")]),
             CH(WHAT_ARE_THEY, SEQ(
-                BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("choir_nature_known")),
+                BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("keth_talking", "false"), SF("choir_nature_known")),
                 BEAT(KETH_CHOIR(), after_voice=True),
             ), when=[NF("choir_nature_known")]),
             CH(DUCTS, SEQ(
-                BEAT(ASK(DUCTS, "pilot_keth_ducts"), SF("purge_warned")),
+                BEAT(ASK(DUCTS, "pilot_keth_ducts"), SF("keth_talking", "false"), SF("purge_warned")),
                 BEAT(M("The walls breathe hot. Where a mouth is scorched black, do not crawl in: that breath cooks. I know the way through. Open my cage, and I will show you.", style="telepathic", voice="audio/voice/keth_purge.mp3"), after_voice=True),
                 # the stasis fluid's "for later": plants the Heart Valve in the Gut
                 BEAT(M("And carry the sleep-water from your pod. Deep in, where the ship's heart clenches shut, it softens what it touches.", style="telepathic", journal=True, voice=VO("keth_sleep_water")), after_voice=True),
@@ -210,15 +215,15 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
                     F("prisoner_bond", "silent")),
             ]),
             CH(PROMISE, SEQ(
-                BEAT(ASK(PROMISE, "pilot_keth_promise"), SF("promised_freedom"), SCORE("promised_freedom", 2), SF("prisoner_bond", "empathy")),
+                BEAT(ASK(PROMISE, "pilot_keth_promise"), SF("keth_talking", "false"), SF("promised_freedom"), SCORE("promised_freedom", 2), SF("prisoner_bond", "empathy")),
                 BEAT(M("Many have said this. I will believe you. Do not make me sorry, small one.", style="telepathic", voice="audio/voice/keth_promise.mp3"), after_voice=True),
             ), when=[NF("promised_freedom")]),
             CH("[Offer it the nutrient paste]", FEED_PASTE(), when=[HAS("nutrient_paste_tube"), NF("prisoner_fed")]),
             CH(GO, SEQ(
-                BEAT(ASK(GO, "pilot_keth_go")),
+                BEAT(ASK(GO, "pilot_keth_go"), SF("keth_talking", "false")),
                 BEAT(M("Go. I will be here. I am always here.", style="telepathic", voice="audio/voice/keth_go.mp3"), after_voice=True),
             )),
-        ]), when=[F("prisoner_spoken"), NF("prisoner_freed")]),
+        ])], when=[F("prisoner_spoken"), NF("prisoner_freed")]),
         I("use_item", FEED_PASTE(), when=[HAS("nutrient_paste_tube"), NF("prisoner_fed")], item="nutrient_paste_tube"),
         I("use_item", M("The shard sparks off the static and nearly takes my eyebrows with it."), item="pod_glass_shard"),
         I("use_item", M("I poke the scalpel at the barrier. It spits sparks up my arm. The Keth-Vari watches me with something like pity."), item="surgical_probe"),

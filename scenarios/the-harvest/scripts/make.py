@@ -58,6 +58,7 @@ ART = [
     'build_glyph_screens.py', 'extract_glyphs.py', 'build_breach_panel.py', 'build_vent_open.py',
     'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'draw_line_ends.py',
     'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',
+    'build_keth_sheet.py', 'build_pilot_poses.py',   # the owner's Keth-Vari sheet and the pilot's leap, fall and hook climb
     'build_idle_life.py',   # the rooms' ceiling lights breathing and stuttering, cut from the paintings above
     # the vents: the runbook's sprites and icons, the escapee's map
     'build_vent_sprites_v6.py', 'draw_player_map_v6.py',

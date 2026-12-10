@@ -70,6 +70,7 @@ def game(s):
     lint = s.setdefault('metadata', {}).setdefault('lint', {})
     lint['characters'] = G.LINT_CHARACTERS
     lint['stand_spot'] = G.STAND_SPOT
+    lint['pose_fit'] = G.POSE_FIT
     lint['words_picture'] = G.WORDS_PICTURE
     lint['locale'] = G.LOCALE
     lint.pop('reactions', None)   # none needed: the lint reads the growth's glow flag (5675fc2)
