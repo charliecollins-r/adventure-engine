@@ -2,183 +2,157 @@
   "scenario": "blackmarsh",
   "title": "Blackmarsh Supermax",
   "date": "2026-12-10",
-  "commit": "569d809",
-  "round": 14,
+  "commit": "162e9fa",
+  "round": 15,
   "status": "red",
-  "average": 8.29,
+  "average": 8.4,
   "bar": "every persona 9 or more and ready (seven personas, Dec 10 2026)",
-  "why": "Red at the bar (every persona 9 and ready): average 8.29 after this round's fixes (8.16 as reviewed; round 13 was 7.90), now that every person speaks and the round 13 tics are re-recorded. The Veteran 8.6 and Casual 8.6 would hand it over; the AI Skeptic is lowest at 7.8. Fixed this round: the card says plainly the pictures were made in Gemini, Gus no longer reads out the foley (and a read-foley lint catches it), the stock tagline, the Shoes label, script_dump's voice fields. What blocks a 9 now is mostly the owner's: a stand-in score, the marsh on its own pixel grid, Tank's face, and voice batch 5 (three silent story lines and six formula lines); agent-side, the stale proof and the browser route harness failing at the combines.",
+  "why": "Red at the 9+ bar: nobody is at 9 yet (average 8.40). The Skeptic (8.0), the Builder and Art and Sound (8.2) are lowest. Agent work left: land the proof running on this build and a winning browser replay of the route. The rest is the owner's: the marsh repaint at the rooms' pixel size, a recorded theme, Tank's portrait, voice batches 6 and 7, and who reads the hints.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.5,
-      "potential": 9.0,
+      "score": 8.6,
+      "potential": 9.1,
       "ready": false,
-      "verdict": "Better again: the chow hall finally talks (Ruiz's quiet menace, Tank's laugh), the death cards have one dry narrator, and the Psalms recount reads clean. Not a 9: a handful of voiced lines still reach for the same moves (church images on two death beats, 'like it owes him money' four times in the showers, 'In here, that's X' six times) and the climax's 'I don't look back. I look back anyway.' trips over itself. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.5, was 8.4.)",
+      "verdict": "A small game with a real voice: Preacher's book code, the cornbread economy and the bread king held up to the drone are authored, and batch 5 closed the last silent story beats (the drone glimpse, Kroll's keys at night). Not a 9 yet: two death cards still reach for church images and 'and so did the plan', the showers tell the owes-money joke twice, and the chow hall's new answers are text in a voiced room.",
       "improvements": [
         {
-          "title": "Voice batch 5: the last three silent story lines and six tic rewrites",
-          "detail": "In a game where every other line is spoken, three story lines are still text only (the yard's first drone glimpse and Preacher's 'Hear that? Patient boy.', 20 s into the yard; Kroll's patrol warning at night, heard every round), and six voiced lines carry the last formulas a skeptic quotes: 'I don't look back. I look back anyway.' (contradicts itself), the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan' (the third 'X closed, and so did Y' on a death card), the grille's 'like a church bell', and two 'like (it/I) owes him money' looks (four of them in the showers). Rewording a voiced line loses its take, so these wait for a recording. About 900 characters (credits) in all.",
-          "gain": 0.35,
+          "title": "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces)",
+          "detail": "Batch 5 recorded the drone glimpse, Kroll's warning, the gate breath and the grille. Still unrecorded: the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan', the two showers Looks with the owes-money joke, and the three door-window faces (silent text in a voiced cell). 7 lines, 778 characters, about 500-800 credits.",
+          "gain": 0.3,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Three story lines are silent in an otherwise voiced game, and six voiced lines still repeat a formula.",
-          "where": "Yard (on entering, 20 s), the night patrol warning, the tunnel gate, the Echo Chamber and Lights-Camera-Lockdown death cards, the cell grille, the showers' guards.",
-          "fix": "- Record the nine lines below in one batch (about 900 credits).\n- The agent rewrites the six reworded lines in build_scenario.py to these exact words, installs the takes with install_voice.py, and re-runs voice.py --report (0 reworded, 0 unused).",
-          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Gus (\"Jerry B.\"): [low, half to himself, uneasy, glancing at the pines] A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\n2. Preacher (\"Brother Wayne Hudson\"): [through the fence, quiet, proud, a smile in it] Hear that? Patient boy.\n3. Gus (\"Jerry B.\"): [a hurried whisper, keys coming] Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.\n4. Gus (\"Jerry B.\"): [in the tunnel, quiet, guilty, steady] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.\n5. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n6. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n7. Gus (\"Jerry B.\"): [flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.\n8. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n9. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.",
+          "summary": "Two death cards and two shower Looks still say the old formula; three door-window faces are silent.",
+          "where": "Echo Chamber and Lights, Camera, Lockdown death cards; the showers' Kroll and Dunleavy Looks; the cell's door window.",
+          "fix": "- Record the seven lines below in one batch.\n- The agent rewrites lines 1-4 to these words, attaches 5-7, installs with install_voice.py, re-runs voice.py --report (0 reworded).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
           "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Download the nine takes into scenarios/blackmarsh/audio/voice/source/ as b5_01.mp3 ... b5_09.mp3 (in the order above) and tell the agent."
+          "result": "Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent."
         },
         {
-          "title": "Let one image stand for the whole tier's money talk",
-          "detail": "The showers' Looks: shower_bars 'Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do.' is the good one; shower_dunleavy.look and shower_kroll.look repeat the owes-money simile. Covered by the voice batch rewrites (items 8 and 9).",
-          "gain": 0.0,
+          "title": "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes",
+          "detail": "Round 15 gave the chow hall's cast their own answers to the obvious tries (pie tin, spoon, stamps, radio on Tank, Shoes and the CO): 11 lines, silent text in an otherwise voiced room. Three voiced lines say 'aluminium' and 'jewellery' the British way in an American prison (the locale lint accepts them until re-recorded). Three voiced lines repeat a sentence word for word from another (the repeated-sentence lint allows them until re-recorded): 'A black square into the crawlspace.', 'It needs something to bind it.', 'Pipes ticking, the tier breathing, keys somewhere far off.'. The agent splits Shoes's four answers into his words (speaker) and Gus's narration where needed. About 1,500 characters: roughly 1,000-1,500 credits.",
+          "gain": 0.1,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The same owes-money joke is told three times in one room.",
-          "where": "Shower Block: Dunleavy's and Kroll's Looks",
-          "fix": "Part of voice batch 5 (lines 8 and 9).",
-          "attach": []
-        },
-        {
-          "title": "Cut the voiced stage directions",
-          "detail": "Gus says 'The door bangs.', 'A pause down the pipe.' and 'I pocket it.' aloud: a narrator reading the sound effects. The sound already does the work.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Three voiced lines just describe a sound or a pocket.",
-          "where": "Cell door on a shower morning; Preacher's Tank goodbye; Preacher's white king",
-          "fix": "Drop the three lines in build_scenario.py: the slot clank, the pipe cough and the pickup chime play alone; delete their clips.",
-          "status": "fixed"
+          "summary": "Eleven new chow-hall answers are silent, and six voiced lines still carry a British spelling or a repeated sentence.",
+          "where": "Chow hall (Tank, Shoes, the CO); the dish cart and pie tin; Tank's table; the cell's grille hole, wet paper, the bunk's 'keep my ears open'.",
+          "fix": "- Record the 18 takes below.\n- The agent rewrites lines 1-7 to these words, attaches the rest (Shoes's four as his own lines after a short Gus beat), drops the locale and repetition accepts, and re-runs voice.py --report (0 reworded, 0 unused).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent."
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 8.6,
-      "potential": 9.1,
+      "score": 8.7,
+      "potential": 9.2,
       "ready": true,
-      "verdict": "Yes, I'd hand it to an adventure fan: fair warnings before every death, Undo, a day loop that never strands you, a code per milestone, and now every person in the chow hall answers in his own voice. A 9 wants the proof re-run on this build and the last few silent lines voiced.",
+      "verdict": "Yes, to any adventure fan: warnings before every death, Undo, a day loop that can't strand you, a code per milestone, and now the chow hall answers the tries I actually made (pie tin to Shoes, stamps to the CO). The 9 needs the proof landed on this build.",
       "improvements": [
         {
           "title": "Land the soft-lock proof on this build",
-          "detail": "make.py check prints 0 of 6 segments proven (all stale after the voice batch's engine and logic changes). A proof run is in progress.",
-          "gain": 0.2,
+          "detail": "make.py check prints 0 of 6 segments proven: every segment is stale after round 14's logic and the round 15 chow hall answers and sounds. A run started 19:23 is re-proving all six (about 2.5 h).",
+          "gain": 0.25,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The no-soft-lock proof is stale for this build.",
-          "where": "scenarios/blackmarsh: make.py prove",
-          "fix": "Let the running proof finish; re-prove any segment still stale after the round 14 fixes."
+          "summary": "The no-soft-lock proof is stale on this build.",
+          "where": "scenarios/blackmarsh: make.py prove, scripts/proof-cache.json",
+          "fix": "Let the running proof finish and commit proof-cache.json; make no logic change after it."
         },
         {
-          "title": "Voice batch 5: the last three silent story lines and six tic rewrites",
-          "detail": "In a game where every other line is spoken, three story lines are still text only (the yard's first drone glimpse and Preacher's 'Hear that? Patient boy.', 20 s into the yard; Kroll's patrol warning at night, heard every round), and six voiced lines carry the last formulas a skeptic quotes: 'I don't look back. I look back anyway.' (contradicts itself), the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan' (the third 'X closed, and so did Y' on a death card), the grille's 'like a church bell', and two 'like (it/I) owes him money' looks (four of them in the showers). Rewording a voiced line loses its take, so these wait for a recording. About 900 characters (credits) in all.",
-          "gain": 0.15,
+          "title": "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes",
+          "detail": "Round 15 gave the chow hall's cast their own answers to the obvious tries (pie tin, spoon, stamps, radio on Tank, Shoes and the CO): 11 lines, silent text in an otherwise voiced room. Three voiced lines say 'aluminium' and 'jewellery' the British way in an American prison (the locale lint accepts them until re-recorded). Three voiced lines repeat a sentence word for word from another (the repeated-sentence lint allows them until re-recorded): 'A black square into the crawlspace.', 'It needs something to bind it.', 'Pipes ticking, the tier breathing, keys somewhere far off.'. The agent splits Shoes's four answers into his words (speaker) and Gus's narration where needed. About 1,500 characters: roughly 1,000-1,500 credits.",
+          "gain": 0.05,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Three story lines are silent in an otherwise voiced game, and six voiced lines still repeat a formula.",
-          "where": "Yard (on entering, 20 s), the night patrol warning, the tunnel gate, the Echo Chamber and Lights-Camera-Lockdown death cards, the cell grille, the showers' guards.",
-          "fix": "- Record the nine lines below in one batch (about 900 credits).\n- The agent rewrites the six reworded lines in build_scenario.py to these exact words, installs the takes with install_voice.py, and re-runs voice.py --report (0 reworded, 0 unused).",
-          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Gus (\"Jerry B.\"): [low, half to himself, uneasy, glancing at the pines] A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\n2. Preacher (\"Brother Wayne Hudson\"): [through the fence, quiet, proud, a smile in it] Hear that? Patient boy.\n3. Gus (\"Jerry B.\"): [a hurried whisper, keys coming] Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.\n4. Gus (\"Jerry B.\"): [in the tunnel, quiet, guilty, steady] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.\n5. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n6. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n7. Gus (\"Jerry B.\"): [flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.\n8. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n9. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.",
+          "summary": "Eleven new chow-hall answers are silent, and six voiced lines still carry a British spelling or a repeated sentence.",
+          "where": "Chow hall (Tank, Shoes, the CO); the dish cart and pie tin; Tank's table; the cell's grille hole, wet paper, the bunk's 'keep my ears open'.",
+          "fix": "- Record the 18 takes below.\n- The agent rewrites lines 1-7 to these words, attaches the rest (Shoes's four as his own lines after a short Gus beat), drops the locale and repetition accepts, and re-runs voice.py --report (0 reworded, 0 unused).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.",
           "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Download the nine takes into scenarios/blackmarsh/audio/voice/source/ as b5_01.mp3 ... b5_09.mp3 (in the order above) and tell the agent."
-        },
-        {
-          "title": "Answer the last obvious uses in the chow hall",
-          "detail": "Item coverage is 17%: the pie tin, spoon and fixed radio on Tank, Shoes and the CO mostly get the generic fallback.",
-          "gain": 0.1,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "Common item tries on the chow-hall cast get the catch-all line.",
-          "where": "chow_hall: tank, chow_guard, serving_line",
-          "fix": "Add a few unvoiced use_item answers (they can be voiced in the next batch)."
+          "result": "Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent."
         }
       ]
     },
     {
       "persona": "casual",
-      "score": 8.6,
-      "potential": 9.0,
+      "score": 8.7,
+      "potential": 9.1,
       "ready": true,
-      "verdict": "Yes: the status chip always says what's next, the hints nudge then answer, the code banner no longer hangs around, and portraits keep off Gus. What still jars: in a game where everyone talks, the night warning ('Footsteps on the tier, and keys...') and the drone glimpse in the yard are silent text. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.6, was 8.5.)",
+      "verdict": "Yes: the chip always says what's next, hints nudge then answer, everything important is spoken, and the drone moment now lands with a voice. What still jars a little: clicking a pie tin on Tank shows a line nobody says, after an hour of everything being said.",
       "improvements": [
         {
-          "title": "Voice batch 5: the last three silent story lines and six tic rewrites",
-          "detail": "In a game where every other line is spoken, three story lines are still text only (the yard's first drone glimpse and Preacher's 'Hear that? Patient boy.', 20 s into the yard; Kroll's patrol warning at night, heard every round), and six voiced lines carry the last formulas a skeptic quotes: 'I don't look back. I look back anyway.' (contradicts itself), the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan' (the third 'X closed, and so did Y' on a death card), the grille's 'like a church bell', and two 'like (it/I) owes him money' looks (four of them in the showers). Rewording a voiced line loses its take, so these wait for a recording. About 900 characters (credits) in all.",
-          "gain": 0.3,
+          "title": "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes",
+          "detail": "Round 15 gave the chow hall's cast their own answers to the obvious tries (pie tin, spoon, stamps, radio on Tank, Shoes and the CO): 11 lines, silent text in an otherwise voiced room. Three voiced lines say 'aluminium' and 'jewellery' the British way in an American prison (the locale lint accepts them until re-recorded). Three voiced lines repeat a sentence word for word from another (the repeated-sentence lint allows them until re-recorded): 'A black square into the crawlspace.', 'It needs something to bind it.', 'Pipes ticking, the tier breathing, keys somewhere far off.'. The agent splits Shoes's four answers into his words (speaker) and Gus's narration where needed. About 1,500 characters: roughly 1,000-1,500 credits.",
+          "gain": 0.2,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Three story lines are silent in an otherwise voiced game, and six voiced lines still repeat a formula.",
-          "where": "Yard (on entering, 20 s), the night patrol warning, the tunnel gate, the Echo Chamber and Lights-Camera-Lockdown death cards, the cell grille, the showers' guards.",
-          "fix": "- Record the nine lines below in one batch (about 900 credits).\n- The agent rewrites the six reworded lines in build_scenario.py to these exact words, installs the takes with install_voice.py, and re-runs voice.py --report (0 reworded, 0 unused).",
-          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Gus (\"Jerry B.\"): [low, half to himself, uneasy, glancing at the pines] A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\n2. Preacher (\"Brother Wayne Hudson\"): [through the fence, quiet, proud, a smile in it] Hear that? Patient boy.\n3. Gus (\"Jerry B.\"): [a hurried whisper, keys coming] Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.\n4. Gus (\"Jerry B.\"): [in the tunnel, quiet, guilty, steady] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.\n5. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n6. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n7. Gus (\"Jerry B.\"): [flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.\n8. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n9. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.",
+          "summary": "Eleven new chow-hall answers are silent, and six voiced lines still carry a British spelling or a repeated sentence.",
+          "where": "Chow hall (Tank, Shoes, the CO); the dish cart and pie tin; Tank's table; the cell's grille hole, wet paper, the bunk's 'keep my ears open'.",
+          "fix": "- Record the 18 takes below.\n- The agent rewrites lines 1-7 to these words, attaches the rest (Shoes's four as his own lines after a short Gus beat), drops the locale and repetition accepts, and re-runs voice.py --report (0 reworded, 0 unused).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.",
           "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Download the nine takes into scenarios/blackmarsh/audio/voice/source/ as b5_01.mp3 ... b5_09.mp3 (in the order above) and tell the agent."
+          "result": "Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent."
         },
         {
-          "title": "Say who's talking without a label in the line",
-          "detail": "Shoes's serving-line lines read 'Shoes: \"Corner table's Ruiz...\"' under Shoes's own portrait: his name twice.",
-          "gain": 0.05,
+          "title": "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces)",
+          "detail": "Batch 5 recorded the drone glimpse, Kroll's warning, the gate breath and the grille. Still unrecorded: the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan', the two showers Looks with the owes-money joke, and the three door-window faces (silent text in a voiced cell). 7 lines, 778 characters, about 500-800 credits.",
+          "gain": 0.1,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "Shoes's chow-hall lines start with his name though his portrait already shows it.",
-          "where": "chow_hall: serving_line Talk",
-          "fix": "Drop the 'Shoes: ' prefix from the three lines (speaker is already set; the clips don't say it).",
-          "status": "fixed"
+          "needs_owner": true,
+          "summary": "Two death cards and two shower Looks still say the old formula; three door-window faces are silent.",
+          "where": "Echo Chamber and Lights, Camera, Lockdown death cards; the showers' Kroll and Dunleavy Looks; the cell's door window.",
+          "fix": "- Record the seven lines below in one batch.\n- The agent rewrites lines 1-4 to these words, attaches 5-7, installs with install_voice.py, re-runs voice.py --report (0 reworded).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent."
         },
         {
-          "title": "Let the card say what the game is",
-          "detail": "The tagline 'A classic old-school prison break, with a few twists of its own.' could be any game.",
+          "title": "Choice: who reads the hints",
+          "detail": "Every line in the game is voiced except the 68 hints and 63 nudges, which are written to the player ('Use the fishing line on the gap under the door.'). Two ways to finish it: (a) the death-card narrator ('Robert') reads them as they are, in second person, about 3,500 characters; or (b) the agent rewrites them in Gus's first person ('The line could go under the door.') and Gus records them, a little more. Or keep them as text: hints are a menu, and silence there is defensible.",
           "gain": 0.05,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "The card's one-liner is generic.",
-          "where": "metadata.tagline",
-          "fix": "Name what is particular: sixty days in the Hole, an old man on the other end of the toilet pipe.",
-          "status": "fixed"
+          "needs_owner": true,
+          "summary": "The hints are the last silent text; who should read them is a taste call.",
+          "where": "Every room's hints (the ? button)",
+          "fix": "Tell the agent (a), (b) or keep as text. For (a) or (b) the agent writes the takes file and the batch prompt.",
+          "attach": []
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 8.1,
-      "potential": 8.8,
+      "score": 8.2,
+      "potential": 9.0,
       "ready": false,
-      "verdict": "Not today: one generator, check --strict passes with one accepted warning, voices cast and installed by a script from cue timings, route-check wins. But the proof is stale again, the browser replay of the route now fails at the radio combines (the harness's new click mode, 66 route errors from step 102), and the marsh still fails check-pixel-art. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.1, was 8.0.)",
+      "verdict": "Nearly: one generator, check --strict passes with three accepted warning classes each with a reason, route-check wins and checks a code's day, voices attach by text and survive a respelling. Not ready today: the proof is stale (re-running), no browser replay of the route has won on this build, and the marsh still fails check-pixel-art.",
       "improvements": [
         {
           "title": "Land the soft-lock proof on this build",
-          "detail": "0 of 6 segments proven after the voice batch (logic, engine and tool changed).",
-          "gain": 0.2,
+          "detail": "make.py check prints 0 of 6 segments proven: every segment is stale after round 14's logic and the round 15 chow hall answers and sounds. A run started 19:23 is re-proving all six (about 2.5 h).",
+          "gain": 0.25,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The proof is stale.",
-          "where": "make.py prove",
-          "fix": "Finish the running proof; re-prove what the round 14 fixes touch."
+          "summary": "The no-soft-lock proof is stale on this build.",
+          "where": "scenarios/blackmarsh: make.py prove, scripts/proof-cache.json",
+          "fix": "Let the running proof finish and commit proof-cache.json; make no logic change after it."
         },
         {
-          "title": "Make play.cjs's click mode do combines",
-          "detail": "play.cjs now plays each step through the player's click handlers; the two combine steps (047, 048: broken_radio + toothpaste, cleaned_radio + butter_foil) log no line, so Gus reaches Ruiz without the fixed radio and the route fails from step 102 (66 errors, ends in chow_hall). route-check (engine) still wins: a harness gap, not a game bug.",
-          "gain": 0.15,
+          "title": "Replay the winning route through the player's clicks",
+          "detail": "route-check (the engine) wins in 167 steps, but the round 15 play.cjs run was spoiled half way by a scenario rebuild reloading the page (Vite reloads scenario.json), and round 14's ended at the radio combines. No browser replay of the whole route has won on this build yet.",
+          "gain": 0.2,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The browser replay of the winning route breaks at the first item combine.",
-          "where": "tools/playthrough/play.cjs (click mode, in progress by the player-fixes agent)",
-          "fix": "Route combine steps through the player's own combine handler (or fall back to engine.combine) and re-run play.cjs blackmarsh."
-        },
-        {
-          "title": "script_dump marks voiced prompts, random lines and patrol lines",
-          "detail": "script_dump listed every show_dialogue prompt and random_message line as unvoiced (it read neither show_dialogue.voice nor random_message.voices) and left out patrol warnings and on_caught lines, so a reviewer saw ~50 'silent' lines that are voiced and missed the one that isn't.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The script dump called voiced lines silent.",
-          "where": "tools/playthrough/script_dump.py",
-          "fix": "Read show_dialogue.voice and random_message.voices; dump patrols' warn_message (with warn_voice) and on_caught.",
-          "status": "fixed"
+          "summary": "The browser replay of the winning route hasn't won on this build.",
+          "where": "tools/playthrough/play.cjs blackmarsh",
+          "fix": "Re-run play.cjs with no rebuild during it; file any harness gap with the shared agent."
         },
         {
           "title": "Repaint the empty marsh at the rooms' pixel size",
@@ -214,10 +188,10 @@
     },
     {
       "persona": "art_sound",
-      "score": 8.1,
-      "potential": 9.0,
+      "score": 8.2,
+      "potential": 9.2,
       "ready": false,
-      "verdict": "Closer: the cast is complete and level (audio.py --check: 0 off the table, voices -16 LUFS), Ruiz and Tank sound like who they look like, and the rooms share one VGA grid. Not at 9: every note of music is a script-made stand-in, the marsh is on its own coarser grid, Tank still has no face, and the death narrator reads fast for a 'measured' voice (about 4 words a second on the longer cards). (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.1, was 8.0.)",
+      "verdict": "The rooms share one VGA grid and the cast sits level; this round the lines that say a thing whirs, squeaks or hisses finally make the sound (camera servo, a mop cart's wheel, the tunnel's steam, the mirror's rattle, a fist on the door). Not at 9: every note of music is a script-made stand-in, the marsh is on its own coarser grid, Tank has no face.",
       "improvements": [
         {
           "title": "Repaint the empty marsh at the rooms' pixel size",
@@ -293,79 +267,66 @@
           "result": "Save it as scenarios/blackmarsh/portraits/raw/tank_raw.webp and tell the agent. It builds portraits/tank.png and wires it."
         },
         {
-          "title": "Voice batch 5: the last three silent story lines and six tic rewrites",
-          "detail": "In a game where every other line is spoken, three story lines are still text only (the yard's first drone glimpse and Preacher's 'Hear that? Patient boy.', 20 s into the yard; Kroll's patrol warning at night, heard every round), and six voiced lines carry the last formulas a skeptic quotes: 'I don't look back. I look back anyway.' (contradicts itself), the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan' (the third 'X closed, and so did Y' on a death card), the grille's 'like a church bell', and two 'like (it/I) owes him money' looks (four of them in the showers). Rewording a voiced line loses its take, so these wait for a recording. About 900 characters (credits) in all.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "Three story lines are silent in an otherwise voiced game, and six voiced lines still repeat a formula.",
-          "where": "Yard (on entering, 20 s), the night patrol warning, the tunnel gate, the Echo Chamber and Lights-Camera-Lockdown death cards, the cell grille, the showers' guards.",
-          "fix": "- Record the nine lines below in one batch (about 900 credits).\n- The agent rewrites the six reworded lines in build_scenario.py to these exact words, installs the takes with install_voice.py, and re-runs voice.py --report (0 reworded, 0 unused).",
-          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Gus (\"Jerry B.\"): [low, half to himself, uneasy, glancing at the pines] A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\n2. Preacher (\"Brother Wayne Hudson\"): [through the fence, quiet, proud, a smile in it] Hear that? Patient boy.\n3. Gus (\"Jerry B.\"): [a hurried whisper, keys coming] Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.\n4. Gus (\"Jerry B.\"): [in the tunnel, quiet, guilty, steady] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.\n5. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n6. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n7. Gus (\"Jerry B.\"): [flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.\n8. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n9. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.",
-          "prompt_label": "Prompt (ElevenLabs)",
-          "attach": [],
-          "result": "Download the nine takes into scenarios/blackmarsh/audio/voice/source/ as b5_01.mp3 ... b5_09.mp3 (in the order above) and tell the agent."
-        },
-        {
-          "title": "Let the sound effects speak for themselves",
-          "detail": "Gus reads out 'The door bangs.' over the slot clank and 'A pause down the pipe.' over the cough: a narrator naming the foley.",
+          "title": "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces)",
+          "detail": "Batch 5 recorded the drone glimpse, Kroll's warning, the gate breath and the grille. Still unrecorded: the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan', the two showers Looks with the owes-money joke, and the three door-window faces (silent text in a voiced cell). 7 lines, 778 characters, about 500-800 credits.",
           "gain": 0.05,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "Two voiced lines name a sound that already plays.",
-          "where": "Cell door (shower morning), Preacher's Tank goodbye",
-          "fix": "Keep the sounds, drop the lines and their clips.",
-          "status": "fixed"
+          "needs_owner": true,
+          "summary": "Two death cards and two shower Looks still say the old formula; three door-window faces are silent.",
+          "where": "Echo Chamber and Lights, Camera, Lockdown death cards; the showers' Kroll and Dunleavy Looks; the cell's door window.",
+          "fix": "- Record the seven lines below in one batch.\n- The agent rewrites lines 1-4 to these words, attaches 5-7, installs with install_voice.py, re-runs voice.py --report (0 reworded).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent."
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 8.3,
-      "potential": 8.8,
+      "score": 8.4,
+      "potential": 9.1,
       "ready": false,
-      "verdict": "Close: an agent can now voice prompts and random lines from the schema, review-check keeps a round's promises honest, and the repetition lint caught the tics. Still uncaught: the script dump itself misreported voiced prompts as silent (an agent trusting it would spend credits re-recording them), a narrator line that only names a sound ('The door bangs.'), and a password milestone on the wrong day. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 8.3, was 8.1.)",
+      "verdict": "Closer: route-check now fails a code that starts on the wrong day, and the new reactions and repeated-sentence lints caught what earlier rounds caught by hand. What still lets an agent down: the audio report miscounts random lines' voices, the spelling lint is opt-in, and a proof that takes 2.5 hours to land on every logic change.",
       "improvements": [
         {
-          "title": "script_dump reads every voice field the engine plays",
-          "detail": "show_dialogue.voice (6fbd63f) and random_message.voices were not read; patrol lines weren't dumped at all.",
+          "title": "audio_facts.py should count random lines' voices",
+          "detail": "It lists 12 clips as unused (b4_bunk_r1-r6, b4_shoes_*) that random_message voices play; voice.py --report counts them right. An agent trusting the report would delete them or re-record. Filed with the shared agent.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The dump an agent audits from was missing voice fields.",
-          "where": "tools/playthrough/script_dump.py",
-          "fix": "Mark them [voiced]; dump patrols.",
-          "status": "fixed"
+          "summary": "The audio report calls 12 used clips unused.",
+          "where": "tools/playthrough/audio_facts.py",
+          "fix": "Walk random_message.voices and pair each with its text (shared request)."
         },
         {
-          "title": "Warn on voiced stage directions",
-          "detail": "A hero line with no 'I', under six words, voiced, next to a play_sound ('The door bangs.', 'A pause down the pipe.') is narration reading the foley; a lint could flag it beside the sound it doubles.",
+          "title": "Ask for a locale in the showcase bar",
+          "detail": "Blackmarsh was written in British spelling for an American prison until round 15 opted into metadata.lint.locale. Opt-in means the next agent won't be told. The showcase bar could require metadata.lint.locale (or guess it from the setting) so the check always runs.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The spelling check only runs when a builder already knows to ask for it.",
+          "where": "tools/lint/showcase-checklist.mjs or tools/lint/locale.mjs",
+          "fix": "A showcase checklist row: metadata.lint.locale set (shared request)."
+        },
+        {
+          "title": "Land the soft-lock proof on this build",
+          "detail": "make.py check prints 0 of 6 segments proven: every segment is stale after round 14's logic and the round 15 chow hall answers and sounds. A run started 19:23 is re-proving all six (about 2.5 h).",
           "gain": 0.1,
           "effort": "M",
           "needs_owner": false,
-          "summary": "No tool flags a narrator reading out a sound effect.",
-          "where": "tools/lint/ (new)",
-          "fix": "Flag a voiced hero message of at most five words with no first person that shares its beat with a play_sound.",
-          "status": "fixed"
-        },
-        {
-          "title": "Warn when a password starts on the wrong day",
-          "detail": "Carried from round 13: milestones 0, 1 and 5 were fixed by hand; nothing checks a password's day counter against the route.",
-          "gain": 0.1,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "A code can start you on a day the chip gets wrong.",
-          "where": "tools/lint/passwords.mjs",
-          "fix": "Compare the password state's counter flags with route-check --state at the same milestone."
+          "summary": "The no-soft-lock proof is stale on this build.",
+          "where": "scenarios/blackmarsh: make.py prove, scripts/proof-cache.json",
+          "fix": "Let the running proof finish and commit proof-cache.json; make no logic change after it."
         }
       ]
     },
     {
       "persona": "skeptic",
-      "score": 7.8,
-      "potential": 8.7,
+      "score": 8.0,
+      "potential": 9.0,
       "ready": false,
-      "verdict": "I'd play it to the end and admit the writing has a point of view (Preacher's 'Same sentence, son. Just a different judge.', Danny's three-line letter, 'Thanks for the lesson, Abel'), and the cast now sounds like people. I'd still post a screenshot thread: the last screen is visibly a different pixel grid, the music is synth stand-in, the card claims 'pictures a person drew (Gemini)' (they were generated), Gus reads out 'The door bangs.', and the formulas linger: 'In here, that's X' six times, 'like it owes him money' four, 'and so did Y' on three death cards. (Re-reviewed after c3957a7 and e293be9, the honest credits, the foley lines cut, the tagline and the read-foley lint: 7.8, was 7.5.)",
+      "verdict": "I'd play it to the end and say the writing has a point of view: 'Same sentence, son. Just a different judge.', Danny's letter, the king held up to the drone. The fallback jokes are Gus's own now ('Twenty years a mechanic: I know a part that won't fit') and the spelling is finally American. I'd still post the last screen (a different pixel grid), the synth score, and two death cards with a church simile each. (The credits are honest about Gemini and ElevenLabs.)",
       "improvements": [
         {
           "title": "Repaint the empty marsh at the rooms' pixel size",
@@ -411,55 +372,36 @@
           "result": "Download the MP3 as scenarios/blackmarsh/audio/source/music_cell_recorded.mp3 and tell the agent. It masters the loop and credits it."
         },
         {
-          "title": "Voice batch 5: the last three silent story lines and six tic rewrites",
-          "detail": "In a game where every other line is spoken, three story lines are still text only (the yard's first drone glimpse and Preacher's 'Hear that? Patient boy.', 20 s into the yard; Kroll's patrol warning at night, heard every round), and six voiced lines carry the last formulas a skeptic quotes: 'I don't look back. I look back anyway.' (contradicts itself), the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan' (the third 'X closed, and so did Y' on a death card), the grille's 'like a church bell', and two 'like (it/I) owes him money' looks (four of them in the showers). Rewording a voiced line loses its take, so these wait for a recording. About 900 characters (credits) in all.",
-          "gain": 0.25,
+          "title": "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces)",
+          "detail": "Batch 5 recorded the drone glimpse, Kroll's warning, the gate breath and the grille. Still unrecorded: the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan', the two showers Looks with the owes-money joke, and the three door-window faces (silent text in a voiced cell). 7 lines, 778 characters, about 500-800 credits.",
+          "gain": 0.2,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Three story lines are silent in an otherwise voiced game, and six voiced lines still repeat a formula.",
-          "where": "Yard (on entering, 20 s), the night patrol warning, the tunnel gate, the Echo Chamber and Lights-Camera-Lockdown death cards, the cell grille, the showers' guards.",
-          "fix": "- Record the nine lines below in one batch (about 900 credits).\n- The agent rewrites the six reworded lines in build_scenario.py to these exact words, installs the takes with install_voice.py, and re-runs voice.py --report (0 reworded, 0 unused).",
-          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Gus (\"Jerry B.\"): [low, half to himself, uneasy, glancing at the pines] A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\n2. Preacher (\"Brother Wayne Hudson\"): [through the fence, quiet, proud, a smile in it] Hear that? Patient boy.\n3. Gus (\"Jerry B.\"): [a hurried whisper, keys coming] Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.\n4. Gus (\"Jerry B.\"): [in the tunnel, quiet, guilty, steady] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.\n5. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n6. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n7. Gus (\"Jerry B.\"): [flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.\n8. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n9. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.",
+          "summary": "Two death cards and two shower Looks still say the old formula; three door-window faces are silent.",
+          "where": "Echo Chamber and Lights, Camera, Lockdown death cards; the showers' Kroll and Dunleavy Looks; the cell's door window.",
+          "fix": "- Record the seven lines below in one batch.\n- The agent rewrites lines 1-4 to these words, attaches 5-7, installs with install_voice.py, re-runs voice.py --report (0 reworded).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
           "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Download the nine takes into scenarios/blackmarsh/audio/voice/source/ as b5_01.mp3 ... b5_09.mp3 (in the order above) and tell the agent."
+          "result": "Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent."
         },
         {
-          "title": "Say plainly how the pictures were made",
-          "detail": "The card's How it was made says '62 pictures a person drew (Gemini)' and 'A person drew every picture'. They were generated in Gemini from the agents' prompts; 'drew' is the first thing an anti-AI reader calls a lie.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The card says a person drew pictures that were generated.",
-          "where": "metadata.made_stats, made_note (build_scenario.py)",
-          "fix": "'pictures a person made in Gemini from the agents' prompts, and picked'; 'A person made every picture in Gemini from the agents' prompts and picked the keepers, cast the voices in ElevenLabs and played it through.'",
-          "status": "fixed"
-        },
-        {
-          "title": "Cut the voiced stage directions",
-          "detail": "'The door bangs.' / 'A pause down the pipe.' / 'I pocket it.': TTS reading the foley is the clearest voice tell left.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Gus reads the sound effects aloud.",
-          "where": "Cell door, Preacher's pipe goodbye, the white king",
-          "fix": "Drop the lines, keep the sounds.",
-          "status": "fixed"
-        },
-        {
-          "title": "Replace the stock tagline and the doubled fallback jokes",
-          "detail": "Tagline 'with a few twists of its own' is template copy. Fallbacks: 'It's the only thing in here they don't count' echoes the toilet-paper Look; 'Not even in here.' ends two fallbacks.",
+          "title": "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes",
+          "detail": "Round 15 gave the chow hall's cast their own answers to the obvious tries (pie tin, spoon, stamps, radio on Tank, Shoes and the CO): 11 lines, silent text in an otherwise voiced room. Three voiced lines say 'aluminium' and 'jewellery' the British way in an American prison (the locale lint accepts them until re-recorded). Three voiced lines repeat a sentence word for word from another (the repeated-sentence lint allows them until re-recorded): 'A black square into the crawlspace.', 'It needs something to bind it.', 'Pipes ticking, the tier breathing, keys somewhere far off.'. The agent splits Shoes's four answers into his words (speaker) and Gus's narration where needed. About 1,500 characters: roughly 1,000-1,500 credits.",
           "gain": 0.05,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "Template tagline and two repeated catch-all jokes.",
-          "where": "metadata.tagline; setting.fallbacks",
-          "fix": "A specific tagline; rewrite the two unvoiced fallbacks.",
-          "status": "fixed"
+          "needs_owner": true,
+          "summary": "Eleven new chow-hall answers are silent, and six voiced lines still carry a British spelling or a repeated sentence.",
+          "where": "Chow hall (Tank, Shoes, the CO); the dish cart and pie tin; Tank's table; the cell's grille hole, wet paper, the bunk's 'keep my ears open'.",
+          "fix": "- Record the 18 takes below.\n- The agent rewrites lines 1-7 to these words, attaches the rest (Shoes's four as his own lines after a short Gus beat), drops the locale and repetition accepts, and re-runs voice.py --report (0 reworded, 0 unused).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent."
         },
         {
           "title": "Keep what is hand-made (do not polish away)",
-          "detail": "Preacher's voice and lines, the bread king held up for the drone on the win card, Danny's letter, 'Thanks for the lesson, Abel', the Psalms count, the cornbread economy, Ruiz's 'quiet as a coffin'.",
+          "detail": "Preacher's voice and lines, the bread king for the drone, Danny's letter, 'Thanks for the lesson, Abel', the Psalms count, the cornbread economy, Ruiz's 'quiet as a coffin'.",
           "gain": 0.0,
           "effort": "S",
           "needs_owner": false,
@@ -471,13 +413,14 @@
     }
   ],
   "next": [
-    "Owner: voice batch 5 (nine lines, about 900 credits: the yard glimpse, the patrol warning, six formula rewrites); the agent rewrites the six lines to the recorded words and installs them.",
-    "Owner: a recorded main theme and the marsh repainted at the rooms' pixel size; Tank's portrait.",
-    "Agent: land the proof on this build; make play.cjs's click mode do combines and re-run the browser route."
+    "Agent: land the soft-lock proof on this build (running, about 2.5 h) and commit proof-cache.json; replay the route in the browser until it wins.",
+    "Owner: the marsh repainted at the rooms' pixel size; a recorded main theme; Tank's portrait.",
+    "Owner: voice batch 6 (two death cards, two shower Looks, three door-window faces) and batch 7 (the chow hall's new answers, three British spellings, three repeated sentences); and whether the hints get a voice."
   ],
   "owner_asks": [
-    "Voice batch 5: the last three silent story lines and six tic rewrites (Critic). Prompt (ElevenLabs):\nElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Gus (\"Jerry B.\"): [low, half to himself, uneasy, glancing at the pines] A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.\n2. Preacher (\"Brother Wayne Hudson\"): [through the fence, quiet, proud, a smile in it] Hear that? Patient boy.\n3. Gus (\"Jerry B.\"): [a hurried whisper, keys coming] Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.\n4. Gus (\"Jerry B.\"): [in the tunnel, quiet, guilty, steady] Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.\n5. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n6. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n7. Gus (\"Jerry B.\"): [flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.\n8. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n9. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\nThen: Download the nine takes into scenarios/blackmarsh/audio/voice/source/ as b5_01.mp3 ... b5_09.mp3 (in the order above) and tell the agent.",
-    "Let one image stand for the whole tier's money talk (Critic).",
+    "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces) (Critic). Prompt (ElevenLabs):\nElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.\nThen: Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent.",
+    "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes (Critic). Prompt (ElevenLabs):\nElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.\nThen: Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent.",
+    "Choice: who reads the hints (Casual).",
     "Repaint the empty marsh at the rooms' pixel size (Builder). Prompt (Gemini): Attach, in order: 1) The empty marsh as it is now (composition to keep) [backgrounds/raw/ending_marsh_raw.webp]; 2) The yard: the pixel size and dithering to match [backgrounds/yard.webp].\nRedraw the first attached picture exactly: the same composition, the same rusty outfall pipe on the left pouring into the water, the same reeds and cattails, the same flat marsh water with the prison wall and watchtower (searchlight beam) on the far right reflected in it, the same dawn sky going from grey-blue at the top to peach and orange at the horizon. Change ONLY the pixel size: draw it as real 1990 VGA adventure-game pixel art on exactly the same pixel grid as the second attached picture (the prison yard). The whole image is 480 game pixels wide and 270 tall, every game pixel one hard square block of a single colour, the same block size as the yard's chain-link and razor wire, with no anti-aliasing, no blur and no soft gradients (use ordered dithering for the sky like the yard does). Keep the same 16:9 framing and the same open water in the lower right where a man will stand waist-deep. No people, no living creatures, no drone, no birds. No text, no numbers or labels.\nThen: Save the picture as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp and tell the agent. It runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py, which must pass.",
     "Record a real main theme (Art and Sound). Prompt (ElevenLabs Music):\nInstrumental main theme for a 1990s-style point-and-click prison-break adventure, \"Blackmarsh Supermax\": a wry, patient man counting days in solitary in a 1911 asylum on a marsh, with an old preacher talking to him through the pipes. Mood: melancholy, dry humour, stubborn hope, never action-movie. Instruments: a slow blues harmonica lead, muted electric guitar with light tremolo, upright bass, brushed snare, and in the middle section a soft distant church organ playing a hymn-like phrase. Key A minor, 72 BPM, 4/4. Length 90 seconds, a seamless loop: the last bar leads straight back into the first, with no fade-out, no ending and no reverb tail. No vocals, no lyrics. It plays quietly under spoken dialogue, so keep the mid-range sparse and avoid sudden loud peaks.\nThen: Download the MP3 as scenarios/blackmarsh/audio/source/music_cell_recorded.mp3 and tell the agent. It masters the loop and credits it.",
     "Paint Tank's portrait (Art and Sound). Prompt (Gemini): Attach, in order: 1) Ruiz's portrait: the style, framing and pixel size to match [portraits/ruiz.png]; 2) Tank as he looks in the chow hall [sprites/chow_tank_stand.png].\nPixel-art character portrait in exactly the style, framing, pixel size and palette of the first attached portrait (Ruiz): head and shoulders, three-quarter view, against the same plain dark backdrop. The man is Tank, the inmate in the second attached picture: a huge bald man with a thick dark beard, heavy brow, thick neck, an orange prison jumpsuit open at the collar over a white T-shirt, and a slow, flat, unimpressed stare. Real 1990 VGA adventure-game pixel art, the same game-pixel size as the first picture, hard square pixels, no anti-aliasing, no blur. No text, no numbers or labels.\nThen: Save it as scenarios/blackmarsh/portraits/raw/tank_raw.webp and tell the agent. It builds portraits/tank.png and wires it."
