@@ -41,6 +41,7 @@ Pillow (SciPy for advkit, OpenCV for `advkit.floors`), and ffmpeg for anything t
 | `shadowed.mjs` | A line no player can get: an interaction an earlier one with the same verb (and item) always beats, its conditions a superset of the earlier one's (first match wins), or a hint a later one always beats (last match wins); `all_of` opened, `any_of` and negations compared whole, so it never warns on a line that can play. `advkit.scenario.answers_like(own, copied)` leaves such copies out |
 | `reworded.mjs` | Not a check of its own: pairs each unused `audio/voice/` clip with the unvoiced line it was recorded for (difflib ratio ≥ 0.75, ported exactly) so the validator says "reworded: … is now …" instead of two unrelated warnings; `advkit/voice.py --report` does the same |
 | `walk-slide.mjs` | A walk set whose footfall is more than 25% off the drawn stride, or with an odd number of columns |
+| `tags.mjs` | `metadata.tags`: more than 10, one over 24 characters (not counting a `theme:`/`feature:`/`style:` prefix), a duplicate, an unknown family, a non-string |
 | `item-icon-path.mjs` | An item whose `icon` is a file path (a picture belongs in `icon_file`) |
 | `passwords.mjs` | `setting.passwords`: errors for codes that can't be typed or matched, duplicates, a `from_dev_skip` naming no shortcut; warnings for milestones with no passwords, a password never revealed, tester lines shown to players |
 | `words-picture.mjs` | `--showcase`: a line that says the room changed with nothing in the picture showing it (`metadata.lint.change_words`, `words_picture`) |
