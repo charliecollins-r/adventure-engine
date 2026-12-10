@@ -127,3 +127,24 @@ def test_recolour_dot_changes_only_the_dot():
     import pytest
     with pytest.raises(ValueError):
         recolour_dot(img, (10, 10), (25, 50), 234)                       # no dot there
+
+
+class MatchSharpness(unittest.TestCase):
+    def test_a_soft_edit_is_sharpened_to_the_paint_around_the_box(self):
+        orig = painting(3)
+        soft = cv2.GaussianBlur(orig, (0, 0), 1.0)          # a generator's re-render: the same paint, softer
+        box = (250, 120, 450, 280)
+        e = lambda img, m: edits.edge_energy(img, m)
+        ring = np.zeros(orig.shape[:2], bool)
+        ring[80:320, 210:490] = True
+        ring[120:280, 250:450] = False
+        self.assertLess(e(soft, ring), 0.8 * e(orig, ring))
+        sharp, amount = edits.match_sharpness(soft, orig, box)
+        self.assertGreater(amount, 0)
+        self.assertAlmostEqual(e(sharp, ring) / e(orig, ring), 1.0, delta=0.05)
+
+    def test_an_edit_as_sharp_as_the_painting_is_left_alone(self):
+        orig = painting(4)
+        same, amount = edits.match_sharpness(orig, orig, (250, 120, 450, 280))
+        self.assertEqual(amount, 0.0)
+        self.assertTrue(np.array_equal(same, orig))
