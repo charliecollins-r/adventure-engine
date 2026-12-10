@@ -93,6 +93,8 @@ steps, and takes one screenshot named after the stop.
 | `kind` | `"death"`, `"pose"` or `"win"` (or a name starting `death-`, `pose-`, `win-`): such a stop needs an `expect` (`game_over`/`reason` for a death or the win, `pose` and `heroes` for a pose). Without one it is a step error (the tour exits 1); `--lenient` makes it a warning |
 | `dev_skip` | `N`: stage the state `setting.dev_skip` N sets up first, then the stop's own `effects` (any milestone, without copying its effects) |
 | `wait_for` | `"sprite:<object>"`, `"widget"` (a keypad or rhythm widget), `"dialogue"`, `"closeup"`, `"game_over"` (the end card) or `"idle"` (the game has come to rest: `idle()` with the words left on screen), or a list: wait, up to `wait_for_ms` (default 10000), until it is drawn before the `wait` and the shot; never drawn is a step error (a keypad stop that shot an empty room, a death stop shot behind its card) |
+| `dark` | `true`: the frame is meant to be near black (a dark room before the light). Without it, a shot under 3% mean brightness is a step error |
+| `fade` | `true`: keep the room's fade up from black (`view.enter_fade`) and wait it out before the shot. By default the tour hides it: a stop's state jumps rooms at once, which is not an arrival, and with the clock paused the fade never ends |
 | `capture` | `"on_expect"`: shoot as soon as `expect` holds instead of after the whole `wait` (a line or pose that comes and goes): the game is paused from before the stop's steps and stepped 100 ms of game time at a time, checked after each step, up to `wait`, so no moment of 100 ms or more is missed however slow the machine (`wait_for` steps it too; not with `until_end_card`) |
 | `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
 

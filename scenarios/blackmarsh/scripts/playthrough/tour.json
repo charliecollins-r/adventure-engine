@@ -477,6 +477,7 @@
  },
  {
   "name": "chase-dark",
+  "dark": true,
   "effects": [
    {
     "type": "stop_hiding"

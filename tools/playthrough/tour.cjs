@@ -29,7 +29,13 @@
 //   "wait_for": "sprite:<object>" | "widget" | "dialogue" | "closeup" | "game_over" | "idle" (or a list): wait, up to
 //   "wait_for_ms" (default 10000), until it is drawn on screen before the `wait` and the shot; never drawn is a step
 //   error, so a keypad stop can't shoot an empty room or a death stop the room behind its card; "idle": until the
-//   game has come to rest, common.idle with the words left on screen: delays, beats, poses and walks done) }
+//   game has come to rest, common.idle with the words left on screen: delays, beats, poses and walks done),
+//   "dark": true (the frame is meant to be near black: a dark room before the light),
+//   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
+//   other before any stop, settle 0 excepted) }
+// The tour hides the room's fade up from black (its state jumps aren't arrivals; "fade": true keeps it, and the shot
+// then waits it out), and a frame under 3% mean brightness is a step error unless the stop is marked "dark"
+// (Blackmarsh's round 12 tour shot fifteen stops mid-fade, as near-black squares).
 // Every id in expect.pose / expect.visible that has a sprite must also be drawn in the shot: in the page, inside the
 // picture, not see-through (an object the engine shows but the screen doesn't, a cat behind a fade, is a miss).
 // A stop named for a death, a pose or the win (death-*, pose-*, win-*, also after a number: 06-pose-ride; or with "kind": "death" | "pose" | "win") must
@@ -100,6 +106,32 @@ async function waitDrawn(page, what, ms, paused) {
   return `not drawn within ${ms} ms (${why})`;
 }
 
+/** Wait until no room fade-in (GameView's room-fade-in animation) is running; '' when done, else why not. */
+async function roomFadeDone(page, ms) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    const fading = await page.evaluate(() => document.getAnimations().some((a) => a.animationName === 'room-fade-in' && a.playState === 'running')).catch(() => false);
+    if (!fading) return '';
+    await page.waitForTimeout(100);
+  }
+  return `the room was still fading in after ${ms} ms`;
+}
+
+const DARK_FRAME = 0.03;
+/** A screenshot's mean brightness, 0 to 1 (Rec. 601 luma over every pixel), or null when no PNG reader is installed. */
+async function meanBrightness(png) {
+  let canvas;
+  try { canvas = require('canvas'); } catch { return null; }
+  const img = await canvas.loadImage(png);
+  const c = canvas.createCanvas(img.width, img.height);
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, img.width, img.height).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  return sum / (d.length / 4) / 255;
+}
+
 async function main(argv) {
   let viewport = { width: 1920, height: 1080 };
   const vi = argv.indexOf('--viewport');
@@ -149,6 +181,16 @@ async function main(argv) {
     await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
       [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
     await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
+    // a stop's state jumps rooms at once, and the game's fade up from black (GameView's room-fade-in, on a timer the
+    // paused clock holds) is not a real arrival: hidden, so no shot is a black square (Blackmarsh's round 12 tour shot
+    // fifteen stops mid-fade); "fade": true keeps it for a stop about the fade itself
+    if (!stop.fade) await page.addStyleTag({ content: 'div[style*="room-fade-in"] { display: none !important; }' }).catch(() => {});
+    // the opening's wake (its black hold, then the eyes opening) runs on the game's timers: let it finish before a stop
+    // pauses the clock, or every stop shot on its expect is taken through the closed eyes (unless it shoots the wake)
+    if (!stop.fade && !(stop.settle === 0)) {
+      await page.waitForFunction(() => !document.querySelector('[data-eye-open], [data-wake-hold]'), null, { timeout: 15000 })
+        .catch(() => warnings.push(`${stop.name}: the opening's wake was still on screen after 15 s`));
+    }
     const subsNow = () => page.evaluate(() => [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ')).catch(() => '');
     const before = await subsNow();   // a line already on screen from the load can't count as this stop's
     let effects = stop.effects;
@@ -268,13 +310,23 @@ async function main(argv) {
         await page.clock.runFor(100);
         await page.waitForTimeout(30);   // the page draws what the step changed (React renders off the clock)
       }
+      // the game stays paused on the moment; the room's fade up from black runs on the page's own (CSS) time
+      const fadeWhy = await roomFadeDone(page, stop.wait_for_ms ?? 10000);
+      if (fadeWhy) r.bad.push(fadeWhy);
     } else {
       await page.waitForTimeout(stop.wait ?? 1500);
+      // a room change fades up from black (view.enter_fade, 1.8 s): wait it out, or the shot is a black frame
+      const fadeWhy = await roomFadeDone(page, stop.wait_for_ms ?? 10000);
+      if (fadeWhy) r.bad.push(fadeWhy);
       await freeze();
       miss = await missed();
     }
     const file = `${stop.name}.png`;
-    await page.screenshot({ path: path.join(out, file) });
+    const shot = await page.screenshot({ path: path.join(out, file) });
+    // a near-black frame shows nothing to judge (a fade caught mid-way, a dark room no light reached) unless the stop
+    // says the dark is the point ("dark": true)
+    const lum = await meanBrightness(shot);
+    if (lum !== null && lum < DARK_FRAME && !stop.dark) miss.push(`the frame is ${(lum * 100).toFixed(1)}% bright (under ${DARK_FRAME * 100}%): a fade or an unlit room; mark the stop "dark": true if the dark is the point`);
     // boxes that cover each other in the shot (subtitle, password banner, keypad, HUD) are a step error
     for (const o of await overlaps(page)) miss.push(`overlap: ${o}`);
     await page.clock.resume();
