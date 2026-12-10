@@ -1412,6 +1412,8 @@ Text is most of what the player experiences. The house style (King's Quest V/VI,
 - **A clue is something to notice, not an answer to read.** The look line on a code clue says where to look ("four balloons in a row, like the buttons on his lock"), not the code itself; the explicit answer belongs in the last hint.
 - **Deaths have bite and a hint.** Sierra-style: a punchline title, then a `reason` that tells the player, kindly, what they should have done ("Maybe find out where that hum is coming from before grabbing it.").
 - **Don't repeat a joke's shape.** Two "Even SHE…" punchlines about the cat within a minute flatten both: vary the second ("Biscuit opens her eyes, looks at me, and closes them again. Very slowly.").
+- **No formulas.** A generator makes it cheap to answer eight objects with one sentence ("It folds double … A screwdriver, if you squint.") or to end forty lines on the same punchline shape ("Nobody …"); a player reads that as machine-made (Blackmarsh's round 12 skeptic, 6.6). Answer each object in its own terms, one specific detail per joke, and let the validator's `repetition` lint (6+ words in 3+ lines of one speaker, a non-name sentence opener in 2%+ of them) catch what slips through. Fix tics before recording: a voiced line reworded loses its take.
+- **Don't contradict the senses.** If a line says he can't hear something any more, a later line can't have him hear it stop: make it what he pictures ("I can't hear it. I know it.").
 - **Keep the story consistent.** One backstory, one name per thing, and nothing that contradicts what an earlier room said. Re-read the whole script once at the end.
 
 ### Sound and Voices

@@ -1027,3 +1027,29 @@ test('accept: validate-scenario.mjs --strict fails on an unaccepted warning, pas
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stdout, /stale accepted warning: "portraits"/);
 });
+
+test('repetition: a phrase across many lines and a "Nobody …" opener are tics; a reused line, names and allow are not', async () => {
+  const rep = await import('../lint/repetition.mjs');
+  const s = clone(BASE);
+  const say = (text, speaker) => ({ type: 'message', text, ...(speaker ? { speaker } : {}) });
+  const fold = ['bunk', 'sink', 'shelf', 'door'].map((o) => say(`I lean on the ${o}. It folds double: a screwdriver, if you squint.`));
+  const W = ['cup', 'pan', 'rag', 'mop', 'pin', 'jar', 'box', 'peg', 'tin', 'key', 'cog', 'nib'];
+  const nobody = W.map((w) => say(`A ${w} on the shelf. Nobody counts the ${w}s.`));
+  const kroll = W.map((w) => say(`My ${w}. Kroll took a ${w} once, ask Kroll.`));
+  const same = Array.from({ length: 5 }, () => say('The very same line, word for word, used in five places.'));
+  s.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'look', when: [], then: [...fold, ...nobody, ...kroll, ...same] }];
+  const { phrases, openers } = rep.find(s);
+  assert.ok(phrases.some((p) => p.phrase.includes('a screwdriver if you squint') && p.lines.length === 4));
+  assert.ok(openers.some((o) => o.word === 'nobody'));
+  assert.ok(!openers.some((o) => o.word === 'kroll'), 'a name is not a tic');
+  assert.ok(!phrases.some((p) => p.phrase.includes('very same line')), 'one line reused counts once');
+  const ws = rep.check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /^repetition: 3 phrase/);   // the opener, its template, the fold
+  s.metadata.lint = { repetition: { allow: ['if you squint', 'Nobody', 'on the shelf'] } };
+  assert.deepEqual(rep.check(s), []);
+  // another speaker's lines are counted apart
+  s.metadata.lint = {};
+  s.objects.find((o) => o.id === 'lamp').interactions[0].then = [...fold.slice(0, 2), ...fold.slice(2).map((m) => ({ ...m, speaker: 'Shoes' }))];
+  assert.deepEqual(rep.find(s).phrases, []);
+});
