@@ -38,7 +38,7 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | Strap + hook = grappling line (items combined in the tray) | `combinations[]`: `restraint_strap` + `carcass_hook` → `grappling_line` (`consumes: true`); straps are `restraint_straps` (lab), hook `morgue_carcass_hook` | Combinations, Item Consumption | `first_floor/stasis_hold.py` |
 | He climbs across hand over hand, the line sinking under him | object `gap_grappling_line` with a `line` (the engine draws the rope; its sprite is only the knot and the hook) → `traverse` with `along: "gap_grappling_line"`, `grip`, `get_on`/`get_off` (sprite set `rope`, `anchor: "top"`); the same effect brings him back | Objects (`line`), Effects (`traverse`), Character Sprite | `first_floor/stasis_hold.py`; line ends and the line's numbers `draw_line_ends.py` (→ `grappling_line.json`), rope sheet `build_rope_sheet.py` |
 | A second floor on the far ledge | view `act1_stasis_hold` → `walk_area_variants` (`when` flag `on_far_ledge`) | Walkable Areas (`walk_area_variants`) | `first_floor/security_hub.py` |
-| The cataloguer's close-up shows the glyph code | view `act1_cataloguer_closeup`, object `specimen_data_plates` (sets `lab_code_known`) | Setting & Views (sub-views, `back_label`) | `first_floor/stasis_hold.py`; keypad glyphs traced by `extract_glyphs.py` |
+| The cataloguer's close-up shows the glyph code | view `act1_cataloguer_closeup`, object `specimen_data_plates` (sets `lab_code_known`) | Setting & Views (sub-views, `back_label`) | `first_floor/stasis_hold.py`; keypad glyphs traced by `extract_glyphs.py` from the first painting (kept as sources since it was repainted) |
 
 ## 3. The corridor, the lab and the keypad
 
@@ -46,7 +46,7 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | --- | --- | --- | --- |
 | He walks in a few steps through each door | `character.walk_in: true`; arrival spots `set_view.at` | Character Sprite (`walk_in`), Walkable Areas | `tools/arrival-spots.mjs` fills `at` |
 | The corridor's alien status panel changes with the story | objects `breach_panel_green`, `breach_panel_alarm`, `breach_panel_override`; events `breach_panel_red`, `breach_panel_override` | Events, Objects | art `build_breach_panel.py`; JSON by hand |
-| The glyph keypad on the lab terminal | object `lab_terminal_keypad` → `open_widget` → `puzzle_widgets` `lab_terminal_lock` (`on_solve`, `on_fail`, `max_attempts`, `on_max_fail`) | Puzzle Widgets → Overlay Widgets → `keypad` config | `first_floor/shared.py`; keys `extract_glyphs.py` |
+| The glyph keypad on the lab terminal | object `lab_terminal_keypad` → `open_widget` → `puzzle_widgets` `lab_terminal_lock` (`on_solve`, `on_fail`, `max_attempts`, `on_max_fail`) | Puzzle Widgets → Overlay Widgets → `keypad` config | `first_floor/shared.py`; keys `ui/glyph_*.png` (sources; `extract_glyphs.py` is their record) |
 | Brute force summons a drone | `on_max_fail` of `lab_terminal_lock`, object `lab_hunter_drone` | Pattern: noise, guards and hiding | `first_floor/shared.py`; art `build_hunter_drone.py` |
 
 ## 4. The Security Hub: the sighting, the monitors, the hunt

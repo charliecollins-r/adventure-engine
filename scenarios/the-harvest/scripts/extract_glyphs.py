@@ -5,8 +5,18 @@ the keys the player must press are pixel-derived from what they saw there. The p
 found in the picture (teal screen, bright strokes), never stored as coordinates, so a repaint can't leave them stale. Decoys are drawn
 procedurally in the same stroke language (the painted terminal keypad's glyphs are too small
 to extract). Every glyph goes through the same mask + glow render so no key looks different. Output: ui/glyph_<name>.png (transparent, 128x128).
-Usage (from scenarios/the-harvest): python3 scripts/extract_glyphs.py
+Usage (from scenarios/the-harvest): python3 scripts/extract_glyphs.py --out <dir>   (or --overwrite to write ui/)
+
+Not run by make.py, and the committed ui/glyph_*.png are not this script's output on today's painting. The keys were cut
+on Nov 15 2026 from the first cataloguer painting (1102x976, commit b4f8b12). Since Nov 28 the painting is that picture
+shrunk to 0.793 and moved inside a wider 1376x768 frame (ECC 0.99), and the glyph screens merge (Dec 10) only added keys
+around it. The plate is unchanged, but at 0.79 scale its strokes no longer carry the detail the keys were traced from.
+Mapping the crop back to the old scale changes about 300 mask pixels per key, and tracing at the new scale (below) changes
+up to 1,600; both are visibly thinner or blotchier strokes. So the committed keys, and the tag and reference that
+build_tag_code.py draws from them, are kept as sources. The decoys still come out the same (at most 16 levels off, from
+a newer Pillow). This script stays as the record of how the keys were made. It writes to --out unless asked to overwrite.
 """
+import sys
 import numpy as np
 import cv2
 from PIL import Image, ImageFilter
@@ -90,9 +100,14 @@ def render(crop, out, up=6):
     rgba[..., 3] = (np.maximum(core, h * 0.55) * 255).astype(np.uint8)
     Image.fromarray(rgba).save(out)
 
+if '--overwrite' in sys.argv: OUT = 'ui'
+elif '--out' in sys.argv[:-1]: OUT = sys.argv[sys.argv.index('--out') + 1]
+else: sys.exit('extract_glyphs.py: the committed ui/glyph_*.png are sources now (see the docstring); '
+               'pass --out <dir> to trace into another folder, or --overwrite to replace them')
+import os; os.makedirs(OUT, exist_ok=True)
 for name, (a, b, c, d) in zip(PLATE_GLYPHS, find_plate_cells(plates)):
-    render(plates.crop((a - 3, b - 3, c + 3, d + 3)), f'ui/glyph_{name}.png')
+    render(plates.crop((a - 3, b - 3, c + 3, d + 3)), f'{OUT}/glyph_{name}.png')
 for name, strokes in DECOYS.items():
     big = draw_decoy(strokes); pad = Image.new('RGB', (big.width + 8, big.height + 8), (20, 40, 40)); pad.paste(big, (4, 4))
-    render(pad, f'ui/glyph_{name}.png')
-print('wrote', len(PLATE_GLYPHS) + len(DECOYS), 'glyphs')
+    render(pad, f'{OUT}/glyph_{name}.png')
+print('wrote', len(PLATE_GLYPHS) + len(DECOYS), 'glyphs to', OUT)
