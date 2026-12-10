@@ -2124,8 +2124,8 @@ async function runMilestones() {
       s.result = r; s.code = code; s.out = outText; s.err = errText; s.wall = (Date.now() - t0) / 1000;
       if (hintTrail) { try { s.trail = readFileSync(md, 'utf8'); } catch { s.trail = null; } }
       const ok = r && r.canWin && r.locked === 0;
+      record(s);   // --cache: saved before its ok line, so a run killed on seeing that line (or later) keeps this segment
       process.stderr.write(`  [${k + 1}] ${s.label}: ${r ? `${ok ? 'ok' : 'FAILED'}, ${r.states.toLocaleString()} states, ${r.seconds.toFixed(0)} s` : `crashed (exit ${code})`}\n`);
-      record(s);   // --cache: saved now, so a run killed later keeps this segment
       done();
     });
   });
