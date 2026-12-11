@@ -10446,7 +10446,7 @@
     {
       "id": "styrofoam_cup",
       "name": "Styrofoam Cup",
-      "description": "A squashable white cup.",
+      "description": "Breakfast's cup. It bends, but it holds water.",
       "icon": "tube",
       "examine": [
         {
@@ -10466,7 +10466,7 @@
     {
       "id": "butter_foil",
       "name": "Butter Foil",
-      "description": "The foil from a butter pat.",
+      "description": "A butter-pat wrapper, licked clean. Shiny side out.",
       "icon": "chip",
       "examine": [
         {
@@ -10486,7 +10486,7 @@
     {
       "id": "spork",
       "name": "Spork",
-      "description": "A white plastic spork.",
+      "description": "Standard issue. Plastic, so nobody gets ideas.",
       "icon": "knife",
       "examine": [
         {
@@ -10506,7 +10506,7 @@
     {
       "id": "bent_spork",
       "name": "Bent Spork",
-      "description": "A spork folded double into a stiff little blade.",
+      "description": "My spork, folded double. Stiff as a screwdriver now.",
       "icon": "wrench",
       "examine": [
         {
@@ -10526,7 +10526,7 @@
     {
       "id": "blanket_thread",
       "name": "Blanket Thread",
-      "description": "Ten feet of gray wool thread.",
+      "description": "Ten feet of gray wool, picked out of my blanket.",
       "icon": "rope",
       "examine": [
         {
@@ -10546,7 +10546,7 @@
     {
       "id": "bread_pawn",
       "name": "Bread Pawn",
-      "description": "A chess pawn made of rock-hard bread.",
+      "description": "A bread pawn, hard enough to chip a tooth.",
       "icon": "gem",
       "examine": [
         {
@@ -10566,7 +10566,7 @@
     {
       "id": "fishing_line",
       "name": "Fishing Line",
-      "description": "Blanket thread tied to a bread pawn.",
+      "description": "Thread with a pawn on the end. It travels under doors.",
       "icon": "rope",
       "examine": [
         {
@@ -10586,7 +10586,7 @@
     {
       "id": "hook_line",
       "name": "Hook Line",
-      "description": "The fishing line with the bent spork tied on as a hook.",
+      "description": "The line, with the spork tied on to grab things.",
       "icon": "rope",
       "examine": [
         {
@@ -10606,7 +10606,7 @@
     {
       "id": "kite",
       "name": "Kite",
-      "description": "A folded paper triangle covered in numbers.",
+      "description": "Preacher's note. Numbers in pencil, folded small.",
       "icon": "note",
       "examine": [
         {
@@ -10643,7 +10643,7 @@
     {
       "id": "reply_kite",
       "name": "Preacher's Answer",
-      "description": "A strip of paper, all numbers.",
+      "description": "Preacher's answer. More numbers.",
       "icon": "note",
       "examine": [
         {
@@ -10679,7 +10679,7 @@
     {
       "id": "danny_letter",
       "name": "Letter to Danny",
-      "description": "A letter to my brother, folded twice.",
+      "description": "My letter to Danny, folded twice. Nobody else reads it.",
       "icon": "document",
       "examine": [
         {
@@ -10698,7 +10698,7 @@
     {
       "id": "pencil_stub",
       "name": "Pencil Stub",
-      "description": "A short pencil, fingernail-sharpened.",
+      "description": "Two inches of pencil, sharpened with my thumbnail.",
       "icon": "matches",
       "examine": [
         {
@@ -10718,7 +10718,7 @@
     {
       "id": "order_kite",
       "name": "Order Kite",
-      "description": "Gus's order, in Preacher's book code.",
+      "description": "My order to Preacher, in his code.",
       "icon": "document",
       "examine": [
         {
@@ -10738,7 +10738,7 @@
     {
       "id": "broken_radio",
       "name": "Broken Radio",
-      "description": "Shoes's dead transistor radio.",
+      "description": "Shoes's transistor radio. Not a peep out of it.",
       "icon": "box",
       "examine": [
         {
@@ -10758,7 +10758,7 @@
     {
       "id": "toothpaste",
       "name": "Toothpaste",
-      "description": "A squeezed tube of gritty toothpaste.",
+      "description": "Commissary toothpaste. Gritty as sand.",
       "icon": "tube",
       "examine": [
         {
@@ -10778,7 +10778,7 @@
     {
       "id": "cleaned_radio",
       "name": "Cleaned Radio",
-      "description": "The radio, contacts scrubbed clean.",
+      "description": "Shoes's radio. Clean contacts, one tab still missing.",
       "icon": "box",
       "examine": [
         {
@@ -10798,7 +10798,7 @@
     {
       "id": "fixed_radio",
       "name": "Fixed Radio",
-      "description": "Shoes's radio, working.",
+      "description": "Shoes's radio, playing. Keep it low.",
       "icon": "antenna",
       "examine": [
         {
@@ -10818,7 +10818,7 @@
     {
       "id": "stamp_book",
       "name": "Book of Stamps",
-      "description": "Twenty postage stamps. Prison money.",
+      "description": "Twenty stamps. In here, that's cash.",
       "icon": "card",
       "examine": [
         {
@@ -10838,7 +10838,7 @@
     {
       "id": "steel_mirror",
       "name": "Steel Mirror",
-      "description": "A small polished-steel mirror.",
+      "description": "A steel mirror the size of a paperback.",
       "icon": "mirror",
       "examine": [
         {
@@ -10858,7 +10858,7 @@
     {
       "id": "soap_bar",
       "name": "Soap",
-      "description": "A fresh bar of white soap.",
+      "description": "A new bar of white soap. Soft enough to shape.",
       "icon": "box",
       "examine": [
         {
@@ -10878,7 +10878,7 @@
     {
       "id": "hair_clump",
       "name": "Hair",
-      "description": "A clump of dark hair from the shower drain.",
+      "description": "Shower-drain hair. I don't think about whose.",
       "icon": "tendril",
       "examine": [
         {
@@ -10898,7 +10898,7 @@
     {
       "id": "toilet_paper",
       "name": "Toilet Paper",
-      "description": "A roll of gray toilet paper.",
+      "description": "One gray roll. Two-ply would be a miracle.",
       "icon": "scroll",
       "examine": [
         {
@@ -10918,7 +10918,7 @@
     {
       "id": "wet_paper",
       "name": "Wet Paper",
-      "description": "A gray sludge of soaked toilet paper.",
+      "description": "Soaked toilet paper. Gray mush, ready to shape.",
       "icon": "flask",
       "examine": [
         {
@@ -10938,7 +10938,7 @@
     {
       "id": "blank_head",
       "name": "Blank Head",
-      "description": "A pale papier-mâché head.",
+      "description": "A bald soap-and-paper head. It needs hair.",
       "icon": "crystal",
       "examine": [
         {
@@ -10958,7 +10958,7 @@
     {
       "id": "dummy_head",
       "name": "Dummy Head",
-      "description": "A papier-mâché head with real hair.",
+      "description": "Me, from the neck up. In the dark, anyway.",
       "icon": "badge",
       "examine": [
         {
@@ -10978,7 +10978,7 @@
     {
       "id": "sheet_strip",
       "name": "Sheet Strip",
-      "description": "A long strip of white sheet.",
+      "description": "A strip torn off my sheet.",
       "icon": "rope",
       "examine": [
         {
@@ -10998,7 +10998,7 @@
     {
       "id": "hacksaw_blade",
       "name": "Hacksaw Blades",
-      "description": "Two fine-toothed hacksaw blades.",
+      "description": "Two hacksaw blades, no handle. Mind the teeth.",
       "icon": "knife",
       "examine": [
         {
@@ -11018,7 +11018,7 @@
     {
       "id": "wrapped_blade",
       "name": "Wrapped Blade",
-      "description": "Two hacksaw blades, one with a sheet-strip grip.",
+      "description": "A blade with a sheet grip. The spare rides in the wrap.",
       "icon": "weapon",
       "examine": [
         {
@@ -11038,7 +11038,7 @@
     {
       "id": "penlight",
       "name": "Penlight",
-      "description": "A tiny flashlight.",
+      "description": "The penlight from the drop. A dime of light.",
       "icon": "flashlight",
       "examine": [
         {
@@ -11120,7 +11120,7 @@
     {
       "id": "steel_spoon",
       "name": "Steel Spoon",
-      "description": "A real steel spoon from the chow hall.",
+      "description": "Chow-hall steel. The detector would love it.",
       "icon": "knife",
       "examine": [
         {
@@ -11140,7 +11140,7 @@
     {
       "id": "pie_tin",
       "name": "Pie Tin",
-      "description": "A shiny aluminum pie tin.",
+      "description": "An aluminum pie tin, polished bright. Metal, though.",
       "icon": "mirror",
       "examine": [
         {
@@ -11160,7 +11160,7 @@
     {
       "id": "ruiz_marker",
       "name": "Dunleavy's Marker",
-      "description": "A page torn from Ruiz's notebook.",
+      "description": "Ruiz's page: Dunleavy's debt, marked PAID.",
       "icon": "note",
       "examine": [
         {
@@ -11180,7 +11180,7 @@
     {
       "id": "white_king",
       "name": "White King",
-      "description": "The white king from Preacher's bread chess set.",
+      "description": "Preacher's white king, made of bread.",
       "icon": "gem",
       "examine": [
         {
@@ -11199,7 +11199,7 @@
     {
       "id": "tunnel_map",
       "name": "Tunnel Map",
-      "description": "A hand-drawn map of the steam tunnels.",
+      "description": "Birdie's map of the steam tunnels.",
       "icon": "map",
       "examine": [
         {
