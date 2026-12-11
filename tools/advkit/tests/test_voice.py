@@ -413,6 +413,17 @@ def test_report_epilogue_part_voice():
     assert v.payoff({"objects": [{"interactions": [{"then": [card]}]}]}) == []
 
 
+def test_report_voice_parts():
+    """game_over voice_parts: the reason and each part are lines of their own, each read by its own take."""
+    from advkit import voice as v
+    card = {"type": "game_over", "result": "win", "reason": "I walked out.", "voice": "audio/voice/out.mp3",
+            "voice_parts": True, "epilogue": [{"when": [], "text": "Abel won.", "voice": "audio/voice/abel.mp3"},
+                                              {"text": "Shoes played on."}]}
+    r = v.report({"objects": [{"interactions": [{"then": [card]}]}]},
+                 {"I walked out.": "audio/voice/out.mp3", "Abel won.": "audio/voice/abel.mp3"})
+    assert r["unused"] == [] and r["reworded"] == [] and r["voiced"] == 2 and r["unvoiced"] == 1
+
+
 def test_chain_keeps_a_random_line_in_its_turn():
     """The tier news (Blackmarsh, Dec 10 2026): a spoken choice, then a conditional answer whose else is a
     random_message. The random line is words, not a deed: it waits in the answer's beat instead of being said ahead of

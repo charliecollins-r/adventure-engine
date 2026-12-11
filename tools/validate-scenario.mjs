@@ -641,6 +641,13 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       else if (x.type === 'game_over') {
         // a card voiced through its parts (no voice of its own, a part with one: the engine plays the first shown part's)
         // is not a reason waiting for its take
+        // voice_parts: the reason's take reads the reason alone, each part's take reads its part alone
+        if (x.voice_parts) {
+          line(x.reason, x.voice, c);
+          for (const p of x.epilogue || []) if (p) line(p.text, p.voice, `${c} epilogue part`);
+          for (const [k, v] of Object.entries(x)) if (k !== 'epilogue') walk(v, c);
+          return;
+        }
         const viaParts = !x.voice && (x.epilogue || []).some((p) => p && p.voice);
         if (!viaParts) line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
         // a part's own voice reads the reason with that part (the card's voice when the game_over has none)

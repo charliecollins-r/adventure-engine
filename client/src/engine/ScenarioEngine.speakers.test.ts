@@ -96,6 +96,20 @@ describe('game_over.epilogue', () => {
     e.runEffects([card('whole.mp3') as never]);
     expect(e.getGameOverResult()?.voice).toBe('whole.mp3');   // the game_over's own voice wins
   });
+  it('voice_parts: the reason, then each shown part, in turn', () => {
+    const card = { type: 'game_over', result: 'win', reason: 'I walked out.', voice: 'reason.mp3', voice_parts: true, epilogue: [
+      { when: [{ type: 'flag_is', flag: 'abel' }], text: 'Abel won.', voice: 'abel.mp3' },
+      { text: 'Shoes played on.' }, { text: 'The marsh kept quiet.', voice: 'marsh.mp3' }] };
+    let e = make();
+    e.runEffects([card as never]);
+    expect(e.getGameOverResult()).toMatchObject({ voice: 'reason.mp3', voicesAfter: ['marsh.mp3'] });
+    e = make();
+    e.runEffects([{ type: 'set_flag', flag: 'abel', value: 'true' }, card as never]);
+    expect(e.getGameOverResult()).toMatchObject({ voice: 'reason.mp3', voicesAfter: ['abel.mp3', 'marsh.mp3'] });
+    e = make();
+    e.runEffects([{ ...card, voice: undefined, epilogue: [{ text: 'Shoes played on.' }] } as never]);
+    expect(e.getGameOverResult()?.voice).toBeUndefined();   // no part with a voice: no clip, never another part's
+  });
 });
 
 describe('character.talk_facing', () => {

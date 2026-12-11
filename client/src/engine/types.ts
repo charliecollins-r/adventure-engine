@@ -885,6 +885,10 @@ export interface Effect {
    *  card's voice when that part shows and the game_over has no `voice` of its own: a take that reads the reason with
    *  this part (the first shown part with one wins), so each variant of an ending can have its own recording. */
   epilogue?: { when?: Condition[]; text: string; voice?: string }[];
+  /** game_over: say the card in turn instead of as one take: the game_over's own `voice` reads `reason` alone, then
+   *  each shown epilogue part's `voice` reads that part alone, one after another (a part with no voice is read on
+   *  screen only). Each variant of an ending then needs no joined recording. Default false. */
+  voice_parts?: boolean;
   seconds?: number;
   effects?: Effect[];
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
@@ -1749,6 +1753,8 @@ export interface GameOverResult {
   sound?: string;
   /** The end screen's line said out loud (game_over effect `voice`); the player plays it when the end screen appears. */
   voice?: string;
+  /** game_over `voice_parts`: the clips said after `voice`, one after another (each shown epilogue part's own voice). */
+  voicesAfter?: string[];
   /** The ending's picture (game_over effect `image`), scenario-relative: framed on a win's card, the backdrop of a death. */
   image?: string;
   /** How `image` fills the screen: "cover" (default) or "contain". */

@@ -2231,8 +2231,16 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     if (!endCardUp) { if (!endSig) endVoiceSaid.current = ''; return; }
     if (endVoiceSaid.current === endSig) return;
     endVoiceSaid.current = endSig;
-    if (gameOverResult?.voice) playSound(gameOverResult.voice);
-  }, [endCardUp, endSig, gameOverResult?.voice, playSound]);
+    // game_over voice_parts: the card is said part by part, each clip after the last has ended (gone with the card)
+    const clips = [gameOverResult?.voice, ...(gameOverResult?.voicesAfter ?? [])].filter((v): v is string => !!v);
+    const sig = endSig;
+    const say = (i: number) => {
+      if (i >= clips.length || endVoiceSaid.current !== sig) return;
+      const a = playSound(clips[i]);
+      if (a && i + 1 < clips.length) a.addEventListener('ended', () => window.setTimeout(() => say(i + 1), 250), { once: true });
+    };
+    say(0);
+  }, [endCardUp, endSig, gameOverResult?.voice, gameOverResult?.voicesAfter, playSound]);
   // The end of the game has its own sound (setting.sounds.death / win), and the music fades out under it.
   const endKey = gameOverResult ? (gameOverResult.won ? (endCardUp ? 'win' : null) : 'death') : null;
   const prevEndKey = useRef<string | null>(null);

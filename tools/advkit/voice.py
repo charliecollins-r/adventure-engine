@@ -651,6 +651,15 @@ def _lines(node, out):
             for i, m in enumerate(node["messages"]):
                 out.append(("text", "voice", {"text": m, "voice": vs[i] if i < len(vs) else None}))
         elif node.get("type") == "game_over" and isinstance(node.get("reason"), str):
+            if node.get("voice_parts"):   # said in turn: the reason alone, then each part alone (its own line)
+                out.append(("reason", "voice", node))
+                for p in node.get("epilogue") or []:
+                    if isinstance(p, dict) and isinstance(p.get("text"), str):
+                        out.append(("text", "voice", p))
+                for k, v in node.items():
+                    if k != "epilogue":
+                        _lines(v, out)
+                return out
             parts = [p for p in node.get("epilogue") or [] if isinstance(p, dict) and p.get("voice")]
             if node.get("voice") or not parts:
                 out.append(("reason", "voice", node))
@@ -701,7 +710,8 @@ def report(scenario, voices):
             voiced += 1
             used.add(clip)
             # an epilogue card (game_over.epilogue): the clip may read the reason and one of its parts
-            alts = [f"{text} {p.get('text', '')}" for p in n.get("epilogue", [])] if n.get("type") == "game_over" else []
+            alts = [f"{text} {p.get('text', '')}" for p in n.get("epilogue", [])] \
+                if n.get("type") == "game_over" and not n.get("voice_parts") else []
             if clip in by_clip and not any(t in by_clip[clip] or _head_of(t, by_clip[clip]) for t in [text] + alts):
                 reworded.append({"text": text, "voice": clip, "recorded": by_clip[clip][0]})
         else:
