@@ -1220,6 +1220,24 @@ test('item blurbs: a description that repeats its name or is a tag; item_blurbs 
   assert.deepEqual(check(sc), []);
 });
 
+test('presence: a line that sees a person whose sprite is not in the room or may be hidden (opt-in)', async () => {
+  const { find } = await import('../lint/presence.mjs');
+  const look = (text, when = []) => ({ verb: 'look', when, then: [{ type: 'message', text }] });
+  const s = {
+    metadata: { lint: { presence: { Kroll: ['kroll'], Preacher: [] } } },
+    views: [{ id: 'cell', objects: ['door', 'kroll', 'legs'] }, { id: 'yard', objects: ['fence'] }],
+    objects: [
+      { id: 'door', interactions: [look('Kroll, tapping his baton. Preacher, humming.'), look('Kroll stands there.', [{ type: 'object_visible', object: 'kroll' }])] },
+      { id: 'kroll', visible_when: [{ type: 'flag_is', flag: 'day' }], interactions: [look('Kroll, scowling.')] },
+      { id: 'legs', visible_with: 'kroll', interactions: [look('Kroll, shifting his weight.')] },
+      { id: 'fence', interactions: [look('Kroll would love this. Kroll, pacing the wire.')] },
+    ],
+  };
+  assert.deepEqual(find(s).map((f) => [f.object, f.why.split(' (')[0]]), [['door', 'may be hidden'], ['fence', 'not in this room']]);
+  s.metadata.lint = {};
+  assert.deepEqual(find(s), []);
+});
+
 test('read-foley: a voiced narration line that only names the sound beside it', async () => {
   const { check } = await import('../lint/read-foley.mjs');
   const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });
