@@ -16,6 +16,10 @@
   audio/sfx/paw_pats.mp3       Biscuit's soft paws trotting after Tilly on the walk-out
   audio/sfx/stair_creak.mp3    the old attic stairs creaking under Tilly as she goes up through the round door
   audio/sfx/kettle.mp3         Grandpa's kettle whistling downstairs, once, about a minute in (the ambient text's promise)
+  audio/sfx/crack_echo.mp3     the floor crack answering her "Hello down there!" (round 17: the tail of her own shout,
+                               from audio/voice/floor_crack_3.mp3, dulled and repeated down the gap)
+  audio/sfx/cat_snore.mp3      Biscuit's tiny snore, the "whisper" Tilly hears from Mr. Buttons (round 17)
+  audio/sfx/giggle.mp3         a little three-note twinkle as a secret giggle is found (round 17)
   audio/steps/wood_step_1..6.mp3  her footsteps on the bare floorboards (about -24 LUFS while they play)
 Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
 import os, sys
@@ -154,3 +158,26 @@ for name, f in (('pink', 698.46), ('teal', 987.77)):
 # last, with its own seed, so every effect above keeps its exact noise
 rng = np.random.default_rng(15)
 out(place(1.2, [(0.05, creak(0.5, 190, 140)), (0.62, creak(0.45, 150, 190) * 0.8)]), 'rocker_nod')
+
+# Round 17 (the panel: "the echo has no echo", "Biscuit snoring with no snore", the giggles found unmarked); made
+# last, with their own seed, so every effect above keeps its exact noise.
+rng = np.random.default_rng(17)
+# the crack's echo: the end of her shout ("...there!", 0.62-1.08 s into floor_crack_3) down the dark gap: dulled,
+# thinner each time, three repeats; it starts as her shout ends, under her own "...Hello down there"
+shout = sfx.load('audio/voice/floor_crack_3.mp3', 0.62, 1.08)
+shout *= np.clip((len(shout) / SR - t(len(shout) / SR)) / 0.12, 0, 1)    # no click at the cut
+dull = band(shout, 300, 1700)
+out(place(1.6, [(0.0, dull * 0.8), (0.32, dull * 0.45), (0.64, dull * 0.22), (0.96, dull * 0.1)]), 'crack_echo', lufs=-22)
+
+# a cat's snore: two slow breaths, a soft rattle on the in-breath and a whistly sigh out
+def snore(secs=1.1):
+    tt = t(secs)
+    rattle = band(rng.standard_normal(len(tt)), 90, 700) * (0.55 + 0.45 * np.sin(2 * np.pi * 31 * tt)) ** 2
+    sigh = band(rng.standard_normal(len(tt)), 900, 2600) * 0.25
+    env_in = np.sin(np.pi * np.clip(tt / 0.6, 0, 1)) ** 1.5 * (tt < 0.6)
+    env_out = np.sin(np.pi * np.clip((tt - 0.6) / 0.5, 0, 1)) ** 2 * (tt >= 0.6)
+    return rattle * env_in + sigh * env_out
+out(place(2.6, [(0.05, snore()), (1.35, snore() * 0.8)]), 'cat_snore', lufs=-22)
+
+# a secret giggle found: three quick high bell notes, up and back, softer than the scoring sparkle
+out(place(0.9, [(0.0, bell(2349) * 0.7), (0.08, bell(3136) * 0.8), (0.16, bell(2637) * 0.6)]), 'giggle', lufs=-22)

@@ -17,8 +17,8 @@ def _points(*ids):
 # the points on the way, milestone by milestone (the SCORE ids in build_scenario.py)
 _MET = (("bail", 1), ("met_preacher", 1))
 _KITE = _MET + (("line", 2), ("kite_read", 2))
-_PLAN = _KITE + (("reply_read", 1),)
-_NIGHT = _PLAN + (("debt", 2), ("mirror", 2))
+_PLAN = _KITE                                   # the answer comes back with the plan; reading it scores later
+_NIGHT = _PLAN + (("reply_read", 1), ("debt", 2), ("mirror", 2), ("dummy", 3))   # the dummy is made (its reveal)
 _DROP = _NIGHT + (("bribe", 3), ("shakedown", 1))
 
 PASSWORDS = [

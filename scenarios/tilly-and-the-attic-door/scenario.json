@@ -35,8 +35,8 @@
         "label": "attic, one round door"
       },
       {
-        "n": "177",
-        "label": "lines voiced (of 181)"
+        "n": "178",
+        "label": "lines voiced (of 183)"
       },
       {
         "n": "2",
@@ -115,7 +115,7 @@
         "The {object} is a very good listener. A very quiet one."
       ],
       "move": [
-        "I can't walk through the {object}, silly! The way out is the round door.",
+        "I can't walk through that, silly! The way out is the round door.",
         "That's not a door. The door is the round one!"
       ],
       "use_item": [
@@ -186,6 +186,7 @@
     },
     "simple_verbs": true,
     "verb_nudge": false,
+    "passwords_banner": false,
     "passwords": [
       {
         "id": "key",
@@ -759,6 +760,52 @@
           }
         ]
       },
+      "particles": [
+        {
+          "kind": "drift",
+          "region": {
+            "x": 330,
+            "y": 60,
+            "width": 240,
+            "height": 230
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 5,
+          "sway": 6,
+          "period": [8, 14],
+          "size": [1.2, 2.2],
+          "color": [
+            255,
+            214,
+            150
+          ],
+          "opacity": 0.3
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 770,
+            "y": 90,
+            "width": 160,
+            "height": 200
+          },
+          "count": 4,
+          "angle": 100,
+          "spread": 30,
+          "speed": 4,
+          "sway": 4,
+          "period": [9, 15],
+          "size": [1, 1.8],
+          "color": [
+            200,
+            215,
+            255
+          ],
+          "opacity": 0.22
+        }
+      ],
       "character": {
         "x": 488,
         "y": 640,
@@ -1270,17 +1317,6 @@
                     {
                       "when": [
                         {
-                          "type": "flag_not",
-                          "flag": "drawing_turned",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
-                      "voice": "audio/voice/win_note.mp3"
-                    },
-                    {
-                      "when": [
-                        {
                           "type": "flag_is",
                           "flag": "raisin_eaten",
                           "value": "true"
@@ -1296,7 +1332,18 @@
                           "value": "true"
                         }
                       ],
-                      "text": "Biscuit gets her own chair."
+                      "text": "She gets her own chair, right next to mine."
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "drawing_turned",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+                      "voice": "audio/voice/win_note.mp3"
                     }
                   ]
                 }
@@ -1384,17 +1431,6 @@
                     {
                       "when": [
                         {
-                          "type": "flag_not",
-                          "flag": "drawing_turned",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
-                      "voice": "audio/voice/win_note.mp3"
-                    },
-                    {
-                      "when": [
-                        {
                           "type": "flag_is",
                           "flag": "raisin_eaten",
                           "value": "true"
@@ -1410,7 +1446,18 @@
                           "value": "true"
                         }
                       ],
-                      "text": "Biscuit gets her own chair."
+                      "text": "She gets her own chair, right next to mine."
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "drawing_turned",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+                      "voice": "audio/voice/win_note.mp3"
                     }
                   ]
                 }
@@ -1780,6 +1827,10 @@
                   "id": "giggle_soldiers",
                   "points": 1,
                   "bonus": true
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/giggle.mp3"
                 }
               ]
             }
@@ -2022,6 +2073,10 @@
                   "id": "giggle_ride",
                   "points": 1,
                   "bonus": true
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/giggle.mp3"
                 }
               ]
             }
@@ -2242,6 +2297,10 @@
                           "id": "giggle_raisin",
                           "points": 1,
                           "bonus": true
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/giggle.mp3"
                         }
                       ]
                     }
@@ -2306,9 +2365,28 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Hello down there!\" ...Hello down there, says the echo.",
-              "voice": "audio/voice/floor_crack_3.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"Hello down there!\" ...Hello down there, says the echo.",
+                      "voice": "audio/voice/floor_crack_3.mp3"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 1.1,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/crack_echo.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -2601,12 +2679,29 @@
         },
         {
           "verb": "talk",
-          "when": [],
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "\"Open sesame!\" Hmm. That only works in stories.",
               "voice": "audio/voice/b5_toy_chest_talk.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Thank you, Grandpa!\"",
+              "voice": "audio/voice/drawing_thanks.mp3"
             }
           ]
         },
@@ -2830,6 +2925,10 @@
                           "id": "giggle_pet",
                           "points": 1,
                           "bonus": true
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/giggle.mp3"
                         }
                       ]
                     }
@@ -2995,6 +3094,10 @@
                   "id": "giggle_biscuit_drawing",
                   "points": 1,
                   "bonus": true
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/giggle.mp3"
                 }
               ]
             }
@@ -3219,6 +3322,10 @@
                   "id": "giggle_chair",
                   "points": 1,
                   "bonus": true
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/giggle.mp3"
                 }
               ]
             }
@@ -3878,9 +3985,28 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "He whispered something! ...No, that was Biscuit snoring.",
-              "voice": "audio/voice/teddy_whisper.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/cat_snore.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.2,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "He whispered something! ...No, that was Biscuit snoring.",
+                      "voice": "audio/voice/teddy_whisper.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -4324,7 +4450,8 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 0.19,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -4364,7 +4491,8 @@
         "loop": false,
         "frame_sounds": {
           "3": "audio/sfx/mrrp.mp3"
-        }
+        },
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -4608,7 +4736,8 @@
         "loop": false,
         "frame_sounds": {
           "3": "audio/sfx/paw_pats.mp3"
-        }
+        },
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -4638,7 +4767,8 @@
         "frame_rate": 8,
         "scale": 0.5,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -4668,7 +4798,8 @@
         "frame_rate": 8,
         "scale": 0.5,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
       },
       "initial_state": "default",
       "initially_visible": false

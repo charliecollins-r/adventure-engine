@@ -116,6 +116,19 @@ class RoomAsPlayed(unittest.TestCase):
             # no walk area: view order, so "front" still comes after the prop
             self.assertEqual(tuple(np.asarray(img)[560, x0 + 40]), (0, 0, 255))
 
+    def test_view_foreground_over_the_sprites_behind_it(self):
+        # the painting (grey) inside the polygon is drawn again over sprites whose feet are above its baseline,
+        # as the game draws view.foreground: Blackmarsh's sneeze-guard rail over Shoes behind the counter
+        with tempfile.TemporaryDirectory() as d:
+            s = scenario(d)
+            band = [[400, 320], [560, 320], [560, 360], [400, 360]]          # across the prop (480, 400), cover y 480-540
+            px = lambda fg: tuple(np.asarray(cover.room_as_played(dict(s, views=[dict(s["views"][0], foreground=fg)]), "room", root=d))[510, 925])   # the prop, clear of the "front" sprite
+            self.assertEqual(px([]), (255, 0, 0))                                          # no foreground: the prop
+            self.assertEqual(px([{"polygon": band, "baseline": 450}]), (40, 40, 40))       # the prop stands behind it
+            self.assertEqual(px([{"polygon": band, "baseline": 380}]), (255, 0, 0))        # the prop stands in front
+            self.assertEqual(px([{"polygon": band}]), (40, 40, 40))                        # no baseline: over everything
+            self.assertEqual(px([{"polygon": band, "when": [{"type": "flag_is", "flag": "lid", "value": "open"}]}]), (255, 0, 0))
+
     def test_css_filter(self):
         px = np.array([[[200, 100, 50]]], dtype=np.uint8)
         self.assertEqual(tuple(cover._css_filter(px, "brightness(0.5)")[0, 0]), (100, 50, 25))

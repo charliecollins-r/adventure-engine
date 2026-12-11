@@ -640,7 +640,7 @@ def _messages(node, out, types=("message",)):
 # ── what is voiced, and what lost its voice ───────────────────────────────────────────────────────────────────────
 def _lines(node, out):
     """(text field, voice field, owner dict) for every spoken line: messages, random_message lines, dialogue prompts,
-    hints (text and nudge), end screens, patrol warnings (warn_message, warn_voice)."""
+    hints (text and nudge), end screens, patrol warnings (warn_message, warn_voice), setting.item_tip."""
     if isinstance(node, dict):
         if node.get("type") == "message" and isinstance(node.get("text"), str):
             out.append(("text", "voice", node))
@@ -676,8 +676,15 @@ def _lines(node, out):
             out.append(("text", "voice", node))
             if isinstance(node.get("nudge"), str):
                 out.append(("nudge", "nudge_voice", node))
-        for v in node.values():
-            _lines(v, out)
+        # setting.item_tip: a line the player reads (voiced only in its object form, {text, voice})
+        tip = node.get("item_tip")
+        if isinstance(tip, str):
+            out.append(("text", "voice", {"text": tip}))
+        elif isinstance(tip, dict) and isinstance(tip.get("text"), str):
+            out.append(("text", "voice", tip))
+        for k, v in node.items():
+            if k != "item_tip":
+                _lines(v, out)
     elif isinstance(node, list):
         for v in node:
             _lines(v, out)
@@ -934,9 +941,9 @@ def print_report(r, log=print):
 
 
 def main(argv):
-    if len(argv) < 2:
+    if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__)
-        return 2
+        return 0 if len(argv) >= 2 else 2
     if argv[1] in ("--report", "--write-map"):
         rest = [a for a in argv[2:] if not a.startswith("--")]
         opt = lambda name: argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else None

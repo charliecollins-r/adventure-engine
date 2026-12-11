@@ -292,6 +292,7 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
         _composite_clipped(canvas, bg, (W - bw) // 2, (H - bh) // 2)
     if lighting:
         _lights(canvas, _lighting_now(view, st), t, zoom)
+    painting = canvas.copy()                              # the lit painting, before sprites: view.foreground cuts from it
     room_filter = view.get("sprite_filter")
     objs = {o["id"]: o for o in scenario.get("objects", [])}
     layered = bool(view.get("walk_area") and view.get("character") and scenario.get("character"))
@@ -367,6 +368,21 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
                         sh.get("height", 6) * depth, sh.get("opacity", 0.6) * _rgba_alpha(sh.get("color")), zoom)
             put(fig, at[0], at[1], k, flip, room_filter)
         draws.append((z, 10 ** 6, draw_hero))
+
+    # view.foreground: the painting's own pixels inside each polygon drawn again over the sprites (GameView.tsx):
+    # with a baseline it sorts like a sprite standing there, without one it is over the hero too but under
+    # layer "front" objects
+    for j, fg in enumerate(view.get("foreground") or []):
+        if not _truthy_conditions(fg.get("when"), st) or len(fg.get("polygon") or []) < 3:
+            continue
+        base = fg.get("baseline")
+        z = (_depth_z(base) if base is not None else OBJ_FRONT_Z - 1) if layered else 6
+
+        def draw_fg(fg=fg):
+            mask = Image.new("L", canvas.size, 0)
+            ImageDraw.Draw(mask).polygon([(x * zoom, y * 0.75 * zoom) for x, y in fg["polygon"]], fill=255)
+            canvas.paste(painting, (0, 0), mask)
+        draws.append((z, 2 * 10 ** 6 + j, draw_fg))
 
     for _, _, fn in sorted(draws, key=lambda d: (d[0], d[1])):
         fn()

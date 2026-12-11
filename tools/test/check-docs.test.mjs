@@ -1,7 +1,7 @@
 // The guides carry no retired facts (tools/check-docs.mjs): a fact someone retired must not come back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift } from '../check-docs.mjs';
+import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift, promptSectionsDrift } from '../check-docs.mjs';
 
 test('the retired-facts patterns catch what they retire', () => {
   const samples = ['S.pixelate(rgb, low=(384, 216), out=(1920, 1080))', 'each room at 384x216 game pixels', 'run the five review personas',
@@ -54,4 +54,11 @@ test('the clone URL on the Build page and in the README is the repository packag
   };
   assert.deepEqual(repoDrift({ pkg, texts }), ["ScenarioLoader.tsx: github.com/owner/old-name, but client/package.json's repository is github.com/owner/adventure-engine"]);
   assert.match(repoDrift({ pkg: {}, texts })[0], /no "repository"/);
+});
+
+test('a guide section the Build page prompt names must be a heading in the agent guide', () => {
+  assert.deepEqual(promptSectionsDrift(), []);
+  const loader = 'const AGENT_PROMPT = `read the Ground Rules and "The Art List"`;';
+  assert.deepEqual(promptSectionsDrift({ loader, skill: '## Ground Rules (read these first)\n## The Art List\n' }), []);
+  assert.match(promptSectionsDrift({ loader, skill: '## Ground Rules\n' })[0], /"The Art List"/);
 });

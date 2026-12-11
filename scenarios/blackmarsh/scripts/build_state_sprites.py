@@ -30,13 +30,18 @@ EDITS = {
 }
 # Keep only the pixels that changed (transparent elsewhere), and ignore anything Gemini painted in
 # these raw boxes outside the mask (the gate edit added a floor drain at the bottom left).
-CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)], 'grille_open': []}
+CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)], 'grille_open': [],
+                # the dummy: only the blanket, lump and hair, so the room's own light shows round it (round 17: the
+                # opaque patch showed as a box under Kroll's torch)
+                'dummy_in_bunk': []}
+DILATE = {'dummy_in_bunk': 1}
+ONE_PIECE = {'dummy_in_bunk'}   # one game pixel round the changed area: the edit's own outline
 # ...but whole above this game-pixel row: the grille's hole and its frame are kept as painted (only the floor in front,
 # which Gemini re-toned a shade lighter and showed as a box at night, is cut down to the rubble)
 WHOLE_ABOVE = {'grille_open': 197}
 # ...and without the specks: Gemini re-tones single cells all around an edit, and each one that crosses the threshold
 # would show as a dark dot over the room. Pieces of the change smaller than this many cells are dropped.
-MIN_PIECE = {'gate_open': 12}
+MIN_PIECE = {'gate_open': 12, 'dummy_in_bunk': 6}
 
 _grids = {}
 def on_room_grid(room, rgb):
@@ -76,10 +81,18 @@ for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
         if name in WHOLE_ABOVE:
             changed = ndimage.binary_dilation(changed, iterations=1)      # the rubble's dark outlines
             changed[:WHOLE_ABOVE[name]] = True
+        if name in DILATE:
+            changed = ndimage.binary_dilation(changed, iterations=DILATE[name])
         if name in MIN_PIECE:
             lab, k = ndimage.label(changed, np.ones((3, 3)))
             size = ndimage.sum(changed, lab, range(1, k + 1))
             changed = np.isin(lab, 1 + np.flatnonzero(size >= MIN_PIECE[name]))
+        if name in ONE_PIECE:                    # the largest piece in the crop, holes filled: no specks of lit room inside it
+            inside = np.zeros_like(changed); inside[gy0:gy1, gx0:gx1] = True; changed = changed & inside
+            lab, k = ndimage.label(changed, np.ones((3, 3)))
+            if k:
+                size = ndimage.sum(changed, lab, range(1, k + 1))
+                changed = ndimage.binary_fill_holes(lab == 1 + int(np.argmax(size)))
         alpha = changed * 255
     crop = np.dstack([e, alpha])[gy0:gy1, gx0:gx1].astype(np.uint8)
     img = Image.fromarray(np.repeat(np.repeat(crop, 4, 0), 4, 1), 'RGBA')

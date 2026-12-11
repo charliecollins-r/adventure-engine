@@ -188,7 +188,7 @@ in his voice and the decoded kites stay as they are.
 ## Proof
 
 - `node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json --showcase`: 0 errors. Its warnings are accepted
-  by class and count in `metadata.lint.accept` (Tank's portrait, and three voiced British spellings waiting for the
+  by class and count in `metadata.lint.accept` (Tank's portrait, and five voiced British spellings waiting for the
   next voice batch). The CO is a voice past the detector (`metadata.lint.no_portrait`).
 - The whole game is too big for one soft-lock search, so it is proven in milestones from the `setting.dev_skip`
   shortcuts, in one command: `python3 scripts/make.py prove` (`softlock-search.mjs --milestones`). Each segment runs

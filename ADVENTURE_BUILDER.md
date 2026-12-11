@@ -830,7 +830,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `advance_phase` | `phase` | Jump to a named game phase |
 | `start_hiding` | `object`, `at`, `steps`, `then` (optional) | Player enters hiding; `object` is a pose shown in his place until he gets up (the pose object's `exit_steps` show him getting up before a walk), `at` where he gets up; `steps` (as `play_pose`'s) show him getting in, `then` runs once he is in the pose, only if he is still hiding |
 | `stop_hiding` | — | Player leaves hiding |
-| `play_pose` | `object` + `seconds`, or `steps`; `also`, `instead_of`, `hide_player`, `then` | Play a pose in the hero's place: a hidden `pass_through` sprite (sitting, riding, kneeling) shows while he hides, then it goes, he is back and `then` runs. `steps: [{object, seconds}, ...]` plays several in turn (climb up, sit, climb down); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and come back after (the sleeping cat while her peek plays); a step's `sound` plays as that step shows; `hide_player: false` plays someone else's sheets in turn (a cat trotting off). One effect instead of a `start_hiding`/`show_object`/`delay_then` chain. Tilly's ride, tug, chair, fishing, raisin and Biscuit's trot |
+| `play_pose` | `object` + `seconds`, or `steps`; `also`, `instead_of`, `hide_player`, `then` | Play a pose in the hero's place: a hidden `pass_through` sprite (sitting, riding, kneeling) shows while he hides, then it goes, he is back and `then` runs. `steps: [{object, seconds}, ...]` plays several in turn (climb up, sit, climb down); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and come back after (the sleeping cat while her peek plays); a step's `sound` plays as that step shows, and its `effects` run then (or `at_frame` frames into it: the magnet leaves the shelf as her hand closes); `hide_player: false` plays someone else's sheets in turn (a cat trotting off). One effect instead of a `start_hiding`/`show_object`/`delay_then` chain. Tilly's ride, tug, chair, fishing, raisin and Biscuit's trot |
 
 ### Visual & Animation Effects
 
@@ -1503,6 +1503,8 @@ A thing can have its own too: an object's `fallbacks` (verb lists only) win over
 
 A line with `{item}` is used only when an item is in hand; a Look with nothing written still says the thing's `description`. Give every person in your game one: `validate-scenario.mjs --showcase` (its item coverage) warns on a person (a thing whose Talk opens a dialogue or speaks with someone else's `speaker`; `metadata.lint.people` adds more) who answers under half the items tried on him with anything but the generic line.
 
+A catch-all line can be voiced: write `{"text": "Nope, that stays put.", "voice": "audio/voice/fb_hand_1.mp3"}` in place of the string. In a fully voiced game these are the clicks a player makes most, so record them too (with the words written out: a take can't say a filled-in `{object}`). `voice.py --report` counts them.
+
 A view can have its own `fallbacks` (the same shape as the scenario's), which win over the scenario's in that room. Its `self` lines also answer a click on the hero during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
 
 ### Poses and Staging
@@ -1729,6 +1731,15 @@ node tools/playthrough/tour.cjs my-scenario /tmp/my/tour
 ```
 
 See [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts) and `tools/playthrough/README.md`.
+
+**Checks you switch on in `metadata.lint`.** Some of the validator's checks need to know your game, so you turn them on:
+`locale` (`"en-US"` or `"en-GB"`: every word spelt one way), `reveals` (a name the hero can't know before a flag),
+`presence` (a person's name and the objects that draw them: a line that sees them while they're off screen warns),
+`characters` (what a character is not: `forbid: ["four-armed"]`), `item_affinity` (an item and the things that should
+answer it) and `picture_facts` (what the words say each clue picture shows: `{"balloon_drawing": ["a round door",
+"balloons red, yellow, blue, green, left to right"]}`). With `--showcase`, `picture_facts` crops each picture beside
+its facts into `playthrough-out/picture-facts/<id>/index.md`, a page you check by eye, so a clue line never promises
+what the painting doesn't show. Full list: SCENARIO_SCHEMA → metadata → `lint`.
 
 ### In-Game Dev Panel (`?dev`)
 

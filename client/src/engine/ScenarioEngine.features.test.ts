@@ -154,6 +154,46 @@ describe('setting.fallbacks.combine', () => {
     e.runEffects([{ type: 'add_item', item: 'cup' }, { type: 'add_item', item: 'sock' }] as never);
     expect(e.combineItems('cup', 'sock').messages).toEqual(["Those items can't be combined."]);
   });
+  it('puts the line on screen, and plays a voiced entry', () => {
+    const e = make3({ combine: [{ text: 'Not those two.', voice: 'audio/voice/no_combine.mp3' }] });
+    e.runEffects([{ type: 'add_item', item: 'cup' }, { type: 'add_item', item: 'sock' }] as never);
+    e.clearPendingSounds();
+    e.combineItems('cup', 'sock');
+    expect(e.getMessages()).toEqual(['Not those two.']);
+    expect(e.getPendingSounds()).toEqual(['audio/voice/no_combine.mp3']);
+  });
+});
+
+describe('voiced fallback entries ({text, voice})', () => {
+  const make = (fallbacks: object) => new ScenarioEngine({
+    schema_version: '1.0', metadata: { id: 'vf', title: 'VF' }, setting: { initial_view: 'a', fallbacks },
+    flags: {}, items: [],
+    objects: [{ id: 'box', name: 'Box', description: 'A box.', position: { x: 0, y: 0 }, size: { width: 10, height: 10 }, interactions: [] }],
+    views: [{ id: 'a', background_key: 'a', objects: ['box'] }],
+  } as unknown as Scenario);
+  it('says a voiced entry with its take on an object', () => {
+    const e = make({ hand: [{ text: 'It stays put.', voice: 'audio/voice/stays.mp3' }] });
+    e.clearPendingSounds();
+    e.interact('box', 'hand');
+    expect(e.getMessages()).toEqual(['It stays put.']);
+    expect(e.getPendingSounds()).toEqual(['audio/voice/stays.mp3']);
+  });
+  it('mixes plain and voiced entries, and fills {object} in plain ones', () => {
+    const e = make({ talk: ['The {object} says nothing.'] });
+    e.clearPendingSounds();
+    e.interact('box', 'talk');
+    expect(e.getMessages()).toEqual(['The box says nothing.']);
+    expect(e.getPendingSounds()).toEqual([]);
+  });
+  it('gives the empty and self pools their voices through fallbackEntry and showMessage', () => {
+    const e = make({ empty: { hand: [{ text: 'Nothing there.', voice: 'v/n.mp3' }] } });
+    const got = e.fallbackEntry('hand', 'empty');
+    expect(got).toEqual({ text: 'Nothing there.', voice: 'v/n.mp3' });
+    expect(e.fallbackLine('hand', 'empty')).toBe('Nothing there.');
+    e.clearPendingSounds();
+    e.showMessage(got!.text, got!.voice);
+    expect(e.getPendingSounds()).toEqual(['v/n.mp3']);
+  });
 });
 
 describe('view.fallbacks', () => {

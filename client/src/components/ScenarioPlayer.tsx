@@ -1678,7 +1678,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
       // (and that click is its own action, not the hotspot's: clickAction.ts)
       const pt = clickPointRef.current;
-      const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackLine(verb, 'self') : null;
+      const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
       // The same click again while its lines are still being said is "next line", never the whole thing again
       const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
       const a = voiceRef.current;
@@ -1691,7 +1691,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       {
         if (own) {
           if (!itemId) markVerbUsed(cursorVerb);
-          setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own); bump(); return;
+          setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own.text, own.voice); playPendingSounds(); bump(); return;
         }
       }
       if (!itemId) markVerbUsed(cursorVerb);
@@ -1737,7 +1737,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose, skipTalk, cutTalk],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose, skipTalk, cutTalk, playPendingSounds],
   );
 
 
@@ -1756,14 +1756,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
     // A view's own `fallbacks.self` answers even during a prologue.
     if (point && onCharacter(point) && (!prologueActive || engine.getCurrentView().fallbacks?.self)) {
-      const own = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'self');
-      if (own) { engine.showMessage(own); setSelectedItem(null); bump(); return; }
+      const own = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'self');
+      if (own) { engine.showMessage(own.text, own.voice); setSelectedItem(null); playPendingSounds(); bump(); return; }
     }
     // The opening has no unvoiced filler: an empty click there just clears the line.
     if (prologueActive) { setSelectedItem(null); bump(); return; }
     const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
-    const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'empty');
-    if (ownEmpty) { engine.showMessage(ownEmpty); setSelectedItem(null); bump(); return; }
+    const ownEmpty = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'empty');
+    if (ownEmpty) { engine.showMessage(ownEmpty.text, ownEmpty.voice); setSelectedItem(null); playPendingSounds(); bump(); return; }
     if (selectedItem) {
       engine.showMessage(
         pick([
@@ -1805,7 +1805,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter, skipTalk, cutTalk]);
+  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter, skipTalk, cutTalk, playPendingSounds]);
 
   const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 

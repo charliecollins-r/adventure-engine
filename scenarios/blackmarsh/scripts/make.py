@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild Blackmarsh from its raw pictures and sounds, check it, and prove it can be finished: one command.
 
-    python3 scenarios/blackmarsh/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about 2.5 hours, 6 GB a segment, two at a time)
+    python3 scenarios/blackmarsh/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about 3.5 hours, 6 GB a segment, two at a time)
     python3 scenarios/blackmarsh/scripts/make.py art        # backgrounds, state sprites, Gus, people, props and icons
     python3 scenarios/blackmarsh/scripts/make.py audio      # room beds, effects and music
     python3 scenarios/blackmarsh/scripts/make.py scenario   # scenario.json from scripts/build_scenario.py
@@ -184,7 +184,7 @@ def prove():
     # in play order (the start → met Preacher → kite read → plan sent → shower-day night → drop day → the win), two
     # segments at a time; every segment is exhaustive (Dec 5 2026: the first three 5.67, 5.68 and 5.75 M states, about an
     # hour each, peak 4.0-4.35 GB; then 2.53 M, 131 k, 56 k), so a 6 GB heap each and the 8 M cap only catches a change
-    # that blows the search up; about 2.5 hours in all. --cache skips a segment whose logic (not its words, voices or
+    # that blows the search up; about 3.5 hours in all. --cache skips a segment whose logic (not its words, voices or
     # art) is unchanged since it was last proven (scripts/proof-cache.json; commit it with the scenario)
     run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', JSON, *PROOF, '--max', '8000000', '--jobs', '2'], ROOT)
 

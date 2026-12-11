@@ -7,8 +7,12 @@ import { useRef, useState, type CSSProperties, type MouseEvent } from 'react';
  * Kinds of game are described generically: no titles, studios or characters.
  */
 
-type Genre = { id: string; name: string; short: string; line: string };
+type Genre = { id: string; name: string; short: string; line: string; example?: string };
 const GENRES: Genre[] = [
+  // the three kinds we ship first, each naming its game (round 8: opening on a genre with no example oversold)
+  { id: 'E', name: 'Escape room', short: 'Escape', line: 'One room, one door, and everything you need is already here.', example: 'Like Tilly and the Attic Door.' },
+  { id: 'T', name: 'Stealth infiltration', short: 'Stealth', line: 'Guards on a clock, cameras to plan by, places to hide.', example: 'Like Blackmarsh Supermax.' },
+  { id: 'H', name: 'Survival horror', short: 'Horror', line: 'Light running out, something hunting you, nowhere safe for long.', example: 'Like The Harvest.' },
   { id: 'F', name: 'Fairy-tale quest', short: 'Fairy tale', line: 'A hero crosses a painted kingdom, collects odd things and dies in a dozen inventive ways.' },
   { id: 'S', name: 'Space comedy', short: 'Space', line: 'A hapless hero, a deadpan narrator, and deaths that land as punchlines.' },
   { id: 'P', name: 'Swashbuckling comedy', short: 'Pirates', line: 'Duels of wit, a cursed treasure, and puzzles that run on jokes.' },
@@ -17,9 +21,7 @@ const GENRES: Genre[] = [
   { id: 'W', name: 'Country-house whodunit', short: 'Whodunit', line: 'A body in the library, and every guest has a secret.' },
   { id: 'V', name: 'Cosy village mystery', short: 'Cosy', line: 'Tea, gossip and a missing cat. Nobody gets hurt.' },
   { id: 'L', name: 'Time-loop mystery', short: 'Time loop', line: 'The same hour, again and again, until you learn what changes it.' },
-  { id: 'H', name: 'Survival horror', short: 'Horror', line: 'Light running out, something hunting you, nowhere safe for long.' },
   { id: 'C', name: 'Cosmic horror', short: 'Cosmic', line: 'Old books, older things, and a mind that slowly frays.' },
-  { id: 'T', name: 'Stealth infiltration', short: 'Stealth', line: 'Guards on a clock, cameras to plan by, places to hide.' },
   { id: 'X', name: 'Heist', short: 'Heist', line: 'A vault, a plan, and timing that has to be perfect.' },
   { id: 'D', name: 'Dungeon delve', short: 'Dungeon', line: 'Torches, traps, and a dragon who might just want to talk.' },
   { id: 'A', name: 'Wasteland survival', short: 'Wasteland', line: 'Scavenge, ration and patch things up in a broken world.' },
@@ -27,7 +29,6 @@ const GENRES: Genre[] = [
   { id: 'M', name: 'Island of machines', short: 'Machines', line: 'A lonely place full of strange devices, and nobody to explain them.' },
   { id: 'O', name: 'Frontier western', short: 'Western', line: 'A dusty town, a stranger, and a showdown at noon.' },
   { id: 'I', name: 'Interactive story', short: 'Story', line: 'Mostly words and choices: a tale that branches and remembers.' },
-  { id: 'E', name: 'Escape room', short: 'Escape', line: 'One room, one door, and everything you need is already here.' },
   { id: 'K', name: "Kids' storybook", short: 'Kids', line: 'Gentle puzzles, friendly voices, and nothing that can hurt you.' },
 ];
 const ALL = GENRES.map((g) => g.id).join('');
@@ -158,7 +159,7 @@ function RecipeBar({ id, width = 64 }: { id: string; width?: number }) {
 }
 
 export function BuildMatrix() {
-  const [genre, setGenre] = useState<string>('F');
+  const [genre, setGenre] = useState<string>('E');
   const [hover, setHover] = useState<Block | null>(null);
   const [tip, setTip] = useState<Tip | null>(null);
   // the effect and condition chips: only the lit ones (this kind of game, or the hovered block) until "Show all"
@@ -191,8 +192,10 @@ export function BuildMatrix() {
   });
   const chipStyle = (on: string | undefined, planned: boolean): CSSProperties => ({
     ...st.chip,
-    ...(on ? { color: '#0d0b08', background: on, borderColor: on, boxShadow: `0 0 12px ${on}66` } : null),
-    ...(planned ? st.chipPlanned : null),
+    // a planned one stays dashed even when its block lights it, as the legend says (round 8: trigger_event lit among
+    // the working effects): drawn in the block's colour, but outlined, not filled
+    ...(on && !planned ? { color: '#0d0b08', background: on, borderColor: on, boxShadow: `0 0 12px ${on}66` } : null),
+    ...(planned ? { ...st.chipPlanned, ...(on ? { color: on, borderColor: on } : null) } : null),
   });
 
   return (
@@ -217,6 +220,7 @@ export function BuildMatrix() {
           <div data-genre-card style={st.genreCard}>
             <div style={st.genreName}>{g.name}</div>
             <div style={st.genreLine}>{g.line}</div>
+            {g.example && <div data-genre-example style={{ ...st.genreLine, color: '#d9b54a', fontStyle: 'italic' }}>{g.example}</div>}
             <div style={st.legendRow}>
               {GROUPS.map((gr) => {
                 const n = gr.blocks.filter((b) => b.genres.includes(genre)).length;

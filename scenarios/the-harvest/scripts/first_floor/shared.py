@@ -83,7 +83,7 @@ ITEMS = [
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched"), F("security_locks_overridden")]),
             I("look", [
-                M("Four characters, scratched in order on the front: the cataloguer's code. The last of the seven marks has started to glow. Low priority, I thought. Not any more."),
+                M("Four characters, scratched in order on the front: the cataloguer's code. The last of the seven marks has started to glow. Whatever day seven is, it's started."),
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched"), F("curator_glimpsed")]),
             I("look", [
@@ -91,8 +91,8 @@ ITEMS = [
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched")]),
             I("look", M("A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens at zero, but the alarm brought it closer."), when=[F("security_locks_overridden")]),
-            I("look", M("A ring of seven marks on the back. The last of the seven marks has started to glow. Low priority, I thought. Not any more."), when=[F("curator_glimpsed")]),
-            I("look", M("On the back, a ring of seven marks, six of them dark. A countdown, and I'm the last mark. I'd rather not see it go out.")),
+            I("look", M("A ring of seven marks on the back. The last of the seven marks has started to glow. Whatever day seven is, it's started."), when=[F("curator_glimpsed")]),
+            I("look", M("On the back, a ring of seven marks, six of them dark. One left, and it isn't only mine.")),
         ],
         "icon_file": "items/specimen_tag.png",
     },
@@ -249,10 +249,11 @@ EVENTS = [
     {
         # Relay Control pays off: the dispatcher from the opening, faint on the hub's console after the sighting, still
         # counting stars, one short (the ship that took him is in the way). He has no way to answer. It comes through
-        # once he has used the console (curator_location_known), when he is back from its feeds.
+        # the first time he is in the Security Hub after the glimpse (round 12: it used to wait for the console's feeds,
+        # which the winning route never touches, so a player going straight for the button missed the best payoff).
         "id": "relay_payoff",
         "one_shot": True,
-        "trigger": ALL(INV("act1_security_hub"), F("curator_named"), F("curator_location_known"), NF("relay_heard")),
+        "trigger": ALL(INV("act1_security_hub"), F("curator_named"), NF("relay_heard")),
         "effects": [
             SF("relay_heard"),
             SEQ(
@@ -292,7 +293,10 @@ EVENTS = [
             HIDE("vent_cover"),
             SHOW("vent_cover_open"),
             SOUND("audio/noise_clang.mp3"),
-            M("The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft. Behind the side doors, something fast is clicking. Lots of somethings. The vent, now."),
+            # two beats, not one three-row subtitle at the floor's biggest moment (round 12)
+            SEQ(BEAT(M("The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.")),
+                BEAT(M("Behind the side doors, something fast is clicking. Lots of somethings. The vent, now."), wait=4.5),   # the first beat's reading time (it has no voice yet)
+                in_view=False),
             DELAY(5, [
                 IF([ANY(F("promised_freedom"), F("prisoner_fed")), NF("vent_route_known")], [
                     M("Small one. Before the dark. Come to my cage, and look down.", style="telepathic"),

@@ -157,6 +157,9 @@ async function desktop(browser) {
   check(order.indexOf(true) === -1 || order.slice(order.indexOf(true)).every(Boolean), 'finished adventures come before ones still being built (round 7)', JSON.stringify(order));
   const status = await page.$$eval('[data-card-status-note]', (els) => els.map((e) => ({ t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })));
   check(status.every((x) => !x.cut), "an under-construction card's cover note is whole (its first sentence)", JSON.stringify(status));
+  const badgesOnCover = await page.$$eval('[data-under-construction] [data-card-cover]', (els) => els.map((c) => c.querySelectorAll('[data-card-construction]').length));
+  check(badgesOnCover.every((n) => n === 1), 'an under-construction cover carries one small badge, no tape (round 8)', JSON.stringify(badgesOnCover));
+  check(!/New here/.test(await page.$eval('[data-menu-page="community"]', (e) => e.textContent).catch(() => '')), '"New here?" is said on the door only, not again over the grid (round 8)');
   // the About panel hides the card under it (round 2: the card ghosted through)
   await page.click('[data-adventure-card] [data-made-toggle]');
   await page.waitForTimeout(400);
@@ -189,12 +192,22 @@ async function desktop(browser) {
       const eff = nums.find((n) => /effects/.test(n))?.match(/\d+/)?.[0], cond = nums.find((n) => /conditions/.test(n))?.match(/\d+/)?.[0];
       check(heads.some((h) => h.includes(`${eff} working effects`)) && heads.some((h) => h.includes(`${cond} working conditions`)), `the capability map says the header's numbers (${eff} effects, ${cond} conditions)`, heads.slice(0, 4).join(' | '));
       check(!(await page.$('[data-door-numbers]')), 'the counts are on the Build page only, not on the player\'s door (round 7)');
+      check(/Like Tilly/.test(await page.$eval('[data-genre-example]', (e) => e.textContent).catch(() => '')), 'the map opens on a kind of game we ship, naming it (round 8)');
+      const plannedLit = await page.$$eval('[data-chip="trigger_event"], [data-chip="killer_is"]', (els) => els.map((e) => getComputedStyle(e).borderStyle));
+      check(plannedLit.every((b) => b === 'dashed'), 'planned chips are dashed in every state (round 8)', JSON.stringify(plannedLit));
+    }
+    if (tab === 'guides') {
+      const tools = await page.$$eval('[data-build-guides] [data-tool]', (els) => els.map((e) => e.getAttribute('data-tool')));
+      check(['pack', 'preview', 'graph', 'new'].every((t) => tools.includes(t)), 'Guides and tools lists the command-line tools, packing included (round 8)', tools.join(', '));
     }
   }
   await page.click('[data-build-tab="ways"]');
   await page.waitForTimeout(500);
   // "Start a new adventure" (dev server only): the id follows the title; an id that exists gets a clear 409 line
+  check(/Share it/.test(await page.$eval('[data-route="hand"]', (e) => e.textContent)), 'Build it by hand ends with how to share it (round 8)');
+  check(!!(await page.$('[data-build-bring]')), 'the agent route says what the builder brings (round 8)');
   if (await page.$('[data-new-adventure]')) {
+    check(!!(await page.$('[data-new-template] option[value="showcase"]')), 'Start a new adventure can make the showcase generator (round 8)');
     await page.fill('[data-new-title]', 'Tilly and the Attic Door');
     check(await page.$eval('[data-new-id]', (e) => e.value) === 'tilly-and-the-attic-door', 'Start a new adventure: the id follows the title');
     await page.focus('[data-new-title]');

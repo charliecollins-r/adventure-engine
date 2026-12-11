@@ -33,13 +33,7 @@ L = 45                                                                          
 
 def beds():
     # lights out: faint room tone, and a man coughing a few cells down the tier, twice per loop
-    cough = sfx.load(COUGH)
-    sfx.save(sfx.bed(L, [sfx.hum(L, 60, 0) * 0.15, sfx.noise(L, None, 300, 'brown') * 0.05,
-                         sfx.at(cough, 9.0, L, far=True),
-                         sfx.at(sfx.load(COUGH, pitch=0.89), 31.5, L, gain=0.7, far=True)]),
-             'audio/ambient_cell_night.mp3', lufs=-30, loop=True)
-    # cell by day: the fluorescent tube's hum, a drip, distant doors slamming down the block
-    # (the panel's round 16: events on a fixed grid read as a machine, so they fall at seeded random times, 3 to 12 s apart)
+    # (round 17: every bed's events fall at seeded random times, with pitch and gain varied, none far above the bed)
     rng = np.random.default_rng(16)
     def scattered(n, start, lo, hi):
         t, out = start, []
@@ -47,6 +41,12 @@ def beds():
             out.append(t)
             t += rng.uniform(lo, hi)
         return [x for x in out if x < L - 1.5]
+    sfx.save(sfx.bed(L, [sfx.hum(L, 60, 0) * 0.15, sfx.noise(L, None, 300, 'brown') * 0.05,
+                         *[sfx.at(sfx.load(COUGH, pitch=rng.uniform(0.85, 1.05)), t, L, gain=rng.uniform(0.25, 0.45), far=True)
+                           for t in scattered(4, 5.5, 7, 15)]]),
+             'audio/ambient_cell_night.mp3', lufs=-30, loop=True)
+    # cell by day: the fluorescent tube's hum, a drip, distant doors slamming down the block
+    # the drips 3 to 12 s apart (round 16: a fixed grid reads as a machine)
     sfx.save(sfx.bed(L, [sfx.hum(L, 120), *[sfx.at(sfx.drip(rng.uniform(0.92, 1.12)), t, L, gain=rng.uniform(0.15, 0.3)) for t in scattered(8, 2.2, 3, 12)],
                          sfx.at(sfx.slam(), 14, L, gain=0.45, far=True), sfx.at(sfx.slam(), 36.5, L, gain=0.3, far=True)]),
              'audio/ambient_cell.mp3', lufs=-30, loop=True)
@@ -56,10 +56,12 @@ def beds():
                          sfx.at(sfx.load(FENCE, 0.1, 1.6, pitch=1.06), 35.3, L, gain=0.35)]),   # off the loop's seam, three gusts unevenly spaced
              'audio/ambient_yard.mp3', lufs=-30, loop=True)
     # the showers: the extractor fan, a shower dripping, water somewhere in the pipes
-    sfx.save(sfx.bed(L, [sfx.fan(L), sfx.running_water(L) * 0.4, *[sfx.at(sfx.drip(1.2 + 0.1 * (i % 2)), 1.7 + 2.9 * i, L, gain=0.35) for i in range(15)]]),
+    sfx.save(sfx.bed(L, [sfx.fan(L), sfx.running_water(L) * 0.4, *[sfx.at(sfx.drip(rng.uniform(1.05, 1.35)), t, L, gain=rng.uniform(0.22, 0.4)) for t in scattered(14, 1.2, 1.5, 5.5)]]),
              'audio/ambient_showers.mp3', lufs=-30, loop=True)
     # the pipe chase: steam hissing, a boiler throbbing deep in the walls, the brick dripping
-    sfx.save(sfx.bed(L, [sfx.hiss(L), sfx.throb(L), *[sfx.at(sfx.drip(0.8), 4.1 + 6.6 * i, L, gain=0.4, far=True) for i in range(6)]]),
+    sfx.save(sfx.bed(L, [sfx.hiss(L), sfx.throb(L), *[sfx.at(sfx.drip(rng.uniform(0.7, 0.9)), t, L, gain=rng.uniform(0.3, 0.45), far=True) for t in scattered(6, 3.1, 4, 9)],
+                         # Preacher flushing up the crawlspace for cover, faint, the gaps growing (he's tiring), then a long quiet
+                         *[sfx.at(sfx.distant(sfx.flush()), t, L, gain=g, far=True) for t, g in ((2.0, 0.5), (11.5, 0.42), (25.0, 0.33))]]),
              'audio/ambient_chase.mp3', lufs=-30, loop=True)
     # the chow hall: the tubes' hum and trays and cutlery clattering
     sfx.save(sfx.bed(L, [sfx.hum(L, 120) * 0.6, *[sfx.at(sfx.clank(rng.uniform(1.4, 2.6)), t, L, gain=rng.uniform(0.12, 0.3), far=True) for t in scattered(24, 0.9, 0.6, 4.2)]]),

@@ -43,7 +43,7 @@ const personTest = (s) => {
     && deep(i.then).some((e) => e.type === 'show_dialogue' || ((e.type === 'message' || e.type === 'show_dialogue') && e.speaker && e.speaker !== hero)));
 };
 /** The object's own fallbacks.use_item has a line that names the item: every item gets an answer in his voice. */
-const halfAnswers = (o) => (o.fallbacks?.use_item || []).some((l) => typeof l === 'string' && l.includes('{item}'));
+const halfAnswers = (o) => (o.fallbacks?.use_item || []).some((l) => (typeof l === 'string' ? l : l?.text || '').includes('{item}'));
 const score = (p) => (p.covered ? 1 : p.half ? 0.5 : 0);
 
 const isExit = (o) => (o.interactions || []).some((i) => i.verb === 'move' && deep(i.then).some((e) => e.type === 'set_view' || e.type === 'game_over'));

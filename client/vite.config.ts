@@ -50,7 +50,7 @@ function editorSave(): Plugin {
           }
         })
       })
-      // POST {id, title, template?}: a new winnable one-room scenario from tools/new-scenario.mjs (scenarios/<id>/ and
+      // POST {id, title, template?, prompt?, hero?, pronouns?, audience?, locale?}: a new winnable one-room scenario from tools/new-scenario.mjs (scenarios/<id>/ and
       // its manifest entry), for the Build page's "New adventure" button; template "showcase" makes the generator
       // package (about 30 s; run without blocking the dev server). Dev server only: a production build has no such route.
       server.middlewares.use('/__editor/new-scenario', (req, res) => {
@@ -60,13 +60,21 @@ function editorSave(): Plugin {
         req.on('data', (c) => { raw += c })
         req.on('end', () => {
           try {
-            const { id, title, template = 'plain' } = JSON.parse(raw || '{}')
+            const { id, title, template = 'plain', prompt, hero, pronouns, audience, locale } = JSON.parse(raw || '{}')
             // the same rule as tools/new-scenario.mjs
             if (typeof id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || id.length < 2 || id.length > 48) return reply(400, { error: 'id: 2-48 lower-case letters, digits and single hyphens (the-haunted-lighthouse)' })
             if (typeof title !== 'string' || !title.trim() || title.length > 80) return reply(400, { error: 'title: 1-80 characters' })
             if (template !== 'plain' && template !== 'showcase') return reply(400, { error: 'template: "plain" or "showcase"' })
+            // the showcase scaffold's own questions (the agent prompt's step 3), each optional and checked like the CLI does
+            const extra: string[] = []
+            const text = (v: unknown, max: number) => typeof v === 'string' && v.trim() && v.length <= max
+            if (prompt !== undefined) { if (!text(prompt, 400)) return reply(400, { error: 'prompt: 1-400 characters' }); extra.push('--prompt', prompt.trim()) }
+            if (hero !== undefined) { if (!text(hero, 120)) return reply(400, { error: 'hero: 1-120 characters' }); extra.push('--hero', hero.trim()) }
+            if (pronouns !== undefined) { if (!['he', 'she', 'they'].includes(pronouns)) return reply(400, { error: 'pronouns: he, she or they' }); extra.push('--pronouns', pronouns) }
+            if (audience !== undefined) { if (!['young', 'all'].includes(audience)) return reply(400, { error: 'audience: young or all' }); extra.push('--audience', audience) }
+            if (locale !== undefined) { if (!['en-US', 'en-GB'].includes(locale)) return reply(400, { error: 'locale: en-US or en-GB' }); extra.push('--locale', locale) }
             if (fs.existsSync(path.join(root, 'scenarios', id))) return reply(409, { error: `scenarios/${id} already exists` })
-            execFile('node', ['tools/new-scenario.mjs', id, '--title', title.trim(), '--template', template], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
+            execFile('node', ['tools/new-scenario.mjs', id, '--title', title.trim(), '--template', template, ...extra], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
               if (e) return reply(500, { error: (stderr || stdout || String(e)).trim() })
               const log = stdout
               reply(200, { ok: true, id, template, play: `/?play=${id}`, editor: `/editor.html?scenario=${id}`, folder: `scenarios/${id}/`, log })

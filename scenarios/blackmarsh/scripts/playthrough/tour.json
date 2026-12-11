@@ -860,6 +860,10 @@
    {
     "type": "show_object",
     "object": "gus_hook"
+   },
+   {
+    "type": "show_object",
+    "object": "hook_thread"
    }
   ],
   "expect": {

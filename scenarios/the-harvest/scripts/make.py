@@ -57,7 +57,8 @@ ART = [
     # code and the panel that use them; the hub screens,
     # then the cover, then the glow
     'build_glyph_screens.py', 'extract_glyphs.py', 'build_tag_code.py', 'build_breach_panel.py', 'build_vent_open.py', 'build_okafor_eyes.py',
-    'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'draw_line_ends.py',
+    'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'build_override_glyph.py', 'draw_line_ends.py',
+    'defringe_props.py',   # blue key fringe off four props, the instrument tray's empty frame (reads sprites/source/)
     'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',
     'build_keth_sheet.py', 'build_pilot_poses.py',   # the owner's Keth-Vari sheet and the pilot's leap, fall and hook climb
     'build_idle_life.py',   # the rooms' ceiling lights breathing and stuttering, cut from the paintings above
@@ -139,6 +140,8 @@ def check():
          '--no-media', '--strict', '--accept', json.dumps(FIRST_FLOOR_ACCEPT)], ROOT)
     print('\n--- voice coverage ---', flush=True)
     run([PY, 'tools/advkit/voice.py', '--report', JSON, '--views', 'act1', '--exclude', 'act1_v6', '--payoff'], ROOT)
+    print('\n--- the first floor\'s proof (make.py prove re-proves a STALE segment) ---', flush=True)
+    prove_status()
     pack()
 
 def pack():
@@ -241,27 +244,36 @@ def idempotence():
 # ---- prove: the soft-lock milestones ------------------------------------------------------------------------------
 # The whole of Act 1 is far too big for one exhaustive search. The vent maze is proven zone by zone: the zones are
 # joined by one-way doors and each zone start is a checkpoint and a setting.dev_skip shortcut. Meters are ignored
-# (running out only kills, and checkpoints recover). The first floor is proven in three legs from the wake-up (dev_skip 3:
-# the Stasis Hold, nothing done yet) to the shaft, each exhaustive with the maze left out: the wake-up to across the
-# gap in one piece (the search's exact reductions made it finish; it was split at the scalpel and the line made).
+# (running out only kills, and checkpoints recover). The first floor is below.
 INTO_VENTS = '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_view","view":"act1_vent_junction"}]'
 MILESTONES = [
     ('the Outer Ducts: maze start to the Warren', ['--from-dev-skip', '--then', INTO_VENTS, '--goal', 'view:act1_v6_warren']),
     ('the Outer Ducts with the Keth-Vari\'s helmet: Skip: maze to the Warren', ['--from-dev-skip', '--dev-skip', '0', '--goal', 'view:act1_v6_warren']),
     ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core=true']),
     ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
-    # one exhaustive search from the wake-up to across the gap (1.68 M states, 41 min, Dec 5 2026, with events in the
-    # state and only the event bits the engine reads; it replaced three legs that started from the dev_skip 6 and 7
-    # shortcuts, so no shortcut stands in for a state the player reaches)
-    ('first floor: after the wake-up to across the gap', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '3', '--goal', 'skip:4', '--max', '4000000'], 3500),
-    ('first floor: across the gap to the override', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '4', '--goal', 'flag:security_locks_overridden=true', '--max', '12000000']),
-    ('first floor: after the override to the shaft', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '5', '--goal', 'view:act1_ventilation_shaft']),
 ]
+
+# The first floor: one --milestones run over the shortcuts 3 (after the wake-up), 4 (across the gap) and 5 (after the
+# override) to the shaft, each segment exhaustive with the maze left out. --cache skips a segment whose logic hasn't
+# changed since its last exhaustive pass (rewording, voices and art re-prove nothing); `check` prints the status.
+# The first segment grew from 1.68 M states (Dec 5 2026) past 5 M (Dec 11 2026) as the floor gained answers; its cap is
+# FIRST_FLOOR_MAX (see docs/HISTORY.md for the variable that grew).
+PROOF_CACHE = 'scenarios/the-harvest/scripts/proof_cache.json'
+FIRST_FLOOR_MAX = '16000000'
+FIRST_FLOOR_PROOF = ['--views', 'act1', '--exclude', 'act1_v6', '--ignore-meters', '--milestones', '--order', '3,4,5',
+                     '--goal', 'view:act1_ventilation_shaft', '--cache', PROOF_CACHE]
+
+def prove_status():
+    """Each first-floor segment proven (date) or STALE (what changed): no search."""
+    run(['node', 'tools/softlock-search.mjs', JSON] + FIRST_FLOOR_PROOF + ['--cache-status'], ROOT)
 
 def prove():
     for name, args, *mem in MILESTONES:   # a leg may name its own heap (MB); 7000 otherwise
         print(f'\n## {name}')
         run(['node', f'--max-old-space-size={mem[0] if mem else 7000}', 'tools/softlock-search.mjs', JSON, '--views', 'act1', '--ignore-meters'] + args, ROOT)
+    print('\n## the first floor: after the wake-up → across the gap → after the override → the shaft')
+    run(['node', '--max-old-space-size=11000', 'tools/softlock-search.mjs', JSON] + FIRST_FLOOR_PROOF
+        + ['--max', FIRST_FLOOR_MAX, '--profile'], ROOT)
 
 def play():
     run(['node', 'run-all.cjs'], os.path.join(SCRIPTS, 'playthrough'))

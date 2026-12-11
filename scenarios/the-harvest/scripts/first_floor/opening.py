@@ -197,6 +197,7 @@ LINES = {
     's28': "I hum along with the radio. Morale.",
     's29': "Panel, rivets, and my own breath on the visor.",
     's30': "Nothing out there but vacuum, and I'm keeping my glove out of it.",
+    's31': "Just my own breathing, loud in the helmet.",
     # the wake-up line (replaces the narrator's "Your eyes open..." once w01.mp3 exists)
     # (owner: the long room description was for when there was no opening; now just a groggy line, said out loud)
     'w01': "\u201cNnngh\u2026 wha\u2026? \u2026Why am I wet?\u201d",
@@ -526,7 +527,7 @@ PILOT_AT_PANEL = {'x': round(RAIL_GRIP[0] - (RAIL['anchor_x'] - RAIL['frame_widt
                   'y': round((RAIL_GRIP[1] + (RAIL['frame_height'] - RAIL['anchor_y']) * RAIL_SCALE) / 0.75)}   # sprite bottom-centre, 960x720
 PANEL_OBJECTS = [
     obj('pn_space', 'Open Space', "Space, around LUMEN-7's panel.", (0, 0), (960, 720),
-        [say('look', 's29'), say('hand', 's30'), say('talk', 's28')], walk_to=False),
+        [say('look', 's29'), say('hand', 's30'), say('talk', 's31')], walk_to=False),
     obj('pn_door_swing', 'Panel Door', "The service panel's door.", (716, 664), (1, 1), [], walk_to=False,
         sprite={'file': 'intro/sprites/panel_door.png', 'frame_width': 626, 'frame_height': 605, 'columns': 8, 'rows': 1, 'frame_rate': 9,
                 'scale': 0.7031, 'loop': False, 'pass_through': True,

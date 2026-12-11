@@ -9,6 +9,12 @@ Hints are last-match: the general ones come first.
 """
 from ._kit import *
 
+# Perspective: he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside Okafor's slab). The
+# hook-climb poses are drawn at his size where he stands for it (the hook's walk_to, y 612), so nothing jumps.
+MORGUE_DEPTH = {"far_y": 419, "far": 0.85, "near_y": 719, "near": 1.45}
+HOOK_K = MORGUE_DEPTH["far"] + (MORGUE_DEPTH["near"] - MORGUE_DEPTH["far"]) * (612 - MORGUE_DEPTH["far_y"]) / (MORGUE_DEPTH["near_y"] - MORGUE_DEPTH["far_y"])
+
+
 # ── the view act1_morgue ────────────────────────────────────────────────────────────────────────────────────────────────
 MORGUE_LIGHTS = {
     "lights": [
@@ -60,7 +66,8 @@ act1_morgue = {
     "character": {"x": 726, "y": 604, "facing": "right", "sprite_set": "idle"},
     "ambient_lighting": MORGUE_LIGHTS,
     "ambient_audio": "audio/ambient_morgue.mp3",
-    "walk_area": FLOOR("act1_morgue"),   # traced from its floor mask (scripts/build_floor_masks.py)
+    "walk_area": {**FLOOR("act1_morgue"),   # traced from its floor mask (scripts/build_floor_masks.py)
+                  "depth_scale": MORGUE_DEPTH},   # he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside the furniture)
     "lighting_variants": deck_lighting(MORGUE_LIGHTS, alarm=False),
     # a cold mist curling up off the drainage channel, and the vats' warm breath above them (behind him)
     "particles": [
@@ -163,7 +170,8 @@ human_body = obj("human_body", "Open Drawer",
 
 # his eyes shut once the pilot has closed them: the owner's edit cut to the eyes (build_okafor_eyes.py), drawn over
 # the painting in its own pixels; no hotspot of its own (the drawer under it answers)
-okafor_eyes_closed = prop("okafor_eyes_closed", "Okafor's Closed Eyes", 302.1, 539.1,
+_EYES = sidecar("okafor_eyes_closed.json")
+okafor_eyes_closed = prop("okafor_eyes_closed", "Okafor's Closed Eyes", _EYES["x"], _EYES["y"],
     sprite_file("sprites/okafor_eyes_closed.png", scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
     visible_when=[F("okafor_eyes_closed")])
 
@@ -176,9 +184,10 @@ morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     interactions=[
         I("look", M("A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.", voice=VO("mo_hook_look"))),
         I("hand", [
-            M("I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. It's been in better men than me. One of them is right there in the drawer. Sorry, friend.", voice=VO("mo_hook_take")),
             # he climbs the drawer fronts to it, works it off the rail, climbs down with it (HOOK_CLIMB below)
+            # his line starts as the hook leaves the rail (round 12: it used to play while he was still on the floor)
             play_pose(steps=[("pilot_hook_step", 0.5), ("pilot_hook_grip", 0.5), ("pilot_hook_reach", 1.6)], then=[
+                M("I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. It's been in better men than me. One of them is right there in the drawer. Sorry, friend.", voice=VO("mo_hook_take")),
                 HIDE("morgue_carcass_hook"),
                 play_pose(steps=[("pilot_hook_grip", 0.4), ("pilot_hook_step", 0.4), ("pilot_hook_holding", 1.2)], then=[
                     ADD("carcass_hook"),
@@ -197,15 +206,15 @@ morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
 # (frame 1's hands are 102 units above its feet and 19 left of its middle), then down again and on the floor with it.
 def _hook_pose(id, frame, x, y):
     return prop(id, "The pilot", x, y, sprite_file("sprites/character_hook_climb.png", columns=3, frame_rate=1,
-                scale=0.35, sequence=[frame], pass_through=True, filter=HOOK_CLIMB_LIGHT), visible=False,
+                scale=round(0.35 * HOOK_K, 4), sequence=[frame], pass_through=True, filter=HOOK_CLIMB_LIGHT), visible=False,
                 desc="The pilot, climbing to the hook.")
 
 # the sheet came warmer than his walk sheet: the room's own filter with less colour, so he reads cool like his walk
-HOOK_CLIMB_LIGHT = "brightness(0.82) saturate(0.5)"
+HOOK_CLIMB_LIGHT = "brightness(0.8) saturate(0.5) sepia(0.18) hue-rotate(130deg)"   # and a touch of the drawer wall's teal (round 12)
 
 pilot_hook_step = _hook_pose("pilot_hook_step", 0, 404, 505)      # a boot up on the body drawer's back rim
 pilot_hook_grip = _hook_pose("pilot_hook_grip", 0, 394, 405)      # up the drawer fronts, hands on a handle above
-pilot_hook_reach = _hook_pose("pilot_hook_reach", 1, 385, 297)    # stretched up, hands on the hook under the rail
+pilot_hook_reach = _hook_pose("pilot_hook_reach", 1, round(385 + 19 * (HOOK_K - 1), 1), round(297 + 102 * (HOOK_K - 1), 1))    # stretched up, hands on the hook under the rail
 pilot_hook_holding = _hook_pose("pilot_hook_holding", 2, 466, 612)  # back on the floor where he stood, the hook in hand
 
 nav_act1_morgue_to_act1_feeding_station = obj("nav_act1_morgue_to_act1_feeding_station", "Back to Feeding Station",

@@ -87,7 +87,7 @@ SETTING = {
         "combine": ["The {a} and the {b} don't go together.", "I hold the {a} against the {b}. Nothing comes of it."],
     },
     "subtitle_max_lines": 1,
-    "subtitle_avoid": False,
+    "subtitle_avoid": True,   # the band goes to the top while he or a drone stands under it (round 12: lines sat on him at the rope and the hook)
 }
 
 # setting.sounds names a file once so effects can say play_sound "alarm"; merged (the maze adds its own).
@@ -315,8 +315,6 @@ DEV_SKIP = [
             {"type": "hide_object", "object": "specimen_tag_hook"},
             {"type": "set_flag", "flag": "specimen_tag_taken", "value": "true"},
             {"type": "add_item", "item": "surgical_probe"},
-            {"type": "hide_object", "object": "instrument_rack"},
-            ANIM("instrument_rack"),
             {"type": "set_flag", "flag": "surgical_probe_taken", "value": "true"},
             {"type": "set_flag", "flag": "lab_visited", "value": "true"},
             {"type": "set_flag", "flag": "morgue_visited", "value": "true"},
@@ -353,8 +351,6 @@ DEV_SKIP = [
             {"type": "hide_object", "object": "specimen_tag_hook"},
             {"type": "set_flag", "flag": "specimen_tag_taken", "value": "true"},
             {"type": "add_item", "item": "surgical_probe"},
-            {"type": "hide_object", "object": "instrument_rack"},
-            ANIM("instrument_rack"),
             {"type": "set_flag", "flag": "surgical_probe_taken", "value": "true"},
             {"type": "set_flag", "flag": "lab_visited", "value": "true"},
             {"type": "set_flag", "flag": "morgue_visited", "value": "true"},
@@ -676,6 +672,23 @@ LOCALE = "en-GB"
 # marketing copy, and the status note's first sentence was cut on the card)
 TAGLINE = "A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold."
 STATUS_NOTE = "Playable to the airlock. The vent maze and the way off the ship are not finished yet."
+# the rest of the card's words (round 12: they were hand edits in the built file; now the drift check covers them)
+CARD = {
+    "description": "A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.",
+    "tags": [
+        "theme: sci-fi horror",
+        "theme: alien abduction",
+        "feature: playable prologue",
+        "feature: telepathic alien",
+        "feature: patrols",
+        "feature: vent maze",
+        "feature: breath meter",
+        "feature: cutscenes",
+        "style: painterly"
+    ],
+    "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io). Music: \"The Hold\", \"Corridors\" and \"Alarm\", composed for this game by its maker with ElevenLabs Music.",
+    "made_by": "an AI agent, with some human love"
+}
 
 
 def card_stats(s):
@@ -708,7 +721,7 @@ def card_stats(s):
     from advkit import voice as _voice
     rv, rt = _voice.coverage_total(s, "act1", ["act1_v6"])
     stats = [
-        {"n": str(len(hand)), "label": "hand-built screens"},
+        {"n": str(len(hand)), "label": "rooms and close-ups"},   # not "hand-built": agents built them (round 12, AI Skeptic)
         {"n": str(len(views) - len(hand)), "label": "screens in a generated maze"},
         {"n": str(len(paintings)), "label": "paintings"},
         # the same count as `voice.py --report scenario.json --views act1 --exclude act1_v6` (each line once)

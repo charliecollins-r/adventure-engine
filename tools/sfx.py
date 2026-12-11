@@ -271,7 +271,9 @@ def load(path, start=0.0, end=None, pitch=1.0):
 def loudness(path):
     err = subprocess.run(['ffmpeg', '-i', path, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'],
                          capture_output=True, text=True).stderr
-    return float(json.loads(err[err.rindex('{'):])['input_i'])
+    # the report is the last {...} block; ffmpeg 8 prints more after it, so cut at its closing brace
+    start = err.rindex('{')
+    return float(json.loads(err[start:err.index('}', start) + 1])['input_i'])
 
 def save(x, path, lufs=-18, loop=False):
     """Master to an exact loudness in LUFS (measure, then gain and a limiter) and write an MP3. Effects: about -18;

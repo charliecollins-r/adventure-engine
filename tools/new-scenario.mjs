@@ -1094,15 +1094,19 @@ opencv-python-headless>=4.8
   try {
     fs.mkdirSync(path.join(dir, 'backgrounds'), { recursive: true });
     const { wall_color: wall, floor_color: floor } = scenario.setting.room_style;
-    execFileSync('convert', ['-size', '1920x1080', `gradient:${wall}-${floor}`,
+    const grid = ['-size', '1920x1080', `gradient:${wall}-${floor}`,
       '-stroke', 'rgba(255,255,255,0.07)', '-strokewidth', '2', '-draw',
-      [...Array.from({ length: 13 }, (_, i) => `line ${i * 160},0 ${i * 160},1080`), ...Array.from({ length: 8 }, (_, i) => `line 0,${i * 160} 1920,${i * 160}`)].join(' '),
-      '-stroke', 'none', '-fill', 'rgba(255,240,210,0.55)', '-gravity', 'center', '-pointsize', '44', '-annotate', '+0+0', `Replace me: ${placeholder}`,
-      path.join(dir, placeholder)], { stdio: 'ignore' });
+      [...Array.from({ length: 13 }, (_, i) => `line ${i * 160},0 ${i * 160},1080`), ...Array.from({ length: 8 }, (_, i) => `line 0,${i * 160} 1920,${i * 160}`)].join(' ')];
+    const label = ['-stroke', 'none', '-fill', 'rgba(255,240,210,0.55)', '-gravity', 'center', '-pointsize', '44', '-annotate', '+0+0', `Replace me: ${placeholder}`];
+    const target = path.join(dir, placeholder);
+    // the label needs a font; ImageMagick with no fonts installed (a bare CI runner) fails on it, so draw the
+    // gradient and grid alone then
+    try { execFileSync('convert', [...grid, ...label, target], { stdio: 'pipe' }); }
+    catch { execFileSync('convert', [...grid, target], { stdio: 'pipe' }); }
     scenario.views[0].background_file = placeholder;
     scenario.metadata.cover = placeholder;
     written.push(`${placeholder} (a placeholder painting: replace it)`);
-  } catch { console.error(`(no ImageMagick: no placeholder painting; the room is drawn in its room_style colours until ${placeholder} exists)`); }
+  } catch (e) { console.error(`(ImageMagick failed: no placeholder painting; the room is drawn in its room_style colours until ${placeholder} exists)\n${e.stderr || e.message}`); }
   write('scenario.json', JSON.stringify(scenario, null, 2) + '\n');
 }
 

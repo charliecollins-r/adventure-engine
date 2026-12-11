@@ -331,7 +331,7 @@
     "In the lamplight the yellow balloon almost disappears. I'd better remember it's there!": "noticing, a little worried",
     "Hmm... Grandpa's balloons, left to right. The first one is...": "thinking it through, trailing off",
     "I check the cookies first. Chocolate chips, not raisins. Phew!": "relieved giggle, mouth full of cookie",
-    "Biscuit gets her own chair.": "warm, proud of the cat"
+    "She gets her own chair, right next to mine.": "warm, proud of the cat"
    },
    "note": "Cues written Dec 5 2026 (one per line, the style of scripts/voice_takes.json). Three are already recorded, one take each, in ElevenLabs flow UknwwsE7b170WqbsZl8L (not yet downloaded): 'Here it comes...', 'I turn the drawing over...', 'Pepper, the rocking horse...'. Only her lines are gathered here (speaker: hero): Grandpa's words are his own lines (the grandpa_voice step), so her door line is just \"Grandpa! Is there a clue?\".",
    "speaker": "hero"

@@ -150,7 +150,7 @@ These lines show as subtitles with no voice (off the winning route: second looks
 ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
 
 1. [relieved giggle, mouth full of cookie] I check the cookies first. Chocolate chips, not raisins. Phew!
-2. [warm, proud of the cat] Biscuit gets her own chair.
+2. [warm, proud of the cat] She gets her own chair, right next to mine.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -163,9 +163,9 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
  },
  {
-  "take": "audio/voice/source/r12/biscuit_gets_her_own.mp3",
-  "clip": "biscuit_gets_her_own",
-  "text": "Biscuit gets her own chair."
+  "take": "audio/voice/source/r12/she_gets_her_own.mp3",
+  "clip": "she_gets_her_own",
+  "text": "She gets her own chair, right next to mine."
  }
 ]
 ```

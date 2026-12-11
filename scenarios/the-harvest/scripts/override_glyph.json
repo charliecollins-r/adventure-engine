@@ -1,0 +1,10 @@
+{
+  "override_glyph_screen": {
+    "frame_width": 70,
+    "frame_height": 121
+  },
+  "override_glyph_cap": {
+    "frame_width": 70,
+    "frame_height": 75
+  }
+}
