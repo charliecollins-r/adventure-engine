@@ -574,6 +574,12 @@ lid_lining = prop("lid_lining", "The chest lid, its drawing taken", 503.9, 443.4
 
 objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit_cat, round_window, armchair,
            lantern, wall_lamp, balloon_drawing, teddy_bear, toy_boat, *attic_art, lid_lining]
+# round 17 (Art and Sound): Biscuit lies in the pouf's cool shade, away from the lantern, so her sprites (the loaf, her
+# peek and the trot after Tilly) are drawn a touch darker and cooler than painted, like the cushion under her
+BISCUIT_SHADE = "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
+for _o in objects:
+    if _o["id"].startswith("biscuit_") and _o.get("sprite"):
+        _o["sprite"]["filter"] = BISCUIT_SHADE
 
 
 # ── 4. items, the combination, the colour lock ───────────────────────────────────────────────────────────────────

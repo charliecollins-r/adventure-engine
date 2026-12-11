@@ -37,7 +37,10 @@ names the step.
    the first try (beside the keys on a landscape screen, so the whole panel fits a 1280x720 window). Wrong tries
    boop and reset, in a ladder: the first gets a word from her, the second (after the drawing) names the first
    balloon, the third points back up the chain, wherever she is in it; the ? climbs the same rungs before it gives
-   all four colours. The lock never locks.
+   all four colours. The lock never locks. Why a copy and not a decode (round 17): for ages 5-7 matching four colours in order
+   is the puzzle, and finding the drawing that holds them is the clever part; a decode (a rhyme's order, balloons tied
+   to the toys they match) suits about eight and up. The lines that name the lock are voiced, so a new puzzle would
+   also be an owner's voice batch.
 5. **Out.** Click the open door: she walks up through it (one `traverse`: the door's rim is drawn in front of her as
    her feet pass it, then she is gone), Biscuit trots after her, and the cocoa painting ends the game: the card shows
    the moment (the first cocoa, the cookies, Biscuit on her own chair), her voiced sentence and one short line, "20 of
