@@ -2241,7 +2241,8 @@ Codes are 4 to 12 letters and digits 2-9 (no 0 or 1), matched without case, spac
 Unlike `dev_skip`, passwords ship in the package (a `from_dev_skip` is copied in). If a shortcut says tester lines
 ("Skipped to … (testing only)"), copy its effects without the messages instead of `from_dev_skip` (the validator warns).
 Prove a code's own state with `softlock-search.mjs --from-password <id> --goal win` (it builds the state exactly as the
-game does). Full reference: SCENARIO_SCHEMA → Passwords.
+game does). In a short or young game, `"passwords_banner": false` keeps reached codes out of play: they go to the
+journal and ☰ → Codes without a banner. Full reference: SCENARIO_SCHEMA → Passwords.
 
 ### See the puzzle chain: `tools/puzzle-graph.mjs`
 

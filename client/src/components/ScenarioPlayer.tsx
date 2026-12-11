@@ -654,7 +654,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     const fresh = engine.takePasswordReveals();
     const ids = engine.getRevealedPasswords();
     if (ids.join() !== savedCodes.current) { savedCodes.current = ids.join(); saveReachedCodes(scenario.metadata.id, ids); }
-    const shown = fresh.filter((p) => !quietCodes.current.has(p.id));
+    // setting.passwords_banner false: reached codes go to the journal and ☰ → Codes without a banner
+    const shown = scenario.setting.passwords_banner === false ? [] : fresh.filter((p) => !quietCodes.current.has(p.id));
     if (shown.length) setRevealQueue((q) => [...q, ...shown]);
   });
 

@@ -205,6 +205,13 @@ class Coverage(unittest.TestCase):
                                              {"id": "nobody", "kind": "unvoiced", "speaker": "Crab", "voice": "v"}]}
         self.assertEqual([s["id"] for s in R.open_steps(spec)], ["g"])                # no line left: not an ask
 
+    def test_unvoiced_leaves_out_a_line_another_step_lists(self):
+        json.dump(self.scn, open(os.path.join(self.root, "scenario.json"), "w"))
+        spec = {"root": self.root, "steps": [{"id": "own", "kind": "voice", "voice": "v", "lines": [{"clip": "c", "text": "Locked tight."}]},
+                                             {"id": "rest", "kind": "unvoiced", "voice": "v"}]}
+        texts = [l["text"] for l in R.voice_lines(spec, spec["steps"][1])]
+        self.assertNotIn("Locked tight.", texts)
+
 
 if __name__ == "__main__":
     unittest.main()

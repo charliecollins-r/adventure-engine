@@ -853,9 +853,86 @@ def THEN(line, *effects, voices=(), gap=0.4):
         return SEQ(BEAT(line), BEAT(*effects, after_voice=True, wait=gap))
     return SEQ(BEAT(line), BEAT(*effects, wait=round(reading_seconds(line["text"]) + gap, 1)))
 
+def after_line(line, *effects, voices=(), gap=0.4):
+    """A BEAT for the middle of a SEQ: `effects` once `line` (the beat before's line) has been said, after its
+    recording (+ `gap`) when it is voiced, else after its reading time. THEN's rule for one beat of a longer moment:
+
+        SEQ(BEAT(hi), after_line(hi, grandpa_answer, voices=VOICES), after_line(grandpa_answer, SF("done")))
+    """
+    from .voice import reading_seconds
+    if voiced(line, voices):
+        return BEAT(*effects, after_voice=True, wait=gap)
+    return BEAT(*effects, wait=round(reading_seconds(line["text"]) + gap, 1))
+
 def pocket(id, name, desc, icon, look, folder="items"):
     """An item with its own art at <folder>/<id>.png and a built-in `icon` as the fallback."""
     return item(id, name, desc, look, icon=icon, icon_file=f"{folder}/{id}.png")
+
+def _scoped_nodes(scenario, prefix="", exclude=None):
+    """Every dict in the game, or with `prefix` only the views starting with it (minus `exclude` prefixes), their
+    objects, and the game-wide parts (events, phases, items, combinations, patrols, cutscenes)."""
+    out = []
+    def deep(n):
+        if isinstance(n, dict):
+            out.append(n)
+            for x in n.values():
+                deep(x)
+        elif isinstance(n, list):
+            for x in n:
+                deep(x)
+    if not prefix and not exclude:
+        deep(scenario)
+        return out
+    skip = tuple(exclude or ())
+    objs = {o["id"]: o for o in scenario.get("objects") or []}
+    for v in scenario.get("views") or []:
+        if not v["id"].startswith(prefix) or (skip and v["id"].startswith(skip)):
+            continue
+        deep(v)
+        for oid in v.get("objects") or []:
+            if oid in objs:
+                deep(objs[oid])
+    for key in ("events", "phases", "items", "combinations", "patrols"):
+        deep(scenario.get(key) or [])
+    deep((scenario.get("setting") or {}).get("cutscenes") or {})
+    return out
+
+
+def deaths(scenario, prefix="", exclude=None):
+    """The ways to die, for the card: the distinct death cards (a lose game_over's title, else its reason)."""
+    return {n.get("title") or n.get("reason") for n in _scoped_nodes(scenario, prefix, exclude)
+            if n.get("type") == "game_over" and str(n.get("result", "")).lower() != "win"}
+
+
+def card_counts(scenario, prefix="", exclude=None):
+    """The card's numbers, counted from the built game (never typed): {"VOICED", "LINES" (each different line once,
+    as `voice.py --report`'s headline), "VOICED_ALL", "LINES_ALL" (every place a line is said, the whole file, as the
+    report's first line counts them), "DEATHS", "MAX_SCORE", "PAINTINGS"} as ints; the rest scoped like
+    coverage_total (`prefix`, `exclude` view prefixes)."""
+    from . import voice as _voice
+    v, t = _voice.coverage_total(scenario, prefix, list(exclude) if exclude else None)
+    lines = [(n.get(tk), n.get(vk)) for tk, vk, n in _voice._lines(scenario, [])]
+    views = [w for w in scenario.get("views") or [] if w["id"].startswith(prefix)
+             and not (exclude and w["id"].startswith(tuple(exclude)))]
+    return {"VOICED": v, "LINES": t, "VOICED_ALL": sum(1 for _, c in lines if c), "LINES_ALL": len(lines),
+            "DEATHS": len(deaths(scenario, prefix, exclude)), "MAX_SCORE": (scenario.get("setting") or {}).get("max_score", 0),
+            "PAINTINGS": len({w.get("background_file") for w in views if w.get("background_file")})}
+
+
+def fill_made_stats(scenario, words=None, prefix="", exclude=None):
+    """Replace the placeholders in metadata.made_stats (each stat's "n" and "label") with card_counts(), so the About
+    panel's numbers can't go stale: {"n": "DEATHS", "label": "ways to die"} -> {"n": "11", ...}. `words` adds or
+    overrides placeholders with your own strings, e.g. {"VOICED_LABEL": "of 781 lines voiced"}; numbers are written
+    with thousands commas. Returns the counts."""
+    c = card_counts(scenario, prefix, exclude)
+    table = {k: f"{x:,}" for k, x in c.items()}
+    table.update(words or {})
+    for st in (scenario.get("metadata") or {}).get("made_stats") or []:
+        for k in ("n", "label"):
+            if isinstance(st.get(k), str) and st[k] in table:
+                st[k] = table[st[k]]
+    return c
+
 
 def score_total(scenario, bonus=False):
     """The points on offer: every add_score id once (a score given in two places counts once, like the engine).

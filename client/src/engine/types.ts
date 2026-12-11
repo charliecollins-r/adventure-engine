@@ -284,6 +284,9 @@ export interface Setting {
    *  ☰ menu) to start a fresh game in a fully realized later state, and that the game shows him when he gets there.
    *  Player-facing and packed (unlike dev_skip). See SCENARIO_SCHEMA → Passwords. */
   passwords?: Password[];
+  /** false: a reached code shows no banner; it goes to the journal and ☰ → Codes quietly (a young or short game where a
+   *  card mid-play would interrupt). Default true. */
+  passwords_banner?: boolean;
   /** Buttons beside the verbs for things the player does to himself (hold your breath and listen, squeeze the lung-sac).
    *  Each runs its effects like an interaction; shown while `when` holds. See SCENARIO_SCHEMA → Player actions. */
   actions?: PlayerAction[];

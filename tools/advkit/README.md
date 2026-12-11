@@ -154,7 +154,9 @@ obj("kroll_face", "Kroll", "Kroll at the window.", 720, 180, 60, 70, [...],
 ```python
 SAY = lambda text, clip=None, lock=False: LINE(text, clip, lock)    # a line by clip name: audio/voice/<clip>.mp3
 THEN(SAY("I did it!", "lock_open", lock=True), SS("door", "open"), voices=VOICES)   # the deed once the line is said
-pocket("magnet", "Horseshoe Magnet", "A red magnet.", "gear", SAY("It sticks to metal!"))   # icon_file items/magnet.png
+SEQ(BEAT(hi), after_line(hi, GRANDPA("Warmer!"), voices=VOICES))    # a middle beat: after the line before it (its take, else its reading time)
+pocket("magnet", "Horseshoe Magnet", "It sticks to anything iron. Even Grandpa's spoons.", "gear", SAY("It sticks to metal!"))   # icon_file items/magnet.png
+fill_made_stats(scenario, {"VOICED_LABEL": "lines voiced"})         # the About numbers counted: DEATHS, VOICED, LINES, MAX_SCORE, PAINTINGS placeholders (card_counts, deaths)
 check_score(scenario); check_views(scenario)                        # max_score == the points; every object in a view
 setting["passwords"] = [password_from_route(scenario, ROUTE, "key", "Got the key!", "PEPPER", reveal_when=[F("key_caught")])]   # its state from the route
 check_painted_keypad(design_prompt("design.md", "### 1."), lock)    # the room's prompt paints the keypad as built

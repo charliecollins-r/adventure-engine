@@ -335,3 +335,35 @@ class AnswersLike(unittest.TestCase):
         self.assertFalse(shadows(I("use_item", M("a"), item="p"), I("use_item", M("b"), item="q")))
         its = [I("look", M("a"), [F("x")]), I("look", M("b"), [F("x")]), I("look", M("c"))]
         self.assertEqual([i["then"][0]["text"] for i in drop_shadowed(its)], ["a", "c"])
+
+
+def test_after_line_waits_for_the_voice_or_the_reading_time():
+    """after_line: a middle beat of a SEQ waits for the beat before's line, its take when voiced, else its reading time."""
+    from advkit.scenario import after_line, M, SF
+    from advkit.voice import reading_seconds
+    said = M("Getting warmer!", voice="audio/voice/warm.mp3")
+    assert after_line(said, SF("x")) == {"after_voice": True, "wait": 0.4, "effects": [SF("x")]}
+    quiet = M("Getting warmer!")
+    assert after_line(quiet, SF("x"), voices={"Getting warmer!": "audio/voice/warm.mp3"})["after_voice"] is True
+    b = after_line(quiet, SF("x"), gap=0.5)
+    assert "after_voice" not in b and b["wait"] == round(reading_seconds("Getting warmer!") + 0.5, 1)
+
+
+def test_card_counts_and_fill_made_stats():
+    """The About panel's numbers counted from the game: deaths by distinct card, points, voiced lines; placeholders
+    in made_stats replaced, the builder's own words kept."""
+    from advkit.scenario import card_counts, fill_made_stats, deaths
+    die = lambda t: {"type": "game_over", "result": "lose", "title": t, "reason": "Oops."}
+    s = {"setting": {"max_score": 12},
+         "views": [{"id": "a_room", "objects": ["x"], "background_file": "backgrounds/a.png"},
+                   {"id": "b_room", "objects": ["y"], "background_file": "backgrounds/b.png"}],
+         "objects": [{"id": "x", "interactions": [{"verb": "hand", "then": [die("Zap"), die("Zap"), M("Hot.", voice="v.mp3")]}]},
+                     {"id": "y", "interactions": [{"verb": "hand", "then": [die("Splat"), M("Cold.")]}]}],
+         "metadata": {"made_stats": [{"n": "DEATHS", "label": "ways to die"}, {"n": "VOICED", "label": "VOICED_LABEL"},
+                                     {"n": "MAX_SCORE", "label": "points"}]}}
+    assert deaths(s) == {"Zap", "Splat"} and deaths(s, "a_") == {"Zap"}
+    c = card_counts(s)
+    assert (c["DEATHS"], c["MAX_SCORE"], c["VOICED_ALL"], c["PAINTINGS"]) == (2, 12, 1, 2)
+    fill_made_stats(s, {"VOICED_LABEL": "lines voiced"})
+    assert s["metadata"]["made_stats"] == [{"n": "2", "label": "ways to die"}, {"n": str(c["VOICED"]), "label": "lines voiced"},
+                                           {"n": "12", "label": "points"}]
