@@ -212,11 +212,12 @@ const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const require = createRequire(join(root, 'client', 'package.json'));
 const esbuild = require('esbuild');
 const out = join(mkdtempSync(join(tmpdir(), 'softlock-')), 'engine.cjs');
-const built = esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error', metafile: true });
+const built = esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
 const { ScenarioEngine } = createRequire(out)(out);
-/** The engine as the search runs it: every source file the bundle was built from (path and contents). */
-const engineHash = () => sha(Object.keys(built.metafile.inputs).map((p) => resolve(process.cwd(), p)).sort()
-  .map((p) => `${p.startsWith(root) ? p.slice(root.length) : p}\0${readFileSync(p, 'utf8')}`).join('\0'));
+/** The engine as the search runs it: the bundle minified (comments, whitespace and types gone), so a comment,
+ *  a type or a player-only field the engine never reads re-proves nothing; any change to what runs does. */
+const engineHash = () => sha(esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true,
+  platform: 'node', format: 'cjs', write: false, minify: true, legalComments: 'none', logLevel: 'error' }).outputFiles[0].text);
 
 const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8'));
 const DEV_SKIPS = [].concat(scenario.setting?.dev_skip ?? []);
