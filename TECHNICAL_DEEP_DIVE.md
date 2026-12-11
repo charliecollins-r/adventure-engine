@@ -1116,7 +1116,7 @@ CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator o
 | `client/src/packageLoader.ts` | `openAdventureFile(file)`: unzips an adventure package with `fflate` (pinned 0.8.2), finds `scenario.json` at the root or in one top folder, checks it parses and has metadata and views, makes a typed `blob:` URL per file and registers them; a bare `scenario.json` opens with no package. Throws `PackageError` with a player-facing message. Tests: `packageLoader.test.ts` |
 | `client/src/components/GameView.tsx` | Viewport rendering, hotspots, animations, verb cursors |
 | `client/src/components/CharacterSprite.tsx` | Player sprite sheet renderer + shadow + wearable overlays |
-| `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects. `roomFilter` (the view's `sprite_filter`) or the sprite's own `filter` is applied as a CSS filter; `CharacterSprite` takes the same `roomFilter` |
+| `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects. `roomFilter` (the view's `sprite_filter`) or the sprite's own `filter` is applied as a CSS filter; `CharacterSprite` takes the same `roomFilter`. `setting`/`view.sprite_grain` adds `url(#ae-sprite-grain)` to that chain (`client/src/spriteGrain.tsx`: `grainOf`, `withGrain`, and `SpriteGrainDefs`, the one SVG filter GameView draws: feTurbulence, soft-light, composited inside the sprite's alpha) |
 | `client/src/components/AmbientCanvas.tsx` | Canvas ambient lighting (`ambient_lighting`) |
 | `client/src/components/ParticleCanvas.tsx`, `client/src/engine/particles.ts` | Ambient particles (`view.particles`): the renderer and the seeded simulation |
 | `client/src/components/InventoryPanel.tsx` | Inventory item display |

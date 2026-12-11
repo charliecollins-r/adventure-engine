@@ -1149,7 +1149,7 @@ Animations pause when the player hovers over the object. They only show on plain
 
 ### Ambient Lighting
 
-**Light the people too.** `sprite_filter` on a view (a CSS filter) is applied to the player character and every object sprite in it, so a hero painted in daylight doesn't glow in a moonlit cell: `"sprite_filter": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)"`. A sprite that gives off its own light keeps its colours with `"sprite": { ..., "filter": "none" }`.
+**Light the people too.** `sprite_filter` on a view (a CSS filter) is applied to the player character and every object sprite in it, so a hero painted in daylight doesn't glow in a moonlit cell: `"sprite_filter": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)"`. A sprite that gives off its own light keeps its colours with `"sprite": { ..., "filter": "none" }`. If your sprites are clean, flat art in a brushy painted room, `setting.sprite_grain: 0.35` lays a paper grain over them so they sit in the paint instead of on it.
 
 Give a static background life with soft, pulsing light glows drawn over it. Add `ambient_lighting` to any view:
 
@@ -1477,6 +1477,7 @@ Settings for the subtitles, all in `setting`:
 | `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never |
 | `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Blackmarsh's cell door) |
 | `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `{text, voice}` says it out loud too, `false` turns it off |
+| `sprite_grain` | off | Paper grain on the sprites (0-1, about 0.35), so flat sprite art sits in a painted room; a view's `sprite_grain` overrides it, a sprite's `grain: false` opts out |
 | `item_tab_pulse` | on | The Items tab glows on the first pickup; `"every"` pulses it with each new item's icon |
 
 **Your hero's catch-all lines.** When the player clicks something you wrote nothing for, the engine answers with a generic line ("You grasp at nothing."). Give your hero their own with `setting.fallbacks`: lists of lines per verb (`look`, `move`, `hand`, `talk`, `use_item`; `{object}` is the thing's name and `{item}` the held item's), plus `empty` (a click on nothing), `self` (a click on the hero) and `combine` (two items that don't go together, `{a}` and `{b}`). One line is picked at random.

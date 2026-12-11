@@ -222,6 +222,11 @@ export interface Setting {
    *  3 s, so they see where their items went. Default true; false turns it off; "every" pulses it for every new item
    *  and shows that item's icon on the tab for about 1.5 s. */
   item_tab_pulse?: boolean | 'every';
+  /** Paper grain on the hero and every object sprite, so clean, flat sprite art sits in a textured painted room
+   *  instead of reading as a sticker on it: a number (0-1, how strong; about 0.35 is a start) or `{amount, scale}`
+   *  (`scale`: the grain's size in screen px, default 1.5). A view's `sprite_grain` overrides it; a sprite's
+   *  `grain: false` or `filter: "none"` opts out. Never in a pixel-art game (it blurs the pixel grid). Default off. */
+  sprite_grain?: SpriteGrain;
   /** Hovering a way out (an object whose Move interaction leads to another room and can run right now) shows a small
    *  pill with the room's name beside the hotspot, e.g. "→ Exercise Yard". Default false. See SCENARIO_SCHEMA → Exit hints. */
   exit_hints?: boolean;
@@ -688,6 +693,8 @@ export interface View {
   /** A CSS filter applied to the player character and every object sprite in this view, so they are lit like the
    *  room (moonlight, a dark tunnel). An object sprite's own `sprite.filter` overrides it ("none" opts out). */
   sprite_filter?: string;
+  /** This view's paper grain on sprites, overriding setting.sprite_grain (0 = none here). */
+  sprite_grain?: SpriteGrain;
   character?: CharacterPlacement;
   ambient_lighting?: AmbientLighting;
   /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes. */
@@ -1106,6 +1113,8 @@ export interface ObjectSprite {
   fade_out?: number;
   /** A CSS filter for this sprite, overriding its view's sprite_filter ("none" = drawn as painted). */
   filter?: string;
+  /** false: no paper grain on this sprite (setting.sprite_grain), e.g. a glowing screen. A `filter` of "none" also opts out. */
+  grain?: boolean;
   /** A light that swells and fades around the sprite (an armed button, a charged crystal), drawn by the engine. */
   glow?: SpriteGlow;
 }
@@ -1753,3 +1762,6 @@ export interface InteractionResult {
   messages: string[];
   noiseGenerated: number;
 }
+
+/** setting.sprite_grain / view.sprite_grain: a number (0-1, how strong) or `{amount, scale}` (scale: grain size in screen px). */
+export type SpriteGrain = number | { amount: number; scale?: number };

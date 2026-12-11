@@ -5,6 +5,7 @@ import type { ObjectSprite, CharacterShadow, SpriteGlow } from '../engine/types'
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { resolveAsset } from '../engine/assetResolver';
+import { withGrain } from '../spriteGrain';
 import { TetherLine } from './TetherLine';
 
 interface SpriteObjectProps {
@@ -33,6 +34,8 @@ interface SpriteObjectProps {
   fixedFrame?: number;
   /** The view's sprite_filter (lights the sprite like the room); the sprite's own `filter` wins, "none" opts out. */
   roomFilter?: string;
+  /** setting/view sprite_grain in force: paper grain on this sprite (unless its `grain: false` or `filter: "none"`). */
+  grain?: boolean;
   /** Seconds: the object was just hidden and this is its last look, fading out (sprite.fade_out). Takes no clicks. */
   fadingOut?: number;
   /** sprite.glow, when its `when` holds (the engine decides): a halo and brightening that swell and fade. */
@@ -77,6 +80,7 @@ export function SpriteObject({
   passThrough,
   opacity,
   roomFilter,
+  grain,
   patrolId,
   fixedFrame,
   fadingOut,
@@ -135,7 +139,9 @@ export function SpriteObject({
   const sheetW = columns * fw * scale;
   const sheetH = rows * fh * scale;
 
-  const baseFilter = (sprite.filter ?? roomFilter) && (sprite.filter ?? roomFilter) !== 'none' ? (sprite.filter ?? roomFilter) : undefined;
+  const ownFilter = sprite.filter ?? roomFilter;
+  const baseFilter = sprite.filter === 'none' ? undefined
+    : withGrain(ownFilter === 'none' ? undefined : ownFilter, !!grain && sprite.grain !== false);
   const glowLook = glow ? glowCss(glow, baseFilter, scaleX) : null;
   const style: CSSProperties = {
     position: 'absolute',
