@@ -56,7 +56,7 @@
     "made_stats": [
       {
         "n": "20",
-        "label": "hand-built screens"
+        "label": "rooms and close-ups"
       },
       {
         "n": "180",
@@ -68,7 +68,7 @@
       },
       {
         "n": "188",
-        "label": "of 697 lines voiced"
+        "label": "of 707 lines voiced"
       },
       {
         "n": "13",
@@ -648,15 +648,6 @@
             "item": "surgical_probe"
           },
           {
-            "type": "hide_object",
-            "object": "instrument_rack"
-          },
-          {
-            "type": "set_animation",
-            "object": "instrument_rack",
-            "value": ""
-          },
-          {
             "type": "set_flag",
             "flag": "surgical_probe_taken",
             "value": "true"
@@ -786,15 +777,6 @@
           {
             "type": "add_item",
             "item": "surgical_probe"
-          },
-          {
-            "type": "hide_object",
-            "object": "instrument_rack"
-          },
-          {
-            "type": "set_animation",
-            "object": "instrument_rack",
-            "value": ""
           },
           {
             "type": "set_flag",
@@ -1052,15 +1034,6 @@
             "item": "surgical_probe"
           },
           {
-            "type": "hide_object",
-            "object": "instrument_rack"
-          },
-          {
-            "type": "set_animation",
-            "object": "instrument_rack",
-            "value": ""
-          },
-          {
             "type": "set_flag",
             "flag": "surgical_probe_taken",
             "value": "true"
@@ -1123,15 +1096,6 @@
           {
             "type": "add_item",
             "item": "surgical_probe"
-          },
-          {
-            "type": "hide_object",
-            "object": "instrument_rack"
-          },
-          {
-            "type": "set_animation",
-            "object": "instrument_rack",
-            "value": ""
           },
           {
             "type": "set_flag",
@@ -2531,7 +2495,7 @@
       ]
     },
     "subtitle_max_lines": 1,
-    "subtitle_avoid": false,
+    "subtitle_avoid": true,
     "passwords": [
       {
         "id": "across_gap",
@@ -2568,15 +2532,6 @@
           {
             "type": "add_item",
             "item": "surgical_probe"
-          },
-          {
-            "type": "hide_object",
-            "object": "instrument_rack"
-          },
-          {
-            "type": "set_animation",
-            "object": "instrument_rack",
-            "value": ""
           },
           {
             "type": "set_flag",
@@ -2713,15 +2668,6 @@
           {
             "type": "add_item",
             "item": "surgical_probe"
-          },
-          {
-            "type": "hide_object",
-            "object": "instrument_rack"
-          },
-          {
-            "type": "set_animation",
-            "object": "instrument_rack",
-            "value": ""
           },
           {
             "type": "set_flag",
@@ -3923,6 +3869,11 @@
               "value": "true"
             },
             {
+              "type": "flag_is",
+              "flag": "keth_sleep_water_told",
+              "value": "true"
+            },
+            {
               "type": "not_has_item",
               "item": "empty_sample_jar"
             },
@@ -3944,6 +3895,11 @@
               "item": "empty_sample_jar"
             },
             {
+              "type": "flag_is",
+              "flag": "keth_sleep_water_told",
+              "value": "true"
+            },
+            {
               "type": "flag_not",
               "flag": "stasis_fluid_collected",
               "value": "true"
@@ -3954,7 +3910,7 @@
           "nudge_voice": "audio/voice/st_nudge_jar.mp3"
         },
         {
-          "text": "I have everything this room can give me (the shard, my tag, the code and the stasis fluid), so the archway it is.",
+          "text": "I have everything this room can give me (the shard, my tag and the code), so the archway it is.",
           "when": [
             {
               "type": "has_item",
@@ -3970,9 +3926,19 @@
               "value": "true"
             },
             {
-              "type": "flag_is",
-              "flag": "stasis_fluid_collected",
-              "value": "true"
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_not",
+                  "flag": "keth_sleep_water_told",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "stasis_fluid_collected",
+                  "value": "true"
+                }
+              ]
             }
           ]
         },
@@ -4372,7 +4338,7 @@
       "back_label": "Stasis Hold",
       "hints": [
         {
-          "text": "The little screens under the three tanks, read together, give four characters in order.",
+          "text": "Every tank's screen shows the same four characters, in the same order. That's no name, that's a code.",
           "when": [
             {
               "type": "flag_not",
@@ -4383,7 +4349,7 @@
           "nudge": "Three tanks, three little screens. The same squiggles keep turning up."
         },
         {
-          "text": "I've memorized the four characters in order, and the ship's keypads use the same script.",
+          "text": "I've memorised the four characters in order, and the ship's keypads use the same script.",
           "when": [
             {
               "type": "flag_is",
@@ -4402,6 +4368,7 @@
       "name": "Lab Terminal — Close-up",
       "objects": [
         "lab_terminal_screen",
+        "lab_override_glyph",
         "lab_terminal_keypad",
         "lab_terminal_data_left",
         "lab_terminal_data_right"
@@ -4423,7 +4390,7 @@
           "nudge_voice": "audio/voice/lt_nudge_symbols.mp3"
         },
         {
-          "text": "I've memorized the four characters in order, and the ship's keypads use the same script.",
+          "text": "I've memorised the four characters in order, and the ship's keypads use the same script.",
           "when": [
             {
               "type": "all_of",
@@ -4469,7 +4436,7 @@
               {
                 "x": 0.375,
                 "y": 0.705,
-                "radius": 0.075,
+                "radius": 0.09,
                 "color": [
                   90,
                   255,
@@ -4477,21 +4444,7 @@
                 ],
                 "pulse_speed": 0.5,
                 "pulse_amount": 0.25,
-                "alpha": 0.4,
-                "phase": 0
-              },
-              {
-                "x": 0.52,
-                "y": 0.565,
-                "radius": 0.035,
-                "color": [
-                  255,
-                  40,
-                  30
-                ],
-                "pulse_speed": 1.6,
-                "pulse_amount": 0.6,
-                "alpha": 0.6,
+                "alpha": 0.55,
                 "phase": 0
               }
             ]
@@ -5312,17 +5265,30 @@
                 "alpha": 0.2
               },
               {
-                "x": 0.49,
+                "x": 0.46,
                 "y": 0.8,
-                "radius": 0.09,
+                "radius": 0.16,
                 "color": [
-                  255,
-                  50,
+                  230,
+                  40,
                   30
                 ],
-                "pulse_speed": 1,
+                "pulse_speed": 0.8,
                 "pulse_amount": 0.35,
-                "alpha": 0.45
+                "alpha": 0.55
+              },
+              {
+                "x": 0.46,
+                "y": 0.62,
+                "radius": 0.22,
+                "color": [
+                  200,
+                  30,
+                  25
+                ],
+                "pulse_speed": 0.6,
+                "pulse_amount": 0.25,
+                "alpha": 0.22
               }
             ],
             "flicker": true
@@ -5644,7 +5610,13 @@
           [809, 582],
           [773, 551],
           [769, 542]
-        ]
+        ],
+        "depth_scale": {
+          "far_y": 419,
+          "far": 0.85,
+          "near_y": 719,
+          "near": 1.45
+        }
       },
       "lighting_variants": [
         {
@@ -6013,7 +5985,13 @@
           [234, 521],
           [220, 532],
           [155, 536]
-        ]
+        ],
+        "depth_scale": {
+          "far_y": 507,
+          "far": 0.9,
+          "near_y": 719,
+          "near": 1.2
+        }
       },
       "lighting_variants": [
         {
@@ -6262,7 +6240,7 @@
       "sprite_filter": "brightness(0.65) sepia(0.2)",
       "hints": [
         {
-          "text": "Someone escaped up this shaft before me, and it branches ahead.",
+          "text": "Someone got this far before me and cut a map into the wall. They got no further.",
           "nudge": "Someone came through here before me. In a hurry.",
           "nudge_voice": "audio/voice/vs_nudge_before.mp3"
         },
@@ -6356,7 +6334,13 @@
           [559, 489],
           [450, 489],
           [417, 530]
-        ]
+        ],
+        "depth_scale": {
+          "far_y": 489,
+          "far": 0.8,
+          "near_y": 719,
+          "near": 1.15
+        }
       },
       "music": "audio/music/alarm.mp3",
       "enter_sound": "crawl",
@@ -21173,6 +21157,8 @@
         "hub_screen_middle",
         "hub_cover_open",
         "hub_override_lit",
+        "hub_override_mark_shut",
+        "hub_override_mark",
         "hub_override_button",
         "key_card_drawer",
         "overturned_chair",
@@ -21398,7 +21384,13 @@
           [720, 665],
           [730, 708],
           [730, 719]
-        ]
+        ],
+        "depth_scale": {
+          "far_y": 549,
+          "far": 0.95,
+          "near_y": 719,
+          "near": 1.35
+        }
       },
       "lighting_variants": [
         {
@@ -21604,7 +21596,7 @@
       "hints": [
         {
           "text": "The arrows switch cameras, and anything sweeping the corridor or the cages shows up here first.",
-          "nudge": "Two cameras. Arrows to switch."
+          "nudge": "Three cameras: the hold, the corridor, the cages. Arrows to switch."
         },
         {
           "text": "The drone crosses the corridor, then the cages, every 45 seconds, so I move between its sweeps.",
@@ -21684,7 +21676,7 @@
           "nudge": "A crystal, and a machine with a slot the right size."
         },
         {
-          "text": "The holographic display now shows the Convergence's path of destruction, worth a Look.",
+          "text": "The hologram over the archive is worth a Look now: every world they've marked in red.",
           "when": [
             {
               "type": "flag_is",
@@ -21700,7 +21692,7 @@
           "nudge": "The display's showing something now. A map, of sorts."
         },
         {
-          "text": "I've uncovered the Choir's records and the Convergence's history, and they'll matter deeper in.",
+          "text": "I've seen how many worlds they've eaten. The archive has told me enough.",
           "when": [
             {
               "type": "flag_is",
@@ -21790,7 +21782,13 @@
           [195, 604],
           [220, 595],
           [434, 593]
-        ]
+        ],
+        "depth_scale": {
+          "far_y": 527,
+          "far": 0.95,
+          "near_y": 631,
+          "near": 1.1
+        }
       },
       "lighting_variants": [
         {
@@ -22833,7 +22831,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Four characters, scratched in order on the front: the cataloguer's code. The last of the seven marks has started to glow. Low priority, I thought. Not any more."
+              "text": "Four characters, scratched in order on the front: the cataloguer's code. The last of the seven marks has started to glow. Whatever day seven is, it's started."
             },
             {
               "type": "show_closeup",
@@ -22889,7 +22887,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A ring of seven marks on the back. The last of the seven marks has started to glow. Low priority, I thought. Not any more."
+              "text": "A ring of seven marks on the back. The last of the seven marks has started to glow. Whatever day seven is, it's started."
             }
           ]
         },
@@ -22899,7 +22897,7 @@
           "then": [
             {
               "type": "message",
-              "text": "On the back, a ring of seven marks, six of them dark. A countdown, and I'm the last mark. I'd rather not see it go out."
+              "text": "On the back, a ring of seven marks, six of them dark. One left, and it isn't only mine."
             }
           ]
         }
@@ -24024,6 +24022,22 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "surgical_probe_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Grown surgical tools in their tray, and a gap at the end of the row where the small scalpel was. It looks like a missing tooth."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -24037,8 +24051,9 @@
           "verb": "hand",
           "when": [
             {
-              "type": "not_has_item",
-              "item": "surgical_probe"
+              "type": "flag_not",
+              "flag": "surgical_probe_taken",
+              "value": "true"
             }
           ],
           "then": [
@@ -24052,18 +24067,25 @@
               "item": "surgical_probe"
             },
             {
-              "type": "hide_object",
-              "object": "instrument_rack"
-            },
-            {
-              "type": "set_animation",
-              "object": "instrument_rack",
-              "value": ""
-            },
-            {
               "type": "set_flag",
               "flag": "surgical_probe_taken",
               "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "surgical_probe_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Everything left in the tray is sized for a surgeon twice my height. One scalpel will do."
             }
           ]
         },
@@ -24097,11 +24119,27 @@
         "file": "sprites/instrument_rack.png",
         "frame_width": 1239,
         "frame_height": 541,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.03,
-        "hit_min": 44
+        "hit_min": 44,
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "surgical_probe_taken",
+                "value": "true"
+              }
+            ],
+            "frame": 1
+          },
+          {
+            "when": [],
+            "frame": 0
+          }
+        ]
       },
       "shadow": {
         "offset_x": 0,
@@ -25185,7 +25223,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I fill a tube with grey paste. Wet cardboard and pennies. On a ship this hungry, food is currency."
+              "text": "I fill a tube with grey paste. On a ship this hungry, food is currency."
             },
             {
               "type": "add_item",
@@ -25276,7 +25314,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Thick, lukewarm, faintly coppery. I wipe my finger on my suit."
+              "text": "Thick, lukewarm, faintly coppery. I wipe it on the trough's rim, which has seen worse."
             }
           ]
         },
@@ -25478,9 +25516,28 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I memorize the scratch-map, drawn north-up: from the junction an arrow runs EAST to a little lever, then all the way back WEST past here to a skull (bad air) and on, deeper. Little skulls mark ducts that breathe fire.",
-              "voice": "audio/voice/vs_scratches_hand.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I memorize the scratch-map, drawn north-up: from the junction an arrow runs EAST to a little lever, then all the way back WEST past here to a skull (bad air) and on, deeper. Little skulls mark ducts that breathe fire.",
+                      "voice": "audio/voice/vs_scratches_hand.mp3"
+                    }
+                  ]
+                },
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Wedged under the bones, a scrap of hull plate with the same map scratched into it, its right half snapped off. I take it."
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             },
             {
               "type": "add_item",
@@ -25735,7 +25792,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's cabled into the floor, and it's the only thing on this ship that's helped me. It stays."
+              "text": "It's cabled into the floor, and it's the only thing on this ship that's helped me. I leave it be."
             }
           ]
         },
@@ -25911,7 +25968,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The cards left in the drawer are a higher clearance. Too high for me."
+              "text": "The cards left are a higher clearance. The warning triangle over the drawer could have come off any Earth factory wall. Danger looks the same to everyone."
             }
           ]
         },
@@ -26286,7 +26343,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's plumbed in with cables thicker than my arm. It stays."
+              "text": "Cabled into the floor with cords thicker than my arm. Not coming with me."
             }
           ]
         },
@@ -26330,7 +26387,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I slot in my tag. Up come my vitals, a small primate from the third planet of a yellow star, and a queue of seven marks with mine at the very back. Low priority. For once in my life, I'm glad to be at the bottom of a list. Seven marks, and Dana isn't one of them yet. Let's keep it that way.",
+              "text": "I slot in my tag. Up come my vitals, a small primate from the third planet of a yellow star, and the same ring of seven marks as the lab's schedule, six of them dark. Whatever they do to me, they do to Earth on the same day. Dana's down there. One mark left.",
               "journal": true
             },
             {
@@ -27815,7 +27872,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm, pulsing, and far too much like skin. I take my hand back."
+              "text": "Warm, pulsing, and far too much like skin. I wipe my palm down my leg and don't touch it again."
             }
           ]
         },
@@ -28724,7 +28781,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.22
+        "scale": 0.22,
+        "filter": "brightness(0.62) sepia(0.5) saturate(1.4) hue-rotate(-20deg)"
       },
       "look_range": 150
     },
@@ -28916,7 +28974,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Cold air, and in it a busy clicking, like someone sorting cutlery. Something's in the morgue. Not that way."
+              "text": "Cold air, and in it a busy clicking, like someone sorting cutlery. Something's in the morgue. I'll come back when they've finished laying the table."
             },
             {
               "type": "set_flag",
@@ -29586,7 +29644,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Security panels twitch. Something in there is tapping at them from the inside. Not that way."
+              "text": "The Security panels twitch. Something in there is tapping at them from the inside. I take my hand off the panel, slowly."
             },
             {
               "type": "set_flag",
@@ -30354,7 +30412,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The crystal hum in there has a new note in it: legs, tapping on stone. Not that way."
+              "text": "The crystal hum in there has a new note in it: legs, tapping on stone. I let the door stay shut."
             },
             {
               "type": "set_flag",
@@ -31723,6 +31781,15 @@
                                       "sound": "discovery"
                                     }
                                   ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "So the tall one, and whatever hands these locks were shaped for: fingers of the same thing."
+                                    }
+                                  ]
                                 }
                               ],
                               "in_view": true
@@ -31900,6 +31967,15 @@
                               "voice": "audio/voice/keth_choir_named.mp3"
                             }
                           ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "So the tall one, and whatever hands these locks were shaped for: fingers of the same thing."
+                            }
+                          ]
                         }
                       ],
                       "in_view": true
@@ -31934,6 +32010,11 @@
                             {
                               "type": "set_flag",
                               "flag": "purge_warned",
+                              "value": "true"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_sleep_water_told",
                               "value": "true"
                             }
                           ]
@@ -32337,7 +32418,19 @@
             ],
             "frame": 3
           }
-        ]
+        ],
+        "filter": "brightness(0.85) saturate(0.85)",
+        "glow": {
+          "color": [
+            170,
+            80,
+            255
+          ],
+          "radius": 9,
+          "period": 4.0,
+          "brightness": 1.0,
+          "low": 0.6
+        }
       },
       "fallbacks": {
         "use_item": [
@@ -34468,11 +34561,6 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. It's been in better men than me. One of them is right there in the drawer. Sorry, friend.",
-              "voice": "audio/voice/mo_hook_take.mp3"
-            },
-            {
               "type": "play_pose",
               "steps": [
                 {
@@ -34489,6 +34577,11 @@
                 }
               ],
               "then": [
+                {
+                  "type": "message",
+                  "text": "I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. It's been in better men than me. One of them is right there in the drawer. Sorry, friend.",
+                  "voice": "audio/voice/mo_hook_take.mp3"
+                },
                 {
                   "type": "hide_object",
                   "object": "morgue_carcass_hook"
@@ -35699,7 +35792,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hello?\" Nobody on the screen looks up. Good."
+              "text": "I lean in to my own empty pod on the feed. Nobody home, which is the point."
             }
           ]
         }
@@ -35841,7 +35934,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hello?\" Nobody on the screen looks up. Good."
+              "text": "The corridor camera doesn't care what I say. It's watching for feet."
             }
           ]
         }
@@ -36018,7 +36111,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hello?\" Nobody on the screen looks up. Good."
+              "text": "I say hello to the thing in the cage. On the feed it goes on watching the door."
             }
           ]
         }
@@ -36440,7 +36533,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Big red button,\" I tell it, respectfully."
+              "text": "\"Big red button,\" I tell it, respectfully. Yellow and black stripes round it: either every species paints danger like a wasp, or someone on this ship has studied us."
             }
           ]
         },
@@ -36462,7 +36555,7 @@
           "then": [
             {
               "type": "message",
-              "text": "No slot, no screw. It wants arming, not picking."
+              "text": "I tap the clear lid with the scalpel. It isn't locked; it's asleep."
             }
           ]
         }
@@ -37286,7 +37379,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I hum along with the radio. Morale."
+              "text": "Just my own breathing, loud in the helmet."
             }
           ]
         }
@@ -38075,6 +38168,299 @@
       },
       "initial_state": "default",
       "initially_visible": true
+    },
+    {
+      "id": "pilot_hook_step",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 404,
+        "y": 505
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.4326,
+        "sequence": [
+          0
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.8) saturate(0.5) sepia(0.18) hue-rotate(130deg)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_grip",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 394,
+        "y": 405
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.4326,
+        "sequence": [
+          0
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.8) saturate(0.5) sepia(0.18) hue-rotate(130deg)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_reach",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 389.5,
+        "y": 321.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.4326,
+        "sequence": [
+          1
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.8) saturate(0.5) sepia(0.18) hue-rotate(130deg)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_holding",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 466,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.4326,
+        "sequence": [
+          2
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.8) saturate(0.5) sepia(0.18) hue-rotate(130deg)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "okafor_eyes_closed",
+      "name": "Okafor's Closed Eyes",
+      "description": "Okafor's Closed Eyes.",
+      "position": {
+        "x": 302.1,
+        "y": 539.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/okafor_eyes_closed.png",
+        "frame_width": 70,
+        "frame_height": 53,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "filter": "none",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "okafor_eyes_closed",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lab_override_glyph",
+      "name": "Red Symbol",
+      "description": "Red Symbol.",
+      "position": {
+        "x": 500,
+        "y": 428
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/override_glyph_screen.png",
+        "frame_width": 70,
+        "frame_height": 121,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.3306,
+        "filter": "none",
+        "pass_through": true,
+        "glow": {
+          "color": [
+            255,
+            40,
+            30
+          ],
+          "radius": 14,
+          "period": 1.1,
+          "brightness": 1.7,
+          "low": 0.3
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "terminal_unlocked",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hub_override_mark_shut",
+      "name": "Override Mark",
+      "description": "Override Mark.",
+      "position": {
+        "x": 450.5,
+        "y": 408.5
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/override_glyph_cap.png",
+        "frame_width": 70,
+        "frame_height": 75,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.2143,
+        "filter": "none",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "hub_cover_open",
+          "value": "true"
+        }
+      ],
+      "layer": "front"
+    },
+    {
+      "id": "hub_override_mark",
+      "name": "Override Mark",
+      "description": "Override Mark.",
+      "position": {
+        "x": 448,
+        "y": 415.2
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/override_glyph_cap.png",
+        "frame_width": 70,
+        "frame_height": 75,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.2714,
+        "filter": "none",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "hub_cover_open",
+          "value": "true"
+        }
+      ],
+      "layer": "front"
     },
     {
       "id": "nav_v6_0_2_north",
@@ -77611,175 +77997,6 @@
         }
       ],
       "look_range": false
-    },
-    {
-      "id": "pilot_hook_step",
-      "name": "The pilot",
-      "description": "The pilot, climbing to the hook.",
-      "position": {
-        "x": 404,
-        "y": 505
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/character_hook_climb.png",
-        "frame_width": 300,
-        "frame_height": 410,
-        "columns": 3,
-        "rows": 1,
-        "frame_rate": 1,
-        "scale": 0.35,
-        "sequence": [
-          0
-        ],
-        "pass_through": true,
-        "filter": "brightness(0.82) saturate(0.5)"
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "pilot_hook_grip",
-      "name": "The pilot",
-      "description": "The pilot, climbing to the hook.",
-      "position": {
-        "x": 394,
-        "y": 405
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/character_hook_climb.png",
-        "frame_width": 300,
-        "frame_height": 410,
-        "columns": 3,
-        "rows": 1,
-        "frame_rate": 1,
-        "scale": 0.35,
-        "sequence": [
-          0
-        ],
-        "pass_through": true,
-        "filter": "brightness(0.82) saturate(0.5)"
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "pilot_hook_reach",
-      "name": "The pilot",
-      "description": "The pilot, climbing to the hook.",
-      "position": {
-        "x": 385,
-        "y": 297
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/character_hook_climb.png",
-        "frame_width": 300,
-        "frame_height": 410,
-        "columns": 3,
-        "rows": 1,
-        "frame_rate": 1,
-        "scale": 0.35,
-        "sequence": [
-          1
-        ],
-        "pass_through": true,
-        "filter": "brightness(0.82) saturate(0.5)"
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "pilot_hook_holding",
-      "name": "The pilot",
-      "description": "The pilot, climbing to the hook.",
-      "position": {
-        "x": 466,
-        "y": 612
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/character_hook_climb.png",
-        "frame_width": 300,
-        "frame_height": 410,
-        "columns": 3,
-        "rows": 1,
-        "frame_rate": 1,
-        "scale": 0.35,
-        "sequence": [
-          2
-        ],
-        "pass_through": true,
-        "filter": "brightness(0.82) saturate(0.5)"
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "okafor_eyes_closed",
-      "name": "Okafor's Closed Eyes",
-      "description": "Okafor's Closed Eyes.",
-      "position": {
-        "x": 302.1,
-        "y": 539.1
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/okafor_eyes_closed.png",
-        "frame_width": 70,
-        "frame_height": 53,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.6977,
-        "filter": "none",
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "okafor_eyes_closed",
-          "value": "true"
-        }
-      ]
     }
   ],
   "puzzle_widgets": [
@@ -78435,8 +78652,27 @@
           "sound": "audio/noise_clang.mp3"
         },
         {
-          "type": "message",
-          "text": "The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft. Behind the side doors, something fast is clicking. Lots of somethings. The vent, now."
+          "type": "sequence",
+          "beats": [
+            {
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft."
+                }
+              ]
+            },
+            {
+              "wait": 4.5,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Behind the side doors, something fast is clicking. Lots of somethings. The vent, now."
+                }
+              ]
+            }
+          ],
+          "in_view": false
         },
         {
           "type": "delay_then",
@@ -78765,11 +79001,6 @@
             "value": "true"
           },
           {
-            "type": "flag_is",
-            "flag": "curator_location_known",
-            "value": "true"
-          },
-          {
             "type": "flag_not",
             "flag": "relay_heard",
             "value": "true"
@@ -78949,8 +79180,36 @@
           "sound": "curator"
         },
         {
-          "type": "message",
-          "text": "The grate above goes dark. A vast wet eye fills it, and a voice like a chord says: \"Let the walls have it.\" The clicking upstairs stops. They've left me to the vents."
+          "type": "sequence",
+          "in_view": true,
+          "beats": [
+            {
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "The grate above goes dark. A vast wet eye fills it."
+                }
+              ]
+            },
+            {
+              "wait": 3,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "A voice like a chord: \"Let the walls have it.\""
+                }
+              ]
+            },
+            {
+              "wait": 3,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "The clicking upstairs stops. They've left me to the vents."
+                }
+              ]
+            }
+          ]
         }
       ]
     },

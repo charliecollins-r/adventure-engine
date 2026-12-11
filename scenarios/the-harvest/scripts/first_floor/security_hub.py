@@ -31,6 +31,8 @@ act1_security_hub = {
         "hub_screen_middle",
         "hub_cover_open",
         "hub_override_lit",
+        "hub_override_mark_shut",
+        "hub_override_mark",
         "hub_override_button",
         "key_card_drawer",
         "overturned_chair",
@@ -61,7 +63,8 @@ act1_security_hub = {
     "character": {"x": 231, "y": 697, "facing": "left", "sprite_set": "idle"},
     "ambient_lighting": SECURITY_HUB_LIGHTS,
     "ambient_audio": "audio/ambient_ship_drone.mp3",
-    "walk_area": FLOOR("act1_security_hub"),   # traced from its floor mask (scripts/build_floor_masks.py)
+    "walk_area": {**FLOOR("act1_security_hub"),   # traced from its floor mask (scripts/build_floor_masks.py)
+                  "depth_scale": {"far_y": 549, "far": 0.95, "near_y": 719, "near": 1.35}},   # he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside the furniture)
     "lighting_variants": deck_lighting(SECURITY_HUB_LIGHTS),
 }
 
@@ -85,7 +88,7 @@ act1_security_cctv = {
     },
     "hints": [
         H("The arrows switch cameras, and anything sweeping the corridor or the cages shows up here first.",
-          nudge="Two cameras. Arrows to switch."),
+          nudge="Three cameras: the hold, the corridor, the cages. Arrows to switch."),
         H("The drone crosses the corridor, then the cages, every 45 seconds, so I move between its sweeps.", when=[F("curator_glimpsed")],
           nudge="If I watch it go by once, I'll know when it's coming back."),
     ],
@@ -130,7 +133,7 @@ security_console = obj("security_console", "Security Console",
             M("Back to the feeds: the hall, the corridor, the cages. The drone's loop runs every forty-five seconds."),
             VIEW("act1_security_cctv"),
         ], when=[F("curator_location_known")]),
-        I("move", M("It's cabled into the floor, and it's the only thing on this ship that's helped me. It stays.")),
+        I("move", M("It's cabled into the floor, and it's the only thing on this ship that's helped me. I leave it be.")),
         I("talk", M("I mutter the symbols on the display. A few keep recurring. Status codes, maybe. Or countdowns.")),
         I("use_item", M("No slot for it. The console wants a hand, not a card."), item="containment_key_card"),
     ], look_range=180)
@@ -158,7 +161,7 @@ hub_screen_right = obj("hub_screen_right", "Right Monitor",
             VIEW("act1_security_cctv"),
         ]),
         I("hand", [SF("cctv_camera", "act1_containment_corridor"), VIEW("act1_security_cctv")]),
-        I("talk", M("\"Hello?\" Nobody on the screen looks up. Good.")),
+        I("talk", M("The corridor camera doesn't care what I say. It's watching for feet.")),
     ])
 
 hub_screen_center = obj("hub_screen_center", "Centre Monitor",
@@ -184,7 +187,7 @@ hub_screen_center = obj("hub_screen_center", "Centre Monitor",
             VIEW("act1_security_cctv"),
         ]),
         I("hand", [SF("cctv_camera", "act1_stasis_hold"), VIEW("act1_security_cctv")]),
-        I("talk", M("\"Hello?\" Nobody on the screen looks up. Good.")),
+        I("talk", M("I lean in to my own empty pod on the feed. Nobody home, which is the point.")),
     ])
 
 hub_screen_middle = obj("hub_screen_middle", "Middle Monitor",
@@ -217,7 +220,7 @@ hub_screen_middle = obj("hub_screen_middle", "Middle Monitor",
             VIEW("act1_security_cctv"),
         ]),
         I("hand", [SF("cctv_camera", "act1_feeding_station"), VIEW("act1_security_cctv")]),
-        I("talk", M("\"Hello?\" Nobody on the screen looks up. Good.")),
+        I("talk", M("I say hello to the thing in the cage. On the feed it goes on watching the door.")),
     ])
 
 hub_cover_open = {
@@ -244,6 +247,18 @@ hub_override_lit = obj("hub_override_lit", "Emergency Override",
                   glow={"color": [255, 40, 30], "radius": 16, "period": 1.0, "brightness": 1.8, "low": 0.3,
                         "when": [F("terminal_unlocked"), NF("security_locks_overridden")]}),
     interactions=[])
+
+# The mark on the cap: the same glyph the unlocked lab terminal pulses (scripts/build_override_glyph.py), pressed into
+# the cap's top face. Two placements because the shut-cover and open-cover paintings show the cap at different spots;
+# centred by eye on each painting's red top face (its centre in 960x720, measured on in-game shots).
+_MARK = sidecar("override_glyph.json")["override_glyph_cap"]
+def _cap_mark(oid, cx, cy, width, when):
+    s = width / _MARK["frame_width"]
+    return prop(oid, "Override Mark", cx, round(cy + _MARK["frame_height"] * s / 2, 1),
+                sprite_file("sprites/override_glyph_cap.png", scale=round(s, 4), filter=LIT_BY_ITSELF, pass_through=True),
+                visible_when=when, layer="front")   # drawn by bottom edge it would sit under the cap (whose edge is lower)
+hub_override_mark_shut = _cap_mark("hub_override_mark_shut", 450.5, 400.5, 15, [NF("hub_cover_open")])
+hub_override_mark = _cap_mark("hub_override_mark", 448, 405, 19, [F("hub_cover_open")])
 
 hub_override_button = obj("hub_override_button", "Emergency Override",
     "A big red button in a hazard-striped box on the security console.",
@@ -301,9 +316,9 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
             ANY(NHAS("surgical_probe"), NHAS("containment_key_card")),
         ]),
         I("hand", M("The button is dark. Every lock is already open."), when=[F("security_locks_overridden")]),
-        I("talk", M("\"Big red button,\" I tell it, respectfully.")),
+        I("talk", M("\"Big red button,\" I tell it, respectfully. Yellow and black stripes round it: either every species paints danger like a wasp, or someone on this ship has studied us.")),
         I("use_item", M("No slot, no screw. It wants arming, not picking."), item="containment_key_card"),
-        I("use_item", M("No slot, no screw. It wants arming, not picking."), item="surgical_probe"),
+        I("use_item", M("I tap the clear lid with the scalpel. It isn't locked; it's asleep."), item="surgical_probe"),
     ], look_range=220)
 
 key_card_drawer = obj("key_card_drawer", "Security Drawer",
@@ -311,7 +326,7 @@ key_card_drawer = obj("key_card_drawer", "Security Drawer",
     793, 376, 61, 79, visual={"color": "#3a3a3a", "label": "Drawer", "animation": ""},
     interactions=[
         I("look", M("A drawer grown into the wall, jammed half-open. Inside, bio-organic key cards pulse faintly, each stamped with the same little card-slot symbol.", voice=VO("sh_drawer_look")), when=[NHAS("containment_key_card")]),
-        I("look", M("The cards left in the drawer are a higher clearance. Too high for me."), when=[HAS("containment_key_card")]),
+        I("look", M("The cards left are a higher clearance. The warning triangle over the drawer could have come off any Earth factory wall. Danger looks the same to everyone."), when=[HAS("containment_key_card")]),
         I("hand", M("I get two fingers into the gap. The drawer's jammed fast on its rails, and the cards sit just past my fingertips. Something thin and stiff could lever it.", voice=VO("sh_drawer_hand")), when=[NHAS("containment_key_card")]),
         I("use_item", [
             M("I slide the scalpel into the gap and lean on it. The drawer's rails give with a wet crack, and it lurches open. A key card pulses like a heartbeat: circuitry in compressed cartilage. Somewhere on this ship there's a slot with this symbol on it.", voice=VO("sh_drawer_pry")),
@@ -390,6 +405,8 @@ OBJECTS = [
     hub_screen_middle,
     hub_cover_open,
     hub_override_lit,
+    hub_override_mark_shut,
+    hub_override_mark,
     hub_override_button,
     key_card_drawer,
     overturned_chair,

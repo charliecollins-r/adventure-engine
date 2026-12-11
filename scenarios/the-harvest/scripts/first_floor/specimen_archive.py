@@ -43,15 +43,16 @@ act1_specimen_archive = {
           nudge="One of those crystals isn't filed like the rest.", nudge_voice=VO("sa_nudge_crystal")),
         H("I put the data crystal into the reading device to decrypt it.", when=[HAS("data_crystal_personal_log"), NF("archive_accessed")],
           nudge="A crystal, and a machine with a slot the right size."),
-        H("The holographic display now shows the Convergence's path of destruction, worth a Look.", when=[F("archive_accessed"), NF("convergence_history_known")],
+        H("The hologram over the archive is worth a Look now: every world they've marked in red.", when=[F("archive_accessed"), NF("convergence_history_known")],
           nudge="The display's showing something now. A map, of sorts."),
-        H("I've uncovered the Choir's records and the Convergence's history, and they'll matter deeper in.", when=[F("archive_accessed"), F("convergence_history_known")]),
+        H("I've seen how many worlds they've eaten. The archive has told me enough.", when=[F("archive_accessed"), F("convergence_history_known")]),
         H("The drone is coming: behind the stone benches (Hand on them), now.", when=[NEAR("hunter_patrol")]),
     ],
     "character": {"x": 430, "y": 590, "facing": "left", "sprite_set": "idle"},
     "ambient_lighting": SPECIMEN_ARCHIVE_LIGHTS,
     "ambient_audio": "audio/ambient_archive.mp3",
-    "walk_area": FLOOR("act1_specimen_archive"),   # traced from its floor mask (scripts/build_floor_masks.py)
+    "walk_area": {**FLOOR("act1_specimen_archive"),   # traced from its floor mask (scripts/build_floor_masks.py)
+                  "depth_scale": {"far_y": 527, "far": 0.95, "near_y": 631, "near": 1.1}},   # he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside the furniture)
     "lighting_variants": deck_lighting(SPECIMEN_ARCHIVE_LIGHTS, alarm=False),
     # the data crystals glint in their racks (on the painting's own lit crystals), and a few motes ride up the
     # hologram's beam over the reading device (behind him; still under reduced motion)
@@ -107,11 +108,11 @@ reading_device = obj("reading_device", "Crystal Reading Device",
         ], when=[HAS("data_crystal_personal_log")], item="data_crystal_personal_log"),
         I("hand", M("Alien text stirs under my palm, a line or two, then nothing. It needs a crystal.")),
         I("talk", M("\"Find a crystal that fits and I might learn something.\" The empty slot seems to agree.")),
-        I("move", M("It's plumbed in with cables thicker than my arm. It stays.")),
+        I("move", M("Cabled into the floor with cords thicker than my arm. Not coming with me.")),
         I("use_item", M("The reader's reservoir already sloshes with something clearer. I'm keeping the sleep-water: the Keth-Vari said I'd need it deeper in."), when=[F("purge_warned")], item="stasis_fluid_vial"),
         I("use_item", M("There's a reservoir in the pedestal, already full of something clearer. I'll hang on to the jar. It took me long enough to fill."), item="stasis_fluid_vial"),
         I("use_item", [
-            M("I slot in my tag. Up come my vitals, a small primate from the third planet of a yellow star, and a queue of seven marks with mine at the very back. Low priority. For once in my life, I'm glad to be at the bottom of a list. Seven marks, and Dana isn't one of them yet. Let's keep it that way.", journal=True),
+            M("I slot in my tag. Up come my vitals, a small primate from the third planet of a yellow star, and the same ring of seven marks as the lab's schedule, six of them dark. Whatever they do to me, they do to Earth on the same day. Dana's down there. One mark left.", journal=True),
             SOUND("discovery"),
             SF("specimen_classification_known"),
             SCORE("specimen_classification_known", 2),

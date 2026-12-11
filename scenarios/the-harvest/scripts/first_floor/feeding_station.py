@@ -60,6 +60,7 @@ act1_feeding_station = {
     "walk_area": {
         "footsteps": SOFT_STEPS,   # the organic floor: soft, wet steps (metal elsewhere)
         **FLOOR("act1_feeding_station"),   # traced from its floor mask (scripts/build_floor_masks.py)
+        "depth_scale": {"far_y": 507, "far": 0.9, "near_y": 719, "near": 1.2},   # he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside the furniture)
     },
     "lighting_variants": deck_lighting(FEEDING_STATION_LIGHTS),
     # the nearest barrier spits a few violet sparks now and then while it holds (gone once the override drops it), and
@@ -83,7 +84,7 @@ nutrient_dispenser = obj("nutrient_dispenser", "Nutrient Dispenser",
     interactions=[
         I("look", M("An arm squirts grey slurry into the troughs on a timer. It smells like wet cardboard and pennies. Sustenance, barely.")),
         I("hand", [
-            M("I fill a tube with grey paste. Wet cardboard and pennies. On a ship this hungry, food is currency."),
+            M("I fill a tube with grey paste. On a ship this hungry, food is currency."),
             ADD("nutrient_paste_tube"),
             SF("nutrient_paste_taken"),
         ], when=[NHAS("nutrient_paste_tube")]),
@@ -97,7 +98,7 @@ feeding_troughs = obj("feeding_troughs", "Feeding Troughs",
     483, 451, 190, 194, color="#3a3a2a", label="Troughs",
     interactions=[
         I("look", M("Half-eaten paste, topped up automatically. Fresh scoop marks: something fed here recently.")),
-        I("hand", M("Thick, lukewarm, faintly coppery. I wipe my finger on my suit.")),
+        I("hand", M("Thick, lukewarm, faintly coppery. I wipe it on the trough's rim, which has seen worse.")),
         I("move", M("The trough stands on legs that grow out of the deck. I push; the paste doesn't even ripple. The rim is worn smooth by mouths.")),
         I("talk", M("\"What did they feed in here?\" The scrape marks on the rim all run toward the cages, not away.")),
         I("use_item", M("Scoop up a sample of the trough? I'm not that hungry. Yet."), item="empty_sample_jar"),
@@ -134,6 +135,10 @@ def KETH_WAY():
 def KETH_CHOIR():
     return M("You named them already, in your head. The Choir. It is a good name. They are not on the ship. They are the ship. Every wall listens. Every vein sings.", style="telepathic", voice=VO("keth_choir_named"))
 
+def CHOIR_HANDS():
+    # the pilot squares "they are the ship" with the Choir hands, skulls and officers the floor shows (unvoiced)
+    return M("So the tall one, and whatever hands these locks were shaped for: fingers of the same thing.")
+
 # Feeding it (the dialogue's choice and the paste used on it): the item goes at once, its thanks wait for his line.
 def FEED_PASTE():
     return SEQ(
@@ -151,7 +156,11 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
     # 2026: its walking in place looked wrong), turns to face the pilot on frame 3 from his first word until he picks
     # what to say (keth_talking); a head taller than him (332 px x 0.35), inside the barrier's frame
     sprite=sprite_file("sprites/caged_prisoner.png", columns=4, frame_rate=2, scale=0.35, sequence=[0],
-                       frame_when=[{"when": [F("keth_talking")], "frame": 3}]),
+                       frame_when=[{"when": [F("keth_talking")], "frame": 3}],
+                       # lit by its cage: the room's light, and a slow violet rim from the energy barrier around it
+                       # (round 12; sprite.glow, not a drop-shadow in the filter, which the sprite-light lint can't read)
+                       filter="brightness(0.85) saturate(0.85)",
+                       glow={"color": [170, 80, 255], "radius": 9, "period": 4.0, "brightness": 1.0, "low": 0.6}),
     interactions=[
         I("look", M("A lean, lilac-grey creature with three eyes and long, shackled hands stands behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."), when=[NF("prisoner_spoken"), NF("prisoner_freed")]),
         I("look", M("The Keth-Vari watches me, its chain hanging between its wrists. Two prisoners, both a long way from home."), when=[F("prisoner_spoken"), NF("prisoner_freed")]),
@@ -184,6 +193,7 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
                     BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("keth_talking", "false"),
                          SF("prisoner_spoken"), SCORE("prisoner_spoken", 2), SF("prisoner_bond", "knowledge"), SF("choir_nature_known")),
                     BEAT(KETH_CHOIR(), SOUND("discovery"), after_voice=True),
+                    BEAT(CHOIR_HANDS(), after_voice=True),
                 )),
                 CH("[Say nothing. Just nod]", SEQ(
                     BEAT(M("I just nod.", voice=VO("pilot_keth_nod")), SF("keth_talking", "false"),
@@ -204,9 +214,10 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
             CH(WHAT_ARE_THEY, SEQ(
                 BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("keth_talking", "false"), SF("choir_nature_known")),
                 BEAT(KETH_CHOIR(), after_voice=True),
+                BEAT(CHOIR_HANDS(), after_voice=True),
             ), when=[NF("choir_nature_known")]),
             CH(DUCTS, SEQ(
-                BEAT(ASK(DUCTS, "pilot_keth_ducts"), SF("keth_talking", "false"), SF("purge_warned")),
+                BEAT(ASK(DUCTS, "pilot_keth_ducts"), SF("keth_talking", "false"), SF("purge_warned"), SF("keth_sleep_water_told")),
                 BEAT(M("The walls breathe hot. Where a mouth is scorched black, do not crawl in: that breath cooks. I know the way through. Open my cage, and I will show you.", style="telepathic", voice="audio/voice/keth_purge.mp3"), after_voice=True),
                 # the stasis fluid's "for later": plants the Heart Valve in the Gut
                 BEAT(M("And carry the sleep-water from your pod. Deep in, where the ship's heart clenches shut, it softens what it touches.", style="telepathic", journal=True, voice=VO("keth_sleep_water")), after_voice=True),
@@ -251,7 +262,7 @@ nav_act1_feeding_station_to_act1_morgue = obj("nav_act1_feeding_station_to_act1_
     0, 60, 120, 580, color="rgba(70, 130, 180, 0.25)", label="Morgue",
     interactions=[
         I("move", [
-            M("Cold air, and in it a busy clicking, like someone sorting cutlery. Something's in the morgue. Not that way."),
+            M("Cold air, and in it a busy clicking, like someone sorting cutlery. Something's in the morgue. I'll come back when they've finished laying the table."),
             SF("door_warned_morgue"),
             SOUND("patrol_far"),
         ], when=[F("alarm_hunters_out"), NF("door_warned_morgue")]),
@@ -285,7 +296,7 @@ nav_act1_feeding_station_to_act1_specimen_archive = obj("nav_act1_feeding_statio
     743, 237, 89, 200, color="rgba(70, 130, 180, 0.25)", label="Archive",
     interactions=[
         I("move", [
-            M("The crystal hum in there has a new note in it: legs, tapping on stone. Not that way."),
+            M("The crystal hum in there has a new note in it: legs, tapping on stone. I let the door stay shut."),
             SF("door_warned_archive"),
             SOUND("patrol_far"),
         ], when=[F("alarm_hunters_out"), NF("door_warned_archive")]),

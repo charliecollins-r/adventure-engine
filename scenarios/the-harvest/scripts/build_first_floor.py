@@ -12,7 +12,7 @@ schema's (docs/SCENARIO_SCHEMA.md).
 
 Each declared entry replaces the entry with the same id where it already sits in scenario.json (a new one is added at
 the end of its list), so the rest of the file never moves: the vent maze is build_vent_maze_v6.py's, and everything
-else (metadata's words, the drafts of later acts) is hand-owned. Run it first: make.py's `scenario` step runs it
+else (the metadata it doesn't write, the drafts of later acts) is hand-owned. Run it first: make.py's `scenario` step runs it
 before the maze, and `idempotence` proves the whole chain changes nothing on a second run.
 """
 import json, os, sys
@@ -99,6 +99,7 @@ def build(s):
     # run builds twice, so a maze change shows up there)
     s['metadata']['rooms'], s['metadata']['made_stats'], s['metadata']['made_note'] = FF.game.card_stats(s)
     s['metadata']['tagline'], s['metadata']['status_note'] = FF.game.TAGLINE, FF.game.STATUS_NOTE
+    s['metadata'].update(FF.game.CARD)
     # every object a declared view lists must be declared (or be someone else's on purpose)
     declared = {o['id'] for o in FF.OBJECTS}
     have = {o['id'] for o in s['objects']}

@@ -76,7 +76,7 @@ act1_containment_corridor = {
         **FLOOR("act1_containment_corridor"),   # traced from its floor mask (scripts/build_floor_masks.py)
         "depth_scale": {"far_y": 383, "far": 0.3, "near_y": 546, "near": 1},
     },
-    "lighting_variants": deck_lighting(CONTAINMENT_CORRIDOR_LIGHTS, alarm_extra=[light(0.49, 0.8, 0.09, [255, 50, 30], 1, 0.35, 0.45)]),
+    "lighting_variants": deck_lighting(CONTAINMENT_CORRIDOR_LIGHTS, alarm_extra=[light(0.46, 0.8, 0.16, [230, 40, 30], 0.8, 0.35, 0.55), light(0.46, 0.62, 0.22, [200, 30, 25], 0.6, 0.25, 0.22)]),
     # dust turning under the two near lamps, and warm air rising faintly through the floor grating (behind him)
     "particles": [
         {"kind": "drift", "region": [[190, 70], [300, 70], [320, 260], [170, 260]], "count": 6, "angle": 100,
@@ -100,7 +100,7 @@ corridor_pipes = {
     "initially_visible": True,
     "interactions": [
         I("look", M("Overhead conduits pulse with green fluid. The ship's veins, more or less.")),
-        I("hand", M("Warm, pulsing, and far too much like skin. I take my hand back.")),
+        I("hand", M("Warm, pulsing, and far too much like skin. I wipe my palm down my leg and don't touch it again.")),
         I("move", M("I hug the pipes and heave. They pulse warmly back. I let go before this turns into a relationship.")),
         I("talk", M("Ear to the pipe: a wet, steady gurgle, about sixty to the minute. Close enough to a resting pulse.")),
     ],
@@ -280,7 +280,7 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
     720, 128, 109, 432, color="rgba(70, 130, 180, 0.25)",
     interactions=[
         I("move", [
-            M("The Security panels twitch. Something in there is tapping at them from the inside. Not that way."),
+            M("The Security panels twitch. Something in there is tapping at them from the inside. I take my hand off the panel, slowly."),
             SF("door_warned_hub"),
             SOUND("patrol_far"),
         ], when=[F("alarm_hunters_out"), NF("door_warned_hub")]),
@@ -317,9 +317,11 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
         I("use_item", M("No edge to hook. The grate's flush with the floor, and locked besides."), when=[NF("security_locks_overridden")], item="grappling_line"),
     ])
 
+_VENT = sidecar("vent_cover_open.json")
 vent_cover_open = obj("vent_cover_open", "Open Vent",
     "The grate lies askew beside a square hole. Red light and warm air pour up from the shaft.",
-    442, 585, 110, 73, state="open", visible=False, color="rgba(160, 40, 30, 0.3)", label="Open vent",
+    # at the cut-out's bottom-centre anchor (scripts/vent_cover_open.json, written by build_vent_open.py)
+    round(_VENT["x"]), round(_VENT["y"]), 110, 73, state="open", visible=False, color="rgba(160, 40, 30, 0.3)", label="Open vent",
     sprite=sprite_file("sprites/vent_cover_open.png", scale=PAINTED, filter=LIT_BY_ITSELF),
     interactions=[
         I("look", M("The grate is off. The shaft below glows red and the air is moving. Everything on this deck is coming for me. Down it is.", voice=VO("cc_vent_open_look"))),

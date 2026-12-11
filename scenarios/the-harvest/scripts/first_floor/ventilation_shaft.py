@@ -26,7 +26,7 @@ act1_ventilation_shaft = {
     "background_file": "backgrounds/act1_ventilation_shaft.webp",
     "sprite_filter": "brightness(0.65) sepia(0.2)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF); 0.65: at 0.8 he, the bones and the hatch were 80-115% brighter than the dark shaft (sprite-light lint)
     "hints": [
-        H("Someone escaped up this shaft before me, and it branches ahead.",
+        H("Someone got this far before me and cut a map into the wall. They got no further.",
           nudge="Someone came through here before me. In a hurry.", nudge_voice=VO("vs_nudge_before")),
         H("A Hand on the scratch marks copies their map: the way through the ducts, and the skulls on the ducts that breathe fire.", when=[NHAS("ventilation_map")],
           nudge="Those marks on the wall aren't random.", nudge_voice=VO("vs_nudge_marks")),
@@ -43,7 +43,8 @@ act1_ventilation_shaft = {
         "flicker": True,
     },
     "ambient_audio": "audio/ambient_industrial.mp3",
-    "walk_area": FLOOR("act1_ventilation_shaft"),   # traced from its floor mask (scripts/build_floor_masks.py)
+    "walk_area": {**FLOOR("act1_ventilation_shaft"),   # traced from its floor mask (scripts/build_floor_masks.py)
+                  "depth_scale": {"far_y": 489, "far": 0.8, "near_y": 719, "near": 1.15}},   # he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside the furniture)
     # the owner's "Alarm" goes on down the shaft (the hunters are out whenever he is here): the vents' chiptune
     # stand-in started here 6 dB louder than the score, a placeholder in the last room of the floor
     "music": "audio/music/alarm.mp3",
@@ -68,7 +69,10 @@ wall_scratches = obj("wall_scratches", "Scratch Marks",
         I("look", M("My map, cut into the wall: east from the junction to the lever, back west past the skull, and on. The left tunnel is the dead end. I've got all of it."), when=[HAS("ventilation_map")]),
         I("look", M("Gouges in the walls: arrows and a crude map of the ducts. A junction ahead splits left and right. The right way is marked with arrows; the left ends in a deep, angry X.", voice=VO("vs_scratches_look"))),
         I("hand", [
-            M("I memorize the scratch-map, drawn north-up: from the junction an arrow runs EAST to a little lever, then all the way back WEST past here to a skull (bad air) and on, deeper. Little skulls mark ducts that breathe fire.", voice=VO("vs_scratches_hand")),
+            # the item is a plate (torn, as its Look says): a beat after his voiced line says where it came from (unvoiced)
+            SEQ(BEAT(M("I memorize the scratch-map, drawn north-up: from the junction an arrow runs EAST to a little lever, then all the way back WEST past here to a skull (bad air) and on, deeper. Little skulls mark ducts that breathe fire.", voice=VO("vs_scratches_hand"))),
+                BEAT(M("Wedged under the bones, a scrap of hull plate with the same map scratched into it, its right half snapped off. I take it."), after_voice=True),
+                in_view=True),
             ADD("ventilation_map"),
             ANIM("wall_scratches"),
             SOUND("discovery"),
@@ -93,7 +97,8 @@ vent_old_remains = obj("vent_old_remains", "Old Bones",
 vent_maintenance_hatch = obj("vent_maintenance_hatch", "Maintenance Hatch",
     "A sealed maintenance panel in the shaft wall.",
     778, 456, 137, 206, state="sealed", color="#3a3a4a", label="Hatch", walk_to=(692, 702, "right"),
-    sprite=sprite_file("sprites/maintenance_hatch.png", scale=0.22),
+    # tinted with the shaft's red emergency light (round 12: grey, it read as pasted on the red tube)
+    sprite=sprite_file("sprites/maintenance_hatch.png", scale=0.22, filter="brightness(0.62) sepia(0.5) saturate(1.4) hue-rotate(-20deg)"),
     interactions=[
         I("look", M("A maintenance hatch, its organic rivets calcified shut. Through its little window: a tangle of pumping veins and nerve-like fibres."), when=[ST("vent_maintenance_hatch", "sealed")]),
         I("hand", M("The rivets flex but hold; the ship has grown them shut. And the veins behind that window don't look like a way out."), when=[ST("vent_maintenance_hatch", "sealed")]),

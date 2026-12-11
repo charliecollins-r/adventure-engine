@@ -218,8 +218,11 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
     s['events'].append({'id': 'v6_choir_eye', 'one_shot': True,
                         'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'act1_ventilation_shaft'}, is_('alarm_hunters_out')]},
                         'effects': [{'type': 'show_closeup', 'image': 'closeups/maze_choir_eye.webp'}, {'type': 'play_sound', 'sound': 'curator'},
-                                    msg('The grate above goes dark. A vast wet eye fills it, and a voice like a chord says: "Let the walls '
-                                        "have it.\" The clicking upstairs stops. They've left me to the vents.")]})
+                                    # three beats, not one three-row subtitle (round 12): the eye, its words, the silence after
+                                    {'type': 'sequence', 'in_view': True, 'beats': [
+                                        {'effects': [msg('The grate above goes dark. A vast wet eye fills it.')]},
+                                        {'wait': 3.0, 'effects': [msg('A voice like a chord: "Let the walls have it."')]},
+                                        {'wait': 3.0, 'effects': [msg("The clicking upstairs stops. They've left me to the vents.")]}]}]})   # waits: the reading time of unvoiced beats
 
     # ── 2. the Outer Ducts: the lever, the Gas Chamber and its door ─────────────────────────────────
     lever_c = tuple(G['rooms']['lever'][0])

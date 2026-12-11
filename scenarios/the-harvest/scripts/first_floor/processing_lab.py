@@ -81,27 +81,34 @@ act1_processing_lab = {
 act1_lab_terminal_closeup = {
     "id": "act1_lab_terminal_closeup",
     "name": "Lab Terminal — Close-up",
-    "objects": ["lab_terminal_screen", "lab_terminal_keypad", "lab_terminal_data_left", "lab_terminal_data_right"],
+    "objects": ["lab_terminal_screen", "lab_override_glyph", "lab_terminal_keypad", "lab_terminal_data_left", "lab_terminal_data_right"],
     "background_key": "act1_lab_terminal_closeup",
     "background_file": "closeups/lab_terminal.webp",
     "back_label": "Processing Lab",
     "hints": [
         H("The four characters are on the cataloguer's specimen screens, across the gap in the Stasis Hold.", when=[NF("lab_code_known")],
           nudge="Four symbols, in order. I've seen this script somewhere on this deck. Guessing would take all week.", nudge_voice=VO("lt_nudge_symbols")),
-        H("I've memorized the four characters in order, and the ship's keypads use the same script.", when=[ALL(F("lab_code_known"), NF("terminal_unlocked"))]),
+        H("I've memorised the four characters in order, and the ship's keypads use the same script.", when=[ALL(F("lab_code_known"), NF("terminal_unlocked"))]),
         H("The terminal is unlocked, and it armed the emergency override at the security console.", when=[F("terminal_unlocked")]),
     ],
     "ambient_audio": "audio/ambient_lab.mp3",
     "enter_sound": None,
-    # once it's unlocked the picture answers the lines: the keys glow green and the red symbol the lines speak of
-    # pulses at the foot of the big screen (the same mark as the button in Security), drawn as lights
+    # once it's unlocked the picture answers the lines: the keys glow green (a light) and the red symbol the lines speak
+    # of pulses at the foot of the big screen (lab_override_glyph: the ship's own glyph, the same mark as on the button)
     "lighting_variants": [{"when": [F("terminal_unlocked")], "lighting": {"lights": [
-        light(0.375, 0.705, 0.075, [90, 255, 160], 0.5, 0.25, 0.4, 0),
-        light(0.52, 0.565, 0.035, [255, 40, 30], 1.6, 0.6, 0.6, 0),
+        light(0.375, 0.705, 0.09, [90, 255, 160], 0.5, 0.25, 0.55, 0),
     ]}}],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
+
+# the red symbol on the unlocked terminal: one glyph of the ship's script (scripts/build_override_glyph.py), the mark on
+# the Security Hub's override cap, pulsing red under the bottom text rows (the voiced line: "A red symbol pulses")
+_GLYPH = sidecar("override_glyph.json")["override_glyph_screen"]
+lab_override_glyph = prop("lab_override_glyph", "Red Symbol", 500, 428,
+    sprite_file("sprites/override_glyph_screen.png", scale=round(40 / _GLYPH["frame_height"], 4), filter=LIT_BY_ITSELF,
+                pass_through=True, glow={"color": [255, 40, 30], "radius": 14, "period": 1.1, "brightness": 1.7, "low": 0.3}),
+    visible_when=[F("terminal_unlocked")])
 
 examination_tables = obj("examination_tables", "Examination Tables",
     "Long tables with organic restraints, made for specimens much bigger than me.",
@@ -119,16 +126,18 @@ instrument_rack = obj("instrument_rack", "Surgical Instrument Rack",
     "A rack of alien surgical tools: curved bone-like instruments, probes and extractors.",
     714, 448, 37, 22, walk_to=(566, 488, "right"), visual={"color": "#3a3a4a", "label": "Tools", "animation": "glimmer"},
     shadow={"offset_x": 0, "offset_y": -2, "opacity": 0.7, "width": 60, "height": 10},
-    sprite=sprite_file("sprites/instrument_rack.png", scale=0.03, hit_min=44),
+    # frame 1: the tray without the small scalpel (scripts/defringe_props.py), so the tray stays once it's taken
+    sprite=sprite_file("sprites/instrument_rack.png", columns=2, scale=0.03, hit_min=44,
+                       frame_when=[{"when": [F("surgical_probe_taken")], "frame": 1}, {"when": [], "frame": 0}]),
     interactions=[
+        I("look", M("Grown surgical tools in their tray, and a gap at the end of the row where the small scalpel was. It looks like a missing tooth."), when=[F("surgical_probe_taken")]),
         I("look", M("Grown surgical tools, laid out with obsessive care. Most are made for bigger hands than mine, but a small scalpel near the bottom looks manageable: a needle tip on one end, a wicked little blade along the other.", voice=VO("pl_rack_look"))),
         I("hand", [
             M("I take the smallest scalpel: needle point, razor edge, all one piece of polished bone. Made for cutting Choir things. Stiff enough to jam a gear, too.", voice=VO("pl_scalpel_take")),
             ADD("surgical_probe"),
-            HIDE("instrument_rack"),
-            ANIM("instrument_rack"),
             SF("surgical_probe_taken"),
-        ], when=[NHAS("surgical_probe")]),
+        ], when=[NF("surgical_probe_taken")]),
+        I("hand", M("Everything left in the tray is sized for a surgeon twice my height. One scalpel will do."), when=[F("surgical_probe_taken")]),
         I("move", M("I give the rack a tug. It is rooted to the wall, and the tools on it clink like teeth.")),
         I("talk", M("None of these tools match any surgery I know, which is not reassuring.")),
     ], look_range=100)
@@ -372,6 +381,7 @@ OBJECTS = [
     lab_hunter_drone,
     alarm_hunter_processing_lab,
     lab_terminal_screen,
+    lab_override_glyph,
     lab_terminal_keypad,
     lab_terminal_data_left,
     lab_terminal_data_right,
