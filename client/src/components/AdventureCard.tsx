@@ -79,8 +79,12 @@ export function firstSentence(note: string): string {
   return note.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? note;
 }
 
-/** Hazard tape: amber and near-black stripes. */
-const HAZARD = 'repeating-linear-gradient(135deg, #e8b53a 0 9px, #1a1408 9px 18px)';
+/** Under construction is drawn one way everywhere (round 9): a small amber caps label (UC_TAG) and the note beside or
+ *  under it, in a 1px gold frame on a dark fill; never hazard tape. */
+const UC_TAG: CSSProperties = {
+  fontFamily: MONO, fontSize: '9px', letterSpacing: '1.2px', textTransform: 'uppercase', color: '#1a1408', background: '#e8b53a',
+  borderRadius: '2px', padding: '2px 6px', whiteSpace: 'nowrap', flexShrink: 0,
+};
 
 /** One small badge on the cover's bottom edge: "Under construction" and what is playable so far (round 8: a striped
  *  tape across a third of the painting was the loudest thing on the grid, and said it twice with the caption). */
@@ -113,10 +117,9 @@ export function ConstructionNotice({ a, onPlay, onBack }: { a: AdventureInfo; on
       <div style={s.noticeBox}>
         <div style={{ ...s.noticeArt, backgroundImage: img ? `url("${img}")` : undefined }}>
           <div style={s.noticeArtShade} />
-          <div style={s.noticeTape} />
         </div>
         <div style={s.noticeBody}>
-          <div style={s.noticeKicker}>⚠ Under construction</div>
+          <div><span style={UC_TAG}>Under construction</span></div>
           <div style={s.noticeTitle}>{a.title}</div>
           <p data-construction-note style={s.noticeText}>{statusNote(a)}</p>
           <p style={s.noticeSmall}>You may hit unfinished rooms, missing voices or stand-in art. Thanks for playing it early.</p>
@@ -357,10 +360,9 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
           </div>
           {building && (
             <div data-made-construction style={s.panelConstruction}>
-              <div style={s.panelTape} />
-              <div style={{ display: 'grid', gap: '3px', padding: '8px 12px 9px' }}>
-                <div style={{ ...s.label, color: '#f2c45a' }}>⚠ Under construction</div>
-                <div style={{ fontSize: '13px', color: '#f0e2bc', lineHeight: 1.45 }}>{statusNote(a)}</div>
+              <div style={{ display: 'grid', gap: '5px', justifyItems: 'start', padding: '8px 12px 9px' }}>
+                <span style={UC_TAG}>Under construction</span>
+                <div style={{ fontSize: '13px', color: '#f0e2bc', fontStyle: 'italic', lineHeight: 1.45 }}>{statusNote(a)}</div>
               </div>
             </div>
           )}
@@ -544,17 +546,10 @@ const s: Record<string, CSSProperties> = {
     background: 'rgba(14,11,5,0.82)', border: '1px solid rgba(232,181,58,0.55)', borderRadius: '4px', padding: '3px 8px 3px 3px',
     boxShadow: '0 2px 8px rgba(0,0,0,0.5)', overflow: 'hidden',
   },
-  coverNoteTag: {
-    fontFamily: MONO, fontSize: '9px', letterSpacing: '1.2px', textTransform: 'uppercase', color: '#1a1408', background: '#e8b53a',
-    borderRadius: '2px', padding: '2px 6px', whiteSpace: 'nowrap', flexShrink: 0,
-  },
+  coverNoteTag: UC_TAG,
   coverNoteText: { fontSize: '12px', color: '#f6e2a8', fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
-  panelConstruction: { borderRadius: '6px', overflow: 'hidden', border: '1px solid rgba(232,181,58,0.55)', background: 'rgba(232,181,58,0.08)', flexShrink: 0 },
-  panelTape: { height: '6px', background: HAZARD },
-  chipTag: {
-    fontFamily: MONO, fontSize: '9px', letterSpacing: '1.2px', textTransform: 'uppercase', color: '#1a1408', background: '#e8b53a',
-    borderRadius: '3px', padding: '2px 6px', whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 'bold',
-  },
+  panelConstruction: { borderRadius: '4px', overflow: 'hidden', border: '1px solid rgba(232,181,58,0.55)', background: 'rgba(14,11,5,0.82)', flexShrink: 0 },
+  chipTag: UC_TAG,
   // the notice before Play
   noticeBack: {
     position: 'fixed', inset: 0, zIndex: 60, display: 'grid', placeItems: 'center', padding: '16px',
@@ -565,11 +560,9 @@ const s: Record<string, CSSProperties> = {
     background: 'linear-gradient(180deg, rgba(26,21,11,0.98), rgba(10,9,7,0.98))',
     boxShadow: '0 20px 70px rgba(0,0,0,0.75), 0 0 50px rgba(232,181,58,0.15)',
   },
-  noticeArt: { position: 'relative', height: '150px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b' },
+  noticeArt: { position: 'relative', height: '150px', borderBottom: '1px solid rgba(232,181,58,0.55)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b' },
   noticeArtShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(18,14,8,1) 0%, rgba(18,14,8,0.2) 60%, rgba(18,14,8,0.35) 100%)' },
-  noticeTape: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '10px', background: HAZARD, boxShadow: '0 -2px 8px rgba(0,0,0,0.5)' },
   noticeBody: { display: 'grid', gap: '10px', padding: '18px 24px 22px' },
-  noticeKicker: { fontFamily: MONO, fontSize: '12px', letterSpacing: '3px', textTransform: 'uppercase', color: '#f2c45a' },
   noticeTitle: { fontSize: '28px', color: GOLD, lineHeight: 1.1 },
   noticeText: { margin: 0, fontSize: '17px', color: '#f0e2bc', lineHeight: 1.45 },
   noticeSmall: { margin: 0, fontSize: '13.5px', color: '#b3a582', fontStyle: 'italic', lineHeight: 1.45 },

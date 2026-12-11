@@ -28,7 +28,7 @@ const BUILD_STEPS = [
   { n: '2', title: 'Drop in images and audio', text: 'A painting per room, sprites, music and voices in the same folder.' },
   { n: '3', title: 'Check it, then play it', text: 'The validator catches mistakes, and the soft-lock search proves it can be finished.' },
   // how a finished game reaches anyone else (round 8's builder: nothing said how to share one)
-  { n: '4', title: 'Share it', text: 'node tools/pack-scenario.mjs scenarios/<id> packs the folder into one .zip. Anyone opens it with Play your own file, under Guides and tools.' },
+  { n: '4', title: 'Share it', text: 'node tools/pack-scenario.mjs scenarios/<id> packs the folder into one .zip. Anyone plays it with Load an adventure file, on the Play an adventure page.' },
 ];
 
 /** The menu's own paintings (client/public/menu/), with a painted-looking gradient until the art is in. */
@@ -52,10 +52,15 @@ interface ScenarioMeta extends AdventureInfo {
   description: string;
   difficulty?: string;
   estimated_minutes?: number;
+  audience?: string;
   menuAudio?: string;
   menuVolume?: number;
   loading: boolean;
 }
+
+/** "ten minutes" for 10, "25 minutes" past twenty (a hint reads as words, not a chip). */
+const spellMinutes = (n: number) =>
+  `${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][n] ?? n}\u00a0minute${n === 1 ? '' : 's'}`;
 
 /** The line under the title: what this is, for the person deciding what to click. */
 const MENU_SUBTITLE = 'Old-style point-and-click adventures: look at everything, take what isn\'t nailed down, die now and then.';
@@ -147,7 +152,7 @@ VOICES AND SOUND
 7. Mark which lines matter most (the clues, the solutions, the ending). Follow the option I chose: generate with my connector (test 1-2 lines first, show the cost, one take per line), or hand me a numbered script with file names (audio/voice/<object>_<n>.mp3) and tell me where to drop the files. Master and wire every clip, then let me listen in the game.
 
 FINISH
-8. Re-run python3 scenarios/<id>/scripts/make.py check showcase prove --strict, then node tools/playthrough/play.cjs <id> <out> (it must win) and tour.cjs, and look at every screenshot yourself. Film the card's hover loop with node tools/cover-video.mjs scenarios/<id> (dev server running). To share it, node tools/pack-scenario.mjs scenarios/<id> makes one .zip anyone can open with Play your own file. Then run the guide's seven-persona review panel ("The Review Panel") for three rounds, fixing between rounds, and report 🟢/🔴 with each persona's score before you hand it to me. Give me a short walkthrough and tell me what to try next. Keep going until I say it's done.`;
+8. Film the card's hover loop with node tools/cover-video.mjs scenarios/<id> (dev server running), then re-run python3 scenarios/<id>/scripts/make.py check showcase prove --strict (every checklist row must pass), then node tools/playthrough/play.cjs <id> <out> (it must win) and tour.cjs, and look at every screenshot yourself. To share it, node tools/pack-scenario.mjs scenarios/<id> makes one .zip anyone can play with Load an adventure file on the Play an adventure page. Then run the guide's seven-persona review panel ("The Review Panel") for three rounds, fixing between rounds, and report 🟢/🔴 with each persona's score before you hand it to me. Give me a short walkthrough and tell me what to try next. Keep going until I say it's done.`;
 const HAND_TOOLS = [
   'A visual editor: drag hotspots, draw floors, preview sprites',
   'A validator that catches broken references and missing files',
@@ -188,7 +193,7 @@ const HUMAN_GUIDES = [
   { title: 'Placing hotspots', text: 'From painting pixels to clickable boxes.', path: 'docs/HOTSPOT_POSITIONING_GUIDE.md', doc: 'hotspots' },
 ];
 const CLI_TOOLS = [
-  { id: 'new', title: 'Start a scenario', text: 'A winnable one room to build on.', cmd: 'node tools/new-scenario.mjs <id>', path: 'tools/new-scenario.mjs' },
+  { id: 'new', title: 'Start a scenario', text: 'A one-room game you can already win, to build on (the agent\'s way: the generator).', cmd: 'node tools/new-scenario.mjs <id> --template showcase', path: 'tools/new-scenario.mjs' },
   { id: 'preview', title: 'Hotspot preview', text: 'Draws every hotspot, sprite and floor on your painting.', cmd: 'node tools/preview-hotspots.mjs <scenario.json> <view>', path: 'tools/preview-hotspots.mjs' },
   { id: 'graph', title: 'Puzzle graph', text: 'Your puzzle chain as a chart.', cmd: 'node tools/puzzle-graph.mjs <scenario.json>', path: 'tools/puzzle-graph.mjs' },
   { id: 'pack', title: 'Pack to share', text: 'One .zip anyone can play.', cmd: 'node tools/pack-scenario.mjs scenarios/<id>', path: 'tools/pack-scenario.mjs' },
@@ -666,6 +671,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         description: data.metadata?.description ?? '',
                         difficulty: data.metadata?.difficulty,
                         estimated_minutes: data.metadata?.estimated_minutes,
+                        audience: data.metadata?.audience,
                         credits: data.metadata?.credits,
                         tagline: data.metadata?.tagline,
                         madeNote: data.metadata?.made_note,
@@ -761,11 +767,12 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const badges = metas.some((m) => !m.showcase);
   // which to start with, from the cards' own data: the first two finished adventures (their play times are on the chips)
   const starters = ordered.filter((m) => !underConstruction(m) && !m.loading && !m.error).slice(0, 2);
-  // say why each: its play time from the card's own data (round 8: "Start with A or B" offered a ten-minute kids'
-  // game and a long prison break as if they were the same), and only on the door, not again over the grid
-  const why = (m: ScenarioMeta) => (m.playTime ? `${m.title} takes ${m.playTime}` : m.title);
-  const startHint = starters.length
-    ? `New here? ${starters.map(why).join('; ')}.`
+  // one recommendation the list under it can't make (round 9: the play times were already on the chips): the shortest
+  // finished game, by its short name, how long, and "no deaths" for a young audience; only on the door
+  const first = [...starters].sort((a, b) => (a.estimated_minutes ?? 999) - (b.estimated_minutes ?? 999))[0];
+  const shortName = (t: string) => (/^(The|A|An) /.test(t) ? t : t.split(' ')[0]);
+  const startHint = first
+    ? `New here? Start with ${shortName(first.title)}${first.estimated_minutes ? `: about ${spellMinutes(first.estimated_minutes)}` : ''}${first.audience === 'young' ? ', no deaths' : ''}.`
     : 'Pick one and play.';
   // the Build page's example of a real game made from one sentence: the first adventure that shows its prompt
   const fromPrompt = ordered.find((m) => m.madePrompt && m.cover && !m.loading && !m.error);
@@ -1198,7 +1205,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                       <div style={styles.stepText}>Drag hotspots onto your painting, draw the floor your hero walks on, line up sprites and their shadows.</div>
                     </div>
                     <div data-tool="open" style={styles.guide}>
-                      <button data-doc-link style={styles.docLink} onClick={() => fileRef.current?.click()}>Play your own file →</button>
+                      <button data-doc-link style={styles.docLink} onClick={() => fileRef.current?.click()}>Load an adventure file →</button>
                       <div style={styles.stepText}>Open a scenario.json or a package (.zip) and play it here, as a player will.</div>
                     </div>
                     <div data-tool="repo" style={styles.guide}>
@@ -1288,6 +1295,12 @@ function NewAdventure() {
   const [error, setError] = useState<string | null>(null);
   // plain: the JSON alone, to edit by hand; showcase: the generator, make.py and stand-ins the agent prompt scaffolds
   const [template, setTemplate] = useState<'plain' | 'showcase'>('plain');
+  // the showcase scaffold's questions (the agent prompt's step 3); blank ones keep the scaffold's defaults
+  const [idea, setIdea] = useState('');
+  const [hero, setHero] = useState('');
+  const [pronouns, setPronouns] = useState<'they' | 'he' | 'she'>('they');
+  const [audience, setAudience] = useState<'all' | 'young'>('all');
+  const [locale, setLocale] = useState<'en-US' | 'en-GB'>('en-US');
   const [made, setMade] = useState<{ id: string; play: string; editor: string; folder: string; template?: string } | null>(null);
   const shownId = idTouched ? id : slugify(title);
   const idOk = ID_RULE.test(shownId);
@@ -1299,7 +1312,8 @@ function NewAdventure() {
     if (!idOk) { setError('The id is 2-48 of a-z, 0-9 and hyphens, starting with a letter or digit.'); return; }
     setBusy(true);
     try {
-      const r = await fetch('/__editor/new-scenario', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: shownId, title: title.trim(), template }) });
+      const r = await fetch('/__editor/new-scenario', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: shownId, title: title.trim(), template,
+        ...(template === 'showcase' ? { pronouns, audience, locale, ...(idea.trim() ? { prompt: idea.trim() } : null), ...(hero.trim() ? { hero: hero.trim() } : null) } : null) }) });
       const body = await r.json().catch(() => ({}));
       if (r.ok) { setMade(body); setTitle(''); setId(''); setIdTouched(false); }
       else if (r.status === 409) setError(`There is already an adventure called "${shownId}" (scenarios/${shownId}/). Pick another id.`);
@@ -1326,13 +1340,38 @@ function NewAdventure() {
             onChange={(e) => { setIdTouched(true); setId(e.target.value.toLowerCase()); }} />
         </label>
         <label style={{ ...newStyles.label, flex: '0 1 auto' }}>Start from
-          <select data-new-template style={newStyles.input} value={template} disabled={busy} onChange={(e) => setTemplate(e.target.value as 'plain' | 'showcase')}>
+          <select data-new-template style={newStyles.select} value={template} disabled={busy} onChange={(e) => setTemplate(e.target.value as 'plain' | 'showcase')}>
             <option value="plain">A JSON file to edit</option>
             <option value="showcase">A generator (the agent's way)</option>
           </select>
         </label>
         <button data-new-create type="submit" style={{ ...newStyles.create, ...(busy ? { opacity: 0.6, cursor: 'wait' } : null) }} disabled={busy}>{busy ? 'Creating…' : 'Create'}</button>
       </div>
+      {template === 'showcase' && (
+        <div data-new-showcase style={newStyles.row}>
+          <label style={{ ...newStyles.label, flex: '2 1 260px' }}>Your idea, in one line
+            <input data-new-idea style={newStyles.input} value={idea} maxLength={400} placeholder="Escape a lighthouse before the storm reaches it" disabled={busy} onChange={(e) => setIdea(e.target.value)} />
+          </label>
+          <label style={{ ...newStyles.label, flex: '1.4 1 200px' }}>The hero
+            <input data-new-hero style={newStyles.input} value={hero} maxLength={120} placeholder="a lighthouse keeper's daughter, twelve" disabled={busy} onChange={(e) => setHero(e.target.value)} />
+          </label>
+          <label style={{ ...newStyles.label, flex: '0 1 auto' }}>Pronouns
+            <select data-new-pronouns style={newStyles.select} value={pronouns} disabled={busy} onChange={(e) => setPronouns(e.target.value as 'they' | 'he' | 'she')}>
+              <option value="they">they</option><option value="she">she</option><option value="he">he</option>
+            </select>
+          </label>
+          <label style={{ ...newStyles.label, flex: '0 1 auto' }}>For
+            <select data-new-audience style={newStyles.select} value={audience} disabled={busy} onChange={(e) => setAudience(e.target.value as 'all' | 'young')}>
+              <option value="all">everyone</option><option value="young">kids (no deaths)</option>
+            </select>
+          </label>
+          <label style={{ ...newStyles.label, flex: '0 1 auto' }}>Spelling
+            <select data-new-locale style={newStyles.select} value={locale} disabled={busy} onChange={(e) => setLocale(e.target.value as 'en-US' | 'en-GB')}>
+              <option value="en-US">American</option><option value="en-GB">British</option>
+            </select>
+          </label>
+        </div>
+      )}
       <div aria-live="polite">
         {error && <div data-new-error role="alert" style={newStyles.error}>{error}</div>}
         {made && (
@@ -1367,6 +1406,11 @@ const newStyles: Record<string, CSSProperties> = {
   row: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'end' },
   label: { display: 'grid', gap: '3px', flex: '1 1 150px', color: '#9a8c6c', fontSize: '12px' },
   input: { background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(120,100,60,0.6)', borderRadius: '4px', color: '#e8dcc0', padding: '6px 8px', fontSize: '14px', minWidth: 0 },
+  // the native select in the inputs' dress (round 9: the browser's grey control stood out), a small gold ▾ at the right
+  select: {
+    appearance: 'none', WebkitAppearance: 'none', background: `rgba(0,0,0,0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23d9b54a'/%3E%3C/svg%3E") no-repeat right 10px center`,
+    border: `1px solid ${ACCENT.teal}88`, borderRadius: '4px', color: '#e8dcc0', padding: '6px 28px 6px 8px', fontSize: '14px', minWidth: 0, cursor: 'pointer', fontFamily: 'inherit',
+  },
   create: { fontFamily: MONO, fontSize: '12px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '8px 14px', background: ACCENT.teal, color: '#0b1a18', border: 'none', borderRadius: '4px', cursor: 'pointer' },
   error: { color: '#ffb4a0', fontSize: '13px', lineHeight: 1.4 },
   made: { display: 'grid', gap: '4px', color: '#d8ccae', fontSize: '13px', lineHeight: 1.4 },
