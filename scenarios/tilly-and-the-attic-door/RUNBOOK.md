@@ -4,45 +4,59 @@
 
 Everything below needs a person: voices and pictures. Each step has its pictures in the order to attach them, one prompt to copy, and what to do with the result. Built by `python3 scripts/make.py runbook` from scripts/runbook.json (tools/advkit/runbook.py); a step drops out once its result is in the folder, and `make.py check --strict` fails when RUNBOOK.md no longer matches this file.
 
-## 1. Let us hear Grandpa
+## 1. Grandpa's drawing: make its little door round, like the attic's
 
-Grandpa is the heart of the story, but the player never hears him: his three lines (the clue at the door, the CLINK, the open door) are silent text.
+The clue of the whole game draws the door as a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and every line says 'Grandpa drew our round door'. A child comparing them (and any skeptic with a screenshot) sees the words and the picture disagree.
 
-**3 lines, one take each. Prompt:**
+**Attach, in this order (Gemini, a Nano Banana edit):**
+
+1. The close-up with the drawing's little door masked in magenta (`backgrounds/edit_masks/chest_closeup_round_door_masked.png`)
+
+   ![The close-up with the drawing's little door masked in magenta](backgrounds/edit_masks/chest_closeup_round_door_masked.png)
+
+2. The attic painting (the real round door, for its shape) (`backgrounds/attic.webp`)
+
+   ![The attic painting (the real round door, for its shape)](backgrounds/attic.webp)
+
+3. The close-up painting as it is (for style) (`backgrounds/chest_closeup.webp`)
+
+   ![The close-up painting as it is (for style)](backgrounds/chest_closeup.webp)
+
+**Prompt (Gemini, a Nano Banana edit):**
 
 ```text
-ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a soft chuckle, slightly muffled as if calling up a staircase from the kitchen below. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
-
-1. [calling up the stairs, playful] Every good puzzle has a treasure chest, Tilly!
-2. [calling up, a little teasing chuckle] Did I hear something go clink up there? Getting warmer!
-3. [delighted, a little chuckle, calling up] That's my puzzle-solver! The cocoa's on the stove!
+Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.
 ```
 
-**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+**Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the item and the big drawing (scripts/build_drawing_item.py, which the keypad shows as its reference) and checks the lid and the keypad in the game.
 
-```json
-[
- {
-  "take": "audio/voice/source/grandpa/grandpa_treasure.mp3",
-  "clip": "grandpa_treasure",
-  "text": "Every good puzzle has a treasure chest, Tilly!"
- },
- {
-  "take": "audio/voice/source/grandpa/grandpa_warmer.mp3",
-  "clip": "grandpa_warmer",
-  "text": "Did I hear something go clink up there? Getting warmer!"
- },
- {
-  "take": "audio/voice/source/grandpa/grandpa_solved.mp3",
-  "clip": "grandpa_solved",
-  "text": "That's my puzzle-solver! The cocoa's on the stove!"
- }
-]
+## 2. Tilly climbs onto the toy chest before the shelf reach
+
+She appears on top of a chest as tall as her shoulders with no climb (round 16: Art and Sound, Casual).
+
+**Attach, in this order (Gemini):**
+
+1. The attic painting (style only) (`backgrounds/attic.webp`)
+
+   ![The attic painting (style only)](backgrounds/attic.webp)
+
+2. True-size reference: Tilly next to the toy chest (`sprites/raw/ref_chest_and_tilly.png`)
+
+   ![True-size reference: Tilly next to the toy chest](sprites/raw/ref_chest_and_tilly.png)
+
+3. Tilly's model sheet (`sprites/raw/tilly_idle_raw.webp`)
+
+   ![Tilly's model sheet](sprites/raw/tilly_idle_raw.webp)
+
+**Prompt (Gemini):**
+
+```text
+Draw the girl from the third attached picture (the first girl on that model sheet) as the exact model: same 7-year-old girl, curly auburn hair in two puffy pigtails with yellow ribbons, freckles, red knitted cardigan over a yellow dress, red-and-white striped socks, brown shoes, same painted style and outline. Make her exactly as tall as the girl standing in front of the toy chest in the second attached picture. She is climbing up onto the front of the closed, domed blue toy chest, which is as tall as her shoulders, seen from the front and a little to her right. Draw ONLY the girl: no chest, no wall. Frame 1: standing on the floor facing the chest, both hands flat on the top edge of the lid at shoulder height. Frame 2: pulling herself up, one knee raised high and resting on the lid's front edge, the other foot on the floor, elbows bent. Frame 3: kneeling on the lid on both knees, hands on the lid in front of her. Frame 4: standing up on the lid, knees still a little bent, arms out for balance. Frames 1 and 2 have her shoes on the same low line (the floor); in frames 3 and 4 her knees or shoes rest on a line exactly as high as the top of her shoulders in frame 1 (the lid). Use the first attached picture (the attic painting) ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the girl. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them, the girl the same size in every frame. 16:9. No text, no numbers or labels.
 ```
 
-**Then:** Drop the three takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance and runs make.py audio: the generator attaches each to his line by its exact text (they are already in the game as his subtitles).
+**Then:** Drop the sheet into the chat as sprites/raw/tilly_climb_chest_raw.webp. The agent keys it (process-chromakey-sprite, padding 0), sizes it to the true-size reference, places it at the chest under the shelf, chains it before the reach (and reversed after it), and checks the contact of hands, knees and shoes with the lid in a tour stop for each frame.
 
-## 2. A half-open lid frame for the chest opening
+## 3. A half-open lid frame for the chest opening
 
 The chest pops from shut to fully open in one frame; a lid a third of the way up makes it lift.
 
@@ -64,88 +78,52 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
 
-## 3. Her remaining silent lines, in one batch
+## 4. Real rain for the attic's room bed
 
-These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
+The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).
 
-**73 lines, one take each. Prompt:**
+**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
+
+1. The attic painting (the rain-streaked round window this bed belongs to) (`backgrounds/attic.webp`)
+
+   ![The attic painting (the rain-streaked round window this bed belongs to)](backgrounds/attic.webp)
+
+**Prompt (ElevenLabs Sound Effects (the connector)):**
+
+```text
+Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.
+```
+
+**Then:** Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.
+
+## 5. A real purr for Biscuit
+
+Biscuit's purr when she's petted is an oscillator stand-in (scripts/make_sfx.py).
+
+**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
+
+1. The attic painting (Biscuit asleep on her pouf, bottom right) (`backgrounds/attic.webp`)
+
+   ![The attic painting (Biscuit asleep on her pouf, bottom right)](backgrounds/attic.webp)
+
+**Prompt (ElevenLabs Sound Effects (the connector)):**
+
+```text
+A contented domestic house cat purring softly and steadily while being scratched behind the ears, recorded close and warm indoors. Gentle rhythmic purr with the soft in-and-out of her breathing, a tiny happy chirp near the start. No meowing, no hissing, no music, no room noise. 4 seconds.
+```
+
+**Then:** Drop the clip into the chat as audio/source/purr_real.mp3. The agent trims and masters it into audio/sfx/purr.mp3, marks it real in make_sfx.py and audio/CREDITS.md, and plays the pet pose to check it lines up with her fingers on Biscuit's ear.
+
+## 6. Say the one-time item tip in her voice
+
+The tip that shows when the first thing lands in Items is the one line a pre-reader can't hear.
+
+**1 line, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
 
-1. [thinking] The red magnet on the shelf! Magnets pick up metal things... like little keys!
-2. [helpful] A little key with a star! I'll click it, then click the toy chest. It has a star too.
-3. [excited, breathless] Here it comes... the magnet is pulling something up!
-4. [concentrating, giggly] Wiggle, wiggle... hold on tight!
-5. [curious] The chest is open! I wonder what Grandpa put inside.
-6. [helpful] The first balloon is red! Then I go right, one balloon at a time.
-7. [excited] The door is open! I click it to go down for cocoa.
-8. [thoughtful] I should look at Grandpa's drawing. I can take it with me, too!
-9. [helpful] I click Grandpa's drawing in my Items to look at it. There's writing on the back!
-10. [wondering] Grandpa's drawing is in my Items now... I wonder what's on the back?
-11. [proud, giggly] A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once.
-12. [reading slowly, then touched and happy] I turn the drawing over. There's writing on the back! "For my best puzzle-solver. The cocoa's warm. Love, Grandpa." ...He knew I'd do it!
-13. [calling up into the air] Grandpa! Is there a clue?
-14. [polite, then amused] "Thank you, door!" It creaks. I think that means you're welcome.
-15. [thoughtful] The door has buttons, not a keyhole. This key has a star, like the toy chest.
-16. [matter-of-fact] The magnet slides off the brass knob. And the door has buttons, not a keyhole!
-17. [playful] Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!
-18. [playful] I walk the dog right up to the door. It doesn't open for yo-yo tricks.
-19. [excited] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!
-20. [excited] Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!
-21. [playful, mock serious] Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers.
-22. [mock serious, then giggly] "At ease, soldiers." They look very relieved.
-23. [delighted] I hold my magnet up to the tin soldiers. They wobble toward it! Ten-hut! But they're not a key.
-24. [playful] I dangle my fishing rod at the soldiers. One leans over to look. At ease, soldiers!
-25. [fond] Pepper, the rocking horse. She's the fastest horse that never goes anywhere.
-26. [giggly, then thinking] Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!
-27. [thoughtful] I could hang my yo-yo back on Pepper's ear... but I think I need it.
-28. [matter-of-fact] Pepper doesn't have a keyhole. She has a saddle and a very nice tail.
-29. [giggling] I dangle my fishing rod in front of Pepper. She's a horse, not a fish!
-30. [deadpan, playful] Pepper looks at the balloons. Pepper is a horse. Pepper can't read.
-31. [curious, wrinkling her nose] Just a crack now. And a few very old, very wrinkly raisins. Hmm...
-32. [amused, slowly] Biscuit opens her eyes, looks at me, and closes them again. Very slowly.
-33. [disgusted] No more raisins for me. Yuck!
-34. [thinking] The string goes down, but the key won't hold on to string. I need something that grabs metal.
-35. [firm] If I drop Grandpa's drawing down there, the raisins will get it. Nope!
-36. [indignant] Back down the crack? No way! It took me ages to fish it out.
-37. [dramatic, then a little sheepish] "Open sesame!" Hmm. That only works in stories.
-38. [thoughtful] The magnet sticks to the lock. Sticking isn't the same as opening.
-39. [matter-of-fact] Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut.
-40. [matter-of-fact] My yo-yo can't open a lock. It can only go up and down.
-41. [firm] Back in the lid? No way! I need it for the door.
-42. [amused] I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to her nap. Busy cat.
-43. [amused] Biscuit's pink nose sniffs the magnet. Not a fish. She's not impressed.
-44. [relieved] Biscuit sniffs the magnet. It doesn't stick to cats. Good!
-45. [gentle] "Is this your key, Biscuit?" She sniffs it and closes her eyes. Not hers.
-46. [fond] I show Biscuit the balloons. She likes the red one best. Probably.
-47. [giggling] I can't walk through Biscuit, silly! The way out is the round door.
-48. [matter-of-fact] It's stuck shut. Good. It's very wet out there.
-49. [sing-song, then a little sigh] "Rain, rain, go away." It doesn't listen either.
-50. [matter-of-fact] The window has no keyhole. And I don't want to go out in the rain!
-51. [matter-of-fact] The window frame is wood. My magnet just slides right off.
-52. [serious, quoting a rule] No yo-yo tricks near the glass. That's Grandpa's rule.
-53. [dreamy] Rainy-day balloons! If I opened the window they'd float right away.
-54. [fond] Grandpa's reading chair. It smells like peppermints and old books.
-55. [thinking] I could sit in it... but the door is the way out!
-56. [friendly, then amused] "Hi, chair." It's too comfy to answer.
-57. [matter-of-fact] No keyhole in Grandpa's chair. Just cookie crumbs.
-58. [matter-of-fact] I wave my magnet over the cushion. Just cookie crumbs. Crumbs aren't metal.
-59. [playful] I yo-yo off the armrest. Up, down, up, down. Fun, but no clue.
-60. [excited] Grandpa will want to see this! But first, his door.
-61. [wondering] Grandpa's old lantern. It makes the whole attic glow like honey.
-62. [quoting a rule] It's way up high. Grandpa says lanterns are for looking at, not for touching.
-63. [gentle] "Thank you for the light, lantern." It flickers. I think that's a yes.
-64. [straining, reaching up] I hold my magnet up as high as I can. The lantern is metal, but it's way too far up!
-65. [mischievous, then catching herself] I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule.
-66. [pleased] A shiny little brass lamp. It's already on, so the attic stays cosy.
-67. [matter-of-fact] I can't reach it. It's up on the wall, keeping watch.
-68. [friendly] "Hi, little lamp." It just keeps glowing.
-69. [thoughtful] A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key.
-70. [giggly] I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!
-71. [firm] Pin it back in the lid? No way! I need it for the door.
-72. [proud] I show Mr. Buttons the balloons. His button eye looks very impressed.
-73. [excited, then matter-of-fact] Balloons on a boat! Full sail! ...Okay, back in my Items it goes.
+1. [excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -153,369 +131,41 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 ```json
 [
  {
-  "take": "audio/voice/source/r12/the_red_magnet_on.mp3",
-  "clip": "the_red_magnet_on",
-  "text": "The red magnet on the shelf! Magnets pick up metal things... like little keys!"
- },
- {
-  "take": "audio/voice/source/r12/a_little_key_with.mp3",
-  "clip": "a_little_key_with",
-  "text": "A little key with a star! I'll click it, then click the toy chest. It has a star too."
- },
- {
-  "take": "audio/voice/source/r12/here_it_comes_the.mp3",
-  "clip": "here_it_comes_the",
-  "text": "Here it comes... the magnet is pulling something up!"
- },
- {
-  "take": "audio/voice/source/r12/wiggle_wiggle_hold_on.mp3",
-  "clip": "wiggle_wiggle_hold_on",
-  "text": "Wiggle, wiggle... hold on tight!"
- },
- {
-  "take": "audio/voice/source/r12/the_chest_is_open.mp3",
-  "clip": "the_chest_is_open",
-  "text": "The chest is open! I wonder what Grandpa put inside."
- },
- {
-  "take": "audio/voice/source/r12/the_first_balloon_is.mp3",
-  "clip": "the_first_balloon_is",
-  "text": "The first balloon is red! Then I go right, one balloon at a time."
- },
- {
-  "take": "audio/voice/source/r12/the_door_is_open.mp3",
-  "clip": "the_door_is_open",
-  "text": "The door is open! I click it to go down for cocoa."
- },
- {
-  "take": "audio/voice/source/r12/i_should_look_at.mp3",
-  "clip": "i_should_look_at",
-  "text": "I should look at Grandpa's drawing. I can take it with me, too!"
- },
- {
-  "take": "audio/voice/source/r12/i_click_grandpa_s.mp3",
-  "clip": "i_click_grandpa_s",
-  "text": "I click Grandpa's drawing in my Items to look at it. There's writing on the back!"
- },
- {
-  "take": "audio/voice/source/r12/grandpa_s_drawing_is.mp3",
-  "clip": "grandpa_s_drawing_is",
-  "text": "Grandpa's drawing is in my Items now... I wonder what's on the back?"
- },
- {
-  "take": "audio/voice/source/r12/a_red_magnet_shaped.mp3",
-  "clip": "a_red_magnet_shaped",
-  "text": "A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once."
- },
- {
-  "take": "audio/voice/source/r12/i_turn_the_drawing.mp3",
-  "clip": "i_turn_the_drawing",
-  "text": "I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!"
- },
- {
-  "take": "audio/voice/source/r12/grandpa_is_there_a.mp3",
-  "clip": "grandpa_is_there_a",
-  "text": "Grandpa! Is there a clue?"
- },
- {
-  "take": "audio/voice/source/r12/thank_you_door_it.mp3",
-  "clip": "thank_you_door_it",
-  "text": "\"Thank you, door!\" It creaks. I think that means you're welcome."
- },
- {
-  "take": "audio/voice/source/r12/the_door_has_buttons.mp3",
-  "clip": "the_door_has_buttons",
-  "text": "The door has buttons, not a keyhole. This key has a star, like the toy chest."
- },
- {
-  "take": "audio/voice/source/r12/the_magnet_slides_off.mp3",
-  "clip": "the_magnet_slides_off",
-  "text": "The magnet slides off the brass knob. And the door has buttons, not a keyhole!"
- },
- {
-  "take": "audio/voice/source/r12/clink_it_sticks_to.mp3",
-  "clip": "clink_it_sticks_to",
-  "text": "Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!"
- },
- {
-  "take": "audio/voice/source/r12/i_walk_the_dog.mp3",
-  "clip": "i_walk_the_dog",
-  "text": "I walk the dog right up to the door. It doesn't open for yo-yo tricks."
- },
- {
-  "take": "audio/voice/source/r12/i_hold_grandpa_s.mp3",
-  "clip": "i_hold_grandpa_s",
-  "text": "I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!"
- },
- {
-  "take": "audio/voice/source/r12/toy_soldiers_a_spinning.mp3",
-  "clip": "toy_soldiers_a_spinning",
-  "text": "Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"
- },
- {
-  "take": "audio/voice/source/r12/toy_soldiers_and_a.mp3",
-  "clip": "toy_soldiers_and_a",
-  "text": "Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers."
- },
- {
-  "take": "audio/voice/source/r12/at_ease_soldiers_they.mp3",
-  "clip": "at_ease_soldiers_they",
-  "text": "\"At ease, soldiers.\" They look very relieved."
- },
- {
-  "take": "audio/voice/source/r12/i_hold_my_magnet.mp3",
-  "clip": "i_hold_my_magnet",
-  "text": "I hold my magnet up to the tin soldiers. They wobble toward it! Ten-hut! But they're not a key."
- },
- {
-  "take": "audio/voice/source/r12/i_dangle_my_fishing.mp3",
-  "clip": "i_dangle_my_fishing",
-  "text": "I dangle my fishing rod at the soldiers. One leans over to look. At ease, soldiers!"
- },
- {
-  "take": "audio/voice/source/r12/pepper_the_rocking_horse.mp3",
-  "clip": "pepper_the_rocking_horse",
-  "text": "Pepper, the rocking horse. She's the fastest horse that never goes anywhere."
- },
- {
-  "take": "audio/voice/source/r12/pepper_isn_t_metal.mp3",
-  "clip": "pepper_isn_t_metal",
-  "text": "Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!"
- },
- {
-  "take": "audio/voice/source/r12/i_could_hang_my.mp3",
-  "clip": "i_could_hang_my",
-  "text": "I could hang my yo-yo back on Pepper's ear... but I think I need it."
- },
- {
-  "take": "audio/voice/source/r12/pepper_doesn_t_have.mp3",
-  "clip": "pepper_doesn_t_have",
-  "text": "Pepper doesn't have a keyhole. She has a saddle and a very nice tail."
- },
- {
-  "take": "audio/voice/source/r12/i_dangle_my_fishing_2.mp3",
-  "clip": "i_dangle_my_fishing_2",
-  "text": "I dangle my fishing rod in front of Pepper. She's a horse, not a fish!"
- },
- {
-  "take": "audio/voice/source/r12/pepper_looks_at_the.mp3",
-  "clip": "pepper_looks_at_the",
-  "text": "Pepper looks at the balloons. Pepper is a horse. Pepper can't read."
- },
- {
-  "take": "audio/voice/source/r12/just_a_crack_now.mp3",
-  "clip": "just_a_crack_now",
-  "text": "Just a crack now. And a few very old, very wrinkly raisins. Hmm..."
- },
- {
-  "take": "audio/voice/source/r12/biscuit_opens_her_eyes.mp3",
-  "clip": "biscuit_opens_her_eyes",
-  "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly."
- },
- {
-  "take": "audio/voice/source/r12/no_more_raisins_for.mp3",
-  "clip": "no_more_raisins_for",
-  "text": "No more raisins for me. Yuck!"
- },
- {
-  "take": "audio/voice/source/r12/the_string_goes_down.mp3",
-  "clip": "the_string_goes_down",
-  "text": "The string goes down, but the key won't hold on to string. I need something that grabs metal."
- },
- {
-  "take": "audio/voice/source/r12/if_i_drop_grandpa.mp3",
-  "clip": "if_i_drop_grandpa",
-  "text": "If I drop Grandpa's drawing down there, the raisins will get it. Nope!"
- },
- {
-  "take": "audio/voice/source/r12/back_down_the_crack.mp3",
-  "clip": "back_down_the_crack",
-  "text": "Back down the crack? No way! It took me ages to fish it out."
- },
- {
-  "take": "audio/voice/source/r12/open_sesame_hmm_that.mp3",
-  "clip": "open_sesame_hmm_that",
-  "text": "\"Open sesame!\" Hmm. That only works in stories."
- },
- {
-  "take": "audio/voice/source/r12/the_magnet_sticks_to.mp3",
-  "clip": "the_magnet_sticks_to",
-  "text": "The magnet sticks to the lock. Sticking isn't the same as opening."
- },
- {
-  "take": "audio/voice/source/r12/clack_the_magnet_sticks.mp3",
-  "clip": "clack_the_magnet_sticks",
-  "text": "Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut."
- },
- {
-  "take": "audio/voice/source/r12/my_yo_yo_can.mp3",
-  "clip": "my_yo_yo_can",
-  "text": "My yo-yo can't open a lock. It can only go up and down."
- },
- {
-  "take": "audio/voice/source/r12/back_in_the_lid.mp3",
-  "clip": "back_in_the_lid",
-  "text": "Back in the lid? No way! I need it for the door."
- },
- {
-  "take": "audio/voice/source/r12/i_dangle_the_yo.mp3",
-  "clip": "i_dangle_the_yo",
-  "text": "I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to her nap. Busy cat."
- },
- {
-  "take": "audio/voice/source/r12/biscuit_s_pink_nose.mp3",
-  "clip": "biscuit_s_pink_nose",
-  "text": "Biscuit's pink nose sniffs the magnet. Not a fish. She's not impressed."
- },
- {
-  "take": "audio/voice/source/r12/biscuit_sniffs_the_magnet.mp3",
-  "clip": "biscuit_sniffs_the_magnet",
-  "text": "Biscuit sniffs the magnet. It doesn't stick to cats. Good!"
- },
- {
-  "take": "audio/voice/source/r12/is_this_your_key.mp3",
-  "clip": "is_this_your_key",
-  "text": "\"Is this your key, Biscuit?\" She sniffs it and closes her eyes. Not hers."
- },
- {
-  "take": "audio/voice/source/r12/i_show_biscuit_the.mp3",
-  "clip": "i_show_biscuit_the",
-  "text": "I show Biscuit the balloons. She likes the red one best. Probably."
- },
- {
-  "take": "audio/voice/source/r12/i_can_t_walk.mp3",
-  "clip": "i_can_t_walk",
-  "text": "I can't walk through Biscuit, silly! The way out is the round door."
- },
- {
-  "take": "audio/voice/source/r12/it_s_stuck_shut.mp3",
-  "clip": "it_s_stuck_shut",
-  "text": "It's stuck shut. Good. It's very wet out there."
- },
- {
-  "take": "audio/voice/source/r12/rain_rain_go_away.mp3",
-  "clip": "rain_rain_go_away",
-  "text": "\"Rain, rain, go away.\" It doesn't listen either."
- },
- {
-  "take": "audio/voice/source/r12/the_window_has_no.mp3",
-  "clip": "the_window_has_no",
-  "text": "The window has no keyhole. And I don't want to go out in the rain!"
- },
- {
-  "take": "audio/voice/source/r12/the_window_frame_is.mp3",
-  "clip": "the_window_frame_is",
-  "text": "The window frame is wood. My magnet just slides right off."
- },
- {
-  "take": "audio/voice/source/r12/no_yo_yo_tricks.mp3",
-  "clip": "no_yo_yo_tricks",
-  "text": "No yo-yo tricks near the glass. That's Grandpa's rule."
- },
- {
-  "take": "audio/voice/source/r12/rainy_day_balloons_if.mp3",
-  "clip": "rainy_day_balloons_if",
-  "text": "Rainy-day balloons! If I opened the window they'd float right away."
- },
- {
-  "take": "audio/voice/source/r12/grandpa_s_reading_chair.mp3",
-  "clip": "grandpa_s_reading_chair",
-  "text": "Grandpa's reading chair. It smells like peppermints and old books."
- },
- {
-  "take": "audio/voice/source/r12/i_could_sit_in.mp3",
-  "clip": "i_could_sit_in",
-  "text": "I could sit in it... but the door is the way out!"
- },
- {
-  "take": "audio/voice/source/r12/hi_chair_it_s.mp3",
-  "clip": "hi_chair_it_s",
-  "text": "\"Hi, chair.\" It's too comfy to answer."
- },
- {
-  "take": "audio/voice/source/r12/no_keyhole_in_grandpa.mp3",
-  "clip": "no_keyhole_in_grandpa",
-  "text": "No keyhole in Grandpa's chair. Just cookie crumbs."
- },
- {
-  "take": "audio/voice/source/r12/i_wave_my_magnet.mp3",
-  "clip": "i_wave_my_magnet",
-  "text": "I wave my magnet over the cushion. Just cookie crumbs. Crumbs aren't metal."
- },
- {
-  "take": "audio/voice/source/r12/i_yo_yo_off.mp3",
-  "clip": "i_yo_yo_off",
-  "text": "I yo-yo off the armrest. Up, down, up, down. Fun, but no clue."
- },
- {
-  "take": "audio/voice/source/r12/grandpa_will_want_to.mp3",
-  "clip": "grandpa_will_want_to",
-  "text": "Grandpa will want to see this! But first, his door."
- },
- {
-  "take": "audio/voice/source/r12/grandpa_s_old_lantern.mp3",
-  "clip": "grandpa_s_old_lantern",
-  "text": "Grandpa's old lantern. It makes the whole attic glow like honey."
- },
- {
-  "take": "audio/voice/source/r12/it_s_way_up.mp3",
-  "clip": "it_s_way_up",
-  "text": "It's way up high. Grandpa says lanterns are for looking at, not for touching."
- },
- {
-  "take": "audio/voice/source/r12/thank_you_for_the.mp3",
-  "clip": "thank_you_for_the",
-  "text": "\"Thank you for the light, lantern.\" It flickers. I think that's a yes."
- },
- {
-  "take": "audio/voice/source/r12/i_hold_my_magnet_2.mp3",
-  "clip": "i_hold_my_magnet_2",
-  "text": "I hold my magnet up as high as I can. The lantern is metal, but it's way too far up!"
- },
- {
-  "take": "audio/voice/source/r12/i_could_swing_my.mp3",
-  "clip": "i_could_swing_my",
-  "text": "I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule."
- },
- {
-  "take": "audio/voice/source/r12/a_shiny_little_brass.mp3",
-  "clip": "a_shiny_little_brass",
-  "text": "A shiny little brass lamp. It's already on, so the attic stays cosy."
- },
- {
-  "take": "audio/voice/source/r12/i_can_t_reach.mp3",
-  "clip": "i_can_t_reach",
-  "text": "I can't reach it. It's up on the wall, keeping watch."
- },
- {
-  "take": "audio/voice/source/r12/hi_little_lamp_it.mp3",
-  "clip": "hi_little_lamp_it",
-  "text": "\"Hi, little lamp.\" It just keeps glowing."
- },
- {
-  "take": "audio/voice/source/r12/a_shiny_brass_lamp.mp3",
-  "clip": "a_shiny_brass_lamp",
-  "text": "A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key."
- },
- {
-  "take": "audio/voice/source/r12/i_wave_my_fishing.mp3",
-  "clip": "i_wave_my_fishing",
-  "text": "I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!"
- },
- {
-  "take": "audio/voice/source/r12/pin_it_back_in.mp3",
-  "clip": "pin_it_back_in",
-  "text": "Pin it back in the lid? No way! I need it for the door."
- },
- {
-  "take": "audio/voice/source/r12/i_show_mr_buttons.mp3",
-  "clip": "i_show_mr_buttons",
-  "text": "I show Mr. Buttons the balloons. His button eye looks very impressed."
- },
- {
-  "take": "audio/voice/source/r12/balloons_on_a_boat.mp3",
-  "clip": "balloons_on_a_boat",
-  "text": "Balloons on a boat! Full sail! ...Okay, back in my Items it goes."
+  "take": "audio/voice/source/item_tip/item_tip.mp3",
+  "clip": "item_tip",
+  "text": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it."
+ }
+]
+```
+
+**Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice.
+
+## 7. Her remaining silent lines, in one batch
+
+These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
+
+**2 lines, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [relieved giggle, mouth full of cookie] I check the cookies first. Chocolate chips, not raisins. Phew!
+2. [warm, proud of the cat] Biscuit gets her own chair.
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/r12/i_check_the_cookies.mp3",
+  "clip": "i_check_the_cookies",
+  "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+ },
+ {
+  "take": "audio/voice/source/r12/biscuit_gets_her_own.mp3",
+  "clip": "biscuit_gets_her_own",
+  "text": "Biscuit gets her own chair."
  }
 ]
 ```

@@ -2,15 +2,15 @@
 
     cd scenarios/the-harvest && python3 scripts/build_helmet_back.py
 
-sprites/emergency_helmet.png is a front three-quarter view (visor, breathing mask, hoses). From behind none of that
+sprites/source/emergency_helmet.png is a front three-quarter view (visor, breathing mask, hoses). From behind none of that
 shows: this draws the dome alone, in the same copper and teal patina with a dark outline, a centre ridge and a neck
 ring, the same size as the front art so build_helmet_sheets.py can place it the same way. Writes
-sprites/emergency_helmet_back.png.
+sprites/source/emergency_helmet_back.png.
 """
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-front = Image.open('sprites/emergency_helmet.png').convert('RGBA')
+front = Image.open('sprites/source/emergency_helmet.png').convert('RGBA')
 front = front.crop(front.getbbox())
 W, H = front.size
 rng = np.random.default_rng(5)
@@ -45,5 +45,5 @@ d.arc([x0 + 10, y1 - 150, x1 - 10, y1 + 10], 20, 160, fill=(150, 96, 52, 255), w
 d.ellipse([x0, y0, x1, y1], outline=dark, width=12)                               # the outline
 im.putalpha(Image.fromarray(np.minimum(np.asarray(im.getchannel('A')), np.asarray(dome))))
 im = im.crop(im.getbbox())
-im.save('sprites/emergency_helmet_back.png', optimize=True)
-print('sprites/emergency_helmet_back.png', im.size)
+im.save('sprites/source/emergency_helmet_back.png', optimize=True)
+print('sprites/source/emergency_helmet_back.png', im.size)

@@ -16,9 +16,14 @@
 //
 // The things: every object shown in such a room that answers at least one verb, minus exits (a Move that changes the
 // room) and the object the item came from. A pair is covered when the object has a use_item interaction for that item
-// (any condition: a "not now" line counts; it was written for this pair).
+// (any condition: a "not now" line counts; it was written for this pair). It is half covered when the object has its
+// own `fallbacks.use_item` line naming `{item}` (a guard who answers any item in his own voice): better than the
+// generic shrug, not as good as a line written for the pair. The ratio counts a half-covered pair as one half.
 //
-// Warnings: coverage under COVERAGE_MIN in a one-room game (one room plus close-ups), and any pair in the opt-in
+// Warnings: coverage under COVERAGE_MIN in a one-room game (one room plus close-ups), a person answering under
+// PERSON_MIN of the items tried on him in any game (a person: an object whose Talk opens a dialogue or says a line of
+// someone else's, a `speaker` that isn't the hero; or one listed in the opt-in metadata.lint.people; a blanket the hero
+// talks to is not one), and any pair in the opt-in
 // metadata.lint.item_affinity ({"magnet": ["lantern", "tin_soldiers"]}: an item → objects a player will surely try it
 // on) that has no answer. Everything else is information: coverage() and format() (the validator prints it under
 // --showcase), and the CLI:
@@ -27,6 +32,19 @@
 import { deep, list } from './util.mjs';
 
 export const COVERAGE_MIN = 0.7;
+/** A person (an object with a talk interaction) should answer at least half the items tried on him in his own voice. */
+export const PERSON_MIN = 0.5;
+
+/** A person: his Talk opens a dialogue or someone other than the hero speaks (or metadata.lint.people names him). */
+const personTest = (s) => {
+  const hero = s.character?.name ?? s.setting?.character?.name;
+  const listed = new Set(s.metadata?.lint?.people || []);
+  return (o) => listed.has(o.id) || (o.interactions || []).some((i) => i.verb === 'talk'
+    && deep(i.then).some((e) => e.type === 'show_dialogue' || ((e.type === 'message' || e.type === 'show_dialogue') && e.speaker && e.speaker !== hero)));
+};
+/** The object's own fallbacks.use_item has a line that names the item: every item gets an answer in his voice. */
+const halfAnswers = (o) => (o.fallbacks?.use_item || []).some((l) => typeof l === 'string' && l.includes('{item}'));
+const score = (p) => (p.covered ? 1 : p.half ? 0.5 : 0);
 
 const isExit = (o) => (o.interactions || []).some((i) => i.verb === 'move' && deep(i.then).some((e) => e.type === 'set_view' || e.type === 'game_over'));
 const inScope = (id, { prefix = '', exclude = '' } = {}) => (!prefix || id.startsWith(prefix)) && !(exclude && id.startsWith(exclude));
@@ -85,6 +103,7 @@ export function coverage(s, opts = {}) {
   }
   // the pairs (rooms opened only after the item is spent are left out: no player can try it there)
   const spent = opts.allRooms ? new Map() : spentBefore(s, opts);
+  const isPerson = personTest(s);
   const answers = (o, item) => (o.interactions || []).some((i) => i.verb === 'use_item' && i.item === item);
   const things = new Map(views.map((v) => [v.id, (v.objects || []).map((id) => objs.get(id)).filter((o) => o && (o.interactions || []).length && !isExit(o))]));
   const rows = [];
@@ -94,7 +113,8 @@ export function coverage(s, opts = {}) {
     const seen = new Map();
     for (const vid of where) for (const o of things.get(vid) || []) {
       if (seen.has(o.id) || from.get(item)?.sources.has(o.id)) continue;
-      seen.set(o.id, { object: o.id, view: vid, covered: answers(o, item) });
+      const covered = answers(o, item);
+      seen.set(o.id, { object: o.id, view: vid, covered, half: !covered && halfAnswers(o), person: isPerson(o) });
     }
     let untryable = 0;
     for (const vid of [...(held.get(item) || [])].filter((v) => gone.has(v))) for (const o of things.get(vid) || []) if (!seen.has(o.id) && !from.get(item)?.sources.has(o.id)) untryable++;
@@ -102,8 +122,16 @@ export function coverage(s, opts = {}) {
   }
   const pairs = rows.flatMap((r) => r.pairs);
   const covered = pairs.filter((p) => p.covered).length;
+  const half = pairs.filter((p) => p.half).length;
   const rooms = views.filter((v) => !v.back_label).length;
-  return { items: rows, pairs: pairs.length, covered, untryable: rows.reduce((n, r) => n + r.untryable, 0), ratio: pairs.length ? covered / pairs.length : 1, oneRoom: rooms <= 1, views: views.length };
+  // per person: the items tried on him and how many he answers (an {item} fallback counts half)
+  const people = new Map();
+  for (const p of pairs) if (p.person) {
+    const r = people.get(p.object) || people.set(p.object, { object: p.object, view: p.view, pairs: 0, score: 0 }).get(p.object);
+    r.pairs++; r.score += score(p);
+  }
+  const persons = [...people.values()].map((r) => ({ ...r, ratio: r.pairs ? r.score / r.pairs : 1 }));
+  return { items: rows, pairs: pairs.length, covered, half, untryable: rows.reduce((n, r) => n + r.untryable, 0), ratio: pairs.length ? pairs.reduce((n, p) => n + score(p), 0) / pairs.length : 1, oneRoom: rooms <= 1, views: views.length, persons };
 }
 
 const TRUE = (v) => v === undefined || v === true || v === 'true';
@@ -214,11 +242,11 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 
 /** A few lines for a terminal: the total, the items least covered, and their uncovered things (not a flood). */
 export function format(cv, { all = false, n = 6 } = {}) {
-  const out = [`item coverage: ${cv.covered} of ${cv.pairs} item × thing pairs answer use_item (${pct(cv.ratio)}), ${cv.items.length} item(s) across ${cv.views} view(s)${cv.oneRoom ? ', one room' : ''}${cv.untryable ? `; ${cv.untryable} pair(s) no player can try left out (the item is spent before the room opens)` : ''}`];
-  const rows = cv.items.filter((r) => r.pairs.length).map((r) => ({ ...r, c: r.pairs.filter((p) => p.covered).length }))
+  const out = [`item coverage: ${cv.covered} of ${cv.pairs} item × thing pairs answer use_item${cv.half ? `, ${cv.half} half (an {item} fallback of the thing's own)` : ''} (${pct(cv.ratio)}), ${cv.items.length} item(s) across ${cv.views} view(s)${cv.oneRoom ? ', one room' : ''}${cv.untryable ? `; ${cv.untryable} pair(s) no player can try left out (the item is spent before the room opens)` : ''}`];
+  const rows = cv.items.filter((r) => r.pairs.length).map((r) => ({ ...r, c: r.pairs.reduce((n, p) => n + score(p), 0) }))
     .sort((a, b) => a.c / a.pairs.length - b.c / b.pairs.length || b.pairs.length - a.pairs.length);
   for (const r of all ? rows : rows.slice(0, n)) {
-    const miss = r.pairs.filter((p) => !p.covered).map((p) => p.object);
+    const miss = r.pairs.filter((p) => !p.covered && !p.half).map((p) => p.object);
     out.push(`  ${r.item}: ${r.c}/${r.pairs.length}${miss.length ? `; fallback only on ${all ? miss.join(', ') : list(miss, 6)}` : ''}`);
   }
   if (!all && rows.length > n) out.push(`  … ${rows.length - n} more item(s) (all: node tools/lint/item-coverage.mjs <scenario.json> --all)`);
@@ -232,6 +260,8 @@ export function check(s, ctx = {}) {
     const worst = cv.items.map((r) => ({ item: r.item, miss: r.pairs.filter((p) => !p.covered).length })).filter((r) => r.miss).sort((a, b) => b.miss - a.miss);
     out.push(`item coverage: ${pct(cv.ratio)} of item × thing pairs answer use_item in a one-room game (under ${pct(COVERAGE_MIN)}; the player tries everything on everything): most fallbacks on ${list(worst.map((r) => `${r.item} (${r.miss})`), 5)}. Give the likely tries a line of their own (U(item, M("...")))`);
   }
+  const low = (cv.persons || []).filter((r) => r.pairs && r.ratio < PERSON_MIN).sort((a, b) => a.ratio - b.ratio);
+  if (low.length) out.push(`item coverage: ${low.length} person(s) answer under ${pct(PERSON_MIN)} of the items tried on them with anything but the generic fallback: ${list(low.map((r) => `${r.object} (${pct(r.ratio)} of ${r.pairs})`), 6)}. Give each one fallbacks.use_item in his own voice ("{item}? Put that away.") or lines for the likely items (SCENARIO_SCHEMA → object fallbacks)`);
   const aff = s.metadata?.lint?.item_affinity || {};
   const objIds = new Set((s.objects || []).map((o) => o.id));
   const missing = [];

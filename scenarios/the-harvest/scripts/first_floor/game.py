@@ -10,14 +10,24 @@ sound names).
 from ._kit import *  # noqa: F401,F403
 from . import opening
 
+# the first floor's rooms and close-ups (not the opening, the shaft or the maze): where the alarm cue plays
+FIRST_FLOOR_ROOMS = ["act1_stasis_hold", "act1_cataloguer_closeup", "act1_processing_lab", "act1_lab_terminal_closeup",
+                     "act1_containment_corridor", "act1_morgue", "act1_feeding_station", "act1_security_hub",
+                     "act1_security_cctv", "act1_specimen_archive"]
+
 SETTING = {
     "initial_view": "act1_stasis_hold",
     "ambient_text": "A subsonic hum vibrates through my bones. Amber fluid drains from my cracked pod, pooling on the organic-metallic floor. Bioluminescent veins pulse in the walls. Somewhere, something clicks. Precise, mechanical, patient.",
     "room_style": {"background_color": "#050a0f", "wall_color": "#0a1a15", "floor_color": "#0c0e12"},
     "ambient_audio": "audio/ambient_ship_drone.mp3",
-    "music": "audio/music_explore.mp3",
+    # the owner's score (ElevenLabs Music, scripts/install_music.py): "Corridors" under every first-floor room that has
+    # no music of its own (the Stasis Hold and its close-up play "The Hold"); the vents keep theirs
+    "music": "audio/music/corridors.mp3",
     "music_volume": 0.28,
-    "clock": {"show": True, "hold_for_voice": True, "hold_in_closeups": True},
+    # "Alarm" while the hunters are out, in the first-floor rooms only (the shaft plays it as its own music; the maze keeps its own)
+    "music_variants": [{"when": [F("alarm_hunters_out"), ANY(*[INV(v) for v in FIRST_FLOOR_ROOMS])],
+                        "music": "audio/music/alarm.mp3"}],
+    "clock": {"show": False, "hold_for_voice": True, "hold_in_closeups": True},
     "fallbacks": {
         "look": [
             "Alien. Organic. Not helping.",
@@ -96,6 +106,7 @@ SOUNDS = {
     "death": "audio/death_sting.mp3",
     "patrol": "audio/patrol_skitter.mp3",
     "patrol_far": "audio/patrol_skitter_far.mp3",
+    "panel_chirp": "audio/panel_chirp.mp3",   # the corridor status panel answering (make_panel_chirp.py)
 }
 
 # The Curator on the hub monitors (curator_glimpse in shared.py plays it).
@@ -114,7 +125,7 @@ CUTSCENES = {"curator_glimpse": [
                 {"file": "intro/audio/sting_dread.mp3", "cue": "line:4", "volume": 0.75},
                 {"file": "intro/audio/radio_squelch.mp3", "cue": "end", "delay": 0.3, "volume": 0.8},
             ],
-            "music": None,
+            "music": "audio/music/the_hold.mp3",   # the glimpse shows the Stasis Hold: its own theme
             "sprites": [
                 {
                     "file": "sprites/curator.png",
@@ -189,7 +200,7 @@ DEV_SKIP = [
             {"type": "set_view", "view": "act1_ventilation_shaft", "at": {"x": 494, "y": 718, "facing": "down"}},
             {
                 "type": "message",
-                "text": "Skipped to the maze (testing only): you carry the Act 1 items, and the Keth-Vari was promised its freedom (its helmet waits at the junction).",
+                "text": "Skipped to the maze (testing only): you carry the items so far, and the Keth-Vari was promised its freedom (its helmet waits at the junction).",
             },
         ],
     },
@@ -228,7 +239,7 @@ DEV_SKIP = [
             {"type": "set_checkpoint", "id": "gut", "text": "the Warren ledge", "no_undo": True},
             {
                 "type": "message",
-                "text": "Skipped to the Gut (testing only): the Act 1 items, the lever pulled, helmet torn off at the Warren ledge, full breath.",
+                "text": "Skipped to the Gut (testing only): the items so far, the lever pulled, helmet torn off at the Warren ledge, full breath.",
             },
         ],
     },
@@ -434,7 +445,7 @@ PASSWORDS = [
     {"id": "across_gap", "title": "Across the gap in the Stasis Hold", "code": "KHAR 24", "effects": _state(4),
      "reveal_when": [{"type": "flag_is", "flag": "gap_crossed", "value": "true"}]},
     {"id": "override", "title": "The security locks are overridden", "code": "ZOTH 37", "effects": _state(5),
-     "reveal_when": [{"type": "flag_is", "flag": "security_locks_overridden", "value": "true"}]},
+     "reveal_when": [{"type": "flag_is", "flag": "override_settled", "value": "true"}]},
     {"id": "vents", "title": "Into the vents: the Ventilation Shaft", "code": "OSSK 59", "effects": _state(0),
      "reveal_when": [{"type": "view_is", "view": "act1_ventilation_shaft"}]},
     {"id": "gut", "title": "The Gut: the Warren ledge, no helmet", "code": "THRAX 68", "effects": _state(1),
@@ -449,8 +460,9 @@ PASSWORDS = [
 HEAD = sidecar("helmet_wearable.json")["anchors"]
 # The walk is on the standard method (the agent guide, "Walking: the standard method"): build_walk_v3.py's four-frame
 # cycle (side: stride on the near leg, pass, stride on the far leg, the same pass; see ROWS there), a footstep on frame
-# 0 and frame 2 (the two foot plants). The pace is set first, for the room: 107 units a second crosses the 960-wide
-# screen in 9 s at depth 1 (at 160 and 12 fps, 6 s, then 145 and 10 fps, 6.6 s, still "a little weirdly fast":
+# 0 and frame 2 (the two foot plants). The pace is set first, for the room: 118 units a second at 7.4 fps (Dec 11
+# 2026, the owner: "speed main player up 10%", both raised together so the step looks the same, 36 units a footfall)
+# crosses the 960-wide screen in 8.1 s at depth 1. Before that, 107 at 6.7 fps crossed it in 9 s (at 160 and 12 fps, 6 s, then 145 and 10 fps, 6.6 s, still "a little weirdly fast":
 # the owner asked for 2/3 of both, 97 at 6.7 fps, then the movement 10% faster, Dec 5 2026), where he walks on every first-floor floor (at 50 it took 19 s, "wayyy too slow"; at 120,
 # 8 s, "little too slow", owner). Then the legs: the boot moves back 10.0 units a frame as drawn, a short stride (19.8
 # units a footfall, a fifth of his 97-unit height), so holding it still at 107 would take 10.7 fps. 6.7 fps (3.35 steps a
@@ -459,7 +471,7 @@ HEAD = sidecar("helmet_wearable.json")["anchors"]
 # depth_scale shrinks his speed with his size, so the ratio holds across the floor. The walk areas' own `speed`
 # multipliers (the Warren's 3-3.4, the spacewalk's 0.85) were tuned at walk_speed 125.
 CHARACTER = {
-    "walk_speed": 107,
+    "walk_speed": 118,
     "sprite_sets": {
         "idle": {
             "file": "sprites/character_idle.png",
@@ -475,7 +487,7 @@ CHARACTER = {
             "anchors": {"head": HEAD["walk"]},
             "columns": 4,
             "rows": 3,
-            "frame_rate": 6.7,
+            "frame_rate": 7.4,
             "directions": ["right", "down", "up"],
         },
         "standup": {
@@ -494,6 +506,14 @@ CHARACTER = {
             "directions": ["right"],
             "anchor": "top",
         },
+        # The gap death (stasis_hold.py), one traverse each: crouched at the edge, the leap, the fall (build_pilot_poses).
+        # The leap and the fall hang from the frame's top, so no shadow follows him into the air.
+        "crouch": {"file": "sprites/character_crouch.png", "columns": 1, "rows": 1, "frame_rate": 0,
+                   "directions": ["right"]},
+        "leap": {"file": "sprites/character_leap.png", "columns": 1, "rows": 1, "frame_rate": 0,
+                 "directions": ["right"], "anchor": "top"},
+        "fall": {"file": "sprites/character_fall.png", "columns": 2, "rows": 1, "frame_rate": 2.5,
+                 "directions": ["right"], "anchor": "top", "loop": False},
         "talk": {
             "file": "sprites/character_talk.png",
             "anchors": {"head": HEAD["talk"]},
@@ -527,6 +547,7 @@ FLAGS = {
     "lab_code_known": "false",
     "security_hub_accessed": "false",
     "security_locks_overridden": "false",
+    "override_settled": "false",   # the override's last beat has been said (its password's reveal)
     "archive_accessed": "false",
     "convergence_history_known": "false",
     "feeding_station_visited": "false",
@@ -620,6 +641,15 @@ STAND_SPOT = {
     "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
     "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
     "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
+    "morgue_carcass_hook": "the hook hangs three of his heights up the drawer wall, past the floor's end at the slab: he stands at the floor's nearest point and climbs the drawer fronts to it (play_pose steps, the owner's hook-climb sheet)",
+    "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind",
+}
+
+# Poses that play away from the hero's stand spot on purpose (tools/lint/pose-fit.mjs). Written to metadata.lint.pose_fit.
+POSE_FIT = {
+    "pilot_hook_step": "the first step of his climb up the morgue's drawer wall to the hook: a boot up behind the slab's end",
+    "pilot_hook_grip": "half way up the drawer wall to the hook, hands on a drawer front",
+    "pilot_hook_reach": "at the top of his climb, hands on the hook under the rail three of his heights up the wall",
 }
 
 RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']
@@ -630,3 +660,66 @@ RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']
 LINT_CHARACTERS = {
     'keth': {'names': ['Keth-Vari'], 'objects': ['caged_prisoner'],
              'forbid': ['four-armed', 'four arms', 'four hands', 'four-handed', 'of its four']}}
+
+# Words vs picture (tools/lint/words-picture.mjs): things whose words are right although the picture doesn't change yet.
+# Written to metadata.lint.words_picture.
+WORDS_PICTURE = {
+    "human_body": "'I close his eyes' (a voiced line): the painting still shows them open until the owner's repaint of "
+                  "Okafor with his eyes shut is in (an owner ask on the dashboard)",
+}
+
+# The spelling the game is written in (tools/lint/locale.mjs): British, with Oxford -ize (memorize, organized: the
+# voiced lines say it that way), so colour, centre, grey, metres, armoured. Written to metadata.lint.locale.
+LOCALE = "en-GB"
+
+# The card's two short lines, written here so a rebuild keeps them (the menu panel, Dec 11 2026: the old tagline read as
+# marketing copy, and the status note's first sentence was cut on the card)
+TAGLINE = "A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold."
+STATUS_NOTE = "Playable to the airlock. The vent maze and the way off the ship are not finished yet."
+
+
+def card_stats(s):
+    """The adventure card's numbers, counted from the built scenario (never typed): the game's hand-built screens and maze
+    screens, its paintings (distinct backgrounds), its voiced lines (distinct words with a clip), its ways to die
+    (distinct death titles) and its points (setting.max_score). Returns (rooms, made_stats, made_note)."""
+    def deep(n, out):
+        if isinstance(n, dict):
+            out.append(n)
+            for x in n.values():
+                deep(x, out)
+        elif isinstance(n, list):
+            for x in n:
+                deep(x, out)
+        return out
+    views = [v for v in s['views'] if v['id'].startswith(('act1', 'intro'))]
+    hand = [v for v in views if not v['id'].startswith('act1_v6')]
+    objs = {o['id']: o for o in s['objects']}
+    nodes = []
+    for v in views:
+        deep(v, nodes)
+        for oid in v.get('objects', []):
+            if oid in objs:
+                deep(objs[oid], nodes)
+    for key in ('events', 'phases', 'items', 'combinations', 'patrols'):
+        deep(s.get(key, []), nodes)
+    deep(s['setting'].get('cutscenes', {}), nodes)
+    deaths = {n.get('title') for n in nodes if n.get('type') == 'game_over' and n.get('result') != 'win'}
+    paintings = {v['background_file'] for v in views if v.get('background_file')}
+    from advkit import voice as _voice
+    rv, rt = _voice.coverage_total(s, "act1", ["act1_v6"])
+    stats = [
+        {"n": str(len(hand)), "label": "hand-built screens"},
+        {"n": str(len(views) - len(hand)), "label": "screens in a generated maze"},
+        {"n": str(len(paintings)), "label": "paintings"},
+        # the same count as `voice.py --report scenario.json --views act1 --exclude act1_v6` (each line once)
+        # each line counted once (the report also prints a bigger number that counts a repeated line each time it is said);
+        # kept short: the About panel cut "so far" off the end
+        {"n": str(rv), "label": f"of {rt} lines voiced"},
+        {"n": str(len(deaths)), "label": "ways to die"},
+        {"n": str(s['setting'].get('max_score', 0)), "label": "points to earn"},
+    ]
+    # the About panel's words, in the same hand as the other two showcases' ("a person"), with the counted screens
+    note = (f"A horror adventure in the Sierra mould: {len(hand)} screens on and around the ship and a vent maze "
+            f"of {len(views) - len(hand)} more. A person chose the story, made and picked every "
+            "picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.")
+    return f"{len(hand)} + a vent maze", stats, note

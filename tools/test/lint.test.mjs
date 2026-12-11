@@ -14,6 +14,9 @@ import * as fairHunt from '../lint/fair-hunt.mjs';
 import * as reveals from '../lint/reveals.mjs';
 import * as poseFit from '../lint/pose-fit.mjs';
 import { lint } from '../lint/index.mjs';
+import * as shadowed from '../lint/shadowed.mjs';
+import * as reworded from '../lint/reworded.mjs';
+import * as tagsLint from '../lint/tags.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -176,6 +179,57 @@ test('pose fit: a pose drawn at the wrong size, and one anchored away from the w
   assert.ok(has(poseFit.check(s), /sit \(100 tall\).*hero is 50 tall/));
 });
 
+test('pose fit: the legacy pose chain (start_hiding of a sprite, or start_hiding then show_object) is checked like play_pose', () => {
+  const s = clone(BASE);
+  s.character = { frame_width: 100, frame_height: 200, scale: 0.5, sprite_sets: { idle: { file: 'x.png', columns: 1, rows: 1 } } };
+  const sprite = (fh, scale) => ({ file: 'p.png', frame_width: 100, frame_height: fh, columns: 1, rows: 1, frame_rate: 1, scale });
+  s.objects.push(obj('lie', [], { position: { x: 300, y: 720 }, initially_visible: false, sprite: sprite(200, 1) }));     // 200: twice his size
+  s.objects.push(obj('kneel', [], { position: { x: 420, y: 720 }, initially_visible: false, sprite: sprite(200, 0.5) }));  // 120 units off
+  s.objects.push(obj('spot', [], { position: { x: 300, y: 700 } }));                                                      // no sprite: a hiding spot
+  s.views[0].objects.push('lie', 'kneel', 'spot');
+  const host = s.objects[3];
+  host.walk_to = { x: 300, y: 720 };
+  // start_hiding naming the pose sprite itself
+  host.interactions.push({ verb: 'hand', when: [], then: [{ type: 'start_hiding', object: 'lie', at: { x: 300, y: 720 } }] });
+  let w = poseFit.check(s);
+  assert.ok(has(w, /lie \(200 tall\).*hero is 100 tall \(\+100%\)/), w.join('\n'));
+  s.metadata = { ...(s.metadata || {}), lint: { pose_fit: { lie: 'drawn lying down, cropped to the figure' } } };
+  assert.deepEqual(poseFit.check(s), []);
+  // start_hiding a plain spot, then show_object of the pose sprite in the same list, chained in a delay
+  host.interactions = host.interactions.filter((it) => it.verb !== 'hand');
+  host.interactions.push({ verb: 'hand', when: [], then: [{ type: 'start_hiding', object: 'spot' }, { type: 'show_object', object: 'kneel' },
+    { type: 'delay_then', seconds: 1, effects: [{ type: 'stop_hiding' }, { type: 'hide_object', object: 'kneel' }] }] });
+  w = poseFit.check(s);
+  assert.ok(has(w, /kneel anchored at \(420, 720\), 120 units from/), w.join('\n'));
+  // a show_object with no start_hiding before it is a prop, not a pose
+  host.interactions[host.interactions.length - 1].then.shift();
+  assert.deepEqual(poseFit.check(s), []);
+  // getting up out of hiding (a branch on is_hiding): the first pose may be anywhere (he is already hidden); the last
+  // must stand at its start_hiding's at, where he gets up
+  s.objects.push(obj('rise', [], { position: { x: 600, y: 720 }, initially_visible: false, sprite: sprite(200, 0.5) }));
+  s.views[0].objects.push('rise');
+  s.metadata.lint.pose_fit = {};
+  host.interactions = host.interactions.filter((it) => it.verb !== 'hand');
+  host.interactions.push({ verb: 'hand', when: [], then: [{ type: 'conditional_effect', when: [{ type: 'is_hiding' }], then: [
+    { type: 'start_hiding', object: 'kneel', at: { x: 600, y: 720 } },
+    { type: 'delay_then', seconds: 0.5, effects: [{ type: 'start_hiding', object: 'rise', at: { x: 600, y: 720 } }] }] }] });
+  assert.deepEqual(poseFit.check(s), []);
+  host.interactions[host.interactions.length - 1].then[0].then[1].effects[0].at = { x: 500, y: 720 };
+  assert.ok(has(poseFit.check(s), /rise anchored at \(600, 720\), 100 units from the start_hiding at of lamp's hand \(500, 720\)/), poseFit.check(s).join('\n'));
+});
+
+test('tags: too long, too many, twice, an unknown family; plain and family tags pass', () => {
+  const s = (tags) => ({ metadata: { tags } });
+  assert.deepEqual(tagsLint.check(s(['theme: prison break', 'style: VGA pixel art', 'retro'])), []);
+  assert.deepEqual(tagsLint.check({ metadata: {} }), []);
+  assert.ok(has(tagsLint.check(s(['feature: a very long feature name here'])), /over 24/));
+  assert.ok(has(tagsLint.check(s(Array.from({ length: 11 }, (_, i) => `t${i}`))), /11 tags, more than 10/));
+  assert.ok(has(tagsLint.check(s(['theme: Kids', 'theme:  kids'])), /given twice/));
+  assert.ok(has(tagsLint.check(s(['genre: horror'])), /unknown family "genre:"/));
+  assert.ok(has(tagsLint.check(s(['ok', ''])), /not a non-empty string/));
+  assert.deepEqual(tagsLint.parseTag('Feature: day loop'), { family: 'feature', text: 'day loop' });
+});
+
 test('lint() runs every check and never throws', () => {
   assert.deepEqual(lint(clone(BASE)), []);
   const w = lint({ ...clone(BASE), objects: null });
@@ -191,7 +245,7 @@ test('the validator runs the lint checks and still passes a clean fixture', () =
 });
 
 // --showcase runs the media checks as part of the gate: a pixel-art painting that is not drawn in whole game pixels
-// is an error (it once shipped past a green validator: Isolation's ending marsh, 64% flat blocks)
+// is an error (it once shipped past a green validator: Blackmarsh's ending marsh, 64% flat blocks)
 test('--showcase: a soft pixel-art painting is an error', () => {
   const d = mkdtempSync(join(tmpdir(), 'showcase-'));
   // a 32x24 painting for a 16x12 game: a smooth gradient (soft) fails, hard 2x2 blocks pass
@@ -288,6 +342,23 @@ test('a cutscene feed must show a room that exists', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
   assert.match(r.stdout, /ERROR\s+cutscene bad scene #1: feed shows unknown view "no_such_room"/);
   assert.doesNotMatch(r.stdout, /cutscene glimpse scene #1: feed/);
+});
+
+test('sequence: an after_voice beat after an at_voice beat waits for the line before it', () => {
+  const d = mkdtempSync(join(tmpdir(), 'seq-'));
+  const sc = clone(BASE);
+  const say = { type: 'message', text: 'I push the paste through.', voice: 'audio/voice/x.mp3' };
+  const gulp = { type: 'play_sound', sound: 'audio/gulp.mp3' };
+  const thanks = { type: 'message', text: 'Thank you.', speaker: 'Keth' };
+  sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'talk', when: [], then: [{ type: 'sequence', beats: [
+    { effects: [say] }, { at_voice: 2, effects: [gulp] }, { after_voice: true, effects: [thanks] }] }] }];
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  let r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  assert.doesNotMatch(r.stdout, /waits for a voice/);
+  sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].beats[0].effects = [{ ...say, voice: undefined }];
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  assert.match(r.stdout, /beat #3 waits for a voice \(after_voice\), but beat #1 has no voiced line/);
 });
 
 test('exit_steps: an unknown pose is an error; one with no sprite or outside the room is skipped with a warning', () => {
@@ -442,10 +513,10 @@ test('stand spot: the port of walkable.ts finds the engine\'s floor points and f
     bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
   const W = createRequire(out)(out);
   const ss = await import('../lint/stand-spot.mjs');
-  const iso = JSON.parse(readFileSync(join(ROOT, 'scenarios/isolation/scenario.json'), 'utf8'));
+  const blackmarsh = JSON.parse(readFileSync(join(ROOT, 'scenarios/blackmarsh/scenario.json'), 'utf8'));
   let n = 0, seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (const v of iso.views) {
+  for (const v of blackmarsh.views) {
     if (!v.walk_area?.floor) continue;
     for (let i = 0; i < 40; i++) {
       const p = { x: rnd() * 960, y: rnd() * 720 };
@@ -485,6 +556,46 @@ test('stand spot: on the cat, reaching from afar, and his back to us while he sp
   sc.metadata.lint = { stand_spot: { poster: 'he reads it' } };
   assert.deepEqual(check(sc), []);
   assert.deepEqual(check(walkRoom(clone(BASE)), { prefix: 'yard' }), []);
+});
+
+test('stand spot: an arrival spot (set_view "at", from a choice or a delay too) on top of a person', async () => {
+  const { check } = await import('../lint/stand-spot.mjs');
+  const sc = walkRoom(clone(BASE));
+  sc.views[0].objects.push('guard');
+  sc.objects.push(obj('guard', [], { position: { x: 400, y: 600 }, sprite: { file: 'guard.png', frame_width: 30, frame_height: 60, columns: 1, rows: 1, scale: 1 } }));
+  const gate = sc.objects.find((o) => o.id === 'gate');
+  gate.interactions[0].then = [{ type: 'set_view', view: 'hall', at: { x: 400, y: 600 } }];
+  gate.interactions[1].then = [{ type: 'delay_then', seconds: 1, then: [{ type: 'show_dialogue', choices: [{ label: 'Go', then: [{ type: 'set_view', view: 'hall', at: { x: 402, y: 610 } }] }] }] }];
+  let ws = check(sc);
+  assert.ok(has(ws, /2 arrival spot\(s\).*hall x2 \(\(400,600\) from gate \[move\] on guard, \(402,610\) from gate \[hand\] on guard\)/), ws.join('\n'));
+  gate.interactions[0].then[0].at = { x: 600, y: 600 };           // clear of him
+  sc.metadata.lint = { stand_spot: { 'arrive:hall:402,610': 'he shoves past the guard on purpose' } };
+  assert.deepEqual(check(sc), []);
+  assert.deepEqual(check(sc, { prefix: 'yard' }), [], 'the arrival is scoped by the view it lands in');
+});
+
+test('stand spot: a talk range walks him up to a person and stops him on a crate', async () => {
+  const { check, rangeApproaches } = await import('../lint/stand-spot.mjs');
+  const sc = walkRoom(clone(BASE));
+  const box = (w, h) => ({ file: 'x.png', frame_width: w, frame_height: h, columns: 1, rows: 1, scale: 1 });
+  sc.views[0].objects.push('cat', 'crate');
+  sc.objects.push(
+    obj('cat', [{ verb: 'talk', when: [], then: [{ type: 'message', text: 'Meow.' }] }], { position: { x: 400, y: 600 }, sprite: box(30, 30), talk_range: 60, walk_to: { x: 360, y: 600 } }),
+    obj('crate', [], { position: { x: 425, y: 600 }, sprite: box(30, 30) }),
+  );
+  // from his start (480,600) toward the cat's spot (360,600): in range 60 at (420,600), half over the crate
+  const r = rangeApproaches(sc, sc.views[0]);
+  assert.equal(r.length, 1); assert.equal(r[0].verb, 'talk'); assert.deepEqual(r[0].on, ['crate']);
+  assert.ok(Math.abs(r[0].stop.x - 420) < 1 && Math.abs(r[0].stop.y - 600) < 1, JSON.stringify(r[0].stop));
+  let ws = check(sc);
+  assert.ok(has(ws, /1 look\/talk range approach.*talk cat from its start spot stops at \(420,600\) on crate/), ws.join('\n'));
+  // no talk interaction, no talk walk; a look range walks him the same way
+  sc.objects.find((o) => o.id === 'cat').interactions[0].verb = 'look';
+  assert.deepEqual(check(sc), []);
+  sc.objects.find((o) => o.id === 'cat').look_range = 60;
+  assert.ok(has(check(sc), /look cat from its start spot/));
+  sc.metadata.lint = { stand_spot: { 'look:cat': 'he looks over the crate' } };
+  assert.deepEqual(check(sc), []);
 });
 
 test('words vs picture: a line that says the room changed, with nothing in the picture on its flag (--showcase only)', async () => {
@@ -551,6 +662,31 @@ test('words vs picture: change phrases, not bare words; a reaction that says the
   assert.deepEqual(check(sc, { showcase: true }), []);
 });
 
+test('words vs picture: the hero\'s own deed on a thing ("I close his eyes") must show in the picture', async () => {
+  const { check } = await import('../lint/words-picture.mjs');
+  const sc = clone(BASE);
+  sc.views[0].objects.push('body', 'chair');
+  const close = [{ type: 'message', text: 'A man, like me. I close his eyes. Cold, but not stiff.' }];
+  sc.objects.push(obj('body', [{ verb: 'hand', when: [], then: close }]),
+    obj('chair', [{ verb: 'hand', when: [], then: [{ type: 'message', text: 'I set it upright. It falls straight back over.' }] }]));
+  const out = check(sc, { showcase: true });
+  assert.ok(has(out, /words vs picture: 2 line.*body hand does "I close his eyes" and the picture doesn't change/), out.join('\n'));
+  assert.ok(has(out, /chair hand does "I set it upright"/), out.join('\n'));
+  // not deeds: a pronoun without a result, a wish, a Look, someone else's words
+  sc.objects.find((o) => o.id === 'chair').interactions[0].then[0].text = 'I could set it upright, but I open it gently and I wipe my hands.';
+  close[0].text = 'His eyes are open. I want to close them.';
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  close[0].text = 'A man, like me. I close his eyes.';
+  // drawn: a state sprite for the closed eyes; or accepted by id; or the deeds turned off
+  close.push({ type: 'set_state', object: 'body', state: 'eyes_closed' });
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  close.pop();
+  sc.metadata.lint = { words_picture: { body: 'the repaint with his eyes shut is on its way' } };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  sc.metadata.lint = { deed_words: false };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+});
+
 test('vanish: an animated sprite a click hides pops out of existence unless something carries it off', async () => {
   const { check } = await import('../lint/vanish.mjs');
   const sc = clone(BASE);
@@ -577,7 +713,7 @@ test('delay after a pose: a delay_then as long as a traverse or play_pose beside
   const { check } = await import('../lint/delay-after-pose.mjs');
   const sc = clone(BASE);
   const gate = sc.objects.find((o) => o.id === 'gate');
-  // Isolation's escape: a 1.3 s traverse, then a delay_then of 1.3 s to hide him
+  // Blackmarsh's escape: a 1.3 s traverse, then a delay_then of 1.3 s to hide him
   gate.interactions = [{ verb: 'move', when: [], then: [
     { type: 'traverse', path: [[330, 606], [342, 578]], seconds: 1.3 },
     { type: 'delay_then', seconds: 1.3, effects: [{ type: 'set_flag', flag: 'out', value: 'true' }] },
@@ -592,6 +728,82 @@ test('delay after a pose: a delay_then as long as a traverse or play_pose beside
   // the fix: the pose's own then
   gate.interactions[0].then = [{ type: 'traverse', path: [[330, 606]], seconds: 1.3, then: [{ type: 'set_flag', flag: 'out', value: 'true' }] },
     { type: 'delay_then', seconds: 2.4, effects: [] }];
+  assert.deepEqual(check(sc), []);
+});
+
+test('delay after a pose: a legacy start_hiding pose chain timed to its sheet by hand', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  sc.objects.push(obj('swing', [], { initially_visible: false, sprite: { file: 's.png', columns: 4, rows: 1, frame_rate: 8 } }),   // 0.5 s
+    obj('sit', [], { initially_visible: false, sprite: { file: 't.png', columns: 1, rows: 1, frame_rate: 0 } }),
+    obj('spot', []));
+  sc.views[0].objects.push('swing', 'sit', 'spot');
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // Blackmarsh's bunk: start_hiding the swing, 0.5 s later (its 4 frames at 8 fps) the next pose
+  lamp.interactions = [{ verb: 'hand', when: [], then: [{ type: 'start_hiding', object: 'swing' },
+    { type: 'delay_then', seconds: 0.5, effects: [{ type: 'start_hiding', object: 'sit' }] }] }];
+  assert.ok(has(check(sc), /lamp hand: delay_then 0.5 s beside a start_hiding pose swing of 0.5 s \(its sheet\)/), check(sc).join('\n'));
+  // start_hiding a plain spot, then the show_object of the sheet: the same
+  lamp.interactions[0].then = [{ type: 'start_hiding', object: 'spot' }, { type: 'show_object', object: 'swing' },
+    { type: 'delay_then', seconds: 0.5, effects: [{ type: 'stop_hiding' }] }];
+  assert.ok(has(check(sc), /start_hiding pose swing of 0.5 s/));
+  // a still pose has no length of its own: nothing to drift from
+  lamp.interactions[0].then = [{ type: 'start_hiding', object: 'sit' }, { type: 'delay_then', seconds: 0.5, effects: [{ type: 'stop_hiding' }] }];
+  assert.deepEqual(check(sc), []);
+  // a sound partway through the legacy pose's sheet is timed by hand too
+  lamp.interactions[0].then = [{ type: 'start_hiding', object: 'swing' }, { type: 'delay_then', seconds: 0.25, effects: [{ type: 'play_sound', sound: 'creak' }] }];
+  assert.ok(has(check(sc), /sound timed by hand: 1 .*lamp hand: creak 0.25 s into swing/), check(sc).join('\n'));
+});
+
+test('delay after a pose: a delay_then as long as start_hiding\'s way in (steps) belongs in its then', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  sc.objects.push(obj('sit', [], { initially_visible: false, sprite: { file: 't.png', columns: 1, rows: 1, frame_rate: 0 } }),
+    obj('lie', [], { initially_visible: false, sprite: { file: 'l.png', columns: 1, rows: 1, frame_rate: 0 } }));
+  sc.views[0].objects.push('sit', 'lie');
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // Blackmarsh's fall_asleep: lie down (0.6 + 0.4 s), then eyes shut 1 s later, timed by hand
+  lamp.interactions = [{ verb: 'hand', when: [], then: [
+    { type: 'start_hiding', object: 'lie', steps: [{ object: 'sit', seconds: 0.6 }, { object: 'sit', seconds: 0.4 }] },
+    { type: 'delay_then', seconds: 1, effects: [{ type: 'set_flag', flag: 'eyes_shut', value: 'true' }] }] }];
+  assert.ok(has(check(sc), /lamp hand: delay_then 1 s beside a start_hiding of 1 s/), check(sc).join('\n'));
+  // the fix: start_hiding's own then
+  lamp.interactions[0].then = [{ type: 'start_hiding', object: 'lie', steps: [{ object: 'sit', seconds: 0.6 }, { object: 'sit', seconds: 0.4 }],
+    then: [{ type: 'set_flag', flag: 'eyes_shut', value: 'true' }] }];
+  assert.deepEqual(check(sc), []);
+});
+
+test('validator: start_hiding steps name pose objects with seconds', () => {
+  const d = mkdtempSync(join(tmpdir(), 'enter-'));
+  const sc = clone(BASE);
+  sc.objects.push(obj('sit', [], { initially_visible: false }));
+  sc.views[0].objects.push('sit');
+  sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [{ type: 'start_hiding',
+    steps: [{ object: 'nobody', seconds: 1 }, { object: 'sit', seconds: 0 }, { object: 'sit', seconds: 0.5, sound: 'nope.mp3' }] }] }];
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  const out = r.stdout + r.stderr;
+  assert.match(out, /start_hiding step on unknown object "nobody"/);
+  assert.match(out, /start_hiding step "sit" needs "seconds" above 0/);
+  assert.match(out, /start_hiding step "sit" sound "nope.mp3" is neither/);
+  assert.match(out, /start_hiding step "sit" has no sprite/);
+});
+
+test('sound timed by hand: a delay_then that only plays a sound partway through a sheet belongs on its frame', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  sc.objects.push(obj('peek', [], { initially_visible: false, sprite: { file: 'p.png', columns: 6, rows: 1, frame_rate: 8 } }),
+    obj('still', [], { initially_visible: false, sprite: { file: 's.png', columns: 1, rows: 1, frame_rate: 0 } }));
+  sc.views[0].objects.push('peek', 'still');
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // Tilly's peek: hide the loaf, show the peek, a mrrp 0.3 s in
+  lamp.interactions = [{ verb: 'hand', when: [], then: [{ type: 'show_object', object: 'peek' },
+    { type: 'delay_then', seconds: 0.3, effects: [{ type: 'play_sound', sound: 'mrrp' }] }] }];
+  assert.ok(has(check(sc), /sound timed by hand: 1 .*lamp hand: mrrp 0.3 s into peek/), check(sc).join('\n'));
+  lamp.interactions[0].then[0].object = 'still';                                     // a still picture: nothing to drift from
+  assert.deepEqual(check(sc), []);
+  lamp.interactions[0].then[1].effects.push({ type: 'set_flag', flag: 'x', value: 'true' });   // not only a sound
+  lamp.interactions[0].then[0].object = 'peek';
   assert.deepEqual(check(sc), []);
 });
 
@@ -616,6 +828,7 @@ test('validator: a sprite sheet that does not match its declared frames is an er
 test('passwords: codes that can be typed and told apart, a state each, shown to the player (errors and warnings)', async () => {
   const pw = await import('../lint/passwords.mjs');
   const sc = clone(BASE);
+  sc.metadata.estimated_minutes = 60;   // a game longer than a sitting (a short one needs no codes)
   // a shortcut but no passwords: a warning to give players codes
   sc.setting.dev_skip = [{ label: 'Skip: yard', effects: [{ type: 'set_flag', flag: 'out', value: 'true' }, { type: 'message', text: 'Skipped (testing only)' }, ...go('yard')] }];
   assert.ok(has(pw.check(sc), /1 setting.dev_skip milestone\(s\) but no setting.passwords/), pw.check(sc).join('\n'));
@@ -650,6 +863,27 @@ test('passwords: codes that can be typed and told apart, a state each, shown to 
   assert.ok(has(lint(sc), /passwords: /));
 });
 
+test('passwords: a short or young-audience game needs none; a reveal mid-moment is warned about', async () => {
+  const pw = await import('../lint/passwords.mjs');
+  const sc = clone(BASE);
+  sc.setting.dev_skip = [{ label: 'Skip: yard', effects: [{ type: 'set_flag', flag: 'out', value: 'true' }, ...go('yard')] }];
+  sc.metadata = { ...(sc.metadata || {}), audience: 'young' };
+  assert.ok(!has(pw.check(sc), /no setting.passwords/), pw.check(sc).join('\n'));
+  sc.metadata = { ...sc.metadata, audience: 'all', estimated_minutes: 10 };
+  assert.ok(!has(pw.check(sc), /no setting.passwords/));
+  sc.metadata.estimated_minutes = 45;
+  assert.ok(has(pw.check(sc), /no setting.passwords/));
+  // the flag that reveals the code set beside the pose that stages the moment: warned
+  const obj = sc.objects[0];
+  obj.interactions = [{ verb: 'hand', when: [], then: [{ type: 'play_pose', object: 'kneel', seconds: 2 }, { type: 'set_flag', flag: 'caught', value: 'true' }] }];
+  sc.setting.passwords = [{ id: 'caught', title: 'Caught it', code: 'CAUGHT', effects: go('yard'), reveal_when: [{ type: 'flag_is', flag: 'caught' }] }];
+  assert.ok(has(pw.check(sc), /1 reveal\(s\) in the middle of a staged moment.*caught \(door_a hand: set_flag caught beside a play_pose\)/), pw.check(sc).join('\n'));
+  // in the pose's then (after the moment) it is fine, and so is a flag beside a single line
+  obj.interactions = [{ verb: 'hand', when: [], then: [{ type: 'play_pose', object: 'kneel', seconds: 2, then: [{ type: 'set_flag', flag: 'caught', value: 'true' }] }] },
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'Got it.', voice: 'a.mp3' }, { type: 'set_flag', flag: 'caught', value: 'true' }] }];
+  assert.ok(!has(pw.check(sc), /middle of a staged moment/), pw.check(sc).join('\n'));
+});
+
 test('passwords: the validator checks their references and fails on a bad code', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pw-'));
   const sc = clone(BASE);
@@ -667,4 +901,357 @@ test('passwords: the validator checks their references and fails on a bad code',
   assert.match(out, /setting.passwords\[0\] reveal_when: condition on unknown view "nowhere"/);
   assert.match(out, /"bad": code "B0B"/);
   assert.notEqual(r.status, 0);
+});
+
+// A sprite sheet against its declared frames, its talking sheet and its sidecar: a sheet rebuilt with one more
+// frame than the JSON says plays every frame sliced (the AI Agent's probe: tilly_tug, 6120x561 = 340 x 18, declared
+// as 300 x 20, passed silently before)
+test('sprite sheets: size against frames (objects, cutscenes, talk sheets) and drift from the sidecar', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sheet-'));
+  const png = (name, w, h) => {   // the header is all the validator reads
+    const b = Buffer.alloc(33);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
+    b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'ascii'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20);
+    writeFileSync(join(d, name), b);
+  };
+  png('tug.png', 6120, 561); png('ok.png', 680, 200); png('ok_talk.png', 680, 600); png('bad_talk.png', 600, 600); png('cut.png', 400, 100);
+  png('side.png', 300, 100);
+  writeFileSync(join(d, 'side.json'), JSON.stringify({ file: 'side.png', frame_width: 100, frame_height: 100, columns: 3, frame_rate: 6 }));
+  const sc = clone(BASE);
+  const spr = (file, fw, fh, columns, extra = {}) => ({ file, frame_width: fw, frame_height: fh, columns, rows: 1, frame_rate: 6, scale: 1, ...extra });
+  sc.objects.push(obj('tug', [], { sprite: spr('tug.png', 300, 561, 20) }),
+    obj('ok', [], { sprite: spr('ok.png', 340, 200, 2, { talk: { file: 'ok_talk.png', rows: 3 } }) }),
+    obj('mouth', [], { sprite: spr('ok.png', 340, 200, 2, { talk: { file: 'bad_talk.png', rows: 3 } }) }),
+    obj('side', [], { sprite: spr('side.png', 150, 100, 2) }));
+  sc.views[0].objects.push('tug', 'ok', 'mouth', 'side');
+  sc.setting.cutscenes = { c: [{ hold: 1, lines: [{ text: 'Hm.' }], sprites: [{ file: 'cut.png', frame_width: 100, frame_height: 100, columns: 3, frame_rate: 4, scale: 1, at: [480, 600] }] }] };
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  assert.match(r.stdout, /ERROR\s+object tug sprite: tug\.png is 6120x561, but 20 column\(s\) x 1 row\(s\) of 300x561 frames is 6000x561/);
+  assert.doesNotMatch(r.stdout, /object ok sprite/);
+  assert.match(r.stdout, /ERROR\s+object mouth sprite\.talk: bad_talk\.png is 600x600/);
+  assert.match(r.stdout, /ERROR\s+cutscene c scene #1 sprite #1: cut\.png is 400x100, but 3 column\(s\)/);
+  assert.match(r.stdout, /object side sprite: frame_width 150, columns 2, but its sidecar side\.json says frame_width 100, columns 3/);
+  assert.equal(r.status, 1);
+});
+
+// Sounds on a sheet's frames and on a pose's steps, instead of delays timed by hand beside them (Tilly round 12)
+test('frame_sounds and pose step sounds: a frame the sheet has, a sound that exists', () => {
+  const d = mkdtempSync(join(tmpdir(), 'framesnd-'));
+  writeFileSync(join(d, 'creak.mp3'), '');
+  const sc = clone(BASE);
+  sc.setting.sounds = { mrrp: 'creak.mp3' };
+  const spr = { file: 'cat.png', frame_width: 10, frame_height: 10, columns: 4, rows: 1, frame_rate: 4, scale: 1 };
+  sc.objects.push(obj('cat', [{ verb: 'hand', when: [], then: [{ type: 'play_pose', hide_player: false, instead_of: ['cat', 'ghost'],
+    steps: [{ object: 'peek', seconds: 1, sound: 'mrrp' }, { object: 'peek', seconds: 1, sound: 'nope.mp3' }] }] }],
+  { sprite: { ...spr, frame_sounds: { 2: 'mrrp', 3: 'creak.mp3', 7: 'mrrp', 1: 'missing.mp3' } } }),
+  obj('peek', [], { initially_visible: false, sprite: spr }));
+  sc.views[0].objects.push('cat', 'peek');
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  assert.match(r.stdout, /object cat sprite frame_sounds: frame "7" is not one of its 4 frames/);
+  assert.match(r.stdout, /frame_sounds\["1"\].*missing file missing\.mp3/);
+  assert.doesNotMatch(r.stdout, /frame "2"|frame "3"|frame_sounds\["[23]"\]/);
+  assert.match(r.stdout, /play_pose on unknown object "ghost"/);
+  assert.match(r.stdout, /play_pose step "peek" sound "nope\.mp3" is neither/);
+  assert.doesNotMatch(r.stdout, /sound "mrrp"/);
+});
+
+test('shadowed: a later interaction the first match always beats, an earlier hint the last match always beats', () => {
+  const msg = (text) => [{ type: 'message', text }];
+  const F = (flag, value) => ({ type: 'flag_is', flag, ...(value ? { value } : {}) });
+  const sc = clone(BASE);
+  sc.objects.push(obj('guard', [
+    { verb: 'look', when: [F('bribed')], then: msg('He looks rested.') },
+    { verb: 'look', when: [{ type: 'flag_not', flag: 'bribed' }], then: msg('He glares.') },
+    // the same conditions, written another way (all_of, an explicit "true", keys in another order): dead
+    { verb: 'look', when: [{ type: 'all_of', conditions: [{ value: 'true', flag: 'bribed', type: 'flag_is' }] }], then: msg('Pay somebody off?') },
+    // a superset of #0: dead too
+    { verb: 'look', when: [F('bribed'), F('night')], then: msg('Asleep on his feet.') },
+    // any_of and negations are opaque atoms: not proven dead, so no warning (no false positives)
+    { verb: 'look', when: [{ type: 'any_of', conditions: [F('bribed'), F('night')] }], then: msg('Either way.') },
+    { verb: 'look', when: [], then: msg('A guard.') },
+    // another verb, another item: never shadowed by a look or by another item's use
+    { verb: 'talk', when: [F('bribed')], then: msg('Hey.') },
+    { verb: 'use_item', item: 'coin', when: [], then: msg('He pockets it.') },
+    { verb: 'use_item', item: 'cake', when: [F('bribed')], then: msg('He eats it.') },
+    { verb: 'use_item', item: 'coin', when: [F('night')], then: msg('Again?') },
+  ]));
+  sc.views[0].objects.push('guard');
+  sc.views[0].hints = [
+    { text: 'Look around.', when: [] },
+    { text: 'Pay the guard.', when: [F('met'), F('broke')] },   // the later #3 holds whenever this does: never shown
+    { text: 'Night falls.', when: [{ type: 'any_of', conditions: [F('met'), F('night')] }] },
+    { text: 'Find money.', when: [F('met')] },
+  ];
+  const w = shadowed.check(sc);
+  assert.equal(w.length, 4, w.join('\n'));
+  assert.ok(has(w, /guard look #2 \("Pay somebody off\?"\) never runs: #0 above it has the same conditions \(bribed\)/));
+  assert.ok(has(w, /guard look #3 .*#0 above it \(when bribed\) matches whenever it does \(when bribed & night\)/));
+  assert.ok(has(w, /guard use_item coin #9 .*never runs: #7 above it \(when always\)/));
+  assert.ok(has(w, /view hall hint #1 \("Pay the guard\."\) is never shown: the later hint #3 \(when met\)/));
+  assert.ok(!has(w, /look #4|look #5|talk|cake|hint #0|hint #2/));
+  // the validator runs it (warnings)
+  assert.ok(has(lint(sc), /^shadowed: guard look #2/));
+  // atoms: all_of opened, no value reads as "true", key order ignored
+  assert.deepEqual([...shadowed.atoms([{ type: 'all_of', conditions: [F('a'), { flag: 'b', type: 'flag_not' }] }])],
+    [...shadowed.atoms([{ type: 'flag_is', flag: 'a', value: 'true' }, { type: 'flag_not', value: 'true', flag: 'b' }])]);
+});
+
+test('reworded: an unused clip is paired with the unvoiced line it was recorded for (difflib ratio, as Python)', () => {
+  // the same numbers Python's difflib.SequenceMatcher(None, a, b).ratio() gives (autojunk on a long b included)
+  assert.equal(reworded.ratio('abcd', 'bcde'), 0.75);
+  assert.equal(reworded.ratio('', ''), 1);
+  assert.equal(reworded.ratio('private Thread currentThread;', 'private volatile Thread currentThread;').toFixed(6), '0.865672');
+  const long = 'a b '.repeat(60), long2 = 'a b '.repeat(30) + 'x' + 'a b '.repeat(30);
+  assert.equal(reworded.ratio(long, long2).toFixed(6), '0.498960');   // difflib's own answer: popular characters never start a match
+
+  const d = mkdtempSync(join(tmpdir(), 'reworded-'));
+  const old = "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate.";
+  const now = "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left a valve wheel.";
+  const sc = clone(BASE);
+  sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'look', when: [], then: [{ type: 'message', text: now }] }];
+  const vdir = join(d, 'audio', 'voice');
+  spawnSync('mkdir', ['-p', vdir]);
+  writeFileSync(join(vdir, 'hole.mp3'), '');
+  writeFileSync(join(vdir, 'retired.mp3'), '');
+  writeFileSync(join(vdir, 'voices.json'), JSON.stringify({ [old]: 'audio/voice/hole.mp3', 'Tank nods.': 'audio/voice/retired.mp3' }));
+  const p = reworded.pairs(sc, { [old]: 'audio/voice/hole.mp3' }, ['audio/voice/hole.mp3']);
+  assert.equal(p.length, 1);
+  assert.equal(p[0].now, now);
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  assert.match(r.stdout, /reworded: "…tunnel\. Sweating pipes\. To the left, an old iron gate\." \(clip audio\/voice\/hole\.mp3\) is now "…tunnel\. Sweating pipes, and up on the left a valve wheel\." \(\d+% alike\): revert the words, split the new words into their own line, or re-record/);
+  assert.match(r.stdout, /1 voice clip\(s\) in audio\/voice\/ that no line uses .*retired\.mp3/);
+  assert.doesNotMatch(r.stdout, /no line uses[^\n]*hole\.mp3/);
+});
+
+test('voice: a win card voiced through its epilogue parts is not a reason waiting for its take', () => {
+  const d = mkdtempSync(join(tmpdir(), 'card-'));
+  const sc = clone(BASE);
+  const reason = 'Cocoa time!';
+  const card = { type: 'game_over', result: 'win', reason, epilogue: [{ text: 'Grandpa waves.', voice: 'audio/voice/a.mp3' }] };
+  sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [card] }];
+  const vdir = join(d, 'audio', 'voice');
+  spawnSync('mkdir', ['-p', vdir]);
+  writeFileSync(join(vdir, 'a.mp3'), ''); writeFileSync(join(vdir, 'b.mp3'), '');
+  writeFileSync(join(vdir, 'voices.json'), JSON.stringify({ [`${reason} Grandpa waves.`]: 'audio/voice/a.mp3', [reason]: 'audio/voice/b.mp3' }));
+  const run = () => { writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc)); return spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' }).stdout; };
+  assert.doesNotMatch(run(), /have a recorded take/);
+  delete card.epilogue[0].voice;   // no part voiced: the reason's take is waiting to be attached
+  assert.match(run(), /1 line\(s\) have a recorded take/);
+});
+
+// ── accepted warnings, by class and count (validate-scenario.mjs --strict) ─────────────────────
+test('accept: a warning\'s class and count, and the judgement --strict makes', async () => {
+  const A = await import('../lint/accept.mjs');
+  assert.deepEqual(A.classify('choice voice: 16 dialogue choice(s) in a voiced game …'), { cls: 'choice-voice', count: 16 });
+  assert.deepEqual(A.classify('portraits: Tank speaks 6 line(s) with no portrait'), { cls: 'portraits', count: 1 });
+  assert.deepEqual(A.classify('showcase: 7 payoff line(s) unvoiced in a voiced game'), { cls: 'payoff-voice', count: 7 });
+  assert.deepEqual(A.classify('showcase checklist: 1 item(s) fail: A hover loop for the card'), { cls: 'showcase-checklist', count: 1 });
+  assert.deepEqual(A.classify('object lamp: hotspot (900,700) 100x100 exceeds 960x720'), { cls: 'off-canvas', count: 1 });
+  assert.deepEqual(A.classify('cell › bunk: something odd'), { cls: 'other', count: 1 });
+  const ws = ['choice voice: 16 dialogue choice(s) …', 'portraits: Tank speaks 6 line(s)'];
+  const ok = { 'choice-voice': { count: 16, why: 'owner ask' }, portraits: { count: 1, why: 'owner ask' } };
+  assert.deepEqual(A.judge(ws, ok).failures, []);
+  // a new class fails; a count that rose fails; one that fell is a note; a stale entry fails (not a showcase-only one without --showcase)
+  assert.ok(has(A.judge([...ws, 'flag "x" is read (y) but never set or initialised'], ok).failures, /unaccepted warning \[flags-never-set\]/));
+  assert.ok(has(A.judge(['choice voice: 17 dialogue choice(s) …', ws[1]], ok).failures, /rose from 16 to 17/));
+  const fell = A.judge(['choice voice: 3 dialogue choice(s) …', ws[1]], ok);
+  assert.deepEqual(fell.failures, []); assert.ok(has(fell.notes, /lower its count to 3/));
+  assert.ok(has(A.judge([ws[0]], ok).failures, /stale accepted warning: "portraits"/));
+  const sc = { ...ok, 'payoff-voice': { count: 7, why: 'owner ask' } };
+  assert.deepEqual(A.judge(ws, sc).failures, []);
+  assert.ok(has(A.judge(ws, sc, { showcase: true }).failures, /stale accepted warning: "payoff-voice"/));
+  assert.ok(has(A.acceptedList({ metadata: { lint: { accept: { x: { count: 2 } } } } }).bad, /needs a "why"/));
+});
+
+test('accept: validate-scenario.mjs --strict fails on an unaccepted warning, passes once it is accepted (file or --accept)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'accept-'));
+  const sc = clone(BASE);
+  sc.objects.find((o) => o.id === 'lamp').interactions.unshift({ verb: 'look', when: [{ type: 'flag_is', flag: 'never_set' }], then: [{ type: 'message', text: 'Hm.' }] });
+  const run = (scn, ...extra) => {
+    writeFileSync(join(dir, 'scenario.json'), JSON.stringify(scn, null, 2));
+    return spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(dir, 'scenario.json'), '--strict', ...extra], { encoding: 'utf8' });
+  };
+  let r = run(sc);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /STRICT +unaccepted warning \[flags-never-set\]/);
+  r = run(sc, '--accept', JSON.stringify({ 'flags-never-set': { count: 1, why: 'test' } }));
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /accepted flags-never-set 1: test/);
+  const withMeta = clone(sc); withMeta.metadata.lint = { accept: { 'flags-never-set': { count: 1, why: 'test' }, portraits: { count: 1, why: 'gone' } } };
+  r = run(withMeta);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /stale accepted warning: "portraits"/);
+});
+
+test('repetition: a phrase across many lines and a "Nobody …" opener are tics; a reused line, names and allow are not', async () => {
+  const rep = await import('../lint/repetition.mjs');
+  const s = clone(BASE);
+  const say = (text, speaker) => ({ type: 'message', text, ...(speaker ? { speaker } : {}) });
+  const fold = ['bunk', 'sink', 'shelf', 'door'].map((o) => say(`I lean on the ${o}. It folds double: a screwdriver, if you squint.`));
+  const W = ['cup', 'pan', 'rag', 'mop', 'pin', 'jar', 'box', 'peg', 'tin', 'key', 'cog', 'nib'];
+  const nobody = W.map((w) => say(`A ${w} on the shelf. Nobody counts the ${w}s.`));
+  const kroll = W.map((w) => say(`My ${w}. Kroll took a ${w} once, ask Kroll.`));
+  const same = Array.from({ length: 5 }, () => say('The very same line, word for word, used in five places.'));
+  s.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'look', when: [], then: [...fold, ...nobody, ...kroll, ...same] }];
+  const { phrases, openers } = rep.find(s);
+  assert.ok(phrases.some((p) => p.phrase.includes('a screwdriver if you squint') && p.lines.length === 4));
+  assert.ok(openers.some((o) => o.word === 'nobody'));
+  assert.ok(!openers.some((o) => o.word === 'kroll'), 'a name is not a tic');
+  assert.ok(!phrases.some((p) => p.phrase.includes('very same line')), 'one line reused counts once');
+  const ws = rep.check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /^repetition: 3 phrase/);   // the opener, its template, the fold
+  s.metadata.lint = { repetition: { allow: ['if you squint', 'Nobody', 'on the shelf'] } };
+  assert.deepEqual(rep.check(s), []);
+  // another speaker's lines are counted apart
+  s.metadata.lint = {};
+  s.objects.find((o) => o.id === 'lamp').interactions[0].then = [...fold.slice(0, 2), ...fold.slice(2).map((m) => ({ ...m, speaker: 'Shoes' }))];
+  assert.deepEqual(rep.find(s).phrases, []);
+});
+
+test('repetition: a sentence two things say word for word is a repeated sentence; one thing\'s variants are not', async () => {
+  const rep = await import('../lint/repetition.mjs');
+  const s = clone(BASE);
+  const say = (text) => ({ type: 'message', text });
+  const set = (id, verb, ...lines) => { s.objects.find((o) => o.id === id).interactions = [{ verb, when: [], then: lines.map(say) }]; };
+  set('lamp', 'hand', 'Biscuit can have the lamp. I need it for the door.');
+  set('gate', 'hand', 'Not the yo-yo, not after all that. I need it for the door.');
+  let ws = rep.check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /^repeated sentence: 1 sentence\(s\).*"I need it for the door\."/);
+  // the same thing's lines before and after a flag are variants
+  s.objects.find((o) => o.id === 'gate').interactions = [];
+  s.objects.find((o) => o.id === 'lamp').interactions = [
+    { verb: 'hand', when: [{ type: 'flag_is', flag: 'x' }], then: [say('No way! I need it for the door.')] },
+    { verb: 'hand', when: [], then: [say('It is warm. No way! I need it for the door.')] }];
+  assert.deepEqual(rep.check(s), []);
+  // allow keeps one on purpose
+  set('lamp', 'hand', 'Biscuit can have the lamp. I need it for the door.');
+  set('gate', 'hand', 'Not the yo-yo, not after all that. I need it for the door.');
+  s.metadata.lint = { repetition: { allow: ['I need it for the door'] } };
+  assert.deepEqual(rep.check(s), []);
+});
+
+test('reactions: a talk line where the thing reacts but nothing is shown or played', async () => {
+  const re = await import('../lint/reactions.mjs');
+  const s = clone(BASE);
+  const lamp = s.objects.find((o) => o.id === 'lamp');
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'message', text: '"Hello, lamp." It flickers. I think that\'s a yes.' }] }];
+  let ws = re.check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /^reactions: 1 line\(s\).*lamp talk: "flickers"/);
+  // a sound or an animation shows it
+  lamp.interactions[0].then.push({ type: 'play_animation', object: 'lamp', animation: 'flicker' });
+  assert.deepEqual(re.check(s), []);
+  // looks describe; negations, conditions, quotes and the hero's own deeds are not reactions
+  assert.deepEqual(re.reactionWords('It never blinks.'), []);
+  assert.deepEqual(re.reactionWords('Nobody on the screen looks up.'), []);
+  assert.deepEqual(re.reactionWords('when the watcher looks away, run'), []);
+  assert.deepEqual(re.reactionWords('"IT WOBBLES," says the note.'), []);
+  assert.deepEqual(re.reactionWords("I nod. I've closed his eyes."), []);
+  assert.deepEqual(re.reactionWords('Biscuit sniffs it and closes her eyes.'), ['sniffs', 'closes her eyes']);
+  // a flag a sprite's glow reads draws it
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'set_flag', flag: 'lamp_flare' }, { type: 'message', text: 'It flickers.' }] }];
+  assert.equal(re.check(s).length, 1);
+  lamp.sprite = { sheet: 'x.png', glow: { color: '#fff', when: [{ type: 'flag_is', flag: 'lamp_flare' }] } };
+  assert.deepEqual(re.check(s), []);
+  delete lamp.sprite;
+  lamp.interactions = [{ verb: 'look', when: [], then: [{ type: 'message', text: 'It flickers.' }] }];
+  assert.deepEqual(re.check(s), []);
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'message', text: 'It flickers.' }] }];
+  s.metadata.lint = { reactions: { lamp: 'the lamp flickers in its sprite loop' } };
+  assert.deepEqual(re.check(s), []);
+});
+
+test('reworded: a take for the reason and one epilogue part pairs with the split card', () => {
+  const s = clone(BASE);
+  s.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [{ type: 'game_over', result: 'win', reason: 'I walked out, and for once,',
+    epilogue: [{ when: [{ type: 'flag_is', flag: 'abel' }], text: 'Abel won something.' }, { text: 'Preacher won something.' }] }] }];
+  assert.ok(reworded.unvoicedLines(s).includes('I walked out, and for once, Preacher won something.'));
+  const p = reworded.pairs(s, { 'I walked out, and for once, Preacher won something.': 'audio/voice/win.mp3' }, ['audio/voice/win.mp3']);
+  assert.equal(p.length, 1);
+  assert.equal(p[0].now, 'I walked out, and for once, Preacher won something.');
+});
+
+test('locale: one spelling, opt-in (metadata.lint.locale); -ize is fine in en-GB, ids and colour fields are not words', async () => {
+  const { check, find } = await import('../lint/locale.mjs');
+  const sc = clone(BASE);
+  sc.objects.find((o) => o.id === 'lamp').interactions = [
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'A grey lamp, its color gone. I memorize the shape of its centre.' }] },
+    { verb: 'hand', when: [], then: [{ type: 'message', text: 'Colors everywhere, and a gray rag.' }] }];
+  sc.objects.find((o) => o.id === 'lamp').visual = { color: 'rgba(0,0,0,0)' };
+  assert.deepEqual(check(sc), []);                                   // no locale set: no check
+  sc.metadata.lint = { locale: 'en-GB' };
+  const out = check(sc);
+  assert.ok(has(out, /locale: 3 word\(s\) spelt the American way in an en-GB game.*"color" for "colour" ×2 \(lamp\).*"gray" for "grey" ×1/), out.join('\n'));
+  sc.metadata.lint.locale = 'en-US';
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want, h.count]), [['grey', 'gray', 1], ['centre', 'center', 1]]);
+  // hints and object names count; a word with two meanings (meter, story) is never flagged the wrong way
+  sc.views[0].hints = [{ text: 'The meter by the theatre tells the story.' }];
+  assert.ok(find(sc).some((h) => h.word === 'theatre'));
+  assert.ok(!find(sc).some((h) => h.word === 'meter' || h.word === 'story'));
+});
+
+test('locale: inflected forms, hyphenated compounds, doubled l, -ise in en-US; one-way words never flagged in en-GB', async () => {
+  const { find } = await import('../lint/locale.mjs');
+  const sc = clone(BASE);
+  const say = (text) => { sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'look', when: [], then: [{ type: 'message', text }] }]; };
+  sc.metadata.lint = { locale: 'en-US' };
+  say('Coffee-flavoured water, initialled and stencilled, a bald tyre, maths, the organisation synthesised it. A torch. I rise, I promise.');
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want]).sort(), [['flavour', 'flavor'], ['initialled', 'initialed'], ['maths', 'math'],
+    ['organisation', 'organization'], ['stencilled', 'stenciled'], ['synthesise', 'synthesize'], ['tyre', 'tire']]);
+  sc.metadata.lint.locale = 'en-GB';
+  say('I tire of math and practice; the program traveled to the colored center, memorized.');
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want]).sort(), [['center', 'centre'], ['color', 'colour'], ['traveled', 'travelled']]);
+});
+
+test('item blurbs: a description that repeats its name or is a tag; item_blurbs accepts one', async () => {
+  const { check, problem } = await import('../lint/item-blurbs.mjs');
+  assert.match(problem({ name: 'Steel Mirror', description: 'Steel mirror: a steel mirror the size of a paperback.' }), /opens with its own name/);
+  assert.match(problem({ name: 'The Penlight', description: 'A penlight from the drop.' }), /opens with its own name/);
+  assert.match(problem({ name: 'Key', description: 'A key.' }), /under four words/);
+  assert.equal(problem({ name: 'Brass Key', description: 'Still warm from the drawer. Something here has a lock this small.' }), null);
+  const sc = { items: [{ id: 'm', name: 'Mirror', description: 'Mirrors: shiny, flat, mine.' }], metadata: {} };
+  assert.match(check(sc)[0], /^item blurbs: 1 item description/);
+  sc.metadata.lint = { item_blurbs: { m: 'the joke is the name' } };
+  assert.deepEqual(check(sc), []);
+});
+
+test('read-foley: a voiced narration line that only names the sound beside it', async () => {
+  const { check } = await import('../lint/read-foley.mjs');
+  const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });
+  const snd = { type: 'play_sound', sound: 'slot_clank' };
+  const s = { views: [{ id: 'cell', objects: ['door'] }], objects: [{ id: 'door', interactions: [
+    { verb: 'hand', then: [{ type: 'sequence', beats: [{ effects: [msg('The door bangs.'), snd] }, { effects: [msg('"Shower, Mulvaney."', { speaker: 'Kroll' })] }] }] },
+    { verb: 'look', then: [msg('I bang on the door.'), snd] },                       // first person: his own deed
+    { verb: 'talk', then: [msg('The door bangs.')] },                               // no sound beside it
+    { verb: 'move', then: [msg('The door bangs.', { voice: undefined }), snd] },     // not voiced
+  ] }] };
+  const w = check(s, {});
+  assert.equal(w.length, 1);
+  assert.match(w[0], /1 voiced narration line/);
+  assert.match(w[0], /door hand: "The door bangs\." \(with slot_clank\)/);
+});
+
+test('picture facts: an object crops its room, an item its icon, a file whole; bad entries say why', async () => {
+  const pf = await import('../lint/picture-facts.mjs');
+  const d = mkdtempSync(join(tmpdir(), 'pf-'));
+  spawnSync('convert', ['-size', '960x720', 'xc:white', '-fill', 'red', '-draw', 'rectangle 100,100 300,200', join(d, 'room.png')]);
+  const s = { metadata: { id: 'pf', lint: { picture_facts: {
+    door: ['a red box'], 'item:key': ['a key'], 'room.png': ['white'], ghost: ['x'], 'item:none': ['y'] } } },
+    views: [{ id: 'r', background_file: 'room.png', objects: ['door'] }],
+    objects: [{ id: 'door', position: { x: 100, y: 100 }, size: { width: 200, height: 100 } }],
+    items: [{ id: 'key', icon: 'key', icon_file: 'room.png' }] };
+  const f = pf.facts(s, d);
+  assert.deepEqual(f.find((e) => e.key === 'door').box, { x: 100, y: 100, w: 200, h: 100 });
+  assert.equal(f.find((e) => e.key === 'item:key').file, 'room.png');
+  assert.match(f.find((e) => e.key === 'ghost').error, /not an object id/);
+  assert.match(f.find((e) => e.key === 'item:none').error, /no item/);
+  const index = pf.writeSheet(f, d, join(d, 'out'));
+  const md = readFileSync(index, 'utf8');
+  assert.match(md, /!\[door\]\(door\.png\)/);
+  assert.match(md, /- \[ \] a red box/);
 });

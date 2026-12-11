@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { chooseSound, shouldTick, HOVER_GAP_MS } from './uiSound';
+import { chooseSound, shouldTick, uiSoundFile, HOVER_GAP_MS } from './uiSound';
 
 /** A fake control: matches a selector when any of its comma-separated parts names one of `attrs`. */
 const control = (...attrs: string[]) => (sel: string) => sel.split(',').some((p) => attrs.some((a) => p.trim() === `[${a}]` || p.trim().startsWith(`[${a}=`)));
@@ -19,6 +19,11 @@ describe('menu UI sounds', () => {
     expect(chooseSound(control('disabled'))).toBeNull();
     expect(chooseSound(control('aria-disabled'))).toBeNull();
     expect(chooseSound(control('data-splash'))).toBeNull();
+  });
+
+  it('plays the splash harp run for every choice, the tick for a hover (owner, Dec 10 2026)', () => {
+    for (const n of ['select', 'open', 'back', 'begin'] as const) expect(uiSoundFile(n)).toBe('/menu/sfx/begin.mp3');
+    expect(uiSoundFile('hover')).toBe('/menu/sfx/hover.mp3');
   });
 
   it('rate-limits hover ticks', () => {

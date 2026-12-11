@@ -1,0 +1,11 @@
+{
+  "_about": "The win sound (setting.sounds.win, audio/win_jingle.mp3): a six-second fanfare that resolves the theme into A major, played as the card comes up over the dawn cue (music_dawn), which carries on under it. No applause.",
+  "tempo": 100, "loop": false, "loudness": -16,
+  "tracks": [
+    { "voice": "brass", "volume": 0.7, "notes": "E4:0.5 A4:0.5 C#5:0.5 E5:0.5 A5:4 r:2" },
+    { "voice": "bass", "volume": 0.8, "notes": "A1:0.5 A1:0.5 A1:0.5 A1:0.5 A1:4 r:2" },
+    { "voice": "pad", "volume": 0.3, "notes": "r:2 A3+C#4+E4:4 r:2" },
+    { "voice": "bell", "volume": 0.3, "notes": "r:2 A5:2 E6:2 r:2" },
+    { "voice": "snare", "volume": 0.4, "notes": "x:0.5 x:0.5 x:0.5 x:0.5 r:6" }
+  ]
+}

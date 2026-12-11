@@ -70,6 +70,10 @@ def game(s):
     lint = s.setdefault('metadata', {}).setdefault('lint', {})
     lint['characters'] = G.LINT_CHARACTERS
     lint['stand_spot'] = G.STAND_SPOT
+    lint['pose_fit'] = G.POSE_FIT
+    lint['words_picture'] = G.WORDS_PICTURE
+    lint['locale'] = G.LOCALE
+    lint.pop('reactions', None)   # none needed: the lint reads the growth's glow flag (5675fc2)
     # the old "goblin_self" placeholder the hand-owned maze views still named (no such object exists)
     for v in s['views']:
         if (v.get('character') or {}).get('object_id') == 'goblin_self':
@@ -91,6 +95,10 @@ def build(s):
     report['patrols'] = place(s['patrols'], FF.PATROLS)
     report['puzzle_widgets'] = place(s['puzzle_widgets'], FF.PUZZLE_WIDGETS)
     report['setting'] = game(s)
+    # the card's numbers, counted from the file as built (the maze's views are the last build's: make.py's idempotence
+    # run builds twice, so a maze change shows up there)
+    s['metadata']['rooms'], s['metadata']['made_stats'], s['metadata']['made_note'] = FF.game.card_stats(s)
+    s['metadata']['tagline'], s['metadata']['status_note'] = FF.game.TAGLINE, FF.game.STATUS_NOTE
     # every object a declared view lists must be declared (or be someone else's on purpose)
     declared = {o['id'] for o in FF.OBJECTS}
     have = {o['id'] for o in s['objects']}

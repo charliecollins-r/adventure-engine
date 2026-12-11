@@ -1,8 +1,9 @@
 /**
- * The menu's UI sounds: a soft tick when a control is hovered or keyboard-focused, and a sound when one is chosen
- * (a harp pluck to select, a whoosh and arpeggio when a door opens, two falling notes to go back, a harp run on the
- * splash's first click). The files are made by code (tools/make-menu-sfx.py → public/menu/sfx/) and mastered like
- * the game's effects, so they play at the effect gain (0.5).
+ * The menu's UI sounds: a soft tick when a control is hovered or keyboard-focused, and one sound when anything is
+ * chosen: the splash's harp run (owner, Dec 10 2026: "clicking on anything should be the same sound as clicking to
+ * continue in the splash screen", a little quieter). The choice names (select, open, back, begin) are kept so callers
+ * say what happened; they all play begin.mp3. The files are made by code (tools/make-menu-sfx.py → public/menu/sfx/)
+ * and mastered like the game's effects, so they play at the effect gain (0.5).
  *
  * - Nothing plays before the first click or key (browsers would refuse it anyway, and a menu shouldn't start talking).
  * - Hover ticks are rate-limited, so sweeping the mouse across the cards doesn't machine-gun.
@@ -12,27 +13,30 @@
  */
 export type UiSound = 'hover' | 'select' | 'open' | 'back' | 'begin';
 
-const NAMES: UiSound[] = ['hover', 'select', 'open', 'back', 'begin'];
 /** The game's effect gain (tools/advkit/audio.py GAIN): the files are mastered for it. */
 const VOLUME = 0.5;
-/** Per-sound trims on VOLUME (owner, Dec 5 2026: the splash's harp run and the select pluck were "loud and jarring",
- *  so both play at a third). */
-const TRIM: Partial<Record<UiSound, number>> = { begin: 1 / 3, select: 1 / 3 };
-const volumeOf = (name: UiSound) => VOLUME * (TRIM[name] ?? 1);
+/** The sound file each one plays: every choice is the splash's harp run. */
+type UiFile = 'hover' | 'begin';
+const FILES: UiFile[] = ['hover', 'begin'];
+const fileOf = (name: UiSound): UiFile => (name === 'hover' ? 'hover' : 'begin');
+/** Per-file trims on VOLUME (owner, Dec 5 2026: the harp run was "loud and jarring", so a third; Dec 10 2026: now that
+ *  it answers every click, "volume down a little", 0.7 of that, about -3 dB). */
+const TRIM: Partial<Record<UiFile, number>> = { begin: 0.7 / 3 };
+const volumeOf = (f: UiFile) => VOLUME * (TRIM[f] ?? 1);
 /** Copies of each sound, so a quick second hover or click doesn't cut the first one off. */
 const POOL = 3;
 /** The least time between two hover ticks, in ms. */
 export const HOVER_GAP_MS = 90;
 
-const pools = new Map<UiSound, HTMLAudioElement[]>();
-const next = new Map<UiSound, number>();
-const lastPlayed = new Map<UiSound, number>();
+const pools = new Map<UiFile, HTMLAudioElement[]>();
+const next = new Map<UiFile, number>();
+const lastPlayed = new Map<UiFile, number>();
 let muted = false;
 let gestured = false;
 let listening = false;
 let lastHover = -Infinity;
 
-const url = (name: UiSound) => `/menu/sfx/${name}.mp3`;
+const url = (f: UiFile) => `/menu/sfx/${f}.mp3`;
 
 function hasGesture(): boolean {
   if (gestured) return true;
@@ -50,7 +54,7 @@ export function preloadUiSounds(): void {
     window.addEventListener('pointerdown', mark, { capture: true, once: true });
     window.addEventListener('keydown', mark, { capture: true, once: true });
   }
-  for (const name of NAMES) {
+  for (const name of FILES) {
     if (pools.has(name)) continue;
     const list: HTMLAudioElement[] = [];
     for (let i = 0; i < POOL; i++) {
@@ -67,9 +71,13 @@ export function preloadUiSounds(): void {
   }
 }
 
+/** The file a UI sound plays (every choice plays the splash's harp run). */
+export function uiSoundFile(name: UiSound): string { return url(fileOf(name)); }
+
 /** Play one UI sound now (after the first gesture, unless muted). */
-export function playUiSound(name: UiSound): void {
+export function playUiSound(sound: UiSound): void {
   if (muted || !hasGesture()) return;
+  const name = fileOf(sound);
   // one choice, one sound: a click and the key shortcut or callback behind it don't both play
   const now = performance.now();
   if (name !== 'hover' && now - (lastPlayed.get(name) ?? -Infinity) < 80) return;

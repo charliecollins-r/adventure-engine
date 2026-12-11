@@ -21,14 +21,15 @@ import re
 __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
-    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose",
+    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "lie_down", "steps_seconds",
     "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
-    "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
+    "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE", "SHOWN", "GONE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "light", "depth_at",
+    "I", "U", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
+    "password_from_route",
     "design_prompt", "check_painted_keypad", "check_painted_hotspots",
     # passes and output
     "Cues", "says", "shows", "effect_is", "walk_effects", "patch", "dumps", "write_json",
@@ -46,7 +47,7 @@ pursuer_divert pursuer_reset sense sequence move_object
 CONDITION_TYPES = frozenset("""
 flag_is flag_not object_state has_item not_has_item view_is not_in_view noise_above noise_below phase_is time_after
 time_before item_count is_hiding not_hiding killer_is widget_solved any_of all_of patrol_near meter_below meter_above
-cycle_is patrol_active pursuer_near checkpoint_is
+cycle_is patrol_active pursuer_near checkpoint_is object_visible object_hidden
 """.split())
 
 # ── effects ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -106,9 +107,13 @@ def VIEW(view_id, at=None, **kw):
     d.update(kw)
     return d
 
-def SCORE(score_id, points):
-    """add_score: counted once per id, so a repeatable action can't farm points."""
-    return {"type": "add_score", "id": score_id, "points": points}
+def SCORE(score_id, points, bonus=False):
+    """add_score: counted once per id, so a repeatable action can't farm points. bonus=True: bonus points (an extra
+    off the main path), counted apart from the score and setting.max_score (setting.max_bonus, bonus_format)."""
+    d = {"type": "add_score", "id": score_id, "points": points}
+    if bonus:
+        d["bonus"] = True
+    return d
 
 def DELAY(seconds, effects, **kw):
     """delay_then: run `effects` after `seconds` (a death after a fall). kw: chain=True (cancelled by a room change).
@@ -311,30 +316,105 @@ def ANIM(obj_id, animation=""):
 START_HIDING = {"type": "start_hiding"}
 STOP_HIDING = {"type": "stop_hiding"}
 
-def pose(obj_id, seconds, after=()):
+def pose(obj_id, seconds, after=(), one_hero=False):
     """Play a pose: hide the player, show the hidden pass_through sprite object `obj_id` in his place, and after
-    `seconds` put it away and bring him back, then run `after`. Give the object `walk_to` so he walks there first."""
-    return [dict(START_HIDING), SHOW(obj_id), DELAY(seconds, [HIDE(obj_id), dict(STOP_HIDING), *after])]
+    `seconds` put it away and bring him back, then run `after`. Give the object `walk_to` so he walks there first.
+    one_hero=True names `obj_id` as the hiding pose (start_hiding.object), so the engine puts away a pose shown
+    before it (lying on the bunk, then kneeling at the bowl) and the hero is never on screen twice; use it whenever
+    the hero has other poses (hero_pose() below; the check: bare_poses())."""
+    start = {**START_HIDING, "object": obj_id} if one_hero else dict(START_HIDING)
+    return [start, SHOW(obj_id), DELAY(seconds, [HIDE(obj_id), dict(STOP_HIDING), *after])]
 
-def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True):
+def hero_pose(obj_id):
+    """The start of a pose held by hand (a pose for a whole conversation, ended by its own stop_hiding): start_hiding
+    naming `obj_id` as the hiding pose, then show it. The one-hero form of [START_HIDING, SHOW(obj_id)]."""
+    return [{**START_HIDING, "object": obj_id}, SHOW(obj_id)]
+
+def bare_poses(node, prefix=""):
+    """The pose sprites shown right after a bare start_hiding (one with no `object`), for sprites whose id starts
+    with `prefix` (the hero's poses: "gus_"): the engine can't put away a pose shown before such a one, so the hero
+    shows twice. Should be empty; build those poses with pose(..., one_hero=True) or hero_pose()."""
+    out = []
+    if isinstance(node, list):
+        for a, b in zip(node, node[1:]):
+            if (isinstance(a, dict) and isinstance(b, dict) and a.get("type") == "start_hiding" and "object" not in a
+                    and b.get("type") == "show_object" and str(b.get("object", "")).startswith(prefix)):
+                out.append(b["object"])
+        for v in node:
+            out += bare_poses(v, prefix)
+    elif isinstance(node, dict):
+        for v in node.values():
+            out += bare_poses(v, prefix)
+    return out
+
+def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True, instead_of=(), sound=None):
     """The play_pose effect (one effect instead of pose()'s start_hiding/show/delay_then chain): show the hidden
     pass_through sprite object `obj_id` in the hero's place for `seconds`, or several in turn with
-    steps=[(obj, seconds), ...]; `also` are shown for the whole pose (the empty floor under a horse); `then` runs when
-    it ends. hide_player=False keeps the hero drawn (someone else's sequence of sheets: a cat trotting off)."""
+    steps=[(obj, seconds), ...] or [(obj, seconds, sound), ...] (a sound as that step shows: the creak as the lid
+    lifts); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and
+    shown again after (the sleeping cat while her peek plays); `then` runs when it ends. hide_player=False keeps the
+    hero drawn (someone else's sequence of sheets: a cat trotting off). sound= with obj_id: a sound as it shows."""
     if (obj_id is None) == (steps is None):
         raise ValueError("play_pose: give obj_id and seconds, or steps")
     e = {"type": "play_pose"}
-    if steps is None:
+    if steps is None and sound is None:
         e.update(object=obj_id, seconds=seconds)
     else:
-        e["steps"] = [{"object": o, "seconds": t} for o, t in steps]
+        rows = [(obj_id, seconds, sound)] if steps is None else steps
+        e["steps"] = [{"object": s[0], "seconds": s[1], **({"sound": s[2]} if len(s) > 2 and s[2] else {})} for s in rows]
     if also:
         e["also"] = list(also)
+    if instead_of:
+        e["instead_of"] = list(instead_of)
     if not hide_player:
         e["hide_player"] = False
     if then:
         e["then"] = list(then)
     return e
+
+def _pose_steps(steps):
+    """[(obj, seconds), (obj, seconds, sound), {"object": ..., ...}, ...] → the steps' JSON shape (PoseStep)."""
+    out = []
+    for st in steps:
+        if isinstance(st, dict):
+            out.append(dict(st))
+        else:
+            out.append({"object": st[0], "seconds": st[1], **({"sound": st[2]} if len(st) > 2 and st[2] else {})})
+    for st in out:
+        if not st.get("object") or not (st.get("seconds") or 0) > 0:
+            raise ValueError(f"pose step needs an object and seconds above 0: {st}")
+    return out
+
+def lie_down(pose_id=None, steps=(), then=(), at=None):
+    """start_hiding with its way in (SCENARIO_SCHEMA → Getting into and out of a hiding pose): he hides at once (and
+    stands at `at` when he gets up: (x, y), (x, y, facing) or a dict), each of `steps` ((obj, seconds[, sound]) or
+    dicts, the same shape as play_pose steps) shows in his place in turn, then the hiding pose `pose_id` (None: out of
+    sight), then `then`, only if he is still hiding in it. Instead of a nest of start_hiding + delay_then +
+    IF(is_hiding) timed in hand-counted seconds: what comes "once he is lying" goes in `then`.
+
+        lie_down("gus_lie_back", [("gus_sit_edge", 0.6, "bunk_creak"), ("gus_bunk_swing", 0.4)],
+                 then=[SF("eyes_shut")], at=(300, 610, "down"))
+    """
+    e = {"type": "start_hiding"}
+    if pose_id:
+        e["object"] = pose_id
+    if at is not None:
+        if isinstance(at, dict):
+            e["at"] = dict(at)
+        else:
+            e["at"] = {"x": at[0], "y": at[1], **({"facing": at[2]} if len(at) > 2 and at[2] else {})}
+    if steps:
+        e["steps"] = _pose_steps(steps)
+    if then:
+        e["then"] = list(then)
+    return e
+
+def steps_seconds(effect):
+    """How long a pose effect takes before its `then`: a play_pose's seconds (its steps' together) or a start_hiding's
+    way in (its steps' together; 0 without). Never time a delay_then to it: put the effects in the pose's `then`."""
+    if effect.get("steps"):
+        return round(sum(st.get("seconds", 0) for st in effect["steps"]), 6)
+    return effect.get("seconds", 0) if effect.get("type") == "play_pose" else 0
 
 # ── conditions ───────────────────────────────────────────────────────────────────────────────────────────────────
 def F(flag, value="true"):
@@ -375,6 +455,14 @@ def PHASE(phase_id):
     """phase_is."""
     return {"type": "phase_is", "phase": phase_id}
 
+def SHOWN(obj_id):
+    """object_visible: the object is shown now (not hidden, and its visible_with / visible_when hold)."""
+    return {"type": "object_visible", "object": obj_id}
+
+def GONE(obj_id):
+    """object_hidden: the object is not shown now (hidden, or its visible_with / visible_when don't hold)."""
+    return {"type": "object_hidden", "object": obj_id}
+
 def ANY(*conditions):
     return {"type": "any_of", "conditions": list(conditions)}
 
@@ -413,16 +501,66 @@ def same_as(interaction, *verbs):
         out.append(c)
     return out
 
+def _atoms(conditions, out=None):
+    """The atoms of an AND-list of conditions, as canonical JSON: all_of opened, flag_is/flag_not with no value read
+    as "true" (as the engine does); any other condition (any_of, negations, ...) is one opaque atom."""
+    out = set() if out is None else out
+    for c in conditions or []:
+        if not isinstance(c, dict):
+            continue
+        if c.get("type") == "all_of":
+            _atoms(c.get("conditions"), out)
+        elif c.get("type") in ("flag_is", "flag_not"):
+            out.add(json.dumps({**c, "value": c.get("value", "true")}, sort_keys=True))
+        else:
+            out.add(json.dumps(c, sort_keys=True))
+    return out
+
+def shadows(earlier, later):
+    """True when interaction `earlier`, listed before `later`, always wins over it: the same verb (and item, for
+    use_item) and conditions that hold whenever `later`'s do (its atoms are a subset). The engine runs the FIRST
+    match, so `later` never runs. The validator's shadowed lint (tools/lint/shadowed.mjs) uses the same rule."""
+    if earlier.get("verb") != later.get("verb"):
+        return False
+    if later.get("verb") == "use_item" and earlier.get("item") != later.get("item"):
+        return False
+    return _atoms(earlier.get("when")) <= _atoms(later.get("when"))
+
+def drop_shadowed(interactions):
+    """The interactions without the ones an earlier one always wins over (they could never run)."""
+    keep = []
+    for it in interactions:
+        if not any(shadows(k, it) for k in keep):
+            keep.append(it)
+    return keep
+
+def answers_like(own, copied):
+    """An object's own interactions, then deep copies of another thing's (a person standing at the bars answers
+    Hand and Talk like the bars), leaving out every copy the object's own (or an earlier copy) always wins over: a
+    copied Look [bribed] after the object's own Look [bribed] would never run, and the validator would warn.
+
+        obj("shower_kroll", ..., answers_like([I("look", M("Kroll, tapping his baton."), [F("knows_debt")])],
+                                              byid["shower_bars"]["interactions"]))
+    """
+    out = list(own)
+    for c in copied:
+        if not any(shadows(k, c) for k in out):
+            out.append(copy.deepcopy(c))
+    return out
+
 NAV_COLOR = "rgba(100,150,255,0.30)"
 
 def obj(id, name, desc, x, y, w, h, interactions=(), state="default", visible=True, color="rgba(180,160,120,0.35)",
-        label=None, walk_to=None, sprite=None, animation=None, **extra):
+        label=None, walk_to=None, sprite=None, animation=None, fallbacks=None, **extra):
     """A world object. x, y, w, h are the hotspot's TOP-LEFT corner and size in the 960x720 space.
 
     A sprite object's `position` is instead its BOTTOM-CENTRE anchor (pass sprite= and give x, y as that anchor).
     walk_to=(x, y, facing) or a dict is where the player stands to use it. color/label draw the box when the room has
     no painting yet, so a scenario is playable before the art. animation="glimmer" makes the hotspot sparkle until an
-    ANIM(id) stops it. Anything else (layer=, hiding_spot=, screen_feed=...) passes through.
+    ANIM(id) stops it. fallbacks={"use_item": [...], "hand": "..."} are the object's own catch-all lines for a verb
+    or item it has no interaction for (a guard answering any item in his own voice; `{item}` and `{object}` are filled
+    in), winning over the view's and setting.fallbacks; see fallback_pools(). Anything else (layer=, hiding_spot=,
+    screen_feed=...) passes through.
     """
     if sprite is None and not (x >= 0 and y >= 0 and x + w <= 960 and y + h <= 720):
         raise ValueError(f"{id}: hotspot ({x}, {y}, {w}x{h}) runs off the 960x720 canvas")
@@ -437,8 +575,27 @@ def obj(id, name, desc, x, y, w, h, interactions=(), state="default", visible=Tr
         d["walk_to"] = walk_to
     if sprite is not None:
         d["sprite"] = sprite
+    if fallbacks:
+        d["fallbacks"] = fallback_pools(fallbacks, where=id)
     d.update(extra)
     return d
+
+FALLBACK_VERBS = ("look", "move", "hand", "talk", "use_item")
+
+def fallback_pools(pools, where="fallbacks"):
+    """An object's `fallbacks`: verb -> list of lines (a single string is one line). Verb pools only: look, move,
+    hand, talk, use_item (an object has no `empty`, `self` or `combine`). `{object}` = the object's name and `{item}` =
+    the held item's, both lower case; a line with `{item}` is used only with an item in hand. A Look with no
+    interaction still says the object's description, so a `look` pool there is rarely heard."""
+    out = {}
+    for verb, lines in pools.items():
+        if verb not in FALLBACK_VERBS:
+            raise ValueError(f"{where}: fallbacks has unknown key {verb!r} (an object takes {', '.join(FALLBACK_VERBS)})")
+        lines = [lines] if isinstance(lines, str) else list(lines)
+        if not lines or not all(isinstance(x, str) and x.strip() for x in lines):
+            raise ValueError(f"{where}: fallbacks.{verb} needs one or more non-empty lines")
+        out[verb] = lines
+    return out
 
 def U(item_id, then, when=None, **kw):
     """Using an inventory item on the object: I("use_item", ..., item=item_id). `item_id` is the ITEM id, never the
@@ -515,6 +672,36 @@ def sprite_file(path, columns=1, rows=1, frame_rate=0, scale=1.0, root=None, **k
     if w < columns or h < rows:
         raise ValueError(f"sprite_file: {path} is {w}x{h}, too small for {columns}x{rows} frames")
     return sprite(path, w // columns, h // rows, columns=columns, rows=rows, frame_rate=frame_rate, scale=scale, **kw)
+
+def sheet(path, root=None, at=False, **overrides):
+    """sprite() from the sheet's sidecar (advkit.sprites.save_sheet or run_sheet wrote it beside the picture):
+    sheet("sprites/tilly_tug.png") reads sprites/tilly_tug.json, so the frame size, columns, rows, frame rate and
+    scale are the art script's own numbers, never copied off its printout. overrides win (loop=False, scale=0.4).
+    root is the scenario folder (default: the current directory). at=True returns (block, position) with the
+    sidecar's anchor as {"x", "y"} (an object's position: a sprite stands on its bottom-centre)."""
+    base = root or os.getcwd()
+    full = path if os.path.isabs(path) else os.path.join(base, path)
+    side = os.path.splitext(full)[0] + ".json"
+    if not os.path.exists(side):
+        raise FileNotFoundError(f"sheet: {side} not found (write it with advkit.sprites.save_sheet)")
+    with open(side, encoding="utf-8") as f:
+        meta = json.load(f)
+    missing = [k for k in ("frame_width", "frame_height") if not isinstance(meta.get(k), (int, float))]
+    if missing:
+        raise ValueError(f"sheet: {side} has no {', '.join(missing)}")
+    rel = meta.get("file") or os.path.relpath(full, base).replace(os.sep, "/")
+    nums = ("frame_width", "frame_height", "columns", "rows", "frame_rate", "scale")
+    extra = {k: v for k, v in meta.items() if k not in nums + ("file", "anchor", "order")}
+    block = sprite(rel, meta["frame_width"], meta["frame_height"], columns=meta.get("columns", 1),
+                   rows=meta.get("rows", 1), frame_rate=meta.get("frame_rate", 0), scale=meta.get("scale", 1.0),
+                   **extra)
+    block.update(overrides)
+    if not at:
+        return block
+    if not meta.get("anchor"):
+        raise ValueError(f"sheet: {side} has no anchor (save_sheet(..., anchor=[x, y]))")
+    x, y = meta["anchor"]
+    return block, {"x": round(x), "y": round(y)}
 
 def depth_at(area, y, x=0.0):
     """The engine's depthScaleAt(): how big the hero is drawn (x his sprite scale) with his feet at (x, y) on a view's
@@ -666,16 +853,94 @@ def THEN(line, *effects, voices=(), gap=0.4):
         return SEQ(BEAT(line), BEAT(*effects, after_voice=True, wait=gap))
     return SEQ(BEAT(line), BEAT(*effects, wait=round(reading_seconds(line["text"]) + gap, 1)))
 
+def after_line(line, *effects, voices=(), gap=0.4):
+    """A BEAT for the middle of a SEQ: `effects` once `line` (the beat before's line) has been said, after its
+    recording (+ `gap`) when it is voiced, else after its reading time. THEN's rule for one beat of a longer moment:
+
+        SEQ(BEAT(hi), after_line(hi, grandpa_answer, voices=VOICES), after_line(grandpa_answer, SF("done")))
+    """
+    from .voice import reading_seconds
+    if voiced(line, voices):
+        return BEAT(*effects, after_voice=True, wait=gap)
+    return BEAT(*effects, wait=round(reading_seconds(line["text"]) + gap, 1))
+
 def pocket(id, name, desc, icon, look, folder="items"):
     """An item with its own art at <folder>/<id>.png and a built-in `icon` as the fallback."""
     return item(id, name, desc, look, icon=icon, icon_file=f"{folder}/{id}.png")
 
-def score_total(scenario):
-    """The points on offer: every add_score id once (a score given in two places counts once, like the engine)."""
+def _scoped_nodes(scenario, prefix="", exclude=None):
+    """Every dict in the game, or with `prefix` only the views starting with it (minus `exclude` prefixes), their
+    objects, and the game-wide parts (events, phases, items, combinations, patrols, cutscenes)."""
+    out = []
+    def deep(n):
+        if isinstance(n, dict):
+            out.append(n)
+            for x in n.values():
+                deep(x)
+        elif isinstance(n, list):
+            for x in n:
+                deep(x)
+    if not prefix and not exclude:
+        deep(scenario)
+        return out
+    skip = tuple(exclude or ())
+    objs = {o["id"]: o for o in scenario.get("objects") or []}
+    for v in scenario.get("views") or []:
+        if not v["id"].startswith(prefix) or (skip and v["id"].startswith(skip)):
+            continue
+        deep(v)
+        for oid in v.get("objects") or []:
+            if oid in objs:
+                deep(objs[oid])
+    for key in ("events", "phases", "items", "combinations", "patrols"):
+        deep(scenario.get(key) or [])
+    deep((scenario.get("setting") or {}).get("cutscenes") or {})
+    return out
+
+
+def deaths(scenario, prefix="", exclude=None):
+    """The ways to die, for the card: the distinct death cards (a lose game_over's title, else its reason)."""
+    return {n.get("title") or n.get("reason") for n in _scoped_nodes(scenario, prefix, exclude)
+            if n.get("type") == "game_over" and str(n.get("result", "")).lower() != "win"}
+
+
+def card_counts(scenario, prefix="", exclude=None):
+    """The card's numbers, counted from the built game (never typed): {"VOICED", "LINES" (each different line once,
+    as `voice.py --report`'s headline), "VOICED_ALL", "LINES_ALL" (every place a line is said, the whole file, as the
+    report's first line counts them), "DEATHS", "MAX_SCORE", "PAINTINGS"} as ints; the rest scoped like
+    coverage_total (`prefix`, `exclude` view prefixes)."""
+    from . import voice as _voice
+    v, t = _voice.coverage_total(scenario, prefix, list(exclude) if exclude else None)
+    lines = [(n.get(tk), n.get(vk)) for tk, vk, n in _voice._lines(scenario, [])]
+    views = [w for w in scenario.get("views") or [] if w["id"].startswith(prefix)
+             and not (exclude and w["id"].startswith(tuple(exclude)))]
+    return {"VOICED": v, "LINES": t, "VOICED_ALL": sum(1 for _, c in lines if c), "LINES_ALL": len(lines),
+            "DEATHS": len(deaths(scenario, prefix, exclude)), "MAX_SCORE": (scenario.get("setting") or {}).get("max_score", 0),
+            "PAINTINGS": len({w.get("background_file") for w in views if w.get("background_file")})}
+
+
+def fill_made_stats(scenario, words=None, prefix="", exclude=None):
+    """Replace the placeholders in metadata.made_stats (each stat's "n" and "label") with card_counts(), so the About
+    panel's numbers can't go stale: {"n": "DEATHS", "label": "ways to die"} -> {"n": "11", ...}. `words` adds or
+    overrides placeholders with your own strings, e.g. {"VOICED_LABEL": "of 781 lines voiced"}; numbers are written
+    with thousands commas. Returns the counts."""
+    c = card_counts(scenario, prefix, exclude)
+    table = {k: f"{x:,}" for k, x in c.items()}
+    table.update(words or {})
+    for st in (scenario.get("metadata") or {}).get("made_stats") or []:
+        for k in ("n", "label"):
+            if isinstance(st.get(k), str) and st[k] in table:
+                st[k] = table[st[k]]
+    return c
+
+
+def score_total(scenario, bonus=False):
+    """The points on offer: every add_score id once (a score given in two places counts once, like the engine).
+    bonus=True: the bonus points instead (add_score with `bonus: true`, never part of max_score)."""
     found = {}
     def walk(node):
         if isinstance(node, dict):
-            if node.get("type") == "add_score":
+            if node.get("type") == "add_score" and bool(node.get("bonus") is True) == bonus:
                 found[node["id"]] = node["points"]
             for v in node.values():
                 walk(v)
@@ -686,11 +951,43 @@ def score_total(scenario):
     return sum(found.values())
 
 def check_score(scenario):
-    """Raise unless setting.max_score is exactly the points on offer (the win card's "n of N" must be reachable)."""
+    """Raise unless setting.max_score is exactly the points on offer (the win card's "n of N" must be reachable), and
+    setting.max_bonus, when set or when there are bonus points, exactly the bonus points on offer."""
     total, said = score_total(scenario), scenario.get("setting", {}).get("max_score")
     if said != total:
         raise AssertionError(f"max_score {said} != the points on offer, {total}")
+    extra, said_extra = score_total(scenario, bonus=True), scenario.get("setting", {}).get("max_bonus")
+    if (extra or said_extra is not None) and said_extra != extra:
+        raise AssertionError(f"max_bonus {said_extra} != the bonus points on offer, {extra}")
     return total
+
+def password_from_route(scenario, route, id, title, code, reveal_when=None, repo=None):
+    """A setting.passwords entry whose state is the one a player reaches by playing `route` (route.json steps:
+    tools/playthrough/README.md) from the start, replayed through the real engine (route-check.mjs --state): flags,
+    object states, shown and hidden things, animations, the points by id (so none is earned twice), items, and a
+    set_view last. Never a hand-typed list: a puzzle change (a new flag, a renamed state) changes the code's state with
+    it, and a route a player can no longer take fails the build. With `reveal_when`, the build also fails unless it
+    holds where the route ends (the code is shown where it starts). `scenario` is the dict being built (its own
+    passwords are not read)."""
+    import subprocess
+    import tempfile
+    repo = repo or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    with tempfile.TemporaryDirectory() as tmp:
+        sp, rp = os.path.join(tmp, "scenario.json"), os.path.join(tmp, "route.json")
+        with open(sp, "w", encoding="utf-8") as f:
+            json.dump(scenario, f)
+        with open(rp, "w", encoding="utf-8") as f:
+            json.dump(list(route), f)
+        cmd = ["node", os.path.join(repo, "tools", "playthrough", "route-check.mjs"), sp, rp, "--state"]
+        if reveal_when:
+            cmd += ["--reveal", json.dumps(reveal_when)]
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=repo)
+    if r.returncode != 0:
+        raise AssertionError(f"password {id}: {(r.stderr or r.stdout).strip()}")
+    p = {"id": id, "title": title, "code": code, "effects": json.loads(r.stdout)}
+    if reveal_when:
+        p["reveal_when"] = list(reveal_when)
+    return p
 
 def check_views(scenario):
     """Raise unless every object is listed by exactly one view and every view lists only objects that exist (an
@@ -787,7 +1084,7 @@ def check_painted_hotspots(painted, scenario, view):
 
 # ── a day loop: parts of the day, a rotating schedule, nights ──────────────────────────────────────────────────
 class DayLoop:
-    """A multi-room game that runs on days (Isolation's pattern, declared once): each day goes through `slots`
+    """A multi-room game that runs on days (Blackmarsh's pattern, declared once): each day goes through `slots`
     (parts of the day, e.g. morning, evening, night), and the days rotate through `schedule` (what is on: yard day,
     shower day...). Two flags hold it: `time_flag` = the slot, `sched_flag` = today's schedule entry. Rooms and
     people open by slot and day (when()), the hero moves the clock on (to(), sleep()), and the status chip says
@@ -967,6 +1264,27 @@ class DayLoop:
         base.sort(key=lambda e: 0 if len(e["when"]) > 2 else 1)
         out = [{"when": list(g) + e["when"], "text": f"{e['text']}{sep}{t}"} for g, t in goals for e in base]
         return out + base
+
+def status_line(times, goals=(), prefix=None, first=(), sep=" · "):
+    """setting.status_line from the time of day and the next goal: every `times` entry ({when, text}: DayLoop's
+    status_entries(), or your own) once per goal with " · <goal>" after it, the furthest goal first (the engine shows
+    the first entry that holds), then the bare times. A goal is (conditions, text), or (conditions, text, times) to
+    pair it with other time entries (the escape night: no "Tomorrow: showers" beside "Out tonight"). `prefix` goes
+    before every one of those ("Day {flag:day}": DayLoop.counter_text()); `first` are (conditions, text) entries put
+    ahead of everything as they are ("Dawn · Free" once he is out).
+
+        status_line(day.status_entries(), goals=[([F("sock_got")], "Out tonight", plain), ([F("bribed")], "Signal")],
+                    prefix=day.counter_text(), first=[([F("escaped")], "Dawn · Free")])
+    """
+    out = []
+    for goal in goals:
+        conds, text, ts = goal[0], goal[1], (goal[2] if len(goal) > 2 else times)
+        out += [{"when": list(conds) + list(t["when"]), "text": f"{t['text']}{sep}{text}"} for t in ts]
+    out += [{"when": list(t["when"]), "text": t["text"]} for t in times]
+    if prefix:
+        for e in out:
+            e["text"] = f"{prefix}{sep}{e['text']}"
+    return [{"when": list(c), "text": t} for c, t in first] + out
 
 def day_loop(slots=("morning", "evening", "night"), schedule=("odd", "even"), gates=None, bunk=None, hud=None,
              **loop_kw):

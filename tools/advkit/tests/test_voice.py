@@ -114,6 +114,21 @@ class Talk(unittest.TestCase):
         self.assertEqual(beats[-1], {"after_voice": True, "effects": [{"type": "stop_hiding"}]})
         self.assertFalse(any(k.startswith("_beat") for m in (a, b, c) for k in m))
 
+    def test_refuses_a_deed_that_turns_a_later_line(self):
+        # every deed runs as the talk starts, so a later line that reads what a deed at or after it sets would take
+        # the other branch (the guard Blackmarsh's _chain kept by hand)
+        from advkit.scenario import SF, NF
+        a = [M("Here's your radio.", voice="audio/voice/a.mp3"), M("Fixed.", voice="audio/voice/f.mp3")]
+        b = IF([NF("radio_back")], [M("Thanks, kid.", voice="audio/voice/b.mp3"), SF("radio_back")],
+               [M("You again.", voice="audio/voice/c.mp3")])
+        with self.assertRaisesRegex(ValueError, r"reads flag radio_back"):
+            voice.talk(a, b)
+        with self.assertRaisesRegex(ValueError, r"Thanks, kid"):
+            voice.talk(a, IF([NF("radio_back")], [M("Thanks, kid.", voice="audio/voice/b.mp3")]), SF("radio_back"))
+        # a deed before the line it turns ran first anyway: allowed
+        seq = voice.talk(SF("radio_back"), a, IF([NF("radio_back")], [M("Thanks, kid.", voice="audio/voice/b.mp3")]))
+        self.assertEqual(seq[0]["type"], "sequence")
+
 
 class StampSpeakers(unittest.TestCase):
     def test_names_from_the_cues(self):
@@ -183,6 +198,7 @@ class Report(unittest.TestCase):
         r = voice.report(part, voice.map_from_scenario(scn))
         self.assertEqual((r["voiced"], r["unvoiced"]), (2, 2))
         self.assertIs(voice.scoped(scn), scn)
+
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "scenario.json")
             with open(path, "w") as f:
@@ -193,6 +209,55 @@ class Report(unittest.TestCase):
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("act1_hold: 1/3", out.stdout)
             self.assertNotIn("act1_x_maze", out.stdout)
+
+    def test_coverage_total_counts_a_shared_room_line_once(self):
+        # cell and cell_night share their objects: per room each counts the line, the game-wide total once
+        look = lambda *ms: {"interactions": [{"verb": "look", "then": list(ms)}]}
+        scn = {"objects": [{"id": "bunk", **look(M("A bunk.", voice="audio/voice/bunk.mp3"))}, {"id": "moon", **look(M("The moon."))}],
+               "views": [{"id": "cell", "objects": ["bunk"]}, {"id": "cell_night", "objects": ["bunk", "moon"]}]}
+        self.assertEqual(voice.coverage(scn), [("cell", 1, 1), ("cell_night", 1, 2)])
+        self.assertEqual(voice.coverage_total(scn), (1, 2))
+
+    def test_payoff_lines_first(self):
+        # the unvoiced lines said as the player scores, dies, wins or opens a phase: the batch to record first
+        from advkit.scenario import SCORE, DIE, WIN, IF, F
+        act = lambda *es: {"interactions": [{"verb": "hand", "then": list(es)}]}
+        scn = {"objects": [
+            {"id": "lock", **act(M("It clicks open!"), SCORE("lock", 3), M("Voiced.", voice="audio/voice/v.mp3"))},
+            {"id": "pit", **act(IF([F("rope")], [M("I climb down.")], [DIE("Splat", "I fell.")]))},
+            {"id": "door", **act(M("Out!"), WIN("Free", "I'm out.", voice="audio/voice/out.mp3"),
+                                 {"type": "advance_phase"})},
+            {"id": "lamp", **act(M("Just a lamp."))}]}
+        got = {x["text"]: x["why"] for x in voice.payoff(scn)}
+        self.assertEqual(got, {"It clicks open!": "scores", "I climb down.": "death", "I fell.": "death",
+                               "Out!": "opens a phase, win"})
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "scenario.json")
+            with open(path, "w") as f:
+                json.dump(scn, f)
+            here = os.path.dirname(os.path.abspath(__file__))
+            out = subprocess.run(["python3", os.path.join(here, "..", "voice.py"), "--report", path, "--payoff"],
+                                 capture_output=True, text=True)
+            self.assertIn("payoff lines not voiced", out.stdout)
+            self.assertIn("[scores] It clicks open!", out.stdout)
+
+    def test_an_unused_clip_pairs_with_its_reworded_line(self):
+        old = "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate."
+        new = "Click. The penlight's beam swings round a brick tunnel. Sweating pipes, and up on the left a valve wheel."
+        vmap = {old: "audio/voice/hole.mp3", "Tank nods. We're square.": "audio/voice/retired.mp3"}
+        scn = {"objects": [{"interactions": [{"verb": "look", "then": [M(new), M("Cornbread. Fair trade.")]}]}]}
+        r = voice.report(scn, vmap)
+        self.assertEqual(r["unused"], ["audio/voice/hole.mp3", "audio/voice/retired.mp3"])
+        self.assertEqual([(p["clip"], p["now"]) for p in r["rewordings"]], [("audio/voice/hole.mp3", new)])
+        self.assertGreaterEqual(r["rewordings"][0]["ratio"], 0.75)
+        lines = []
+        voice.print_report(r, log=lines.append)
+        said = "\n".join(lines)
+        self.assertIn('reworded: "…tunnel. Sweating pipes. To the left, an old iron gate."', said)
+        self.assertIn("(clip audio/voice/hole.mp3) is now", said)
+        self.assertIn("revert the words, split the new words into their own line, or re-record", said)
+        self.assertIn("unused clip: audio/voice/retired.mp3", said)       # nothing like it: a retired take
+        self.assertNotIn("unused clip: audio/voice/hole.mp3", said)
 
 
 if __name__ == "__main__":
@@ -254,7 +319,7 @@ class Level(unittest.TestCase):
         self.assertEqual(msgs, [])
 
     def test_the_old_one_pass_miss_is_caught(self):
-        # 2.2 LU shaved at any gain: one pass would ship -18.2 (Isolation's c_toilet clips, round 8)
+        # 2.2 LU shaved at any gain: one pass would ship -18.2 (Blackmarsh's c_toilet clips, round 8)
         got, passes, _ = self.run_level(-25.0, lambda g: 2.2)
         self.assertLessEqual(abs(got + 16.0), 0.5)
         self.assertEqual(passes, 2)
@@ -265,3 +330,131 @@ class Level(unittest.TestCase):
         self.assertAlmostEqual(got, -25.0)
         self.assertEqual(len(msgs), 1)
         self.assertIn("not within 0.5", msgs[0])
+
+
+class Chain(unittest.TestCase):
+    """chain()/chain_all(): a whole exchange written as one list (Blackmarsh's talks)."""
+
+    def test_two_lines_keep_order_and_deeds_run_first(self):
+        from advkit.scenario import SF
+        a, b = M("One.", voice="audio/voice/a.mp3"), M("Two.", voice="audio/voice/b.mp3")
+        pre = {"type": "show_object", "object": "gus_kneel"}
+        out = voice.chain([pre, a, M("(aside)"), b, SF("met"), {"type": "play_sound", "sound": "clank"}])
+        self.assertEqual(out, [{"type": "sequence", "in_view": True, "beats": [
+            {"effects": [pre, SF("met"), a, M("(aside)")]},
+            {"after_voice": True, "wait": 0.5, "effects": [b, {"type": "play_sound", "sound": "clank"}]}]}])
+
+    def test_a_conditional_line_is_a_line_and_splits(self):
+        from advkit.scenario import NF
+        a = M("One.", voice="audio/voice/a.mp3")
+        cond = IF([F("x")], [M("Two.", voice="audio/voice/b.mp3"), {"type": "add_item", "item": "slip"}])
+        seq = voice.chain([a, cond])[0]
+        first, second = seq["beats"]
+        self.assertEqual(first["effects"][0]["then"], [{"type": "add_item", "item": "slip"}])   # the deed, at once
+        self.assertEqual(second["effects"][0]["then"], [M("Two.", voice="audio/voice/b.mp3")])   # the words wait
+        self.assertNotIn("else", second["effects"][0])
+
+    def test_beats_and_a_held_pose(self):
+        a = voice.beat(M("Hello?", voice="audio/voice/a.mp3"), 1.0)
+        b = voice.beat(M("Psst.", voice="audio/voice/b.mp3"), 1.4, "cough")
+        c = voice.beat(M("Me.", voice="audio/voice/c.mp3"), 0.6)
+        up = DELAY(7, [{"type": "stop_hiding"}])
+        seq = voice.chain([a, up, b, c], gap=0.5)[0]
+        self.assertFalse(seq["in_view"])                                   # the pose ends wherever he is
+        self.assertEqual(seq["beats"], [
+            {"effects": []}, {"wait": 1.0, "effects": [a]},
+            {"after_voice": True, "wait": 0.5, "effects": [{"type": "play_sound", "sound": "cough"}]},
+            {"wait": 1.4, "effects": [b]},
+            {"wait": 1.1, "after_voice": True, "effects": [c]},
+            {"after_voice": True, "effects": [{"type": "stop_hiding"}]}])
+        self.assertEqual(voice.unmarked([a, b, c]), [])
+
+    def test_a_lone_line_after_a_beat(self):
+        from advkit.scenario import SF
+        a = voice.beat(M("Then what?", voice="audio/voice/a.mp3"), 1.6, "cough")
+        dlg = {"type": "show_dialogue", "choices": []}
+        out = voice.chain([a, SF("bye"), dlg])
+        self.assertEqual(out, [{"type": "sequence", "in_view": True, "beats": [
+            {"effects": [SF("bye"), {"type": "play_sound", "sound": "cough"}]},
+            {"wait": 1.6, "effects": [a, dlg]}]}])
+        self.assertEqual(voice.chain([M("Alone.", voice="x.mp3"), SF("y")]), [M("Alone.", voice="x.mp3"), SF("y")])
+
+    def test_refuses_what_would_talk_over_or_turn_a_line(self):
+        from advkit.scenario import SF
+        a = M("One.", voice="audio/voice/a.mp3")
+        two = IF([F("x")], [M("Two.", voice="b.mp3"), M("Three.", voice="c.mp3")])
+        with self.assertRaisesRegex(AssertionError, "several voiced lines"):
+            voice.chain([a, M("B.", voice="d.mp3"), two])
+        with self.assertRaisesRegex(AssertionError, "changes what a later line reads"):
+            voice.chain([a, IF([F("met")], [M("Again.", voice="b.mp3")]), SF("met")])
+
+    def test_chain_all_walks_the_result_and_leaves_conditions(self):
+        inner = [M("A.", voice="a.mp3"), M("B.", voice="b.mp3")]
+        tree = {"objects": [{"interactions": [{"when": [F("x")], "then": [
+            M("One.", voice="1.mp3"), M("Two.", voice="2.mp3"), DELAY(2, inner)]}]}]}
+        voice.chain_all(tree)
+        it = tree["objects"][0]["interactions"][0]
+        self.assertEqual(it["when"], [F("x")])
+        seq = it["then"][0]
+        self.assertEqual(seq["type"], "sequence")
+        delay = seq["beats"][0]["effects"][0]                              # a deed: runs at once
+        self.assertEqual(delay["effects"][0]["type"], "sequence")          # and its own talk was chained in turn
+        self.assertEqual(voice.unmarked({"m": [voice.beat(M("silent"), 1)]}), ["silent"])
+
+
+def test_report_epilogue_part_voice():
+    """A game_over with no voice whose epilogue part carries one (a take reading the reason with that part, the card's
+    voice when that part shows): the clip is used, not reworded, and the reason is not counted silent on its own."""
+    from advkit import voice as v
+    card = {"type": "game_over", "result": "win", "reason": "I walked out.", "epilogue": [
+        {"when": [], "text": "Abel won."}, {"when": [], "text": "Preacher won.", "voice": "audio/voice/win.mp3"}]}
+    r = v.report({"objects": [{"interactions": [{"then": [card]}]}]}, {"I walked out. Preacher won.": "audio/voice/win.mp3"})
+    assert r["unused"] == [] and r["reworded"] == [] and r["voiced"] == 1 and r["unvoiced"] == 0
+    assert v.payoff({"objects": [{"interactions": [{"then": [card]}]}]}) == []
+
+
+def test_report_voice_parts():
+    """game_over voice_parts: the reason and each part are lines of their own, each read by its own take."""
+    from advkit import voice as v
+    card = {"type": "game_over", "result": "win", "reason": "I walked out.", "voice": "audio/voice/out.mp3",
+            "voice_parts": True, "epilogue": [{"when": [], "text": "Abel won.", "voice": "audio/voice/abel.mp3"},
+                                              {"text": "Shoes played on."}]}
+    r = v.report({"objects": [{"interactions": [{"then": [card]}]}]},
+                 {"I walked out.": "audio/voice/out.mp3", "Abel won.": "audio/voice/abel.mp3"})
+    assert r["unused"] == [] and r["reworded"] == [] and r["voiced"] == 2 and r["unvoiced"] == 1
+
+
+def test_chain_keeps_a_random_line_in_its_turn():
+    """The tier news (Blackmarsh, Dec 10 2026): a spoken choice, then a conditional answer whose else is a
+    random_message. The random line is words, not a deed: it waits in the answer's beat instead of being said ahead of
+    the choice (where his voice cut it off and nothing was heard)."""
+    from advkit.scenario import RANDOM
+    ask = M('"Any news on the tier?"', voice="audio/voice/ch_news.mp3")
+    news = RANDOM('"Kroll wrote up D-9."', '"Dunleavy owes somebody."')
+    news["voices"] = ["audio/voice/n0.mp3", "audio/voice/n1.mp3"]
+    answer = IF([F("form")], [M('"Fill out a form."', voice="audio/voice/form.mp3")], [news])
+    out = voice.chain([ask, answer])
+    beats = out[0]["beats"]
+    assert beats[0]["effects"] == [ask]
+    assert beats[1]["after_voice"] and beats[1]["effects"][0]["else"] == [news]
+    # an unvoiced random answer still waits its turn
+    plain = IF([F("form")], [M('"Fill out a form."', voice="audio/voice/form.mp3")], [RANDOM('"Mm."')])
+    assert voice.chain([ask, plain])[0]["beats"][1]["effects"][0]["else"][0]["type"] == "random_message"
+
+
+def test_attach_prompts_and_random_lines():
+    dlg = {"type": "show_dialogue", "prompt": '"Yard?"', "choices": []}
+    rnd = {"type": "random_message", "messages": ["A.", "B.", "C."]}
+    n = voice.attach({"x": [dlg, rnd]}, {'"Yard?"': "audio/voice/yard.mp3", "A.": "a.mp3", "C.": "c.mp3"})
+    assert n == 3 and dlg["voice"] == "audio/voice/yard.mp3" and rnd["voices"] == ["a.mp3", None, "c.mp3"]
+    r = voice.report({"x": [dlg, rnd]}, {'"Yard?"': "audio/voice/yard.mp3", "A.": "a.mp3", "C.": "c.mp3"})
+    assert r["voiced"] == 3 and r["unvoiced"] == 1 and r["unused"] == []
+
+
+def test_stamp_speakers_on_prompts_and_random_lines():
+    dlg = {"type": "show_dialogue", "prompt": '"Yard?"', "voice": "audio/voice/yard.mp3", "choices": []}
+    rnd = {"type": "random_message", "messages": ["A."], "voices": ["audio/voice/a.mp3"]}
+    cues = {"lines": {"yard": {"file": "audio/voice/yard.mp3", "parts": [{"voice": "dunleavy"}]},
+                      "a": {"file": "audio/voice/a.mp3", "parts": [{"voice": "shoes"}]}}}
+    assert voice.stamp_speakers({"x": [dlg, rnd]}, cues, {"dunleavy": "Dunleavy", "shoes": "Shoes", "gus": None}) == 2
+    assert dlg["speaker"] == "Dunleavy" and rnd["speaker"] == "Shoes"

@@ -370,7 +370,7 @@
           "needs_owner": false,
           "summary": "Only one of the three cards plays its live cover on hover.",
           "where": "Play an adventure grid; metadata.cover_video in each scenario (made with tools/cover-video.mjs)",
-          "fix": "- Run tools/cover-video.mjs for The Harvest and Isolation once the agents working in scenarios/ are done, and add metadata.cover_video in their generators.",
+          "fix": "- Run tools/cover-video.mjs for The Harvest and Blackmarsh once the agents working in scenarios/ are done, and add metadata.cover_video in their generators.",
           "prompt": "",
           "attach": [
             {

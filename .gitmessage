@@ -3,7 +3,7 @@
 #
 # Types:  feat fix refactor perf test docs build ci chore
 # Scopes: engine player menu editor tools advkit validator softlock
-#         harvest tilly isolation docs repo ci
+#         harvest tilly blackmarsh docs repo ci
 #
 # Body: why the change is needed, wrapped at 72 columns.
 # A breaking change: "type(scope)!: ..." and a "BREAKING CHANGE: ..." line.

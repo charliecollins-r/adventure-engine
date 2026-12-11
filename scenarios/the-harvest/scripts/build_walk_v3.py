@@ -1,4 +1,4 @@
-"""The pilot's walk (four frames a direction: stride, pass, stride, pass on the side) on the standard method (the agent guide, "Walking: the standard method (Gus, Isolation)").
+"""The pilot's walk (four frames a direction: stride, pass, stride, pass on the side) on the standard method (the agent guide, "Walking: the standard method (Gus, Blackmarsh)").
 
 The side row is [side_stride_a, side_try2 1, side_try2 3, side_try2 1] (Dec 5 2026, later: side_try2 0's lunge, the
 front heel two boot-lengths ahead and the hips behind, replaced by the owner's short-step redraw): stride with the near leg in front,
@@ -12,7 +12,7 @@ planted boot moves back 28.6, 28.1, 28.5 and 27.8 cell px over the four frames w
 units a frame, 19.8 a footfall at scale 0.35), the head within 2 px of still. The owner ask for real passing frames on
 each leg: ref_pass_pose.png (build_walk_refs_v3.py --pass) and docs/HISTORY.md (Dec 5 2026). The front and back rows are unchanged (the owner: "looks great").
 
-Pace (first_floor/game.py): walk_speed 107 at 6.7 fps (Dec 5 2026: 160 at 12, then 145 at 10, were "a little too fast"; the owner asked for 2/3, then the movement 10% faster), 9 s across the 960-wide screen at depth 1 (where he walks on
+Pace (first_floor/game.py): walk_speed 118 at 7.4 fps (Dec 11 2026: 10% faster than 107 at 6.7, the owner; Dec 5 2026: 160 at 12, then 145 at 10, were "a little too fast"; the owner asked for 2/3, then the movement 10% faster), 9 s across the 960-wide screen at depth 1 (where he walks on
 every first-floor floor), against 19 s at 50 and 5 fps ("wayyy too slow") and 8 s at 120 and 9 fps ("little too slow").
 The drawn stride is short (a footfall of 19.8 units, a fifth of his 97-unit height; Gus's is a quarter, Tilly's a third),
 so a Sierra pace means quick feet: at 12 fps, 6 steps a second, the footfall is 160 x 2 / 12 = 26.7 units, 6.9 more than

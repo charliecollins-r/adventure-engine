@@ -37,6 +37,23 @@ test('the hero walks, idles and talks: an idle set, a walk on an even cycle, mou
   assert.match(status(s, /walks, idles and talks/).detail, /walk set/);
 });
 
+test('the hero talks with no mouths when the owner decided so (metadata.lint.hero_talk + talk_facing camera)', () => {
+  const s = room();
+  s.metadata.lint = { hero_talk: 'owner: no mouth movement, faces camera' };
+  let r = status(s, /walks, idles and talks/);
+  assert.equal(r.status, 'fail');                                 // the reason alone isn't enough: he must face us
+  assert.match(r.detail, /talk_facing "camera"/);
+  s.character.talk_facing = 'camera';
+  r = status(s, /walks, idles and talks/);
+  assert.equal(r.status, 'pass');
+  assert.match(r.detail, /owner: no mouth movement, faces camera/);
+  s.character.sprite_sets.walk.columns = 5;                     // the decision covers the mouth, not the walk
+  assert.equal(status(s, /walks, idles and talks/).status, 'fail');
+  s.character.sprite_sets.walk.columns = 6;
+  s.metadata.lint.hero_talk = '  ';                              // an empty reason is no decision
+  assert.equal(status(s, /walks, idles and talks/).status, 'fail');
+});
+
 test('small details make him walk closer: checked even before the scenario uses look_range', () => {
   const s = room();
   const r = status(s, /walk closer to look/);
@@ -89,8 +106,32 @@ test('the walk-out: a traverse that leaves, then the win (hide_at_end, or a set_
   const tr = s.objects[0].interactions[1].then[0];
   delete tr.hide_at_end;
   assert.equal(status(s, /walks out at the end/).status, 'fail');
-  // Isolation's gate: the traverse, then a set_view to the ending room and the win in the same action
+  // Blackmarsh's gate: the traverse, then a set_view to the ending room and the win in the same action
   const win = tr.then.pop();
   s.objects[0].interactions[1].then.push({ type: 'delay_then', seconds: 1, effects: [{ type: 'set_view', view: 'end' }, win] });
   assert.equal(status(s, /walks out at the end/).status, 'pass');
+});
+
+test('a scope with no win in it lists the ending rows as out of scope, not as fails', () => {
+  const s = room();
+  s.objects[0].interactions[1].then = [{ type: 'set_view', view: 'next_act' }];   // this part of the game doesn't end it
+  const rows = checklist(s, { dir: tmpdir(), prefix: 'room' });
+  for (const re of [/win has a title/, /walks out at the end/]) {
+    const r = rows.find((x) => re.test(x.item));
+    assert.equal(r.status, 'manual');
+    assert.match(r.detail, /^out of scope/);
+  }
+  assert.equal(status(s, /win has a title/).status, 'fail');                     // the whole game: still a fail
+});
+
+test('the music plays from the first beat: a music_when that holds it back at the start fails', () => {
+  const s = room();
+  s.setting.music = 'audio/theme.mp3';
+  s.flags = { chest_open: 'false', walking_out: 'false' };
+  s.setting.music_when = [{ type: 'flag_is', flag: 'chest_open' }];
+  assert.equal(status(s, /first beat/).status, 'fail');
+  s.setting.music_when = [{ type: 'flag_not', flag: 'walking_out' }];              // Tilly: it ends as she walks out
+  assert.equal(status(s, /first beat/).status, 'pass');
+  delete s.setting.music_when;
+  assert.equal(status(s, /first beat/), undefined);                                // ungated: nothing to judge
 });

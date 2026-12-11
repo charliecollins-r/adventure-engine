@@ -53,10 +53,14 @@ ART = [
     'build_walk_v3.py', 'clean_player_sprites.py', 'build_helmet_back.py', 'build_talk_sheet.py', 'build_helmet_anchors.py',
     # the opening: the pilot, the panel, the cutscene poses (first_floor/opening.py reads their sizes and eva_rail_v3.json)
     'build_eva_v3.py', 'build_eva_tune.py', 'build_intro_v2_sprites.py', 'build_intro_sprites.py', 'gut_panel.py',
-    # the first floor: glyph keys before the panel that uses them; the hub screens, then the cover, then the glow
-    'extract_glyphs.py', 'build_breach_panel.py', 'build_vent_open.py',
+    # the first floor: the glyph screens merged in, the glyph keys (found on the painting's data plate) before the tag
+    # code and the panel that use them; the hub screens,
+    # then the cover, then the glow
+    'build_glyph_screens.py', 'extract_glyphs.py', 'build_tag_code.py', 'build_breach_panel.py', 'build_vent_open.py', 'build_okafor_eyes.py',
     'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'draw_line_ends.py',
     'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',
+    'build_keth_sheet.py', 'build_pilot_poses.py',   # the owner's Keth-Vari sheet and the pilot's leap, fall and hook climb
+    'build_idle_life.py',   # the rooms' ceiling lights breathing and stuttering, cut from the paintings above
     # the vents: the runbook's sprites and icons, the escapee's map
     'build_vent_sprites_v6.py', 'draw_player_map_v6.py',
     # the Community card's cover: three paintings side by side
@@ -72,9 +76,10 @@ def art():
 def audio():
     # stand-ins only where no real clip exists (each script skips files that are there; --force would overwrite)
     for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py',
-                   'make_hold_beats.py', 'make_crt_power_on.py',
+                   'make_hold_beats.py', 'make_crt_power_on.py', 'make_panel_chirp.py',
                    'make_room_beds.py'):   # the last one rebuilds the first floor's beds and levels from audio/source/
         run([PY, f'scripts/{script}'], SCN)
+    run([PY, 'scripts/install_music.py'], SCN)         # the owner's score: seamless loops from audio/music/source/
     run([PY, 'scripts/master_intro_audio.py'], SCN)    # every mastered clip from its untouched source (any order: the
                                                        # opening waits for each voice, it never measures a clip)
 
@@ -97,7 +102,15 @@ def scenario():
     first_floor_json(SCN)
     maze_json(SCN)
 
-PACK_BUDGET_MB = 46   # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks.
+# The first floor's strict showcase bar: Act 1 without the v6 maze and the maze-era views the vent story patches (the
+# junction … the Earth close-up, out of the first floor and waiting for their own generator: ENGINE_PURITY_PLAN.md).
+# Accepted warnings by class and count (tools/lint/accept.mjs), each with its reason; a count can only go down.
+FIRST_FLOOR_EXCLUDE = 'act1_v6,act1_vent_,act1_airlock,act1_earth'
+FIRST_FLOOR_ACCEPT = {
+    'showcase': {'count': 1, 'why': 'the first floor ends at the vent: the titled, voiced win is in the Airlock Bay, out of this scope'},
+}
+
+PACK_BUDGET_MB = 47  # the act1 package (voices mono 48 kbps, the owner's score at 128 kbps: 46.3 MB on Dec 10 2026; pack.json holds the options); lower it as the art shrinks.
 # 41 -> 46 (Dec 5 2026): the first floor's main-path voices (71 clips, about 10 minutes) and 4 held takes add about 5 MB
 
 def floors_check():
@@ -119,8 +132,13 @@ def check():
     # checklist): its errors fail the check (warnings are gaps to close, listed)
     print('\n--- showcase bar, Act 1 without the v6 maze (errors fail; warnings are gaps to close) ---', flush=True)
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', 'act1_v6'], ROOT)
+    # the first floor (the opening's rooms are not act1*: the validator's own run above covers them) is the showcase a
+    # player meets: --strict fails on any warning there that FIRST_FLOOR_ACCEPT doesn't name by class and count
+    print('\n--- the first floor, strict (a warning not accepted below fails the check) ---', flush=True)
+    run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', FIRST_FLOOR_EXCLUDE,
+         '--no-media', '--strict', '--accept', json.dumps(FIRST_FLOOR_ACCEPT)], ROOT)
     print('\n--- voice coverage ---', flush=True)
-    run([PY, 'tools/advkit/voice.py', '--report', JSON, '--views', 'act1', '--exclude', 'act1_v6'], ROOT)
+    run([PY, 'tools/advkit/voice.py', '--report', JSON, '--views', 'act1', '--exclude', 'act1_v6', '--payoff'], ROOT)
     pack()
 
 def pack():

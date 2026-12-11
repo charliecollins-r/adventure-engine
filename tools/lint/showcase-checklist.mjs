@@ -18,11 +18,13 @@ const allEffects = (s) => {
   return deep(out);
 };
 
-export function checklist(s, { dir = '.', prefix = '' } = {}) {
+export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {}) {
   const st = s.setting || {}, md = s.metadata || {}, ch = s.character || {};
   const rows = [];
   const row = (ok, item, detail = '') => rows.push({ status: ok ? 'pass' : 'fail', item, detail: ok ? '' : detail });
   const manual = (item, detail) => rows.push({ status: 'manual', item, detail });
+  // a row about something the scope leaves out (the win in a scope that doesn't hold it): neither pass nor fail
+  const outOfScope = (item, detail) => rows.push({ status: 'manual', item, detail: `out of scope: ${detail}` });
   const effects = allEffects(s);
   const objOf = Object.fromEntries((s.objects || []).map((o) => [o.id, o]));
   const sets = ch.sprite_sets || {};
@@ -69,8 +71,16 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
   // four, playing), and something for his voice to move (a talk set, talk_overlay patches or mouth points)
   const walkSet = sets.walk, idleSet = sets.idle || sets.standup;
   const talks = Object.values(sets).some((ss) => ss && (ss.talk || ss.talk_overlay || ss.mouth)) || !!ch.talk_overlay;
-  const heroMiss = [!idleSet && 'an idle set', !(walkSet && (walkSet.columns || 0) >= 4 && (walkSet.columns % 2 === 0) && walkSet.frame_rate > 0) && 'a walk set (columns even, at least 4, with a frame_rate)', !talks && 'a talk set or mouths'].filter(Boolean);
-  row(!heroMiss.length, 'The hero walks, idles and talks (idle, walk on the standard cycle, a talk set or mouths)', `character.sprite_sets lacks ${heroMiss.join(', ')} (advkit.sprites.standin_hero draws a stand-in of all three)`);
+  // An owner's decision that his mouth never moves stands in for the talk set: metadata.lint.hero_talk says why
+  // ("owner: no mouth movement, faces camera") and character.talk_facing "camera" turns him to us for his lines,
+  // so his face shows while he speaks. The row passes with that reason shown.
+  const heroTalk = md.lint && typeof md.lint.hero_talk === 'string' && md.lint.hero_talk.trim() ? md.lint.hero_talk.trim() : '';
+  const talkWaived = !talks && !!heroTalk && ch.talk_facing === 'camera';
+  const heroMiss = [!idleSet && 'an idle set', !(walkSet && (walkSet.columns || 0) >= 4 && (walkSet.columns % 2 === 0) && walkSet.frame_rate > 0) && 'a walk set (columns even, at least 4, with a frame_rate)', !talks && !talkWaived && 'a talk set or mouths'].filter(Boolean);
+  const HERO_ROW = 'The hero walks, idles and talks (idle, walk on the standard cycle, a talk set or mouths)';
+  const talkFix = !talks && heroTalk && ch.talk_facing !== 'camera' ? ' (metadata.lint.hero_talk waives the talk set only with character.talk_facing "camera")' : '';
+  if (!heroMiss.length && talkWaived) rows.push({ status: 'pass', item: HERO_ROW, detail: `no talk set, by decision (metadata.lint.hero_talk): ${heroTalk}; he faces the camera for his lines (talk_facing "camera")` });
+  else row(!heroMiss.length, HERO_ROW, `character.sprite_sets lacks ${heroMiss.join(', ')} (advkit.sprites.standin_hero draws a stand-in of all three)${talkFix}`);
 
   // 3. Puzzles: the clue is shown once it is held, the points add up to about 20
   for (const w of s.puzzle_widgets || []) {
@@ -79,15 +89,20 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
     row(when.some((c) => c?.type === 'has_item' || c?.type === 'flag_is'), `Keypad ${w.id} shows its reference once the hero holds the clue (reference.when)`, 'set reference.when: [{type: "has_item", item: <the clue>}]');
   }
   const scores = new Map();
-  for (const e of effects) if (e.type === 'add_score' && e.id) scores.set(e.id, e.points || 0);
+  for (const e of effects) if (e.type === 'add_score' && e.id && e.bonus !== true) scores.set(e.id, e.points || 0);   // bonus points are apart from max_score
   const total = [...scores.values()].reduce((a, b) => a + b, 0);
   if (!prefix) row(total > 0 && st.max_score === total, 'Points for each step (add_score with ids, about 20 in a one-room game; setting.max_score equal to their sum)', `the points on offer add up to ${total}, setting.max_score is ${st.max_score ?? 'unset'}`);
 
   // 4. The ending: a walk-out, a title, a first-person line with its voice
   const wins = effects.filter((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
-  row(wins.some((e) => e.title && e.voice), 'The win has a title and a voiced first-person line (Ground Rule 15)', 'give the winning game_over a title, a reason in the hero\'s words and its voice');
+  // in a scope (--views/--exclude) with no win in it (one act of several, the maze alone), the ending rows are
+  // about rooms the scope leaves out: say so instead of failing them
+  const winOut = scoped && !wins.length;
+  const WIN_ROW = 'The win has a title and a voiced first-person line (Ground Rule 15)';
+  if (winOut) outOfScope(WIN_ROW, 'no winning game_over in the views in scope; check it on the whole game');
+  else row(wins.some((e) => e.title && (e.voice || (e.epilogue || []).some((p) => p?.voice))), WIN_ROW, 'give the winning game_over a title, a reason in the hero\'s words and its voice');
   // the win follows a traverse that leaves: one with hide_at_end or front, or one followed (in its own then or the
-  // same effect list) by a set_view to the ending, in an action that wins (Isolation's gate: traverse, then the tunnel)
+  // same effect list) by a set_view to the ending, in an action that wins (Blackmarsh's gate: traverse, then the tunnel)
   const winsIn = (es) => deep(es).some((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
   const leaves = (es) => {
     const d = deep(es);
@@ -96,9 +111,11 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
   };
   const lists = [...(s.objects || []).flatMap((o) => (o.interactions || []).map((it) => it.then || [])),
     ...(s.events || []).map((e) => e.effects || []), ...(s.combinations || []).map((c) => c.then || [])];
-  row(lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
+  const WALK_ROW = 'The hero walks out at the end (a traverse that leaves, then the win: hide_at_end, front, or a set_view to the ending)';
+  if (winOut) outOfScope(WALK_ROW, 'no winning game_over in the views in scope');
+  else row(lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
     || effects.some((e) => e.type === 'play_pose' && deep(e.then || []).some((x) => x.type === 'game_over')),
-  'The hero walks out at the end (a traverse that leaves, then the win: hide_at_end, front, or a set_view to the ending)', 'walk him out through the doorway before the win card (traverse with hide_at_end and the win in its then)');
+  WALK_ROW, 'walk him out through the doorway before the win card (traverse with hide_at_end and the win in its then)');
 
   // Small details make him walk closer to look: a small thing (SMALL units or less on both sides) that answers Look in
   // a walking view needs a range in effect (its own, its view's or setting.look_range), or look_range: false on
@@ -121,7 +138,28 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
   if (walkViews.length) row(!noMask.length, 'Every walking view has a floor mask (backgrounds/floor_masks/<view>.png; advkit.floors)', `${noMask.length} walking view(s) without one: ${list(noMask, 6)} (advkit.floors.floor_mask_from_painting, then walk_area_from_mask)`);
 
   // 5. Sound
+  // one spelling, chosen for the setting: a script in British spelling in an American prison is a skeptic's tell
+  const loc = s.metadata?.lint?.locale;
+  row(loc === 'en-US' || loc === 'en-GB', 'One spelling, chosen for the setting (metadata.lint.locale "en-US" or "en-GB")', 'set metadata.lint.locale to the spelling the setting speaks ("en-US" or "en-GB"); the locale lint then flags every word spelt the other way');
   row(!!st.music || (s.views || []).some((v) => v.music), 'Music (setting.music; tools/chiptune.py stands in)', 'add setting.music');
+  if (st.music && Array.isArray(st.music_when) && st.music_when.length) {
+    // music_when evaluated on the opening state: flags as setting up, no items held
+    const flagAt = (f) => String((s.flags || {})[f] ?? 'false');
+    const holds = (c) => {
+      if (!c || typeof c !== 'object') return true;
+      switch (c.type) {
+        case 'flag_is': return flagAt(c.flag) === String(c.value ?? 'true');
+        case 'flag_not': return flagAt(c.flag) !== String(c.value ?? 'true');
+        case 'has_item': return false;
+        case 'not_has_item': return true;
+        case 'all_of': return (c.conditions || []).every(holds);
+        case 'any_of': return (c.conditions || []).some(holds);
+        default: return true;   // anything else (a view, the clock): not judged here
+      }
+    };
+    row(st.music_when.every(holds), 'The music plays from the first beat (music_when only ends it or changes it)',
+      'setting.music_when holds the theme back at the start; start it with the room, under the opening, and gate it only to end it (e.g. [flag_not walking_out]: Tilly\'s theme once waited for the chest, and the owner said to play it from the very beginning)');
+  }
   row(!!(ch.footsteps || (s.views || []).some((v) => v.walk_area?.footsteps)), 'Footsteps (character.footsteps)', 'add character.footsteps (sfx.footstep or steps cut from a recording)');
   const snd = st.sounds || {};
   const missing = ['item_pickup', 'combine', 'score', 'win'].filter((k) => !snd[k]);
@@ -141,6 +179,11 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
   manual('Contact: hands on what they grab, seats under bottoms, feet on the floor', 'a tour stop per pose with expect.pose; read each screenshot');
   manual('The win card describes its painting, and the painting shows the moment', 'a tour stop on the win with expect.game_over "win"; read the screenshot');
   manual('Every line describes what is on screen; painted facts (counts, colours) match the script and the keypad', 'read the tour and the room pictures against the script');
+  const pf = md.lint?.picture_facts;
+  const nPf = pf && typeof pf === 'object' ? Object.keys(pf).length : 0;
+  manual('Clue pictures show what the words say (metadata.lint.picture_facts)', nPf
+    ? `read playthrough-out/picture-facts/${md.id || '<id>'}/index.md: ${nPf} picture(s), each cropped beside its facts (written by --showcase)`
+    : 'list what the words say each clue picture shows (a drawing, a code, a count) in metadata.lint.picture_facts; --showcase then crops each picture beside its facts');
   manual('Footsteps sound like the floor (wood, rug, stone, metal)', 'listen in the game; sfx.footstep(surface=...)');
   manual('The combination is the player\'s idea: no event says it before about 20 s or the hint ladder', 'read the events and hints that name it');
   manual('Every line on the winning route is voiced (a voiced game)', `node tools/softlock-search.mjs <scenario.json> --goal win --hint-trail (the route's unvoiced lines)`);
@@ -152,5 +195,5 @@ export function format(rows) {
   const mark = { pass: '[pass]', fail: '[FAIL]', manual: '[look]' };
   const n = (k) => rows.filter((r) => r.status === k).length;
   return [`Showcase checklist (agent guide → The Showcase Recipe): ${n('pass')} pass, ${n('fail')} fail, ${n('manual')} to check by eye`,
-    ...rows.map((r) => `  ${mark[r.status]} ${r.item}${r.detail ? `\n         ${r.status === 'manual' ? 'how' : 'fix'}: ${r.detail}` : ''}`)];
+    ...rows.map((r) => `  ${mark[r.status]} ${r.item}${r.detail ? `\n         ${({ manual: 'how', pass: 'why' })[r.status] || 'fix'}: ${r.detail}` : ''}`)];
 }

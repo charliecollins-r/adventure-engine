@@ -361,13 +361,13 @@
         },
         {
           "title": "A shared voice installer",
-          "detail": "Each showcase installs voices with its own script (Isolation's install_voice.py, the Harvest's install_voice_takes.py, Tilly's master_audio.py plus wiring by file name). tools/README.md admits it. A builder needs one: takes in a folder plus a cues JSON → trim silence, master to -16 LUFS, back up, write a text-to-clip map the generator attaches.",
+          "detail": "Each showcase installs voices with its own script (Blackmarsh's install_voice.py, the Harvest's install_voice_takes.py, Tilly's master_audio.py plus wiring by file name). tools/README.md admits it. A builder needs one: takes in a folder plus a cues JSON → trim silence, master to -16 LUFS, back up, write a text-to-clip map the generator attaches.",
           "gain": 0.15,
           "effort": "M",
           "needs_owner": false,
           "summary": "There's no common tool to install recorded voice lines; each showcase rolled its own.",
           "where": "tools/ (new tools/install-voices.py or advkit.voice); scenarios/*/scripts/install_voice*.py",
-          "fix": "Lift Isolation's install_voice.py into advkit with a CLI, have it write audio/voice/voices.json, and add an advkit.scenario helper that attaches voice to messages by exact text.\n- Use it in Tilly's make.py audio."
+          "fix": "Lift Blackmarsh's install_voice.py into advkit with a CLI, have it write audio/voice/voices.json, and add an advkit.scenario helper that attaches voice to messages by exact text.\n- Use it in Tilly's make.py audio."
         },
         {
           "title": "Voice the other half of her lines",

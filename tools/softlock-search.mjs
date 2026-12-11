@@ -61,15 +61,21 @@
  *                      below; the same answers, more states: a cross-check)
  *
  * A proof bigger than one run (see the agent guide, "A proof bigger than one run"):
- *   --cache <file>     With --milestones: skip a segment whose logic fingerprint, start and goal match a past exhaustive,
- *                      soft-lock-free pass recorded in <file> ("cached (proved <date>)"), and record every segment that
- *                      passes now. The fingerprint is the scenario with what can't change a move left out (the words,
- *                      voices, names and sounds kept only as "the same as / different from" each other; sprite pictures,
- *                      positions, floors, lighting, music, metadata but metadata.lint), plus every engine source file
- *                      the search bundles, this tool's own source, the segment's two setting.dev_skip entries and the
- *                      options that change what is proved (--views, --exclude, --ignore-meters, --fair-keypads, --clue;
- *                      with --fair-keypads the words count too: the clue guess reads them). A miss says which part
- *                      changed. Not used with --hint-trail (the trail needs the run).
+ *   --cache <file>     With --milestones: skip a segment whose logic fingerprint, start and goal match a past
+ *                      exhaustive, soft-lock-free pass recorded in <file> ("cached (proved <date>)"), and record every
+ *                      segment that passes now, each as soon as it finishes (an atomic rewrite of <file>), so a run
+ *                      killed part way keeps the segments it finished. The fingerprint is the scenario with what can't
+ *                      change a move left out (the words, voices, names and sounds kept only as "the same as /
+ *                      different from" each other; sprite pictures, positions, floors, lighting, music, metadata but
+ *                      metadata.lint.clues), plus every engine source file the search bundles, this tool's own source,
+ *                      the segment's two setting.dev_skip entries and the options that change what is proved (--views,
+ *                      --exclude, --ignore-meters, --fair-keypads, --clue; with --fair-keypads the words count too: the
+ *                      clue guess reads them). A miss says which part changed. Not used with --hint-trail (the trail
+ *                      needs the run).
+ *   --cache-status     With --milestones --cache: fingerprint each segment only (no search) and print "proven (date)" or
+ *                      "STALE (what changed)" per segment and a one-line "proof status: N of M segments proven" (exit 0;
+ *                      --summary-json gets { status: [...] }). Note that this tool's own source is in the fingerprint:
+ *                      editing softlock-search.mjs makes every segment stale.
  *   --time-budget <s>  Stop a search cleanly <s> seconds after the tool starts (per segment with --milestones): the
  *                      report is a lower bound like a capped run's ("OUT OF TIME"), and --summary-json gets the stats
  *                      (states, expanded, frontier, layers, states per second). --milestones exits 3 when a segment ran
@@ -126,10 +132,10 @@
  *    cut), or can only come back through a move that sets the variable first (the night that refills the tray), is
  *    set to one fixed value: states that differ only in it behave the same move for move (a bisimulation), so the
  *    soft-locks, the deaths and the shortest win are unchanged. Each guard variable's value graph is checked on every
- *    move; a variable caught off its graph loses it and the search starts over. The clock itself (Isolation's time and
+ *    move; a variable caught off its graph loses it and the search starts over. The clock itself (Blackmarsh's time and
  *    sched) is read everywhere and never retires: no reduction that keeps the shortest win exact can merge two days
  *    (see "retired variables" below).
- * On Isolation's drop day → win segment they take 1.88 M states to 37.5 k (0 soft-locks, the same 20-step win and 5
+ * On Blackmarsh's drop day → win segment they take 1.88 M states to 37.5 k (0 soft-locks, the same 20-step win and 5
  * deaths either way). tools/test/softlock-search-reductions.test.mjs checks the answers match with them off.
  * The counts of states and soft-locked states are of the smaller graph, so compare them only between runs with the
  * same switches.
@@ -143,7 +149,7 @@
  * Only the running is skipped, never an edge, so the states, edges, soft-locks, deaths and shortest win are exactly the
  * plain search's: the output is the same line for line (tools/test/softlock-search-por.test.mjs checks it, and
  * --check-por runs every skipped move to prove it on a real scenario). The state count doesn't drop (sleep sets keep
- * every state); the time does: on Isolation's drop day → win segment it skips 54% of the moves and the search takes 35%
+ * every state); the time does: on Blackmarsh's drop day → win segment it skips 54% of the moves and the search takes 35%
  * less time. Off when meters are on (every move changes them; --ignore-meters lets moves commute).
  *
  * Memory: a state is stored as a few dozen bytes (each tracked variable as a small number, items and visibilities
@@ -156,7 +162,7 @@
  * back is dropped and the search restarts without it). What stays in memory for every state is about 25 bytes plus
  * 4 per transition; only the layers being worked on keep their states' bytes.
  */
-import { readFileSync, mkdtempSync, writeFileSync, existsSync } from 'fs';
+import { readFileSync, mkdtempSync, writeFileSync, existsSync, renameSync } from 'fs';
 import { createHash } from 'crypto';
 import { createRequire } from 'module';
 import { tmpdir } from 'os';
@@ -196,6 +202,8 @@ if (args.includes('--resume')) {
   process.exit(2);
 }
 if (cacheFile && !milestonesMode) { console.error('--cache works with --milestones (it skips proven segments)'); process.exit(2); }
+const cacheStatus = args.includes('--cache-status');
+if (cacheStatus && !(milestonesMode && cacheFile)) { console.error('--cache-status goes with --milestones and --cache <file> (it reads which segments that file holds proven)'); process.exit(2); }
 if (emitSkipLabel && (milestonesMode || goalExpr === 'win')) { console.error('--emit-skip needs one search with a state goal (flag:, state:, item:, view:, skip:): a win ends the game, so it has no state to set up'); process.exit(2); }
 if (emitRouteFile && milestonesMode) { console.error('--emit-route works on one search (give --goal, and --from-dev-skip for a later start)'); process.exit(2); }
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -204,11 +212,12 @@ const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const require = createRequire(join(root, 'client', 'package.json'));
 const esbuild = require('esbuild');
 const out = join(mkdtempSync(join(tmpdir(), 'softlock-')), 'engine.cjs');
-const built = esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error', metafile: true });
+const built = esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
 const { ScenarioEngine } = createRequire(out)(out);
-/** The engine as the search runs it: every source file the bundle was built from (path and contents). */
-const engineHash = () => sha(Object.keys(built.metafile.inputs).map((p) => resolve(process.cwd(), p)).sort()
-  .map((p) => `${p.startsWith(root) ? p.slice(root.length) : p}\0${readFileSync(p, 'utf8')}`).join('\0'));
+/** The engine as the search runs it: the bundle minified (comments, whitespace and types gone), so a comment,
+ *  a type or a player-only field the engine never reads re-proves nothing; any change to what runs does. */
+const engineHash = () => sha(esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true,
+  platform: 'node', format: 'cjs', write: false, minify: true, legalComments: 'none', logLevel: 'error' }).outputFiles[0].text);
 
 const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8'));
 const DEV_SKIPS = [].concat(scenario.setting?.dev_skip ?? []);
@@ -332,10 +341,11 @@ function logicForm(x, words = false) {
   };
   return walk(x);
 }
-/** The scenario's logic fingerprint: setting.dev_skip left out (a segment adds its own two shortcuts), metadata but
- *  metadata.lint (the clue flags) left out. */
+/** The scenario's logic fingerprint: setting.dev_skip left out (a segment adds its own two shortcuts), and all of
+ *  metadata but metadata.lint.clues (the clue flags, the only metadata the search reads): the validator's other lint
+ *  settings (pose_fit, stand_spot, ...) re-prove nothing. */
 function logicFingerprint(words = false) {
-  return sha(JSON.stringify(logicForm({ ...scenario, metadata: { lint: scenario.metadata?.lint ?? null }, setting: { ...scenario.setting, dev_skip: null, passwords: null } }, words)));
+  return sha(JSON.stringify(logicForm({ ...scenario, metadata: { lint: { clues: scenario.metadata?.lint?.clues ?? null } }, setting: { ...scenario.setting, dev_skip: null, passwords: null } }, words)));
 }
 
 if (milestonesMode) {
@@ -405,10 +415,22 @@ if (fairKeypads) {
   }
   if (CLUE.size) console.log(`fair keypads: each code is entered only after its clue: ${[...CLUE].map(([w, [f, v]]) => `${w} after ${f}=${v}`).join(', ')}`);
 }
+const OBJ_BY_ID = new Map(scenario.objects.map((o) => [o.id, o]));
+/** What object_visible / object_hidden on `id` reads (ScenarioEngine.isObjectShown): its own show/hide state, its
+ *  visible_with leader's (all the way up), and whatever its visible_when reads. */
+function shownReads(id, r, seen = new Set()) {
+  if (seen.has(id)) return;
+  seen.add(id);
+  const o = OBJ_BY_ID.get(id);
+  r.add('vis:' + id);
+  if (o?.visible_with) shownReads(o.visible_with, r, seen);
+  for (const c of o?.visible_when || []) { if (c.type === 'object_visible' || c.type === 'object_hidden') shownReads(c.object, r, seen); else condReads([c], r); }
+}
 function condReads(cs, r) {
   for (const c of cs || []) {
     if (c.type === 'flag_is' || c.type === 'flag_not') r.add('flag:' + c.flag);
     else if (c.type === 'object_state') r.add('state:' + c.object);
+    else if (c.type === 'object_visible' || c.type === 'object_hidden') shownReads(c.object, r);
     else if (c.type === 'has_item' || c.type === 'not_has_item' || c.type === 'item_count') r.add('item:' + c.item);
     else if (c.type === 'widget_solved') r.add('wsolved:' + c.widget);
     else if (c.type === 'meter_below' || c.type === 'meter_above') r.add('meter:' + c.meter);
@@ -542,7 +564,7 @@ if (!args.includes('--no-fold')) {
   const scanPose = (x) => {
     if (Array.isArray(x)) { x.forEach(scanPose); return; }
     if (!x || typeof x !== 'object') return;
-    if (x.type === 'start_hiding' && x.object) poseObjs.add(x.object);
+    if (x.type === 'start_hiding') { if (x.object) poseObjs.add(x.object); for (const st of x.steps || []) poseObjs.add(st.object); }
     if (x.type === 'play_pose') { if (x.object) poseObjs.add(x.object); for (const st of x.steps || []) poseObjs.add(st.object); for (const a of x.also || []) poseObjs.add(a); }
     for (const y of Object.values(x)) if (y && typeof y === 'object') scanPose(y);
   };
@@ -562,7 +584,8 @@ if (!args.includes('--no-fold')) {
       case 'delay_then': return (e.effects || []).every(neutral);
       case 'conditional_effect': return (e.then || []).every(neutral) && (e.else || []).every(neutral);
       // hiding is not part of the search's state; only the poses it shows or puts away could be
-      case 'start_hiding': case 'stop_hiding': return !heroPoseInCone;
+      case 'start_hiding': return !heroPoseInCone && (e.then || []).every(neutral);   // its then runs at once here
+      case 'stop_hiding': return !heroPoseInCone;
       case 'play_pose': return !heroPoseInCone && (e.then || []).every(neutral);
       case 'move_object': return (!e.hide_at_end || !coneVisSet.has(e.object)) && (e.then || []).every(neutral);
       default: return false;
@@ -712,7 +735,8 @@ const RET = { candidates: [], guardFlags: new Set(), guardStates: new Set(), loo
 if (RETIRE) {
   const COND_TYPES = new Set(['flag_is', 'flag_not', 'object_state', 'has_item', 'not_has_item', 'item_count', 'view_is', 'not_in_view',
     'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
-    'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of']);
+    'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of',
+    'object_visible', 'object_hidden']);
   // what only changes what is shown (and dev_skip, which sets up a start, not a move)
   const SHOWN = new Set(['hints', 'lighting_variants', 'status_line', 'walk_area_variants', 'frame_when', 'layers', 'dev_skip', 'passwords']);
   const varOf = (c) => ((c.type === 'flag_is' || c.type === 'flag_not') && c.flag ? 'f:' + c.flag : c.type === 'object_state' && c.object ? 's:' + c.object
@@ -728,7 +752,17 @@ if (RETIRE) {
     const v = varOf(c); if (v && countReads && !K.has(v)) { note(reads, v, guards); readRoots.add(v + '|' + curRoot); }
     if (c.type === 'any_of') for (const s of c.conditions || []) visitCond(s, guards, K);   // or: its siblings guard nothing
     if (c.type === 'all_of') andList(c.conditions || [], guards, K);
+    // object_visible / object_hidden read what the object's visible_when reads (and its visible_with leader's), here
+    if ((c.type === 'object_visible' || c.type === 'object_hidden') && shownDepth < 8) {
+      shownDepth++;
+      for (let o = OBJ_BY_ID.get(c.object), n = 0; o && n < 8; o = OBJ_BY_ID.get(o.visible_with), n++) {
+        for (const w of o.visible_when || []) visitCond(w, guards, K);
+        if (!o.visible_with) break;
+      }
+      shownDepth--;
+    }
   };
+  let shownDepth = 0;
   // an AND list: each condition counts only when all the others hold
   const andList = (list, ctx, K) => list.forEach((c, i) => visitCond(c, [...ctx, ...list.filter((_, j) => j !== i)], K));
   const isCondList = (x) => x.length > 0 && x.every((c) => c && typeof c === 'object' && COND_TYPES.has(c.type));
@@ -2064,6 +2098,18 @@ async function runMilestones() {
     }
     if (hintTrail) console.log('--cache: not used with --hint-trail (every trail needs its search, and the trail enters keypad codes only after their clues, a different proof)');
   }
+  // --cache-status: fingerprint each segment, say proven (date) or stale, search nothing
+  if (cacheStatus) {
+    for (const [k, s] of segs.entries()) {
+      const why = s.miss ? (s.miss.length ? `${s.miss.join(', ')} changed since its last pass` : 'its last pass did not finish clean') : 'never proven';
+      console.log(`  [${k + 1}] ${s.label}: ${s.cached ? `proven (${String(s.cached.proved).slice(0, 10)}, ${Number(s.cached.result?.states ?? 0).toLocaleString()} states)` : `STALE (${why})`}`);
+    }
+    const stale = segs.filter((s) => !s.cached).length;
+    const dates = segs.filter((s) => s.cached).map((s) => String(s.cached.proved).slice(0, 10)).sort();
+    console.log(`proof status: ${segs.length - stale} of ${segs.length} segments proven${dates.length ? ` (${dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}`})` : ''}${stale ? `, ${stale} stale: run the proof (--milestones --cache without --cache-status)` : ''}`);
+    if (summaryJson) writeFileSync(summaryJson, JSON.stringify({ status: segs.map((s) => ({ label: s.label, proven: !!s.cached, proved: s.cached?.proved ?? null, changed: s.miss ?? null })) }));
+    return;
+  }
   const todo = segs.filter((s) => !s.cached);
   console.log(`${segs.length} segments${cache ? ` (${segs.length - todo.length} cached)` : ''}, ${jobs} at a time${process.execArgv.length ? ' (node ' + process.execArgv.join(' ') + ')' : ''}\n`);
   for (const [k, s] of segs.entries()) {
@@ -2072,6 +2118,22 @@ async function runMilestones() {
       process.stderr.write(`  [${k + 1}] ${s.label}: cached (proved ${String(s.cached.proved).slice(0, 10)})\n`);
     } else if (s.miss) process.stderr.write(`  [${k + 1}] ${s.label}: not cached: ${s.miss.length ? `${s.miss.join(', ')} changed since its last pass` : 'its last pass did not finish clean'}\n`);
   }
+  // --cache: record a segment the moment it passes exhaustively, so a run killed later (a container restart) keeps it.
+  // Node runs the close handlers one at a time and record() is synchronous, so writes never overlap (--jobs N); each
+  // re-reads the file, merges this one entry and replaces the file atomically (temp file + rename).
+  let recorded = 0;
+  const record = (s) => {
+    const r = s.result;
+    if (!cache || hintTrail || !s.key || !r || r.cached || r.capped || r.locked > 0 || !r.canWin) return;
+    const disk = readCache(cacheFile);
+    for (const [key, c] of Object.entries(disk.segments)) if (c.label === s.label && c.parts?.options === s.parts.options) delete disk.segments[key];   // its older passes
+    const { states, shortest, seconds, locked, deaths, transitions } = r;
+    disk.segments[s.key] = { label: s.label, goal: s.goal, proved: new Date().toISOString(), parts: s.parts, result: { states, shortest, seconds, locked, deaths, transitions, canWin: true, capped: false } };
+    const part = `${cacheFile}.${process.pid}.tmp`;
+    writeFileSync(part, JSON.stringify(disk, null, 2) + '\n');
+    renameSync(part, cacheFile);
+    recorded++;
+  };
   const runSeg = (s, k) => new Promise((done) => {
     const sum = join(tmp, `seg${k}.json`), md = join(tmp, `seg${k}.md`);
     const a = [...process.execArgv, self, scenarioPath, ...(s.from === 'start' ? [] : ['--from-dev-skip', '--dev-skip', String(s.from)]),
@@ -2086,6 +2148,7 @@ async function runMilestones() {
       s.result = r; s.code = code; s.out = outText; s.err = errText; s.wall = (Date.now() - t0) / 1000;
       if (hintTrail) { try { s.trail = readFileSync(md, 'utf8'); } catch { s.trail = null; } }
       const ok = r && r.canWin && r.locked === 0;
+      record(s);   // --cache: saved before its ok line, so a run killed on seeing that line (or later) keeps this segment
       process.stderr.write(`  [${k + 1}] ${s.label}: ${r ? `${ok ? 'ok' : 'FAILED'}, ${r.states.toLocaleString()} states, ${r.seconds.toFixed(0)} s` : `crashed (exit ${code})`}\n`);
       done();
     });
@@ -2153,19 +2216,8 @@ async function runMilestones() {
     if (hintTrailFile) { writeFileSync(hintTrailFile, md); console.log(`\nhint trail → ${hintTrailFile} (warnings: ${summary})`); }
     else console.log('\n' + md + `\nhint warnings in all: ${summary}`);
   }
-  // --cache: record every segment that passed exhaustively now
-  if (cache && !hintTrail) {
-    let added = 0;
-    for (const s of segs) {
-      const r = s.result;
-      if (!s.key || !r || r.cached || r.capped || r.locked > 0 || !r.canWin) continue;
-      for (const [key, c] of Object.entries(cache.segments)) if (c.label === s.label && c.parts?.options === s.parts.options) delete cache.segments[key];   // its older passes
-      const { states, shortest, seconds, locked, deaths, transitions } = r;
-      cache.segments[s.key] = { label: s.label, goal: s.goal, proved: new Date().toISOString(), parts: s.parts, result: { states, shortest, seconds, locked, deaths, transitions, canWin: true, capped: false } };
-      added++;
-    }
-    if (added) { writeFileSync(cacheFile, JSON.stringify(cache, null, 2) + '\n'); console.log(`\n--cache: ${added} segment${added > 1 ? 's' : ''} recorded in ${cacheFile}`); }
-  }
+  // --cache: every segment that passed exhaustively was recorded as it finished (record() above)
+  if (recorded) console.log(`\n--cache: ${recorded} segment${recorded > 1 ? 's' : ''} recorded in ${cacheFile}`);
   if (summaryJson) writeFileSync(summaryJson, JSON.stringify({ segments: segs.map((s) => ({ label: s.label, from: s.from, goal: s.goal, cached: !!s.result?.cached, result: s.result })) }));
   console.log(failed ? `\nFAILED: ${failed} of ${segs.length} segments soft-lock or can't reach their goal`
     : outOfTime ? `\nOUT OF TIME: ${outOfTime} of ${segs.length} segments stopped at --time-budget before finishing (no soft-lock found so far; not proven)`

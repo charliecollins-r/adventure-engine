@@ -43,6 +43,30 @@ class HelperShapes(unittest.TestCase):
         self.assertIs(seq["hide_player"], False)
         with self.assertRaises(ValueError):
             play_pose("a", 1, steps=[("b", 1)])
+        # instead_of (hidden for the pose, back after) and a sound on a step, instead of hand-timed delays
+        peek = play_pose(steps=[("peek", 0.3), ("peek_b", 0.5, "mrrp")], hide_player=False, instead_of=["loaf"])
+        self.assertEqual(peek["steps"], [{"object": "peek", "seconds": 0.3}, {"object": "peek_b", "seconds": 0.5, "sound": "mrrp"}])
+        self.assertEqual(peek["instead_of"], ["loaf"])
+        self.assertEqual(play_pose("lid", 0.8, sound="creak")["steps"], [{"object": "lid", "seconds": 0.8, "sound": "creak"}])
+
+    def test_lie_down(self):
+        # the way into a hiding pose: steps like play_pose's, then once he is in it, at where he gets up
+        e = lie_down("lying", [("sit", 0.6, "creak"), ("swing", 0.4)], then=[SF("eyes_shut")], at=(300, 610, "down"))
+        self.assertEqual(e, {"type": "start_hiding", "object": "lying", "at": {"x": 300, "y": 610, "facing": "down"},
+                             "steps": [{"object": "sit", "seconds": 0.6, "sound": "creak"}, {"object": "swing", "seconds": 0.4}],
+                             "then": [SF("eyes_shut")]})
+        self.assertEqual(steps_seconds(e), 1.0)
+        # bare: just start_hiding; dict steps and a dict at pass through
+        self.assertEqual(lie_down(), {"type": "start_hiding"})
+        d = lie_down("crouch", [{"object": "duck", "seconds": 0.3}], at={"x": 1, "y": 2})
+        self.assertEqual(d["steps"], [{"object": "duck", "seconds": 0.3}])
+        self.assertEqual(d["at"], {"x": 1, "y": 2})
+        self.assertNotIn("then", d)
+        self.assertEqual(lie_down("p", at=(5, 6))["at"], {"x": 5, "y": 6})
+        with self.assertRaises(ValueError):
+            lie_down("lying", [("sit", 0)])
+        self.assertEqual(steps_seconds(play_pose("a", 2)), 2)
+        self.assertEqual(steps_seconds(START_HIDING), 0)
 
     def test_message_tags(self):
         self.assertEqual(M("x", voice="audio/voice/x.mp3")["voice"], "audio/voice/x.mp3")
@@ -132,6 +156,20 @@ class JsonFormat(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = write_json({"a": [[1, 2]], "b": "é"}, os.path.join(d, "sub", "scenario.json"))
             self.assertEqual(open(p, encoding="utf-8").read(), '{\n  "a": [\n    [1, 2]\n  ],\n  "b": "é"\n}\n')
+
+
+class ObjectFallbacks(unittest.TestCase):
+    def test_obj_takes_fallbacks(self):
+        o = obj("kroll", "Officer Kroll", "A wall in a uniform.", 10, 10, 50, 120, [I("talk", M("Move along."))],
+                fallbacks={"use_item": ['"Keep your {item}, inmate."'], "hand": '"Hands off."'})
+        self.assertEqual(o["fallbacks"], {"use_item": ['"Keep your {item}, inmate."'], "hand": ['"Hands off."']})
+        self.assertNotIn("fallbacks", obj("o", "O", "d", 0, 0, 1, 1))
+
+    def test_bad_fallbacks_refused(self):
+        with self.assertRaises(ValueError):
+            obj("o", "O", "d", 0, 0, 1, 1, fallbacks={"self": ["x"]})     # view/setting only
+        with self.assertRaises(ValueError):
+            obj("o", "O", "d", 0, 0, 1, 1, fallbacks={"use_item": []})
 
 
 if __name__ == "__main__":
@@ -226,3 +264,106 @@ class SpriteFile(unittest.TestCase):
                 sprite_file("sprites/missing.png", root=d)
             with self.assertRaises(ValueError):
                 sprite_file("sprites/grid.png", columns=0, root=d)
+
+
+class Sheet(unittest.TestCase):
+    """save_sheet() writes a sheet and its sidecar; sheet() builds the sprite block from it, so a generator never
+    holds a number an art script measured (Tilly's literals once drifted from rebuilt sheets)."""
+
+    def test_sidecar_round_trip(self):
+        import numpy as np
+        from PIL import Image
+        from advkit.sprites import save_sheet
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "sprites"))
+            cell = np.zeros((561, 340, 4), np.uint8)
+            meta = save_sheet([cell] * 18, os.path.join(d, "sprites", "tug.png"), frame_rate=6, scale=0.4,
+                              anchor=(512.26, 640), loop=False)
+            self.assertEqual(meta, {"file": "sprites/tug.png", "frame_width": 340, "frame_height": 561, "columns": 18,
+                                    "rows": 1, "frame_rate": 6, "scale": 0.4, "anchor": [512.3, 640.0], "loop": False})
+            self.assertEqual(Image.open(os.path.join(d, "sprites", "tug.png")).size, (6120, 561))
+            block = sheet("sprites/tug.png", root=d)
+            self.assertEqual(block, sprite("sprites/tug.png", 340, 561, columns=18, frame_rate=6, scale=0.4, loop=False))
+            block, pos = sheet("sprites/tug.png", root=d, at=True, scale=0.5)
+            self.assertEqual((block["scale"], pos), (0.5, {"x": 512, "y": 640}))
+            # rows of cells: one row per mouth shape
+            meta = save_sheet([[cell[:10, :20]] * 3] * 2, os.path.join(d, "sprites", "talk.png"))
+            self.assertEqual((meta["columns"], meta["rows"]), (3, 2))
+            with self.assertRaises(ValueError):
+                save_sheet([cell, cell[:10]], os.path.join(d, "sprites", "bad.png"))
+            with self.assertRaises(FileNotFoundError):
+                sheet("sprites/none.png", root=d)
+            with self.assertRaises(ValueError):
+                sheet("sprites/talk.png", root=d, at=True)   # no anchor in its sidecar
+
+
+class OneHero(unittest.TestCase):
+    def test_pose_names_its_sprite_and_bare_poses_finds_the_rest(self):
+        from advkit.scenario import pose, hero_pose, bare_poses
+        self.assertEqual(pose("gus_kneel", 3, one_hero=True)[0], {"type": "start_hiding", "object": "gus_kneel"})
+        self.assertEqual(pose("gus_kneel", 3)[0], {"type": "start_hiding"})        # the default is unchanged
+        self.assertEqual(hero_pose("gus_talk"), [{"type": "start_hiding", "object": "gus_talk"},
+                                                 {"type": "show_object", "object": "gus_talk"}])
+        tree = {"objects": [{"interactions": [{"then": pose("gus_a", 1)}, {"then": pose("gus_b", 1, one_hero=True)},
+                                              {"then": [DELAY(1, pose("cat_jump", 1))]}]}]}
+        self.assertEqual(bare_poses(tree, "gus_"), ["gus_a"])
+        self.assertEqual(bare_poses(tree), ["gus_a", "cat_jump"])
+
+
+class AnswersLike(unittest.TestCase):
+    def test_copies_the_object_already_answers_are_left_out(self):
+        own = [I("look", M("Dunleavy, rested."), [F("bribed")]),
+               I("look", M("Dunleavy, on his phone."), [F("knows_debt"), NF("bribed")])]
+        bars = [I("look", M("Pay somebody off?"), [ALL(F("bribed", "true"))]),   # the same as own #0: dead
+                I("look", M("Rested and smug."), [F("bribed"), F("night")]),        # a superset of own #0: dead
+                I("look", M("Bars."), [ANY(F("bribed"), F("night"))]),             # any_of is opaque: kept
+                I("hand", M("Done?")),
+                I("hand", M("Done, I said.")),                                    # after an unconditional hand: dead
+                I("use_item", M("Soap?"), item="soap"),
+                I("use_item", M("A mirror?"), item="mirror")]
+        out = answers_like(own, bars)
+        said = [i["then"][0]["text"] for i in out]
+        self.assertEqual(said, ["Dunleavy, rested.", "Dunleavy, on his phone.", "Bars.", "Done?", "Soap?", "A mirror?"])
+        out[3]["then"][0]["text"] = "changed"
+        self.assertEqual(bars[3]["then"][0]["text"], "Done?")   # deep copies
+
+    def test_shadows_and_drop_shadowed(self):
+        self.assertTrue(shadows(I("look", M("a")), I("look", M("b"), [F("x")])))
+        self.assertFalse(shadows(I("look", M("a"), [F("x")]), I("look", M("b"))))
+        self.assertFalse(shadows(I("look", M("a")), I("talk", M("b"))))
+        self.assertTrue(shadows({"verb": "look", "when": [{"type": "flag_is", "flag": "x"}]}, I("look", M("b"), [F("x")])))
+        self.assertFalse(shadows(I("use_item", M("a"), item="p"), I("use_item", M("b"), item="q")))
+        its = [I("look", M("a"), [F("x")]), I("look", M("b"), [F("x")]), I("look", M("c"))]
+        self.assertEqual([i["then"][0]["text"] for i in drop_shadowed(its)], ["a", "c"])
+
+
+def test_after_line_waits_for_the_voice_or_the_reading_time():
+    """after_line: a middle beat of a SEQ waits for the beat before's line, its take when voiced, else its reading time."""
+    from advkit.scenario import after_line, M, SF
+    from advkit.voice import reading_seconds
+    said = M("Getting warmer!", voice="audio/voice/warm.mp3")
+    assert after_line(said, SF("x")) == {"after_voice": True, "wait": 0.4, "effects": [SF("x")]}
+    quiet = M("Getting warmer!")
+    assert after_line(quiet, SF("x"), voices={"Getting warmer!": "audio/voice/warm.mp3"})["after_voice"] is True
+    b = after_line(quiet, SF("x"), gap=0.5)
+    assert "after_voice" not in b and b["wait"] == round(reading_seconds("Getting warmer!") + 0.5, 1)
+
+
+def test_card_counts_and_fill_made_stats():
+    """The About panel's numbers counted from the game: deaths by distinct card, points, voiced lines; placeholders
+    in made_stats replaced, the builder's own words kept."""
+    from advkit.scenario import card_counts, fill_made_stats, deaths
+    die = lambda t: {"type": "game_over", "result": "lose", "title": t, "reason": "Oops."}
+    s = {"setting": {"max_score": 12},
+         "views": [{"id": "a_room", "objects": ["x"], "background_file": "backgrounds/a.png"},
+                   {"id": "b_room", "objects": ["y"], "background_file": "backgrounds/b.png"}],
+         "objects": [{"id": "x", "interactions": [{"verb": "hand", "then": [die("Zap"), die("Zap"), M("Hot.", voice="v.mp3")]}]},
+                     {"id": "y", "interactions": [{"verb": "hand", "then": [die("Splat"), M("Cold.")]}]}],
+         "metadata": {"made_stats": [{"n": "DEATHS", "label": "ways to die"}, {"n": "VOICED", "label": "VOICED_LABEL"},
+                                     {"n": "MAX_SCORE", "label": "points"}]}}
+    assert deaths(s) == {"Zap", "Splat"} and deaths(s, "a_") == {"Zap"}
+    c = card_counts(s)
+    assert (c["DEATHS"], c["MAX_SCORE"], c["VOICED_ALL"], c["PAINTINGS"]) == (2, 12, 1, 2)
+    fill_made_stats(s, {"VOICED_LABEL": "lines voiced"})
+    assert s["metadata"]["made_stats"] == [{"n": "2", "label": "ways to die"}, {"n": str(c["VOICED"]), "label": "lines voiced"},
+                                           {"n": "12", "label": "points"}]

@@ -1,0 +1,51 @@
+// tools/playthrough/audio_facts.py: every voice clip a line can play is found, however deep its effect sits (the
+// panel's round 12: clips played from a sequence beat inside a traverse's `then`, a start_hiding chain and a
+// conditional were listed as "not used by any line").
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'child_process';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', 'playthrough');
+
+test('audio facts: clips inside beats, branches, traverse.then, start_hiding and epilogue parts are all used', () => {
+  const say = (text, voice) => ({ type: 'message', text, voice });
+  const scn = {
+    setting: { sounds: {} },
+    views: [{ id: 'cell', on_enter: [] }],
+    patrols: [{ id: 'round', warn_voice: 'audio/voice/warn.mp3', warning: 'Boots.' }],
+    objects: [{ id: 'gate', interactions: [{ verb: 'hand', then: [
+      { type: 'traverse', path: [[0, 0], [1, 1]], then: [{ type: 'delay_then', seconds: 1, effects: [
+        { type: 'sequence', beats: [{ effects: [say('First.', 'audio/voice/beat_1.mp3')] }, { effects: [
+          { type: 'conditional_effect', when: [], then: [say('Then.', 'audio/voice/branch_then.mp3')], else: [
+            { type: 'start_hiding', object: 'bunk', then: [say('Else.', 'audio/voice/branch_else.mp3')] }] }] }] },
+        { type: 'game_over', reason: 'Free.', voice: 'audio/voice/win.mp3', epilogue: [{ text: 'Abel won.', voice: 'audio/voice/abel.mp3' }] }] }] },
+      say('Plain, no clip.'),
+      { type: 'random_message', messages: ['One.', 'Two.', 'Three.'], voices: ['audio/voice/r1.mp3', null] },
+    ] }] }],
+  };
+  const py = `import json, sys; sys.path.insert(0, ${JSON.stringify(HERE)}); import audio_facts
+where, voices, unvoiced = audio_facts.collect(json.loads(sys.stdin.read()))
+print(json.dumps({"voices": sorted(voices), "unvoiced": [t for _, t in unvoiced]}))`;
+  const r = spawnSync('python3', ['-c', py], { input: JSON.stringify(scn), encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual(out.voices, ['abel', 'beat_1', 'branch_else', 'branch_then', 'r1', 'warn', 'win'].map((n) => `audio/voice/${n}.mp3`));
+  assert.deepEqual(out.unvoiced, ['Plain, no clip.', 'Two.', 'Three.']);   // a random line with no clip of its own
+});
+
+test('script dump facts: the sentences that place or count the same item sit side by side', () => {
+  const py = `import json, sys; sys.path.insert(0, ${JSON.stringify(HERE)}); import script_dump
+s = {"items": [{"id": "tag", "name": "Specimen Tag"}, {"id": "jar", "name": "Jar"}]}
+rows = [("line", "a.hand", "", "I snap the tag free. On the back, seven marks in a ring."),
+        ("line", "tag.look", "", "Four characters on the back. On the front, a ring of seven marks."),
+        ("line", "b.look", "", "A plain jar."), ("hint", "hall", "", "The tag is useful.")]
+print(json.dumps(script_dump.facts(s, rows)))`;
+  const r = spawnSync('python3', ['-c', py], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.length, 1);                                  // the jar has no fact sentence; the tag has three
+  assert.equal(out[0][0], 'Specimen Tag');
+  assert.deepEqual(out[0][1].map((x) => x[1]), ['On the back, seven marks in a ring.', 'Four characters on the back.', 'On the front, a ring of seven marks.']);   // the pickup's second sentence counts: its line names the tag
+});

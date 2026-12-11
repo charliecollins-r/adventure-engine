@@ -1,23 +1,46 @@
 """Extract alien glyphs from painted art into uniform keypad key images.
 
 Solution glyphs come from the specimen data plates (closeups/cataloguer_specimens.webp), so
-the keys the player must press are pixel-derived from what they saw there. Decoys are drawn
+the keys the player must press are pixel-derived from what they saw there. The plate and its characters are
+found in the picture (teal screen, bright strokes), never stored as coordinates, so a repaint can't leave them stale. Decoys are drawn
 procedurally in the same stroke language (the painted terminal keypad's glyphs are too small
 to extract). Every glyph goes through the same mask + glow render so no key looks different. Output: ui/glyph_<name>.png (transparent, 128x128).
 Usage (from scenarios/the-harvest): python3 scripts/extract_glyphs.py
 """
 import numpy as np
+import cv2
 from PIL import Image, ImageFilter
 
-def cover_map(img, px, py):  # 960x540 viewport point -> source pixel (object-fit: cover)
-    W, H = img.size; sc = max(960 / W, 540 / H)
-    return (px - (960 - W * sc) / 2) / sc, (py - (540 - H * sc) / 2) / sc
-
 plates = Image.open('closeups/cataloguer_specimens.webp').convert('RGB')
-x0, y0 = cover_map(plates, 392, 446)          # centre data plate
 # The plate reads fern, double curl, sprouting snake, sprouting snake (the painting's 3rd and 4th characters
 # are the same snake), so three keys are traced; the code repeats the sprout key.
-PLATE = {'fern': (25, 15, 60, 82), 'curl': (63, 15, 103, 82), 'sprout': (106, 15, 152, 82)}
+PLATE_GLYPHS = ['fern', 'curl', 'sprout']
+
+def stroke_glow(a):  # teal strokes only (the plates' glyph ink), 0..1
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return np.clip((g - 0.55 * r - 70) / 90, 0, 1) * np.clip((g + b) / 2 / 200, 0, 1)
+
+def find_plate_cells(img):
+    """The centre data plate's glyph cells, found in the picture itself (so a repaint can't leave them stale):
+    the three data plates are the big teal screens; in the middle one, the bright strokes inside the screen
+    (its glowing rim left out) are grouped into characters, left to right. Returns [(x0, y0, x1, y1)]."""
+    a = np.asarray(img, np.float32); r, g = a[..., 0], a[..., 1]
+    screen = cv2.morphologyEx(((g - r > 25) & (g > 60)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    n, lab, st, cen = cv2.connectedComponentsWithStats(screen)
+    big = sorted((i for i in range(1, n) if st[i, 2] > 0.1 * img.width and st[i, 4] > 0.008 * img.width * img.height),
+                 key=lambda i: cen[i][0])
+    assert len(big) == 3, f'expected the three data plates, found {len(big)} big teal screens'
+    comp = (lab == big[1]).astype(np.uint8)
+    contours, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    fill = np.zeros_like(comp); cv2.drawContours(fill, contours, -1, 1, -1)
+    inner = cv2.erode(fill, np.ones((15, 15), np.uint8))           # the screen without its glowing rim
+    ink = ((stroke_glow(a) > 0.6) & (inner > 0)).astype(np.uint8)
+    groups = cv2.dilate(ink, np.ones((9, 7), np.uint8))           # a character's separate strokes join up
+    k, _, gs, _ = cv2.connectedComponentsWithStats(groups)
+    cells = sorted((x + 3, y + 4, x + w - 3, y + h - 4) for x, y, w, h, area in gs[1:] if area > 150)
+    assert len(cells) == 4, f'expected four characters on the centre plate, found {len(cells)}: {cells}'
+    return cells
+
 import math, random
 from PIL import ImageDraw
 random.seed(7319)
@@ -52,8 +75,7 @@ def draw_decoy(strokes):
 
 def render(crop, out, up=6):
     a = np.asarray(crop.resize((crop.width * up, crop.height * up), Image.BICUBIC), dtype=np.float32)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    glow = np.clip((g - 0.55 * r - 70) / 90, 0, 1) * np.clip((g + b) / 2 / 200, 0, 1)  # teal strokes only
+    glow = stroke_glow(a)
     m = Image.fromarray((glow * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: 255 if v > 90 else 0)
     m = drop_border_blobs(m)
     bb = m.getbbox(); m = m.crop(bb)
@@ -68,9 +90,9 @@ def render(crop, out, up=6):
     rgba[..., 3] = (np.maximum(core, h * 0.55) * 255).astype(np.uint8)
     Image.fromarray(rgba).save(out)
 
-for name, (a, b, c, d) in PLATE.items():
-    render(plates.crop((int(x0 + a) - 3, int(y0 + b) - 3, int(x0 + c) + 3, int(y0 + d) + 3)), f'ui/glyph_{name}.png')
+for name, (a, b, c, d) in zip(PLATE_GLYPHS, find_plate_cells(plates)):
+    render(plates.crop((a - 3, b - 3, c + 3, d + 3)), f'ui/glyph_{name}.png')
 for name, strokes in DECOYS.items():
     big = draw_decoy(strokes); pad = Image.new('RGB', (big.width + 8, big.height + 8), (20, 40, 40)); pad.paste(big, (4, 4))
     render(pad, f'ui/glyph_{name}.png')
-print('wrote', len(PLATE) + len(DECOYS), 'glyphs')
+print('wrote', len(PLATE_GLYPHS) + len(DECOYS), 'glyphs')

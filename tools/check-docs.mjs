@@ -20,6 +20,9 @@
  * SCENARIO_SCHEMA's rows: equip/unequip_item and meter_below/above one each, the composites all_of/any_of left out),
  * its PLANNED set names only listed types, the menu's BUILD_NUMBERS count from TOOLBOX (no number typed in), and
  * CLAUDE.md's "N rows ...; M work" lines match.
+ *
+ * And the repository (repoDrift): every github.com/<owner>/<repo> in the Build page (REPO, the agent prompt's clone
+ * line), README.md and CONTRIBUTING.md is the one client/package.json's "repository" names.
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { join, relative, dirname } from 'path';
@@ -29,10 +32,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const RETIRED = [
   [/pixelate\(rgb, low=\(384/, 'pixel art is read on its own grid with advkit.pixgrid (never averaged down to 384x216)'],
-  [/384\s*x\s*216 game pixels/i, "Isolation's rooms are 480x270 game pixels, read on the painting's own grid"],
+  [/384\s*x\s*216 game pixels/i, "Blackmarsh's rooms are 480x270 game pixels, read on the painting's own grid"],
   [/48 colou?rs, drawn 5x/i, 'no palette cut; drawn 4x (480x270 at 1920x1080)'],
   [/all drawn at scale 2\.5/, 'pixel-art sprites are drawn at scale 2.0 in a 480-wide game'],
-  [/\bfive[- ](?:persona|panel reviewer|review persona)/i, 'the review panel has six personas (the AI Agent was added)'],
+  [/\bfive[- ](?:persona|panel reviewer|review persona)/i, 'the review panel has seven personas (the AI Agent and the AI Skeptic were added)'],
   [/(?:^|[^\d])-30 LUFS/, 'room beds are mastered to about -20 LUFS (measure, gain, limiter)'],
   [/delaying each by the clip lengths/i, 'lines that follow voiced lines use a sequence with after_voice (advkit.voice.talk)'],
 ];
@@ -151,13 +154,34 @@ export function buildNumbersDrift({ keys, matrix, loader, claude } = {}) {
   return out;
 }
 
+/** The GitHub repository named anywhere a person or an agent is sent to clone it (the Build page's REPO and agent
+ *  prompt, the README) is the one client/package.json's "repository" names (empty: in step). A renamed repository
+ *  is changed in package.json, and this says every place still on the old name. */
+export function repoDrift({ pkg, texts } = {}) {
+  pkg ??= JSON.parse(readFileSync(join(ROOT, 'client/package.json'), 'utf8'));
+  texts ??= Object.fromEntries(['client/src/components/ScenarioLoader.tsx', 'README.md', 'CONTRIBUTING.md']
+    .filter((f) => existsSync(join(ROOT, f))).map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
+  const url = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url;
+  const want = url?.match(/github\.com[/:]([\w-]+\/[\w.-]+?)(?:\.git)?$/)?.[1];
+  if (!want) return ['client/package.json: no "repository" with a github.com URL (the one the guides clone)'];
+  const out = [];
+  for (const [f, src] of Object.entries(texts)) {
+    for (const m of src.matchAll(/github\.com\/([\w-]+\/[\w.-]+?)(?:\.git)?(?=[/\s)'"`#]|$)/gm)) {
+      if (m[1] !== want) out.push(`${f}: github.com/${m[1]}, but client/package.json's repository is github.com/${want}`);
+    }
+  }
+  return [...new Set(out)];
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift();
+  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift();
   for (const h of hits) console.log(h);
   for (const d of drift) console.log(d);
   for (const d of nums) console.log(d);
+  for (const d of repo) console.log(d);
   console.log(hits.length ? `\n${hits.length} retired fact(s) in the docs` : 'docs: no retired facts');
   console.log(drift.length ? `${drift.length} place(s) where the schema docs and types.ts disagree` : 'schema docs: in step with types.ts');
   console.log(nums.length ? `${nums.length} place(s) where the Build page's numbers could drift` : "Build page numbers: counted from the capability map, in step with types.ts");
-  process.exit(hits.length || drift.length || nums.length ? 1 : 0);
+  console.log(repo.length ? `${repo.length} place(s) that name another repository` : 'repository: one name everywhere (client/package.json)');
+  process.exit(hits.length || drift.length || nums.length || repo.length ? 1 : 0);
 }

@@ -23,6 +23,8 @@ act1_security_hub = {
     "id": "act1_security_hub",
     "name": "Security Hub",
     "objects": [
+        "idle_hub_lamp",
+        "idle_hub_capsule",
         "security_console",
         "hub_screen_right",
         "hub_screen_center",
@@ -40,20 +42,20 @@ act1_security_hub = {
     "background_file": "backgrounds/act1_security_hub.webp",
     "sprite_filter": "brightness(0.85) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
-        H("The deck's security station. The console, the big red button and the drawer unit on the wall are worth a closer look.",
+        H("The console, the big red button and the drawer on the wall are worth a closer Look.",
           nudge="A security office. Somebody watched this whole deck from here.", nudge_voice=VO("sh_nudge_office")),
-        H("The console's feeds show the corridor and the cages live. Watch the drone go by to learn its timing.", when=[F("curator_glimpsed")],
+        H("The console's feeds show the corridor and the cages live, so I can watch the drone go by and learn its timing.", when=[F("curator_glimpsed")],
           nudge="Those screens show the corridor. Handy, if something's out there."),
-        H("The emergency override is dead. Something else must arm it, maybe the Processing Lab terminal.", when=[NF("terminal_unlocked"), NF("security_locks_overridden")],
+        H("The emergency override is dead until something arms it, maybe the Processing Lab terminal.", when=[NF("terminal_unlocked"), NF("security_locks_overridden")],
           nudge="A big red button that does nothing. Yet.", nudge_voice=VO("sh_nudge_button")),
-        H("The drawer on the wall is jammed, with key cards just out of reach. Lever it with something thin and stiff: the scalpel from the lab, or a shard of your pod's glass.", when=[NHAS("containment_key_card")],
+        H("The jammed drawer holds key cards just out of reach, so I lever it with something thin and stiff, like the scalpel or a shard of pod glass.", when=[NHAS("containment_key_card")],
           nudge="Key cards, right there in that drawer, and my fingers are just too fat.", nudge_voice=VO("sh_nudge_cards")),
-        H("You have the key card and the locks are open. The vent in the corridor floor leads on.", when=[HAS("containment_key_card"), F("security_locks_overridden")]),
-        H("The override is armed. Press the red button.", when=[F("terminal_unlocked"), NF("security_locks_overridden")],
+        H("I have the key card and the locks are open, so on to the vent in the corridor floor.", when=[HAS("containment_key_card"), F("security_locks_overridden")]),
+        H("The override is armed, so I press the red button.", when=[F("terminal_unlocked"), NF("security_locks_overridden")],
           nudge="The button's lit now. That's either very good or very bad.", nudge_voice=VO("sh_nudge_lit")),
-        H("Once the alarm goes, you can't come back for things. Doors beyond the ducts will want a key card, and there's one in the drawer here.", when=[NF("security_locks_overridden"), NHAS("containment_key_card"), F("terminal_unlocked")],
+        H("Once the alarm goes I can't come back for things, and doors beyond the ducts will want a key card from this drawer.", when=[NF("security_locks_overridden"), NHAS("containment_key_card"), F("terminal_unlocked")],
           nudge="Before I press anything: am I carrying everything I'll need?", nudge_voice=VO("sh_nudge_pack")),
-        H("Once the alarm goes, you can't come back for things. Something in the ducts spins very fast; the scalpel from the lab might stop it.", when=[NF("security_locks_overridden"), NHAS("surgical_probe"), F("terminal_unlocked")],
+        H("Once the alarm goes I can't come back for things, and the fan on the console's map will want something thin and strong jammed in it, like a scalpel.", when=[NF("security_locks_overridden"), NHAS("surgical_probe"), F("terminal_unlocked")],
           nudge="Before I press anything: am I carrying everything I'll need?", nudge_voice=VO("sh_nudge_pack")),
     ],
     "character": {"x": 231, "y": 697, "facing": "left", "sprite_set": "idle"},
@@ -69,7 +71,6 @@ act1_security_cctv = {
     "name": "Security Feeds",
     "objects": [],
     "background_key": "act1_security_cctv",
-    "background_color": "#020806",
     "back_label": "Step back",
     "enter_sound": None,
     "cctv": {
@@ -83,9 +84,9 @@ act1_security_cctv = {
         "camera_flag": "cctv_camera",
     },
     "hints": [
-        H("Switch cameras with the arrows. Anything that sweeps the corridor and the cages shows up here first.",
+        H("The arrows switch cameras, and anything sweeping the corridor or the cages shows up here first.",
           nudge="Two cameras. Arrows to switch."),
-        H("The drone crosses the corridor, then the cages, every 45 seconds by the clock. Note when it passes, then move between sweeps.", when=[F("curator_glimpsed")],
+        H("The drone crosses the corridor, then the cages, every 45 seconds, so I move between its sweeps.", when=[F("curator_glimpsed")],
           nudge="If I watch it go by once, I'll know when it's coming back."),
     ],
 }
@@ -107,7 +108,7 @@ security_console = obj("security_console", "Security Console",
                  wait=0.3),   # a timed line waits for the one being read (SCENARIO_SCHEMA "Timed lines wait their turn")
         ), when=[NF("security_locks_overridden"), NF("console_map_read")]),
         I("look", [
-            M("Along the shaft behind that grate: a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol as the cards in that drawer. Somebody drew me a shopping list."),
+            M("The map again: bad air, then a fan, then a hatch that wants a card from that drawer. In that order."),
             SF("security_hub_accessed"),
         ], when=[NF("security_locks_overridden"), F("console_map_read")]),
         I("look", [
@@ -117,7 +118,7 @@ security_console = obj("security_console", "Security Console",
         I("hand", [
             SF("security_hub_accessed"),
             IF([F("curator_glimpsed")], [M("Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. A hunter drone sweeps through on the same loop every forty-five seconds, since my pod turned up empty. Watch it go by, and I can time my moves around it.")], [
-                M("Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."),
+                M("Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Every feed is still. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."),
             ]),
             SOUND("discovery"),
             SF("curator_location_known"),
@@ -147,8 +148,8 @@ hub_screen_right = obj("hub_screen_right", "Right Monitor",
         "power_on": SCREENS_POWER_ON,
     },
     interactions=[
-        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
-        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("look", M("Dark glass, for now. The console under it ticks, warming up."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("hand", M("Cold glass, and a faint tick from the console behind it."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
         I("look", [
             SF("cctv_camera", "act1_containment_corridor"),
             M("The corridor outside, from a camera up near the ceiling. Every patrol has to come through there."),
@@ -160,7 +161,7 @@ hub_screen_right = obj("hub_screen_right", "Right Monitor",
         I("talk", M("\"Hello?\" Nobody on the screen looks up. Good.")),
     ])
 
-hub_screen_center = obj("hub_screen_center", "Center Monitor",
+hub_screen_center = obj("hub_screen_center", "Centre Monitor",
     "The big monitor in the middle, watching the hall I woke up in.",
     393.1, 181.2, 121.5, 112.8, color="rgba(120,255,200,0.15)", walk_to=False,
     screen_feed={
@@ -173,11 +174,11 @@ hub_screen_center = obj("hub_screen_center", "Center Monitor",
         "power_on": SCREENS_POWER_ON,
     },
     interactions=[
-        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
-        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("look", M("The big centre screen, dark. A faint glow sits deep in the glass, like an eye half open."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("hand", M("I tap the dark glass. The console underneath clicks once, then again, slower."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
         I("look", [
             SF("cctv_camera", "act1_stasis_hold"),
-            M("The hall I woke up in, live. My pod's still hanging open. From up here it looks even less like home."),
+            M("My pod, live, still hanging open in the amber light. From up here it looks even less like home."),
             SF("curator_location_known"),
             SCORE("curator_location_known", 2),
             VIEW("act1_security_cctv"),
@@ -199,18 +200,18 @@ hub_screen_middle = obj("hub_screen_middle", "Middle Monitor",
         "power_on": SCREENS_POWER_ON,
     },
     interactions=[
-        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
-        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("look", M("Dark too, the glass faintly warm, like a lamp just switched off."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("hand", M("The glass is still warm. It won't stay dark much longer."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
         I("look", [
             SF("cctv_camera", "act1_feeding_station"),
-            M("The feeding room, live. The thing in the cage is still pacing."),
+            M("The feeding room, live. The thing in the cage hasn't moved; it's still watching the door."),
             SF("curator_location_known"),
             SCORE("curator_location_known", 2),
             VIEW("act1_security_cctv"),
         ], when=[F("feeding_station_visited")]),
         I("look", [
             SF("cctv_camera", "act1_feeding_station"),
-            M("A room of glowing cages. Something in one of them is pacing."),
+            M("A room of glowing cages. In the nearest, a lilac-grey shape stands very still, watching the door."),
             SF("curator_location_known"),
             SCORE("curator_location_known", 2),
             VIEW("act1_security_cctv"),
@@ -250,7 +251,7 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
     interactions=[
         I("look", M("A big red button in a hazard-striped box, under a clear cover: a containment override. Not broken, just unarmed. Something elsewhere on the ship's network has to wake it.", voice=VO("sh_override_look")), when=[NF("terminal_unlocked")]),
         I("look", IF([F("hub_cover_open")], [M("It's glowing now. Whatever I did at that lab terminal woke it up. One push and every lock on this deck lets go: the grate in the corridor floor, the cages, and whatever's been waiting behind the doors.", voice=VO("sh_override_armed"))], [
-            M("Glowing under its little clear lid now, like it's been expecting me. One push and every lock on this deck lets go, the grate in the corridor floor included. And whatever's been waiting behind the doors."),
+            M("Glowing under its little clear lid now, like it's been expecting me. One push and every lock on this deck lets go: doors, cages, the vent grate, and everything that's been waiting behind them."),
         ]), when=[F("terminal_unlocked"), NF("security_locks_overridden")]),
         I("look", M("The override's dark again. Every lock on the deck is open, thanks to me."), when=[F("security_locks_overridden")]),
         I("hand", [
@@ -280,7 +281,7 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
                             M("The door opens. I do not know why you did this, small one. ...Thank you anyway.", style="telepathic", journal=True),
                         ]),
                     ]),
-                ]), wait=1.7),
+                ]), SF("override_settled"), wait=1.7),   # the override's code shows once this last beat is said
                 in_view=False,   # the cage empties on the live feed even if he walks out: the deeds ride the beats
             ),
         ], when=[
@@ -331,19 +332,19 @@ key_card_drawer = obj("key_card_drawer", "Security Drawer",
         I("move", M("It slides on organic rails but won't come out. It's grown into the wall.")),
     ], look_range=140)
 
-overturned_chair = obj("overturned_chair", "Overturned Chair",
-    "An overturned chair with a snapped leg.",
+overturned_chair = obj("overturned_chair", "Console Seat",
+    "A seat grown out of the deck in front of the console, shaped for a Choir body.",
     219, 388, 189, 164, color="#3a3a2a", label="Chair", hiding_spot=True,
     interactions=[
-        I("look", M("One leg snapped clean off. Whoever sat here left in a hurry, and nobody's been back to tidy.")),
-        I("hand", M("I set it upright. It falls straight back over. Fine. You stay down, then.")),
+        I("look", M("A seat grown out of the deck, shaped for a back twice as long as mine. The leather is cracked where something sat and watched for years.")),
+        I("hand", M("I sit for a second. The backrest ends somewhere above my head, and the seat tilts me toward the screens. Not built for me. I get up.")),
     ])
 
 nav_act1_security_hub_to_act1_containment_corridor = obj("nav_act1_security_hub_to_act1_containment_corridor", "Back to Corridor",
     "A passage leading to the Containment Corridor.",
     284, 640, 422, 80, color="rgba(70, 130, 180, 0.25)", label="Back",
     interactions=[
-        I("look", M("The way back to the containment corridor, behind me.")),
+        I("look", M("The way back to the Containment Corridor, behind me.")),
         I("move", [
             IF([F("corridor_visited"), NF("cat_petted")], [SHOW("black_cat"), SF("cat_seen")]),
             SF("corridor_visited"),
@@ -351,7 +352,7 @@ nav_act1_security_hub_to_act1_containment_corridor = obj("nav_act1_security_hub_
             M("I step back through the translucent panels into the corridor."),
         ]),
         I("hand", M("I push aside a curtain of dangling neural fibres and step into the corridor.")),
-        I("talk", M("The corridor hums beyond the doorway.")),
+        I("talk", M("I listen at the doorway. Only the corridor's pipes, gurgling at their sixty to the minute.")),
     ])
 
 security_black_cat = obj("security_black_cat", "Black Cat",
@@ -361,13 +362,13 @@ security_black_cat = obj("security_black_cat", "Black Cat",
     layer="front",
     sprite=sprite_file("sprites/black-cat.png", columns=10, frame_rate=2, scale=0.23),
     interactions=[
-        I("look", M("The black cat has followed me and taken the console like it owns the place. Maybe it does. Nothing here bothers it.")),
+        I("look", M("The black cat has followed me and taken the console like it owns the place. Maybe it does. It hasn't blinked at a single alarm.")),
         I("hand", [
             M("It allows exactly one scratch behind the ear. Then, holding my gaze, it pushes a stylus off the console. On purpose."),
             SCORE("cat_followed", 2),
         ]),
-        I("talk", M("\"Who's a good alien-ship cat?\" It blinks slowly. I've been judged and found adequate.")),
-        I("move", M("I try to shoo it off the console. It stays exactly where it is. Cats.")),
+        I("talk", M("\"Who's a good alien-ship cat?\" It holds my stare and doesn't blink. I've been judged and found adequate.")),
+        I("move", M("I try to shoo it off the console. It flattens its ears and stays.")),
     ])
 
 alarm_hunter_security_hub = obj("alarm_hunter_security_hub", "Hunter Drone",
@@ -376,11 +377,13 @@ alarm_hunter_security_hub = obj("alarm_hunter_security_hub", "Hunter Drone",
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
     sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
     interactions=[
-        I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
+        I("look", M("It hovers at the console, tasting the air where my hand was.")),
     ])
 
 VIEWS = [act1_security_hub, act1_security_cctv]
 OBJECTS = [
+    IDLE("hub_lamp", "Green lamp"),
+    IDLE("hub_capsule", "Ceiling light"),
     security_console,
     hub_screen_right,
     hub_screen_center,

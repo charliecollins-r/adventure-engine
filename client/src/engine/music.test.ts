@@ -30,3 +30,21 @@ describe('setting.music_when', () => {
     expect(currentMusic(e)).toBeNull();
   });
 });
+
+describe('setting.music_variants', () => {
+  const alarm = { when: [{ type: 'flag_is', flag: 'alarm' }, { type: 'any_of', conditions: [{ type: 'view_is', view: 'a' }, { type: 'view_is', view: 'own' }] }], music: 'audio/alarm.mp3' };
+  it('the first variant that holds plays over the setting and a view’s own music', () => {
+    const e = new ScenarioEngine(scenario({ music_variants: [alarm] }));
+    expect(currentMusic(e)).toBe('audio/theme.mp3');
+    e.runEffects([{ type: 'set_flag', flag: 'alarm', value: 'true' }]);
+    expect(currentMusic(e)).toBe('audio/alarm.mp3');
+    e.navigateToView('own');
+    expect(currentMusic(e)).toBe('audio/alarm.mp3');
+  });
+  it('none holds: the room decides again', () => {
+    const e = new ScenarioEngine(scenario({ music_variants: [alarm] }));
+    e.runEffects([{ type: 'set_flag', flag: 'alarm', value: 'true' }]);
+    e.navigateToView('quiet');
+    expect(currentMusic(e)).toBeNull();
+  });
+});

@@ -13,10 +13,11 @@ sys.path.insert(0, os.path.dirname(HERE))
 import _scn
 import sfx
 
-def main(argv):
-    if len(argv) != 2:
-        sys.exit(__doc__)
-    S, scn, title = _scn.load(argv[0])
+def collect(scn):
+    """Where each sound plays, each voice clip's line and every line with no clip: (where, voices, unvoiced).
+    Effects are walked however deep they sit (a sequence beat inside a delay inside a traverse's `then`, a
+    start_hiding's steps, a dialogue choice, a game_over's epilogue parts): every nested list and object is opened,
+    so a clip played only from a beat of a branch is never reported unused (the panel's round 12 caught seven)."""
     where = {}       # sound path -> where it plays
     voices = {}      # voice path -> (where, line text)
     unvoiced = []    # (where, text)
@@ -24,23 +25,37 @@ def main(argv):
     def note(path, what):
         for p in _scn.files(path): where.setdefault(p, []).append(what)
 
-    def walk(effs, w):
-        for e in effs or []:
-            t = e.get('type')
-            if t == 'message':
-                if e.get('voice'): voices.setdefault(e['voice'], (w, e['text']))
-                else: unvoiced.append((w, e['text']))
-            elif t == 'play_sound': note(e.get('sound'), f'play_sound in {w}')
-            elif t == 'game_over':
-                if e.get('sound'): note(e['sound'], f'game over sound ({w})')
-                if e.get('voice'): voices.setdefault(e['voice'], (w + ' [end screen]', e.get('reason', '')))
-            elif t == 'show_dialogue':
-                for ch in e.get('choices', []): walk(ch.get('then'), w)
-            elif t == 'conditional_effect': walk(e.get('then'), w); walk(e.get('else'), w)
-            elif t == 'delay_then': walk(e.get('effects'), w)
-            elif t == 'play_pose': walk(e.get('then'), w)
-            elif t == 'sequence':
-                for b in e.get('beats', []): walk(b.get('effects'), w)
+    def walk(x, w):
+        if isinstance(x, list):
+            for y in x: walk(y, w)
+            return
+        if not isinstance(x, dict):
+            return
+        t = x.get('type')
+        if t == 'message' and isinstance(x.get('text'), str):
+            if x.get('voice'): voices.setdefault(x['voice'], (w, x['text']))
+            else: unvoiced.append((w, x['text']))
+        elif t == 'random_message' and isinstance(x.get('messages'), list):
+            # one line at random; `voices` is a clip per line, in the same order (None or missing: that line is silent)
+            vs = x.get('voices') if isinstance(x.get('voices'), list) else []
+            for i, m in enumerate(x['messages']):
+                text = m if isinstance(m, str) else (m or {}).get('text', '')
+                clip = vs[i] if i < len(vs) else None
+                if clip: voices.setdefault(clip, (w + ' [random]', text))
+                elif text: unvoiced.append((w + ' [random]', text))
+        elif t == 'play_sound': note(x.get('sound'), f'play_sound in {w}')
+        elif t == 'game_over':
+            if x.get('sound'): note(x['sound'], f'game over sound ({w})')
+            if x.get('voice'): voices.setdefault(x['voice'], (w + ' [end screen]', x.get('reason', '')))
+            for part in x.get('epilogue') or []:   # a card part can carry its own voice
+                if isinstance(part, dict) and part.get('voice'): voices.setdefault(part['voice'], (w + ' [end screen]', part.get('text', '')))
+        for k, v in x.items():
+            if isinstance(v, (list, dict)) and k not in ('when', 'trigger', 'conditions', 'epilogue'):
+                walk(v, w)
+            elif isinstance(v, str) and (k == 'voice' or k.endswith('_voice')) and v not in voices:
+                # a cutscene line, a patrol's warn_voice / nearby_voice, a hint's nudge_voice: the words beside it
+                said = x.get(k[:-len('_voice')]) if k != 'voice' else None
+                voices[v] = (w, said if isinstance(said, str) else x.get('text', '') if isinstance(x.get('text'), str) else '')
 
     st = scn.get('setting', {})
     sounds = st.get('sounds', {})
@@ -73,11 +88,22 @@ def main(argv):
         for k in ('on_solve', 'on_fail', 'on_max_fail'): walk(pw.get(k), f"{pw['id']}.{k}")
     for ph in scn.get('phases', []): walk(ph.get('on_enter'), f"opening (phase {ph['id']})")
     for ev in scn.get('events', []): walk(ev.get('effects') or ev.get('then'), f"event {ev.get('id', '')}")
+    for pt in scn.get('patrols', []) or []: walk(pt, f"patrol {pt.get('id', '')}")
+    for k in ('cutscenes', 'intro_scenes', 'prologue', 'wake', 'dev_skip', 'passwords'):
+        walk(st.get(k), f'setting.{k}')
     # a play_sound may name a setting.sounds key instead of a file: list it under the file
     for k in list(where):
         if k in sounds and not os.path.splitext(k)[1]:
             for f in _scn.files(sounds[k]): where.setdefault(f, []).extend(where[k])
             del where[k]
+    return where, voices, unvoiced
+
+def main(argv):
+    if len(argv) != 2:
+        sys.exit(__doc__)
+    S, scn, title = _scn.load(argv[0])
+    st = scn.get('setting', {})
+    where, voices, unvoiced = collect(scn)
 
     def row(path, what):
         f = os.path.join(S, path)

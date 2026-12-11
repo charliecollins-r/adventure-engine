@@ -28,18 +28,23 @@ lines, the later ones must wait for the clip before them. Never hand-time that f
 `sequence` effect whose beats wait for the previous voice (`after_voice`), so a re-recorded take re-times itself and an
 unvoiced line waits its reading time; ordinary talk stays skippable (lock=False; lock=True for a staged moment).
 `queue_lines(scenario)` does it for every effect list with two or more voiced
-lines (the pass Isolation's generator wrote by hand as _chain). State changes run when the talk starts; only words,
+lines; `chain_all(scenario)` is the same pass with Blackmarsh's conversation rules (see chain()). State changes run when the talk starts; only words,
 sounds and staging wait, so leaving the room mid-talk drops words, never a flag or an item.
 
 Checks (`report`): which lines are voiced, which are not, which `voice` now points at a clip recorded for other words
-(a reworded line), and which clips no line uses. A scenario's `make.py check` prints it.
+(a reworded line), and which clips no line uses; an unused clip whose recorded words are 75% like a line that now
+has no voice is reported as that line reworded (`rewordings`), so the two halves of one edit read as one. A scenario's
+`make.py check` prints it.
 
 CLI (from a scenario folder):  python3 <path to tools>/advkit/voice.py scripts/voice_takes.json [--force]
                                python3 <path to tools>/advkit/voice.py --report scenario.json [--views p] [--exclude p[,p]]
+                                   [--payoff]   (also list the unvoiced lines said as the player scores, dies, wins
+                                   or opens a phase: the batch to hand the owner first)
                                python3 <path to tools>/advkit/voice.py --write-map scenario.json   (voices.json from
                                the lines' own voice fields, for a scenario that never kept one)
 Needs ffmpeg (install, master, seconds).
 """
+import difflib
 import json
 import os
 import re
@@ -127,8 +132,20 @@ def install(takes, voice_dir="audio/voice", target=-16.0, force=False, map_file=
 def attach(node, voices, keys=(("text", "voice"),), only_missing=True):
     """Walk a scenario (or any part of it) and set `voice` on every message whose text is a key of `voices`
     (exact match). `keys` lists (text field, voice field) pairs to look at on any dict: add ("nudge",
-    "nudge_voice") for hints, ("reason", "voice") for end screens. Returns how many were attached."""
+    "nudge_voice") for hints, ("reason", "voice") for end screens. A show_dialogue's `prompt` gets its `voice`, and a
+    random_message's `messages` their `voices` (same order, null for a line with no take). Returns how many were attached."""
     n = 0
+    if isinstance(node, dict) and node.get("type") == "show_dialogue":
+        p = node.get("prompt")
+        if isinstance(p, str) and p in voices and not (only_missing and node.get("voice")):
+            node["voice"] = voices[p]
+            n += 1
+    if isinstance(node, dict) and node.get("type") == "random_message" and isinstance(node.get("messages"), list):
+        old = list(node.get("voices") or [])
+        got = [(old[i] if i < len(old) and old[i] and only_missing else voices.get(m)) for i, m in enumerate(node["messages"])]
+        if any(got):
+            n += sum(1 for i, g in enumerate(got) if g and not (i < len(old) and old[i] == g))
+            node["voices"] = got
     if isinstance(node, dict):
         is_line = node.get("type") == "message" or "nudge" in node or node.get("type") == "game_over" \
             or ("text" in node and "type" not in node)
@@ -205,7 +222,12 @@ set_character show_closeup""".split())
 
 
 def _voiced(e):
-    return isinstance(e, dict) and e.get("type") == "message" and bool(e.get("voice"))
+    """A line with a voice: a voiced message, or a random_message with a clip for any of its lines."""
+    if not isinstance(e, dict):
+        return False
+    if e.get("type") == "message":
+        return bool(e.get("voice"))
+    return e.get("type") == "random_message" and any(e.get("voices") or [])
 
 
 def _split(e):
@@ -225,6 +247,57 @@ def _split(e):
                 x.pop("else")
         return words, deeds
     return None, e
+
+
+_READS = {"flag_is": "flag", "flag_not": "flag", "object_state": "object", "has_item": "item",
+          "not_has_item": "item", "item_count": "item"}
+_WRITES = {"set_flag": ("flag", "flag"), "set_state": ("object", "object"), "add_item": ("item", "item"),
+           "remove_item": ("item", "item"), "transform_item": ("item", "item")}
+
+
+def _reads(conds, out):
+    for c in conds or []:
+        if isinstance(c, dict):
+            if c.get("type") in _READS:
+                k = _READS[c["type"]]
+                out.add((k, c.get(k)))
+            _reads(c.get("conditions"), out)
+    return out
+
+
+def _writes(node, out):
+    if isinstance(node, dict):
+        kind = _WRITES.get(node.get("type"))
+        if kind:
+            out.add((kind[0], node.get(kind[1])))
+            if node.get("type") == "transform_item":
+                out.add(("item", node.get("into") or node.get("to")))
+        for v in node.values():
+            _writes(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _writes(v, out)
+    return out
+
+
+def _guard(effects):
+    """talk() runs every deed when the talk starts, so a conditional line said later must not read what a deed at or
+    after it changes: its words would take the other branch from the one the player was promised (the deed it shares
+    a branch with, or a later one, has already run). Raises ValueError naming the line and what it reads."""
+    for i, e in enumerate(effects):
+        if not (isinstance(e, dict) and e.get("type") == "conditional_effect"):
+            continue
+        words, _ = _split(e)
+        if words is None:
+            continue
+        read = _reads(e.get("when"), set())
+        clash = read & _writes(effects[i:], set())
+        if clash:
+            line = next((x.get("text") for x in words.get("then", []) + words.get("else", []) if x.get("type") == "message"), "")
+            what = ", ".join(f"{k} {v}" for k, v in sorted(clash, key=str))
+            raise ValueError(f"talk(): the line \"{line[:60]}\" reads {what}, which a deed in this talk changes when "
+                             f"the talk starts, before the line is said: it would take the other branch. Read it "
+                             f"before the talk (split the talk there), or set it after the last line.")
 
 
 def beat(line, seconds, sound=None):
@@ -254,6 +327,8 @@ def talk(*effects, gap=0.4, in_view=True, lock=False, hold_pose_until_end=False)
     the rest (the engine keeps every deed). lock=True sets lock_input on every voiced line but the last, for a staged
     moment the player must hear whole.
     beat(line, seconds, sound): a later line waits that much longer, with a sound in the silence (a cough).
+    A conditional line whose condition reads a flag, state or item that a deed at or after it changes raises
+    ValueError: the deed would run first and turn the line to its other branch (split the talk there instead).
     hold_pose_until_end=True: a delay_then that ends a pose (stop_hiding: kneeling at the pipe) moves to a last beat
     after the final line, and the talk follows him out of the room (in_view off) so the pose always ends.
 
@@ -267,6 +342,7 @@ def talk(*effects, gap=0.4, in_view=True, lock=False, hold_pose_until_end=False)
             if isinstance(e, dict):
                 e.pop("_beat", None), e.pop("_beat_sound", None)
         return list(effects)
+    _guard(effects)
     pose_end = [e for e in effects if hold_pose_until_end and _pose_end(e)]
     beats, deeds = [[]], []
     for e in effects:
@@ -327,6 +403,186 @@ def queue_lines(node, gap=0.4, in_view=True, lock=False, hold_pose_until_end=Fal
     return n
 
 
+# ── a whole conversation, written as one list (Blackmarsh's way) ──────────────────────────────────────────────────
+# chain()/chain_all() are talk()/queue_lines() for a generator that writes each exchange as one plain list of effects
+# and turns them all into talks in one pass at the end. They differ from talk() where a live conversation needs it:
+#   - a conditional_effect whose branches hold a voiced line counts as a voiced line (it starts its own beat);
+#   - only `words` (messages and sounds) wait with their line; everything else runs in the first beat, which keeps the
+#     effects before the second voiced line in their written order, the later lines' deeds just before the first line;
+#   - a lone voiced line marked with beat() still gets its silence (and its sound) before it;
+#   - a delay_then that ends a pose (stop_hiding) always waits for the last line, and that talk follows him out;
+#   - a deed may not change what a later line's branch reads, and a branch may say one voiced line at most
+#     (AssertionError naming the line: write two talks instead).
+CHAIN_WORDS = frozenset({"message", "random_message", "play_sound"})   # words: said in their turn, never run ahead as deeds
+
+
+def _said(e):
+    """The voiced lines an effect says now: a voiced message (or random_message), or a conditional line's voiced branches."""
+    if not isinstance(e, dict):
+        return []
+    if e.get("type") in ("message", "random_message"):
+        return [e] if _voiced(e) else []
+    if e.get("type") == "conditional_effect":
+        return [x for x in e.get("then", []) + e.get("else", []) if isinstance(x, dict) and _voiced(x)]
+    return []
+
+
+def _beat_mark(e):
+    """A line marked with beat(): (seconds of silence before it, the sound in that silence), popped; else None."""
+    if isinstance(e, dict) and e.get("type") == "message" and "_beat" in e:
+        return e.pop("_beat"), e.pop("_beat_sound", None)
+    return None
+
+
+def _split_words(e, words):
+    """(words, deeds) of one effect: a conditional_effect splits into a words-only and a deeds-only copy."""
+    if e.get("type") in words:
+        return e, None
+    if e.get("type") == "conditional_effect":
+        def part(keep):
+            d = {**e, "then": [x for x in e.get("then", []) if keep(x)], "else": [x for x in e.get("else", []) if keep(x)]}
+            if not d["else"]:
+                d.pop("else")
+            return d if d["then"] or d.get("else") else None
+        return part(lambda x: x.get("type") in words), part(lambda x: x.get("type") not in words)
+    return None, e
+
+
+def _reads_deep(n, out):
+    """The flags, items and object states any condition under n reads."""
+    if isinstance(n, dict):
+        if n.get("type") in ("flag_is", "flag_not"):
+            out.add(("flag", n["flag"]))
+        if n.get("type") in ("has_item", "not_has_item"):
+            out.add(("item", n["item"]))
+        if n.get("type") == "object_state":
+            out.add(("state", n["object"]))
+        for v in n.values():
+            _reads_deep(v, out)
+    elif isinstance(n, list):
+        for v in n:
+            _reads_deep(v, out)
+    return out
+
+
+def _writes_basic(n, out):
+    """The flags, items and object states any effect under n changes (same keys as _reads_deep)."""
+    if isinstance(n, dict):
+        t = n.get("type")
+        if t == "set_flag":
+            out.add(("flag", n["flag"]))
+        if t in ("add_item", "remove_item"):
+            out.add(("item", n["item"]))
+        if t == "set_state":
+            out.add(("state", n["object"]))
+        for v in n.values():
+            _writes_basic(v, out)
+    elif isinstance(n, list):
+        for v in n:
+            _writes_basic(v, out)
+    return out
+
+
+def _bt(effects, wait=None, after_voice=False):   # a sequence beat, keys in advkit.scenario.BEAT's order
+    d = {}
+    if wait:
+        d["wait"] = wait
+    if after_voice:
+        d["after_voice"] = True
+    d["effects"] = list(effects)
+    return d
+
+
+def _seq(*beats, in_view=True):                    # advkit.scenario.SEQ
+    return {"type": "sequence", "beats": list(beats), "in_view": in_view}
+
+
+def chain(effects, gap=0.5, words=CHAIN_WORDS):
+    """One effect list said as a conversation: returns the list to put in its place (a one-sequence list, or the
+    effects as they are when there is nothing to wait for). Each voiced line after the first waits for the clip before
+    it (after_voice) plus `gap` seconds and its beat() silence; a beat() with a sound plays that sound in the silence.
+    No lock_input: a click skips a line and a new action drops the rest (the engine keeps every deed).
+
+        chain([M("Psst.", voice=...), M("Who's there?", voice=...), SF("met"),
+               beat(M("A friend.", voice=...), 1.5, "cough_pipe")])
+    """
+    voiced = [i for i, e in enumerate(effects) if _said(e)]
+    if len(voiced) < 2:
+        b = _beat_mark(effects[voiced[0]]) if voiced else None
+        if b:   # a lone line after a beat: what changes the game at once, then the silence and the line
+            i = voiced[0]
+            stay = lambda e: e.get("type") in words or e.get("type") == "show_dialogue"
+            return [_seq(_bt(effects[:i] + [e for e in effects[i + 1:] if not stay(e)] + ([{"type": "play_sound", "sound": b[1]}] if b[1] else [])),
+                         _bt([effects[i]] + [e for e in effects[i + 1:] if stay(e)], wait=b[0]))]
+        return effects
+    now, later, deeds, pose_end = [], [], [], []   # now: up to the second voiced line; later: one list per later line
+    for i, e in enumerate(effects):
+        if _pose_end(e):
+            pose_end.append(e)
+        elif i < voiced[1]:
+            now.append(e)
+        else:
+            if i in voiced:
+                later.append([])
+            w, d = _split_words(e, words)
+            if d is not None:
+                deeds.append(d)
+            if w is not None:
+                later[-1].append(w)
+    for e in effects:
+        if e.get("type") == "conditional_effect":
+            for br in (e.get("then", []), e.get("else", [])):
+                assert sum(bool(_said(x)) for x in br) < 2, \
+                    f"a branch with several voiced lines inside a talk: {[x.get('text', '')[:40] for x in br]}"
+    clash = _writes_basic(deeds, set()) & _reads_deep(later, set())
+    assert not clash, f"a deed in this talk changes what a later line reads: {clash}: {[m['text'][:40] for m in _said(effects[voiced[0]])]}"
+    first = now.index(effects[voiced[0]])
+    b0 = _beat_mark(effects[voiced[0]])
+    if b0:
+        beats = [_bt(now[:first] + deeds + ([{"type": "play_sound", "sound": b0[1]}] if b0[1] else [])), _bt(now[first:], wait=b0[0])]
+    else:
+        beats = [_bt(now[:first] + deeds + now[first:])]
+    for step in later:
+        line = next(x for x in step if _said(x))
+        b = _beat_mark(line) if line.get("type") == "message" else None
+        if b and b[1]:   # a real silence, with its sound (a cough down the pipe), before the next speaker
+            beats += [_bt([{"type": "play_sound", "sound": b[1]}], after_voice=True, wait=gap), _bt(step, wait=b[0])]
+        else:
+            beats.append(_bt(step, after_voice=True, wait=round(gap + (b[0] if b else 0), 2)))
+    if pose_end:   # a pose held for the talk ends once the last line has been said, wherever he is by then
+        beats.append(_bt([x for d in pose_end for x in d["effects"]], after_voice=True))
+        return [_seq(*beats, in_view=False)]
+    return [_seq(*beats)]
+
+
+def chain_all(node, gap=0.5, words=CHAIN_WORDS):
+    """chain() on every effect list in a scenario (or part of one), in place, outside in: a list's own result is
+    walked too, so a branch inside a talk is chained in its turn. Lists with fewer than two voiced lines and no
+    beat() come back unchanged (a condition list too)."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(v, list) and v and all(isinstance(x, dict) for x in v) and any(x.get("type") for x in v):
+                node[k] = chain(v, gap, words)
+            chain_all(node[k], gap, words)
+    elif isinstance(node, list):
+        for v in node:
+            chain_all(v, gap, words)
+
+
+def unmarked(node):
+    """The texts of lines still carrying a beat() mark (a beat on a line that is not voiced): should be empty."""
+    out = []
+    if isinstance(node, dict):
+        if "_beat" in node:
+            out.append(node.get("text"))
+        for v in node.values():
+            out += unmarked(v)
+    elif isinstance(node, list):
+        for v in node:
+            out += unmarked(v)
+    return out
+
+
 # ── who is speaking ───────────────────────────────────────────────────────────────────────────────────────────────
 def speakers_by_clip(cues, voice_dir="audio/voice"):
     """clip path -> the set of voices its parts are spoken in, from a voice cues file's lines (each {"file" or
@@ -342,7 +598,7 @@ def speakers_by_clip(cues, voice_dir="audio/voice"):
 
 
 def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
-    """Set `speaker` on every voiced message from who speaks its clip in the voice cues (no guessing from the text):
+    """Set `speaker` on every voiced message (and dialogue prompt, and random_message) from who speaks its clip in the voice cues (no guessing from the text):
     `names` maps a cue voice to the speaker's name (setting.speakers key), or None for the hero narrating (left
     unnamed). A clip spoken in one voice gets that voice's name; a clip with several voices gets no speaker and
     `lip_sync: false` when any of them isn't the hero's (`names` value None), so his mouth stays still while someone
@@ -350,8 +606,11 @@ def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
     by_clip = speakers_by_clip(cues, voice_dir)
     hero = {v for v, n in names.items() if n is None}
     n = 0
-    for m in _messages(scenario, []):
-        vs = by_clip.get(m.get("voice"))
+    for m in _messages(scenario, [], ("message", "show_dialogue", "random_message")):
+        if m.get("type") == "random_message":   # every voiced line of it, one speaker between them
+            vs = set().union(*[by_clip.get(c) or set() for c in m.get("voices") or [] if c]) if any(m.get("voices") or []) else None
+        else:
+            vs = by_clip.get(m.get("voice"))
         if not vs or "speaker" in m or m.get("portrait"):
             continue
         if len(vs) == 1:
@@ -366,26 +625,53 @@ def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
     return n
 
 
-def _messages(node, out):
+def _messages(node, out, types=("message",)):
     if isinstance(node, dict):
-        if node.get("type") == "message":
+        if node.get("type") in types:
             out.append(node)
         for v in node.values():
-            _messages(v, out)
+            _messages(v, out, types)
     elif isinstance(node, list):
         for v in node:
-            _messages(v, out)
+            _messages(v, out, types)
     return out
 
 
 # ── what is voiced, and what lost its voice ───────────────────────────────────────────────────────────────────────
 def _lines(node, out):
-    """(text field, voice field, owner dict) for every spoken line: messages, hints (text and nudge), end screens."""
+    """(text field, voice field, owner dict) for every spoken line: messages, random_message lines, dialogue prompts,
+    hints (text and nudge), end screens, patrol warnings (warn_message, warn_voice)."""
     if isinstance(node, dict):
         if node.get("type") == "message" and isinstance(node.get("text"), str):
             out.append(("text", "voice", node))
+        elif node.get("type") == "show_dialogue" and isinstance(node.get("prompt"), str):
+            out.append(("prompt", "voice", node))
+        elif node.get("type") == "random_message" and isinstance(node.get("messages"), list):
+            vs = node.get("voices") or []
+            for i, m in enumerate(node["messages"]):
+                out.append(("text", "voice", {"text": m, "voice": vs[i] if i < len(vs) else None}))
         elif node.get("type") == "game_over" and isinstance(node.get("reason"), str):
-            out.append(("reason", "voice", node))
+            if node.get("voice_parts"):   # said in turn: the reason alone, then each part alone (its own line)
+                out.append(("reason", "voice", node))
+                for p in node.get("epilogue") or []:
+                    if isinstance(p, dict) and isinstance(p.get("text"), str):
+                        out.append(("text", "voice", p))
+                for k, v in node.items():
+                    if k != "epilogue":
+                        _lines(v, out)
+                return out
+            parts = [p for p in node.get("epilogue") or [] if isinstance(p, dict) and p.get("voice")]
+            if node.get("voice") or not parts:
+                out.append(("reason", "voice", node))
+            # a part's own voice reads the reason with that part (the card's voice when the game_over has none)
+            for p in parts:
+                out.append(("text", "voice", {"text": f"{node['reason']} {p.get('text', '')}", "voice": p["voice"]}))
+            for k, v in node.items():
+                if k != "epilogue":
+                    _lines(v, out)
+            return out
+        elif isinstance(node.get("warn_message"), str):   # a patrol's (or a stop's) warning, read with warn_voice
+            out.append(("warn_message", "warn_voice", node))
         elif "type" not in node and isinstance(node.get("text"), str) and ("nudge" in node or "voice" in node):
             out.append(("text", "voice", node))
             if isinstance(node.get("nudge"), str):
@@ -424,7 +710,8 @@ def report(scenario, voices):
             voiced += 1
             used.add(clip)
             # an epilogue card (game_over.epilogue): the clip may read the reason and one of its parts
-            alts = [f"{text} {p.get('text', '')}" for p in n.get("epilogue", [])] if n.get("type") == "game_over" else []
+            alts = [f"{text} {p.get('text', '')}" for p in n.get("epilogue", [])] \
+                if n.get("type") == "game_over" and not n.get("voice_parts") else []
             if clip in by_clip and not any(t in by_clip[clip] or _head_of(t, by_clip[clip]) for t in [text] + alts):
                 reworded.append({"text": text, "voice": clip, "recorded": by_clip[clip][0]})
         else:
@@ -432,7 +719,66 @@ def report(scenario, voices):
             if text in voices:
                 could.append({"text": text, "voice": voices[text]})
     unused = sorted(c for c in by_clip if c not in used)
-    return {"voiced": voiced, "unvoiced": unvoiced, "reworded": reworded, "could_attach": could, "unused": unused}
+    return {"voiced": voiced, "unvoiced": unvoiced, "reworded": reworded, "could_attach": could, "unused": unused,
+            "rewordings": rewordings(scenario, voices, unused)}
+
+
+REWORDED_RATIO = 0.75
+
+
+def _norm(t):
+    return re.sub(r"\s+", " ", str(t).replace("\u201c", '"').replace("\u201d", '"')
+                  .replace("\u2018", "'").replace("\u2019", "'")).strip()
+
+
+def rewordings(scenario, voices, unused, min_ratio=REWORDED_RATIO):
+    """For each unused clip, the unvoiced line it was most likely recorded for: a line reworded after recording loses
+    its clip (voices attach by exact text), so its clip goes unused and the line goes silent. Pairs a clip's recorded
+    words (voices.json) with the closest unvoiced line by difflib ratio (at least `min_ratio`). Returns
+    [{"clip", "recorded", "now", "ratio"}]. The validator does the same (tools/lint/reworded.mjs)."""
+    by_clip = {}
+    for text, clip in voices.items():
+        by_clip.setdefault(clip, []).append(text)
+    lines, seen = [], set()
+    for tk, vk, n in _lines(scenario, []):
+        t = n.get(tk)
+        if isinstance(t, str) and not n.get(vk) and t not in seen:
+            seen.add(t)
+            lines.append((t, _norm(t)))
+    out = []
+    for clip in unused:
+        best = None
+        for rec in by_clip.get(clip, []):
+            r = _norm(rec)
+            for t, nt in lines:
+                if 2 * min(len(r), len(nt)) / ((len(r) + len(nt)) or 1) < min_ratio:
+                    continue
+                q = difflib.SequenceMatcher(None, r, nt).ratio()
+                if q >= min_ratio and (best is None or q > best["ratio"]):
+                    best = {"clip": clip, "recorded": rec, "now": t, "ratio": q}
+        if best:
+            out.append(best)
+    return out
+
+
+def _around(a, b, n=90):
+    """Both texts from a little before where they first differ (a shared opening shown as "…"), at most n long."""
+    k = 0
+    while k < len(a) and k < len(b) and a[k] == b[k]:
+        k += 1
+    start = a.rfind(" ", 0, k - 20) + 1 if k > 30 else 0
+
+    def cut(t):
+        x = ("…" if start else "") + t[start:]
+        return x[:n - 1] + "…" if len(x) > n else x
+    return cut(a), cut(b)
+
+
+def say_reworded(p):
+    """The line --report (and the validator) prints for a rewording."""
+    was, now = _around(p["recorded"], p["now"])
+    return (f"reworded: \"{was}\" (clip {p['clip']}) is now \"{now}\" ({round(p['ratio'] * 100)}% alike): "
+            f"revert the words, split the new words into their own line, or re-record")
 
 
 def map_from_scenario(scenario):
@@ -491,7 +837,12 @@ def coverage(scenario, prefix="", exclude=None):
     """Voice coverage by room: for each view (id starting with `prefix`, not with any `exclude` prefix), the unique
     spoken texts in its objects' interactions, its hints, its on_enter and the events that fire in it, and how many
     are voiced. Works from the lines' own `voice` fields (no voices.json needed). Returns [(view id, voiced, total)]."""
-    rows = []
+    return [(vid, sum(seen.values()), len(seen)) for vid, seen in _coverage_seen(scenario, prefix, exclude)]
+
+
+def _coverage_seen(scenario, prefix="", exclude=None):
+    """[(view id, {text: voiced})] for coverage() and coverage_total()."""
+    out = []
     for v, objs in _objects_by_view(scenario, prefix, exclude):
         seen = {}
         for tk, vk, n in _lines([objs, v.get("hints", []), v.get("on_enter", []), _view_events(scenario, v["id"])], []):
@@ -499,8 +850,74 @@ def coverage(scenario, prefix="", exclude=None):
             if isinstance(t, str) and t.strip():
                 seen[t] = seen.get(t) or bool(n.get(vk))
         if seen:
-            rows.append((v["id"], sum(seen.values()), len(seen)))
-    return rows
+            out.append((v["id"], seen))
+    return out
+
+
+def coverage_total(scenario, prefix="", exclude=None):
+    """The rooms' lines counted once across the game (a line two rooms share, like cell and cell_night's objects,
+    counts once): (voiced, total). coverage()'s per-room rows summed count such a line in each room."""
+    allseen = {}
+    for _, seen in _coverage_seen(scenario, prefix, exclude):
+        for t, ok in seen.items():
+            allseen[t] = allseen.get(t) or ok
+    return sum(allseen.values()), len(allseen)
+
+
+PAYOFF = {"add_score": "scores", "advance_phase": "opens a phase", "game_over": None}
+
+
+def _effect_list(x):
+    return isinstance(x, list) and any(isinstance(e, dict) and isinstance(e.get("type"), str) for e in x)
+
+
+def _types_deep(node, out):
+    if isinstance(node, dict):
+        if isinstance(node.get("type"), str):
+            out.add(node["type"] if node["type"] != "game_over" else
+                    "win" if str(node.get("result", "")).lower() == "win" else "death")
+        for v in node.values():
+            _types_deep(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _types_deep(v, out)
+    return out
+
+
+def payoff(scenario):
+    """The unvoiced lines the player hears at a payoff, the batch to record first: every line said in an action that
+    scores (add_score), opens a phase (advance_phase), kills or wins (game_over), and the death and win cards' own
+    words. An action is an effect list as a whole (an interaction's then, an event's effects, a choice's then), so a
+    line in a branch beside the score counts. Returns [{"text", "why"}] in file order, each text once, where why is
+    "scores", "opens a phase", "death" or "win" (several joined with ", ")."""
+    out, seen = [], set()
+    names = {"add_score": "scores", "advance_phase": "opens a phase", "death": "death", "win": "win"}
+
+    def note(text, why):
+        if isinstance(text, str) and text.strip() and text not in seen and why:
+            seen.add(text)
+            out.append({"text": text, "why": ", ".join(why)})
+
+    def visit(node, why):
+        if _effect_list(node):
+            t = _types_deep(node, set())
+            why = sorted(set(why) | {names[k] for k in t if k in names})
+            for e in node:
+                visit(e, why)
+        elif isinstance(node, dict):
+            if node.get("type") == "message" and not node.get("voice"):
+                note(node.get("text"), why)
+            elif node.get("type") == "game_over" and not node.get("voice") and not any(
+                    isinstance(p, dict) and p.get("voice") for p in node.get("epilogue") or []):
+                note(node.get("reason"), ["win" if str(node.get("result", "")).lower() == "win" else "death"])
+            for k, v in node.items():
+                if k not in ("when", "conditions", "trigger"):
+                    visit(v, why if isinstance(node.get("type"), str) else [])
+        elif isinstance(node, list):
+            for v in node:
+                visit(v, why)
+    visit(scenario, [])
+    return out
 
 
 def print_report(r, log=print):
@@ -508,8 +925,12 @@ def print_report(r, log=print):
         f"{len(r['could_attach'])} could be attached, {len(r['unused'])} clips unused")
     for x in r["reworded"]:
         log(f"  reworded: \"{x['text'][:70]}\" plays {x['voice']} (recorded as \"{x['recorded'][:50]}\")")
+    paired = {p["clip"] for p in r.get("rewordings", [])}
+    for p in r.get("rewordings", []):
+        log(f"  {say_reworded(p)}")
     for c in r["unused"]:
-        log(f"  unused clip: {c}")
+        if c not in paired:
+            log(f"  unused clip: {c}")
 
 
 def main(argv):
@@ -544,14 +965,21 @@ def main(argv):
         prefix, exclude = opt("--views") or "", opt("--exclude")
         r = report(scoped(scn, prefix, exclude), voices)
         if prefix or exclude:
-            r["unused"] = report(scn, voices)["unused"]   # a clip is unused only if no line anywhere plays it
+            full = report(scn, voices)   # a clip is unused only if no line anywhere plays it
+            r["unused"], r["rewordings"] = full["unused"], full["rewordings"]
             print(f"scope: views {prefix or ''}*{f', not {exclude}*' if exclude else ''} (their objects, hints, entry lines and events)")
         print_report(r)
+        if "--payoff" in argv:
+            pay = payoff(scoped(scn, prefix, exclude))
+            print(f"payoff lines not voiced (scored, a death, a win, a new phase: record these first): {len(pay)}")
+            for x in pay:
+                print(f"  [{x['why']}] {x['text'][:100]}")
         rows = coverage(scn, prefix, exclude)
         if rows:
-            tv, tt = sum(x[1] for x in rows), sum(x[2] for x in rows)
+            tv, tt = coverage_total(scn, prefix, exclude)
             print(f"coverage by room{f' ({prefix}*)' if prefix else ''}{f', not {exclude}*' if exclude else ''}: "
-                  f"{tv} of {tt} unique lines voiced ({100 * tv // max(1, tt)}%)")
+                  f"{tv} of {tt} different lines voiced ({100 * tv // max(1, tt)}%; each counted once, though a "
+                  f"room's own count below includes the lines it shares with another room)")
             for vid, a, b in sorted(rows, key=lambda x: x[1] / x[2]):
                 print(f"  {vid}: {a}/{b}")
         return 1 if r["reworded"] else 0

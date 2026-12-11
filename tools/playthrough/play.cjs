@@ -4,17 +4,24 @@
 // heroes on screen (the character and one of his poses, or two poses) is a route error.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
-//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]
+//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine]
+//
+// Each step goes through the player's own click handlers (window.__playerClick and friends in ScenarioPlayer), as a
+// click would: he walks to his stand spot, into look and talk range, along a traverse, before the thing answers.
+// --engine acts through the engine directly instead (the older, faster way: no walking; route-check.mjs is that, in Node).
 //
 // route.json defaults to scenarios/<id>/scripts/playthrough/route.json. Needs the dev server (cd client && npm run dev)
 // and Playwright with Chromium. --settle: ms the game runs after loading before the first step (default 3000).
 // Exits 1 if the route had errors or ended anywhere but a win.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
-//   {"do": "choose", "label": "words from the choice"}                         a dialogue choice
+//   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
+//                                                                              a label prefix, else the one label containing it)
 //   {"do": "combine", "a": "item", "b": "item"}
 //   {"do": "examine", "item": "kite"}
 //   {"do": "back"}                                                             the close-up's back button
+//   {"do": "start", "password": "<id>"}                                        first: where the route starts (also
+//                                                                              "dev_skip": N, or "opening": "skip")
 //   {"do": "note", "text": "Day 2: the showers"}                               a heading in the log
 //   {"do": "wait", "ms": 6000, "text": "the intro plays"}                       stand still; logs what was said
 //   {"do": "waitcycle", "cycle": "camera_sweep", "phase": "away"}               wait (up to 20 s) for a cycle's phase
@@ -26,7 +33,7 @@
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons } = require('./common.cjs');
+const { parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons, overlaps } = require('./common.cjs');
 
 /** Wait until the game has come to rest (common.idle: nothing timed still to run, no line waiting its turn, no
  *  lock_input line, walk, traverse or cinematic), keeping the line being said on screen for the shot. Logs what kept
@@ -37,10 +44,61 @@ async function rest(page, log, maxMs, onPoll = null) {
   return false;
 }
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]';
+/** Which of a dialogue's choices a route's `choose` step names: an exact label first (case and spacing aside), then
+ *  a choice `id`, then a label that starts with the words, then (for older routes) the one label that contains them.
+ *  `choices` is a list of {label, id?}. Returns {index} or {error, closest} (the nearest labels, best first). */
+function pickChoice(choices, want) {
+  const norm = (t) => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const w = norm(want.label ?? want.id);
+  const labels = choices.map((c) => norm(c.label));
+  let i = labels.indexOf(w);
+  if (i < 0 && (want.id ?? want.label) != null) i = choices.findIndex((c) => c.id != null && norm(c.id) === norm(want.id ?? want.label));
+  if (i < 0 && w) i = labels.findIndex((l) => l.startsWith(w));
+  if (i < 0 && w) { const hits = labels.map((l, k) => (l.includes(w) ? k : -1)).filter((k) => k >= 0); if (hits.length === 1) i = hits[0]; }
+  if (i >= 0) return { index: i };
+  const closest = choices.map((c) => ({ label: c.label, d: distance(w, norm(c.label).slice(0, Math.max(w.length, 1) + 8)) }))
+    .sort((a, b) => a.d - b.d).slice(0, 3).map((c) => c.label);
+  return { error: `choice not found: "${want.label ?? want.id}"; closest is ${closest.map((l) => `"${l}"`).join(', ') || '(no choices)'}`, closest };
+}
+
+/** Levenshtein distance (small strings: dialogue labels). */
+function distance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]; row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = t;
+    }
+  }
+  return row[b.length];
+}
+
+/** Where a route's "start" step starts: { password } (a setting.passwords entry, or a synthetic one for a dev_skip
+ *  milestone: { from_dev_skip: N }, which ScenarioEngine.startFromPassword starts the same way), { opening: 'skip' },
+ *  or { error }. The browser starts there with ?password=<id> or ?devSkip=<N>, or by the skip button. */
+function routeStart(scenario, step) {
+  const pws = [].concat(scenario.setting?.passwords ?? []);
+  const skips = [].concat(scenario.setting?.dev_skip ?? []);
+  if (step.password != null) {
+    const p = pws.find((x) => x.id === step.password);
+    return p ? { password: p, query: `password=${encodeURIComponent(p.id)}` } : { error: `no setting.passwords "${step.password}" (ids: ${pws.map((x) => x.id).join(', ') || 'none'})` };
+  }
+  if (step.dev_skip != null) {
+    const n = Number(step.dev_skip);
+    if (!skips[n]) return { error: `no setting.dev_skip ${step.dev_skip} (the scenario has ${skips.length})` };
+    return { password: { id: `dev_skip:${n}`, title: skips[n].label || `dev_skip ${n}`, code: '', from_dev_skip: n }, query: `devSkip=${n}` };
+  }
+  if (step.opening === 'skip') return { opening: 'skip' };
+  return { error: 'a start step names "password", "dev_skip" or "opening": "skip"' };
+}
+
+const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine]';
 
 async function main(argv) {
-  const { pos, opts, base } = parseArgs(argv, USAGE, { settle: 3000 });
+  const direct = argv.includes('--engine');   // act through the engine, not the player's click path
+  const { pos, opts, base } = parseArgs(argv.filter((a) => a !== '--engine'), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -53,12 +111,35 @@ async function main(argv) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await load(page, base, id, false, opts.settle);
+  // a "start" step (first, before any action) says where the route starts: a password's or dev_skip's state, loaded
+  // the way a player gets it (?password=, ?devSkip=), or the game's start with the opening skipped (the skip button)
+  const startStep = route.find((s) => s.do === 'start');
+  const startPoint = startStep ? routeStart(JSON.parse(fs.readFileSync(path.join(scenarioInfo(id).dir, 'scenario.json'), 'utf8')), startStep) : null;
+  if (startPoint?.error) { console.error(`${id}: the route's start step: ${startPoint.error}`); process.exit(1); }
+  await load(page, base, id, false, opts.settle, startPoint?.query || '');
+  if (startPoint?.opening === 'skip') {
+    // the player's skip button, as often as the opening offers one (the intro's, then the prologue's)
+    for (let i = 0; i < 4; i++) {
+      const btn = page.locator('[data-skip-prologue], [data-skip-intro]').first();
+      if (!(await btn.count())) break;
+      await btn.click().catch(() => {});
+      await page.waitForTimeout(600);
+    }
+  }
   // a dev-server hot reload mid-run restarts the game and garbles the rest of the route: count it, say so
   let reloads = 0;
   page.on('load', () => { reloads += 1; });
+  // a reached password's banner closes itself after 9 s; one still up after 20 s is stuck (it once stayed the whole game)
+  await page.evaluate(() => {
+    let last = null, since = 0;
+    setInterval(() => {
+      const el = document.querySelector('[data-code-reveal]');
+      if (el !== last) { last = el; since = Date.now(); }
+      else if (el && Date.now() - since > 20000 && !window.__stuckReveal) window.__stuckReveal = el.textContent.trim().slice(0, 80);
+    }, 1000);
+  });
 
-  const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps.`, ''];
+  const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps, ${direct ? 'through the engine (--engine)' : "through the player's clicks"}.`, ''];
   const state = () => page.evaluate(() => {
     const e = window.__engine;
     const d = e.getDialogue();
@@ -71,19 +152,37 @@ async function main(argv) {
   const logOver = (st) => { if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`); };
   const opening = await state();
   log.push(`**Start** in \`${opening.view}\`: ${opening.messages.join(' ') || '(no line)'}`, '');
-  await page.screenshot({ path: path.join(out, 'shots', '000-start.png') });
+  let n = 0, failures = 0, reached = false;
+  const offscreen = [];   // steps on an object a player couldn't click (not on screen): acted through the engine
+  // every screenshot is also read for boxes that cover each other (subtitle, password banner, keypad, HUD)
+  const shot = async (file) => {
+    await page.screenshot({ path: path.join(out, 'shots', file) });
+    for (const o of await overlaps(page)) { failures += 1; log.push(`> ROUTE ERROR: ${o} in ${file}`); console.log(`overlap in ${file}: ${o}`); }
+  };
+  await shot('000-start.png');
 
-  let n = 0, failures = 0;
+  // A close-up (show_closeup) stays up until the player's next click closes it (CloseupOverlay's onClose). The route
+  // acts through the engine, not clicks, so once a step's lines have shown and its shot is taken, close it the same
+  // way (engine.dismissCloseup + a re-render); otherwise it would cover every later screenshot.
+  const closeCloseup = async () => {
+    const was = await page.evaluate(() => {
+      const e = window.__engine; const img = e.getCloseupImage && e.getCloseupImage();
+      if (!img) return null;
+      e.dismissCloseup(); window.__bump && window.__bump(); return img;
+    });
+    if (was) { log.push(`*(closes the close-up ${path.basename(was)})*`, ''); await page.waitForTimeout(200); }
+  };
   let lastLogged = opening.messages.slice();   // a line still on screen from the step before isn't logged twice
   const fresh = (ms) => { const o = ms.filter((m) => !lastLogged.includes(m)); lastLogged = ms.slice(); return o; };
   // {"do": "answers", "map": {"prompt prefix": "choice words"}}: from then on, a dialogue whose prompt starts with a
   // prefix is answered with that choice before the next step (a route that answers on purpose without a step each)
   let answers = {};
   const ACTS = new Set(['interact', 'combine', 'examine', 'back']);
-  for (const step of route) {
+  for (let step of route) {
     n += 1;
     const sid = String(n).padStart(3, '0');
     if (step.do === 'answers') { answers = { ...answers, ...(step.map || {}) }; n -= 1; continue; }
+    if (step.do === 'start') { log.push(`*(starts ${startPoint.password ? `from ${startPoint.password.from_dev_skip != null && !startStep.password ? `setting.dev_skip ${startPoint.password.from_dev_skip}` : `the password "${startPoint.password.id}"`}` : 'at the game\'s start, the opening skipped'})*`, ''); n -= 1; continue; }
     // Never act before the player could: the opening (or the step before) may still hold the picture with a line
     // that locks input, have timed lines waiting, or be walking. Wait until the game is at rest before every step
     // (the first one too: an opening's lock_input sequence can start a moment after load).
@@ -94,13 +193,13 @@ async function main(argv) {
       let open = await state();
       const key = open.dialogue && Object.keys(answers).find((k) => open.dialogue.prompt.toLowerCase().startsWith(k.toLowerCase()));
       if (key) {
-        const picked = await page.evaluate((label) => {
-          const e = window.__engine; const d = e.getDialogue();
-          const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(label.toLowerCase())) : -1;
-          if (i < 0) return null;
-          const l = d.choices[i].label; e.selectDialogueChoice(i); window.__bump && window.__bump(); return l;
-        }, answers[key]);
-        log.push(`*(answers "${open.dialogue.prompt}" with ${picked ? `"${picked}"` : 'nothing: no such choice'})*`, '');
+        const offered = await page.evaluate(() => { const d = window.__engine.getDialogue(); return d ? d.choices.map((c) => ({ label: c.label, id: c.id })) : []; });
+        const pick = pickChoice(offered, { label: answers[key] });
+        const picked = pick.error ? null : await page.evaluate((i) => {
+          const e = window.__engine; const l = e.getDialogue().choices[i].label;
+          e.selectDialogueChoice(i); window.__bump && window.__bump(); return l;
+        }, pick.index);
+        log.push(`*(answers "${open.dialogue.prompt}" with ${picked ? `"${picked}"` : `nothing: ${pick.error}`})*`, '');
         if (!picked) failures += 1;
         await page.waitForTimeout(900);
         open = await state();
@@ -113,6 +212,12 @@ async function main(argv) {
       }
     }
     if (step.do === 'note') { log.push('', `## ${step.text}`, ''); continue; }
+    if (step.do === 'reach') { // a route that proves a part of the game ends here (README → route.json)
+      const at = await page.evaluate(() => window.__engine.currentViewId);
+      if (step.view && at !== step.view) { failures += 1; log.push(`> ROUTE ERROR: the route is in ${at}, not ${step.view}`, ''); }
+      else reached = true;
+      break;
+    }
     if (step.do === 'waitcycle') {
       try {
         await page.waitForFunction(([c, ph]) => window.__engine.getCyclePhase(c) === ph, [step.cycle, step.phase], { timeout: step.timeout ?? 20000, polling: 100 });
@@ -130,8 +235,9 @@ async function main(argv) {
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
       logOver(st);
       log.push('');
-      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
+      if (step.shot !== false) await shot(`${sid}.png`);
       if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
+      await closeCloseup();
       continue;
     }
     if (step.do === 'closewidget') {
@@ -140,7 +246,7 @@ async function main(argv) {
         .then(() => true, () => false);
       let how = 'nothing was open';
       if (open) {
-        if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}a-widget.png`) });
+        if (step.shot !== false) await shot(`${sid}a-widget.png`);
         const btn = page.locator('[data-keypad-close]').first();
         if (await btn.count()) { await btn.click(); how = 'Step away'; } else { await page.keyboard.press('Escape'); how = 'Escape'; }
         await page.waitForTimeout(300);
@@ -151,7 +257,7 @@ async function main(argv) {
       log.push(`**${sid}. closes the puzzle widget: ${how}** (in \`${st.view}\`)`);
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
       log.push('');
-      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
+      if (step.shot !== false) await shot(`${sid}.png`);
       continue;
     }
     if (step.do === 'keypad') {
@@ -164,7 +270,7 @@ async function main(argv) {
         pressed.push(k);
         await page.waitForTimeout(350);
       }
-      if (step.shotBefore !== false && !err) await page.screenshot({ path: path.join(out, 'shots', `${sid}a-keypad.png`) });
+      if (step.shotBefore !== false && !err) await shot(`${sid}a-keypad.png`);
       await page.waitForTimeout(step.wait ?? 1500);
       const st = await state();
       const fb = await page.evaluate(() => { const el = document.querySelector('[data-keypad-look]'); return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; });
@@ -174,30 +280,52 @@ async function main(argv) {
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
       logOver(st);
       log.push('');
-      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
+      if (step.shot !== false) await shot(`${sid}.png`);
       continue;
     }
-    const result = await page.evaluate((s) => {
+    if (step.do === 'choose') {
+      const offered = await page.evaluate(() => { const d = window.__engine.getDialogue(); return d ? d.choices.map((c) => ({ label: c.label, id: c.id })) : null; });
+      const pick = offered ? pickChoice(offered, { label: step.label, id: step.id }) : null;
+      if (pick && pick.error) console.error(`step ${sid}: ${pick.error}`);
+      step = { ...step, index: pick ? (pick.error ? -1 : pick.index) : undefined, pickError: pick && pick.error };
+    }
+    const result = await page.evaluate(([s, direct]) => {
       const e = window.__engine;
-      e.dismissMessages();
+      // the player's click path (ScenarioPlayer's __playerClick …), unless --engine or an older player without it
+      const click = !direct && typeof window.__playerClick === 'function';
+      if (!click) e.dismissMessages();
       let r;
       try {
-        if (s.do === 'interact') r = e.interact(s.obj, s.verb, s.item);
-        else if (s.do === 'combine') r = e.combineItems(s.a, s.b);
-        else if (s.do === 'examine') r = e.examineItem(s.item, s.verb || 'look');
-        else if (s.do === 'back') { if (!e.canGoBack()) return { error: 'no back button here' }; e.navigateBack(); r = {}; }
+        if (s.do === 'interact') {
+          if (!click) r = e.interact(s.obj, s.verb, s.item);
+          else if (!e.getVisibleObjects().some((o) => o.id === s.obj)) {
+            // a player couldn't click it (a timed event took it away while the route waited for its lines): say so,
+            // and act through the engine so the rest of the route still plays
+            e.dismissMessages();
+            r = e.interact(s.obj, s.verb, s.item);
+            window.__bump && window.__bump();
+            return { ok: true, offscreen: `${s.obj} is not on screen in ${e.getCurrentView().id}: a player couldn't click it (acted through the engine)`, said: e.getMessages() };
+          } else if (!window.__playerClick(s.obj, s.item ? 'use_item' : s.verb, s.item)) return { error: `the click on ${s.obj} was refused (he is mid-crossing)` };
+        } else if (s.do === 'combine') {
+          const held = e.getInventoryIds();
+          const missing = [s.a, s.b].filter((i) => !held.includes(i));
+          if (missing.length) return { error: `combine ${s.a} + ${s.b}: not held: ${missing.join(', ')}` };
+          r = click && window.__playerCombine ? window.__playerCombine(s.a, s.b) : e.combineItems(s.a, s.b);
+          if (r && r.success === false) return { error: `${s.a} and ${s.b} don't combine: ${(r.messages || []).join(' ')}`, said: e.getMessages() };
+        }
+        else if (s.do === 'examine') { if (click) window.__playerExamine(s.item); else r = e.examineItem(s.item, s.verb || 'look'); }
+        else if (s.do === 'back') { if (!e.canGoBack()) return { error: 'no back button here' }; if (click) window.__playerBack(); else e.navigateBack(); r = {}; }
         else if (s.do === 'choose') {
           const d = e.getDialogue();
           if (!d) return { error: 'no dialogue open' };
-          const i = d.choices.findIndex((c) => c.label.toLowerCase().includes(s.label.toLowerCase()));
-          if (i < 0) return { error: `no choice containing "${s.label}" in: ${d.choices.map((c) => c.label).join(' | ')}` };
-          e.selectDialogueChoice(i);
+          if (s.index == null || s.index < 0) return { error: s.pickError || `choice not found: "${s.label ?? s.id}"` };
+          if (click) window.__playerChoose(s.index); else e.selectDialogueChoice(s.index);
           r = {};
         } else return { error: `unknown step "do": ${JSON.stringify(s.do)}` };
       } catch (err) { return { error: String(err) }; }
       window.__bump && window.__bump();
       return { ok: true, handled: r && r.handled, said: e.getMessages() };
-    }, step);
+    }, [step, direct]);
     // the step's own wait, then (below) as long as a player would have to: every line said meanwhile is collected
     const heard = [];
     const listen = () => page.evaluate(() => {
@@ -216,6 +344,7 @@ async function main(argv) {
       : step.do === 'back' ? 'back to the room' : step.do === 'choose' ? `choose "${step.label}"` : String(step.do);
     log.push(`**${sid}. ${what}** (in \`${st.view}\`)`);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
+    if (result.offscreen) { offscreen.push(`${sid} ${step.obj}`); log.push(`> ROUTE WARNING: ${result.offscreen}`); }
     // One hero at a time: the character drawn while one of his poses shows, or two poses at once, is a double hero
     const heroes = await page.evaluate(() => {
       const e = window.__engine;
@@ -235,21 +364,26 @@ async function main(argv) {
     if (st.dialogue) log.push(`> *Dialogue:* ${st.dialogue.prompt}`, ...st.dialogue.choices.map((c) => `>   - ${c}`));
     logOver(st);
     log.push('');
-    if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
+    if (step.shot !== false) await shot(`${sid}.png`);
     if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
+    await closeCloseup();
   }
   const end = await state();
+  const stuck = await page.evaluate(() => window.__stuckReveal || null);
+  if (stuck) { failures += 1; log.push('', `> ERROR: a password banner stayed on screen over 20 s ("${stuck}")`); console.log(`stuck password banner: ${stuck}`); }
   log.push('', `**End:** view \`${end.view}\`, score ${end.score}, ${end.over ? `game over (${end.over.result})` : 'still playing'}.`);
   log.push(`Route errors: ${failures}. Page errors: ${errors.length ? errors.join(' | ') : 'none'}.`);
+  if (offscreen.length) log.push(`Steps on an object not on screen (a player couldn't click it; acted through the engine): ${offscreen.join(', ')}.`);
   if (reloads) log.push(`The page reloaded ${reloads} time(s) during the run (a dev-server hot reload after a file changed?): the game restarted, so the steps after it are not a real playthrough. Run it again.`);
   fs.writeFileSync(path.join(out, 'log.md'), log.join('\n') + '\n');
   console.log(`${id}: steps ${n}, route errors ${failures}, page errors ${errors.length}, end ${end.over ? end.over.result : end.view}`
+    + (offscreen.length ? `, ${offscreen.length} step(s) on an object not on screen (${offscreen.join(', ')}): see the log` : '')
     + (reloads ? `, PAGE RELOADED ${reloads}x mid-run (hot reload?): run it again` : ''));
   await browser.close();
-  return { failures: failures + reloads, pageErrors: errors.length, reloads, won: !!(end.over && end.over.result === 'win') };
+  return { failures: failures + reloads, pageErrors: errors.length, reloads, won: reached || !!(end.over && end.over.result === 'win') };
 }
 
-module.exports = { main };
+module.exports = { main, pickChoice, routeStart };
 if (require.main === module) {
   main(process.argv.slice(2)).then((r) => { process.exitCode = r.failures || !r.won ? 1 : 0; })
     .catch((e) => { console.error(e); process.exit(1); });

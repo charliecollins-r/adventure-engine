@@ -1,9 +1,9 @@
 """advkit.pixgrid: read a picture that is already pixel art on its OWN grid, one value per cell, never averaged.
 
 This is THE method for pixel-art games (`setting.pixel_art`; docs/ART_GUIDE.md -> Pixel-Art Games). Gemini's
-pixel-art pictures are drawn on a grid of big pixels (about 2.87 raw pixels a cell for Isolation's rooms, about
+pixel-art pictures are drawn on a grid of big pixels (about 2.87 raw pixels a cell for Blackmarsh's rooms, about
 5.3 for its people sheets) with soft edges between cells. Shrinking them with an averaging filter onto a grid
-that doesn't line up mixes neighbouring cells together and the game looks blurry (Isolation's first version did
+that doesn't line up mixes neighbouring cells together and the game looks blurry (Blackmarsh's first version did
 exactly that, and the owner had to find it). Instead: find the grid (the period and where the cells start) and
 read each cell at its centre. No palette cut either: the picture already has its colours.
 
@@ -24,7 +24,7 @@ joins (an attached reference picture), or it gets a re-prompt, never a grid over
 game grid, and drawn bigger it no longer matches the rooms' pixels).
 
 `grid_of(rgb, step=)` takes a known cell size when the picture is too flat to measure (a plain wall); the phase is
-still fitted. Isolation's scenarios/isolation/scripts/pixgrid.py is the original; the functions here have the same
+still fitted. Blackmarsh's scenarios/blackmarsh/scripts/pixgrid.py is the original; the functions here have the same
 names and signatures, so `from pixgrid import ...` becomes `from advkit.pixgrid import ...`.
 """
 import numpy as np

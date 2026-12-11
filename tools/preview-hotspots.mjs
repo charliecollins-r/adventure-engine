@@ -169,7 +169,7 @@ if (opt('--pose') && s.character) {
   const hfw = set.frame_width ?? ch0.frame_width, hfh = set.frame_height ?? ch0.frame_height, hsc = (set.scale ?? ch0.scale ?? 1) * (wa?.scale ?? 1);
   const dsa = wa?.depth_scale;
   const depthAt = (x, y) => { if (!dsa) return 1; let t; if (dsa.far_at && dsa.near_at) { const dx = dsa.near_at[0] - dsa.far_at[0], dy = dsa.near_at[1] - dsa.far_at[1]; t = ((x - dsa.far_at[0]) * dx + (y - dsa.far_at[1]) * dy) / ((dx * dx + dy * dy) || 1); } else t = (y - dsa.far_y) / ((dsa.near_y - dsa.far_y) || 1); return dsa.far + (dsa.near - dsa.far) * Math.max(0, Math.min(1, t)); };
-  const plays = (es, id) => (es || []).some((e) => (e.type === 'play_pose' && (e.object === id || (e.steps || []).some((st) => st.object === id))) || plays(e.then, id) || plays(e.else, id) || plays(e.effects, id) || (e.beats || []).some((b) => plays(b.effects, id)) || (e.choices || []).some((c) => plays(c.then, id)));
+  const plays = (es, id) => (es || []).some((e) => ((e.type === 'play_pose' || e.type === 'start_hiding') && (e.object === id || (e.steps || []).some((st) => st.object === id))) || plays(e.then, id) || plays(e.else, id) || plays(e.effects, id) || (e.beats || []).some((b) => plays(b.effects, id)) || (e.choices || []).some((c) => plays(c.then, id)));
   for (const id of ids) {
     const o = objs[id]; if (!o?.sprite) { console.log(`--pose: no sprite object "${id}"`); continue; }
     const sp = o.sprite, sh = await load(join(dirname(file), sp.file)), k = sp.scale ?? 1;

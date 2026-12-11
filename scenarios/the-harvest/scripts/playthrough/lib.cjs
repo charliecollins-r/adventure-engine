@@ -1,5 +1,7 @@
 const { chromium } = require('playwright');
 const VERBS = ['look', 'move', 'hand', 'talk'];
+// the dev server: PLAYTHROUGH_BASE (default http://localhost:5173), as the shared tools/playthrough suites read it
+const BASE = (process.env.PLAYTHROUGH_BASE || 'http://localhost:5173').replace(/\/$/, '');
 async function start(opts = {}) {
   const b = await chromium.launch();
   // tall enough for the framed layout's whole column: in the vents the bar above the picture wraps onto many rows
@@ -10,7 +12,7 @@ async function start(opts = {}) {
   p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE ERR', m.text()); });
   p.on('pageerror', e => console.log('PAGE ERR', e.message));
   // patrols (scenario.patrols) are off unless a suite asks for them: long suites would get caught
-  await p.goto(opts.patrols ? 'http://localhost:5173/?dev' : 'http://localhost:5173/?dev&noPatrols');
+  await p.goto(BASE + (opts.patrols ? '/?dev' : '/?dev&noPatrols'));
   await p.waitForTimeout(2500);
   const vp = await p.evaluate(() => { const d = [...document.querySelectorAll('div')].find(d => { const r = d.getBoundingClientRect(); return Math.round(r.width) === 960 && Math.round(r.height) === 540; }); const r = d.getBoundingClientRect(); return { x: r.x, y: r.y }; });
   const g = { b, p, vp, verb: 'look', log: [] };
@@ -110,7 +112,7 @@ async function shotFull(g, name) { await g.p.screenshot({ path: name + '.png' })
  *  animating in the player) instead of a fixed sleep. `lines: false` doesn't wait for the words to be said. */
 const { idle: idlePage } = require('../../../../tools/playthrough/common.cjs');
 async function idle(g, maxMs = 15000, opts = {}) { return idlePage(g.p, { maxMs, ...opts }); }
-module.exports = { start, refreshVp, settle, idle, act, useOn, combine, go, shot, shotFull, dismiss, openInv, setVerb, msg, sp };
+module.exports = { BASE, start, refreshVp, settle, idle, act, useOn, combine, go, shot, shotFull, dismiss, openInv, setVerb, msg, sp };
 module.exports.hint = async (g, label) => {
   await module.exports.dismiss(g);
   await g.p.click('button:text-is("?")');

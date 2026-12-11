@@ -47,3 +47,42 @@ export function bandAvoids(
 export function cornerCovers(points: { x: number; y: number }[], xFrom = 0.66, yFrom = 0.85): boolean {
   return points.some((p) => p.x / 960 >= xFrom && p.y / 720 >= yFrom);
 }
+
+/** A figure's box in fractions of the picture (0-1): x0..x1 across, y0 (head) .. y1 (feet) down. */
+export interface FigureBox { x0: number; x1: number; y0: number; y1: number }
+
+/** Where a line's portrait goes in full screen (message.portrait): beside the subtitle band, at its `side`, at the
+ *  bottom of the picture or (`top`) with the line moved up. */
+export interface PortraitPlace { side: 'left' | 'right'; top: boolean }
+
+/**
+ * Keep a speaker's portrait off the hero (the panel: Dunleavy's face over Gus at the yard gate). The portrait sits at
+ * one end of the band, which spans `bandFrom`..`bandTo` across the picture; `size` is its frame in fractions of the
+ * picture (about 0.19 wide, 0.36 tall with its name). It goes to the side away from the hero (the author's side when
+ * he stands in the middle or isn't drawn); if it would still cover him there (he is low and wide of the middle), the
+ * line goes up with its portrait, the side again chosen to miss him. `linesTop`: the line is up already (a pose under
+ * the band, `message.position: "top"`).
+ */
+export function portraitPlace(
+  hero: FigureBox | null,
+  preferred: 'left' | 'right' = 'left',
+  linesTop = false,
+  size = { w: 0.19, h: 0.36 },
+  band = { from: 0.2, to: 0.8, bottom: 0.015, top: 0.09 },
+): PortraitPlace {
+  if (!hero) return { side: preferred, top: linesTop };
+  const mid = (hero.x0 + hero.x1) / 2;
+  const away: 'left' | 'right' = mid < 0.42 ? 'right' : mid > 0.58 ? 'left' : preferred;
+  const order: ('left' | 'right')[] = [away, away === 'left' ? 'right' : 'left'];
+  const rect = (side: 'left' | 'right', top: boolean): FigureBox => {
+    const x0 = side === 'left' ? band.from : band.to - size.w;
+    const y0 = top ? band.top : 1 - band.bottom - size.h;
+    return { x0, x1: x0 + size.w, y0, y1: y0 + size.h };
+  };
+  const clear = (r: FigureBox) => r.x1 <= hero.x0 || r.x0 >= hero.x1 || r.y1 <= hero.y0 || r.y0 >= hero.y1;
+  for (const top of linesTop ? [true] : [false, true]) {
+    const side = order.find((s) => clear(rect(s, top)));
+    if (side) return { side, top };
+  }
+  return { side: away, top: linesTop || hero.y1 > 0.55 };   // covered either way: the side away, up when he is low
+}

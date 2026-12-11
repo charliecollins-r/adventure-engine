@@ -1,8 +1,0 @@
-# Python packages for Isolation's build scripts (scripts/make.py art|audio). Also needed, outside pip:
-#   ffmpeg (audio: make_audio.py, tools/sfx.py, tools/chiptune.py)
-#   Node 20+ (the validator, the soft-lock search, the puzzle graph, the playthrough)
-#   Playwright with Chromium (scripts/playthrough/: npm i -g playwright && npx playwright install chromium)
-numpy>=1.26
-scipy>=1.11
-Pillow>=10.0
-opencv-python-headless>=4.8

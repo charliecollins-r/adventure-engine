@@ -219,7 +219,7 @@
         },
         {
           "title": "Strip the hand-edit compatibility baggage out of the generator",
-          "detail": "build_scenario.py is the file a builder will copy, and its docstring says it reproduces the old hand-edited JSON byte for byte, key order included, so it carries about 20 local wrappers around advkit: its own H() (advkit's H already takes voice= and nudge_voice= per tools/advkit/README.md), SAY() with a top= argument that is 'kept for the record but no longer used', PTS() that writes points before id, FLAG/NOFLAG duplicating F/NF, set_animation with 'value'. That byte-compat promise has served its purpose (the switch is long done). Fix: rewrite on plain advkit helpers (H, M, SCORE, F, NF, play_pose), accept one noisy diff, re-run make.py scenario, prove and play to show the game is unchanged (route.json still wins, softlock search identical), and delete the byte-compat paragraph from the docstring. The result is a clean reference generator for new builders, next to Isolation's.",
+          "detail": "build_scenario.py is the file a builder will copy, and its docstring says it reproduces the old hand-edited JSON byte for byte, key order included, so it carries about 20 local wrappers around advkit: its own H() (advkit's H already takes voice= and nudge_voice= per tools/advkit/README.md), SAY() with a top= argument that is 'kept for the record but no longer used', PTS() that writes points before id, FLAG/NOFLAG duplicating F/NF, set_animation with 'value'. That byte-compat promise has served its purpose (the switch is long done). Fix: rewrite on plain advkit helpers (H, M, SCORE, F, NF, play_pose), accept one noisy diff, re-run make.py scenario, prove and play to show the game is unchanged (route.json still wins, softlock search identical), and delete the byte-compat paragraph from the docstring. The result is a clean reference generator for new builders, next to Blackmarsh's.",
           "gain": 0.15,
           "effort": "M",
           "needs_owner": false,
@@ -537,7 +537,7 @@
         },
         {
           "title": "A true-size reference helper in advkit",
-          "detail": "Isolation and Tilly both built references by hand (ref_walk_true_size.png, ref_pepper_and_tilly_v2.png, ref_door_walkout.png); a duplicated depth formula drifts the moment the floor changes, and the reference then lies about size.",
+          "detail": "Blackmarsh and Tilly both built references by hand (ref_walk_true_size.png, ref_pepper_and_tilly_v2.png, ref_door_walkout.png); a duplicated depth formula drifts the moment the floor changes, and the reference then lies about size.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,

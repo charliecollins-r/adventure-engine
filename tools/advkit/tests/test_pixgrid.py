@@ -104,7 +104,7 @@ class SameGrid(unittest.TestCase):
         ok, p, ref = P.same_grid(twin, room)
         self.assertTrue(ok)
         self.assertAlmostEqual(ref, 2.87, delta=0.03)
-        marsh = gemini_like(self.low, 3.58, offset=0.2)          # Isolation's marsh: painted on a coarser grid
+        marsh = gemini_like(self.low, 3.58, offset=0.2)          # Blackmarsh's marsh: painted on a coarser grid
         ok, p, ref = P.same_grid(marsh, room)
         self.assertFalse(ok)
         self.assertAlmostEqual(p, 3.58, delta=0.03)

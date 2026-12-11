@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace } from './subtitleBand';
 
 describe('subtitle band', () => {
   it('keeps the newest lines up to the cap', () => {
@@ -33,5 +33,26 @@ describe('subtitle band', () => {
     expect(cornerCovers([{ x: 423, y: 627 }])).toBe(false);   // fishing at the crack
     expect(cornerCovers([{ x: 812, y: 510 }])).toBe(false);   // sitting up in the chair
     expect(cornerCovers([])).toBe(false);
+  });
+});
+
+describe('a speaker portrait beside the line', () => {
+  // Gus at the yard gate: low on the left, the portrait's own side (left) would cover him
+  const gusLeft = { x0: 0.2, x1: 0.3, y0: 0.55, y1: 0.95 };
+  it('goes to the side away from the hero', () => {
+    expect(portraitPlace(gusLeft, 'left')).toEqual({ side: 'right', top: false });
+    expect(portraitPlace({ x0: 0.7, x1: 0.8, y0: 0.55, y1: 0.95 }, 'right')).toEqual({ side: 'left', top: false });
+  });
+  it("keeps the author's side when nobody is drawn, or the hero is clear of it", () => {
+    expect(portraitPlace(null, 'right')).toEqual({ side: 'right', top: false });
+    expect(portraitPlace({ x0: 0.45, x1: 0.55, y0: 0.2, y1: 0.5 }, 'left')).toEqual({ side: 'left', top: false });
+  });
+  it('goes up with the line when he is low and wide enough to be under either side', () => {
+    const wide = { x0: 0.25, x1: 0.75, y0: 0.6, y1: 0.98 };   // a pose lying across the floor
+    expect(portraitPlace(wide, 'left')).toEqual({ side: 'left', top: true });
+  });
+  it('picks the clear side when the line is already up', () => {
+    const highLeft = { x0: 0.2, x1: 0.3, y0: 0.05, y1: 0.4 };
+    expect(portraitPlace(highLeft, 'left', true)).toEqual({ side: 'right', top: true });
   });
 });

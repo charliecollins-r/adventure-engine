@@ -33,26 +33,36 @@ act1_specimen_archive = {
     ],
     "background_key": "act1_specimen_archive",
     "background_file": "backgrounds/act1_specimen_archive.webp",
-    "sprite_filter": "brightness(0.82) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
+    "sprite_filter": "brightness(0.82) saturate(0.7)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF); saturate 0.7: at 0.85 he read warm in the cool room (sprite-light lint)
     "hints": [
-        H("The archive holds the Choir's records of every species they've collected. The data crystals and reading device are worth a look.",
+        H("The Choir's records of every species they've taken are in here, and the crystals and the reading device are worth a Look.",
           nudge="A library, if libraries kept people instead of books.", nudge_voice=VO("sa_nudge_library")),
-        H("When the drone comes, drop behind the stone benches.", when=[F("curator_glimpsed"), NF("alarm_hunters_out")],
+        H("When the drone comes, I drop behind the stone benches.", when=[F("curator_glimpsed"), NF("alarm_hunters_out")],
           nudge="If the drone comes through here, those benches look solid."),
-        H("One data crystal is out of place, a personal log perhaps. Take it and use it on the reading device.", when=[NHAS("data_crystal_personal_log")],
+        H("One data crystal is out of place, a personal log perhaps, and the reading device could read it.", when=[NHAS("data_crystal_personal_log")],
           nudge="One of those crystals isn't filed like the rest.", nudge_voice=VO("sa_nudge_crystal")),
-        H("You have the data crystal. Insert it into the reading device to decrypt it.", when=[HAS("data_crystal_personal_log"), NF("archive_accessed")],
+        H("I put the data crystal into the reading device to decrypt it.", when=[HAS("data_crystal_personal_log"), NF("archive_accessed")],
           nudge="A crystal, and a machine with a slot the right size."),
-        H("The holographic display shows the Convergence's path of destruction. Examine it to see what you're up against.", when=[F("archive_accessed"), NF("convergence_history_known")],
+        H("The holographic display now shows the Convergence's path of destruction, worth a Look.", when=[F("archive_accessed"), NF("convergence_history_known")],
           nudge="The display's showing something now. A map, of sorts."),
-        H("You've uncovered the Choir's records and the Convergence's history. It will matter deeper in.", when=[F("archive_accessed"), F("convergence_history_known")]),
-        H("The drone is coming! Drop behind the stone benches (Hand on them), now.", when=[NEAR("hunter_patrol")]),
+        H("I've uncovered the Choir's records and the Convergence's history, and they'll matter deeper in.", when=[F("archive_accessed"), F("convergence_history_known")]),
+        H("The drone is coming: behind the stone benches (Hand on them), now.", when=[NEAR("hunter_patrol")]),
     ],
     "character": {"x": 430, "y": 590, "facing": "left", "sprite_set": "idle"},
     "ambient_lighting": SPECIMEN_ARCHIVE_LIGHTS,
     "ambient_audio": "audio/ambient_archive.mp3",
     "walk_area": FLOOR("act1_specimen_archive"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(SPECIMEN_ARCHIVE_LIGHTS, alarm=False),
+    # the data crystals glint in their racks (on the painting's own lit crystals), and a few motes ride up the
+    # hologram's beam over the reading device (behind him; still under reduced motion)
+    "particles": [
+        {"kind": "twinkle", "region": [[0, 20], [300, 20], [300, 360], [0, 360]], "anchor": "bright", "threshold": 170,
+         "count": 7, "period": [3, 7], "size": [1.2, 2.2], "color": [215, 205, 255], "opacity": 0.7},
+        {"kind": "twinkle", "region": [[775, 20], [960, 20], [960, 340], [775, 340]], "anchor": "bright", "threshold": 170,
+         "count": 5, "period": [3, 7], "size": [1.2, 2.2], "color": [215, 205, 255], "opacity": 0.7},
+        {"kind": "drift", "region": [[492, 250], [548, 250], [560, 400], [480, 400]], "count": 6, "angle": -90,
+         "spread": 10, "speed": 7, "sway": 2, "size": [1, 2], "period": [5, 9], "color": [170, 240, 255], "opacity": 0.3},
+    ],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
@@ -64,7 +74,7 @@ crystal_rack = obj("crystal_rack", "Data Crystal Archive",
         I("look", M("Thousands of crystals, some ancient and faded, some bright and new. Each one an entire species, catalogued and filed.", voice=VO("sa_rack_look"))),
         I("hand", M("I slot a random crystal into the reader. A six-legged, furry, clever-eyed species, a lush green world, and the red symbol: consumed. I put it back.")),
         I("talk", M("\"A library of the dead,\" I whisper.")),
-        I("move", M("It's fused to the wall. Taking a whole library home is frowned on everywhere, apparently.")),
+        I("move", M("It's fused to the wall. Whole worlds in it, and not one I could carry home.")),
     ])
 
 personal_log_crystal = obj("personal_log_crystal", "Misplaced Data Crystal",
@@ -121,7 +131,7 @@ holographic_display = obj("holographic_display", "Holographic Planet Display",
             ANIM("holographic_display"),
         ]),
         I("talk", M("\"Some kind of catalogue,\" I say. Glyphs scroll in answer to my voice. I can't read any of them.")),
-        I("move", M("I try to grab a planet. My hand goes straight through. Six-year-old me is thrilled anyway.")),
+        I("move", M("I reach for a planet. My hand goes straight through, and its light lies across my glove like frost.")),
         I("hand", [
             M("I flick the hologram. A thousand red-marked worlds spin past like a slot machine and click to a stop on a small blue one. I don't like that at all."),
             SF("hologram_spun"),
@@ -153,7 +163,7 @@ nav_act1_specimen_archive_to_act1_feeding_station = obj("nav_act1_specimen_archi
     "A passage leading back to the Feeding Station.",
     280, 640, 440, 80, color="rgba(70, 130, 180, 0.25)", label="Exit",
     interactions=[
-        I("look", M("The heavy door back to the feeding station.")),
+        I("look", M("The heavy door back to the Feeding Station.")),
         I("move", [
             VIEW("act1_feeding_station", at={"x": 712, "y": 669, "facing": "left"}),
             SF("feeding_station_visited"),
@@ -169,7 +179,7 @@ alarm_hunter_specimen_archive = obj("alarm_hunter_specimen_archive", "Hunter Dro
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
     sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
     interactions=[
-        I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
+        I("look", M("It hangs among the crystal racks, turning shelf by shelf. Looking for one more to file.")),
     ])
 
 VIEWS = [act1_specimen_archive]

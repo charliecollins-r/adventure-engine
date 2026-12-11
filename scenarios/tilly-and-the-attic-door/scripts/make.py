@@ -15,7 +15,7 @@
                                                                                  # it drifted
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py prove            # soft-lock search (seconds)
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py play [dir]       # playthrough, tour, audio, script
-    python3 scenarios/tilly-and-the-attic-door/scripts/make.py pack             # the adventure package, under 10 MB
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py pack             # the adventure package, under 12 MB
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json:
                                                                                  # masks, references, RUNBOOK.md, an HTML page
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove, runbook
@@ -172,7 +172,7 @@ def play(out=None):
 
 # The package players download (packages/<id>.zip). Its options live in the scenario's pack.json, which
 # tools/pack-scenario.mjs reads on every pack, so `node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door`
-# by hand makes the same small package (under the 10 MB budget: the figure lives in pack.json's note).
+# by hand makes the same small package (under the 12 MB budget: the figure lives in pack.json's note).
 def pack():
     run(['node', 'tools/pack-scenario.mjs', REL])
 

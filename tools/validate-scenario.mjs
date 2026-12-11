@@ -18,7 +18,8 @@
  *   - flags read by conditions but never set and not initialised
  *   - unconditional hints placed after conditional ones (getHint returns the LAST match)
  *   - files in the scenario folder that nothing references (one summarised warning, plus one listing unused
- *     audio/voice/ clips); working files are not counted: raw/, source/, scripts/, art_refs/, refs/, edit_masks/,
+ *     audio/voice/ clips; a clip whose recorded words are 75% like an unvoiced line is reported as that line
+ *     "reworded", pair by pair: tools/lint/reworded.mjs); working files are not counted: raw/, source/, scripts/, art_refs/, refs/, edit_masks/,
  *     edit_raw/, edits/, design/, walkthrough/ and backup folders (tools/scenario-files.mjs → isWorkingFile).
  *     `node tools/pack-scenario.mjs <folder> --report --list` lists them all.
  *
@@ -31,7 +32,9 @@
  *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
  *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
  *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot, and (once a
- *     scenario uses look_range) small details with no look range, big things that inherit one, ignored ranges
+ *     scenario uses look_range) small details with no look range, big things that inherit one, ignored ranges, and
+ *     shadowed lines (tools/lint/shadowed.mjs): an interaction an earlier one always beats (first match wins) or a
+ *     hint a later one always beats (last match wins)
  *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge, unvoiced lines on the winning
  *     route of a voiced game (the soft-lock search's shortest win, replayed)
  *
@@ -44,28 +47,42 @@
  * And it prints the Showcase Recipe as a checklist (tools/lint/showcase-checklist.mjs): pass, fail (also a warning)
  * or to check by eye, for every recipe item.
  *
+ * --strict fails (exit 1) on any warning not accepted by class and count in metadata.lint.accept (or --accept '<JSON>',
+ * which wins): {"choice-voice": {"count": 16, "why": "owner ask: ..."}}; also on a class whose count rose above the
+ * accepted one, and on a stale entry that matches no warning (tools/lint/accept.mjs says how a warning gets its class).
+ *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs); --exclude PREFIX[,PREFIX] leaves views starting with any of them out
  * of every scoped check (the lints, the showcase bar, the loudness check), e.g. The Harvest's
  * --views act1 --exclude act1_v6 for the opening and first floor without the vent maze.
  */
 import { readFileSync, existsSync } from 'fs';
-import { dirname, join } from 'path';
+import { basename, dirname, join, resolve } from 'path';
 import { spawnSync } from 'child_process';
 import { unusedAssets } from './scenario-files.mjs';
 import { lint } from './lint/index.mjs';
 import * as passwordLint from './lint/passwords.mjs';
+import * as reworded from './lint/reworded.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
+import { facts as pictureFacts, writeSheet as writePictureFacts } from './lint/picture-facts.mjs';
+import * as accept from './lint/accept.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
-if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--exclude prefix[,prefix]] [--showcase [--no-media]]'); process.exit(1); }
+if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--exclude prefix[,prefix]] [--showcase [--no-media]] [--strict] [--accept \'{"class": {"count": N, "why": "..."}}\']'); process.exit(1); }
 const vi = args.indexOf('--views');
 const prefix = vi >= 0 ? args[vi + 1] : '';
 const xi = args.indexOf('--exclude');
 const excludes = xi >= 0 ? String(args[xi + 1] || '').split(',').filter(Boolean) : [];
 const excluded = (id) => excludes.some((e) => String(id).startsWith(e));
 const showcase = args.includes('--showcase');
+const strict = args.includes('--strict');
+const ai = args.indexOf('--accept');
+let cliAccept = null;
+if (ai >= 0) {
+  try { cliAccept = JSON.parse(args[ai + 1]); }
+  catch (err) { console.log(`--accept takes JSON, e.g. '{"choice-voice": {"count": 16, "why": "owner ask"}}' (${err.message})`); process.exit(1); }
+}
 const dir = dirname(file);
 const raw = readFileSync(file, 'utf8');
 const errors = [], warnings = [];
@@ -129,6 +146,7 @@ function conds(cs, ctx) {
   for (const c of cs || []) {
     if (['has_item', 'not_has_item', 'item_count'].includes(c.type)) { checkItem(c.item, ctx); if (c.type === 'has_item') required.add(c.item); }
     if (c.type === 'object_state' && !objIds.has(c.object)) errors.push(`${ctx}: condition on unknown object "${c.object}"`);
+    if ((c.type === 'object_visible' || c.type === 'object_hidden') && !objIds.has(c.object)) errors.push(`${ctx}: ${c.type} on unknown object "${c.object}"`);
     if (c.type === 'widget_solved' && !widgetIds.has(c.widget)) errors.push(`${ctx}: widget_solved on unknown widget "${c.widget}"`);
     if (c.type === 'view_is' && !viewIds.has(c.view)) errors.push(`${ctx}: condition on unknown view "${c.view}"`);
     if (c.type === 'patrol_near' && !(s.patrols || []).some((p) => p.id === c.patrol)) errors.push(`${ctx}: patrol_near on unknown patrol "${c.patrol}"`);
@@ -153,7 +171,18 @@ function effs(es, ctx) {
     if (e.type === 'play_pose') {   // the pose objects (steps or object), and the ones shown alongside (also)
       const ps = [...(e.steps || []).map((p) => p.object), ...(e.object ? [e.object] : []), ...(e.also || [])];
       if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
-      for (const o of ps) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
+      for (const o of [...ps, ...(e.instead_of || [])]) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
+      for (const st of e.steps || []) if (st.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
+        errors.push(`${ctx}: play_pose step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
+    }
+    if (e.type === 'start_hiding') {   // the way in (steps): pose objects like play_pose steps
+      for (const st of e.steps || []) {
+        if (!objIds.has(st?.object)) errors.push(`${ctx}: start_hiding step on unknown object "${st?.object}"`);
+        else if (!s.objects.find((x) => x.id === st.object)?.sprite) warnings.push(`${ctx}: start_hiding step "${st.object}" has no sprite (nothing is drawn in his place)`);
+        if (!(st?.seconds > 0)) errors.push(`${ctx}: start_hiding step "${st?.object}" needs "seconds" above 0`);
+        if (st?.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
+          errors.push(`${ctx}: start_hiding step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
+      }
     }
     if (e.type === 'move_object') {   // a sprite object running along a path (feet points, 960x720; off-canvas is fine)
       const o = s.objects.find((x) => x.id === e.object);
@@ -176,6 +205,11 @@ function effs(es, ctx) {
     if (e.type === 'play_cutscene' && !s.setting?.cutscenes?.[e.cutscene]) errors.push(`${ctx}: play_cutscene for unknown cutscene "${e.cutscene}" (setting.cutscenes)`);
     if (e.type === 'message' && e.style && !['radio', 'comms', 'telepathic'].includes(e.style)) errors.push(`${ctx}: message style "${e.style}" must be "radio", "comms" or "telepathic"`);
     if (e.type === 'message' && e.voice) asset(e.voice, `${ctx} message voice`);
+    if (e.type === 'show_dialogue' && e.voice) asset(e.voice, `${ctx} show_dialogue voice`);   // the prompt said aloud
+    if (e.type === 'random_message') {
+      if (e.voices != null && (!Array.isArray(e.voices) || e.voices.length > (e.messages || []).length)) errors.push(`${ctx}: random_message "voices" must be a list no longer than "messages" (one clip or null per line)`);
+      for (const v of Array.isArray(e.voices) ? e.voices : []) if (v) asset(v, `${ctx} random_message voice`);
+    }
     if ((e.type === 'message' || e.type === 'show_dialogue') && e.portrait) {   // a talking head beside the line
       const pt = typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait;
       if (!pt.image) errors.push(`${ctx}: ${e.type} portrait has no "image"`); else asset(pt.image, `${ctx} ${e.type} portrait`);
@@ -183,6 +217,7 @@ function effs(es, ctx) {
     }
     if (e.type === 'game_over' && e.sound && !s.setting?.sounds?.[e.sound]) asset(e.sound, `${ctx} game_over sound`);
     if (e.type === 'game_over' && e.voice) asset(e.voice, `${ctx} game_over voice`);
+    if (e.type === 'game_over') for (const p of e.epilogue || []) if (p?.voice) asset(p.voice, `${ctx} game_over epilogue voice`);
     if (e.type === 'game_over' && e.image) asset(e.image, `${ctx} game_over image`);
     if (e.type === 'game_over' && e.image_fit && !['cover', 'contain'].includes(e.image_fit)) errors.push(`${ctx}: game_over image_fit "${e.image_fit}" must be "cover" or "contain"`);
     if (e.type === 'sense') for (const k of e.kinds || []) {
@@ -197,8 +232,11 @@ function effs(es, ctx) {
         if (b.wait != null && !(typeof b.wait === 'number' && b.wait >= 0)) errors.push(`${ctx}: sequence beat #${i + 1} "wait" must be a number of seconds`);
         // (a line said inside a conditional_effect branch counts, as in the engine)
         const voiced = (es) => (es || []).some((d) => (d.type === 'message' && d.voice) || (d.type === 'conditional_effect' && (voiced(d.then) || voiced(d.else))));
-        if (b.after_voice && i > 0 && !voiced(e.beats[i - 1].effects))
-          warnings.push(`${ctx}: sequence beat #${i + 1} waits for a voice (after_voice), but beat #${i} has no voiced line, so it runs at once`);
+        // an at_voice beat (a sound on a word mid-line) carries the line before it through (keep_voice): look past it
+        let k = i - 1;
+        while (k > 0 && e.beats[k].at_voice != null && !voiced(e.beats[k].effects)) k--;
+        if (b.after_voice && i > 0 && !voiced(e.beats[k].effects))
+          warnings.push(`${ctx}: sequence beat #${i + 1} waits for a voice (after_voice), but beat #${k + 1} has no voiced line, so it runs at once`);
       });
       if (typeof e.in_view === 'string' && !viewIds.has(e.in_view)) errors.push(`${ctx}: sequence in_view names unknown view "${e.in_view}"`);
     }
@@ -222,6 +260,25 @@ function checkSheet(sp, ctx, fallback = {}) {
   const cols = sp.columns || 1, rows = sp.rows || 1;
   if (Math.abs(size[0] / cols - fw) > 1 || Math.abs(size[1] / rows - fh) > 1)
     errors.push(`${ctx}: ${sp.file} is ${size[0]}x${size[1]}, but ${cols} column(s) x ${rows} row(s) of ${fw}x${fh} frames is ${fw * cols}x${fh * rows}: every frame plays sliced (set frame_width/frame_height, columns and rows from the sheet the art script wrote)`);
+  // its talking sheet (sprite.talk): the same columns and frame size, one row per mouth shape
+  if (sp.talk?.file && /\.png$/i.test(sp.talk.file)) {
+    asset(sp.talk.file, `${ctx}.talk`);
+    const ts = pngSize(sp.talk.file), tr = sp.talk.rows || 1;
+    if (ts && (Math.abs(ts[0] / cols - fw) > 1 || Math.abs(ts[1] / tr - fh) > 1))
+      errors.push(`${ctx}.talk: ${sp.talk.file} is ${ts[0]}x${ts[1]}, but ${cols} column(s) x ${tr} row(s) of ${fw}x${fh} frames is ${fw * cols}x${fh * tr} (a talking sheet has the sprite's columns and frame size, one row per mouth shape)`);
+  }
+  checkSidecar(sp, ctx);
+}
+// The sheet's sidecar (sprites/<name>.json beside sprites/<name>.png, written by advkit.sprites.save_sheet or
+// run_sheet): the art script's own numbers. A sprite block that says otherwise was copied by hand and has drifted.
+function checkSidecar(sp, ctx) {
+  const side = sp.file.replace(/\.png$/i, '.json');
+  if (!existsSync(join(dir, side))) return;
+  let m;
+  try { m = JSON.parse(readFileSync(join(dir, side), 'utf8')); } catch { return; }
+  if (!m || typeof m !== 'object' || Array.isArray(m) || (m.file && m.file !== sp.file)) return;
+  const off = ['frame_width', 'frame_height', 'columns', 'rows'].filter((k) => typeof m[k] === 'number' && (sp[k] ?? (k === 'columns' || k === 'rows' ? 1 : undefined)) !== m[k]);
+  if (off.length) warnings.push(`${ctx}: ${off.map((k) => `${k} ${sp[k] ?? 'unset'}`).join(', ')}, but its sidecar ${side} says ${off.map((k) => `${k} ${m[k]}`).join(', ')}: build the block from the sidecar (advkit.scenario.sheet), never from numbers copied off a script's output`);
 }
 function checkTalkOverlay(t, base, ctx) {
   if (!t) return;
@@ -316,6 +373,7 @@ for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
     asset(sp.file, `${ctx} sprite #${j + 1}`);
     for (const k of ['frame_width', 'frame_height', 'columns', 'frame_rate', 'scale']) if (typeof sp[k] !== 'number') errors.push(`${ctx} sprite #${j + 1}: missing numeric "${k}"`);
     if (!Array.isArray(sp.at) || sp.at.length !== 2) errors.push(`${ctx} sprite #${j + 1}: "at" must be [x, y]`);
+    checkSheet(sp, `${ctx} sprite #${j + 1}`);
     (sp.frames || []).forEach(f => { if (f >= sp.columns) errors.push(`${ctx} sprite #${j + 1}: frame ${f} is past column ${sp.columns - 1}`); });
   });
   (sc.ambient_lighting?.lights || []).forEach((l, j) => {
@@ -374,6 +432,12 @@ for (const o of s.objects) {
   if (o.sprite) {
     asset(o.sprite.file, `object ${o.id} sprite`);
     checkSheet(o.sprite, `object ${o.id} sprite`);
+    // frame_sounds: a frame the sheet has, a sound that exists (a setting.sounds key or a file)
+    for (const [f, snd] of Object.entries(o.sprite.frame_sounds || {})) {
+      const n = (o.sprite.columns || 1);
+      if (!/^\d+$/.test(f) || +f >= n) errors.push(`object ${o.id} sprite frame_sounds: frame "${f}" is not one of its ${n} frames (0-${n - 1})`);
+      if (!s.setting?.sounds?.[snd]) asset(snd, `object ${o.id} sprite frame_sounds["${f}"] (not a setting.sounds key either)`);
+    }
     checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
@@ -505,7 +569,7 @@ for (const v of scopeViews) if (v.character?.object_id && !objIds.has(v.characte
 // Every effect list in the file, with a context: a generic walk (lists of objects that carry a "type"), so nothing
 // (dialogue choices, dev skips, events, sequences) is missed.
 const CONDITION_LIKE = new Set(['flag_is', 'flag_not', 'object_state', 'has_item', 'not_has_item', 'item_count', 'view_is', 'not_in_view',
-  'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
+  'phase_is', 'is_hiding', 'not_hiding', 'object_visible', 'object_hidden', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
   'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of', 'timer']);
 const STATE_EFFECTS = new Set(['set_flag', 'set_state', 'add_item', 'remove_item', 'transform_item', 'show_object', 'hide_object', 'move_object',
   'add_score', 'advance_phase', 'equip_item', 'unequip_item', 'set_checkpoint', 'meter_set', 'meter_add', 'meter_transfer']);
@@ -573,9 +637,35 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       if (!x || typeof x !== 'object') return;
       const c = x.id ? `${ctx ? ctx + ' › ' : ''}${x.id}` : ctx;
       if (x.type === 'message') line(x.text, x.voice, c);
-      else if (x.type === 'game_over') line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
+      else if (x.type === 'show_dialogue') line(x.prompt, x.voice, `${c} dialogue prompt`);
+      else if (x.type === 'random_message') (x.messages || []).forEach((m, i) => line(m, (x.voices || [])[i], `${c} random line #${i + 1}`));
+      else if (x.type === 'game_over') {
+        // a card voiced through its parts (no voice of its own, a part with one: the engine plays the first shown part's)
+        // is not a reason waiting for its take
+        // voice_parts: the reason's take reads the reason alone, each part's take reads its part alone
+        if (x.voice_parts) {
+          line(x.reason, x.voice, c);
+          for (const p of x.epilogue || []) if (p) line(p.text, p.voice, `${c} epilogue part`);
+          for (const [k, v] of Object.entries(x)) if (k !== 'epilogue') walk(v, c);
+          return;
+        }
+        const viaParts = !x.voice && (x.epilogue || []).some((p) => p && p.voice);
+        if (!viaParts) line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
+        // a part's own voice reads the reason with that part (the card's voice when the game_over has none)
+        for (const p of x.epilogue || []) if (p && p.voice) line(`${x.reason} ${p.text}`, p.voice, `${c} epilogue`, true);
+        // the card's own voice reads a part that shows only sometimes: on the other cards it says words that aren't
+        // there (Blackmarsh's win take said "Preacher won" to a player who called him Abel)
+        if (x.voice && byClip.has(x.voice)) for (const p of x.epilogue || []) {
+          if (!p || !(p.when || []).length || p.voice) continue;
+          if (byClip.get(x.voice).some((t) => norm(t).startsWith(norm(`${x.reason} ${p.text}`))))
+          {
+            const w = `voice reads a part that shows only sometimes: ${c}: ${x.voice} reads "${String(p.text).slice(0, 40)}", an epilogue part with a "when", so the other cards hear words they don't show. Put the voice on that part (game_over.epilogue[].voice) and record a take for each other variant`;
+            if (!warnings.includes(w)) warnings.push(w);
+          }
+        }
+      }
       else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x)) { line(x.text, x.voice, `${c} hint`); line(x.nudge, x.nudge_voice, `${c} hint nudge`); }
-      for (const v of Object.values(x)) walk(v, c);
+      for (const [k, v] of Object.entries(x)) if (!(x.type === 'game_over' && k === 'epilogue')) walk(v, c);
     })(s, '');
     for (const r of reworded) errors.push(`voice says other words: ${r}. The line was reworded after recording: re-record it, or attach voices by exact text (advkit.voice.attach) so it goes unvoiced instead.`);
     if (attachable.length) warnings.push(`${attachable.length} line(s) have a recorded take in audio/voice/voices.json but no "voice" (run advkit.voice.attach in the generator): "${attachable[0].slice(0, 60)}"${attachable.length > 1 ? ', …' : ''}`);
@@ -724,13 +814,13 @@ if (showcase) {
   const nohint = scopeViews.filter((v) => !v.back_label && (v.objects || []).length >= 3 && !(v.hints || []).length).map((v) => v.id);
   if (nohint.length) warnings.push(`showcase: ${nohint.length} room(s) with no hints: ${nohint.slice(0, 5).join(', ')}${nohint.length > 5 ? ', …' : ''}`);
   const scores = new Map();
-  for (const e of deepTypes(effectLists.map(([l]) => l).flat())) if (e.type === 'add_score' && e.id) scores.set(e.id, e.points || 0);
+  for (const e of deepTypes(effectLists.map(([l]) => l).flat())) if (e.type === 'add_score' && e.id && e.bonus !== true) scores.set(e.id, e.points || 0);   // bonus points are apart from max_score
   const total = [...scores.values()].reduce((a, b) => a + b, 0);
   if (scores.size && st.max_score !== total && !prefix) warnings.push(`showcase: setting.max_score is ${st.max_score ?? 'unset'}, but the points on offer (add_score, counted once per id) add up to ${total}`);
   const card = ['tagline', 'difficulty_rating', 'play_time', 'cover', 'credits'].filter((k) => md[k] == null || md[k] === '');
   if (card.length) warnings.push(`showcase: metadata has no ${card.join(', ')} (SKILL → The Showcase Recipe → The card)`);
   const wins = effectLists.flatMap(([l]) => l).filter((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
-  const flat = wins.filter((e) => !e.title || !e.voice);
+  const flat = wins.filter((e) => !e.title || !(e.voice || (e.epilogue || []).some((p) => p?.voice)));   // a part's voice is the card's too
   if (wins.length && flat.length === wins.length) warnings.push('showcase: the win has no title or its line (reason) has no voice (Ground Rule 15: a titled, voiced, first-person win)');
   // in a voiced game, the payoffs are voiced: lines said where points are scored, the win, the opening
   const msgs = deepTypes(effectLists.map(([l]) => l).flat()).filter((e) => e.type === 'message');
@@ -848,12 +938,30 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
   const first = (l, n) => l.slice(0, n).join(', ') + (l.length > n ? `, … ${l.length - n} more` : '');
   if (other.length) warnings.push(`${other.length} file(s) in the folder that scenario.json never references (unused or retired art and sound; ` +
     `move keepers into a raw/, source/ or *_backup/ folder, delete the rest): ${first(other, 5)}. All of them: node tools/pack-scenario.mjs ${dir}${prefix ? ` --views ${prefix}` : ""} --report --list`);
-  if (voice.length) warnings.push(`${voice.length} voice clip(s) in audio/voice/ that no line uses (a line whose text changed lost its clip, or a retired take): ${first(voice, 15)}`);
+  // a clip whose recorded words are close to a line that now has no voice: that line was reworded (say so, pair by pair)
+  let vmap = {};
+  try { vmap = JSON.parse(readFileSync(join(dir, 'audio', 'voice', 'voices.json'), 'utf8')); } catch { /* no map: nothing to pair */ }
+  const paired = reworded.pairs(s, vmap, voice);
+  for (const p of paired) warnings.push(reworded.say(p));
+  const lone = voice.filter((c) => !paired.some((p) => p.clip === c));
+  if (lone.length) warnings.push(`${lone.length} voice clip(s) in audio/voice/ that no line uses (a retired take, or a line reworded beyond recognition): ${first(lone, 15)}`);
 }
 
+// metadata.lint.picture_facts: a bad entry is a warning; under --showcase each picture is cropped beside its facts
+// (playthrough-out/picture-facts/<id>/index.md) for the checklist's by-eye row (tools/lint/picture-facts.mjs)
+{
+  const pf = pictureFacts(s, dir);
+  for (const e of pf) if (e.error) warnings.push(`picture facts: ${e.key}: ${e.error} (metadata.lint.picture_facts)`);
+  if (showcase && pf.some((e) => !e.error) && !args.includes('--no-media')) {
+    try {
+      const out = join(dirname(dirname(resolve(dir))), 'playthrough-out', 'picture-facts', s.metadata?.id || basename(dir));
+      console.log(`picture facts: ${pf.filter((e) => !e.error).length} picture(s) cropped beside their facts: ${writePictureFacts(pf, dir, out)}`);
+    } catch (err) { warnings.push(`picture facts: could not write the crops (${String(err.message || err).split('\n')[0]})`); }
+  }
+}
 // the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
 if (showcase) {
-  const rows = showcaseChecklist(sScoped, { dir, prefix });
+  const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0 });
   console.log(formatChecklist(rows).join('\n') + '\n');
   const fails = rows.filter((r) => r.status === 'fail');
   if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);
@@ -861,4 +969,20 @@ if (showcase) {
 for (const e of errors) console.log('ERROR   ', e);
 for (const w of warnings) console.log('warning ', w);
 console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)${prefix || excludes.length ? ` (objects scoped to views "${prefix}*"${excludes.length ? `, without ${excludes.map((e) => `"${e}*"`).join(', ')}` : ''})` : ''}`);
-process.exit(errors.length ? 1 : 0);
+
+// accepted warnings, by class and count (metadata.lint.accept, --accept; tools/lint/accept.mjs): listed always;
+// with --strict, an unaccepted warning, a count above the accepted one or a stale entry fails the run
+const { list: acceptList, bad: acceptBad } = accept.acceptedList(s, cliAccept);
+let strictFail = false;
+if (Object.keys(acceptList).length || strict) {
+  const j = accept.judge(warnings, acceptList, { showcase });
+  for (const a of j.accepted) console.log('accepted', a);
+  for (const n of j.notes) console.log('note    ', n);
+  const fails = [...acceptBad, ...j.failures];
+  if (strict) {
+    for (const f of fails) console.log('STRICT  ', f);
+    console.log(fails.length ? `--strict: ${fails.length} problem(s) above (fix the warning, or accept its class with a count and a reason in metadata.lint.accept)` : '--strict: every warning is accepted');
+    strictFail = fails.length > 0;
+  } else for (const f of fails) console.log('(strict) ', f);
+}
+process.exit(errors.length || strictFail ? 1 : 0);

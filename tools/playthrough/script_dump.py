@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Every player-facing line in a scenario, with where it lives and when it shows: what the review panel and the script
-audits read. It ends with the item x object matrix (tools/lint/item-coverage.mjs): per room, which held item each
+audits read. A Facts section groups, per item, every sentence that names it with a side, a colour or a number (for
+the script audit: contradictions such as a tag's marks on its back in one line and its front in another). It ends with
+the item x object matrix (tools/lint/item-coverage.mjs): per room, which held item each
 thing answers with a line of its own (Y) and which get only the generic fallback (.).
 
     python3 tools/playthrough/script_dump.py <scenario-id> <out.md>
 """
-import collections, json, os, subprocess, sys
+import collections, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _scn
 
@@ -34,10 +36,16 @@ def main(argv):
             t = e.get('type')
             if t == 'message': rows.append(('line', where + (' [voiced]' if e.get('voice') else ''), c, e['text']))
             elif t == 'random_message':
-                for m in e.get('messages', []): rows.append(('line', where + ' [random]', c, m))
-            elif t == 'game_over': rows.append(('win' if e.get('result') == 'win' else 'death', where + (' [voiced]' if e.get('voice') else ''), c, f"{e.get('title', '')}: {e.get('reason', '')}"))
+                vs = e.get('voices') or []
+                for k, m in enumerate(e.get('messages', [])):
+                    rows.append(('line', where + ' [random]' + (' [voiced]' if k < len(vs) and vs[k] else ''), c, m))
+            elif t == 'game_over':
+                kind = 'win' if e.get('result') == 'win' else 'death'
+                rows.append((kind, where + (' [voiced]' if e.get('voice') else ''), c, f"{e.get('title', '')}: {e.get('reason', '')}"))
+                for part in e.get('epilogue') or []:   # the card's parts, each shown when its conditions hold
+                    rows.append((kind, where + ' [epilogue]' + (' [voiced]' if part.get('voice') else ''), cond(part.get('when')), part.get('text', '')))
             elif t == 'show_dialogue':
-                if e.get('prompt'): rows.append(('line', where + ' [dialogue prompt]', c, e['prompt']))
+                if e.get('prompt'): rows.append(('line', where + ' [dialogue prompt]' + (' [voiced]' if e.get('voice') else ''), c, e['prompt']))
                 for ch in e.get('choices', []):
                     cc = cond(ch.get('when'))
                     rows.append(('choice', where, cc, ch.get('label', '')))
@@ -50,6 +58,9 @@ def main(argv):
             elif t == 'sequence':
                 for k, b in enumerate(e.get('beats', []), 1):
                     walk(b.get('effects'), where + f" [beat {k}]", c)
+            else:   # effects that carry others (play_pose, traverse, move_object, start_hiding, delay chains): their lines too
+                for key in ('then', 'else', 'effects', 'chain'):
+                    if isinstance(e.get(key), list): walk(e[key], where + f" [{t} {key}]", c)
 
     for o in s['objects']:
         for it in o.get('interactions', []):
@@ -85,6 +96,10 @@ def main(argv):
         elif isinstance(x, dict):
             for k, v in x.items(): fb(v, p + '.' + k)
     fb(s['setting'].get('fallbacks', {}), 'fallbacks')
+    for pt in s.get('patrols', []):
+        pid = 'patrol ' + pt.get('id', '')
+        if pt.get('warn_message'): rows.append(('line', pid + ' [warning]' + (' [voiced]' if pt.get('warn_voice') else ''), '', pt['warn_message']))
+        walk(pt.get('on_caught'), pid + '.on_caught', '')
     for ev in s.get('events', []): walk(ev.get('effects') or ev.get('then'), 'event ' + ev.get('id', ''), cond(ev.get('trigger', {}).get('conditions') if isinstance(ev.get('trigger'), dict) else None))
 
     kinds = collections.Counter(k for k, *_ in rows)
@@ -100,6 +115,15 @@ def main(argv):
     for k, w, c, t in rows:
         out.append(f"[{k}] {w}{' {' + c + '}' if c else ''}")
         out.append(f"    {t}")
+    fx = facts(s, rows)
+    if fx:
+        out += ['', '## Facts', '',
+                'Every sentence that says where or what colour or how many about the same item (front, back, left, '
+                'right, a colour, a number), side by side: read each group for a contradiction (the tag\'s marks on '
+                'its back in one line and its front in another).', '']
+        for name, sents in fx:
+            out.append(f'### {name}')
+            out += [f'- {t} ({w})' for w, t in sents] + ['']
     cv = item_matrix(os.path.join(_scn.ROOT, 'scenarios', argv[0], 'scenario.json'))
     if cv:
         out += ['', '## Items × objects', '',
@@ -121,6 +145,35 @@ def main(argv):
     print(f"{len(rows)} entries, {len(uniq)} unique -> {argv[1]}")
     if cv:
         print(f"item x object: {cv['covered']} of {cv['pairs']} pairs answer use_item")
+
+FACT_WORDS = re.compile(r"\b(front|back|left|right|top|bottom|upper|lower|inside|outside|red|green|blue|yellow|amber|gold(?:en)?|"
+                        r"silver|black|white|gr[ae]y|purple|violet|orange|pink|brown|one|two|three|four|five|six|seven|"
+                        r"eight|nine|ten|eleven|twelve|dozens?|hundreds?|first|second|third|last|\d+)\b", re.I)
+WORD_STOP = {'line', 'item', 'thing', 'piece', 'bit', 'part', 'kit'}
+
+def facts(s, rows, per_item=14):
+    """The fact sentences per item: [(item name, [(where, sentence)])] for items with two or more distinct sentences
+    that carry a fact word (a side, a colour, a number) in a line about the item: one that names it (its full name,
+    or the last word of it) or its own examine line."""
+    out = []
+    for i in s.get('items', []):
+        name = i.get('name') or i['id']
+        last = name.lower().split()[-1]
+        keys = [name.lower()] + ([last] if len(last) >= 3 and last not in WORD_STOP else [])
+        pat = re.compile(r'\b(' + '|'.join(re.escape(k) for k in keys) + r')s?\b', re.I)
+        seen, got = set(), []
+        for k, w, _, t in rows:
+            if k not in ('line', 'item', 'death', 'win', 'hint'):
+                continue
+            # a line about the item (it names it, or it is the item's own examine line): its fact sentences
+            if not (pat.search(t) or w.startswith(i['id'] + '.') or w == i['id']):
+                continue
+            for sent in re.split(r'(?<=[.!?])\s+', t):
+                if FACT_WORDS.search(sent) and sent not in seen:
+                    seen.add(sent); got.append((w, sent))
+        if len(got) >= 2:
+            out.append((name, got[:per_item]))
+    return out
 
 def item_matrix(path):
     """The item-coverage lint's picture as JSON (None if node is missing)."""

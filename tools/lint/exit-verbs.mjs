@@ -8,8 +8,9 @@ import { reachesView, deep, list } from './util.mjs';
 const VERBS = ['move', 'hand'];   // the verbs that walk through doors (a Talk that ends in a move is a conversation)
 const STORY = new Set(['set_flag', 'add_item', 'remove_item', 'transform_item', 'add_score', 'advance_phase', 'set_checkpoint']);
 const POSE = new Set(['start_hiding', 'play_pose']);
-const NEG = { flag_is: 'flag_not', flag_not: 'flag_is', has_item: 'not_has_item', not_has_item: 'has_item', is_hiding: 'not_hiding', not_hiding: 'is_hiding' };
-const sig = (c) => `${c.flag || c.item || ''}=${c.value ?? 'true'}`;
+const NEG = { flag_is: 'flag_not', flag_not: 'flag_is', has_item: 'not_has_item', not_has_item: 'has_item', is_hiding: 'not_hiding', not_hiding: 'is_hiding',
+  object_visible: 'object_hidden', object_hidden: 'object_visible' };
+const sig = (c) => `${c.flag || c.item || c.object || ''}=${c.value ?? 'true'}`;
 
 /** Does Move on this object always get an answer: an unconditional Move, or Moves whose single conditions cover
  *  every case (a flag and its opposite, every phase of a cycle, every state the object can be in)? */

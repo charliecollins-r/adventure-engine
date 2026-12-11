@@ -1,6 +1,7 @@
 """Tilly's sound effects for the things she does, synthesised (no licence to worry about), each mastered to about
 -18 LUFS with tools/sfx.py:
   audio/sfx/rocker_creak.mp3   Pepper's rockers creaking, back and forth, for the 6 s ride
+  audio/sfx/rocker_nod.mp3     one rock of Pepper's rockers, forth and back, as Tilly says "she rocks" (round 15; made last)
   audio/sfx/clink.mp3          the key snapping onto the magnet at "CLINK!"
   audio/sfx/sparkle.mp3        a little rising sparkle (the key coming up, the chest lid lifting)
   audio/sfx/purr.mp3           Biscuit purring when Tilly scratches her ears
@@ -148,3 +149,8 @@ out(kettle(), 'kettle', lufs=-22)   # heard about -28 at the effects' 0.5: far o
 rng = np.random.default_rng(12)
 for name, f in (('pink', 698.46), ('teal', 987.77)):
     out(boop(f), f'boop_{name}', lufs=-19, short=True)
+
+# Pepper's one rock (round 15): "She nods. Well, she rocks." gets the creak the ride has, once, forth and back; made
+# last, with its own seed, so every effect above keeps its exact noise
+rng = np.random.default_rng(15)
+out(place(1.2, [(0.05, creak(0.5, 190, 140)), (0.62, creak(0.45, 150, 190) * 0.8)]), 'rocker_nod')

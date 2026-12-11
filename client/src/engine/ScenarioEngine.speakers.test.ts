@@ -3,7 +3,7 @@ import { ScenarioEngine } from './ScenarioEngine';
 import type { Scenario } from './types';
 
 /** setting.speakers (a speaker's portrait, by condition), game_over.epilogue, object.visible_with and
- *  character.talk_facing: four schema features that replaced Isolation's build-time passes (Dec 2026). */
+ *  character.talk_facing: four schema features that replaced Blackmarsh's build-time passes (Dec 2026). */
 const obj = (id: string, extra: Record<string, unknown> = {}, then: unknown[] = []) => ({
   id, name: id, description: '', position: { x: 100, y: 100 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' },
   initial_state: 'default', initially_visible: true, interactions: [{ verb: 'hand', when: [], then }], ...extra,
@@ -82,6 +82,34 @@ describe('game_over.epilogue', () => {
     e.interact('end', 'hand');
     expect(e.getGameOverResult()?.text).toBe('I walked out. Abel Tate won. Shoes played on.');
   });
+  it("a shown part's voice is the card's voice when the game_over has none (a take per variant)", () => {
+    const card = (voice?: string) => ({ type: 'game_over', result: 'win', reason: 'I walked out.', ...(voice ? { voice } : {}), epilogue: [
+      { when: [{ type: 'flag_is', flag: 'abel' }], text: 'Abel won.', voice: 'abel.mp3' },
+      { when: [{ type: 'flag_not', flag: 'abel' }], text: 'Preacher won.', voice: 'preacher.mp3' }, { text: 'Shoes played on.' }] });
+    let e = make();
+    e.runEffects([card() as never]);
+    expect(e.getGameOverResult()?.voice).toBe('preacher.mp3');
+    e = make();
+    e.runEffects([{ type: 'set_flag', flag: 'abel', value: 'true' }, card() as never]);
+    expect(e.getGameOverResult()?.voice).toBe('abel.mp3');
+    e = make();
+    e.runEffects([card('whole.mp3') as never]);
+    expect(e.getGameOverResult()?.voice).toBe('whole.mp3');   // the game_over's own voice wins
+  });
+  it('voice_parts: the reason, then each shown part, in turn', () => {
+    const card = { type: 'game_over', result: 'win', reason: 'I walked out.', voice: 'reason.mp3', voice_parts: true, epilogue: [
+      { when: [{ type: 'flag_is', flag: 'abel' }], text: 'Abel won.', voice: 'abel.mp3' },
+      { text: 'Shoes played on.' }, { text: 'The marsh kept quiet.', voice: 'marsh.mp3' }] };
+    let e = make();
+    e.runEffects([card as never]);
+    expect(e.getGameOverResult()).toMatchObject({ voice: 'reason.mp3', voicesAfter: ['marsh.mp3'] });
+    e = make();
+    e.runEffects([{ type: 'set_flag', flag: 'abel', value: 'true' }, card as never]);
+    expect(e.getGameOverResult()).toMatchObject({ voice: 'reason.mp3', voicesAfter: ['abel.mp3', 'marsh.mp3'] });
+    e = make();
+    e.runEffects([{ ...card, voice: undefined, epilogue: [{ text: 'Shoes played on.' }] } as never]);
+    expect(e.getGameOverResult()?.voice).toBeUndefined();   // no part with a voice: no clip, never another part's
+  });
 });
 
 describe('character.talk_facing', () => {
@@ -95,6 +123,25 @@ describe('character.talk_facing', () => {
     e.setCharacterPosition({ x: 700, y: 600, facing: 'up' });
     say(e, { text: 'A shelf.' });
     expect(e.getCharacterPlacement()?.facing).toBe('down');
+  });
+  it('"camera" turns him from a side his talk set has no frames for, but not from one it has', () => {
+    const sets = (dirs: string[]) => ({ idle: { file: 'i.png', columns: 1, rows: 3, directions: ['down', 'right', 'up'], talk: 'talk' },
+      talk: { file: 't.png', columns: 4, rows: dirs.length, directions: dirs } });
+    let e = make({ talk_facing: 'camera', sprite_sets: sets(['down']) });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+    say(e, { text: 'Another day.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('down');
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'left' });
+    say(e, { text: '"Lights out."', speaker: 'Kroll' });
+    expect(e.getCharacterPlacement()?.facing).toBe('left');
+    e = make({ talk_facing: 'camera', sprite_sets: sets(['down', 'right']) });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'left' });
+    say(e, { text: 'Another day.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('left');
+    e = make({ talk_facing: 'side', sprite_sets: sets(['down']) });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+    say(e, { text: 'Another day.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('right');
   });
   it("leaves him be for someone else's line, a side facing, or with no talk_facing", () => {
     let e = make({ talk_facing: 'side' });

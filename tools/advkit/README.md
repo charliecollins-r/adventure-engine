@@ -2,7 +2,7 @@
 
 A builder's agent writes a scenario's `scripts/build_scenario.py` and its art scripts (`build_backgrounds.py`,
 `build_<hero>.py`, `build_props.py`...) with these instead of copying helpers from another scenario. Everything here
-was lifted from Isolation's and Tilly's build scripts, made general, documented and tested.
+was lifted from Blackmarsh's and Tilly's build scripts, made general, documented and tested.
 
 Needs Python 3.10+, NumPy, SciPy and Pillow (`floors` also needs OpenCV; `voice`, `sfx` and `chiptune` need ffmpeg).
 
@@ -21,8 +21,8 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 
 | Module | What it is |
 | --- | --- |
-| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; `sprite_file` (a sprite block whose frame size is read from the picture); the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a day loop (`DayLoop`, `day_loop`) |
-| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`); a stand-in hero drawn by code (`standin_hero(height=240, out_dir=, columns=6)`: idle, walk on the standard cycle, talk, plus a sidecar) |
+| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; `sprite_file` (a sprite block whose frame size is read from the picture); `sheet` (a sprite block, and with `at=True` the position, from the sheet's sidecar); the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score` (and `max_bonus` for `SCORE(..., bonus=True)`), `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a password's state from a route replayed in the engine (`password_from_route`); a day loop (`DayLoop`, `day_loop`) |
+| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); sheets saved with their sidecar (`save_sheet(cells, out, frame_rate=, scale=, anchor=)`: the PNG plus `<name>.json`, which `scenario.sheet()` reads); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`); a stand-in hero drawn by code (`standin_hero(height=240, out_dir=, columns=6)`: idle, walk on the standard cycle, talk, plus a sidecar) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness; `same_grid(raw, reference_raw, tol=0.03)` -> `(ok, period, ref_period)`, the install gate (a picture painted at another pixel size gets a re-prompt, never a grid override) |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
 | `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards; in a pixel-art game every picture prompt ends with the grid ("<W> x <H> game pixels, each a clean square block; match the attached room's pixel size exactly"). `coverage(scenario, runbook)` / `--coverage scripts/runbook.json [scenario.json] [--strict]`: every item icon, `play_pose` sprite, speaker with silent lines and room painting still on a stand-in (a path with "standin" or "placeholder") or missing that no step owns (by its text, a voice step's `speaker`, or a step's `covers`: `item:<id>`, `pose:<object>`, `voice:<speaker>`, `painting:<view>`); an `unvoiced` step with `speaker` gathers only that character's lines (`"hero"`: lines with none), and one with no line left drops out |
@@ -51,8 +51,8 @@ returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra sch
 | `ADD(item)` `REM(item)` | `HAS(item)` `NHAS(item)` | `item(id, name, desc, look, icon=, icon_file=)` |
 | `SHOW(obj)` `HIDE(obj)` | `INV(view)` view_is, `NOT_IN(view)` | `combo(a, b, result, message, consumes=True, then=)` |
 | `VIEW(view, at=(x, y))` | `ANY(*c)` `ALL(*c)` | `H(text, when=, nudge=, voice=, nudge_voice=)` hint (voices may reuse a clip whose words match) |
-| `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)`; `sprite_file(path, columns, rows, fps, scale, root=, **kw)` reads fw, fh from the PNG |
-| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=, say=, words=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=)` |
+| `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)`; `sprite_file(path, columns, rows, fps, scale, root=, **kw)` reads fw, fh from the PNG; `sheet(path, root=, at=False, **kw)` reads everything from its sidecar |
+| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=, say=, words=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=, instead_of=, sound=)` |
 | `DIE(title, reason)` `WIN(title, reason)` `SOUND(key)` `ANIM(obj, anim)` | | `START_HIDING` `STOP_HIDING` |
 | `U(item, then, when=)` use_item shorthand | | `prop(id, name, x, y, sprite, visible=)` a sprite-only scenery object |
 | `BEAT(*effects, after_voice=, wait=, at_voice=)` a `sequence` beat | | `depth_at(area, y, x=)` the floor's `depth_scale` at a spot (walk_area, view, or (scenario, view_id)) |
@@ -76,7 +76,9 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
 - `play_pose("tilly_ride", 6.2, also=["pepper_gone"], then=[...])` is the `play_pose` effect: a hidden
   `pass_through` pose sprite in the player's place for 6.2 s, then it is put away, he is back and `then` runs.
   `steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]` plays poses in turn;
-  `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot). Prefer it for new work.
+  `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot); `instead_of=["biscuit_loaf"]`
+  hides what the pose stands in for and brings it back after; a step `(obj, seconds, sound)` (or `sound=`) plays a
+  sound as it shows. Prefer it for new work; a sound on a looping sheet's frame is the sprite's `frame_sounds`.
 - `CH(label, then, say=clip)` is a choice the hero says aloud: a `SEQ` whose first beat is his line (the label without
   quotes, or `words=` for an action label like "[Just nod]") with the choice's state effects, and whose second beat
   (`after_voice`) holds the answer, sounds and staging. `words=` without `say=` is a line not recorded yet. Without
@@ -87,15 +89,76 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
 - `depth_at((scenario, "attic"), y)` gives a pose sheet the same size the engine draws the hero at, so a
   `play_pose` sprite fits his spot without a hand-tuned scale.
 - `pose("gus_kneel", 3.2, after=[...])` is the older recipe (start_hiding, show_object, delay_then): the same on
-  screen, kept because Isolation's generator uses it.
+  screen, kept because Blackmarsh's generator uses it. `one_hero=True` names the pose sprite as the hiding pose
+  (`start_hiding.object`), so the engine puts away a pose shown before it (lying on the bunk, then kneeling at the
+  bowl) and the hero is never on screen twice; `hero_pose(obj)` is the same start for a pose held by hand (its own
+  `stop_hiding` later). `bare_poses(scenario, "gus_")` lists the hero's poses still shown after a bare `start_hiding`:
+  assert it is empty in the generator (Blackmarsh does), instead of patching the built file.
+
+### Lying down, walk-outs, copied answers and fallbacks
+
+**`lie_down(pose_id=None, steps=(), then=(), at=None)`** → a `start_hiding` effect with its way in (SCENARIO_SCHEMA →
+Getting into and out of a hiding pose): he hides at once, each step shows in his place in turn, then the hiding pose
+`pose_id`, then `then` runs, only if he is still lying there. `at` is where he stands when he gets up ((x, y),
+(x, y, facing) or a dict). Use it instead of `start_hiding` + `delay_then` + `IF(is_hiding)` timed by hand: change a
+step's seconds and `then` stays in step (`steps_seconds(effect)` reads the total if you need it).
+
+```python
+lie_down("gus_lie_back", [("gus_sit_edge", 0.6, "bunk_creak"), ("gus_bunk_swing", 0.4)], then=[SF("eyes_shut")], at=(300, 610, "down"))
+# → {"type": "start_hiding", "object": "gus_lie_back", "at": {"x": 300, "y": 610, "facing": "down"},
+#    "steps": [{"object": "gus_sit_edge", "seconds": 0.6, "sound": "bunk_creak"}, {"object": "gus_bunk_swing", "seconds": 0.4}],
+#    "then": [{"type": "set_flag", "flag": "eyes_shut", "value": "true"}]}
+```
+
+**A walk-out: `TRAVERSE(path, seconds=None, sprite_set=None, from_here=True, facing=, then=)`** → a `traverse` with
+`from_here: true` (keywords pass through). He walks from wherever he stands to
+the path's last point by the floor's own shortest path, at his walk pace, the walk frames stopping as he arrives; if he
+is already there (under 4 units) there is no walk, he turns to `facing` and `then` runs at once. The room change goes in
+`then`, so it waits for him to reach the door. Keep its arrival spot (the `set_view` `at` in `then`) clear of every
+person and prop in the next room: the validator's stand-spot lint checks every arrival.
+
+```python
+AT_DOOR = (812, 640, "right")
+walk = TRAVERSE([AT_DOOR[:2]], sprite_set="walk", from_here=True, facing=AT_DOOR[2], then=[VIEW("yard", at=(480, 640), sound="door_clunk")])
+# → {"type": "traverse", "path": [[812, 640]], "sprite_set": "walk", "from_here": true, "facing": "right",
+#    "then": [{"type": "set_view", "view": "yard", "at": {"x": 480, "y": 640}, "sound": "door_clunk"}]}
+```
+
+(If he may be lying down, get him up first: Blackmarsh's `walk_out()` wraps it in `IF([{"type": "is_hiding"}], ...)`
+with his get-up steps.)
+
+**`answers_like(own, copied)`** → a list of interactions: the object's `own`, then deep copies of `copied` (another
+thing's interactions), leaving out every copy that the object's own or an earlier copy always beats (first match
+wins). For a person standing at the bars who answers Hand and Talk like the bars: the copies the validator's
+`shadowed` lint would flag never get written.
+
+```python
+obj("shower_kroll", "Kroll", "Kroll, tapping his baton.", 600, 640, 60, 200,
+    answers_like([I("look", M("Kroll, tapping his baton."), [F("knows_debt")])], byid["shower_bars"]["interactions"]),
+    sprite=sheet("sprites/kroll_shower.png", root=SCN))
+```
+
+**`fallback_pools(pools, where="fallbacks")`** → an object's `fallbacks` dict, checked: verb → list of lines (a string
+is one line), verbs `look`, `move`, `hand`, `talk`, `use_item` only (an object has no `empty`, `self` or `combine`);
+`{object}` and `{item}` are filled in, lower case, and a line with `{item}` is used only with an item in hand. `obj(...,
+fallbacks=)` calls it for you. A person who answers any item in his own voice raises the item-coverage lint's count.
+
+```python
+obj("kroll_face", "Kroll", "Kroll at the window.", 720, 180, 60, 70, [...],
+    fallbacks={"use_item": ["Kroll eyes the {item}. \"Put that away before I make it evidence.\""], "hand": "\"Touch me again, Gus.\""})
+# → "fallbacks": {"use_item": ["Kroll eyes the {item}. ..."], "hand": ["\"Touch me again, Gus.\""]}
+```
 
 ### Showcase conventions (Tilly's, shared)
 
 ```python
 SAY = lambda text, clip=None, lock=False: LINE(text, clip, lock)    # a line by clip name: audio/voice/<clip>.mp3
 THEN(SAY("I did it!", "lock_open", lock=True), SS("door", "open"), voices=VOICES)   # the deed once the line is said
-pocket("magnet", "Horseshoe Magnet", "A red magnet.", "gear", SAY("It sticks to metal!"))   # icon_file items/magnet.png
+SEQ(BEAT(hi), after_line(hi, GRANDPA("Warmer!"), voices=VOICES))    # a middle beat: after the line before it (its take, else its reading time)
+pocket("magnet", "Horseshoe Magnet", "It sticks to anything iron. Even Grandpa's spoons.", "gear", SAY("It sticks to metal!"))   # icon_file items/magnet.png
+fill_made_stats(scenario, {"VOICED_LABEL": "lines voiced"})         # the About numbers counted: DEATHS, VOICED, LINES, MAX_SCORE, PAINTINGS placeholders (card_counts, deaths)
 check_score(scenario); check_views(scenario)                        # max_score == the points; every object in a view
+setting["passwords"] = [password_from_route(scenario, ROUTE, "key", "Got the key!", "PEPPER", reveal_when=[F("key_caught")])]   # its state from the route
 check_painted_keypad(design_prompt("design.md", "### 1."), lock)    # the room's prompt paints the keypad as built
 check_painted_hotspots(["lantern", ("toy chest", "chest"), "round window"], scenario, "attic")   # every painted thing has a hotspot
 ```
@@ -109,7 +172,7 @@ object in the view whose id or name equals it or holds it as whole words: a pain
 
 ### A day loop: `DayLoop`
 
-A game that runs on days (Isolation's morning, evening and night, yard days and shower days) declared once:
+A game that runs on days (Blackmarsh's morning, evening and night, yard days and shower days) declared once:
 
 ```python
 day = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"),
@@ -134,7 +197,7 @@ and nothing else writes the two flags.
 The pieces a generator wires, each tested: `bunk(verb="hand", lines={slot: effects}, stage=fn)` gives the
 clock-moving interactions, one per slot (the last sleeps; `stage` wraps the move: lie down, fade to black);
 `gates({room: (slot, day)})` gives each room's conditions; `status_entries(slots, extra=, tomorrow=, fallback=)` gives
-one block of status-chip entries in an order you can splice between your own (Isolation puts its chow entries between
+one block of status-chip entries in an order you can splice between your own (Blackmarsh puts its chow entries between
 the morning and the evening ones); `wake_order=("time", "daily", "rotate")` orders the wake's first effects. Or all
 in one call:
 
@@ -145,7 +208,7 @@ day = day_loop(schedule=("yard", "showers"), daily={"went_out": "false"},
 # day["loop"], day["flags"], day["bunk"], day["gates"]["yard"], day["hud"]
 ```
 
-Isolation declares its loop this way (`DAY` in `scripts/build_scenario.py`: the conditions, `WAKE`, `TO_EVENING`,
+Blackmarsh declares its loop this way (`DAY` in `scripts/build_scenario.py`: the conditions, `WAKE`, `TO_EVENING`,
 `LIGHTS_OUT`, the initial flags and the status chip's day plan), with a byte-identical `scenario.json`. Its bunk stays
 its own (a dialogue with a choice, the forced shower day, the dummy), so it uses `when()`, `to()` and `sleep()` rather
 than `bunk()`.
@@ -210,7 +273,7 @@ fg = S.split_touching(fg, count=4)                # four figures whose hands tou
 **4. Scale to the game.** *Painterly sprites:* average colour over the figure's own pixels (never the blue screen,
 which darkens thin or dithered art): `fs = S.scale_to(fs, 96)` (median height to 96 px; `measure="w"`/`"max"`), or
 `S.shrink(f, k)`. *Pixel-art games:* never average. A "VGA pixel art" picture is already drawn on a grid of big
-pixels; read it on that grid, one value per cell (`advkit.pixgrid`, below). Averaging is what made Isolation's first
+pixels; read it on that grid, one value per cell (`advkit.pixgrid`, below). Averaging is what made Blackmarsh's first
 version blurry.
 
 **5. Line them up.**
@@ -275,7 +338,7 @@ spr, (x, y) = S.idle_sheet(glow, "sprites/chase_glow.png", (276, 150), room_size
 `idle_sheet` saves the row and returns the object `sprite` block (scale = 960 / painting width) and its position
 (the box's bottom-centre, 960x720); give the object `prop(id, name, x, y, spr)`. `idle_loop(kind, ...)` calls any of
 them by name (`IDLE_KINDS`: pulse, flicker, drip, motes/dust, orbit/moth, steam/smoke, glow,
-passing_shadow/footsteps_past). Isolation's `scripts/build_idle_life.py` makes all six of its loops this way.
+passing_shadow/footsteps_past). Blackmarsh's `scripts/build_idle_life.py` makes all six of its loops this way.
 
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
 `build_scenario.py`.
@@ -283,7 +346,7 @@ passing_shadow/footsteps_past). Isolation's `scripts/build_idle_life.py` makes a
 ## Pixel-art games: `advkit.pixgrid`
 
 The method for every picture in a `setting.pixel_art` game (ART_GUIDE → Pixel-Art Games). Gemini draws "VGA pixel
-art" on a grid of big pixels (about 2.87 raw pixels a cell for Isolation's rooms, about 5.3 for its people sheets)
+art" on a grid of big pixels (about 2.87 raw pixels a cell for Blackmarsh's rooms, about 5.3 for its people sheets)
 with soft edges between cells. Find the grid, read each cell at its centre, and draw the result with whole-number
 pixels. Never average, never resample by a fraction, never cut the palette.
 
@@ -306,7 +369,7 @@ frame = P.cells(sheet[y0:y1, x0:x1], P.grid_of(sheet[..., :3]), off=(y0, x0))  #
   and sheet is drawn in whole, flat game pixels (`P.flat_share`) with no soft edges, and exits 1 if not. Headless
   screenshots hide GPU blur, so this, not a screenshot, is the proof.
 
-Isolation's `scripts/pixgrid.py` is the original; the functions have the same names and signatures.
+Blackmarsh's `scripts/pixgrid.py` is the original; the functions have the same names and signatures.
 
 ## Floors: `advkit.floors`
 
@@ -347,7 +410,7 @@ view["walk_area"] = floors.walk_area_from_mask(m, inset=(40, 14))   # floor + `b
   that is off it; then look once at the ghosts picture. `--floors floors.json` checks a sidecar floor before the
   generator reads it. In Python: `check_floor(floor, mask, inset=10)` returns the bad points.
 
-The worked example is `scenarios/isolation/scripts/build_floors.py`: every room's seeds and excludes, masks into
+The worked example is `scenarios/blackmarsh/scripts/build_floors.py`: every room's seeds and excludes, masks into
 `backgrounds/floor_masks/`, floors into `scripts/floors.json` (the generator reads it), `--check` for drift and
 stand points, `--compare` against the floors in scenario.json.
 
@@ -392,16 +455,24 @@ then = voice.talk(M("Psst. Pipe's open.", voice="audio/voice/p1.mp3"),
 voice.queue_lines(scenario)        # or: every effect list in the scenario that says two or more voiced lines
 ```
 
+A generator that writes each exchange as one plain list (Blackmarsh) runs `voice.chain_all(scenario, gap=0.5)` once
+every line has its voice: `chain()` per list, with a conditional line counted as a line, a `beat()` silence (and its
+sound) before a lone line too, a pose's ending `delay_then` always held to the last line, and an AssertionError on a
+branch with two voiced lines or a deed that would turn a later line; `voice.unmarked(scenario)` lists `beat()` marks
+left on unvoiced lines. New generators call `talk()` where they write the lines.
+
 `talk()` returns one `sequence` effect: each voiced line is a beat that waits for the clip before it (`after_voice`,
 plus `gap=0.4` s), unvoiced lines and sounds ride with the line before them, all state changes run in the first beat
 (so walking out mid-talk, `in_view`, drops only words), and every line but the last locks input. It replaces the
-hand-rolled chain (token flag, words/deeds split, clip lengths from ffprobe) Isolation's generator carries. For staging
+hand-rolled chain (token flag, words/deeds split, clip lengths from ffprobe) Blackmarsh's generator carries. For staging
 that must last as long as a line (a pose held while she speaks), `voice.seconds(clip, root)` reads a clip's length
 and `voice.say_seconds(text, voices)` falls back to the engine's reading time for unrecorded lines.
 
 **4. Check.** `python3 tools/advkit/voice.py --report scenario.json` (or `voice.report(scenario, voices)`) prints how
 many lines are voiced, which were reworded since recording, which could be attached and which clips nothing uses;
-put it in the scenario's `make.py check`. **Freeze the words before recording:** record after the script audit and the
+put it in the scenario's `make.py check`. `--payoff` (or `voice.payoff(scenario)`) lists the unvoiced lines said as
+the player scores, dies, wins or opens a phase: the batch to record first. `talk()` refuses a conditional line whose
+condition a deed at or after it changes (the deed runs as the talk starts and would turn the line to its other branch). **Freeze the words before recording:** record after the script audit and the
 first panel round, payoffs first (opening, combination, solve, win), the rest in one batch.
 
 ## Sound and music

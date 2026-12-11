@@ -5,7 +5,7 @@
 // Usage: node intro.cjs [screenshot-dir]   (dev server on :5173)
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
-const PLAY = 'http://localhost:5173/?play=the-harvest';
+const PLAY = require('./lib.cjs').BASE + '/?play=the-harvest';
 let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); }; const ok = (m) => console.log('ok   ' + m);
 const check = (c, m) => (c ? ok(m) : fail(m));
 const VERBS = ['look', 'move', 'hand', 'talk'];

@@ -22,19 +22,26 @@ act1_morgue = {
     "id": "act1_morgue",
     "name": "Morgue",
     "objects": [
+        "idle_morgue_tube_left",
+        "idle_morgue_tube_right",
         "morgue_drawers",
         "autopsy_slab",
         "recycling_vats",
         "morgue_chemical_cabinet",
         "morgue_drain_channel",
         "human_body",
+        "okafor_eyes_closed",
         "morgue_carcass_hook",
+        "pilot_hook_step",
+        "pilot_hook_grip",
+        "pilot_hook_reach",
+        "pilot_hook_holding",
         "nav_act1_morgue_to_act1_feeding_station",
         "alarm_hunter_morgue",
     ],
     "background_key": "act1_morgue",
     "background_file": "backgrounds/act1_morgue.webp",
-    "sprite_filter": "brightness(0.82) saturate(0.8)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
+    "sprite_filter": "brightness(0.82) saturate(0.7)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF); saturate 0.7: at 0.8 he read warm in the cool room (sprite-light lint)
     # the painted rail stands in front of the carcass hook's ring: the painting's own rail pixels are drawn again over
     # anything hung behind it (outline traced from the rail's warm pixels around the ring; the hero never goes behind)
     "foreground": [{
@@ -44,10 +51,10 @@ act1_morgue = {
         "baseline": 300,
     }],
     "hints": [
-        H("A grim place where the crew dispose of failed specimens. Search it: there may be something useful.",
+        H("Nobody searches a morgue, so there may be something useful left in this one.",
           nudge="Nobody wants to search a morgue. Which is why there might be something left in it.", nudge_voice=VO("mo_nudge_search")),
-        H("You've found what's useful here.", when=[ANY(F("carcass_hook_taken"), F("gap_crossed"))]),
-        H("A barbed carcass hook hangs on the rail over the drawers. It's made to catch and hold: handy where there's a gap to cross.", when=[NF("carcass_hook_taken"), NF("gap_crossed")],
+        H("I've found what's useful here.", when=[ANY(F("carcass_hook_taken"), F("gap_crossed"))]),
+        H("The barbed carcass hook on the rail over the drawers is made to catch and hold, handy for a gap.", when=[NF("carcass_hook_taken"), NF("gap_crossed")],
           nudge="Things here hang from that rail on something that bites. Something that bites would catch a railing.", nudge_voice=VO("mo_nudge_bites")),
     ],
     "character": {"x": 726, "y": 604, "facing": "right", "sprite_set": "idle"},
@@ -55,6 +62,13 @@ act1_morgue = {
     "ambient_audio": "audio/ambient_morgue.mp3",
     "walk_area": FLOOR("act1_morgue"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(MORGUE_LIGHTS, alarm=False),
+    # a cold mist curling up off the drainage channel, and the vats' warm breath above them (behind him)
+    "particles": [
+        {"kind": "drift", "region": [[478, 560], [584, 560], [596, 720], [466, 720]], "count": 8, "angle": -90,
+         "spread": 20, "speed": 6, "sway": 6, "size": [3, 6], "period": [6, 10], "color": [170, 235, 205], "opacity": 0.13},
+        {"kind": "drift", "region": [[532, 120], [742, 120], [742, 250], [532, 250]], "count": 7, "angle": -90,
+         "spread": 25, "speed": 5, "sway": 5, "size": [3, 5], "period": [7, 12], "color": [190, 240, 215], "opacity": 0.11},
+    ],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
@@ -66,15 +80,15 @@ morgue_drawers = obj("morgue_drawers", "Specimen Drawers",
         I("look", M("Drawers floor to ceiling, each big enough for a body. Most are sealed and frosted. One hangs open, and I'm trying not to look at who's in it.", voice=VO("mo_drawers_look"))),
         I("hand", M("The sealed ones are cold. Through one frosted window, something scaled and grey-green, built much like me. Different species. Same drawer.")),
         I("talk", M("\"How many have they processed?\" The drawers just go on and on.")),
-        I("move", M("Drawers are for opening, not carrying off. Even on an alien ship, I'm fairly sure of that.")),
-        I("use_item", M("I scrape the frost off one window with the shard. Scales, grey-green, eyes shut. I wish I hadn't."), item="pod_glass_shard"),
+        I("move", M("The drawers are part of the wall, every one of them full or waiting.")),
+        I("use_item", M("I tilt the shard to catch the light through one frosted window: scales, grey-green, eyes shut. I wish I hadn't looked."), item="pod_glass_shard"),
     ])
 
 autopsy_slab = obj("autopsy_slab", "Autopsy Slab",
     "A central examination slab with drainage channels and overhead lights.",
     475, 336, 187, 118, color="#3a3a3a", label="Slab",
     interactions=[
-        I("look", M("A dissection slab, draining to the recycling vats, its lights aimed at a torso that isn't there. Freshly cleaned. Whoever runs this place is tidy.")),
+        I("look", M("A dissection slab, draining to the recycling vats, its lights aimed at a torso that isn't there. Freshly hosed down, the drain still wet. They clean up after every one.")),
         I("hand", M("A thin film coats the slab. I wipe my fingers on my suit and think about something else.")),
         I("talk", M("\"I don't want to know what happened here.\" The drainage grooves tell me anyway.")),
         I("move", M("The slab is cabled to the floor. I'm not getting any closer than I have to.")),
@@ -88,20 +102,19 @@ recycling_vats = obj("recycling_vats", "Recycling Vats",
         I("look", M("Three vats of bubbling green. Failed specimens become hull, gardens and instruments. Nothing is wasted, and nobody leaves.")),
         I("hand", M("The heat off the rim warns me away. I listen to it.")),
         I("talk", M("The vats gurgle, almost like a stomach. They really don't waste anything.")),
-        I("move", M("I consider shoving a vat. Then I consider what's in it. I leave it exactly where it is.")),
-        I("use_item", M("I'm not bottling that. Whatever it was, it should be allowed to rest."), item="empty_sample_jar"),
+        I("move", M("Each vat is sunk into the floor to its rim. No lip to grip, and I don't want one.")),
+        I("use_item", M("I'm not bottling what's left of somebody. They've been in enough jars."), item="empty_sample_jar"),
     ])
 
 morgue_chemical_cabinet = obj("morgue_chemical_cabinet", "Chemical Storage Cabinet",
     "A wall cabinet with bio-organic seals and alien hazard symbols.",
     482, 182, 38, 150, walk_to=(500, 613, "right"), state="sealed", color="#2a3a2a", label="Cabinet",
     interactions=[
-        I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Whatever's inside bites.")),
-        I("hand", M("The seals are made for broad Choir appendages, not fingers. I'd need something sharp and thin to pry them open."), when=[ST("morgue_chemical_cabinet", "sealed")]),
-        I("look", M("The cabinet is open. Color-coded racks of bio-capsules, and I don't know Choir chemistry well enough to touch any of them."), when=[ST("morgue_chemical_cabinet", "open")]),
-        I("talk", M("\"Pretty please?\" The cabinet stays shut. Choir security is tactile, not polite.")),
+        I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Some warnings don't need a translator.")),
+        I("hand", M("Bio-locks, shaped for broad Choir hands, not fingers. The cabinet can keep its secrets.")),
+        I("talk", M("I keep my voice down. Choir locks answer to hands, not words.")),
         I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
-        I("use_item", M("I work the tip into the bio-lock. It clenches shut around the scalpel and I yank it back. Whatever's in there can stay in there."), item="surgical_probe"),
+        I("use_item", M("I work the tip into the bio-lock. It clenches around the scalpel like a fist, and I only just get the blade back."), item="surgical_probe"),
     ], look_range=120)
 
 morgue_drain_channel = obj("morgue_drain_channel", "Drainage Channel",
@@ -109,7 +122,7 @@ morgue_drain_channel = obj("morgue_drain_channel", "Drainage Channel",
     428, 548, 134, 167, color="#1a2a1a", label="Drain",
     interactions=[
         I("look", M("A green channel of runoff flows back into the ship's recycling. Small things glint in the murk. I decide they're pebbles.")),
-        I("hand", M("Warm, thick, and the hard thing I find is a bit of bone. I drop it back. Nothing useful here.")),
+        I("hand", M("Warm, thick, and the hard thing I find is a bit of bone. I drop it back and wipe my hand on my leg.")),
         I("talk", M("The channel gurgles as it drains. It sounds uncomfortably like digestion.")),
         I("use_item", M("It's mostly runoff from the vats. I'll find something cleaner to bottle."), item="empty_sample_jar"),
     ], look_range=160)
@@ -132,6 +145,7 @@ human_body = obj("human_body", "Open Drawer",
             M("A human, like me. I close his eyes. Cold but not stiff: not dead long. I wasn't the first to wake up, and the first didn't make it.", voice=VO("mo_body_hand")),
             SOUND("discovery"),
             SF("body_seen"),
+            SF("okafor_eyes_closed"),
             SCORE("body_seen", 1),
         ], when=[NF("body_seen")]),
         I("hand", [
@@ -140,39 +154,72 @@ human_body = obj("human_body", "Open Drawer",
             SF("ring_taken"),
             SCORE("ring_taken", 2),
         ], when=[F("body_seen"), NF("ring_taken")]),
+        # a player who looked first (his eyes open in that line) and took the ring hasn't closed them yet
+        I("hand", [M("I close his eyes. It's the least I can do, and right now the most."), SF("okafor_eyes_closed")],
+          when=[NF("okafor_eyes_closed")]),
         I("hand", M("I've closed his eyes. All that's left to do for him is get out and tell someone."), when=[F("body_seen")]),
         I("talk", M("\"I'll tell someone you were here.\" It's the one promise on this ship I can keep.")),
     ], look_range=175)
 
+# his eyes shut once the pilot has closed them: the owner's edit cut to the eyes (build_okafor_eyes.py), drawn over
+# the painting in its own pixels; no hotspot of its own (the drawer under it answers)
+okafor_eyes_closed = prop("okafor_eyes_closed", "Okafor's Closed Eyes", 302.1, 539.1,
+    sprite_file("sprites/okafor_eyes_closed.png", scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
+    visible_when=[F("okafor_eyes_closed")])
+
 morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     "A barbed bio-metal hook hanging from a rail over the drawers.",
-    373, 237, 33, 60, walk_to=(480, 615, "left"), visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
-    sprite=sprite_file("sprites/carcass_hook.png", scale=0.08, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
+    # drawn at the size it is in his hand (frame 2 of his hook climb): its ring on the rail as before (sprite left
+    # and top kept), 21 x 37 (was 33 x 60, two-thirds of his height)
+    366, 214, 21, 37, walk_to=(466, 612, "left"), visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
+    sprite=sprite_file("sprites/carcass_hook.png", scale=0.05, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
     interactions=[
         I("look", M("A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.", voice=VO("mo_hook_look"))),
         I("hand", [
             M("I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. It's been in better men than me. One of them is right there in the drawer. Sorry, friend.", voice=VO("mo_hook_take")),
-            ADD("carcass_hook"),
-            SF("carcass_hook_taken"),
-            SCORE("carcass_hook_taken", 1),
-            HIDE("morgue_carcass_hook"),
+            # he climbs the drawer fronts to it, works it off the rail, climbs down with it (HOOK_CLIMB below)
+            play_pose(steps=[("pilot_hook_step", 0.5), ("pilot_hook_grip", 0.5), ("pilot_hook_reach", 1.6)], then=[
+                HIDE("morgue_carcass_hook"),
+                play_pose(steps=[("pilot_hook_grip", 0.4), ("pilot_hook_step", 0.4), ("pilot_hook_holding", 1.2)], then=[
+                    ADD("carcass_hook"),
+                    SF("carcass_hook_taken"),
+                    SCORE("carcass_hook_taken", 1),
+                ]),
+            ]),
         ], when=[NF("carcass_hook_taken")]),
         I("talk", M("I eye the hook and its rail. \"Not me,\" I mutter. \"Not today.\"")),
         I("move", M("It's hung fast on its rail. I'd have to work it free by hand.")),
-    ])
+    ], look_range=160)
+
+# The hook climb: the owner's three-frame sheet (scripts/build_pilot_poses.py, his walk sheet's cells and scale), one
+# frame per pose object (sprite.sequence). The rail is three of his heights up the drawer wall, so he climbs it: a boot
+# on the body drawer's back rim, then up the drawer fronts by their handles, hands on the hook's shank at the top
+# (frame 1's hands are 102 units above its feet and 19 left of its middle), then down again and on the floor with it.
+def _hook_pose(id, frame, x, y):
+    return prop(id, "The pilot", x, y, sprite_file("sprites/character_hook_climb.png", columns=3, frame_rate=1,
+                scale=0.35, sequence=[frame], pass_through=True, filter=HOOK_CLIMB_LIGHT), visible=False,
+                desc="The pilot, climbing to the hook.")
+
+# the sheet came warmer than his walk sheet: the room's own filter with less colour, so he reads cool like his walk
+HOOK_CLIMB_LIGHT = "brightness(0.82) saturate(0.5)"
+
+pilot_hook_step = _hook_pose("pilot_hook_step", 0, 404, 505)      # a boot up on the body drawer's back rim
+pilot_hook_grip = _hook_pose("pilot_hook_grip", 0, 394, 405)      # up the drawer fronts, hands on a handle above
+pilot_hook_reach = _hook_pose("pilot_hook_reach", 1, 385, 297)    # stretched up, hands on the hook under the rail
+pilot_hook_holding = _hook_pose("pilot_hook_holding", 2, 466, 612)  # back on the floor where he stood, the hook in hand
 
 nav_act1_morgue_to_act1_feeding_station = obj("nav_act1_morgue_to_act1_feeding_station", "Back to Feeding Station",
     "A passage leading back to the Feeding Station.",
     563, 633, 359, 87, color="rgba(70, 130, 180, 0.25)", label="Back",
     interactions=[
-        I("look", M("Back to the feeding station. I can hear the energy barriers humming.")),
+        I("look", M("Back to the Feeding Station. I can hear the energy barriers humming.")),
         I("move", [
             VIEW("act1_feeding_station", at={"x": 139, "y": 642, "facing": "right"}),
             SF("feeding_station_visited"),
-            M("I head back to the feeding station."),
+            M("I head back to the Feeding Station."),
         ]),
         I("hand", M("The membrane gives under my hand, then draws back to let me through.")),
-        I("talk", M("A mechanical hum from the next chamber. Something's running in there.")),
+        I("talk", M("A mechanical hum from the next chamber: the nutrient pumps, still feeding the cages.")),
     ])
 
 alarm_hunter_morgue = obj("alarm_hunter_morgue", "Hunter Drone",
@@ -181,18 +228,25 @@ alarm_hunter_morgue = obj("alarm_hunter_morgue", "Hunter Drone",
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
     sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
     interactions=[
-        I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
+        I("look", M("It drifts over the slab, reading the dead one by one, looking for the one that's still warm.")),
     ])
 
 VIEWS = [act1_morgue]
 OBJECTS = [
+    IDLE("morgue_tube_left", "Ceiling tube"),
+    IDLE("morgue_tube_right", "Ceiling tube"),
     morgue_drawers,
     autopsy_slab,
     recycling_vats,
     morgue_chemical_cabinet,
     morgue_drain_channel,
     human_body,
+    okafor_eyes_closed,
     morgue_carcass_hook,
+    pilot_hook_step,
+    pilot_hook_grip,
+    pilot_hook_reach,
+    pilot_hook_holding,
     nav_act1_morgue_to_act1_feeding_station,
     alarm_hunter_morgue,
 ]

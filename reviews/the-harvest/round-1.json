@@ -232,7 +232,7 @@
       "improvements": [
         {
           "title": "One rebuild command and one source of truth for scenario.json",
-          "detail": "scenarios/the-harvest/scenario.json (2.36 MB) is part hand-edited and part patched in place by 12 scripts (build_intro_v2, build_vent_maze_v6, apply_voice_pass, wire_death_sounds, wire_footsteps, build_override_glow, build_hook_on_rail, draw_rigged_line and others). Their order matters: the maze build undoes the voice pass, the death sounds and the footsteps, and the only record of that is a list of comments in CLAUDE.md. Fix: add scripts/make.py like Isolation's (all / art / audio / scenario / check / prove), plus an idempotence check (run it twice; the second run must change nothing), plus scripts/README.md listing what each script reads and writes. Move the 7 retired scripts into scripts/retired/: build_vent_maze.py, the v3/v4/v5 maze design and map scripts, and compose_security_closeup.py.",
+          "detail": "scenarios/the-harvest/scenario.json (2.36 MB) is part hand-edited and part patched in place by 12 scripts (build_intro_v2, build_vent_maze_v6, apply_voice_pass, wire_death_sounds, wire_footsteps, build_override_glow, build_hook_on_rail, draw_rigged_line and others). Their order matters: the maze build undoes the voice pass, the death sounds and the footsteps, and the only record of that is a list of comments in CLAUDE.md. Fix: add scripts/make.py like Blackmarsh's (all / art / audio / scenario / check / prove), plus an idempotence check (run it twice; the second run must change nothing), plus scripts/README.md listing what each script reads and writes. Move the 7 retired scripts into scripts/retired/: build_vent_maze.py, the v3/v4/v5 maze design and map scripts, and compose_security_closeup.py.",
           "gain": 0.8,
           "effort": "M",
           "needs_owner": false
@@ -288,7 +288,7 @@
         },
         {
           "title": "Package and smoke-test the flagship like the others",
-          "detail": "Tilly and Isolation have packages checked in a browser by check-package-in-browser.cjs. The Harvest has none, and it is the one most likely to break that path, with 240 views and hundreds of assets. Fix: pack it (with an option to include only the views in scope), report its size, and run the browser check in run-all.cjs.",
+          "detail": "Tilly and Blackmarsh have packages checked in a browser by check-package-in-browser.cjs. The Harvest has none, and it is the one most likely to break that path, with 240 views and hundreds of assets. Fix: pack it (with an option to include only the views in scope), report its size, and run the browser check in run-all.cjs.",
           "gain": 0.3,
           "effort": "S",
           "needs_owner": false

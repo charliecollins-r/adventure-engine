@@ -3,22 +3,25 @@
   "metadata": {
     "id": "the-harvest",
     "title": "The Harvest",
-    "tagline": "Snatched off a spacewalk by a living ship. Wake up, get out, get home. Go in knowing nothing.",
+    "tagline": "A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold.",
     "status": "under_construction",
-    "status_note": "Much of Act 1 is playable; more acts are coming.",
+    "status_note": "Playable to the airlock. The vent maze and the way off the ship are not finished yet.",
     "description": "A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.",
-    "author": "the creator of Adventure Engine",
+    "author": "Adventure Engine",
     "difficulty": "Hard",
     "tags": [
-      "sci-fi",
-      "horror",
-      "alien",
-      "space",
-      "cosmic-horror",
-      "survival"
+      "theme: sci-fi horror",
+      "theme: alien abduction",
+      "feature: playable prologue",
+      "feature: telepathic alien",
+      "feature: patrols",
+      "feature: vent maze",
+      "feature: breath meter",
+      "feature: cutscenes",
+      "style: painterly"
     ],
     "version": "1.0",
-    "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io)",
+    "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io). Music: \"The Hold\", \"Corridors\" and \"Alarm\", composed for this game by its maker with ElevenLabs Music.",
     "patterns_used": [
       "1-gateway-puzzle",
       "2-dependency-chain",
@@ -37,15 +40,19 @@
       "30-decay-clock"
     ],
     "cover": "covers/cover_collage.webp",
+    "cover_video": [
+      "covers/cover_live.webm",
+      "covers/cover_live.mp4"
+    ],
     "menu_audio": "audio/menu/menu_stargazer.mp3",
     "menu_audio_volume": 0.35,
     "showcase": true,
-    "made_by": "the creator of Adventure Engine",
+    "made_by": "an AI agent, with some human love",
     "difficulty_rating": 8,
-    "play_time": "2–4 hours (Act 1)",
+    "play_time": "2–4 hours",
     "rooms": "20 + a vent maze",
     "made_stats_title": "By the numbers",
-    "made_note": "Built by the creator of Adventure Engine to prove the schema out: every feature it uses was written into the schema first, then built, then used here as plain JSON. Act 1 is playable today: a hand-built deck and a generated vent maze. More acts are planned.",
+    "made_note": "A horror adventure in the Sierra mould: 20 screens on and around the ship and a vent maze of 180 more. A person chose the story, made and picked every picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.",
     "made_stats": [
       {
         "n": "20",
@@ -60,11 +67,11 @@
         "label": "paintings"
       },
       {
-        "n": "111",
-        "label": "voiced lines (about 1 in 6)"
+        "n": "188",
+        "label": "of 697 lines voiced"
       },
       {
-        "n": "14",
+        "n": "13",
         "label": "ways to die"
       },
       {
@@ -96,7 +103,18 @@
         "morgue_drawers": "the drawers are in the left wall behind the human body's slab; the floor stops at the slab, so he reaches from its end",
         "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
         "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
-        "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him"
+        "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
+        "morgue_carcass_hook": "the hook hangs three of his heights up the drawer wall, past the floor's end at the slab: he stands at the floor's nearest point and climbs the drawer fronts to it (play_pose steps, the owner's hook-climb sheet)",
+        "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind"
+      },
+      "words_picture": {
+        "human_body": "'I close his eyes' (a voiced line): the painting still shows them open until the owner's repaint of Okafor with his eyes shut is in (an owner ask on the dashboard)"
+      },
+      "locale": "en-GB",
+      "pose_fit": {
+        "pilot_hook_step": "the first step of his climb up the morgue's drawer wall to the hook: a boot up behind the slab's end",
+        "pilot_hook_grip": "half way up the drawer wall to the hook, hands on a drawer front",
+        "pilot_hook_reach": "at the top of his climb, hands on the hook under the rail three of his heights up the wall"
       }
     }
   },
@@ -204,7 +222,7 @@
           },
           {
             "type": "message",
-            "text": "Skipped to the maze (testing only): you carry the Act 1 items, and the Keth-Vari was promised its freedom (its helmet waits at the junction)."
+            "text": "Skipped to the maze (testing only): you carry the items so far, and the Keth-Vari was promised its freedom (its helmet waits at the junction)."
           }
         ]
       },
@@ -354,7 +372,7 @@
           },
           {
             "type": "message",
-            "text": "Skipped to the Gut (testing only): the Act 1 items, the lever pulled, helmet torn off at the Warren ledge, full breath."
+            "text": "Skipped to the Gut (testing only): the items so far, the lever pulled, helmet torn off at the Warren ledge, full breath."
           }
         ]
       },
@@ -1237,7 +1255,8 @@
       "bellows_stop": "audio/vents/bellows_stop.mp3",
       "queen": "audio/vents/queen.mp3",
       "combine": "audio/combine.mp3",
-      "win": "audio/sting_earth.mp3"
+      "win": "audio/sting_earth.mp3",
+      "panel_chirp": "audio/panel_chirp.mp3"
     },
     "wake": {
       "hold_seconds": 0.4,
@@ -1378,11 +1397,11 @@
         }
       ]
     },
-    "music": "audio/music_explore.mp3",
+    "music": "audio/music/corridors.mp3",
     "music_volume": 0.28,
     "max_score": 123,
     "clock": {
-      "show": true,
+      "show": false,
       "hold_for_voice": true,
       "hold_in_closeups": true
     },
@@ -1575,8 +1594,8 @@
             },
             {
               "file": "intro/audio/rumble_deep.mp3",
-              "volume": 1,
-              "delay": 1
+              "volume": 1.0,
+              "delay": 1.0
             },
             {
               "file": "intro/audio/radio_squelch.mp3",
@@ -1691,7 +1710,7 @@
                 "amount": 4,
                 "period": 4
               },
-              "delay": 7,
+              "delay": 7.0,
               "fade": 0.15
             }
           ],
@@ -1958,7 +1977,7 @@
             },
             {
               "file": "intro/audio/rumble_hold.mp3",
-              "volume": 1
+              "volume": 1.0
             },
             {
               "file": "intro/audio/radio_squelch.mp3",
@@ -2135,7 +2154,7 @@
           "sounds": [
             {
               "file": "intro/audio/blast.mp3",
-              "volume": 1
+              "volume": 1.0
             },
             {
               "file": "intro/audio/rumble_hold.mp3",
@@ -2244,7 +2263,7 @@
           "lines": [
             {
               "text": "Outrider, respond. Outrider, come back.",
-              "pause": 1,
+              "pause": 1.0,
               "voice": "intro/audio/v2/c4.mp3",
               "style": "radio",
               "static": 0.55
@@ -2382,7 +2401,7 @@
               "volume": 0.8
             }
           ],
-          "music": null,
+          "music": "audio/music/the_hold.mp3",
           "sprites": [
             {
               "file": "sprites/curator.png",
@@ -2923,7 +2942,7 @@
         "reveal_when": [
           {
             "type": "flag_is",
-            "flag": "security_locks_overridden",
+            "flag": "override_settled",
             "value": "true"
           }
         ]
@@ -3421,10 +3440,67 @@
           }
         ]
       }
+    ],
+    "music_variants": [
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "alarm_hunters_out",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "act1_stasis_hold"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_cataloguer_closeup"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_processing_lab"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_lab_terminal_closeup"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_containment_corridor"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_morgue"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_feeding_station"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_security_hub"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_security_cctv"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_specimen_archive"
+              }
+            ]
+          }
+        ],
+        "music": "audio/music/alarm.mp3"
+      }
     ]
   },
   "character": {
-    "walk_speed": 107,
+    "walk_speed": 118,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -3445,18 +3521,18 @@
               [170.2, 127]
             ],
             [
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125]
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125]
             ]
           ]
         },
@@ -3476,18 +3552,18 @@
             [
               [169.5, 130],
               [171.5, 130],
-              [170, 131],
+              [170.0, 131],
               [171.5, 130]
             ],
             [
               [159.5, 126],
-              [159, 125],
+              [159.0, 125],
               [158.8, 126],
               [158.2, 127]
             ],
             [
-              [158, 125],
-              [159, 126],
+              [158.0, 125],
+              [159.0, 126],
               [158.2, 125],
               [158.2, 125]
             ]
@@ -3495,7 +3571,7 @@
         },
         "columns": 4,
         "rows": 3,
-        "frame_rate": 6.7,
+        "frame_rate": 7.4,
         "directions": [
           "right",
           "down",
@@ -3522,6 +3598,36 @@
         ],
         "anchor": "top"
       },
+      "crouch": {
+        "file": "sprites/character_crouch.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "right"
+        ]
+      },
+      "leap": {
+        "file": "sprites/character_leap.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "right"
+        ],
+        "anchor": "top"
+      },
+      "fall": {
+        "file": "sprites/character_fall.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2.5,
+        "directions": [
+          "right"
+        ],
+        "anchor": "top",
+        "loop": false
+      },
       "talk": {
         "file": "sprites/character_talk.png",
         "anchors": {
@@ -3533,10 +3639,10 @@
               [170.5, 129]
             ],
             [
-              [172, 125],
-              [172, 125],
-              [172, 125],
-              [172, 125]
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125],
+              [172.0, 125]
             ]
           ]
         },
@@ -3669,31 +3775,37 @@
       },
       "hints": [
         {
-          "text": "The archway leads out to the rest of the deck. Hold Tab (or Space) to see everything you can click in a room.",
-          "nudge": "Somewhere on this ship is a way off it. Everything in here is worth a second look."
+          "text": "The archway leads out to the rest of the deck, and holding Tab (or Space) shows me everything I can click.",
+          "nudge": "Somewhere on this ship is a way off it. Everything in here is worth a second look.",
+          "voice": "audio/voice/st_hint_archway.mp3",
+          "nudge_voice": "audio/voice/st_nudge_look.mp3"
         },
         {
-          "text": "The tag hanging by your pod has your identification on it. Hand on it takes it.",
+          "text": "The tag hanging by my pod has my identification on it, and a Hand on it takes it.",
           "when": [
             {
               "type": "not_has_item",
               "item": "specimen_tag"
             }
           ],
-          "nudge": "Something's dangling by my pod. Labelled. Like luggage."
+          "nudge": "Something's dangling by my pod. Labelled. Like luggage.",
+          "voice": "audio/voice/st_hint_tag.mp3",
+          "nudge_voice": "audio/voice/st_nudge_tag.mp3"
         },
         {
-          "text": "Hand on your shattered pod: a shard of its glass makes a rough blade. (Hold Tab to see everything you can click.)",
+          "text": "A Hand on my shattered pod gets me a shard of its glass, a rough blade.",
           "when": [
             {
               "type": "not_has_item",
               "item": "pod_glass_shard"
             }
           ],
-          "nudge": "My pod's in pieces. Pieces can be useful."
+          "nudge": "My pod's in pieces. Pieces can be useful.",
+          "voice": "audio/voice/st_hint_shard.mp3",
+          "nudge_voice": "audio/voice/st_nudge_shard.mp3"
         },
         {
-          "text": "The cataloguer is across a torn gap; jumping it would be suicide. The far railing looks solid: a hook on a long, strong line might catch it.",
+          "text": "Jumping that gap would kill me, but a hook on a long, strong line could catch the far railing.",
           "when": [
             {
               "type": "has_item",
@@ -3705,10 +3817,12 @@
               "value": "true"
             }
           ],
-          "nudge": "Jumping is out. But that railing over there looks like it could take a lot of weight. What could reach it from here?"
+          "nudge": "Jumping is out. But that railing over there looks like it could take a lot of weight. What could reach it from here?",
+          "voice": "audio/voice/st_hint_gap.mp3",
+          "nudge_voice": "audio/voice/st_nudge_gap.mp3"
         },
         {
-          "text": "You have part of a way across: a line won't catch and a hook won't hold. Combine them: select one item in your inventory, then click the other.",
+          "text": "A line won't catch and a hook won't hold on their own, so I select one in my items and click the other to tie them together.",
           "when": [
             {
               "type": "flag_not",
@@ -3733,10 +3847,12 @@
               ]
             }
           ],
-          "nudge": "Half a way across is no way across. What goes with what I've got?"
+          "nudge": "Half a way across is no way across. What goes with what I've got?",
+          "voice": "audio/voice/st_hint_combine.mp3",
+          "nudge_voice": "audio/voice/st_nudge_combine.mp3"
         },
         {
-          "text": "Your grappling line is ready. Select it in your inventory and use it on the gap.",
+          "text": "My grappling line is ready: I select it in my items and use it on the gap.",
           "when": [
             {
               "type": "flag_not",
@@ -3748,10 +3864,12 @@
               "item": "grappling_line"
             }
           ],
-          "nudge": "I made something for exactly this gap."
+          "nudge": "I made something for exactly this gap.",
+          "voice": "audio/voice/st_hint_use_line.mp3",
+          "nudge_voice": "audio/voice/st_nudge_use_line.mp3"
         },
         {
-          "text": "Your line is rigged across the pit. Hand on the line climbs you over to the cataloguer.",
+          "text": "My line is rigged across the pit, and a Hand on it climbs me over to the cataloguer.",
           "when": [
             {
               "type": "flag_is",
@@ -3769,10 +3887,12 @@
               "value": "true"
             }
           ],
-          "nudge": "The line's rigged. Whatever the cataloguer was guarding is waiting."
+          "nudge": "The line's rigged. Whatever the cataloguer was guarding is waiting.",
+          "voice": "audio/voice/st_hint_climb.mp3",
+          "nudge_voice": "audio/voice/st_nudge_climb.mp3"
         },
         {
-          "text": "You're across. Get a closer LOOK at the cataloguer robot and its specimen jars.",
+          "text": "I'm across, so a close Look at the cataloguer and its specimen jars is next.",
           "when": [
             {
               "type": "flag_is",
@@ -3790,10 +3910,12 @@
               "value": "true"
             }
           ],
-          "nudge": "Up close, those jars have little screens. Screens have words on them."
+          "nudge": "Up close, those jars have little screens. Screens have words on them.",
+          "voice": "audio/voice/st_hint_jars.mp3",
+          "nudge_voice": "audio/voice/st_nudge_jars.mp3"
         },
         {
-          "text": "The amber fluid in the drainage channel will matter later, but you need a container: there are sample jars in the Processing Lab.",
+          "text": "The amber fluid in the drainage channel will matter later, and the sample jars in the Processing Lab could carry it.",
           "when": [
             {
               "type": "flag_is",
@@ -3810,10 +3932,12 @@
               "value": "true"
             }
           ],
-          "nudge": "This room's still leaking amber goo, and I've got nothing to carry it in."
+          "nudge": "This room's still leaking amber goo, and I've got nothing to carry it in.",
+          "voice": "audio/voice/st_hint_fluid.mp3",
+          "nudge_voice": "audio/voice/st_nudge_fluid.mp3"
         },
         {
-          "text": "You have a sample jar. Use it on the drainage channel to collect some amber stasis fluid.",
+          "text": "I use my empty sample jar on the drainage channel to collect some amber stasis fluid.",
           "when": [
             {
               "type": "has_item",
@@ -3825,10 +3949,12 @@
               "value": "true"
             }
           ],
-          "nudge": "An empty jar, and a room that's leaking. Hm."
+          "nudge": "An empty jar, and a room that's leaking. Hm.",
+          "voice": "audio/voice/st_hint_jar.mp3",
+          "nudge_voice": "audio/voice/st_nudge_jar.mp3"
         },
         {
-          "text": "You've done everything here: the shard, your tag, the cataloguer's code and a jar of stasis fluid. The archway leads deeper into the ship.",
+          "text": "I have everything this room can give me (the shard, my tag, the code and the stasis fluid), so the archway it is.",
           "when": [
             {
               "type": "has_item",
@@ -3861,7 +3987,7 @@
           ]
         },
         {
-          "text": "The drone is coming! Climb back into your pod (Hand on it) or get out through the archway, now.",
+          "text": "The drone is coming: back into my pod (Hand on it) or out through the archway, now.",
           "when": [
             {
               "type": "patrol_near",
@@ -4016,7 +4142,7 @@
           "near": 1
         }
       },
-      "music": "audio/music_stasis.mp3",
+      "music": "audio/music/the_hold.mp3",
       "walk_area_variants": [
         {
           "when": [
@@ -4185,6 +4311,51 @@
             "flicker": true
           }
         }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [560, 480],
+            [740, 480],
+            [760, 720],
+            [545, 720]
+          ],
+          "count": 7,
+          "angle": -90,
+          "spread": 15,
+          "speed": 5,
+          "sway": 4,
+          "size": [1, 2.5],
+          "period": [7, 12],
+          "color": [
+            150,
+            255,
+            200
+          ],
+          "opacity": 0.28
+        },
+        {
+          "kind": "flash",
+          "region": [
+            [575, 90],
+            [705, 90],
+            [705, 290],
+            [575, 290]
+          ],
+          "anchor": "bright",
+          "threshold": 150,
+          "every": [9, 16],
+          "first": 6,
+          "period": [0.6, 1.0],
+          "size": [26, 40],
+          "color": [
+            120,
+            255,
+            190
+          ],
+          "opacity": 0.14
+        }
       ]
     },
     {
@@ -4201,7 +4372,7 @@
       "back_label": "Stasis Hold",
       "hints": [
         {
-          "text": "Study the three specimens: the tentacled shell, the giant spider and the red orchid. The screens below each tank carry alien text, and together they make four characters in order.",
+          "text": "The little screens under the three tanks, read together, give four characters in order.",
           "when": [
             {
               "type": "flag_not",
@@ -4212,7 +4383,7 @@
           "nudge": "Three tanks, three little screens. The same squiggles keep turning up."
         },
         {
-          "text": "You've memorized the four characters on the specimen displays, in order. The ship's keypads use the same script.",
+          "text": "I've memorized the four characters in order, and the ship's keypads use the same script.",
           "when": [
             {
               "type": "flag_is",
@@ -4223,7 +4394,7 @@
         }
       ],
       "ambient_audio": "audio/ambient_stasis_hold.mp3",
-      "music": "audio/music_stasis.mp3",
+      "music": "audio/music/the_hold.mp3",
       "enter_sound": null
     },
     {
@@ -4240,7 +4411,7 @@
       "back_label": "Processing Lab",
       "hints": [
         {
-          "text": "The keypad wants four alien characters in order. Guessing would take forever: the specimen displays on the cataloguer, across the gap in the Stasis Hold, show them in order.",
+          "text": "The four characters are on the cataloguer's specimen screens, across the gap in the Stasis Hold.",
           "when": [
             {
               "type": "flag_not",
@@ -4252,7 +4423,7 @@
           "nudge_voice": "audio/voice/lt_nudge_symbols.mp3"
         },
         {
-          "text": "You've memorized the four characters on the specimen displays, in order. The ship's keypads use the same script.",
+          "text": "I've memorized the four characters in order, and the ship's keypads use the same script.",
           "when": [
             {
               "type": "all_of",
@@ -4272,7 +4443,7 @@
           ]
         },
         {
-          "text": "You've unlocked the terminal, and it armed the emergency override at the security console.",
+          "text": "The terminal is unlocked, and it armed the emergency override at the security console.",
           "when": [
             {
               "type": "flag_is",
@@ -4283,12 +4454,57 @@
         }
       ],
       "ambient_audio": "audio/ambient_lab.mp3",
-      "enter_sound": null
+      "enter_sound": null,
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.375,
+                "y": 0.705,
+                "radius": 0.075,
+                "color": [
+                  90,
+                  255,
+                  160
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.25,
+                "alpha": 0.4,
+                "phase": 0
+              },
+              {
+                "x": 0.52,
+                "y": 0.565,
+                "radius": 0.035,
+                "color": [
+                  255,
+                  40,
+                  30
+                ],
+                "pulse_speed": 1.6,
+                "pulse_amount": 0.6,
+                "alpha": 0.6,
+                "phase": 0
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "act1_processing_lab",
       "name": "Processing Lab",
       "objects": [
+        "idle_lab_tube",
+        "idle_lab_eye",
         "examination_tables",
         "instrument_rack",
         "sample_jars",
@@ -4307,12 +4523,12 @@
       "sprite_filter": "brightness(0.86) saturate(0.85)",
       "hints": [
         {
-          "text": "A specimen processing lab. The surgical instruments and data screens are worth investigating.",
+          "text": "The surgical instruments and the data screens in this lab are worth a closer Look.",
           "nudge": "A lab. Tools, screens, jars. Somebody's workshop.",
           "nudge_voice": "audio/voice/pl_nudge_lab.mp3"
         },
         {
-          "text": "The instrument rack holds alien surgical tools: take one as a makeshift tool. The sample jars on the shelf might be useful too.",
+          "text": "A tool from the instrument rack would do me, and the sample jars on the shelf might be useful too.",
           "when": [
             {
               "type": "not_has_item",
@@ -4323,7 +4539,7 @@
           "nudge_voice": "audio/voice/pl_nudge_sharp.mp3"
         },
         {
-          "text": "The data screens on the wall lead to a terminal with an alien keypad. It wants four characters in the right order.",
+          "text": "The wall screens lead to a terminal whose keypad wants four characters in the right order.",
           "when": [
             {
               "type": "has_item",
@@ -4339,7 +4555,7 @@
           "nudge_voice": "audio/voice/pl_nudge_code.mp3"
         },
         {
-          "text": "A sample jar on the lower shelf is empty and cracked open. You could collect liquids in it.",
+          "text": "One sample jar on the lower shelf is empty and cracked open, good for carrying a liquid.",
           "when": [
             {
               "type": "not_has_item",
@@ -4359,7 +4575,7 @@
           "nudge_voice": "audio/voice/pl_nudge_jar.mp3"
         },
         {
-          "text": "The restraint straps held creatures far bigger than you, so they'd hold your weight. Your hands can't tear them; the scalpel from the rack can.",
+          "text": "The straps held creatures far bigger than me, so they'd hold my weight, and the scalpel can cut one where my hands can't.",
           "when": [
             {
               "type": "has_item",
@@ -4384,7 +4600,7 @@
           "nudge_voice": "audio/voice/pl_nudge_straps.mp3"
         },
         {
-          "text": "The terminal armed the emergency override at the security console. The Security Hub is off the corridor.",
+          "text": "The terminal armed the emergency override in the Security Hub, across the corridor.",
           "when": [
             {
               "type": "flag_is",
@@ -4401,7 +4617,7 @@
           "nudge_voice": "audio/voice/pl_nudge_woke.mp3"
         },
         {
-          "text": "You've unlocked the lab terminal and opened the deck's locks. Keep exploring.",
+          "text": "The lab terminal is unlocked and the deck's locks are open, so the rest is out there.",
           "when": [
             {
               "type": "flag_is",
@@ -4416,7 +4632,7 @@
           ]
         },
         {
-          "text": "A hunter drone is guarding the terminal. Don't touch anything near it: leave the lab, and it will give up.",
+          "text": "A hunter drone is guarding the terminal, so I touch nothing near it and leave the lab until it gives up.",
           "when": [
             {
               "type": "flag_is",
@@ -4494,7 +4710,7 @@
           [485, 551],
           [493, 540],
           [506, 533],
-          [580, 507]
+          [579, 508]
         ],
         "depth_scale": {
           "far_y": 367,
@@ -4647,12 +4863,59 @@
             "flicker": true
           }
         }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [85, 125],
+            [200, 125],
+            [240, 390],
+            [60, 390]
+          ],
+          "count": 9,
+          "angle": 100,
+          "spread": 30,
+          "speed": 4,
+          "sway": 3,
+          "size": [1, 2],
+          "period": [8, 14],
+          "color": [
+            205,
+            240,
+            255
+          ],
+          "opacity": 0.24
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [815, 130],
+            [895, 130],
+            [930, 380],
+            [790, 380]
+          ],
+          "count": 6,
+          "angle": 100,
+          "spread": 30,
+          "speed": 4,
+          "sway": 3,
+          "size": [1, 2],
+          "period": [8, 14],
+          "color": [
+            205,
+            240,
+            255
+          ],
+          "opacity": 0.2
+        }
       ]
     },
     {
       "id": "act1_containment_corridor",
       "name": "Containment Corridor",
       "objects": [
+        "idle_corridor_tube",
         "corridor_pipes",
         "floor_grating",
         "breach_panel_alarm",
@@ -4673,12 +4936,12 @@
       "sprite_filter": "brightness(0.88) sepia(0.12) saturate(0.9)",
       "hints": [
         {
-          "text": "This corridor joins everything: the lab through the left door, Security on the right, the cages down the far end, and the Stasis Hold behind you.",
+          "text": "This corridor joins everything: the lab on the left, Security on the right, the cages ahead and the Stasis Hold behind me.",
           "nudge": "Doors left, right and ahead. Somebody built this place to be walked.",
           "nudge_voice": "audio/voice/cc_nudge_doors.mp3"
         },
         {
-          "text": "The cataloguer across the gap in the Stasis Hold is guarding something. You'll need a line, and something on the end of it that catches. Search the rooms off this corridor.",
+          "text": "To reach the cataloguer across the gap I need a line with something on the end that catches, and the rooms off this corridor should have both.",
           "when": [
             {
               "type": "flag_not",
@@ -4695,7 +4958,7 @@
           "nudge_voice": "audio/voice/cc_nudge_gap.mp3"
         },
         {
-          "text": "Half a grappling line: the lab's restraint straps make a strong line, and somewhere past the cages, something hangs on a hook.",
+          "text": "For the other half, the lab's restraint straps make a strong line, and past the cages something hangs on a hook.",
           "when": [
             {
               "type": "flag_not",
@@ -4724,7 +4987,7 @@
           "nudge_voice": "audio/voice/cc_nudge_half_line.mp3"
         },
         {
-          "text": "Strap and hook: open your items, pick one, then click the other to tie them together.",
+          "text": "Strap and hook: I open my items, pick one, then click the other to tie them together.",
           "when": [
             {
               "type": "flag_not",
@@ -4744,7 +5007,7 @@
           "nudge_voice": "audio/voice/cc_nudge_strap_hook.mp3"
         },
         {
-          "text": "Your grappling line is ready. Take it back to the gap in the Stasis Hold and use it on the torn railing.",
+          "text": "My grappling line is ready for the torn railing across the gap in the Stasis Hold.",
           "when": [
             {
               "type": "flag_not",
@@ -4760,7 +5023,7 @@
           "nudge_voice": "audio/voice/cc_nudge_line_ready.mp3"
         },
         {
-          "text": "You're across the gap. Climb over and get a good look at the cataloguer's jars, up close.",
+          "text": "I'm across the gap, so a close Look at the cataloguer's jars is next.",
           "when": [
             {
               "type": "flag_is",
@@ -4777,7 +5040,7 @@
           "nudge_voice": "audio/voice/cc_nudge_across.mp3"
         },
         {
-          "text": "Four characters, in order. The lab terminal through the left door wants exactly that.",
+          "text": "Four characters in order is exactly what the lab terminal through the left door wants.",
           "when": [
             {
               "type": "flag_is",
@@ -4799,7 +5062,7 @@
           "nudge_voice": "audio/voice/cc_nudge_four_chars.mp3"
         },
         {
-          "text": "The button in Security is armed. Before you press it, carry the key card and the scalpel. There's no coming back.",
+          "text": "The button in Security is armed, and before I press it I want the key card and the scalpel on me, because there's no coming back.",
           "when": [
             {
               "type": "flag_is",
@@ -4816,7 +5079,7 @@
           "nudge_voice": "audio/voice/cc_nudge_armed.mp3"
         },
         {
-          "text": "The override released the vent grate in the corridor floor. That's the way out.",
+          "text": "The override released the vent grate in the corridor floor, and that's my way out.",
           "when": [
             {
               "type": "flag_is",
@@ -4833,7 +5096,7 @@
           "nudge_voice": "audio/voice/cc_nudge_clank.mp3"
         },
         {
-          "text": "The grate is open and the hunters are out behind the side doors. If the Keth-Vari owed you, look in its cage first. Then go down the vent.",
+          "text": "With the hunters out behind the side doors, I check the Keth-Vari's cage if it owes me, then go down the vent.",
           "when": [
             {
               "type": "flag_is",
@@ -4845,7 +5108,7 @@
           "nudge_voice": "audio/voice/cc_nudge_go_down.mp3"
         },
         {
-          "text": "The drone is coming through here! Duck into a side room, the lab or Security, until it has passed.",
+          "text": "The drone is coming through here: into a side room, the lab or Security, until it passes.",
           "when": [
             {
               "type": "patrol_near",
@@ -4854,7 +5117,7 @@
           ]
         },
         {
-          "text": "After the alarm a drone comes down this corridor every half minute. You'll hear it ticking first: go down the open vent, now.",
+          "text": "Since the alarm a drone ticks down this corridor every half minute, so down the open vent, now.",
           "when": [
             {
               "type": "patrol_near",
@@ -5153,25 +5416,100 @@
             "flicker": true
           }
         }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [190, 70],
+            [300, 70],
+            [320, 260],
+            [170, 260]
+          ],
+          "count": 6,
+          "angle": 100,
+          "spread": 30,
+          "speed": 4,
+          "sway": 3,
+          "size": [1, 2],
+          "period": [8, 14],
+          "color": [
+            255,
+            220,
+            170
+          ],
+          "opacity": 0.22
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [650, 60],
+            [760, 60],
+            [780, 250],
+            [630, 250]
+          ],
+          "count": 5,
+          "angle": 100,
+          "spread": 30,
+          "speed": 4,
+          "sway": 3,
+          "size": [1, 2],
+          "period": [8, 14],
+          "color": [
+            255,
+            220,
+            170
+          ],
+          "opacity": 0.2
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [340, 470],
+            [610, 470],
+            [640, 560],
+            [320, 560]
+          ],
+          "count": 6,
+          "angle": -90,
+          "spread": 15,
+          "speed": 5,
+          "sway": 5,
+          "size": [3, 6],
+          "period": [6, 10],
+          "color": [
+            190,
+            235,
+            200
+          ],
+          "opacity": 0.09
+        }
       ]
     },
     {
       "id": "act1_morgue",
       "name": "Morgue",
       "objects": [
+        "idle_morgue_tube_left",
+        "idle_morgue_tube_right",
         "morgue_drawers",
         "autopsy_slab",
         "recycling_vats",
         "morgue_chemical_cabinet",
         "morgue_drain_channel",
         "human_body",
+        "okafor_eyes_closed",
         "morgue_carcass_hook",
+        "pilot_hook_step",
+        "pilot_hook_grip",
+        "pilot_hook_reach",
+        "pilot_hook_holding",
         "nav_act1_morgue_to_act1_feeding_station",
         "alarm_hunter_morgue"
       ],
       "background_key": "act1_morgue",
       "background_file": "backgrounds/act1_morgue.webp",
-      "sprite_filter": "brightness(0.82) saturate(0.8)",
+      "sprite_filter": "brightness(0.82) saturate(0.7)",
       "foreground": [
         {
           "polygon": [
@@ -5188,7 +5526,7 @@
             [368.4, 178.1],
             [365.6, 177.2],
             [362.8, 177.2],
-            [360, 176.2],
+            [360.0, 176.2],
             [357.2, 176.2],
             [354.4, 176.2]
           ],
@@ -5197,12 +5535,12 @@
       ],
       "hints": [
         {
-          "text": "A grim place where the crew dispose of failed specimens. Search it: there may be something useful.",
+          "text": "Nobody searches a morgue, so there may be something useful left in this one.",
           "nudge": "Nobody wants to search a morgue. Which is why there might be something left in it.",
           "nudge_voice": "audio/voice/mo_nudge_search.mp3"
         },
         {
-          "text": "You've found what's useful here.",
+          "text": "I've found what's useful here.",
           "when": [
             {
               "type": "any_of",
@@ -5222,7 +5560,7 @@
           ]
         },
         {
-          "text": "A barbed carcass hook hangs on the rail over the drawers. It's made to catch and hold: handy where there's a gap to cross.",
+          "text": "The barbed carcass hook on the rail over the drawers is made to catch and hold, handy for a gap.",
           "when": [
             {
               "type": "flag_not",
@@ -5382,12 +5720,59 @@
             ]
           }
         }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [478, 560],
+            [584, 560],
+            [596, 720],
+            [466, 720]
+          ],
+          "count": 8,
+          "angle": -90,
+          "spread": 20,
+          "speed": 6,
+          "sway": 6,
+          "size": [3, 6],
+          "period": [6, 10],
+          "color": [
+            170,
+            235,
+            205
+          ],
+          "opacity": 0.13
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [532, 120],
+            [742, 120],
+            [742, 250],
+            [532, 250]
+          ],
+          "count": 7,
+          "angle": -90,
+          "spread": 25,
+          "speed": 5,
+          "sway": 5,
+          "size": [3, 5],
+          "period": [7, 12],
+          "color": [
+            190,
+            240,
+            215
+          ],
+          "opacity": 0.11
+        }
       ]
     },
     {
       "id": "act1_feeding_station",
       "name": "Feeding Station",
       "objects": [
+        "idle_feeding_tube",
         "nutrient_dispenser",
         "feeding_troughs",
         "energy_barrier_enclosures",
@@ -5403,11 +5788,11 @@
       "sprite_filter": "brightness(0.85) saturate(0.85)",
       "hints": [
         {
-          "text": "The feeding station joins the morgue (left), the specimen archive (right) and the corridor. Explore both.",
+          "text": "The morgue is to the left and the specimen archive to the right, and both are worth exploring.",
           "nudge": "Passages left and right. Something here feeds the prisoners. Something else... doesn't."
         },
         {
-          "text": "The nutrient dispenser still works. The paste isn't appetizing, but it might have other uses.",
+          "text": "The nutrient dispenser still works, and its paste might have uses besides eating.",
           "when": [
             {
               "type": "not_has_item",
@@ -5417,7 +5802,7 @@
           "nudge": "That dispenser's still working. Breakfast, maybe. Maybe not for me."
         },
         {
-          "text": "The morgue is through the left passage, and the specimen archive is to the right. Both may hold items you need.",
+          "text": "The morgue through the left passage and the archive to the right may both hold things I need.",
           "when": [
             {
               "type": "has_item",
@@ -5432,7 +5817,7 @@
           "nudge": "I haven't been through the left passage yet."
         },
         {
-          "text": "Search the morgue and the archive thoroughly. Your way off this deck is down a vent, beyond the ventilation shaft.",
+          "text": "I haven't found a way off this deck yet, so I search the morgue and the archive properly.",
           "when": [
             {
               "type": "has_item",
@@ -5452,7 +5837,7 @@
           "nudge": "I've seen most of this end. Have I looked properly, though?"
         },
         {
-          "text": "The caged creature seems to want something from you. Talk to it again: it may have more to say now.",
+          "text": "The caged creature wants something from me, so I Talk to it again.",
           "when": [
             {
               "type": "flag_is",
@@ -5473,7 +5858,7 @@
           "nudge": "The Keth-Vari keeps watching me. I don't think it's finished talking."
         },
         {
-          "text": "You promised to open its cage. Whatever controls the locks on this deck, the override in Security, will do it.",
+          "text": "I promised to open its cage, and the override in Security opens every lock on this deck.",
           "when": [
             {
               "type": "flag_is",
@@ -5489,7 +5874,7 @@
           "nudge": "I made a promise. Whatever opens the locks on this deck opens that cage."
         },
         {
-          "text": "The cage is open. Look at the scratches on its floor: the creature left them for you.",
+          "text": "The cage is open, and the creature left scratches on its floor for me to Look at.",
           "when": [
             {
               "type": "flag_is",
@@ -5520,7 +5905,7 @@
           "nudge": "The cage is empty. Not quite empty: something's scratched into the floor."
         },
         {
-          "text": "The drone is coming! Step out to the morgue or the archive until it has passed.",
+          "text": "The drone is coming: out to the morgue or the archive until it passes.",
           "when": [
             {
               "type": "patrol_near",
@@ -5803,12 +6188,69 @@
           }
         }
       ],
+      "particles": [
+        {
+          "kind": "sparks",
+          "region": [
+            [212, 200],
+            [282, 200],
+            [282, 300],
+            [212, 300]
+          ],
+          "count": 5,
+          "every": [4, 9],
+          "first": 3,
+          "angle": 60,
+          "spread": 50,
+          "speed": 90,
+          "gravity": 260,
+          "period": [0.3, 0.7],
+          "size": [1, 2],
+          "color": [
+            205,
+            170,
+            255
+          ],
+          "opacity": 0.8,
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [515, 360],
+            [645, 360],
+            [650, 430],
+            [505, 430]
+          ],
+          "count": 6,
+          "angle": -90,
+          "spread": 20,
+          "speed": 5,
+          "sway": 5,
+          "size": [3, 5],
+          "period": [6, 10],
+          "color": [
+            200,
+            225,
+            205
+          ],
+          "opacity": 0.1
+        }
+      ],
       "ambient_audio": "audio/ambient_feeding.mp3"
     },
     {
       "id": "act1_ventilation_shaft",
       "name": "Ventilation Shaft",
       "objects": [
+        "idle_shaft_tube_left",
+        "idle_shaft_tube_right",
         "wall_scratches",
         "vent_old_remains",
         "vent_maintenance_hatch",
@@ -5817,15 +6259,15 @@
       ],
       "background_key": "act1_ventilation_shaft",
       "background_file": "backgrounds/act1_ventilation_shaft.webp",
-      "sprite_filter": "brightness(0.8) sepia(0.2)",
+      "sprite_filter": "brightness(0.65) sepia(0.2)",
       "hints": [
         {
-          "text": "The ventilation shaft branches ahead. Someone escaped this way before you.",
+          "text": "Someone escaped up this shaft before me, and it branches ahead.",
           "nudge": "Someone came through here before me. In a hurry.",
           "nudge_voice": "audio/voice/vs_nudge_before.mp3"
         },
         {
-          "text": "HAND on the scratch marks to copy the map they draw: the way through the ducts, and the skulls that mark the ducts that breathe fire.",
+          "text": "A Hand on the scratch marks copies their map: the way through the ducts, and the skulls on the ducts that breathe fire.",
           "when": [
             {
               "type": "not_has_item",
@@ -5836,7 +6278,7 @@
           "nudge_voice": "audio/voice/vs_nudge_marks.mp3"
         },
         {
-          "text": "LOOK at your map in your inventory. From the junction it's EAST, then the long way round to the north-west. The left tunnel is a dead end.",
+          "text": "A Look at my map in my items: from the junction it's east, then the long way round to the north-west, and the left tunnel is a dead end.",
           "when": [
             {
               "type": "has_item",
@@ -5916,13 +6358,60 @@
           [417, 530]
         ]
       },
-      "music": "audio/music_ducts.mp3",
-      "enter_sound": "crawl"
+      "music": "audio/music/alarm.mp3",
+      "enter_sound": "crawl",
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [330, 150],
+            [1000, 150],
+            [1000, 640],
+            [330, 640]
+          ],
+          "count": 10,
+          "angle": 200,
+          "spread": 30,
+          "speed": 6,
+          "sway": 4,
+          "size": [1, 2.2],
+          "period": [8, 14],
+          "color": [
+            255,
+            150,
+            120
+          ],
+          "opacity": 0.18
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 684,
+            "y": 92,
+            "width": 24,
+            "height": 10
+          },
+          "first": 4,
+          "every": [6, 12],
+          "count": 2,
+          "angle": 95,
+          "spread": 15,
+          "speed": 30,
+          "gravity": 260,
+          "period": [0.7, 1.1],
+          "size": [1.5, 2.5],
+          "color": [
+            255,
+            120,
+            80
+          ],
+          "opacity": 0.8
+        }
+      ]
     },
     {
       "id": "act1_vent_junction",
       "name": "Vent Junction",
-      "background": "vent_junction",
       "background_file": "backgrounds/act1_vent_junction.webp",
       "objects": [
         "junction_markings",
@@ -20295,7 +20784,6 @@
     {
       "id": "act1_vent_gas_chamber",
       "name": "Gas-Filled Passage",
-      "background": "vent_gas",
       "background_file": "backgrounds/maze/maze_gas_chamber.webp",
       "objects": [
         "gas_source",
@@ -20405,7 +20893,6 @@
     {
       "id": "act1_vent_fan_room",
       "name": "The Purge Heart",
-      "background": "vent_fan",
       "background_file": "backgrounds/maze/maze_purge_heart.webp",
       "objects": [
         "vent_fan",
@@ -20513,7 +21000,6 @@
     {
       "id": "act1_vent_collapsed",
       "name": "Collapsed Section",
-      "background": "vent_collapsed",
       "background_file": "backgrounds/act1_vent_collapsed.webp",
       "objects": [
         "collapse_debris",
@@ -20613,7 +21099,6 @@
     {
       "id": "act1_vent_exit",
       "name": "Exit Passage",
-      "background": "vent_exit",
       "background_file": "backgrounds/act1_vent_exit.webp",
       "objects": [
         "exit_viewport",
@@ -20680,6 +21165,8 @@
       "id": "act1_security_hub",
       "name": "Security Hub",
       "objects": [
+        "idle_hub_lamp",
+        "idle_hub_capsule",
         "security_console",
         "hub_screen_right",
         "hub_screen_center",
@@ -20698,12 +21185,12 @@
       "sprite_filter": "brightness(0.85) saturate(0.85)",
       "hints": [
         {
-          "text": "The deck's security station. The console, the big red button and the drawer unit on the wall are worth a closer look.",
+          "text": "The console, the big red button and the drawer on the wall are worth a closer Look.",
           "nudge": "A security office. Somebody watched this whole deck from here.",
           "nudge_voice": "audio/voice/sh_nudge_office.mp3"
         },
         {
-          "text": "The console's feeds show the corridor and the cages live. Watch the drone go by to learn its timing.",
+          "text": "The console's feeds show the corridor and the cages live, so I can watch the drone go by and learn its timing.",
           "when": [
             {
               "type": "flag_is",
@@ -20714,7 +21201,7 @@
           "nudge": "Those screens show the corridor. Handy, if something's out there."
         },
         {
-          "text": "The emergency override is dead. Something else must arm it, maybe the Processing Lab terminal.",
+          "text": "The emergency override is dead until something arms it, maybe the Processing Lab terminal.",
           "when": [
             {
               "type": "flag_not",
@@ -20731,7 +21218,7 @@
           "nudge_voice": "audio/voice/sh_nudge_button.mp3"
         },
         {
-          "text": "The drawer on the wall is jammed, with key cards just out of reach. Lever it with something thin and stiff: the scalpel from the lab, or a shard of your pod's glass.",
+          "text": "The jammed drawer holds key cards just out of reach, so I lever it with something thin and stiff, like the scalpel or a shard of pod glass.",
           "when": [
             {
               "type": "not_has_item",
@@ -20742,7 +21229,7 @@
           "nudge_voice": "audio/voice/sh_nudge_cards.mp3"
         },
         {
-          "text": "You have the key card and the locks are open. The vent in the corridor floor leads on.",
+          "text": "I have the key card and the locks are open, so on to the vent in the corridor floor.",
           "when": [
             {
               "type": "has_item",
@@ -20756,7 +21243,7 @@
           ]
         },
         {
-          "text": "The override is armed. Press the red button.",
+          "text": "The override is armed, so I press the red button.",
           "when": [
             {
               "type": "flag_is",
@@ -20773,7 +21260,7 @@
           "nudge_voice": "audio/voice/sh_nudge_lit.mp3"
         },
         {
-          "text": "Once the alarm goes, you can't come back for things. Doors beyond the ducts will want a key card, and there's one in the drawer here.",
+          "text": "Once the alarm goes I can't come back for things, and doors beyond the ducts will want a key card from this drawer.",
           "when": [
             {
               "type": "flag_not",
@@ -20794,7 +21281,7 @@
           "nudge_voice": "audio/voice/sh_nudge_pack.mp3"
         },
         {
-          "text": "Once the alarm goes, you can't come back for things. Something in the ducts spins very fast; the scalpel from the lab might stop it.",
+          "text": "Once the alarm goes I can't come back for things, and the fan on the console's map will want something thin and strong jammed in it, like a scalpel.",
           "when": [
             {
               "type": "flag_not",
@@ -21090,7 +21577,6 @@
       "name": "Security Feeds",
       "objects": [],
       "background_key": "act1_security_cctv",
-      "background_color": "#020806",
       "back_label": "Step back",
       "enter_sound": null,
       "cctv": {
@@ -21117,11 +21603,11 @@
       },
       "hints": [
         {
-          "text": "Switch cameras with the arrows. Anything that sweeps the corridor and the cages shows up here first.",
+          "text": "The arrows switch cameras, and anything sweeping the corridor or the cages shows up here first.",
           "nudge": "Two cameras. Arrows to switch."
         },
         {
-          "text": "The drone crosses the corridor, then the cages, every 45 seconds by the clock. Note when it passes, then move between sweeps.",
+          "text": "The drone crosses the corridor, then the cages, every 45 seconds, so I move between its sweeps.",
           "when": [
             {
               "type": "flag_is",
@@ -21148,15 +21634,15 @@
       ],
       "background_key": "act1_specimen_archive",
       "background_file": "backgrounds/act1_specimen_archive.webp",
-      "sprite_filter": "brightness(0.82) saturate(0.85)",
+      "sprite_filter": "brightness(0.82) saturate(0.7)",
       "hints": [
         {
-          "text": "The archive holds the Choir's records of every species they've collected. The data crystals and reading device are worth a look.",
+          "text": "The Choir's records of every species they've taken are in here, and the crystals and the reading device are worth a Look.",
           "nudge": "A library, if libraries kept people instead of books.",
           "nudge_voice": "audio/voice/sa_nudge_library.mp3"
         },
         {
-          "text": "When the drone comes, drop behind the stone benches.",
+          "text": "When the drone comes, I drop behind the stone benches.",
           "when": [
             {
               "type": "flag_is",
@@ -21172,7 +21658,7 @@
           "nudge": "If the drone comes through here, those benches look solid."
         },
         {
-          "text": "One data crystal is out of place, a personal log perhaps. Take it and use it on the reading device.",
+          "text": "One data crystal is out of place, a personal log perhaps, and the reading device could read it.",
           "when": [
             {
               "type": "not_has_item",
@@ -21183,7 +21669,7 @@
           "nudge_voice": "audio/voice/sa_nudge_crystal.mp3"
         },
         {
-          "text": "You have the data crystal. Insert it into the reading device to decrypt it.",
+          "text": "I put the data crystal into the reading device to decrypt it.",
           "when": [
             {
               "type": "has_item",
@@ -21198,7 +21684,7 @@
           "nudge": "A crystal, and a machine with a slot the right size."
         },
         {
-          "text": "The holographic display shows the Convergence's path of destruction. Examine it to see what you're up against.",
+          "text": "The holographic display now shows the Convergence's path of destruction, worth a Look.",
           "when": [
             {
               "type": "flag_is",
@@ -21214,7 +21700,7 @@
           "nudge": "The display's showing something now. A map, of sorts."
         },
         {
-          "text": "You've uncovered the Choir's records and the Convergence's history. It will matter deeper in.",
+          "text": "I've uncovered the Choir's records and the Convergence's history, and they'll matter deeper in.",
           "when": [
             {
               "type": "flag_is",
@@ -21229,7 +21715,7 @@
           ]
         },
         {
-          "text": "The drone is coming! Drop behind the stone benches (Hand on them), now.",
+          "text": "The drone is coming: behind the stone benches (Hand on them), now.",
           "when": [
             {
               "type": "patrol_near",
@@ -21380,6 +21866,70 @@
             ]
           }
         }
+      ],
+      "particles": [
+        {
+          "kind": "twinkle",
+          "region": [
+            [0, 20],
+            [300, 20],
+            [300, 360],
+            [0, 360]
+          ],
+          "anchor": "bright",
+          "threshold": 170,
+          "count": 7,
+          "period": [3, 7],
+          "size": [1.2, 2.2],
+          "color": [
+            215,
+            205,
+            255
+          ],
+          "opacity": 0.7
+        },
+        {
+          "kind": "twinkle",
+          "region": [
+            [775, 20],
+            [960, 20],
+            [960, 340],
+            [775, 340]
+          ],
+          "anchor": "bright",
+          "threshold": 170,
+          "count": 5,
+          "period": [3, 7],
+          "size": [1.2, 2.2],
+          "color": [
+            215,
+            205,
+            255
+          ],
+          "opacity": 0.7
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [492, 250],
+            [548, 250],
+            [560, 400],
+            [480, 400]
+          ],
+          "count": 6,
+          "angle": -90,
+          "spread": 10,
+          "speed": 7,
+          "sway": 2,
+          "size": [1, 2],
+          "period": [5, 9],
+          "color": [
+            170,
+            240,
+            255
+          ],
+          "opacity": 0.3
+        }
       ]
     },
     {
@@ -21396,7 +21946,6 @@
       ],
       "background_key": "act1_airlock_bay",
       "background_file": "backgrounds/act1_airlock_bay.webp",
-      "room_animation": "breathe",
       "hints": [
         {
           "text": "An airlock bay. Look around: the clamps, the viewport, the override panel.",
@@ -21446,7 +21995,7 @@
           ]
         },
         {
-          "text": "The override panel is open. You've escaped the containment deck: this is as far as Act 1 goes.",
+          "text": "The override panel is open. You've escaped the containment deck: this is as far as the game goes for now.",
           "when": [
             {
               "type": "object_state",
@@ -22031,6 +22580,7 @@
     "lab_code_known": "false",
     "security_hub_accessed": "false",
     "security_locks_overridden": "false",
+    "override_settled": "false",
     "archive_accessed": "false",
     "convergence_history_known": "false",
     "feeding_station_visited": "false",
@@ -22229,7 +22779,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Specimen feed, nutritionally complete for a dozen species and appetising to none. It could be bait: the drones are programmed to retrieve spilled feed."
+              "text": "Specimen feed, nutritionally complete for a dozen species and appetizing to none. The things in the cages might not be so fussy."
             }
           ]
         }
@@ -22258,7 +22808,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Four characters, scratched in order on the back: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."
+              "text": "Four characters, scratched in order on the front: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens at zero, but the alarm brought it closer."
             },
             {
               "type": "show_closeup",
@@ -22283,7 +22833,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Four characters, scratched in order on the back: the cataloguer's code. The last of the seven marks has started to glow. Low priority, I thought. Not any more."
+              "text": "Four characters, scratched in order on the front: the cataloguer's code. The last of the seven marks has started to glow. Low priority, I thought. Not any more."
             },
             {
               "type": "show_closeup",
@@ -22303,7 +22853,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Four characters, scratched in order on the back: the cataloguer's code. On the front, a ring of seven marks, six of them dark."
+              "text": "Four characters, scratched in order on the front: the cataloguer's code. On the back, a ring of seven marks, six of them dark."
             },
             {
               "type": "show_closeup",
@@ -22323,7 +22873,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."
+              "text": "A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens at zero, but the alarm brought it closer."
             }
           ]
         },
@@ -22385,7 +22935,7 @@
           "sprite_file": "sprites/helmet_worn_back.png",
           "frame_width": 88,
           "frame_height": 77,
-          "pivot": [44, 4.3]
+          "pivot": [44.0, 4.3]
         }
       }
     },
@@ -22786,7 +23336,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I whisper to the cat. It blinks slowly, twice, deciding whether I'm worth its time."
+              "text": "I whisper to the cat. Its eyes hold mine without a blink, deciding whether I'm worth its time."
             }
           ]
         },
@@ -22869,7 +23419,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The cat is gone. Cats are like that."
+              "text": "The cat is gone. A few black hairs on the grating say it was here."
             }
           ]
         },
@@ -22890,7 +23440,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It sniffs the paste and gives me a look of pure contempt. Fair."
+              "text": "I hold out the paste. The cat's whole face says contempt. Fair."
             }
           ]
         }
@@ -23038,7 +23588,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pour it back? It took me long enough to get out of the stuff."
+              "text": "Pour it back? It took me long enough to get out of the stuff.",
+              "voice": "audio/voice/st_pod_use_vial.mp3"
             }
           ]
         }
@@ -23260,7 +23811,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Break another pod? I'd be letting out who-knows-what, and it might not be grateful."
+              "text": "Break another pod? I'd be letting out who-knows-what, and it might not be grateful.",
+              "voice": "audio/voice/st_pods_use_shard.mp3"
             }
           ]
         }
@@ -23422,7 +23974,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Whatever they did here, they did it to a lot of us.\""
+              "text": "\"How many went through here before me?\" The straps are worn shiny where the buckles bite."
             }
           ]
         },
@@ -23433,7 +23985,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I tap the table with the scalpel. It flinches. So do I."
+              "text": "I tap the table with the scalpel. The surface gives like a bruise. I stop."
             }
           ]
         },
@@ -23521,7 +24073,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I give the rack a tug. It tugs back. I stop."
+              "text": "I give the rack a tug. It is rooted to the wall, and the tools on it clink like teeth."
             }
           ]
         },
@@ -23667,7 +24219,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I whisper to the nearest jar. The pale thing inside twitches. I stop whispering."
+              "text": "I whisper to the nearest jar. The pale thing inside turns toward the sound."
             }
           ]
         },
@@ -23739,7 +24291,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Caught",
-              "reason": "The drone was waiting for exactly that. It pins you to the terminal until whatever owns it arrives. Next time, leave the lab and let it lose interest.",
+              "reason": "You reached past a hunter drone to touch its terminal. It pins your hand to the keys and hums until its owner comes to look. Next time, leave the lab and let it lose interest.",
               "sound": "audio/deaths/caught_drone.mp3"
             }
           ]
@@ -23789,7 +24341,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd sooner try to move a patch of skin. Which, to be fair, is roughly what this is."
+              "text": "It's grown into the wall, wired in like a nerve."
             }
           ]
         },
@@ -23799,7 +24351,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hello?\" A symbol flickers politely. I feel like I've just tried French on a fax machine."
+              "text": "\"Hello?\" The symbols scroll on without me. I feel like I've just tried French on a fax machine."
             }
           ]
         }
@@ -23895,7 +24447,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. A red symbol pulses at the bottom of the screen, and somewhere across the deck something clunks, like a safety catch coming off."
+              "text": "Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. The red symbol at the foot of the screen keeps pulsing: the button in Security is waiting for me."
             }
           ]
         },
@@ -23915,7 +24467,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I ask the screen nicely. It continues not to speak English."
+              "text": "I say a word to the screen. The script along its edge rearranges itself, then settles."
             }
           ]
         }
@@ -24023,7 +24575,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Picking an organic lock with a scalpel. It squeals. Let's not."
+              "text": "Picking an organic lock with a scalpel. The keys clench around the tip like gums. Let's not."
             }
           ]
         },
@@ -24034,7 +24586,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Picking an organic lock with a shard of glass. It squeals. Let's not."
+              "text": "Picking an organic lock with a shard of glass. The keys clench around it like gums. Let's not."
             }
           ]
         },
@@ -24132,7 +24684,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I glare at the processing queue. The queue, being a list, glares back without blinking."
+              "text": "The processing queue scrolls on. Every entry ends in the same red mark."
             }
           ]
         }
@@ -24237,7 +24789,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Show me what you've got.\" What it's got is a lock symbol. Fair enough."
+              "text": "A lock symbol, and under it something like a clock, counting."
             }
           ]
         },
@@ -24330,7 +24882,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Drawers are for opening, not carrying off. Even on an alien ship, I'm fairly sure of that."
+              "text": "The drawers are part of the wall, every one of them full or waiting."
             }
           ]
         },
@@ -24341,7 +24893,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I scrape the frost off one window with the shard. Scales, grey-green, eyes shut. I wish I hadn't."
+              "text": "I tilt the shard to catch the light through one frosted window: scales, grey-green, eyes shut. I wish I hadn't looked."
             }
           ]
         }
@@ -24378,7 +24930,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A dissection slab, draining to the recycling vats, its lights aimed at a torso that isn't there. Freshly cleaned. Whoever runs this place is tidy."
+              "text": "A dissection slab, draining to the recycling vats, its lights aimed at a torso that isn't there. Freshly hosed down, the drain still wet. They clean up after every one."
             }
           ]
         },
@@ -24480,7 +25032,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I consider shoving a vat. Then I consider what's in it. I leave it exactly where it is."
+              "text": "Each vat is sunk into the floor to its rim. No lip to grip, and I don't want one."
             }
           ]
         },
@@ -24491,7 +25043,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I'm not bottling that. Whatever it was, it should be allowed to rest."
+              "text": "I'm not bottling what's left of somebody. They've been in enough jars."
             }
           ]
         }
@@ -24652,7 +25204,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I push the dispenser. It squelches. I stop pushing the dispenser."
+              "text": "It's plumbed into the wall. A tank inside sloshes when I push."
             }
           ]
         },
@@ -24662,7 +25214,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Pale green fluid still cycles through the tubes. Something here is still being fed."
+              "text": "Pale green fluid still cycles through the tubes to the cages. Fed on a timer, like livestock."
             }
           ]
         },
@@ -24673,7 +25225,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold the jar under the spout. Nothing comes out. Probably for the best."
+              "text": "I hold the jar under the spout. Not a drop. Probably for the best."
             }
           ]
         }
@@ -24734,7 +25286,7 @@
           "then": [
             {
               "type": "message",
-              "text": "They're dips in the floor. I can't move a dip. I'd look silly trying."
+              "text": "The trough stands on legs that grow out of the deck. I push; the paste doesn't even ripple. The rim is worn smooth by mouths."
             }
           ]
         },
@@ -24744,7 +25296,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"What did they feed in here?\" Something bigger than me, and the scrape marks say it didn't come willingly."
+              "text": "\"What did they feed in here?\" The scrape marks on the rim all run toward the cages, not away."
             }
           ]
         },
@@ -24833,7 +25385,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The emitters are buried in ceiling and floor. I'd have to move the room first."
+              "text": "The emitters are sunk into the ceiling and the floor, out of reach."
             }
           ]
         },
@@ -24870,6 +25422,41 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            },
+            {
+              "type": "flag_is",
+              "flag": "vent_route_known",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "My map, cut into the wall: east from the junction to the lever, back west past the skull, and on. The left tunnel is the dead end. And the Keth-Vari's three crossed squares, which this wall doesn't know about."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "My map, cut into the wall: east from the junction to the lever, back west past the skull, and on. The left tunnel is the dead end. I've got all of it."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [],
@@ -24926,7 +25513,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Thanks,\" I tell whoever made these. They're too deep for fingernails, which raises questions."
+              "text": "\"Thanks,\" I tell whoever made these. The grooves are too deep for fingernails."
             }
           ]
         },
@@ -24936,7 +25523,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The scratches are cut into the wall itself. Whoever made them is long gone."
+              "text": "The scratches are cut into the wall itself. I can take the map with me. The wall stays."
             }
           ]
         }
@@ -25030,7 +25617,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Along the shaft behind that grate: a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol as the cards in that drawer. Somebody drew me a shopping list."
+              "text": "The map again: bad air, then a fan, then a hatch that wants a card from that drawer. In that order."
             },
             {
               "type": "set_flag",
@@ -25093,7 +25680,7 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
+                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Every feed is still. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
                 }
               ]
             },
@@ -25259,7 +25846,7 @@
             30
           ],
           "radius": 16,
-          "period": 1,
+          "period": 1.0,
           "brightness": 1.8,
           "low": 0.3,
           "when": [
@@ -25509,7 +26096,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's fused to the wall. Taking a whole library home is frowned on everywhere, apparently."
+              "text": "It's fused to the wall. Whole worlds in it, and not one I could carry home."
             }
           ]
         }
@@ -26042,7 +26629,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold up my tag. The cataloguer's lens flicks over it, files me, and goes back to its jars. Rude."
+              "text": "I hold up my tag. The cataloguer's lens flicks over it, files me, and goes back to its jars. Rude.",
+              "voice": "audio/voice/st_robot_use_tag.mp3"
             }
           ]
         }
@@ -26096,7 +26684,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Part octopus, part nautilus, its skin still shifting color. The green display below scrolls glyphs beside a specimen number."
+              "text": "Part octopus, part nautilus, its skin still shifting colour. The green display below scrolls glyphs beside a specimen number."
             }
           ]
         },
@@ -26106,7 +26694,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The glass is warm and hums. The shell turns a fraction in the fluid. I'd like to think that was the ship."
+              "text": "The glass is warm, with a deep vibration under my palm, like an engine two decks down. The shell inside couldn't care less."
             }
           ]
         },
@@ -26147,7 +26735,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Something bigger than I am fills the centre tank, all legs and mandibles. The green display scrolls glyphs beside a specimen number. Wherever it came from, I'm glad it's in there."
+              "text": "The centre tank holds a thing taller than me, folded up like a deckchair: all legs and mandibles. The green display scrolls glyphs beside a specimen number. I check the glass for cracks. Twice."
             }
           ]
         },
@@ -26157,7 +26745,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I press my palm to the glass. A leg twitches and the mandibles click once. I take my palm back."
+              "text": "I press my palm to the glass. This close, each mandible is as long as my forearm. I take my palm back."
             }
           ]
         },
@@ -26367,7 +26955,7 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I scratch the four characters onto the back of my tag with a fingernail, in order. Can't trust my memory on this ship."
+                  "text": "I scratch the four characters onto the blank front of my tag with a fingernail, in order. Can't trust my memory on this ship."
                 },
                 {
                   "type": "set_flag",
@@ -26408,7 +26996,7 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I scratch the four characters onto the back of my tag with a fingernail, in order. Can't trust my memory on this ship."
+                  "text": "I scratch the four characters onto the blank front of my tag with a fingernail, in order. Can't trust my memory on this ship."
                 },
                 {
                   "type": "set_flag",
@@ -26463,7 +27051,7 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I scratch the four characters onto the back of my tag with a fingernail, in order. Can't trust my memory on this ship."
+                  "text": "I scratch the four characters onto the blank front of my tag with a fingernail, in order. Can't trust my memory on this ship."
                 },
                 {
                   "type": "set_flag",
@@ -26504,7 +27092,7 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I scratch the four characters onto the back of my tag with a fingernail, in order. Can't trust my memory on this ship."
+                  "text": "I scratch the four characters onto the blank front of my tag with a fingernail, in order. Can't trust my memory on this ship."
                 },
                 {
                   "type": "set_flag",
@@ -26593,7 +27181,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I try to grab a planet. My hand goes straight through. Six-year-old me is thrilled anyway."
+              "text": "I reach for a planet. My hand goes straight through, and its light lies across my glove like frost."
             }
           ]
         },
@@ -27247,7 +27835,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Ear to the pipe: a wet, steady gurgle. Something is being pumped through the ship."
+              "text": "Ear to the pipe: a wet, steady gurgle, about sixty to the minute. Close enough to a resting pulse."
             }
           ]
         }
@@ -27277,7 +27865,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Metal grating over green-glowing tubes. Something below hums like a slow heartbeat."
+              "text": "Metal grating over green-glowing tubes. Warm air comes up through it, smelling of stasis fluid."
             }
           ]
         },
@@ -27287,7 +27875,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I heave at the grating. It's bolted down, and it knows it."
+              "text": "I heave at the grating. It doesn't give at all."
             }
           ]
         },
@@ -27338,7 +27926,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Claw gouges leading to the examination tables, dark stains beside them. They weren't here before. Something was processed while I was out."
+              "text": "Claw gouges leading to the examination tables, dark stains beside them. They weren't here the first time I came in, and whatever made them didn't walk out."
             }
           ]
         },
@@ -27525,8 +28113,12 @@
           ],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "panel_chirp"
+            },
+            {
               "type": "message",
-              "text": "It chirps and cycles through calm green screens of alien text. Everything's fine, apparently. I'd love to see it try to explain me."
+              "text": "It chirps and cycles through calm green screens of alien text. As far as the ship knows, nothing on this deck is wrong."
             }
           ]
         },
@@ -27546,8 +28138,12 @@
           ],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "panel_chirp"
+            },
+            {
               "type": "message",
-              "text": "\"Status report?\" It chirps cheerfully. That makes one of us."
+              "text": "\"Status report?\" It answers with two bright notes, the same two it gave the drone."
             }
           ]
         },
@@ -27597,7 +28193,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The same deck map as the security console: a red marker crawling room to room on a loop. Something is patrolling the deck."
+              "text": "The same deck map as the security console: a red marker crawling room to room on a loop. The drone keeps a timetable."
             }
           ]
         },
@@ -27605,6 +28201,10 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_sound",
+              "sound": "panel_chirp"
+            },
             {
               "type": "message",
               "text": "It chirps and cycles screens of alien text. Without the security systems I can't read it, but the flashing sections show which parts of the deck are breached."
@@ -27615,6 +28215,10 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_sound",
+              "sound": "panel_chirp"
+            },
             {
               "type": "message",
               "text": "\"Status report?\" The panel chirps once, which I decide means \"bad\"."
@@ -27855,39 +28459,17 @@
           "then": [
             {
               "type": "message",
-              "text": "A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Whatever's inside bites."
+              "text": "A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Some warnings don't need a translator."
             }
           ]
         },
         {
           "verb": "hand",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "morgue_chemical_cabinet",
-              "state": "sealed"
-            }
-          ],
+          "when": [],
           "then": [
             {
               "type": "message",
-              "text": "The seals are made for broad Choir appendages, not fingers. I'd need something sharp and thin to pry them open."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "morgue_chemical_cabinet",
-              "state": "open"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "The cabinet is open. Color-coded racks of bio-capsules, and I don't know Choir chemistry well enough to touch any of them."
+              "text": "Bio-locks, shaped for broad Choir hands, not fingers. The cabinet can keep its secrets."
             }
           ]
         },
@@ -27897,7 +28479,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Pretty please?\" The cabinet stays shut. Choir security is tactile, not polite."
+              "text": "I keep my voice down. Choir locks answer to hands, not words."
             }
           ]
         },
@@ -27919,7 +28501,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I work the tip into the bio-lock. It clenches shut around the scalpel and I yank it back. Whatever's in there can stay in there."
+              "text": "I work the tip into the bio-lock. It clenches around the scalpel like a fist, and I only just get the blade back."
             }
           ]
         }
@@ -27966,7 +28548,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm, thick, and the hard thing I find is a bit of bone. I drop it back. Nothing useful here."
+              "text": "Warm, thick, and the hard thing I find is a bit of bone. I drop it back and wipe my hand on my leg."
             }
           ]
         },
@@ -28035,7 +28617,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Old, dry bones, scraps of pod-stuff, and one finger worn down to the knuckle. Whoever drew the map on these walls, I think I'm sitting next to them."
+              "text": "Old, dry bones, scraps of pod-stuff, and one finger worn down to the knuckle. I think that finger drew the map on these walls. It never got to use it."
             }
           ]
         },
@@ -28115,7 +28697,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The rivets flex but hold; they've fused over time. I'd need something sharp to pry them loose."
+              "text": "The rivets flex but hold; the ship has grown them shut. And the veins behind that window don't look like a way out."
             }
           ]
         },
@@ -28130,6 +28712,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 692,
+        "y": 702,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/maintenance_hatch.png",
         "frame_width": 621,
@@ -28423,7 +29010,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A wide archway at the back of the lab leads to the containment corridor. Orange light flickers beyond."
+              "text": "A wide archway at the back of the lab leads to the Containment Corridor. Orange light flickers beyond."
             }
           ]
         },
@@ -28498,7 +29085,7 @@
             },
             {
               "type": "message",
-              "text": "I pass under the archway into the containment corridor."
+              "text": "I pass under the archway into the Containment Corridor."
             }
           ]
         },
@@ -28579,17 +29166,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The archway back to the Stasis Hold, where I woke up."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Behind me, the corridor opens back into the stasis hold. Amber pod-light spills out."
+              "text": "The archway back to the Stasis Hold, where I woke up. Amber pod-light spills out."
             }
           ]
         },
@@ -28608,7 +29185,7 @@
             },
             {
               "type": "message",
-              "text": "I head back into the stasis hold."
+              "text": "I head back into the Stasis Hold."
             }
           ]
         },
@@ -28716,7 +29293,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A heavy armored door on the left wall. Through its viewport: examination tables and specimen jars."
+              "text": "A heavy armoured door on the left wall. Through its viewport: examination tables and specimen jars."
             }
           ]
         },
@@ -28763,7 +29340,7 @@
                 },
                 {
                   "type": "message",
-                  "text": "Something's changed. Fresh drag marks score the lab floor toward the examination tables. Something was processed while I was gone."
+                  "text": "Fresh drag marks score the lab floor toward the examination tables. They weren't there before. The lab had a visitor while I was out."
                 }
               ]
             },
@@ -28828,7 +29405,7 @@
           "then": [
             {
               "type": "message",
-              "text": "An acid, organic smell drifts out of the doorway. Somebody's been cutting something up in there."
+              "text": "An acid, organic smell drifts out of the doorway, like a school biology room in August."
             }
           ]
         },
@@ -29148,7 +29725,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Back to the feeding station. I can hear the energy barriers humming."
+              "text": "Back to the Feeding Station. I can hear the energy barriers humming."
             }
           ]
         },
@@ -29172,7 +29749,7 @@
             },
             {
               "type": "message",
-              "text": "I head back to the feeding station."
+              "text": "I head back to the Feeding Station."
             }
           ]
         },
@@ -29192,7 +29769,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A mechanical hum from the next chamber. Something's running in there."
+              "text": "A mechanical hum from the next chamber: the nutrient pumps, still feeding the cages."
             }
           ]
         }
@@ -29223,7 +29800,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A dark passage on the far left leads back to the containment corridor. Its orange light bleeds through."
+              "text": "A dark passage on the far left leads back to the Containment Corridor. Its orange light bleeds through."
             }
           ]
         },
@@ -29273,7 +29850,7 @@
             },
             {
               "type": "message",
-              "text": "I head back toward the containment corridor."
+              "text": "I head back toward the Containment Corridor."
             }
           ]
         },
@@ -29293,7 +29870,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The corridor echoes back, wet and hollow. I've had cosier conversations."
+              "text": "The corridor echoes back, wet and hollow."
             }
           ]
         }
@@ -29406,7 +29983,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The bio-locks hold firm. Whatever seals the doors keeps this shut too."
+              "text": "The bio-locks hold firm. The lockdown that holds the doors holds this too."
             }
           ]
         },
@@ -29449,7 +30026,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I work the tip into a bio-bolt. The bolt flinches and clamps tighter. It's locked from somewhere else."
+              "text": "I work the tip into a bio-bolt. It's like trying to pick a knuckle. This lock is held from somewhere else."
             }
           ]
         },
@@ -29483,7 +30060,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing to hook. The grate's flush with the floor, and locked besides."
+              "text": "No edge to hook. The grate's flush with the floor, and locked besides."
             }
           ]
         }
@@ -29554,7 +30131,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing answers from the shaft. Plenty is answering up here."
+              "text": "The shaft keeps quiet. Plenty is answering up here."
             }
           ]
         }
@@ -29562,7 +30139,7 @@
       "sprite": {
         "file": "sprites/vent_cover_open.png",
         "frame_width": 294,
-        "frame_height": 86,
+        "frame_height": 96,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -29595,7 +30172,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The opening behind me leads back up to the containment corridor."
+              "text": "The opening behind me leads back up to the Containment Corridor."
             }
           ]
         },
@@ -29614,7 +30191,7 @@
             },
             {
               "type": "message",
-              "text": "I haul myself back up into the containment corridor."
+              "text": "I haul myself back up into the Containment Corridor."
             }
           ]
         },
@@ -29665,7 +30242,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The way back to the containment corridor, behind me."
+              "text": "The way back to the Containment Corridor, behind me."
             }
           ]
         },
@@ -29735,7 +30312,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The corridor hums beyond the doorway."
+              "text": "I listen at the doorway. Only the corridor's pipes, gurgling at their sixty to the minute."
             }
           ]
         }
@@ -29866,7 +30443,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The heavy door back to the feeding station."
+              "text": "The heavy door back to the Feeding Station."
             }
           ]
         },
@@ -30017,7 +30594,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I grip the torn railing and look across. Four metres, maybe five, and nothing below but amber dark. A run-up wouldn't hurt... the landing would."
+              "text": "I grip the torn railing and look across. Four metres, maybe five, and nothing below but amber dark. A run-up wouldn't hurt... the landing would.",
+              "voice": "audio/voice/st_gap_eye.mp3"
             },
             {
               "type": "set_flag",
@@ -30038,7 +30616,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing."
+              "text": "Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing.",
+              "voice": "audio/voice/st_gap_look.mp3"
             }
           ]
         },
@@ -30079,71 +30658,82 @@
                       "text": "I back up, take a run at it and leap. For one glorious moment I'm flying.",
                       "lock_input": true,
                       "voice": "audio/voice/gap_jump.mp3"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
+                    },
                     {
                       "type": "traverse",
                       "path": [
                         [500, 714],
-                        [535, 662],
-                        [575, 626],
-                        [615, 610],
-                        [660, 616]
+                        [506, 714]
                       ],
-                      "seconds": 0.8,
-                      "sprite_set": "walk"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.8,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Then I'm not.",
-                      "voice": "audio/voice/gap_jump_fall.mp3"
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [660, 474],
-                        [664, 520],
-                        [668, 620],
-                        [672, 800],
-                        [674, 980]
-                      ],
-                      "seconds": 1.4,
-                      "sprite_set": "rope"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.5,
-                  "effects": [
-                    {
-                      "type": "play_sound",
-                      "sound": "drop"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "I tumble into the pit. The last thing I see is amber fluid closing over my face.",
-                      "voice": "audio/voice/gap_jump_death.mp3"
-                    },
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Look Before You Leap",
-                      "reason": "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.",
-                      "sound": "audio/deaths/fall_gap.mp3"
+                      "seconds": 2.9,
+                      "sprite_set": "crouch",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [506, 572],
+                            [535, 520],
+                            [575, 484],
+                            [615, 468],
+                            [660, 474]
+                          ],
+                          "seconds": 3.0,
+                          "sprite_set": "leap",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Then I'm not.",
+                              "voice": "audio/voice/gap_jump_fall.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [660, 474],
+                                [662, 560],
+                                [666, 680],
+                                [670, 800]
+                              ],
+                              "seconds": 1.0,
+                              "sprite_set": "fall",
+                              "hide_at_end": true,
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "drop"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "I tumble into the pit. The last thing I see is amber fluid closing over my face.",
+                                          "voice": "audio/voice/gap_jump_death.mp3"
+                                        },
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Look Before You Leap",
+                                          "reason": "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.",
+                                          "sound": "audio/deaths/fall_gap.mp3",
+                                          "voice": "audio/voice/death_look_before_you_leap.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -30264,7 +30854,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The surgical scalpel is a delicate instrument, not a grappling hook."
+              "text": "The surgical scalpel is a delicate instrument, not a grappling hook.",
+              "voice": "audio/voice/st_gap_use_scalpel.mp3"
             }
           ]
         },
@@ -30345,12 +30936,12 @@
       "name": "Anatomy Display",
       "description": "A large holographic screen showing anatomical cross-sections.",
       "position": {
-        "x": 698,
-        "y": 155
+        "x": 838,
+        "y": 95
       },
       "size": {
-        "width": 121,
-        "height": 220
+        "width": 122,
+        "height": 300
       },
       "visual": {
         "color": "#1a3a2a",
@@ -30366,17 +30957,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Cross-sections of... me. A human nervous system in green lines, the pain receptors picked out in red. Thorough."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Dozens more species, each mapped in detail. My entry carries the same symbol as the pod labels. Catalogued."
+              "text": "Cross-sections of... me. A human nervous system in green lines, the pain receptors picked out in red, filed beside dozens more species mapped just as thoroughly. Catalogued."
             }
           ]
         },
@@ -30575,7 +31156,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Who did they keep here?\" The straps don't say. The holes punched in my size say plenty. Somebody my size was strapped here before me."
+              "text": "\"Who did they keep here?\" The straps don't say. The holes punched in my size say enough."
             }
           ]
         },
@@ -30590,12 +31171,17 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 548,
+        "y": 505,
+        "facing": "right"
+      },
       "look_range": 170
     },
     {
       "id": "overturned_chair",
-      "name": "Overturned Chair",
-      "description": "An overturned chair with a snapped leg.",
+      "name": "Console Seat",
+      "description": "A seat grown out of the deck in front of the console, shaped for a Choir body.",
       "position": {
         "x": 219,
         "y": 388
@@ -30617,7 +31203,7 @@
           "then": [
             {
               "type": "message",
-              "text": "One leg snapped clean off. Whoever sat here left in a hurry, and nobody's been back to tidy."
+              "text": "A seat grown out of the deck, shaped for a back twice as long as mine. The leather is cracked where something sat and watched for years."
             }
           ]
         },
@@ -30627,7 +31213,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I set it upright. It falls straight back over. Fine. You stay down, then."
+              "text": "I sit for a second. The backrest ends somewhere above my head, and the seat tilts me toward the screens. Not built for me. I get up."
             }
           ]
         }
@@ -30785,7 +31371,7 @@
     {
       "id": "caged_prisoner",
       "name": "Caged Creature",
-      "description": "A creature pacing behind the nearest energy barrier, watching me with clever, sad eyes.",
+      "description": "A creature standing behind the nearest energy barrier, watching me with clever, sad eyes.",
       "position": {
         "x": 242,
         "y": 448
@@ -30818,7 +31404,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A lean, lilac-grey creature with three eyes and long, shackled hands crouches behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."
+              "text": "A lean, lilac-grey creature with three eyes and long, shackled hands stands behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."
             }
           ]
         },
@@ -30839,7 +31425,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Keth-Vari watches me, long hands folded. Two prisoners, both a long way from home."
+              "text": "The Keth-Vari watches me, its chain hanging between its wrists. Two prisoners, both a long way from home."
             }
           ]
         },
@@ -30983,6 +31569,11 @@
                                     },
                                     {
                                       "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
                                       "flag": "prisoner_spoken",
                                       "value": "true"
                                     },
@@ -30990,11 +31581,6 @@
                                       "type": "add_score",
                                       "id": "prisoner_spoken",
                                       "points": 2
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "keth_talking",
-                                      "value": "false"
                                     },
                                     {
                                       "type": "set_flag",
@@ -31038,6 +31624,11 @@
                                     },
                                     {
                                       "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
                                       "flag": "prisoner_spoken",
                                       "value": "true"
                                     },
@@ -31045,11 +31636,6 @@
                                       "type": "add_score",
                                       "id": "prisoner_spoken",
                                       "points": 2
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "keth_talking",
-                                      "value": "false"
                                     },
                                     {
                                       "type": "set_flag",
@@ -31098,6 +31684,11 @@
                                     },
                                     {
                                       "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
                                       "flag": "prisoner_spoken",
                                       "value": "true"
                                     },
@@ -31115,11 +31706,6 @@
                                       "type": "set_flag",
                                       "flag": "choir_nature_known",
                                       "value": "true"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "keth_talking",
-                                      "value": "false"
                                     }
                                   ]
                                 },
@@ -31158,6 +31744,11 @@
                                     },
                                     {
                                       "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
                                       "flag": "prisoner_spoken",
                                       "value": "true"
                                     },
@@ -31165,11 +31756,6 @@
                                       "type": "add_score",
                                       "id": "prisoner_spoken",
                                       "points": 2
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "keth_talking",
-                                      "value": "false"
                                     },
                                     {
                                       "type": "set_flag",
@@ -31223,8 +31809,13 @@
           ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "keth_talking",
+              "value": "true"
+            },
+            {
               "type": "show_dialogue",
-              "prompt": "The Keth-Vari comes to the barrier, long hands resting against the static.",
+              "prompt": "The Keth-Vari turns to me, chain swinging.",
               "choices": [
                 {
                   "label": "\"Do you know a way out of here?\"",
@@ -31238,6 +31829,11 @@
                               "type": "message",
                               "text": "\"Do you know a way out of here?\"",
                               "voice": "audio/voice/pilot_keth_way_out.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
                             },
                             {
                               "type": "set_flag",
@@ -31284,6 +31880,11 @@
                             },
                             {
                               "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
+                            },
+                            {
+                              "type": "set_flag",
                               "flag": "choir_nature_known",
                               "value": "true"
                             }
@@ -31324,6 +31925,11 @@
                               "type": "message",
                               "text": "\"Do you know the ducts? Is there a safe way through?\"",
                               "voice": "audio/voice/pilot_keth_ducts.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
                             },
                             {
                               "type": "set_flag",
@@ -31402,6 +32008,11 @@
                             },
                             {
                               "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
+                            },
+                            {
+                              "type": "set_flag",
                               "flag": "promised_freedom",
                               "value": "true"
                             },
@@ -31466,6 +32077,20 @@
                             {
                               "type": "remove_item",
                               "item": "nutrient_paste_tube"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
+                            }
+                          ]
+                        },
+                        {
+                          "at_voice": 4.9,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "throat_gulp"
                             }
                           ]
                         },
@@ -31508,6 +32133,11 @@
                               "type": "message",
                               "text": "\"I have to go.\"",
                               "voice": "audio/voice/pilot_keth_go.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_talking",
+                              "value": "false"
                             }
                           ]
                         },
@@ -31569,6 +32199,20 @@
                     {
                       "type": "remove_item",
                       "item": "nutrient_paste_tube"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "keth_talking",
+                      "value": "false"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 4.9,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "throat_gulp"
                     }
                   ]
                 },
@@ -31609,16 +32253,97 @@
               "text": "I poke the scalpel at the barrier. It spits sparks up my arm. The Keth-Vari watches me with something like pity."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wedding_ring",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Someone's promise. Carry it home for them, small one.",
+              "style": "telepathic"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "containment_key_card",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not for my door. Mine opens from far away, in the room of watching eyes.",
+              "style": "telepathic"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "specimen_tag",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your mark. I wore one too, once. I bit it off.",
+              "style": "telepathic"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stasis_fluid_vial",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sleep-water. I slept in it longer than you have been alive. Keep it close.",
+              "style": "telepathic"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grappling_line",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A rope with a tooth. Clever. The wet ones are always clever when they are frightened.",
+              "style": "telepathic"
+            }
+          ]
         }
       ],
       "sprite": {
         "file": "sprites/caged_prisoner.png",
-        "frame_width": 248,
-        "frame_height": 173,
+        "frame_width": 156,
+        "frame_height": 336,
         "columns": 4,
         "rows": 1,
-        "frame_rate": 3,
-        "scale": 0.275
+        "frame_rate": 2,
+        "scale": 0.35,
+        "sequence": [
+          0
+        ],
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "keth_talking",
+                "value": "true"
+              }
+            ],
+            "frame": 3
+          }
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "I hold up the {item}. The Keth-Vari tilts its head, and the answer arrives in my skull: keep it, small one. Your hands need it more than mine.",
+          "The Keth-Vari looks at the {item}, then at me. Something like a laugh hums at the back of my head. Not that."
+        ]
       }
     },
     {
@@ -31826,7 +32551,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm air flows from ahead. Onward, then."
+              "text": "Air flows from ahead, warm as breath. Onward, then."
             }
           ]
         },
@@ -33706,12 +34431,12 @@
       "name": "Carcass Hook",
       "description": "A barbed bio-metal hook hanging from a rail over the drawers.",
       "position": {
-        "x": 373,
-        "y": 237
+        "x": 366,
+        "y": 214
       },
       "size": {
-        "width": 33,
-        "height": 60
+        "width": 21,
+        "height": 37
       },
       "visual": {
         "color": "#5a5a4a",
@@ -33748,22 +34473,60 @@
               "voice": "audio/voice/mo_hook_take.mp3"
             },
             {
-              "type": "add_item",
-              "item": "carcass_hook"
-            },
-            {
-              "type": "set_flag",
-              "flag": "carcass_hook_taken",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "carcass_hook_taken",
-              "points": 1
-            },
-            {
-              "type": "hide_object",
-              "object": "morgue_carcass_hook"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pilot_hook_step",
+                  "seconds": 0.5
+                },
+                {
+                  "object": "pilot_hook_grip",
+                  "seconds": 0.5
+                },
+                {
+                  "object": "pilot_hook_reach",
+                  "seconds": 1.6
+                }
+              ],
+              "then": [
+                {
+                  "type": "hide_object",
+                  "object": "morgue_carcass_hook"
+                },
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "pilot_hook_grip",
+                      "seconds": 0.4
+                    },
+                    {
+                      "object": "pilot_hook_step",
+                      "seconds": 0.4
+                    },
+                    {
+                      "object": "pilot_hook_holding",
+                      "seconds": 1.2
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "add_item",
+                      "item": "carcass_hook"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "carcass_hook_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "carcass_hook_taken",
+                      "points": 1
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -33789,8 +34552,8 @@
         }
       ],
       "walk_to": {
-        "x": 480,
-        "y": 615,
+        "x": 466,
+        "y": 612,
         "facing": "left"
       },
       "sprite": {
@@ -33800,16 +34563,17 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.08,
+        "scale": 0.05,
         "filter": "saturate(0.6) hue-rotate(-12deg) brightness(0.9)"
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "gap_grappling_line",
       "name": "Your Grappling Line",
       "description": "My grappling line, hooked onto the far railing and spanning the gap.",
       "position": {
-        "x": 664,
+        "x": 664.0,
         "y": 592
       },
       "size": {
@@ -33898,7 +34662,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "It was standing right here. The railing's still warm where its hand was. I'm not thinking about that. I'm reading jars."
+                      "text": "It was standing right here. The railing's still warm where its hand was. I'm not thinking about that. I'm reading jars.",
+                      "voice": "audio/voice/st_ledge_warm.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -33979,7 +34744,7 @@
       },
       "line": {
         "from": [553, 550.7],
-        "to": [755, 486],
+        "to": [755.0, 486.0],
         "sag": 13.3,
         "width": 2,
         "color": [
@@ -34042,7 +34807,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Frantic gouges round and round the cage floor, long-fingered. Whatever it scratched, it meant nothing to anyone but itself."
+              "text": "Frantic gouges round and round the cage floor, long-fingered. Years of pacing, written into the floor."
             }
           ]
         },
@@ -34068,7 +34833,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Just marks. Whatever this was, it wasn't for me."
+              "text": "Grooves worn smooth in the middle. It wasn't writing to anyone."
             }
           ]
         },
@@ -34292,7 +35057,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Caught",
-              "reason": "The hunter drone pins you to the floor in a blink and hums until whatever owns it arrives. Next time, leave the lab and let it lose interest.",
+              "reason": "You reached for a hunter drone, and it reached back faster. It holds you to the floor and hums until its owner arrives. Next time, leave the lab and let it fold itself back into the ceiling.",
               "sound": "audio/deaths/caught_drone.mp3"
             }
           ]
@@ -34370,8 +35135,8 @@
             {
               "type": "game_over",
               "result": "win",
-              "title": "End of Act 1",
-              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The Harvest continues in Act 2."
+              "title": "Out of the Vents",
+              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The way off this ship is still being built: this is as far as The Harvest goes for now."
             }
           ]
         },
@@ -34400,8 +35165,8 @@
             {
               "type": "game_over",
               "result": "win",
-              "title": "End of Act 1",
-              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The Harvest continues in Act 2."
+              "title": "Out of the Vents",
+              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The way off this ship is still being built: this is as far as The Harvest goes for now."
             }
           ]
         },
@@ -34430,8 +35195,8 @@
             {
               "type": "game_over",
               "result": "win",
-              "title": "End of Act 1",
-              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The Harvest continues in Act 2."
+              "title": "Out of the Vents",
+              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The way off this ship is still being built: this is as far as The Harvest goes for now."
             }
           ]
         },
@@ -34460,8 +35225,8 @@
             {
               "type": "game_over",
               "result": "win",
-              "title": "End of Act 1",
-              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The Harvest continues in Act 2."
+              "title": "Out of the Vents",
+              "reason": "Behind you, the clicking stops. You don't turn around yet. You've seen what they're doing, and you know where you're going: down there, before the last of the eleven marks goes dark. The way off this ship is still being built: this is as far as The Harvest goes for now."
             }
           ]
         }
@@ -34492,7 +35257,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The black cat has followed me and taken the console like it owns the place. Maybe it does. Nothing here bothers it."
+              "text": "The black cat has followed me and taken the console like it owns the place. Maybe it does. It hasn't blinked at a single alarm."
             }
           ]
         },
@@ -34517,7 +35282,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Who's a good alien-ship cat?\" It blinks slowly. I've been judged and found adequate."
+              "text": "\"Who's a good alien-ship cat?\" It holds my stare and doesn't blink. I've been judged and found adequate."
             }
           ]
         },
@@ -34527,7 +35292,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I try to shoo it off the console. It stays exactly where it is. Cats."
+              "text": "I try to shoo it off the console. It flattens its ears and stays."
             }
           ]
         }
@@ -34626,8 +35391,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me.",
-              "voice": "audio/voice/drone_look.mp3"
+              "text": "It hangs over the tables, its lens going from strap to strap. Counting."
             }
           ]
         }
@@ -34675,8 +35439,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me.",
-              "voice": "audio/voice/drone_look.mp3"
+              "text": "It hovers at the console, tasting the air where my hand was."
             }
           ]
         }
@@ -34724,8 +35487,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me.",
-              "voice": "audio/voice/drone_look.mp3"
+              "text": "It drifts over the slab, reading the dead one by one, looking for the one that's still warm."
             }
           ]
         }
@@ -34773,8 +35535,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me.",
-              "voice": "audio/voice/drone_look.mp3"
+              "text": "It hangs among the crystal racks, turning shelf by shelf. Looking for one more to file."
             }
           ]
         }
@@ -34829,7 +35590,7 @@
     },
     {
       "id": "hub_screen_center",
-      "name": "Center Monitor",
+      "name": "Centre Monitor",
       "description": "The big monitor in the middle, watching the hall I woke up in.",
       "position": {
         "x": 393.1,
@@ -34841,7 +35602,7 @@
       },
       "visual": {
         "color": "rgba(120,255,200,0.15)",
-        "label": "Center Monitor"
+        "label": "Centre Monitor"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -34863,7 +35624,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dark glass, for now. Something in the console behind it is clicking awake."
+              "text": "The big centre screen, dark. A faint glow sits deep in the glass, like an eye half open."
             }
           ]
         },
@@ -34884,7 +35645,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dark glass, for now. Something in the console behind it is clicking awake."
+              "text": "I tap the dark glass. The console underneath clicks once, then again, slower."
             }
           ]
         },
@@ -34899,7 +35660,7 @@
             },
             {
               "type": "message",
-              "text": "The hall I woke up in, live. My pod's still hanging open. From up here it looks even less like home."
+              "text": "My pod, live, still hanging open in the amber light. From up here it looks even less like home."
             },
             {
               "type": "set_flag",
@@ -35005,7 +35766,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dark glass, for now. Something in the console behind it is clicking awake."
+              "text": "Dark glass, for now. The console under it ticks, warming up."
             }
           ]
         },
@@ -35026,7 +35787,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dark glass, for now. Something in the console behind it is clicking awake."
+              "text": "Cold glass, and a faint tick from the console behind it."
             }
           ]
         },
@@ -35147,7 +35908,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dark glass, for now. Something in the console behind it is clicking awake."
+              "text": "Dark too, the glass faintly warm, like a lamp just switched off."
             }
           ]
         },
@@ -35168,7 +35929,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dark glass, for now. Something in the console behind it is clicking awake."
+              "text": "The glass is still warm. It won't stay dark much longer."
             }
           ]
         },
@@ -35189,7 +35950,7 @@
             },
             {
               "type": "message",
-              "text": "The feeding room, live. The thing in the cage is still pacing."
+              "text": "The feeding room, live. The thing in the cage hasn't moved; it's still watching the door."
             },
             {
               "type": "set_flag",
@@ -35218,7 +35979,7 @@
             },
             {
               "type": "message",
-              "text": "A room of glowing cages. Something in one of them is pacing."
+              "text": "A room of glowing cages. In the nearest, a lilac-grey shape stands very still, watching the door."
             },
             {
               "type": "set_flag",
@@ -35358,7 +36119,7 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Glowing under its little clear lid now, like it's been expecting me. One push and every lock on this deck lets go, the grate in the corridor floor included. And whatever's been waiting behind the doors."
+                  "text": "Glowing under its little clear lid now, like it's been expecting me. One push and every lock on this deck lets go: doors, cages, the vent grate, and everything that's been waiting behind them."
                 }
               ]
             }
@@ -35589,6 +36350,11 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "override_settled",
+                      "value": "true"
                     }
                   ]
                 }
@@ -35728,7 +36494,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't look at it. Don't look at it. ...I looked at it."
+              "text": "Don't look at it. Don't look at it. ...I looked at it.",
+              "voice": "audio/voice/st_curator_look.mp3"
             }
           ]
         },
@@ -35738,7 +36505,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Absolutely not."
+              "text": "Absolutely not.",
+              "voice": "audio/voice/st_curator_talk.mp3"
             }
           ]
         },
@@ -35748,7 +36516,12 @@
           "then": [
             {
               "type": "message",
-              "text": "It's across the gap, and I'd like to keep it that way."
+              "text": "It's across the gap, and I'd like to keep it that way. My heart is going hard enough to hear.",
+              "voice": "audio/voice/st_curator_hand.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "heartbeat"
             }
           ]
         }
@@ -35936,6 +36709,11 @@
               "value": "true"
             },
             {
+              "type": "set_flag",
+              "flag": "okafor_eyes_closed",
+              "value": "true"
+            },
+            {
               "type": "add_score",
               "id": "body_seen",
               "points": 1
@@ -35975,6 +36753,27 @@
               "type": "add_score",
               "id": "ring_taken",
               "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "okafor_eyes_closed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I close his eyes. It's the least I can do, and right now the most."
+            },
+            {
+              "type": "set_flag",
+              "flag": "okafor_eyes_closed",
+              "value": "true"
             }
           ]
         },
@@ -36976,6 +37775,306 @@
           ]
         }
       ]
+    },
+    {
+      "id": "idle_lab_tube",
+      "name": "Ceiling tube",
+      "description": "Ceiling tube, part of the painting.",
+      "position": {
+        "x": 410.2,
+        "y": 204.4
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_lab_tube.png",
+        "frame_width": 96,
+        "frame_height": 38,
+        "columns": 23,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_lab_eye",
+      "name": "Green eye-light",
+      "description": "Green eye-light, part of the painting.",
+      "position": {
+        "x": 331.4,
+        "y": 142.5
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_lab_eye.png",
+        "frame_width": 114,
+        "frame_height": 94,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_morgue_tube_left",
+      "name": "Ceiling tube",
+      "description": "Ceiling tube, part of the painting.",
+      "position": {
+        "x": 494.7,
+        "y": 91.9
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_morgue_tube_left.png",
+        "frame_width": 126,
+        "frame_height": 98,
+        "columns": 29,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_morgue_tube_right",
+      "name": "Ceiling tube",
+      "description": "Ceiling tube, part of the painting.",
+      "position": {
+        "x": 727.7,
+        "y": 78.8
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_morgue_tube_right.png",
+        "frame_width": 62,
+        "frame_height": 84,
+        "columns": 10,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_shaft_tube_left",
+      "name": "Ceiling tube",
+      "description": "Ceiling tube, part of the painting.",
+      "position": {
+        "x": 299.3,
+        "y": 123.8
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_shaft_tube_left.png",
+        "frame_width": 166,
+        "frame_height": 132,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_shaft_tube_right",
+      "name": "Ceiling tube",
+      "description": "Ceiling tube, part of the painting.",
+      "position": {
+        "x": 661.4,
+        "y": 191.2
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_shaft_tube_right.png",
+        "frame_width": 64,
+        "frame_height": 58,
+        "columns": 25,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_corridor_tube",
+      "name": "Ceiling tube",
+      "description": "Ceiling tube, part of the painting.",
+      "position": {
+        "x": 246.3,
+        "y": 125.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_corridor_tube.png",
+        "frame_width": 134,
+        "frame_height": 106,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_feeding_tube",
+      "name": "Ceiling tube",
+      "description": "Ceiling tube, part of the painting.",
+      "position": {
+        "x": 381.6,
+        "y": 125.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_feeding_tube.png",
+        "frame_width": 94,
+        "frame_height": 58,
+        "columns": 28,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_hub_lamp",
+      "name": "Green lamp",
+      "description": "Green lamp, part of the painting.",
+      "position": {
+        "x": 183.5,
+        "y": 412.5
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_hub_lamp.png",
+        "frame_width": 102,
+        "frame_height": 60,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "idle_hub_capsule",
+      "name": "Ceiling light",
+      "description": "Ceiling light, part of the painting.",
+      "position": {
+        "x": 706.0,
+        "y": 116.2
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle_hub_capsule.png",
+        "frame_width": 72,
+        "frame_height": 44,
+        "columns": 27,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.6977,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
     },
     {
       "id": "nav_v6_0_2_north",
@@ -76512,6 +77611,175 @@
         }
       ],
       "look_range": false
+    },
+    {
+      "id": "pilot_hook_step",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 404,
+        "y": 505
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.35,
+        "sequence": [
+          0
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.82) saturate(0.5)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_grip",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 394,
+        "y": 405
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.35,
+        "sequence": [
+          0
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.82) saturate(0.5)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_reach",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 385,
+        "y": 297
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.35,
+        "sequence": [
+          1
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.82) saturate(0.5)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pilot_hook_holding",
+      "name": "The pilot",
+      "description": "The pilot, climbing to the hook.",
+      "position": {
+        "x": 466,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/character_hook_climb.png",
+        "frame_width": 300,
+        "frame_height": 410,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 0.35,
+        "sequence": [
+          2
+        ],
+        "pass_through": true,
+        "filter": "brightness(0.82) saturate(0.5)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "okafor_eyes_closed",
+      "name": "Okafor's Closed Eyes",
+      "description": "Okafor's Closed Eyes.",
+      "position": {
+        "x": 302.1,
+        "y": 539.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/okafor_eyes_closed.png",
+        "frame_width": 70,
+        "frame_height": 53,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "filter": "none",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "okafor_eyes_closed",
+          "value": "true"
+        }
+      ]
     }
   ],
   "puzzle_widgets": [
@@ -76584,7 +77852,7 @@
       "on_solve": [
         {
           "type": "message",
-          "text": "I press the four characters from the specimen displays, in order. The keys flush green and the screens unlock. Red pictures crawl past, two I know: the big red button in Security, and a hand pressing down. The override is armed. It wants a hand on that button in Security."
+          "text": "I press the four characters from the specimen displays, in order. The keys flush green, the screens unlock, and a red symbol starts pulsing at the foot of the screen: the same mark as on the big red button in Security. The override is armed. It wants a hand on that button."
         },
         {
           "type": "play_sound",
@@ -76777,7 +78045,8 @@
       "effects": [
         {
           "type": "message",
-          "text": "The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving."
+          "text": "The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving.",
+          "voice": "audio/voice/st_pod_drains.mp3"
         },
         {
           "type": "play_sound",
@@ -76855,7 +78124,8 @@
       "effects": [
         {
           "type": "message",
-          "text": "A nearby pod rattles. The thing inside opens its eyes, unfocused, and closes them. Not all the specimens are dead."
+          "text": "A nearby pod rattles. The thing inside opens its eyes, unfocused, and closes them. Not all the specimens are dead.",
+          "voice": "audio/voice/st_pod_rattles.mp3"
         },
         {
           "type": "play_sound",
@@ -77248,7 +78518,8 @@
               "result": "lose",
               "title": "Caught",
               "reason": "A hunter drone was waiting by your old pod, and it is delighted to see you. You are filed as 'recovered' before the door has finished opening.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
-              "sound": "audio/deaths/caught_drone.mp3"
+              "sound": "audio/deaths/caught_drone.mp3",
+              "voice": "audio/voice/death_caught_stasis.mp3"
             }
           ]
         }
@@ -77292,7 +78563,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Caught",
-              "reason": "The lab was full of hunters, waiting for exactly this. Back on the table you go, strapped in with your own strap.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+              "reason": "Two hunters were waiting over the tables, and the tables have plenty of straps left.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
               "sound": "audio/deaths/caught_drone.mp3"
             }
           ]
@@ -77337,7 +78608,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Caught",
-              "reason": "You went back for one last look, and so did the hunter drone. The big red button has made its last decision for you.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+              "reason": "You went back for one last look, and so did the hunter drone. It was already sitting on the big red button, as if it knew whose hand had pressed it.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
               "sound": "audio/deaths/caught_drone.mp3"
             }
           ]
@@ -77427,7 +78698,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Caught",
-              "reason": "In the hologram's light, a hunter drone saw you first. You are archived, cross-referenced and very, very still.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+              "reason": "In the hologram's light, a hunter drone saw you first. Your crystal goes on the shelf with all the others.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
               "sound": "audio/deaths/caught_drone.mp3"
             }
           ]

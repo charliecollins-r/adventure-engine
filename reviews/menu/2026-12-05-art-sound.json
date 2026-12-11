@@ -363,8 +363,8 @@
           "effort": "M",
           "needs_owner": false,
           "summary": "Only one of the three cards comes alive on hover.",
-          "where": "Play an adventure grid; metadata.cover_video (tools/cover-video.mjs) in The Harvest's and Isolation's generators",
-          "fix": "- Film both with tools/cover-video.mjs and declare metadata.cover_video in their generators (opening.py / game.py for The Harvest, build_scenario.py for Isolation).\n- For Isolation, film at an integer zoom so the pixel art stays crisp.",
+          "where": "Play an adventure grid; metadata.cover_video (tools/cover-video.mjs) in The Harvest's and Blackmarsh's generators",
+          "fix": "- Film both with tools/cover-video.mjs and declare metadata.cover_video in their generators (opening.py / game.py for The Harvest, build_scenario.py for Blackmarsh).\n- For Blackmarsh, film at an integer zoom so the pixel art stays crisp.",
           "prompt": "",
           "attach": [
             {

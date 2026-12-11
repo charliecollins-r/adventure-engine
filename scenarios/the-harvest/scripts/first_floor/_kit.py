@@ -81,3 +81,18 @@ def VO(clip):
     so the line plays as a subtitle and picks up its voice on the next build."""
     path = f"audio/voice/{clip}.mp3"
     return path if os.path.exists(os.path.join(_SCN, path)) else None
+
+
+def NARRATED(clip):
+    """A death card's narrator clip as DIE() keywords: {"voice": ...} once audio/voice/<clip>.mp3 is installed, else {}.
+    The cards are read by the game's own narrator (the pilot never reads his own epitaph; cues in
+    voice_cues_upstairs.json, `_narrator`)."""
+    v = VO(clip)
+    return {"voice": v} if v else {}
+
+
+def IDLE(name, label):
+    """An idle-life loop scripts/build_idle_life.py cut from the room's painting (a ceiling light breathing or
+    stuttering): a pass-through prop at the loop's place, with no interactions (the hotspot under it answers)."""
+    d = sidecar('idle_life.json')[name]
+    return prop(f"idle_{name}", label, d['x'], d['y'], d['sprite'], desc=f"{label}, part of the painting.")

@@ -209,7 +209,7 @@ SPR = {
 
 def make_grate_sprite():
     """A Core grate on a side wall, cut from the grate frame painting (its light beams included)."""
-    im = Image.open(os.path.join(ROOT, 'backgrounds/maze/maze_z3_grate.webp')).convert('RGBA')
+    im = Image.open(os.path.join(ROOT, 'backgrounds/maze/source/maze_z3_grate.webp')).convert('RGBA')
     W, H = im.size
     sx, sy = W / 960, H / 720
     crop = im.crop((int(40 * sx), int(105 * sy), int(250 * sx), int(470 * sy)))

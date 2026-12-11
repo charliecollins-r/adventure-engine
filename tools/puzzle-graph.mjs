@@ -3,7 +3,7 @@
 // states), the action that takes it (an interaction, a dialogue choice, a combination), and what it gives (items,
 // flags, states). By default only the main chain: the steps that lead, through what they give, to a win.
 //
-//   node tools/puzzle-graph.mjs scenarios/isolation/scenario.json [--out puzzle-graph.md] [--all]
+//   node tools/puzzle-graph.mjs scenarios/blackmarsh/scenario.json [--out puzzle-graph.md] [--all]
 //        [--ignore time,sched,went_out]   flags to leave out (the day loop and other bookkeeping)
 //
 // Pure flavour (an interaction that gives nothing) is left out. Flags set by more than 8 actions are treated as

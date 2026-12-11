@@ -1,13 +1,13 @@
-"""Procedural placeholder assets for The Harvest Act 1 (music, sounds, a close-up, a sprite and two icons).
+"""Procedural placeholder assets for The Harvest (music, sounds, a close-up, a sprite and two icons).
 
 These are stand-ins made from code so every feature works today. Replace any of them with generated art or audio
 by overwriting the file at the same path (prompts: docs/ART_GUIDE.md and the scenario's design notes).
 
     cd scenarios/the-harvest && python3 scripts/make_placeholder_assets.py      # needs NumPy, Pillow and ffmpeg
 
-Writes: audio/music_stasis.mp3, music_explore.mp3, music_ducts.mp3, sting_earth.mp3, crawl.mp3, drop_thud.mp3,
+Writes: audio/music_ducts.mp3, sting_earth.mp3, crawl.mp3, drop_thud.mp3,
 score.mp3, death_sting.mp3, patrol_skitter.mp3 (the hunter patrol coming closer), combine.mp3 (two items made one); items/wedding_ring.png, items/crew_datapad.png.
-Deterministic (seeded).
+Deterministic (seeded). The first floor's music is the owner's score (scripts/install_music.py), no longer made here.
 """
 import math, subprocess, sys, tempfile, os, wave
 import numpy as np
@@ -44,25 +44,6 @@ def pad(freqs, dur, lfo=0.07):
         det = 1 + 0.003 * math.sin(i)
         x += np.sin(2 * np.pi * f * det * tt + i) * (0.6 + 0.4 * np.sin(2 * np.pi * lfo * tt + i * 1.3))
     return x / len(freqs)
-
-def music_stasis():  # eerie, slow, sparse bells over a low drone (A minor-ish, unresolved)
-    dur = 64; x = 0.55 * pad([55, 82.4, 110, 164.8], dur, 0.05)
-    x += 0.12 * lowpass(rng.normal(size=len(x)), 900) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.03 * t(dur)))
-    notes = [440, 523.3, 659.3, 587.3, 392, 349.2, 440, 311.1]
-    for k, s in enumerate(np.arange(3, dur - 6, 5.5)):
-        b = bell(notes[k % len(notes)] / 2, 5); i = int(s * SR); x[i:i + len(b)] += 0.22 * b
-    return loopable(lowpass(x, 5000))
-
-def music_explore():  # a low heartbeat pulse under a dark pad
-    dur = 48; tt = t(dur); x = 0.4 * pad([49, 73.4, 98, 146.8], dur, 0.04)
-    beat = 60 / 54
-    for s in np.arange(0, dur, beat):
-        for off, amp in ((0, 1.0), (0.22, 0.6)):
-            i = int((s + off) * SR); n = int(0.35 * SR)
-            if i + n < len(x):
-                tt2 = np.arange(n) / SR; x[i:i + n] += 0.5 * amp * np.sin(2 * np.pi * (52 - 20 * tt2) * tt2) * np.exp(-tt2 * 14)
-    x += 0.06 * bandpass(rng.normal(size=len(x)), 2000, 6000) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * tt))
-    return loopable(lowpass(x, 6000))
 
 def music_ducts():  # tense: a slowly beating low cluster, ticking metal, rising and falling hiss
     dur = 40; tt = t(dur); x = 0.5 * pad([41.2, 43.7, 61.7, 82.4], dur, 0.13)
@@ -119,7 +100,7 @@ def combine():  # two things made one: a strap cinched tight through an eyelet (
     return lowpass(x, 9000)
 
 os.makedirs('audio', exist_ok=True)
-for name, fn in [('patrol_skitter', patrol_skitter), ('music_stasis', music_stasis), ('music_explore', music_explore), ('music_ducts', music_ducts), ('sting_earth', sting_earth),
+for name, fn in [('patrol_skitter', patrol_skitter), ('music_ducts', music_ducts), ('sting_earth', sting_earth),
                  ('crawl', crawl), ('drop_thud', drop_thud), ('score', score), ('death_sting', death_sting), ('combine', combine)]:
     write_mp3(f'audio/{name}.mp3', fn(), '96k' if name.startswith('music') else '128k')
 

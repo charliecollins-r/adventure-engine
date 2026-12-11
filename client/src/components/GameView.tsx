@@ -16,6 +16,7 @@ import { fractionAtX } from '../engine/lines';
 import { PixelGrid, pixelGridOf } from '../pixelArt';
 import { VERB_CURSORS } from '../cursors';
 import { useItemCursor } from '../itemCursor';
+import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 
 export { VERB_CURSORS };
 
@@ -30,6 +31,8 @@ interface GameViewProps {
   onEmptyClick?: (point: { x: number; y: number }) => void;
   onCycleVerb?: () => void;
   onNavigateBack?: () => void;
+  /** sprite.frame_sounds: a sound (a setting.sounds key or a file) as its frame shows. */
+  onFrameSound?: (sound: string) => void;
   /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
   onClickPoint?: (point: { x: number; y: number }) => void;
   /** While walking: position, facing and sprite set that override the engine's placement. */
@@ -46,6 +49,8 @@ interface GameViewProps {
   reveal?: boolean;
   /** Hide the verb label while an item is selected (full screen shows "Using X" instead). */
   hideItemLabel?: boolean;
+  /** No verb or item chip at all (a locked moment, an ending): nothing to click. */
+  hideVerbLabel?: boolean;
   /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
   showRoomName?: boolean;
 }
@@ -200,6 +205,7 @@ export function GameView({
   onEmptyClick,
   onCycleVerb,
   onNavigateBack,
+  onFrameSound,
   onClickPoint,
   characterPose,
   heroStandIn = null,
@@ -207,6 +213,7 @@ export function GameView({
   labelTop = 6,
   labelRight = 8,
   hideItemLabel = false,
+  hideVerbLabel = false,
   showRoomName = true,
   reveal = false,
 }: GameViewProps) {
@@ -308,6 +315,8 @@ export function GameView({
   const charClickable = !!placement?.object_id && engine.getScenario().objects.some((o) => o.id === placement.object_id);
   // view.sprite_filter: the hero and every sprite lit like the room
   const roomFilter = engine.getCurrentView().sprite_filter;
+  // setting/view sprite_grain: paper grain on the hero and the object sprites (spriteGrain.tsx)
+  const grain = grainOf(engine.getScenario().setting, engine.getCurrentView());
   const characterEl = charConfig && placement ? (
     <CharacterSprite
       config={charConfig}
@@ -321,7 +330,7 @@ export function GameView({
       layerZ={layered ? (charConfig?.draw_order === 'front' ? CHAR_FRONT_Z : depthZ(placement.y)) : undefined}
       shadowZ={layered && charConfig?.draw_order === 'front' ? CHAR_FRONT_Z - 1 : undefined}
       depthScale={layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1}
-      roomFilter={roomFilter}
+      roomFilter={withGrain(roomFilter === 'none' ? undefined : roomFilter, !!grain)}
     />
   ) : null;
   // While a pose stands in for him, his sheets stay painted (heroSheets.ts), so the frame he comes back in draws him.
@@ -353,9 +362,11 @@ export function GameView({
       passThrough={!!at || !!obj.sprite!.pass_through}
       opacity={at?.opacity}
       roomFilter={roomFilter}
+      grain={!!grain}
       layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(at?.y ?? obj.position.y)) : undefined}
       fixedFrame={engine.getSpriteFrame(obj)}
       glow={engine.isGlowing(obj) ? obj.sprite!.glow : undefined}
+      onFrameSound={obj.sprite!.frame_sounds ? onFrameSound : undefined}
     />
   );
   const runnerEls = moves.map((m) => (
@@ -388,6 +399,7 @@ export function GameView({
       sprite={{ ...p.sprite!, scale: p.sprite!.scale * (layered ? depthScaleAt(walkArea, p.y, p.x) : 1), flip: p.flip !== !!p.sprite!.flip }}
       shadow={p.shadow}
       roomFilter={roomFilter}
+      grain={!!grain}
       scenarioId={scenarioId}
       x={p.x}
       y={p.y}
@@ -417,6 +429,7 @@ export function GameView({
       onClickCapture={(e) => onClickPoint?.(toWorld(e))}
       onContextMenu={handleContextMenu}
     >
+      {grain && <SpriteGrainDefs grain={grain} />}
       {/* Background image */}
       {bgFile && (
         <img
@@ -484,7 +497,7 @@ export function GameView({
           top: `${labelTop}px`,
           right: `${labelRight}px`,
           whiteSpace: 'nowrap',
-          display: hideItemLabel && selectedItem ? 'none' : cursorLabel ? undefined : 'none',
+          display: hideVerbLabel || (hideItemLabel && selectedItem) ? 'none' : cursorLabel ? undefined : 'none',
           fontSize: '14px',
           fontFamily: '"Georgia", serif',
           letterSpacing: '0.5px',

@@ -1,0 +1,428 @@
+{
+  "scenario": "blackmarsh",
+  "title": "Blackmarsh Supermax",
+  "date": "2026-12-10",
+  "commit": "162e9fa",
+  "round": 15,
+  "status": "red",
+  "average": 8.4,
+  "bar": "every persona 9 or more and ready (seven personas, Dec 10 2026)",
+  "why": "Red at the 9+ bar: nobody is at 9 yet (average 8.40). The Skeptic (8.0), the Builder and Art and Sound (8.2) are lowest. Agent work left: land the proof running on this build and a winning browser replay of the route. The rest is the owner's: the marsh repaint at the rooms' pixel size, a recorded theme, Tank's portrait, voice batches 6 and 7, and who reads the hints.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.6,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "A small game with a real voice: Preacher's book code, the cornbread economy and the bread king held up to the drone are authored, and batch 5 closed the last silent story beats (the drone glimpse, Kroll's keys at night). Not a 9 yet: two death cards still reach for church images and 'and so did the plan', the showers tell the owes-money joke twice, and the chow hall's new answers are text in a voiced room.",
+      "improvements": [
+        {
+          "title": "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces)",
+          "detail": "Batch 5 recorded the drone glimpse, Kroll's warning, the gate breath and the grille. Still unrecorded: the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan', the two showers Looks with the owes-money joke, and the three door-window faces (silent text in a voiced cell). 7 lines, 778 characters, about 500-800 credits.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Two death cards and two shower Looks still say the old formula; three door-window faces are silent.",
+          "where": "Echo Chamber and Lights, Camera, Lockdown death cards; the showers' Kroll and Dunleavy Looks; the cell's door window.",
+          "fix": "- Record the seven lines below in one batch.\n- The agent rewrites lines 1-4 to these words, attaches 5-7, installs with install_voice.py, re-runs voice.py --report (0 reworded).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent."
+        },
+        {
+          "title": "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes",
+          "detail": "Round 15 gave the chow hall's cast their own answers to the obvious tries (pie tin, spoon, stamps, radio on Tank, Shoes and the CO): 11 lines, silent text in an otherwise voiced room. Three voiced lines say 'aluminium' and 'jewellery' the British way in an American prison (the locale lint accepts them until re-recorded). Three voiced lines repeat a sentence word for word from another (the repeated-sentence lint allows them until re-recorded): 'A black square into the crawlspace.', 'It needs something to bind it.', 'Pipes ticking, the tier breathing, keys somewhere far off.'. The agent splits Shoes's four answers into his words (speaker) and Gus's narration where needed. About 1,500 characters: roughly 1,000-1,500 credits.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Eleven new chow-hall answers are silent, and six voiced lines still carry a British spelling or a repeated sentence.",
+          "where": "Chow hall (Tank, Shoes, the CO); the dish cart and pie tin; Tank's table; the cell's grille hole, wet paper, the bunk's 'keep my ears open'.",
+          "fix": "- Record the 18 takes below.\n- The agent rewrites lines 1-7 to these words, attaches the rest (Shoes's four as his own lines after a short Gus beat), drops the locale and repetition accepts, and re-runs voice.py --report (0 reworded, 0 unused).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.7,
+      "potential": 9.2,
+      "ready": true,
+      "verdict": "Yes, to any adventure fan: warnings before every death, Undo, a day loop that can't strand you, a code per milestone, and now the chow hall answers the tries I actually made (pie tin to Shoes, stamps to the CO). The 9 needs the proof landed on this build.",
+      "improvements": [
+        {
+          "title": "Land the soft-lock proof on this build",
+          "detail": "make.py check prints 0 of 6 segments proven: every segment is stale after round 14's logic and the round 15 chow hall answers and sounds. A run started 19:23 is re-proving all six (about 2.5 h).",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The no-soft-lock proof is stale on this build.",
+          "where": "scenarios/blackmarsh: make.py prove, scripts/proof-cache.json",
+          "fix": "Let the running proof finish and commit proof-cache.json; make no logic change after it."
+        },
+        {
+          "title": "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes",
+          "detail": "Round 15 gave the chow hall's cast their own answers to the obvious tries (pie tin, spoon, stamps, radio on Tank, Shoes and the CO): 11 lines, silent text in an otherwise voiced room. Three voiced lines say 'aluminium' and 'jewellery' the British way in an American prison (the locale lint accepts them until re-recorded). Three voiced lines repeat a sentence word for word from another (the repeated-sentence lint allows them until re-recorded): 'A black square into the crawlspace.', 'It needs something to bind it.', 'Pipes ticking, the tier breathing, keys somewhere far off.'. The agent splits Shoes's four answers into his words (speaker) and Gus's narration where needed. About 1,500 characters: roughly 1,000-1,500 credits.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Eleven new chow-hall answers are silent, and six voiced lines still carry a British spelling or a repeated sentence.",
+          "where": "Chow hall (Tank, Shoes, the CO); the dish cart and pie tin; Tank's table; the cell's grille hole, wet paper, the bunk's 'keep my ears open'.",
+          "fix": "- Record the 18 takes below.\n- The agent rewrites lines 1-7 to these words, attaches the rest (Shoes's four as his own lines after a short Gus beat), drops the locale and repetition accepts, and re-runs voice.py --report (0 reworded, 0 unused).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.7,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Yes: the chip always says what's next, hints nudge then answer, everything important is spoken, and the drone moment now lands with a voice. What still jars a little: clicking a pie tin on Tank shows a line nobody says, after an hour of everything being said.",
+      "improvements": [
+        {
+          "title": "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes",
+          "detail": "Round 15 gave the chow hall's cast their own answers to the obvious tries (pie tin, spoon, stamps, radio on Tank, Shoes and the CO): 11 lines, silent text in an otherwise voiced room. Three voiced lines say 'aluminium' and 'jewellery' the British way in an American prison (the locale lint accepts them until re-recorded). Three voiced lines repeat a sentence word for word from another (the repeated-sentence lint allows them until re-recorded): 'A black square into the crawlspace.', 'It needs something to bind it.', 'Pipes ticking, the tier breathing, keys somewhere far off.'. The agent splits Shoes's four answers into his words (speaker) and Gus's narration where needed. About 1,500 characters: roughly 1,000-1,500 credits.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Eleven new chow-hall answers are silent, and six voiced lines still carry a British spelling or a repeated sentence.",
+          "where": "Chow hall (Tank, Shoes, the CO); the dish cart and pie tin; Tank's table; the cell's grille hole, wet paper, the bunk's 'keep my ears open'.",
+          "fix": "- Record the 18 takes below.\n- The agent rewrites lines 1-7 to these words, attaches the rest (Shoes's four as his own lines after a short Gus beat), drops the locale and repetition accepts, and re-runs voice.py --report (0 reworded, 0 unused).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent."
+        },
+        {
+          "title": "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces)",
+          "detail": "Batch 5 recorded the drone glimpse, Kroll's warning, the gate breath and the grille. Still unrecorded: the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan', the two showers Looks with the owes-money joke, and the three door-window faces (silent text in a voiced cell). 7 lines, 778 characters, about 500-800 credits.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Two death cards and two shower Looks still say the old formula; three door-window faces are silent.",
+          "where": "Echo Chamber and Lights, Camera, Lockdown death cards; the showers' Kroll and Dunleavy Looks; the cell's door window.",
+          "fix": "- Record the seven lines below in one batch.\n- The agent rewrites lines 1-4 to these words, attaches 5-7, installs with install_voice.py, re-runs voice.py --report (0 reworded).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent."
+        },
+        {
+          "title": "Choice: who reads the hints",
+          "detail": "Every line in the game is voiced except the 68 hints and 63 nudges, which are written to the player ('Use the fishing line on the gap under the door.'). Two ways to finish it: (a) the death-card narrator ('Robert') reads them as they are, in second person, about 3,500 characters; or (b) the agent rewrites them in Gus's first person ('The line could go under the door.') and Gus records them, a little more. Or keep them as text: hints are a menu, and silence there is defensible.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The hints are the last silent text; who should read them is a taste call.",
+          "where": "Every room's hints (the ? button)",
+          "fix": "Tell the agent (a), (b) or keep as text. For (a) or (b) the agent writes the takes file and the batch prompt.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.2,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "Nearly: one generator, check --strict passes with three accepted warning classes each with a reason, route-check wins and checks a code's day, voices attach by text and survive a respelling. Not ready today: the proof is stale (re-running), no browser replay of the route has won on this build, and the marsh still fails check-pixel-art.",
+      "improvements": [
+        {
+          "title": "Land the soft-lock proof on this build",
+          "detail": "make.py check prints 0 of 6 segments proven: every segment is stale after round 14's logic and the round 15 chow hall answers and sounds. A run started 19:23 is re-proving all six (about 2.5 h).",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The no-soft-lock proof is stale on this build.",
+          "where": "scenarios/blackmarsh: make.py prove, scripts/proof-cache.json",
+          "fix": "Let the running proof finish and commit proof-cache.json; make no logic change after it."
+        },
+        {
+          "title": "Replay the winning route through the player's clicks",
+          "detail": "route-check (the engine) wins in 167 steps, but the round 15 play.cjs run was spoiled half way by a scenario rebuild reloading the page (Vite reloads scenario.json), and round 14's ended at the radio combines. No browser replay of the whole route has won on this build yet.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The browser replay of the winning route hasn't won on this build.",
+          "where": "tools/playthrough/play.cjs blackmarsh",
+          "fix": "Re-run play.cjs with no rebuild during it; file any harness gap with the shared agent."
+        },
+        {
+          "title": "Repaint the empty marsh at the rooms' pixel size",
+          "detail": "The last screen and the win card are on a coarser, softer pixel grid than Gus, the drone and every other room; zoomed behind the win card it looks like an upscaled screenshot, the first thing a skeptic would crop. The owner re-prompts the empty marsh with the prompt below. The agent reads it on its own grid (build_backgrounds.py), re-runs build_marsh.py for the card, and proves it with check-pixel-art.py (the showcase's one validator error today) and a zoomed crop next to Gus.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The last screen and the win card are on a coarser, softer pixel grid than Gus, the drone and every other room; zoomed behind the win card it looks like an upscaled screenshot, the first thing a skeptic would crop.",
+          "where": "backgrounds/raw/ending_marsh_raw.webp → backgrounds/ending_marsh.webp and ending_marsh_card.webp (the marsh view and the win card)",
+          "fix": "The owner re-prompts the empty marsh with the prompt below. The agent reads it on its own grid (build_backgrounds.py), re-runs build_marsh.py for the card, and proves it with check-pixel-art.py (the showcase's one validator error today) and a zoomed crop next to Gus.",
+          "prompt": "Redraw the first attached picture exactly: the same composition, the same rusty outfall pipe on the left pouring into the water, the same reeds and cattails, the same flat marsh water with the prison wall and watchtower (searchlight beam) on the far right reflected in it, the same dawn sky going from grey-blue at the top to peach and orange at the horizon. Change ONLY the pixel size: draw it as real 1990 VGA adventure-game pixel art on exactly the same pixel grid as the second attached picture (the prison yard). The whole image is 480 game pixels wide and 270 tall, every game pixel one hard square block of a single colour, the same block size as the yard's chain-link and razor wire, with no anti-aliasing, no blur and no soft gradients (use ordered dithering for the sky like the yard does). Keep the same 16:9 framing and the same open water in the lower right where a man will stand waist-deep. No people, no living creatures, no drone, no birds. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The empty marsh as it is now (composition to keep)",
+              "path": "backgrounds/raw/ending_marsh_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The yard: the pixel size and dithering to match",
+              "path": "backgrounds/yard.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card over the zoomed marsh",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/blackmarsh/up/now_win_card.webp",
+              "role": "now"
+            }
+          ],
+          "result": "Save the picture as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp and tell the agent. It runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py, which must pass."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.2,
+      "potential": 9.2,
+      "ready": false,
+      "verdict": "The rooms share one VGA grid and the cast sits level; this round the lines that say a thing whirs, squeaks or hisses finally make the sound (camera servo, a mop cart's wheel, the tunnel's steam, the mirror's rattle, a fist on the door). Not at 9: every note of music is a script-made stand-in, the marsh is on its own coarser grid, Tank has no face.",
+      "improvements": [
+        {
+          "title": "Repaint the empty marsh at the rooms' pixel size",
+          "detail": "The last screen and the win card are on a coarser, softer pixel grid than Gus, the drone and every other room; zoomed behind the win card it looks like an upscaled screenshot, the first thing a skeptic would crop. The owner re-prompts the empty marsh with the prompt below. The agent reads it on its own grid (build_backgrounds.py), re-runs build_marsh.py for the card, and proves it with check-pixel-art.py (the showcase's one validator error today) and a zoomed crop next to Gus.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The last screen and the win card are on a coarser, softer pixel grid than Gus, the drone and every other room; zoomed behind the win card it looks like an upscaled screenshot, the first thing a skeptic would crop.",
+          "where": "backgrounds/raw/ending_marsh_raw.webp → backgrounds/ending_marsh.webp and ending_marsh_card.webp (the marsh view and the win card)",
+          "fix": "The owner re-prompts the empty marsh with the prompt below. The agent reads it on its own grid (build_backgrounds.py), re-runs build_marsh.py for the card, and proves it with check-pixel-art.py (the showcase's one validator error today) and a zoomed crop next to Gus.",
+          "prompt": "Redraw the first attached picture exactly: the same composition, the same rusty outfall pipe on the left pouring into the water, the same reeds and cattails, the same flat marsh water with the prison wall and watchtower (searchlight beam) on the far right reflected in it, the same dawn sky going from grey-blue at the top to peach and orange at the horizon. Change ONLY the pixel size: draw it as real 1990 VGA adventure-game pixel art on exactly the same pixel grid as the second attached picture (the prison yard). The whole image is 480 game pixels wide and 270 tall, every game pixel one hard square block of a single colour, the same block size as the yard's chain-link and razor wire, with no anti-aliasing, no blur and no soft gradients (use ordered dithering for the sky like the yard does). Keep the same 16:9 framing and the same open water in the lower right where a man will stand waist-deep. No people, no living creatures, no drone, no birds. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The empty marsh as it is now (composition to keep)",
+              "path": "backgrounds/raw/ending_marsh_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The yard: the pixel size and dithering to match",
+              "path": "backgrounds/yard.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card over the zoomed marsh",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/blackmarsh/up/now_win_card.webp",
+              "role": "now"
+            }
+          ],
+          "result": "Save the picture as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp and tell the agent. It runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py, which must pass."
+        },
+        {
+          "title": "Record a real main theme",
+          "detail": "Every room's score is a script-rendered chiptune stand-in; the cell theme is the music a player hears most, and a skeptic hears 'generated bleeps'. The owner generates the theme. The agent masters it to -22 LUFS as a seamless loop with advkit.audio.master, replaces audio/music_cell.mp3 and credits it.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Every room's score is a script-rendered chiptune stand-in; the cell theme is the music a player hears most, and a skeptic hears 'generated bleeps'.",
+          "where": "audio/music_cell.mp3 (setting.music; the cell)",
+          "fix": "The owner generates the theme. The agent masters it to -22 LUFS as a seamless loop with advkit.audio.master, replaces audio/music_cell.mp3 and credits it.",
+          "prompt": "Instrumental main theme for a 1990s-style point-and-click prison-break adventure, \"Blackmarsh Supermax\": a wry, patient man counting days in solitary in a 1911 asylum on a marsh, with an old preacher talking to him through the pipes. Mood: melancholy, dry humour, stubborn hope, never action-movie. Instruments: a slow blues harmonica lead, muted electric guitar with light tremolo, upright bass, brushed snare, and in the middle section a soft distant church organ playing a hymn-like phrase. Key A minor, 72 BPM, 4/4. Length 90 seconds, a seamless loop: the last bar leads straight back into the first, with no fade-out, no ending and no reverb tail. No vocals, no lyrics. It plays quietly under spoken dialogue, so keep the mid-range sparse and avoid sudden loud peaks.",
+          "prompt_label": "Prompt (ElevenLabs Music)",
+          "result": "Download the MP3 as scenarios/blackmarsh/audio/source/music_cell_recorded.mp3 and tell the agent. It masters the loop and credits it."
+        },
+        {
+          "title": "Paint Tank's portrait",
+          "detail": "Tank is the only speaker with no face in the portrait frame: his lines show a bare name tag while Ruiz, Preacher, Shoes and both guards get portraits. The owner generates the portrait. The agent reads it on its own pixel grid to Ruiz's size (96x89), saves portraits/tank.png and adds it to setting.speakers.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Tank is the only speaker with no face in the portrait frame: his lines show a bare name tag while Ruiz, Preacher, Shoes and both guards get portraits.",
+          "where": "portraits/tank.png (new); setting.speakers.tank",
+          "fix": "The owner generates the portrait. The agent reads it on its own pixel grid to Ruiz's size (96x89), saves portraits/tank.png and adds it to setting.speakers.",
+          "prompt": "Pixel-art character portrait in exactly the style, framing, pixel size and palette of the first attached portrait (Ruiz): head and shoulders, three-quarter view, against the same plain dark backdrop. The man is Tank, the inmate in the second attached picture: a huge bald man with a thick dark beard, heavy brow, thick neck, an orange prison jumpsuit open at the collar over a white T-shirt, and a slow, flat, unimpressed stare. Real 1990 VGA adventure-game pixel art, the same game-pixel size as the first picture, hard square pixels, no anti-aliasing, no blur. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "Ruiz's portrait: the style, framing and pixel size to match",
+              "path": "portraits/ruiz.png",
+              "role": "attach"
+            },
+            {
+              "label": "Tank as he looks in the chow hall",
+              "path": "sprites/chow_tank_stand.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: Tank speaks with no portrait",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/blackmarsh/up/now_tank_no_portrait.webp",
+              "role": "now"
+            }
+          ],
+          "result": "Save it as scenarios/blackmarsh/portraits/raw/tank_raw.webp and tell the agent. It builds portraits/tank.png and wires it."
+        },
+        {
+          "title": "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces)",
+          "detail": "Batch 5 recorded the drone glimpse, Kroll's warning, the gate breath and the grille. Still unrecorded: the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan', the two showers Looks with the owes-money joke, and the three door-window faces (silent text in a voiced cell). 7 lines, 778 characters, about 500-800 credits.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Two death cards and two shower Looks still say the old formula; three door-window faces are silent.",
+          "where": "Echo Chamber and Lights, Camera, Lockdown death cards; the showers' Kroll and Dunleavy Looks; the cell's door window.",
+          "fix": "- Record the seven lines below in one batch.\n- The agent rewrites lines 1-4 to these words, attaches 5-7, installs with install_voice.py, re-runs voice.py --report (0 reworded).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.4,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "Closer: route-check now fails a code that starts on the wrong day, and the new reactions and repeated-sentence lints caught what earlier rounds caught by hand. What still lets an agent down: the audio report miscounts random lines' voices, the spelling lint is opt-in, and a proof that takes 2.5 hours to land on every logic change.",
+      "improvements": [
+        {
+          "title": "audio_facts.py should count random lines' voices",
+          "detail": "It lists 12 clips as unused (b4_bunk_r1-r6, b4_shoes_*) that random_message voices play; voice.py --report counts them right. An agent trusting the report would delete them or re-record. Filed with the shared agent.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The audio report calls 12 used clips unused.",
+          "where": "tools/playthrough/audio_facts.py",
+          "fix": "Walk random_message.voices and pair each with its text (shared request)."
+        },
+        {
+          "title": "Ask for a locale in the showcase bar",
+          "detail": "Blackmarsh was written in British spelling for an American prison until round 15 opted into metadata.lint.locale. Opt-in means the next agent won't be told. The showcase bar could require metadata.lint.locale (or guess it from the setting) so the check always runs.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The spelling check only runs when a builder already knows to ask for it.",
+          "where": "tools/lint/showcase-checklist.mjs or tools/lint/locale.mjs",
+          "fix": "A showcase checklist row: metadata.lint.locale set (shared request)."
+        },
+        {
+          "title": "Land the soft-lock proof on this build",
+          "detail": "make.py check prints 0 of 6 segments proven: every segment is stale after round 14's logic and the round 15 chow hall answers and sounds. A run started 19:23 is re-proving all six (about 2.5 h).",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The no-soft-lock proof is stale on this build.",
+          "where": "scenarios/blackmarsh: make.py prove, scripts/proof-cache.json",
+          "fix": "Let the running proof finish and commit proof-cache.json; make no logic change after it."
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 8.0,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "I'd play it to the end and say the writing has a point of view: 'Same sentence, son. Just a different judge.', Danny's letter, the king held up to the drone. The fallback jokes are Gus's own now ('Twenty years a mechanic: I know a part that won't fit') and the spelling is finally American. I'd still post the last screen (a different pixel grid), the synth score, and two death cards with a church simile each. (The credits are honest about Gemini and ElevenLabs.)",
+      "improvements": [
+        {
+          "title": "Repaint the empty marsh at the rooms' pixel size",
+          "detail": "The last screen and the win card are on a coarser, softer pixel grid than Gus, the drone and every other room; zoomed behind the win card it looks like an upscaled screenshot, the first thing a skeptic would crop. The owner re-prompts the empty marsh with the prompt below. The agent reads it on its own grid (build_backgrounds.py), re-runs build_marsh.py for the card, and proves it with check-pixel-art.py (the showcase's one validator error today) and a zoomed crop next to Gus.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The last screen and the win card are on a coarser, softer pixel grid than Gus, the drone and every other room; zoomed behind the win card it looks like an upscaled screenshot, the first thing a skeptic would crop.",
+          "where": "backgrounds/raw/ending_marsh_raw.webp → backgrounds/ending_marsh.webp and ending_marsh_card.webp (the marsh view and the win card)",
+          "fix": "The owner re-prompts the empty marsh with the prompt below. The agent reads it on its own grid (build_backgrounds.py), re-runs build_marsh.py for the card, and proves it with check-pixel-art.py (the showcase's one validator error today) and a zoomed crop next to Gus.",
+          "prompt": "Redraw the first attached picture exactly: the same composition, the same rusty outfall pipe on the left pouring into the water, the same reeds and cattails, the same flat marsh water with the prison wall and watchtower (searchlight beam) on the far right reflected in it, the same dawn sky going from grey-blue at the top to peach and orange at the horizon. Change ONLY the pixel size: draw it as real 1990 VGA adventure-game pixel art on exactly the same pixel grid as the second attached picture (the prison yard). The whole image is 480 game pixels wide and 270 tall, every game pixel one hard square block of a single colour, the same block size as the yard's chain-link and razor wire, with no anti-aliasing, no blur and no soft gradients (use ordered dithering for the sky like the yard does). Keep the same 16:9 framing and the same open water in the lower right where a man will stand waist-deep. No people, no living creatures, no drone, no birds. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The empty marsh as it is now (composition to keep)",
+              "path": "backgrounds/raw/ending_marsh_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The yard: the pixel size and dithering to match",
+              "path": "backgrounds/yard.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card over the zoomed marsh",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel12/blackmarsh/up/now_win_card.webp",
+              "role": "now"
+            }
+          ],
+          "result": "Save the picture as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp and tell the agent. It runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py, which must pass."
+        },
+        {
+          "title": "Record a real main theme",
+          "detail": "Every room's score is a script-rendered chiptune stand-in; the cell theme is the music a player hears most, and a skeptic hears 'generated bleeps'. The owner generates the theme. The agent masters it to -22 LUFS as a seamless loop with advkit.audio.master, replaces audio/music_cell.mp3 and credits it.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Every room's score is a script-rendered chiptune stand-in; the cell theme is the music a player hears most, and a skeptic hears 'generated bleeps'.",
+          "where": "audio/music_cell.mp3 (setting.music; the cell)",
+          "fix": "The owner generates the theme. The agent masters it to -22 LUFS as a seamless loop with advkit.audio.master, replaces audio/music_cell.mp3 and credits it.",
+          "prompt": "Instrumental main theme for a 1990s-style point-and-click prison-break adventure, \"Blackmarsh Supermax\": a wry, patient man counting days in solitary in a 1911 asylum on a marsh, with an old preacher talking to him through the pipes. Mood: melancholy, dry humour, stubborn hope, never action-movie. Instruments: a slow blues harmonica lead, muted electric guitar with light tremolo, upright bass, brushed snare, and in the middle section a soft distant church organ playing a hymn-like phrase. Key A minor, 72 BPM, 4/4. Length 90 seconds, a seamless loop: the last bar leads straight back into the first, with no fade-out, no ending and no reverb tail. No vocals, no lyrics. It plays quietly under spoken dialogue, so keep the mid-range sparse and avoid sudden loud peaks.",
+          "prompt_label": "Prompt (ElevenLabs Music)",
+          "result": "Download the MP3 as scenarios/blackmarsh/audio/source/music_cell_recorded.mp3 and tell the agent. It masters the loop and credits it."
+        },
+        {
+          "title": "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces)",
+          "detail": "Batch 5 recorded the drone glimpse, Kroll's warning, the gate breath and the grille. Still unrecorded: the Echo Chamber card's 'church organ ... hymn' (the third church image), the camera card's 'and so did the plan', the two showers Looks with the owes-money joke, and the three door-window faces (silent text in a voiced cell). 7 lines, 778 characters, about 500-800 credits.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Two death cards and two shower Looks still say the old formula; three door-window faces are silent.",
+          "where": "Echo Chamber and Lights, Camera, Lockdown death cards; the showers' Kroll and Dunleavy Looks; the cell's door window.",
+          "fix": "- Record the seven lines below in one batch.\n- The agent rewrites lines 1-4 to these words, attaches 5-7, installs with install_voice.py, re-runs voice.py --report (0 reworded).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent."
+        },
+        {
+          "title": "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes",
+          "detail": "Round 15 gave the chow hall's cast their own answers to the obvious tries (pie tin, spoon, stamps, radio on Tank, Shoes and the CO): 11 lines, silent text in an otherwise voiced room. Three voiced lines say 'aluminium' and 'jewellery' the British way in an American prison (the locale lint accepts them until re-recorded). Three voiced lines repeat a sentence word for word from another (the repeated-sentence lint allows them until re-recorded): 'A black square into the crawlspace.', 'It needs something to bind it.', 'Pipes ticking, the tier breathing, keys somewhere far off.'. The agent splits Shoes's four answers into his words (speaker) and Gus's narration where needed. About 1,500 characters: roughly 1,000-1,500 credits.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Eleven new chow-hall answers are silent, and six voiced lines still carry a British spelling or a repeated sentence.",
+          "where": "Chow hall (Tank, Shoes, the CO); the dish cart and pie tin; Tank's table; the cell's grille hole, wet paper, the bunk's 'keep my ears open'.",
+          "fix": "- Record the 18 takes below.\n- The agent rewrites lines 1-7 to these words, attaches the rest (Shoes's four as his own lines after a short Gus beat), drops the locale and repetition accepts, and re-runs voice.py --report (0 reworded, 0 unused).",
+          "prompt": "ElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent."
+        },
+        {
+          "title": "Keep what is hand-made (do not polish away)",
+          "detail": "Preacher's voice and lines, the bread king for the drone, Danny's letter, 'Thanks for the lesson, Abel', the Psalms count, the cornbread economy, Ruiz's 'quiet as a coffin'.",
+          "gain": 0.0,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "These are the parts that feel authored.",
+          "where": "Throughout",
+          "fix": "Leave them alone."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Agent: land the soft-lock proof on this build (running, about 2.5 h) and commit proof-cache.json; replay the route in the browser until it wins.",
+    "Owner: the marsh repainted at the rooms' pixel size; a recorded main theme; Tank's portrait.",
+    "Owner: voice batch 6 (two death cards, two shower Looks, three door-window faces) and batch 7 (the chow hall's new answers, three British spellings, three repeated sentences); and whether the hints get a voice."
+  ],
+  "owner_asks": [
+    "Voice batch 6: what's left of batch 5 (two death cards, two shower Looks, three door-window faces) (Critic). Prompt (ElevenLabs):\nElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text):\n1. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried, a beat between sentences] A hacksaw in a brick tunnel carries like a shout down a well. Sergeant Kroll followed it straight down your hole. Find yourself some racket first: these pipes are full of it.\n2. Death narrator (\"Robert - Measured Thriller Narrator\"): [measured, dry, unhurried] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed for a month, and the pines never flashed again. Watch the camera: it looks at you, then it looks away.\n3. Gus (\"Jerry B.\"): [dry, eyes on the guard] Kroll, tapping his baton on his palm, waiting for me to give him a reason.\n4. Gus (\"Jerry B.\"): [dry] Dunleavy, thumbing his phone and not liking what it says.\n5. Gus (\"Jerry B.\"): [low, wary, at night, looking through the door's glass] Kroll's face hangs in the dark glass, lit from below by his own flashlight.\n6. Gus (\"Jerry B.\"): [flat, unimpressed] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.\n7. Gus (\"Jerry B.\"): [quiet, a little uneasy] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.\nThen: Download the seven takes into scenarios/blackmarsh/audio/voice/source/ as b6_01.mp3 ... b6_07.mp3 (in order) and tell the agent.",
+    "Voice batch 7: the chow hall's new answers and the last spelling and repeat fixes (Critic). Prompt (ElevenLabs):\nElevenLabs, model Eleven v4, one take per line, the voices already cast for Blackmarsh. Read exactly these words (the bracketed cue is direction, not text). Gus is \"Jerry B.\"; say \"aluminum\" the American way.\n1. [dry, looking at the cart] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.\n2. [turning it over] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.\n3. [low, eyeing the table] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's a gold watch.\n4. [flat] A black square in the wall. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep.\n5. [quiet, cold air on his face] The crawlspace. Cold air, the smell of the river, and the pipes ticking.\n6. [tired, stuck] Wetting it again won't help. The soap's what holds it.\n7. [lying still, listening] I lie on my back with my eyes open. The tier breathing, keys somewhere far off. I can be up in one step.\n8. [dry, eyes on the guard at the arch] Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring.\n9. [dry] I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story.\n10. [dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.\n11. [watching Tank] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.\n12. [dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.\n13. [dry] Tank already has a spoon. By the size of him he's had several of everybody's.\n14. [dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.\nThen Shoes (his cast voice), in the chow hall, out of the side of his mouth:\n15. Didn't see that, D-14. Don't make me see it twice.\n16. Put that back where it lives. They wand you, then they wand me.\n17. Don't show me the body, D-14. Bring it back breathing.\n18. Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.\nThen: Download the takes into scenarios/blackmarsh/audio/voice/source/ as b7_01.mp3 ... b7_18.mp3 (in order) and tell the agent.",
+    "Choice: who reads the hints (Casual).",
+    "Repaint the empty marsh at the rooms' pixel size (Builder). Prompt (Gemini): Attach, in order: 1) The empty marsh as it is now (composition to keep) [backgrounds/raw/ending_marsh_raw.webp]; 2) The yard: the pixel size and dithering to match [backgrounds/yard.webp].\nRedraw the first attached picture exactly: the same composition, the same rusty outfall pipe on the left pouring into the water, the same reeds and cattails, the same flat marsh water with the prison wall and watchtower (searchlight beam) on the far right reflected in it, the same dawn sky going from grey-blue at the top to peach and orange at the horizon. Change ONLY the pixel size: draw it as real 1990 VGA adventure-game pixel art on exactly the same pixel grid as the second attached picture (the prison yard). The whole image is 480 game pixels wide and 270 tall, every game pixel one hard square block of a single colour, the same block size as the yard's chain-link and razor wire, with no anti-aliasing, no blur and no soft gradients (use ordered dithering for the sky like the yard does). Keep the same 16:9 framing and the same open water in the lower right where a man will stand waist-deep. No people, no living creatures, no drone, no birds. No text, no numbers or labels.\nThen: Save the picture as scenarios/blackmarsh/backgrounds/raw/ending_marsh_raw.webp and tell the agent. It runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py, which must pass.",
+    "Record a real main theme (Art and Sound). Prompt (ElevenLabs Music):\nInstrumental main theme for a 1990s-style point-and-click prison-break adventure, \"Blackmarsh Supermax\": a wry, patient man counting days in solitary in a 1911 asylum on a marsh, with an old preacher talking to him through the pipes. Mood: melancholy, dry humour, stubborn hope, never action-movie. Instruments: a slow blues harmonica lead, muted electric guitar with light tremolo, upright bass, brushed snare, and in the middle section a soft distant church organ playing a hymn-like phrase. Key A minor, 72 BPM, 4/4. Length 90 seconds, a seamless loop: the last bar leads straight back into the first, with no fade-out, no ending and no reverb tail. No vocals, no lyrics. It plays quietly under spoken dialogue, so keep the mid-range sparse and avoid sudden loud peaks.\nThen: Download the MP3 as scenarios/blackmarsh/audio/source/music_cell_recorded.mp3 and tell the agent. It masters the loop and credits it.",
+    "Paint Tank's portrait (Art and Sound). Prompt (Gemini): Attach, in order: 1) Ruiz's portrait: the style, framing and pixel size to match [portraits/ruiz.png]; 2) Tank as he looks in the chow hall [sprites/chow_tank_stand.png].\nPixel-art character portrait in exactly the style, framing, pixel size and palette of the first attached portrait (Ruiz): head and shoulders, three-quarter view, against the same plain dark backdrop. The man is Tank, the inmate in the second attached picture: a huge bald man with a thick dark beard, heavy brow, thick neck, an orange prison jumpsuit open at the collar over a white T-shirt, and a slow, flat, unimpressed stare. Real 1990 VGA adventure-game pixel art, the same game-pixel size as the first picture, hard square pixels, no anti-aliasing, no blur. No text, no numbers or labels.\nThen: Save it as scenarios/blackmarsh/portraits/raw/tank_raw.webp and tell the agent. It builds portraits/tank.png and wires it."
+  ]
+}

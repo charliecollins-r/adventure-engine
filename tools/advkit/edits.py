@@ -16,6 +16,10 @@ merge(orig, edit, region, ...) does 3-5 in one call, with crop placement (`crop_
 edited area and a residual check. Images are OpenCV-style uint8 arrays (BGR or RGB, as long as both match).
 Needs OpenCV and NumPy. For a plain box instead of a mask, advkit.sprites.merge_edit does the simple case.
 
+match_sharpness(edit, orig, box) sharpens an aligned edit until its detail matches the painting's where both show the
+same paint (a ring around `box`; an unsharp mask, its amount searched on the edge energy): a state sprite cut from a soft edit (an open
+chest, an open door) no longer reads as a pasted patch.
+
 recolour_dot(img, centre, hue_range, hue) is the one edit made without a model: a small round painted button or gem
 given another colour (its shading, rim and highlight kept), masked to the dot itself. Use it for a fact the painting
 must match exactly (Tilly's lock panel: one button per colour, as the keypad shows); anything bigger is a re-prompt.
@@ -23,7 +27,7 @@ must match exactly (Tilly's lock panel: one button per colour, as the keypad sho
 import cv2
 import numpy as np
 
-__all__ = ["magenta", "keep_outside", "align", "warp", "changed_near", "weight", "blend", "merge", "region_from_mask",
+__all__ = ["match_sharpness", "magenta", "keep_outside", "align", "warp", "changed_near", "weight", "blend", "merge", "region_from_mask",
            "recolour_dot"]
 
 
@@ -161,6 +165,40 @@ def merge(orig, edit, region, crop_origin=None, feather=3.0, grow=6, sharpen=0.0
         ring &= foot > 0
     resid = float(np.abs(warped.astype(float) - orig.astype(float)).mean(axis=2)[ring].mean()) if ring.any() else -1.0
     return out, {'inliers': inliers, 'matches': n, 'resid': resid, 'homography': Hm}
+
+
+def edge_energy(img, mask):
+    """Mean absolute Laplacian of the picture's grey under `mask` (bool (h, w)): how much fine detail it has."""
+    g = cv2.cvtColor(np.ascontiguousarray(img[..., :3]).astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
+    return float(np.abs(cv2.Laplacian(g, cv2.CV_32F))[mask].mean())
+
+
+def match_sharpness(edit, orig, box, ring=40, sigma=1.2, max_amount=4.0):
+    """An edit sharpened to the painting's own detail. Image generators hand an edit back softer than the painting
+    (Tilly's open chest and door read as pasted patches). The softness is measured where the two show the same paint:
+    the `ring` px around `box` (x0, y0, x1, y1), which the edit left alone. An unsharp mask (Gaussian `sigma`) is
+    searched whose amount makes the edit's edge energy there equal the original's (never more than `max_amount`; 0 when
+    the edit is already as sharp), and applied to the whole edit, so the box gets the same correction. Both are
+    same-size RGB arrays, the edit already aligned (align_edit, merge). Returns (sharpened edit, amount)."""
+    H, W = orig.shape[:2]
+    x0, y0, x1, y1 = box
+    around = np.zeros((H, W), bool)
+    around[max(0, y0 - ring):y1 + ring, max(0, x0 - ring):x1 + ring] = True
+    around[y0:y1, x0:x1] = False
+    want = edge_energy(orig, around)
+    e = np.ascontiguousarray(edit[..., :3]).astype(np.float32)
+    blur = cv2.GaussianBlur(e, (0, 0), sigma)
+    sharp = lambda a: np.clip(e * (1 + a) - blur * a, 0, 255).astype(np.uint8)
+    if edge_energy(e, around) >= want:
+        return e.astype(np.uint8), 0.0
+    lo, hi = 0.0, max_amount
+    for _ in range(20):
+        mid = (lo + hi) / 2
+        if edge_energy(sharp(mid), around) < want:
+            lo = mid
+        else:
+            hi = mid
+    return sharp(hi), round(hi, 3)
 
 
 def recolour_dot(img, centre, hue_range, hue, radius=10, sat=1.0, val=1.0, min_sat=110):

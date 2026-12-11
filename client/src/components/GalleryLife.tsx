@@ -3,10 +3,11 @@ import { useEffect, useRef } from 'react';
 /**
  * The splash gallery's quiet life: small effects drawn over the paintings on the splash picture
  * (client/public/menu/splash.webp): the lighthouse's turning beam and a rare flicker of lightning in its storm, the
- * galaxy's twinkling stars and slowly turning glow, glints on the sea and the oasis water, bubbles and light rays
- * underwater, the floating tower's clouds drifting, fireflies in the jungle, smoke from the factory's stacks, a cold
- * sparkle on the ice, petals falling past the cherry-blossom temple, the volcano's glow and rising embers, the autumn
- * cottage's lit windows and falling leaves, and the candles and lanterns flickering, with a few dust motes in their light.
+ * galaxy's twinkling stars and slowly turning glow, glints on the sea, bubbles and light rays underwater, fireflies in
+ * the jungle, smoke from the factory's stacks, a cold sparkle on the ice, petals falling past the cherry-blossom temple,
+ * the volcano's glow and rising embers, and the candles and lanterns flickering, with a few dust motes in their light.
+ * Our own three games hang among them (the owner's repaint, Dec 10 2026): Tilly's attic lamp breathes, The Harvest's
+ * satellite blinks its navigation light over Earth, and the bulb in the Blackmarsh cell stutters now and then.
  *
  * Everything is data (PAINTINGS, LIGHTS below), placed in the picture's own pixels (REF, the painting as authored) and
  * drawn through the same cover crop the picture gets (object-fit/background-size: cover at `position`), so each effect
@@ -30,7 +31,8 @@ type Effect =
   | { kind: 'lightning'; sky: Box; every: [number, number] }
   | { kind: 'twinkle'; area: Box; count: number; color?: string }
   | { kind: 'swirl'; at: Pt; radius: number }
-  | { kind: 'glow'; at: Pt; radius: number; color: string; alpha: number; period: number }
+  | { kind: 'glow'; at: Pt; radius: number; color: string; alpha: number; period: number; flicker?: boolean }   // flicker: a tired bulb, steady with a rare stutter
+  | { kind: 'blink'; at: Pt; color: string; every: number }   // a navigation light: a short double blink every `every` seconds
   | { kind: 'glints'; area: Box; count: number }
   | { kind: 'bubbles'; area: Box; count: number }
   | { kind: 'rays'; from: Pt[]; to: number; width: number }
@@ -49,9 +51,8 @@ export const PAINTINGS: Painting[] = [
     { kind: 'beam', at: [106, 76], length: 64, period: 9 },
     { kind: 'glints', area: [36, 205, 150, 285], count: 3 },
   ] },
-  { name: 'oasis', frame: [[242, 98], [332, 148], [334, 298], [244, 290]], effects: [
-    { kind: 'glints', area: [252, 250, 302, 272], count: 2 },
-    { kind: 'twinkle', area: [250, 112, 320, 170], count: 2, color: '255,236,210' },
+  { name: 'Tilly\'s attic', frame: [[239, 95], [334, 147], [333, 323], [238, 304]], effects: [
+    { kind: 'glow', at: [285, 160], radius: 8, color: '255,214,140', alpha: 0.24, period: 6 },
   ] },
   { name: 'cherry-blossom temple', frame: [[240, 403], [330, 405], [330, 570], [241, 562]], effects: [
     { kind: 'motes', area: [242, 440, 328, 566], count: 7, color: '255,196,222', fall: true, size: 1.6 },
@@ -83,16 +84,14 @@ export const PAINTINGS: Painting[] = [
   { name: 'tall ship', frame: [[1000, 180], [1070, 150], [1072, 315], [1002, 332]], effects: [
     { kind: 'glints', area: [1006, 292, 1068, 324], count: 4 },
   ] },
-  { name: 'floating tower', frame: [[1102, 305], [1102, 150], [1110, 110], [1125, 88], [1140, 80], [1158, 88], [1170, 115], [1176, 160], [1176, 290]], effects: [
-    { kind: 'clouds', drift: 6, puffs: [[1114, 268, 13], [1140, 282, 15], [1164, 262, 12], [1120, 128, 9], [1160, 150, 8]] },
+  { name: 'The Harvest (orbit)', frame: [[1099, 311], [1099, 149], [1104, 120], [1111, 101], [1124, 86], [1136, 80], [1148, 79], [1162, 84], [1171, 98], [1175, 113], [1175, 294]], effects: [
+    { kind: 'blink', at: [1135, 186], color: '255,96,80', every: 2.8 },
   ] },
   { name: 'jungle', frame: [[1238, 90], [1350, 55], [1352, 270], [1240, 300]], effects: [
     { kind: 'fireflies', area: [1248, 150, 1344, 285], count: 4 },
   ] },
-  { name: 'autumn cottage', frame: [[1083, 398], [1158, 395], [1158, 578], [1083, 560]], effects: [
-    { kind: 'glow', at: [1113, 463], radius: 7, color: '255,200,110', alpha: 0.28, period: 5 },
-    { kind: 'glow', at: [1145, 496], radius: 6, color: '255,200,110', alpha: 0.25, period: 6.5 },
-    { kind: 'motes', area: [1086, 402, 1156, 560], count: 5, color: '235,140,50', fall: true, size: 1.8 },
+  { name: 'Blackmarsh cell', frame: [[1077, 403], [1159, 393], [1159, 578], [1077, 557]], effects: [
+    { kind: 'glow', at: [1120, 422], radius: 12, color: '226,255,170', alpha: 0.32, period: 9, flicker: true },
   ] },
   { name: 'tomb', frame: [[1245, 408], [1345, 400], [1345, 640], [1245, 612]], effects: [
     { kind: 'motes', area: [1255, 430, 1335, 600], count: 5, color: '255,226,150' },
@@ -245,7 +244,19 @@ function drawEffect(ctx: CanvasRenderingContext2D, e: Effect, live: Live, t: num
       break;
     }
     case 'glow': {
-      softDot(ctx, e.at[0], e.at[1], e.radius, e.color, e.alpha * (0.75 + 0.25 * Math.sin(t * Math.PI * 2 / e.period)));
+      let k = 0.75 + 0.25 * Math.sin(t * Math.PI * 2 / e.period);
+      if (e.flicker) {
+        // steady most of the time; once a period, a quick stutter of two or three dips (never a strobe)
+        const ph = (t % e.period) / e.period;
+        k = ph > 0.9 && ph < 0.96 ? 0.35 + 0.65 * Math.abs(Math.sin(ph * 160)) : 0.9 + 0.1 * Math.sin(t * 1.3);
+      }
+      softDot(ctx, e.at[0], e.at[1], e.radius, e.color, e.alpha * k);
+      break;
+    }
+    case 'blink': {
+      const ph = t % e.every;
+      const k = ph < 0.12 ? Math.sin(ph / 0.12 * Math.PI) : ph > 0.32 && ph < 0.44 ? 0.7 * Math.sin((ph - 0.32) / 0.12 * Math.PI) : 0;
+      if (k > 0) { softDot(ctx, e.at[0], e.at[1], 4, e.color, 0.55 * k); ctx.fillStyle = `rgba(255,220,210,${0.9 * k})`; ctx.fillRect(e.at[0] - 0.6, e.at[1] - 0.6, 1.2, 1.2); }
       break;
     }
     case 'glints': {

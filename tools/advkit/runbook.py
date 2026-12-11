@@ -236,10 +236,13 @@ def _speaker_of(node, scenario):
 
 def voice_lines(spec, st):
     """A voice step's lines: its own `lines`, or (kind "unvoiced") the scenario's unvoiced lines (only its `speaker`'s,
-    "hero" for the hero's, when it names one)."""
+    "hero" for the hero's, when it names one) less those another voice step lists."""
     if st.get("kind") == "unvoiced":
+        # a line another step already asks for (a voice step's own `lines`) is not asked twice
+        listed = {l.get("text") for o in spec.get("steps", []) if o is not st and o.get("kind") == "voice"
+                  for l in o.get("lines") or []}
         return unvoiced_lines(_p(spec, st.get("scenario", spec.get("scenario", "scenario.json"))),
-                              skip=st.get("skip", ()), cues=st.get("cues"), default_cue=st.get("default_cue"),
+                              skip=set(st.get("skip", ())) | listed, cues=st.get("cues"), default_cue=st.get("default_cue"),
                               reworded=st.get("reworded", True), speaker=st.get("speaker"))
     return st.get("lines", [])
 

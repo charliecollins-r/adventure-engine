@@ -175,6 +175,14 @@ class ShowcaseConventions(unittest.TestCase):
         scn["setting"]["max_score"] = 8
         with self.assertRaises(AssertionError):
             check_score(scn)
+        # bonus points (an extra off the main path) are apart from max_score, and must match max_bonus
+        scn["setting"]["max_score"] = 5
+        scn["objects"][1]["interactions"].append(I("talk", [SCORE("giggle", 1, bonus=True)]))
+        with self.assertRaises(AssertionError):
+            check_score(scn)
+        scn["setting"]["max_bonus"] = 1
+        self.assertEqual(check_score(scn), 5)
+        self.assertEqual(score_total(scn, bonus=True), 1)
         scn["objects"].append({"id": "c", "interactions": []})
         with self.assertRaises(AssertionError):
             check_views(scn)
@@ -203,6 +211,27 @@ class PaintedFacts(unittest.TestCase):
         self.assertIn("8 keys", str(e.exception))
         with self.assertRaises(ValueError):
             design_prompt(self.DOC, "### 9.")
+
+
+class StatusLineGoals(unittest.TestCase):
+    """advkit.scenario.status_line: times x goals, a prefix, entries put first, a goal with its own times."""
+    def test_goals_prefix_first(self):
+        from advkit.scenario import status_line
+        times = [{"when": [F("time", "night")], "text": "Night · Tomorrow: yard"}, {"when": [F("time", "night")], "text": "Night"}]
+        plain = [t for t in times if "Tomorrow:" not in t["text"]]
+        out = status_line(times, goals=[([F("sock")], "Out tonight", plain), ([F("bribed")], "Signal")],
+                          prefix="Day {flag:day}", first=[([F("escaped")], "Dawn · Free")])
+        self.assertEqual(out[0], {"when": [F("escaped")], "text": "Dawn · Free"})
+        self.assertEqual([e["text"] for e in out[1:]], [
+            "Day {flag:day} · Night · Out tonight",
+            "Day {flag:day} · Night · Tomorrow: yard · Signal", "Day {flag:day} · Night · Signal",
+            "Day {flag:day} · Night · Tomorrow: yard", "Day {flag:day} · Night"])
+        self.assertEqual(out[1]["when"], [F("sock"), F("time", "night")])
+        self.assertEqual(times[0]["text"], "Night · Tomorrow: yard")   # the input is left as it was
+
+    def test_no_goals(self):
+        from advkit.scenario import status_line
+        self.assertEqual(status_line([{"when": [], "text": "Morning"}]), [{"when": [], "text": "Morning"}])
 
 
 if __name__ == "__main__":

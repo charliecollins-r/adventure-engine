@@ -51,8 +51,8 @@ describe('the showcases: nobody else moves the hero\'s mouth', () => {
     walk(scn);
     return { scn, out };
   };
-  it('Isolation: every line with another speaker or a portrait keeps Gus\'s mouth still; his own still move it', () => {
-    const r = lines('isolation'); if (!r) return;
+  it('Blackmarsh: every line with another speaker or a portrait keeps Gus\'s mouth still; his own still move it', () => {
+    const r = lines('blackmarsh'); if (!r) return;
     expect(r.scn.character.name).toBe('Gus');
     const others = r.out.filter((l) => (l.speaker && l.speaker !== 'Gus') || l.portrait);
     expect(others.length).toBeGreaterThan(50);

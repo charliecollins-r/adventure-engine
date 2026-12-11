@@ -1,0 +1,282 @@
+#!/usr/bin/env node
+// Route check: replays a scenario's winning route (scripts/playthrough/route.json, the one play.cjs plays in a browser)
+// through the real ScenarioEngine in Node, in a second, with no dev server. A puzzle change that breaks the route
+// (a choice reworded, a talk that now leaves a dialogue open, an object hidden until a new flag) shows up here, in
+// make.py check and CI, instead of the next time someone runs play.cjs.
+//
+//   node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]
+//
+// The engine runs as the soft-lock search runs it: delays and sequence beats at once, patrols off, cutscenes skipped
+// to their effects. Steps (tools/playthrough/README.md → route.json):
+//   interact   the object is shown in the current room, the item (if any) is held, and an interaction answers the
+//              verb (use_item for an item; Hand falls back to take). A Look with none still answers (the object's
+//              description); any other verb with none is an error (the click would only get a fallback line).
+//   choose     a dialogue is open and one of its choices is named: exact label, then id, then a label prefix, then
+//              the one label containing it (play.cjs's own pickChoice).
+//   combine, examine   both items (the item) held; a combination that exists.
+//   back       a close-up with a back button.
+//   keypad     a keypad is open: the keys are entered (submitted every solution-length keys, as the widget does).
+//   closewidget  closes an open widget (nothing open is fine).
+//   waitcycle  advances the game clock (up to `timeout` ms, default 20 s) until the cycle is in the phase.
+//   answers    from then on, a dialogue whose prompt starts with a key is answered with that choice.
+//   reach      the last step of a route that proves a part of the game, not the win (The Harvest's first floor, to
+//              the vent): the room is `view` (if given) and the `when` conditions (if given) hold; then it passes.
+//   start      (first, before any action) where the route starts: {"password": "<id>"} (a setting.passwords state, as
+//              the player gets it by typing its code), {"dev_skip": N} (setting.dev_skip N's state, past the opening, as
+//              a password with from_dev_skip N), or {"opening": "skip"} (the game's start, the prologue and intro
+//              skipped as the skip button does). Without it a route starts from a fresh game.
+//   note, wait nothing to check.
+// Before every action step no dialogue may be open (a player can't act past one), as in play.cjs.
+// Passwords: at the step a password's reveal_when first holds, its state must have the route's counters (every flag a
+// set_flag `add` changes: the day on Blackmarsh's status chip); a code that starts on another day fails the check.
+// Exits 1 at the first step that can't be taken (printing the room, what is shown, the dialogue's choices) or when
+// the route ends anywhere but a win; 0 with a one-line summary otherwise.
+//
+//   --state [--reveal '<conditions JSON>']   a password's state from a route (advkit.scenario.password_from_route):
+//              the route may end anywhere; prints, as JSON, the effects that build the state it ends in from a fresh
+//              game (flags, object states, shown and hidden things, animations, the points by id, items, a set_view
+//              last), the shape of setting.passwords[].effects. With --reveal, exits 1 unless those conditions hold
+//              there (the password's reveal_when: the code is shown where it starts).
+import { readFileSync, existsSync, mkdtempSync, statSync } from 'fs';
+import { join, dirname, resolve } from 'path';
+import { tmpdir } from 'os';
+import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const args = process.argv.slice(2);
+const verbose = args.includes('--verbose');
+const stateMode = args.includes('--state');
+const revealAt = args.indexOf('--reveal');
+const revealWhen = revealAt >= 0 ? JSON.parse(args[revealAt + 1]) : null;
+const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1));
+if (!pos.length) {
+  console.error('usage: node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]');
+  process.exit(2);
+}
+
+/** scenario.json and route.json from an id, a folder or a scenario.json path. */
+function locate(arg) {
+  let file = arg;
+  if (!arg.endsWith('.json')) {
+    const dir = existsSync(arg) && statSync(arg).isDirectory() ? arg : join(root, 'scenarios', arg);
+    file = join(dir, 'scenario.json');
+  }
+  return { scenarioFile: resolve(file), routeFile: resolve(dirname(resolve(file)), 'scripts', 'playthrough', 'route.json') };
+}
+const { scenarioFile, routeFile: defaultRoute } = locate(pos[0]);
+const routeFile = pos[1] ? resolve(pos[1]) : defaultRoute;
+for (const f of [scenarioFile, routeFile]) if (!existsSync(f)) { console.error(`route-check: no ${f}`); process.exit(2); }
+
+// the real engine, bundled as tools/softlock-search.mjs bundles it
+const require = createRequire(join(root, 'client', 'package.json'));
+const esbuild = require('esbuild');
+const out = join(mkdtempSync(join(tmpdir(), 'route-check-')), 'engine.cjs');
+esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+const { ScenarioEngine } = createRequire(out)(out);
+const { pickChoice, routeStart } = createRequire(import.meta.url)('./play.cjs');
+
+const scenario = JSON.parse(readFileSync(scenarioFile, 'utf8'));
+const route = JSON.parse(readFileSync(routeFile, 'utf8'));
+const e = new ScenarioEngine(scenario, { begin: false });
+e.immediateDelays = true; e.patrolsEnabled = false; e.autoCutscenes = true;
+// a route's first step may say where it starts (README → route.json): a password's state, a dev_skip milestone, or the
+// game's start with the opening skipped; otherwise a fresh game (a prologue's game begins when the route leaves it)
+const startAt = route.findIndex((s) => s.do === 'start');
+const start = startAt >= 0 ? route[startAt] : null;
+if (start && route.slice(0, startAt).some((s) => !['note', 'answers'].includes(s.do))) {
+  console.log(`route-check: step ${startAt + 1}: a "start" step must come before every action`); process.exit(1);
+}
+const startPoint = start ? routeStart(scenario, start) : null;
+if (startPoint?.error) { console.log(`route-check: step ${startAt + 1} (start): ${startPoint.error}`); process.exit(1); }
+if (startPoint?.password) e.startFromPassword(startPoint.password);
+else if (start || !scenario.setting?.prologue) e.beginGame();
+
+const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad']);
+const what = (s) => (s.do === 'interact' ? `${s.verb}${s.item ? ` ${s.item} on` : ''} ${s.obj}`
+  : s.do === 'combine' ? `combine ${s.a} + ${s.b}` : s.do === 'examine' ? `look at ${s.item}`
+  : s.do === 'reach' ? `reach ${s.view ?? ''}` : s.do === 'choose' ? `choose "${s.label ?? s.id}"` : s.do === 'keypad' ? `keypad ${(s.keys || []).join(', ')}` : s.do);
+const view = () => e.getCurrentView().id;
+const held = () => e.getInventoryIds();
+const shown = () => e.getVisibleObjects().map((o) => o.id);
+const over = () => e.getGameOverResult();
+
+/** Stop at step n: what went wrong, and what the game looked like then. */
+function fail(n, step, why) {
+  const d = e.getDialogue();
+  (stateMode ? console.error : console.log)(`route-check: ${scenario.metadata?.id ?? scenarioFile}: step ${n} (${what(step)}) fails: ${why}`);
+  console.log(`  room: ${view()}`);
+  console.log(`  shown here: ${shown().join(', ') || '(nothing)'}`);
+  console.log(`  holding: ${held().join(', ') || '(nothing)'}`);
+  if (d) console.log(`  dialogue open: "${d.prompt}": ${d.choices.map((c) => `"${c.label}"`).join(', ') || '(no choices)'}`);
+  const g = over();
+  if (g) console.log(`  game over (${g.won ? 'win' : 'lose'}): ${g.text}`);
+  process.exit(1);
+}
+
+/** Does an interaction on the object answer this verb (and item) right now? (the engine's own first match) */
+function answers(objId, verb, item) {
+  const o = scenario.objects.find((x) => x.id === objId);
+  const v = verb === 'use' && item ? 'use_item' : verb;
+  return !!(e.findMatchingInteraction(o.interactions || [], v, item) ?? (v === 'hand' ? e.findMatchingInteraction(o.interactions || [], 'take', item) : null));
+}
+
+// A password must start where the route is when its code is shown: the counters a status line counts (a flag any
+// set_flag `add` changes, Blackmarsh's day) checked at the step its reveal_when first holds (round 13 found three
+// Blackmarsh codes starting on the wrong day). Checked for passwords whose code the route reaches.
+const counters = new Set();
+(function walk(x) {
+  if (Array.isArray(x)) x.forEach(walk);
+  else if (x && typeof x === 'object') { if (x.type === 'set_flag' && x.add != null && x.flag) counters.add(x.flag); Object.values(x).forEach(walk); }
+})(scenario);
+const pwList = [].concat(scenario.setting?.passwords ?? []).filter((p) => Array.isArray(p.reveal_when) && p.reveal_when.length);
+const pwSeen = new Set(pwList.filter((p) => e.conditionsHold(p.reveal_when)).map((p) => p.id));
+const pwProblems = [];
+function checkPasswords(n) {
+  if (!counters.size) return;
+  for (const p of pwList) {
+    if (pwSeen.has(p.id) || !e.conditionsHold(p.reveal_when)) continue;
+    pwSeen.add(p.id);
+    const pe = new ScenarioEngine(scenario, { begin: false });
+    pe.immediateDelays = true; pe.patrolsEnabled = false; pe.autoCutscenes = true;
+    pe.startFromPassword(p);
+    for (const f of counters) {
+      const here = String(e.flags[f] ?? ''), there = String(pe.flags[f] ?? '');
+      if (here !== there) pwProblems.push(`password "${p.id}" starts with ${f} = ${there || '(unset)'}, but the route has ${f} = ${here || '(unset)'} at step ${n}, where its code is shown`);
+    }
+  }
+}
+
+let answersMap = {};
+let n = 0;
+for (const step of route) {
+  n += 1;
+  if (step.do === 'answers') { answersMap = { ...answersMap, ...(step.map || {}) }; continue; }
+  if (step.do === 'note' || step.do === 'wait' || step.do === 'start') continue;
+  if (step.do === 'reach') {
+    if (n !== route.length) fail(n, step, 'a "reach" step must be the route\'s last');
+    if (step.view && view() !== step.view) fail(n, step, `the route is in ${view()}, not ${step.view}`);
+    if (step.when && !e.conditionsHold(step.when)) fail(n, step, `its conditions don't hold: ${JSON.stringify(step.when)}`);
+    if (over()) fail(n, step, 'the game is already over');
+    if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
+    console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, reaches ${step.view ?? JSON.stringify(step.when)} (a part of the game), score ${e.getScore()}`);
+    process.exit(0);
+  }
+  const g = over();
+  if (g) fail(n, step, `the game is already over (${g.won ? 'won' : 'lost'}) with route steps left`);
+  if (ACTS.has(step.do)) {
+    let d = e.getDialogue();
+    const key = d && Object.keys(answersMap).find((k) => d.prompt.toLowerCase().startsWith(k.toLowerCase()));
+    if (key) {
+      const pick = pickChoice(d.choices.map((c) => ({ label: c.label, id: c.id })), { label: answersMap[key] });
+      if (pick.error) fail(n, step, `the answers map: ${pick.error}`);
+      e.selectDialogueChoice(pick.index);
+      d = e.getDialogue();
+    }
+    if (d) fail(n, step, `a dialogue is still open ("${d.prompt}"): answer it first (a "choose" step, or an "answers" map)`);
+  }
+  switch (step.do) {
+    case 'interact': {
+      if (!shown().includes(step.obj)) fail(n, step, `${step.obj} is not shown in ${view()}`);
+      const item = step.item;
+      if (item && !held().includes(item)) fail(n, step, `not holding ${item}`);
+      if (step.verb !== 'look' && !answers(step.obj, step.verb, item)) fail(n, step, `nothing on ${step.obj} answers ${step.verb}${item ? ` with ${item}` : ''} now (only a fallback line)`);
+      e.interact(step.obj, step.verb, item);
+      break;
+    }
+    case 'choose': {
+      const d = e.getDialogue();
+      if (!d) fail(n, step, 'no dialogue is open');
+      const pick = pickChoice(d.choices.map((c) => ({ label: c.label, id: c.id })), { label: step.label, id: step.id });
+      if (pick.error) fail(n, step, pick.error);
+      e.selectDialogueChoice(pick.index);
+      break;
+    }
+    case 'combine': {
+      for (const it of [step.a, step.b]) if (!held().includes(it)) fail(n, step, `not holding ${it}`);
+      const r = e.combineItems(step.a, step.b);
+      if (!r.success) fail(n, step, `they don't combine: ${r.messages.join(' ')}`);
+      break;
+    }
+    case 'examine':
+      if (!held().includes(step.item)) fail(n, step, `not holding ${step.item}`);
+      e.examineItem(step.item, step.verb || 'look');
+      break;
+    case 'back':
+      if (!e.canGoBack()) fail(n, step, 'no back button here');
+      e.navigateBack();
+      break;
+    case 'keypad': {
+      const w = e.getActiveWidget();
+      if (!w) fail(n, step, 'no keypad is open');
+      const sol = w.config?.solution;
+      const len = (typeof sol === 'string' ? sol.split('') : sol ?? []).length || (step.keys || []).length;
+      const valid = new Set((w.config?.keys || []).map((k) => String(k.value ?? k)));
+      for (const k of step.keys || []) if (valid.size && !valid.has(String(k))) fail(n, step, `no keypad button "${k}" (has ${[...valid].join(', ')})`);
+      for (let i = 0; i + len <= (step.keys || []).length && e.getActiveWidget(); i += len) e.submitWidget(step.keys.slice(i, i + len).map(String));
+      break;
+    }
+    case 'closewidget':
+      if (e.getActiveWidget()) e.closeWidget();
+      break;
+    case 'waitcycle': {
+      const cap = (step.timeout ?? 20000) / 1000;
+      let t = 0;
+      while (e.getCyclePhase(step.cycle) !== step.phase && t < cap) { e.advanceClock(0.25); t += 0.25; }
+      if (e.getCyclePhase(step.cycle) !== step.phase) fail(n, step, `the ${step.cycle} never reached ${step.phase} in ${cap} s`);
+      break;
+    }
+    default:
+      fail(n, step, `unknown step "do": ${JSON.stringify(step.do)}`);
+  }
+  checkPasswords(n);
+  if (verbose) console.log(`${String(n).padStart(3, '0')}. ${what(step)} → ${view()}${e.getMessages().length ? `: ${e.getMessages()[0].slice(0, 80)}` : ''}`);
+  const end = over();
+  if (end && !end.won) fail(n, step, `the route dies here: ${end.text}`);
+}
+/** --state: the effects that build the engine's state from a fresh game (setting.passwords[].effects). */
+function stateEffects() {
+  const fresh = new ScenarioEngine(scenario, { begin: false });
+  fresh.immediateDelays = true; fresh.patrolsEnabled = false; fresh.autoCutscenes = true;
+  if (!scenario.setting?.prologue) fresh.beginGame();
+  const a = fresh.snapshot(), b = e.snapshot();
+  const points = new Map();
+  (function walk(x) {
+    if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === 'object') { if (x.type === 'add_score' && x.id) points.set(x.id, x); Object.values(x).forEach(walk); }
+  })({ objects: scenario.objects, items: scenario.items, combinations: scenario.combinations, events: scenario.events,
+    views: scenario.views, phases: scenario.phases, puzzle_widgets: scenario.puzzle_widgets });
+  const out = [];
+  const keys = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].sort();
+  for (const f of keys(a.flags, b.flags)) if (a.flags[f] !== b.flags[f] && b.flags[f] !== undefined) out.push({ type: 'set_flag', flag: f, value: b.flags[f] });
+  for (const o of keys(a.objectStates, b.objectStates)) if (a.objectStates[o] !== b.objectStates[o] && b.objectStates[o] !== undefined) out.push({ type: 'set_state', object: o, state: b.objectStates[o] });
+  for (const o of keys(a.objectVisibility, b.objectVisibility)) {
+    const was = a.objectVisibility[o] !== false, now = b.objectVisibility[o] !== false;
+    if (was !== now) out.push({ type: now ? 'show_object' : 'hide_object', object: o });
+  }
+  for (const o of keys(a.objectAnimations, b.objectAnimations)) if ((a.objectAnimations[o] ?? null) !== (b.objectAnimations[o] ?? null)) out.push({ type: 'set_animation', object: o, value: b.objectAnimations[o] ?? '' });
+  const scored = new Set(a.scoredIds);
+  for (const id of b.scoredIds) if (!scored.has(id)) {
+    const p = points.get(id);
+    out.push({ type: 'add_score', id, points: p?.points ?? 0, ...(p?.bonus === true ? { bonus: true } : {}) });
+  }
+  for (const it of a.inventory) if (!b.inventory.includes(it)) out.push({ type: 'remove_item', item: it });
+  for (const it of b.inventory) if (!a.inventory.includes(it)) out.push({ type: 'add_item', item: it });
+  out.push({ type: 'set_view', view: b.view });
+  return out;
+}
+if (stateMode) {
+  const g = over();
+  if (g) { console.error(`route-check --state: the route ends the game (${g.won ? 'won' : 'lost'}): a password needs a state to start in`); process.exit(1); }
+  if (e.getDialogue()) { console.error(`route-check --state: the route ends with a dialogue open ("${e.getDialogue().prompt}")`); process.exit(1); }
+  if (revealWhen && !e.conditionsHold(revealWhen)) { console.error(`route-check --state: reveal_when ${JSON.stringify(revealWhen)} does not hold where the route ends (in ${view()}): the code would never be shown there`); process.exit(1); }
+  console.log(JSON.stringify(stateEffects()));
+  process.exit(0);
+}
+if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
+const end = over();
+if (!end) {
+  console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: the route ends without a win (in ${view()}, holding ${held().join(', ') || 'nothing'})`);
+  process.exit(1);
+}
+console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, wins ("${end.title ?? ''}"), score ${e.getScore()}`);

@@ -44,31 +44,31 @@ act1_stasis_hold = {
     "sprite_filter": "brightness(0.84) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "character": {"x": 159, "y": 687, "facing": "right", "sprite_set": "idle"},
     "hints": [
-        H("The archway leads out to the rest of the deck. Hold Tab (or Space) to see everything you can click in a room.",
-          nudge="Somewhere on this ship is a way off it. Everything in here is worth a second look."),
-        H("The tag hanging by your pod has your identification on it. Hand on it takes it.", when=[NHAS("specimen_tag")],
-          nudge="Something's dangling by my pod. Labelled. Like luggage."),
-        H("Hand on your shattered pod: a shard of its glass makes a rough blade. (Hold Tab to see everything you can click.)", when=[NHAS("pod_glass_shard")],
-          nudge="My pod's in pieces. Pieces can be useful."),
-        H("The cataloguer is across a torn gap; jumping it would be suicide. The far railing looks solid: a hook on a long, strong line might catch it.", when=[
+        H("The archway leads out to the rest of the deck, and holding Tab (or Space) shows me everything I can click.", voice=VO("st_hint_archway"),
+          nudge="Somewhere on this ship is a way off it. Everything in here is worth a second look.", nudge_voice=VO("st_nudge_look")),
+        H("The tag hanging by my pod has my identification on it, and a Hand on it takes it.", voice=VO("st_hint_tag"), when=[NHAS("specimen_tag")],
+          nudge="Something's dangling by my pod. Labelled. Like luggage.", nudge_voice=VO("st_nudge_tag")),
+        H("A Hand on my shattered pod gets me a shard of its glass, a rough blade.", voice=VO("st_hint_shard"), when=[NHAS("pod_glass_shard")],
+          nudge="My pod's in pieces. Pieces can be useful.", nudge_voice=VO("st_nudge_shard")),
+        H("Jumping that gap would kill me, but a hook on a long, strong line could catch the far railing.", voice=VO("st_hint_gap"), when=[
             HAS("pod_glass_shard"),
             NF("gap_crossed"),
-        ], nudge="Jumping is out. But that railing over there looks like it could take a lot of weight. What could reach it from here?"),
-        H("You have part of a way across: a line won't catch and a hook won't hold. Combine them: select one item in your inventory, then click the other.", when=[NF("gap_crossed"), NHAS("grappling_line"), ANY(HAS("restraint_strap"), HAS("carcass_hook"))],
-          nudge="Half a way across is no way across. What goes with what I've got?"),
-        H("Your grappling line is ready. Select it in your inventory and use it on the gap.", when=[NF("gap_crossed"), HAS("grappling_line")],
-          nudge="I made something for exactly this gap."),
-        H("Your line is rigged across the pit. Hand on the line climbs you over to the cataloguer.", when=[F("gap_crossed"), NF("on_far_ledge"), NF("lab_code_known")],
-          nudge="The line's rigged. Whatever the cataloguer was guarding is waiting."),
-        H("You're across. Get a closer LOOK at the cataloguer robot and its specimen jars.", when=[F("gap_crossed"), NF("lab_code_known"), F("on_far_ledge")],
-          nudge="Up close, those jars have little screens. Screens have words on them."),
-        H("The amber fluid in the drainage channel will matter later, but you need a container: there are sample jars in the Processing Lab.", when=[F("lab_code_known"), NHAS("empty_sample_jar"), NF("stasis_fluid_collected")],
-          nudge="This room's still leaking amber goo, and I've got nothing to carry it in."),
-        H("You have a sample jar. Use it on the drainage channel to collect some amber stasis fluid.", when=[HAS("empty_sample_jar"), NF("stasis_fluid_collected")],
-          nudge="An empty jar, and a room that's leaking. Hm."),
-        H("You've done everything here: the shard, your tag, the cataloguer's code and a jar of stasis fluid. The archway leads deeper into the ship.", when=[HAS("pod_glass_shard"), HAS("specimen_tag"), F("lab_code_known"), F("stasis_fluid_collected")]),
+        ], nudge="Jumping is out. But that railing over there looks like it could take a lot of weight. What could reach it from here?", nudge_voice=VO("st_nudge_gap")),
+        H("A line won't catch and a hook won't hold on their own, so I select one in my items and click the other to tie them together.", voice=VO("st_hint_combine"), when=[NF("gap_crossed"), NHAS("grappling_line"), ANY(HAS("restraint_strap"), HAS("carcass_hook"))],
+          nudge="Half a way across is no way across. What goes with what I've got?", nudge_voice=VO("st_nudge_combine")),
+        H("My grappling line is ready: I select it in my items and use it on the gap.", voice=VO("st_hint_use_line"), when=[NF("gap_crossed"), HAS("grappling_line")],
+          nudge="I made something for exactly this gap.", nudge_voice=VO("st_nudge_use_line")),
+        H("My line is rigged across the pit, and a Hand on it climbs me over to the cataloguer.", voice=VO("st_hint_climb"), when=[F("gap_crossed"), NF("on_far_ledge"), NF("lab_code_known")],
+          nudge="The line's rigged. Whatever the cataloguer was guarding is waiting.", nudge_voice=VO("st_nudge_climb")),
+        H("I'm across, so a close Look at the cataloguer and its specimen jars is next.", voice=VO("st_hint_jars"), when=[F("gap_crossed"), NF("lab_code_known"), F("on_far_ledge")],
+          nudge="Up close, those jars have little screens. Screens have words on them.", nudge_voice=VO("st_nudge_jars")),
+        H("The amber fluid in the drainage channel will matter later, and the sample jars in the Processing Lab could carry it.", voice=VO("st_hint_fluid"), when=[F("lab_code_known"), NHAS("empty_sample_jar"), NF("stasis_fluid_collected")],
+          nudge="This room's still leaking amber goo, and I've got nothing to carry it in.", nudge_voice=VO("st_nudge_fluid")),
+        H("I use my empty sample jar on the drainage channel to collect some amber stasis fluid.", voice=VO("st_hint_jar"), when=[HAS("empty_sample_jar"), NF("stasis_fluid_collected")],
+          nudge="An empty jar, and a room that's leaking. Hm.", nudge_voice=VO("st_nudge_jar")),
+        H("I have everything this room can give me (the shard, my tag, the code and the stasis fluid), so the archway it is.", when=[HAS("pod_glass_shard"), HAS("specimen_tag"), F("lab_code_known"), F("stasis_fluid_collected")]),
         H("Don't move. It's leaving.", when=[F("curator_on_ledge")]),
-        H("The drone is coming! Climb back into your pod (Hand on it) or get out through the archway, now.", when=[NEAR("hunter_patrol")]),
+        H("The drone is coming: back into my pod (Hand on it) or out through the archway, now.", when=[NEAR("hunter_patrol")]),
     ],
     "ambient_lighting": STASIS_HOLD_LIGHTS,
     "ambient_audio": "audio/ambient_stasis_hold.mp3",
@@ -77,7 +77,7 @@ act1_stasis_hold = {
         **FLOOR("act1_stasis_hold"),   # traced from its floor mask (scripts/build_floor_masks.py)
         "depth_scale": {"far_y": 470, "far": 0.62, "near_y": 627, "near": 1},
     },
-    "music": "audio/music_stasis.mp3",
+    "music": "audio/music/the_hold.mp3",
     "walk_area_variants": [
         {
             "when": [F("on_far_ledge")],
@@ -89,6 +89,14 @@ act1_stasis_hold = {
         },
     ],
     "lighting_variants": deck_lighting(STASIS_HOLD_LIGHTS, alarm=False),
+    # a few green motes rising out of the dark of the gap, and now and then a soft glow travelling the veins in the back
+    # wall (behind him; still under reduced motion)
+    "particles": [
+        {"kind": "drift", "region": [[560, 480], [740, 480], [760, 720], [545, 720]], "count": 7, "angle": -90,
+         "spread": 15, "speed": 5, "sway": 4, "size": [1, 2.5], "period": [7, 12], "color": [150, 255, 200], "opacity": 0.28},
+        {"kind": "flash", "region": [[575, 90], [705, 90], [705, 290], [575, 290]], "anchor": "bright", "threshold": 150,
+         "every": [9, 16], "first": 6, "period": [0.6, 1.0], "size": [26, 40], "color": [120, 255, 190], "opacity": 0.14},
+    ],
 }
 
 # ── the view act1_cataloguer_closeup ────────────────────────────────────────────────────────────────────────────────────
@@ -100,12 +108,12 @@ act1_cataloguer_closeup = {
     "background_file": "closeups/cataloguer_specimens.webp",
     "back_label": "Stasis Hold",
     "hints": [
-        H("Study the three specimens: the tentacled shell, the giant spider and the red orchid. The screens below each tank carry alien text, and together they make four characters in order.", when=[NF("lab_code_known")],
+        H("The little screens under the three tanks, read together, give four characters in order.", when=[NF("lab_code_known")],
           nudge="Three tanks, three little screens. The same squiggles keep turning up."),
-        H("You've memorized the four characters on the specimen displays, in order. The ship's keypads use the same script.", when=[F("lab_code_known")]),
+        H("I've memorized the four characters in order, and the ship's keypads use the same script.", when=[F("lab_code_known")]),
     ],
     "ambient_audio": "audio/ambient_stasis_hold.mp3",
-    "music": "audio/music_stasis.mp3",
+    "music": "audio/music/the_hold.mp3",
     "enter_sound": None,
 }
 
@@ -129,7 +137,7 @@ broken_pod = obj("broken_pod", "Your Broken Pod",
         ], when=[ST("broken_pod", "open"), NHAS("pod_glass_shard")]),
         I("talk", M("\"How long was I in there?\" The pod answers with a drip.", voice="audio/voice/pod_talk.mp3")),
         I("move", M("I give the pod a shove. It's fused to the wall, which is more than can be said for my nerves.", voice="audio/voice/pod_move.mp3")),
-        I("use_item", M("Pour it back? It took me long enough to get out of the stuff."), item="stasis_fluid_vial"),
+        I("use_item", M("Pour it back? It took me long enough to get out of the stuff.", voice=VO("st_pod_use_vial")), item="stasis_fluid_vial"),
     ])
 
 pod_drainage_channel = obj("pod_drainage_channel", "Drainage Channel",
@@ -162,7 +170,7 @@ occupied_pods = obj("occupied_pods", "Occupied Stasis Pods",
         I("look", M("Pods climb into the dark, specimens from dozens of worlds in amber. A few still pulse with life. All too high to reach.", voice="audio/voice/pods_look.mp3"), noise=0),
         I("hand", M("I reach up for the nearest pod. Too high and too slick. Probably for the best.", voice="audio/voice/pods_hand.mp3")),
         I("talk", M("\"Can you hear me?\" The creature inside doesn't stir. Maybe that's a mercy.", voice="audio/voice/pods_talk.mp3")),
-        I("use_item", M("Break another pod? I'd be letting out who-knows-what, and it might not be grateful."), item="pod_glass_shard"),
+        I("use_item", M("Break another pod? I'd be letting out who-knows-what, and it might not be grateful.", voice=VO("st_pods_use_shard")), item="pod_glass_shard"),
     ])
 
 platform_gap = obj("platform_gap", "Torn Railing",
@@ -170,20 +178,26 @@ platform_gap = obj("platform_gap", "Torn Railing",
     528, 460, 253, 260, color="rgba(80, 30, 30, 0.2)", label="Gap", walk_to=(500, 717, "right"),
     interactions=[
         I("hand", [
-            M("I grip the torn railing and look across. Four metres, maybe five, and nothing below but amber dark. A run-up wouldn't hurt... the landing would."),
+            M("I grip the torn railing and look across. Four metres, maybe five, and nothing below but amber dark. A run-up wouldn't hurt... the landing would.", voice=VO("st_gap_eye")),
             SF("gap_eyed"),
         ], when=[NF("gap_crossed"), NF("gap_eyed")]),
-        I("look", M("Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing."), when=[NF("gap_crossed")]),
+        I("look", M("Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing.", voice=VO("st_gap_look")), when=[NF("gap_crossed")]),
         I("look", M("My grappling line spans the gap, hook bitten into the far railing. I can cross whenever I like.", voice="audio/voice/gap_look_rigged.mp3"), when=[F("gap_crossed")]),
-        I("hand", SEQ(   # each beat waits for the line before it, so the leap never talks over itself
-            BEAT(M("I back up, take a run at it and leap. For one glorious moment I'm flying.", voice="audio/voice/gap_jump.mp3", lock_input=True)),
-            BEAT(TRAVERSE([[500, 714], [535, 662], [575, 626], [615, 610], [660, 616]], 0.8, "walk"), after_voice=True),
-            BEAT(M("Then I'm not.", voice="audio/voice/gap_jump_fall.mp3"),
-                 TRAVERSE([[660, 474], [664, 520], [668, 620], [672, 800], [674, 980]], 1.4, "rope"), wait=0.8),
-            BEAT(SOUND("drop"), wait=1.5),
-            BEAT(M("I tumble into the pit. The last thing I see is amber fluid closing over my face.", voice="audio/voice/gap_jump_death.mp3"),
-                 DIE("Look Before You Leap", "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.", sound="audio/deaths/fall_gap.mp3"),
-                 wait=0.5),
+        I("hand", SEQ(   # the leap is staged by the traverses' own ends (then), so it never races the voice
+            BEAT(M("I back up, take a run at it and leap. For one glorious moment I'm flying.", voice="audio/voice/gap_jump.mp3", lock_input=True),
+                 # crouched at the edge through "I back up, take a run at it and leap"
+                 TRAVERSE([[500, 714], [506, 714]], 2.9, "crouch", then=[
+                     # the leap through "For one glorious moment I'm flying" (hands-up sets: points are the frame's top, feet - 142)
+                     TRAVERSE([[506, 572], [535, 520], [575, 484], [615, 468], [660, 474]], 3.0, "leap", then=[
+                         M("Then I'm not.", voice="audio/voice/gap_jump_fall.mp3"),
+                         TRAVERSE([[660, 474], [662, 560], [666, 680], [670, 800]], 1.0, "fall", hide_at_end=True, then=[
+                             SEQ(BEAT(SOUND("drop")),
+                                 BEAT(M("I tumble into the pit. The last thing I see is amber fluid closing over my face.", voice="audio/voice/gap_jump_death.mp3"),
+                                      DIE("Look Before You Leap", "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.", sound="audio/deaths/fall_gap.mp3", **NARRATED("death_look_before_you_leap")),
+                                      wait=1.2), in_view=False),
+                         ]),
+                     ]),
+                 ])),
         ), when=[NF("gap_crossed")]),
         I("hand", M("Hand over hand above the pit. No easier the second time, but I know it holds.", voice="audio/voice/gap_cross_again.mp3"), when=[F("gap_crossed")]),
         I("use_item", [
@@ -197,7 +211,7 @@ platform_gap = obj("platform_gap", "Torn Railing",
         I("use_item", M("I could tie one end here, but the far end needs something to catch on. Thrown loose, the strap would just flop into the pit.", voice="audio/voice/gap_use_strap.mp3"), when=[NF("gap_crossed")], item="restraint_strap"),
         I("use_item", M("I could throw the hook across, but with nothing tied to it I'd just be throwing away a good hook.", voice="audio/voice/gap_use_hook.mp3"), when=[NF("gap_crossed")], item="carcass_hook"),
         I("use_item", M("Sharp won't get me across. I need something that reaches the far railing and holds on.", voice="audio/voice/gap_use_shard.mp3"), item="pod_glass_shard"),
-        I("use_item", M("The surgical scalpel is a delicate instrument, not a grappling hook."), item="surgical_probe"),
+        I("use_item", M("The surgical scalpel is a delicate instrument, not a grappling hook.", voice=VO("st_gap_use_scalpel")), item="surgical_probe"),
         I("move", M("The gap is too wide to walk across. I need a safe way to the other side.", voice="audio/voice/gap_move.mp3")),
         I("talk", M("\"Any tips?\" I ask the pit. It has none, which is honest of it.", voice="audio/voice/gap_talk.mp3")),
     ])
@@ -222,7 +236,7 @@ gap_grappling_line = obj("gap_grappling_line", "Your Grappling Line",
             SCORE("rope_crossed", 2),
             DELAY(4.6, [
                 IF([F("curator_seen_in_hold"), NF("ledge_warm_seen")], [
-                    M("It was standing right here. The railing's still warm where its hand was. I'm not thinking about that. I'm reading jars."),
+                    M("It was standing right here. The railing's still warm where its hand was. I'm not thinking about that. I'm reading jars.", voice=VO("st_ledge_warm")),
                     SF("ledge_warm_seen"),
                 ]),
             ]),
@@ -268,7 +282,7 @@ cataloguer_robot = obj("cataloguer_robot", "Cataloguer Robot",
             VIEW("act1_cataloguer_closeup"),
         ], when=[ALL(F("gap_crossed"), F("lab_code_known"))]),
         I("talk", M("\"Excuse me?\" The cataloguer files my voice under background noise and carries on sorting.", voice="audio/voice/robot_talk.mp3")),
-        I("use_item", M("I hold up my tag. The cataloguer's lens flicks over it, files me, and goes back to its jars. Rude."), item="specimen_tag"),
+        I("use_item", M("I hold up my tag. The cataloguer's lens flicks over it, files me, and goes back to its jars. Rude.", voice=VO("st_robot_use_tag")), item="specimen_tag"),
     ], look_range=160)
 
 specimen_tag_hook = obj("specimen_tag_hook", "Specimen Tag",
@@ -330,17 +344,17 @@ stasis_curator = obj("stasis_curator", "The Curator",
     shadow={"offset_x": 0, "offset_y": 2, "opacity": 0.6, "width": 40, "height": 8},
     sprite=sprite_file("sprites/curator.png", columns=13, frame_rate=2, scale=0.22, flip=True, filter="brightness(0.82) sepia(0.25) hue-rotate(60deg) saturate(0.85)", fade_out=1),
     interactions=[
-        I("look", M("Don't look at it. Don't look at it. ...I looked at it.")),
-        I("talk", M("Absolutely not.")),
-        I("hand", M("It's across the gap, and I'd like to keep it that way.")),
+        I("look", M("Don't look at it. Don't look at it. ...I looked at it.", voice=VO("st_curator_look"))),
+        I("talk", M("Absolutely not.", voice=VO("st_curator_talk"))),
+        I("hand", [M("It's across the gap, and I'd like to keep it that way. My heart is going hard enough to hear.", voice=VO("st_curator_hand")), SOUND("heartbeat")]),
     ])
 
 specimen_tank_left = obj("specimen_tank_left", "Tentacled Shell-Thing",
     "Specimen 7319-101: something with a coiled shell and dozens of tentacles, floating in fluid.",
     248, 56, 133, 417, state="sealed", color="rgba(180, 140, 60, 0.15)",
     interactions=[
-        I("look", M("Part octopus, part nautilus, its skin still shifting color. The green display below scrolls glyphs beside a specimen number.")),
-        I("hand", M("The glass is warm and hums. The shell turns a fraction in the fluid. I'd like to think that was the ship.")),
+        I("look", M("Part octopus, part nautilus, its skin still shifting colour. The green display below scrolls glyphs beside a specimen number.")),
+        I("hand", M("The glass is warm, with a deep vibration under my palm, like an engine two decks down. The shell inside couldn't care less.")),
         I("talk", M("I mutter at the shell. Its chambers glow one after another, like a sequence trying to answer.")),
     ])
 
@@ -348,8 +362,8 @@ specimen_tank_center = obj("specimen_tank_center", "Giant Weaver-Spider",
     "Specimen 7319-102: eight legs, an armoured shell and mandibles bigger than my hands.",
     413, 57, 140, 418, state="sealed", color="rgba(180, 140, 60, 0.15)",
     interactions=[
-        I("look", M("Something bigger than I am fills the centre tank, all legs and mandibles. The green display scrolls glyphs beside a specimen number. Wherever it came from, I'm glad it's in there.")),
-        I("hand", M("I press my palm to the glass. A leg twitches and the mandibles click once. I take my palm back.")),
+        I("look", M("The centre tank holds a thing taller than me, folded up like a deckchair: all legs and mandibles. The green display scrolls glyphs beside a specimen number. I check the glass for cracks. Twice.")),
+        I("hand", M("I press my palm to the glass. This close, each mandible is as long as my forearm. I take my palm back.")),
         I("talk", M("\"What happened to you?\" Hundreds of dark facets stare back, each holding a tiny copy of my face.")),
     ])
 
@@ -384,14 +398,14 @@ specimen_data_plates = obj("specimen_data_plates", "Specimen Displays",
             SF("lab_code_known"),
             SCORE("lab_code_known", 3),
             IF([HAS("specimen_tag"), NF("tag_code_scratched")], [
-                M("I scratch the four characters onto the back of my tag with a fingernail, in order. Can't trust my memory on this ship."),
+                M("I scratch the four characters onto the blank front of my tag with a fingernail, in order. Can't trust my memory on this ship."),
                 SF("tag_code_scratched"),
             ]),
         ], when=[NF("lab_code_known")]),
         I("look", [
             M("The same four characters, in the same order. I have them by heart."),
             IF([HAS("specimen_tag"), NF("tag_code_scratched")], [
-                M("I scratch the four characters onto the back of my tag with a fingernail, in order. Can't trust my memory on this ship."),
+                M("I scratch the four characters onto the blank front of my tag with a fingernail, in order. Can't trust my memory on this ship."),
                 SF("tag_code_scratched"),
             ]),
         ], when=[F("lab_code_known")]),
@@ -401,14 +415,14 @@ specimen_data_plates = obj("specimen_data_plates", "Specimen Displays",
             SF("lab_code_known"),
             SCORE("lab_code_known", 3),
             IF([HAS("specimen_tag"), NF("tag_code_scratched")], [
-                M("I scratch the four characters onto the back of my tag with a fingernail, in order. Can't trust my memory on this ship."),
+                M("I scratch the four characters onto the blank front of my tag with a fingernail, in order. Can't trust my memory on this ship."),
                 SF("tag_code_scratched"),
             ]),
         ], when=[NF("lab_code_known")]),
         I("hand", [
             M("The same four characters, in the same order. I have them by heart now."),
             IF([HAS("specimen_tag"), NF("tag_code_scratched")], [
-                M("I scratch the four characters onto the back of my tag with a fingernail, in order. Can't trust my memory on this ship."),
+                M("I scratch the four characters onto the blank front of my tag with a fingernail, in order. Can't trust my memory on this ship."),
                 SF("tag_code_scratched"),
             ]),
         ], when=[F("lab_code_known")]),

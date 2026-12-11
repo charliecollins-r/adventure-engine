@@ -7,8 +7,8 @@ turned the little round attic door into one of his puzzles, on purpose: whoever 
 He has hidden clues all over the attic. No danger, no deaths: a warm room, a few toys, a friendly first-person voice,
 and a cocoa ending in the kitchen at the bottom of the twisty stairs.
 
-The opening is the room itself: play fades into the drawn attic and Tilly says her three intro lines (only the first
-is voiced so far; the other two hold clicks for their reading time).
+The opening is the room itself: play fades into the drawn attic and Tilly says her three intro lines, all voiced (the
+first two hold clicks; the third plays while she can already click).
 
 Difficulty: easy (2/10). 5 to 15 minutes. One smart click (`setting.simple_verbs`): a click handles a thing when it
 answers to a hand, walks through an exit, and otherwise looks. Hints are a ladder: the first press nudges, the next
@@ -19,7 +19,9 @@ names the step.
 1. **Magnet fishing (combination).** A brass key glints in a crack between the floorboards, too deep for fingers.
    Take the horseshoe magnet from the toy shelf and the yo-yo from Pepper the rocking horse's ear, combine them into a
    Magnet on a String, use it on the crack: she kneels, fishes, and comes up with the Little Brass Key (a star on its
-   bow). Biscuit opens her eyes at the CLINK, gives a sleepy "mrrp" and shuts them again (biscuit_peek), and Grandpa calls up the stairs. The idea of tying them together is the child's: after trying both at the crack
+   bow): the clink sounds at the CLINK in her line, and the key reaches her Items when the pose ends and she stands up
+   with it. Biscuit opens her eyes at the CLINK, gives a sleepy "mrrp" and shuts them again (biscuit_peek), and Grandpa
+   calls up the stairs. The idea of tying them together is the child's: after trying both at the crack
    she says it only 20 s later (or after 45 s of holding both), and the hint ladder has it before that.
 2. **Star key, star chest.** Use the key on the star-painted toy chest: it opens, and the close-up shows what's inside.
 3. **Balloon code.** Grandpa's crayon drawing is pinned inside the lid: the round door with four balloons over it, red,
@@ -37,8 +39,21 @@ names the step.
    balloon, the third points back up the chain, wherever she is in it; the ? climbs the same rungs before it gives
    all four colours. The lock never locks.
 5. **Out.** Click the open door: she walks up through it (one `traverse`: the door's rim is drawn in front of her as
-   her feet pass it, then she is gone), Biscuit trots after her, and the cocoa painting ends the game (20 of 20 stars):
-   the card shows the moment (the first cocoa, the cookies, Biscuit on her own chair) rather than summing it up.
+   her feet pass it, then she is gone), Biscuit trots after her, and the cocoa painting ends the game: the card shows
+   the moment (the first cocoa, the cookies, Biscuit on her own chair), her voiced sentence and one short line, "20 of
+   20 stars!" (`setting.max_score` 20), and the secret giggles on their own line. Grandpa's note is on the card only
+   for a player who never turned the drawing over.
+
+**The secret giggles.** Six funny extras off the winning route (the ride on Pepper, the armchair, the raisin, petting
+Biscuit, talking to the soldiers, showing Biscuit the drawing) are bonus points (`add_score` with `bonus: true`): they
+never count against the stars, and the win card says "Secret giggles: 2 of 6" on its own line (`setting.max_bonus`,
+`bonus_format`).
+
+**The passwords.** Two codes for a grown-up to type on the card's **Code** button or ☰ → Enter a code: PEPPER (the key
+fished out) and BISCUIT (the chest open, the drawing taken). Each shows once its moment is over (after Grandpa's
+"Getting warmer!", after her last word at the chest), worded for the grown-up. Their states are the routes to them
+replayed in the engine (`PASSWORDS`, `advkit.scenario.password_from_route`), and `make.py prove` proves each to the
+win.
 
 The game is `metadata.audience: "young"`: no deaths (the validator holds it to that), every hint is a nudge before its
 answer, and a click on the shelf or on Biscuit walks her there first. No delay is timed to a recording: lines follow
@@ -77,17 +92,14 @@ Paste each prompt into Gemini as written. Backgrounds are painterly gouache; ite
 
 ## Voice Recording Priorities
 
-58 distinct clips are wired (Aspyn, Eleven v4, one take each; `audio.md` from `make.py play` lists every clip and every
-unvoiced line, counted from scenario.json, so it never drifts). New takes go in `scripts/voice_takes.json` and are
-installed by `make.py audio` (`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio/voice/voices.json`), and
-`build_scenario.py` attaches each clip to the line whose text matches exactly. Still to record, most important first:
-1. Grandpa through the door: a second voice, muffled as if from downstairs (the owner's call on the voice).
-2. The drawing's back note, Biscuit's "mrrp!" line after the catch (cut from the game until it is recorded: every
-   line on the winning route is voiced, and the validator warns on a silent one), her look after the raisin, the new
-   wrong-item lines on the door, window and chair, the win card's second sentence (the cocoa and the cookies; her
-   voice reads the first, `win_cocoa`, the head of the `win_1` take), the drawing held up to the lock, the item tip,
-   the magnet hint's answer.
-3. The lantern and wall lamp lines, the item replies and her catch-all lines.
+Tilly is Aspyn (Eleven v4, one take each). How many lines are voiced is counted, never typed here: `audio.md` (from
+`make.py play`) lists every clip and every unvoiced line, and `python3 tools/advkit/voice.py --report scenario.json`
+prints the totals. New takes go in `scripts/voice_takes.json` and are installed by `make.py audio`
+(`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio/voice/voices.json`); `build_scenario.py` attaches each clip to
+the line whose text matches exactly. Every line in the room is voiced (Dec 10 2026, batch b5; the win card's two closing captions and the one-time item tip still wait on their takes): Grandpa is Frank Sullivan, a warm, slightly raspy grandfather calling up
+the stairs (a touch of distance added at install), and her last silent lines (off-path looks, the item answers, the hint
+nudges, the drawing's back note) are Aspyn's. A new or reworded line goes silent until it is recorded; the runbook's
+`silent_lines` step (`scripts/runbook.json`) gathers such lines again whenever there are any.
 
 ## Every picture in the game and where its prompt is
 
@@ -111,7 +123,7 @@ new prompt goes in this table with its text.
 
 ## Bringing the Attic to Life (history: added after the first build)
 
-Already in, with no new art: rain on the roof (`audio/attic_rain.mp3`), music-box chimes for picking up, combining and winning (`audio/pickup.mp3`, `combine.mp3`, `win.mp3`), all from `scripts/make_ambience.py`; the lantern, lamp and window glow and the key glints in the crack (`ambient_lighting`); rain running down the round window (`sprites/window_rain.png`, 8 frames from `scripts/draw_window_rain.py`). 30 of the 55 lines are voiced (Aspyn, Eleven v4, one take each).
+Already in, with no new art: rain on the roof (`audio/attic_rain.mp3`), music-box chimes for picking up, combining and winning (`audio/pickup.mp3`, `combine.mp3`, `win.mp3`), all from `scripts/make_ambience.py`; the lantern, lamp and window glow and the key glints in the crack (`ambient_lighting`); rain running down the round window (`sprites/window_rain.png`, 8 frames from `scripts/draw_window_rain.py`). At the time, 30 of the 55 lines were voiced (Aspyn, Eleven v4, one take each).
 
 Sprites to make in Gemini. The first try (Nov 2026) came back close, but not usable as is:
 - **Background:** both came on cream, not blue, so they can't be keyed cleanly. Tilly's white socks and the cat's pale ear fur would vanish with the cream.
@@ -134,7 +146,7 @@ The fix for all of these is in the prompts below. **Attach `backgrounds/attic.we
 
 5. **Pepper without the yo-yo** (a painting edit): attach `backgrounds/edit_masks/attic_yoyo_masked.png` (the yo-yo and its string filled magenta) and say: "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. Paint what is behind it: the rocking horse's dappled grey chest and leg, and the pale lavender wall behind, continuing the shapes and brushwork around the magenta exactly. No yo-yo, no string, no magenta left anywhere."
 
-Done (Nov 2026): both edits are in. From these I cut two sprites: the open door, shown once the code is entered, and the yo-yo, which becomes a sprite on Pepper's ear that disappears when Tilly takes it. The room's background becomes the yo-yo-free painting. Edits are merged into the original with only the edited area blended in, so the rest of the room keeps its sharpness.
+Done (Nov 2026): both edits are in. From these I cut two sprites: the open door, shown once the code is entered, and the yo-yo, which becomes a sprite on Pepper's nose strap that disappears when Tilly takes it. The room's background becomes the yo-yo-free painting. Edits are merged into the original with only the edited area blended in, so the rest of the room keeps its sharpness.
 
 Send the results as they are; I key the blue, trim, line the frames up on the feet and place them in the room.
 

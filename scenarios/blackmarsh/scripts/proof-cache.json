@@ -1,0 +1,143 @@
+{
+  "about": "tools/softlock-search.mjs --milestones --cache: segments proven exhaustive with no soft-lock, by logic fingerprint (see the tool's header)",
+  "segments": {
+    "628c99faee4bc8ea": {
+      "label": "the start → 4: met Preacher",
+      "goal": "skip:4",
+      "proved": "2026-12-11T02:12:05.336Z",
+      "parts": {
+        "logic": "85feef784d48fa3e",
+        "engine": "31589b0176a7cd6b",
+        "tool": "3e5af28d22a9c137",
+        "options": "93561d057a936df8",
+        "start": "start",
+        "goal": "skip:105d851bce08d17e"
+      },
+      "result": {
+        "states": 5898504,
+        "shortest": 3,
+        "seconds": 5633.747,
+        "locked": 0,
+        "deaths": 14,
+        "transitions": 28326120,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "b2a55db6debe9224": {
+      "label": "4: met Preacher → 2: kite read",
+      "goal": "skip:2",
+      "proved": "2026-12-11T02:14:48.128Z",
+      "parts": {
+        "logic": "85feef784d48fa3e",
+        "engine": "31589b0176a7cd6b",
+        "tool": "3e5af28d22a9c137",
+        "options": "93561d057a936df8",
+        "start": "105d851bce08d17e",
+        "goal": "skip:e24d23f318273a17"
+      },
+      "result": {
+        "states": 5908944,
+        "shortest": 9,
+        "seconds": 5796.633,
+        "locked": 0,
+        "deaths": 14,
+        "transitions": 28982476,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "b01c96500330ba1a": {
+      "label": "1: plan sent → 5: shower-day night",
+      "goal": "skip:5",
+      "proved": "2026-12-11T02:59:07.009Z",
+      "parts": {
+        "logic": "85feef784d48fa3e",
+        "engine": "31589b0176a7cd6b",
+        "tool": "3e5af28d22a9c137",
+        "options": "93561d057a936df8",
+        "start": "9fa1994dcaf55fe4",
+        "goal": "skip:34e2504d01faa7e7"
+      },
+      "result": {
+        "states": 2732064,
+        "shortest": 14,
+        "seconds": 2653.75,
+        "locked": 0,
+        "deaths": 14,
+        "transitions": 15115072,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "71ddee6bb0bf3e4a": {
+      "label": "5: shower-day night → 0: drop day, Dunleavy paid",
+      "goal": "skip:0",
+      "proved": "2026-12-11T03:02:24.191Z",
+      "parts": {
+        "logic": "85feef784d48fa3e",
+        "engine": "31589b0176a7cd6b",
+        "tool": "3e5af28d22a9c137",
+        "options": "93561d057a936df8",
+        "start": "34e2504d01faa7e7",
+        "goal": "skip:19156b50aa224ad9"
+      },
+      "result": {
+        "states": 219188,
+        "shortest": 7,
+        "seconds": 193.945,
+        "locked": 0,
+        "deaths": 14,
+        "transitions": 1030472,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "e63cd8085284d286": {
+      "label": "0: drop day, Dunleavy paid → win",
+      "goal": "win",
+      "proved": "2026-12-11T03:03:53.495Z",
+      "parts": {
+        "logic": "85feef784d48fa3e",
+        "engine": "31589b0176a7cd6b",
+        "tool": "3e5af28d22a9c137",
+        "options": "93561d057a936df8",
+        "start": "19156b50aa224ad9",
+        "goal": "win"
+      },
+      "result": {
+        "states": 83729,
+        "shortest": 20,
+        "seconds": 86.161,
+        "locked": 0,
+        "deaths": 5,
+        "transitions": 407932,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "573a020741923411": {
+      "label": "2: kite read → 1: plan sent",
+      "goal": "skip:1",
+      "proved": "2026-12-11T04:04:58.798Z",
+      "parts": {
+        "logic": "85feef784d48fa3e",
+        "engine": "31589b0176a7cd6b",
+        "tool": "3e5af28d22a9c137",
+        "options": "93561d057a936df8",
+        "start": "e24d23f318273a17",
+        "goal": "skip:9fa1994dcaf55fe4"
+      },
+      "result": {
+        "states": 6031076,
+        "shortest": 19,
+        "seconds": 6765.73,
+        "locked": 0,
+        "deaths": 14,
+        "transitions": 34026960,
+        "canWin": true,
+        "capped": false
+      }
+    }
+  }
+}

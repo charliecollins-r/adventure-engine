@@ -5,6 +5,7 @@
 //   node tools/new-scenario.mjs <id> [--title "The Haunted Lighthouse"] [--template plain|showcase] [--out-dir <dir>] [--force]
 //                                    [--audience young|all] [--prompt "the builder's one-line ask"] [--hero "who the hero is"]
 //                                    [--pronouns he|she|they] [--voice "how the hero sounds"] [--speaker "Name=how they sound"]...
+//                                    [--author "Your Name"] [--locale en-US|en-GB]
 //
 //   <id>          the folder name: lower case, digits and hyphens (scenarios/<id>/)
 //   --title       the title on the menu (default: the id in title case)
@@ -39,7 +40,10 @@
 //   --speaker     "Name=how they sound", once per other character who speaks (lines with speaker "Name"): scripts/
 //                 lines.py's SPEAKERS lists them with the hero, and runbook.json gets a voice step for each (the
 //                 generator refuses a speaker with no step; make.py check runs advkit.runbook --coverage)
-//   --template plain      (the default) the JSON, design doc and manifest entry only
+//   --author      metadata.author, the card's "By …" when there is no made_by (default: none)
+//   --locale      en-US (the default) or en-GB: metadata.lint.locale, the spelling the validator holds every line to
+//   --template plain      (the default) the JSON, design doc and manifest entry only, with a placeholder painting
+//                 (backgrounds/room.png, "Replace me", made with ImageMagick) as the room and the card's cover
 //   --out-dir     where the scenario folder goes (default: scenarios/). The manifest is updated only if <dir> has a
 //                 manifest.json (scenarios/ does); use a scratch dir to try the tool without touching the repo.
 //   --force       write into an existing folder (files are overwritten)
@@ -52,22 +56,25 @@ import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force] [--audience young|all] [--prompt "..."] [--hero "..."] [--pronouns he|she|they] [--voice "..."] [--speaker "Name=voice"]...';
+const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force] [--audience young|all] [--prompt "..."] [--hero "..."] [--pronouns he|she|they] [--voice "..."] [--speaker "Name=voice"]... [--author "..."] [--locale en-US|en-GB]';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (k) => args.includes(k);
 if (flag('-h') || flag('--help')) { console.log(USAGE); process.exit(0); }
-const valued = new Set(['--title', '--out-dir', '--template', '--audience', '--prompt', '--hero', '--pronouns', '--voice', '--speaker']);
+const valued = new Set(['--title', '--out-dir', '--template', '--audience', '--prompt', '--hero', '--pronouns', '--voice', '--speaker', '--author', '--locale']);
 const id = args.find((a, i) => !a.startsWith('--') && !valued.has(args[i - 1]));
 if (!id) { console.error(USAGE); process.exit(1); }
-if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) { console.error(`bad id "${id}": use lower case, digits and hyphens (the-haunted-lighthouse)`); process.exit(1); }
+if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || id.length < 2 || id.length > 48) { console.error(`bad id "${id}": use 2-48 lower-case letters, digits and single hyphens (the-haunted-lighthouse)`); process.exit(1); }
 const title = opt('--title') || id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 const template = opt('--template') || (flag('--generated') ? 'showcase' : 'plain');
 if (!['plain', 'showcase'].includes(template)) { console.error(`unknown --template "${template}": plain or showcase`); process.exit(1); }
 const generated = template === 'showcase';
 const audience = { general: 'all' }[opt('--audience')] || opt('--audience') || 'all';
 if (!['young', 'all'].includes(audience)) { console.error(`unknown --audience "${opt('--audience')}": young or all (general)`); process.exit(1); }
+const author = opt('--author');
+const locale = opt('--locale') || 'en-US';
+if (!['en-US', 'en-GB'].includes(locale)) { console.error(`unknown --locale "${locale}": en-US or en-GB`); process.exit(1); }
 const madePrompt = opt('--prompt') || `A one-room adventure called ${title}: find the way out of a locked room.`;
 const hero = opt('--hero') || 'a young adventurer of about twenty with short brown hair, a plain rust-red wool tunic belted at the waist, brown trousers and dark brown boots';
 // the hero's pronouns for every sentence the template writes; vb() picks the verb that agrees ("he stands", "they stand")
@@ -114,13 +121,14 @@ const scenario = {
     id, title,
     description: `${title}: a one-room adventure, freshly scaffolded. Replace this with the pitch.`,
     tagline: 'One room, one locked door.',
-    author: 'builder',
+    ...(author ? { author } : {}),
     difficulty: 'easy',
     estimated_minutes: 5,
     difficulty_rating: 1,
     play_time: '2–5 min',
     tags: ['escape'],
     version: '0.1',
+    lint: { locale },
     ...(generated ? { generated_by: 'scripts/build_scenario.py' } : {}),
   },
   setting: {
@@ -150,7 +158,7 @@ const scenario = {
     ],
   }],
   items: [{
-    id: 'brass_key', name: 'Brass Key', description: 'A small brass key, warm from the drawer.', icon: 'key',
+    id: 'brass_key', name: 'Brass Key', description: 'Still warm from the drawer. Something in here has a lock this small.', icon: 'key',
     examine: [{ verb: 'look', when: [], then: [{ type: 'message', text: 'A small brass key. It looks about the size of that door\'s lock.' }] }],
   }],
   combinations: [],
@@ -471,9 +479,9 @@ LIGHTS = [light(0.16, 0.27, 0.22, [150, 180, 255], 0.35, 0.2, 0.2, 0),
 # fallback). Until the icon is drawn (runbook step icon_brass_key), item() with a built-in icon keeps it green.
 KEY_LOOK = SAY("A small brass key. It looks about the size of that door's lock.")
 items = [
-    pocket('brass_key', 'Brass Key', 'A small brass key, warm from the drawer.', 'key', KEY_LOOK)
+    pocket('brass_key', 'Brass Key', 'Still warm from the drawer. Something in here has a lock this small.', 'key', KEY_LOOK)
     if have('items/brass_key.png') else
-    item('brass_key', 'Brass Key', 'A small brass key, warm from the drawer.', KEY_LOOK, icon='key'),
+    item('brass_key', 'Brass Key', 'Still warm from the drawer. Something in here has a lock this small.', KEY_LOOK, icon='key'),
 ]
 
 # ── the opening: dropped into the room (setting.wake), then the hero speaking, each line after the last one's voice
@@ -916,7 +924,7 @@ print(f'wrote audio/: effects, chimes, footsteps, ambient_room, music_room ({sec
   write('scripts/README.md', `# ${title}: build scripts
 
 \`scenario.json\` is generated: **edit \`build_scenario.py\`, never the JSON.** It is written with tools/advkit
-(\`tools/advkit/README.md\`). Isolation's \`scenarios/isolation/scripts/README.md\` is the full-size example.
+(\`tools/advkit/README.md\`). Blackmarsh's \`scenarios/blackmarsh/scripts/README.md\` is the full-size example.
 
 Everything the showcase recipe asks for is in from the start on stand-ins drawn and synthesised by code (a plain
 hero, a flat room, chimes, footsteps, music, murmured lines), so the game walks, talks and can be judged at once;
@@ -1080,7 +1088,22 @@ opencv-python-headless>=4.8
     write('scenario.json', scenarioText);
   }
 } else {
-  write('scenario.json', scenarioText);
+  // a placeholder painting, so the game, the editor and the card show a room to replace instead of a blank or a
+  // broken image: the room's colours, a faint grid, and where the real painting goes
+  const placeholder = 'backgrounds/room.png';
+  try {
+    fs.mkdirSync(path.join(dir, 'backgrounds'), { recursive: true });
+    const { wall_color: wall, floor_color: floor } = scenario.setting.room_style;
+    execFileSync('convert', ['-size', '1920x1080', `gradient:${wall}-${floor}`,
+      '-stroke', 'rgba(255,255,255,0.07)', '-strokewidth', '2', '-draw',
+      [...Array.from({ length: 13 }, (_, i) => `line ${i * 160},0 ${i * 160},1080`), ...Array.from({ length: 8 }, (_, i) => `line 0,${i * 160} 1920,${i * 160}`)].join(' '),
+      '-stroke', 'none', '-fill', 'rgba(255,240,210,0.55)', '-gravity', 'center', '-pointsize', '44', '-annotate', '+0+0', `Replace me: ${placeholder}`,
+      path.join(dir, placeholder)], { stdio: 'ignore' });
+    scenario.views[0].background_file = placeholder;
+    scenario.metadata.cover = placeholder;
+    written.push(`${placeholder} (a placeholder painting: replace it)`);
+  } catch { console.error(`(no ImageMagick: no placeholder painting; the room is drawn in its room_style colours until ${placeholder} exists)`); }
+  write('scenario.json', JSON.stringify(scenario, null, 2) + '\n');
 }
 
 // ── the manifest ──

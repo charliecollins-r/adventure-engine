@@ -14,8 +14,9 @@
 //   "settle": ms after load before the state is set (0 catches the opening itself),
 //   "patrols": true (load with patrols on), "tips": true (keep the first-play tips on; off by default, since every
 //   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
-//   "until_end_card": true (wait, up to 30 s, for the end card ([data-game-over]) before the shot: full screen holds
-//   it back until the last line has been read),
+//   "until_end_card": true or seconds (wait, up to 90 s or that many in all, while a voice still plays or a line is
+//   being said or waits its turn, then for the end card ([data-game-over]) before the shot: full screen holds the card
+//   back until the last line has been read, so an ending told in several voiced lines takes as long as its voices),
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
 //   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" } (checked at the moment
 //   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
@@ -28,7 +29,17 @@
 //   "wait_for": "sprite:<object>" | "widget" | "dialogue" | "closeup" | "game_over" | "idle" (or a list): wait, up to
 //   "wait_for_ms" (default 10000), until it is drawn on screen before the `wait` and the shot; never drawn is a step
 //   error, so a keypad stop can't shoot an empty room or a death stop the room behind its card; "idle": until the
-//   game has come to rest, common.idle with the words left on screen: delays, beats, poses and walks done) }
+//   game has come to rest, common.idle with the words left on screen: delays, beats, poses and walks done),
+//   "dark": true (the frame is meant to be near black: a dark room before the light),
+//   "clicks": true (play the stop's steps through the player's own clicks, as play.cjs does: he walks to his stand
+//   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
+//   "on_expect"),
+//   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
+//   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
+//   other before any stop, settle 0 excepted) }
+// The tour hides the room's fade up from black (its state jumps aren't arrivals; "fade": true keeps it, and the shot
+// then waits it out), and a frame under 3% mean brightness is a step error unless the stop is marked "dark"
+// (Blackmarsh's round 12 tour shot fifteen stops mid-fade, as near-black squares).
 // Every id in expect.pose / expect.visible that has a sprite must also be drawn in the shot: in the page, inside the
 // picture, not see-through (an object the engine shows but the screen doesn't, a cat behind a fade, is a miss).
 // A stop named for a death, a pose or the win (death-*, pose-*, win-*, also after a number: 06-pose-ride; or with "kind": "death" | "pose" | "win") must
@@ -39,7 +50,7 @@
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, scenarioInfo, defaultFile, load, idle } = require('./common.cjs');
+const { parseArgs, scenarioInfo, defaultFile, load, idle, overlaps } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base http://localhost:5173]';
 /** The kind of moment a stop claims, from its "kind" or its name (death-…, pose-…, win-…): such a stop needs an expect. */
@@ -99,6 +110,32 @@ async function waitDrawn(page, what, ms, paused) {
   return `not drawn within ${ms} ms (${why})`;
 }
 
+/** Wait until no room fade-in (GameView's room-fade-in animation) is running; '' when done, else why not. */
+async function roomFadeDone(page, ms) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    const fading = await page.evaluate(() => document.getAnimations().some((a) => a.animationName === 'room-fade-in' && a.playState === 'running')).catch(() => false);
+    if (!fading) return '';
+    await page.waitForTimeout(100);
+  }
+  return `the room was still fading in after ${ms} ms`;
+}
+
+const DARK_FRAME = 0.03;
+/** A screenshot's mean brightness, 0 to 1 (Rec. 601 luma over every pixel), or null when no PNG reader is installed. */
+async function meanBrightness(png) {
+  let canvas;
+  try { canvas = require('canvas'); } catch { return null; }
+  const img = await canvas.loadImage(png);
+  const c = canvas.createCanvas(img.width, img.height);
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, img.width, img.height).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  return sum / (d.length / 4) / 255;
+}
+
 async function main(argv) {
   let viewport = { width: 1920, height: 1080 };
   const vi = argv.indexOf('--viewport');
@@ -148,6 +185,16 @@ async function main(argv) {
     await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
       [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
     await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
+    // a stop's state jumps rooms at once, and the game's fade up from black (GameView's room-fade-in, on a timer the
+    // paused clock holds) is not a real arrival: hidden, so no shot is a black square (Blackmarsh's round 12 tour shot
+    // fifteen stops mid-fade); "fade": true keeps it for a stop about the fade itself
+    if (!stop.fade) await page.addStyleTag({ content: 'div[style*="room-fade-in"] { display: none !important; }' }).catch(() => {});
+    // the opening's wake (its black hold, then the eyes opening) runs on the game's timers: let it finish before a stop
+    // pauses the clock, or every stop shot on its expect is taken through the closed eyes (unless it shoots the wake)
+    if (!stop.fade && !(stop.settle === 0)) {
+      await page.waitForFunction(() => !document.querySelector('[data-eye-open], [data-wake-hold]'), null, { timeout: 15000 })
+        .catch(() => warnings.push(`${stop.name}: the opening's wake was still on screen after 15 s`));
+    }
     const subsNow = () => page.evaluate(() => [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ')).catch(() => '');
     const before = await subsNow();   // a line already on screen from the load can't count as this stop's
     let effects = stop.effects;
@@ -172,6 +219,11 @@ async function main(argv) {
     // can't come and go while the tour is still getting to its first check (a slow evaluate on a busy machine)
     const stepped = !!(stop.expect && stop.capture === 'on_expect' && !stop.until_end_card);   // the end card needs the game running
     if (stepped) await freeze();
+    // "clicks": true plays the stop's steps through the player's own click handlers after the state is set, as
+    // play.cjs does: he walks to his stand spot (and into look and talk range) before the thing answers, so the shot
+    // shows him there, not across the room. Each step waits until the game is at rest (the words left on screen); after
+// the last one the tour waits only until he has arrived, then the stop's `wait` as usual.
+    const clickSteps = !!stop.clicks && !stepped && (stop.steps || []).length > 0;
     const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
       const said = [];
@@ -194,20 +246,74 @@ async function main(argv) {
         } catch (err) { bad.push(String(err)); }
       }
       window.__playPending && window.__playPending();   // the voices start with their lines, as after a click
-      window.__bump && window.__bump();
+      // as after a click: a traverse or walk-in the steps started is drawn (__bump alone left the hero at the route's end)
+      if (window.__engineChanged) window.__engineChanged(); else if (window.__bump) window.__bump();
       said.push(...e.getMessages());
       const over = e.isGameOver() ? e.getGameOverResult() : null;
       if (over) said.push(`GAME OVER (${over.won ? 'win' : 'lose'}): ${over.title || ''} ${over.text || ''}`);
       return { said, bad };
-    }, { ...stop, effects });
+    }, { ...stop, effects, steps: clickSteps ? [] : stop.steps });
+    if (clickSteps) {
+      let clickBefore = '';
+      for (const [k, st] of stop.steps.entries()) {
+        if (k > 0) await idle(page, { maxMs: 30000, lines: 'last' });
+        clickBefore = await page.evaluate(() => {
+          const e = window.__engine; e.dismissMessages();
+          return JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget()]);
+        });
+        const bad = await page.evaluate((st) => {
+          const e = window.__engine; const w = window;
+          if (st.do === 'interact') return w.__playerClick(st.obj, st.item ? 'use_item' : st.verb, st.item) ? null : `the click on ${st.obj} was refused`;
+          if (st.do === 'combine') { const res = w.__playerCombine(st.a, st.b); return res && res.success === false ? `${st.a} and ${st.b} don't combine` : null; }
+          if (st.do === 'examine') { w.__playerExamine(st.item); return null; }
+          if (st.do === 'back') { w.__playerBack(); return null; }
+          if (st.do === 'choose') {
+            const d = e.getDialogue(); const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(st.label.toLowerCase())) : -1;
+            if (i < 0) return `no choice containing "${st.label}"`;
+            w.__playerChoose(i); return null;
+          }
+          return `unknown step "do": ${JSON.stringify(st.do)}`;
+        }, st);
+        if (bad) r.bad.push(bad);
+      }
+      // the last step: only until he has walked there and the thing answers (its pose or line is the shot's moment;
+      // the stop's own `wait` and `wait_for` then apply as usual)
+      await page.waitForFunction((before) => {
+        const e = window.__engine;
+        const now = JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget()]);
+        return now !== before;
+      }, clickBefore, { timeout: 15000, polling: 50 }).catch(() => r.bad.push('clicks: nothing answered within 15 s of the last click'));
+      r.said.push(...await page.evaluate(() => window.__engine.getMessages()));
+    }
     r.bad.unshift(...pre);
     for (const w of [].concat(stop.wait_for || [])) {
       const why = await waitDrawn(page, w, stop.wait_for_ms ?? 10000, stepped);
       if (why) r.bad.push(`wait_for ${w}: ${why}`);
     }
     if (stop.until_end_card) {
-      await page.waitForSelector('[data-game-over]', { timeout: 30000 })
-        .catch(() => r.bad.push('until_end_card: no end card within 30 s'));
+      // The card waits for the ending's last line to be read, so first wait while a voice is still playing (or a line
+      // is being said, waits its turn, or timed work is pending), then for the card itself; both within the cap
+      const secs = typeof stop.until_end_card === 'number' ? stop.until_end_card : 90;
+      const t0 = Date.now();
+      const talking = () => page.evaluate(() => {
+        const e = window.__engine;
+        if (document.querySelector('[data-game-over]')) return false;
+        return !!(e && ((e.isTalking && e.isTalking()) || (e.getQueuedLines && e.getQueuedLines().length) || e.isBusy({ lines: false })));
+      });
+      while (Date.now() - t0 < secs * 1000 && await talking()) await page.waitForTimeout(200);
+      const left = Math.max(1000, secs * 1000 - (Date.now() - t0));
+      await page.waitForSelector('[data-game-over]', { timeout: left })
+        .catch(() => r.bad.push(`until_end_card: no end card within ${secs} s (voices and lines ended after ${((Date.now() - t0 - left) / 1000).toFixed(1)} s)`));
+    }
+    // a win card that reads "Score: 0" in a scored game is a staged ending, not one a player reaches: start the stop
+    // from a password, a dev_skip or effects that give the real score ("score_ok": true when 0 is the point)
+    if (!stop.score_ok) {
+      const zero = await page.evaluate(() => {
+        const e = window.__engine;
+        const over = e.isGameOver() ? e.getGameOverResult() : null;
+        return !!(over && over.won && e.getScenario().setting.max_score && e.getScore() === 0 && document.querySelector('[data-game-over]'));
+      });
+      if (zero) r.bad.push('the win card says Score: 0: start the stop from a password or dev_skip with the real score, or set "score_ok": true');
     }
     const ex = stop.expect;
     const check = () => page.evaluate(({ x, before, said, heroMatch }) => {
@@ -256,13 +362,25 @@ async function main(argv) {
         await page.clock.runFor(100);
         await page.waitForTimeout(30);   // the page draws what the step changed (React renders off the clock)
       }
+      // the game stays paused on the moment; the room's fade up from black runs on the page's own (CSS) time
+      const fadeWhy = await roomFadeDone(page, stop.wait_for_ms ?? 10000);
+      if (fadeWhy) r.bad.push(fadeWhy);
     } else {
       await page.waitForTimeout(stop.wait ?? 1500);
+      // a room change fades up from black (view.enter_fade, 1.8 s): wait it out, or the shot is a black frame
+      const fadeWhy = await roomFadeDone(page, stop.wait_for_ms ?? 10000);
+      if (fadeWhy) r.bad.push(fadeWhy);
       await freeze();
       miss = await missed();
     }
     const file = `${stop.name}.png`;
-    await page.screenshot({ path: path.join(out, file) });
+    const shot = await page.screenshot({ path: path.join(out, file) });
+    // a near-black frame shows nothing to judge (a fade caught mid-way, a dark room no light reached) unless the stop
+    // says the dark is the point ("dark": true)
+    const lum = await meanBrightness(shot);
+    if (lum !== null && lum < DARK_FRAME && !stop.dark) miss.push(`the frame is ${(lum * 100).toFixed(1)}% bright (under ${DARK_FRAME * 100}%): a fade or an unlit room; mark the stop "dark": true if the dark is the point`);
+    // boxes that cover each other in the shot (subtitle, password banner, keypad, HUD) are a step error
+    for (const o of await overlaps(page)) miss.push(`overlap: ${o}`);
     await page.clock.resume();
     r.bad.push(...miss);
     for (const b of r.bad) stepErrors.push(`${stop.name}: ${b}`);

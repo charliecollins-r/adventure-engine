@@ -2,7 +2,7 @@ import path from 'path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import fs from 'fs'
-import { execFileSync } from 'child_process'
+import { execFile, execFileSync } from 'child_process'
 
 /**
  * Dev-server only: lets the visual editor (public/editor.html) save a view's walk_area straight into
@@ -45,6 +45,32 @@ function editorSave(): Plugin {
             const report = run(['tools/validate-scenario.mjs', file])
             const findings = report.split('\n').filter((l) => /^(ERROR|WARN)/.test(l) && l.includes(view))
             reply(200, { ok: true, walk_area: v.walk_area, arrivals: (arrivals.match(/(\d+) arrival spot/) || [])[1] ?? '0', findings })
+          } catch (e) {
+            reply(500, { error: String(e) })
+          }
+        })
+      })
+      // POST {id, title, template?}: a new winnable one-room scenario from tools/new-scenario.mjs (scenarios/<id>/ and
+      // its manifest entry), for the Build page's "New adventure" button; template "showcase" makes the generator
+      // package (about 30 s; run without blocking the dev server). Dev server only: a production build has no such route.
+      server.middlewares.use('/__editor/new-scenario', (req, res) => {
+        const reply = (code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' })
+        let raw = ''
+        req.on('data', (c) => { raw += c })
+        req.on('end', () => {
+          try {
+            const { id, title, template = 'plain' } = JSON.parse(raw || '{}')
+            // the same rule as tools/new-scenario.mjs
+            if (typeof id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || id.length < 2 || id.length > 48) return reply(400, { error: 'id: 2-48 lower-case letters, digits and single hyphens (the-haunted-lighthouse)' })
+            if (typeof title !== 'string' || !title.trim() || title.length > 80) return reply(400, { error: 'title: 1-80 characters' })
+            if (template !== 'plain' && template !== 'showcase') return reply(400, { error: 'template: "plain" or "showcase"' })
+            if (fs.existsSync(path.join(root, 'scenarios', id))) return reply(409, { error: `scenarios/${id} already exists` })
+            execFile('node', ['tools/new-scenario.mjs', id, '--title', title.trim(), '--template', template], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
+              if (e) return reply(500, { error: (stderr || stdout || String(e)).trim() })
+              const log = stdout
+              reply(200, { ok: true, id, template, play: `/?play=${id}`, editor: `/editor.html?scenario=${id}`, folder: `scenarios/${id}/`, log })
+            })
           } catch (e) {
             reply(500, { error: String(e) })
           }

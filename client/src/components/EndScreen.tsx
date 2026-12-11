@@ -178,6 +178,7 @@ const win = {
     boxShadow: 'inset 0 1px 0 #fff4cf, 0 3px 10px rgba(120, 70, 10, 0.3)',
   } as CSSProperties,
   star: { color: '#c97a12', fontSize: '0.85em' } as CSSProperties,
+  bonus: { fontSize: 'clamp(0.98rem, 1.2vw, 1.3rem)', fontStyle: 'italic', color: '#6a3e0c', margin: '0 0 clamp(14px, 2.4vh, 28px)' } as CSSProperties,
   buttons: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 } as CSSProperties,
   primary: {
     padding: '0.55em 1.5em', fontSize: 'clamp(16px, 1.15vw, 20px)', fontFamily: '"Georgia", serif', cursor: 'pointer',
@@ -195,6 +196,8 @@ export interface EndScreenProps {
   scenarioId: string;
   /** The score line ("Score: 7 of 20"), or null when the scenario keeps no score. */
   scoreLine: string | null;
+  /** The bonus line ("Secret giggles: 2 of 6", setting.bonus_format), under the score; null when there is none. */
+  bonusLine?: string | null;
   /** Full-screen play: the death card's text grows with the picture's scale. */
   fullscreen: boolean;
   stageScale: number;
@@ -203,6 +206,8 @@ export interface EndScreenProps {
   onCheckpoint?: () => void;
   /** Death only: Undo last move, when allowed. */
   onUndo?: (() => void) | null;
+  /** Death only: Restore a saved game (☰ Save game), when there is one. */
+  onRestore?: (() => void) | null;
   onRestart: () => void;
   onExit: () => void;
 }
@@ -211,7 +216,7 @@ export function EndScreen(props: EndScreenProps) {
   return props.result.won ? <WinScreen {...props} /> : <DeathScreen {...props} />;
 }
 
-function WinScreen({ result, scenarioId, scoreLine, onRestart, onExit }: EndScreenProps) {
+function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
   const fit = result.imageFit ?? 'cover';
   return (
@@ -233,8 +238,9 @@ function WinScreen({ result, scenarioId, scoreLine, onRestart, onExit }: EndScre
         <div style={win.title}>{result.title ?? 'You Escaped'}</div>
         <div style={win.text}>{result.text}</div>
         {scoreLine && (
-          <div data-end-score style={win.score}><span style={win.star}>★</span>{scoreLine}<span style={win.star}>★</span></div>
+          <div data-end-score style={{ ...win.score, ...(bonusLine ? { marginBottom: 'clamp(6px, 1vh, 12px)' } : null) }}><span style={win.star}>★</span>{scoreLine}<span style={win.star}>★</span></div>
         )}
+        {bonusLine && <div data-end-bonus style={win.bonus}>{bonusLine}</div>}
         <div style={win.buttons}>
           <button style={win.primary} onClick={onRestart} autoFocus>Play again</button>
           <button style={win.secondary} onClick={onExit}>Main menu</button>
@@ -245,7 +251,7 @@ function WinScreen({ result, scenarioId, scoreLine, onRestart, onExit }: EndScre
   );
 }
 
-function DeathScreen({ result, scenarioId, scoreLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestart, onExit }: EndScreenProps) {
+function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());   // a joke death may opt in
   return (
     <div data-game-over="death" style={{ ...deathStyles.overlay, ...(result.image ? { background: '#000' } : {}) }}>
@@ -259,6 +265,7 @@ function DeathScreen({ result, scenarioId, scoreLine, fullscreen, stageScale, ch
       <div style={deathStyles.title}>{result.title ?? 'Game Over'}</div>
       <div style={{ ...deathStyles.text, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{result.text}</div>
       {scoreLine && <div data-end-score style={deathStyles.score}>{scoreLine}</div>}
+      {bonusLine && <div data-end-bonus style={deathStyles.score}>{bonusLine}</div>}
       <div style={{ display: 'flex', gap: '16px' }}>
         {checkpointLabel && onCheckpoint && (
           <button style={{ ...deathStyles.button, borderColor: '#c0a030' }} onClick={onCheckpoint} data-checkpoint autoFocus>
@@ -270,6 +277,7 @@ function DeathScreen({ result, scenarioId, scoreLine, fullscreen, stageScale, ch
             Undo last move
           </button>
         )}
+        {onRestore && <button style={deathStyles.button} onClick={onRestore} data-end-restore>Restore</button>}
         <button style={deathStyles.button} onClick={onRestart}>Restart</button>
         <button style={deathStyles.button} onClick={onExit}>Main menu</button>
       </div>

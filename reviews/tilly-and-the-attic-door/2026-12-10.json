@@ -1,0 +1,520 @@
+{
+  "scenario": "tilly-and-the-attic-door",
+  "title": "Tilly and the Attic Door",
+  "date": "2026-12-10",
+  "commit": "5675fc2",
+  "round": 15,
+  "status": "red",
+  "bar": "green = all seven personas ready and every score 9 or more",
+  "reviewers": "one reviewer playing each persona in turn (no sub-agent tool in this run), on fresh play, tour, script and audio material",
+  "why": "Red: round 15 average 8.6 (round 14: 8.21). Critic 8.8, Veteran 8.9, Casual 8.9, Builder 8.8, Art and Sound 8.3, AI Agent 8.5, AI Skeptic 8.0; ready: Veteran, Casual, Builder; nobody at 9 yet. Every line is voiced now (Grandpa included), the win card reads his note in her voice, the reached-code banner closes, a child who found no giggles is invited back, and two told reactions are staged (Pepper's creak, Biscuit's peek). What holds it under 9 is mostly the owner's: the clue drawing's arched door (every persona), stand-in foley, the climb onto the chest, the half-open lid. Agent work left is shared: the item tip shown over her voiced line, end-card voices played part by part, a picture-facts check, a paper-grain sprite filter.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.8,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "Now that Grandpa is a voice and not a subtitle, this is a complete, warm little bedtime puzzle: a girl and her grandfather talking up and down the stairs, a cat with comic timing, and an ending that reads you his note in her voice. What I would still screenshot against it is the one clue picture, whose door is an arch while every line calls it round, and a silent tip that talks over her the first time she picks something up.",
+      "improvements": [
+        {
+          "title": "Grandpa's drawing shows an arched door; every line calls it our round door",
+          "detail": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest. One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest.",
+          "where": "backgrounds/chest_closeup.webp (the crayon drawing); its cuts: items/grandpas_drawing.png and closeups/grandpas_drawing.webp, the keypad's reference (build_drawing_item.py); RUNBOOK.md step 'Grandpa's drawing: make its little door round'.",
+          "fix": "One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
+          "attach": [
+            {
+              "label": "The close-up with the drawing's little door masked in magenta",
+              "path": "backgrounds/edit_masks/chest_closeup_round_door_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting (the real round door, for its shape)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The close-up painting as it is (for style)",
+              "path": "backgrounds/chest_closeup.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the lock with Grandpa's drawing (an arched door, not a round one)",
+              "path": "r14/play3/shots/061a-keypad.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp, re-cuts the item and the big drawing (scripts/build_drawing_item.py) and checks the lid and the keypad in the game."
+        },
+        {
+          "title": "The item tip shows over her voiced line",
+          "detail": "The first time something lands in Items, the tip ('Ooh, that went in my Items ...', in her voice, silent) appears at the top while she is still saying the line that gave it at the bottom ('I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.'): two of her sentences on screen at once, one spoken, one not, at the one moment a child most needs to read the tip. Show the tip only once the game is at rest (engine.isAtRest(), as the password banner does) and start its 9 s then; optionally item_tip {text, voice} so a game can voice it.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first time something lands in Items, the tip ('Ooh, that went in my Items ...', in her voice, silent) appears at the top while she is still saying the line that gave it at the bottom ('I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.'): two of her sentences on screen at once, one spoken, one not, at the one moment a child most needs to read the tip.",
+          "where": "client/src/components/ScenarioPlayer.tsx (itemTip 'pending' -> 'shown'); play2 shot 024. Shared request filed (scratchpad/r15/shared-requests.md).",
+          "fix": "Show the tip only once the game is at rest (engine.isAtRest(), as the password banner does) and start its 9 s then; optionally item_tip {text, voice} so a game can voice it."
+        },
+        {
+          "title": "Three short takes: the item tip and the win card's two captions",
+          "detail": "Every line in the room is voiced now, so the three bits of her text that aren't stand out: the one-time tip when the first thing lands in Items ('Ooh, that went in my Items, up in the corner on the right! ...'), and the win card's closing caption ('I check the cookies first. Chocolate chips, not raisins. Phew!' or 'Biscuit gets her own chair.'). A pre-reader sees them and hears nothing. Record the three takes below (Aspyn, one generation each); the agent cuts and installs them with tools/advkit/voice.py and joins each caption to the card's voice the way win_cocoa_note is joined (scripts/master_audio.py).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Every line in the room is voiced now, so the three bits of her text that aren't stand out: the one-time tip when the first thing lands in Items ('Ooh, that went in my Items, up in the corner on the right! ...'), and the win card's closing caption ('I check the cookies first. Chocolate chips, not raisins. Phew!' or 'Biscuit gets her own chair.'). A pre-reader sees them and hears nothing.",
+          "where": "setting.item_tip and WIN_CARD's epilogue in scripts/build_scenario.py; the item tip needs the shared player change (item_tip with a voice, shown at rest) before its take can play.",
+          "fix": "Record the three takes below (Aspyn, one generation each); the agent cuts and installs them with tools/advkit/voice.py and joins each caption to the card's voice the way win_cocoa_note is joined (scripts/master_audio.py).",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "prompt": "ElevenLabs, Eleven v4. Voice: Tilly (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.\n2. [relieved giggle, mouth full of cookie] I check the cookies first. Chocolate chips, not raisins. Phew!\n3. [warm, proud of the cat] Biscuit gets her own chair.",
+          "result": "Drop the three takes into the chat (or name the ElevenLabs flow); the agent adds them to scripts/voice_takes.json, runs make.py audio, and joins the two captions into the win card's voice files."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.9,
+      "potential": 9.3,
+      "ready": true,
+      "verdict": "A fair, fully clued chain (glint, magnet, yo-yo, idea, rod, star key, drawing, lock) where every item answers every object, the lock teaches instead of punishing, the reached code no longer lingers, and Grandpa's call at the door tracks your progress; under 9 only for presentation: she still appears on top of the chest with no climb, and the drawing's door contradicts the room.",
+      "improvements": [
+        {
+          "title": "Let her climb onto the chest before the shelf reach",
+          "detail": "To take the magnet she appears standing on top of the toy chest with no climb, then appears back on the floor: the one pose in the game that teleports. Two frames (one knee up on the chest's front edge, then standing up on the lid) and the same two in reverse for getting down; the agent keys them, sizes them to the reach sheet (advkit.refs.true_size) and plays them as play_pose steps before and after the reach.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "To take the magnet she appears standing on top of the toy chest with no climb, then appears back on the floor: the one pose in the game that teleports.",
+          "where": "sprites/tilly_reach_shelf.png (build_walkout_poses.py; REACH in build_scenario.py); the TAKE_MAGNET pose chain.",
+          "fix": "Two frames (one knee up on the chest's front edge, then standing up on the lid) and the same two in reverse for getting down; the agent keys them, sizes them to the reach sheet (advkit.refs.true_size) and plays them as play_pose steps before and after the reach.",
+          "prompt_label": "Prompt (Gemini)",
+          "prompt": "A two-frame sprite sheet of the girl in the first picture (same face, ginger pigtails with yellow bows, red cardigan, yellow dress, red-and-white striped tights, brown shoes, same flat cel-shaded storybook style and line weight), side by side on a pure #0000FF background, the same size as she is in the second picture: frame 1, she climbs onto a low toy chest, one knee up on its front edge, both hands flat on the lid; frame 2, she stands up on top of the chest's domed lid, arms still down, looking up. Draw only the girl, no chest, no floor, no shadow, no blue anywhere on her. No text, no numbers or labels.",
+          "attach": [
+            {
+              "label": "Tilly as she stands (her idle sheet)",
+              "path": "sprites/tilly_idle.png",
+              "role": "attach"
+            },
+            {
+              "label": "The reach on the chest she climbs into (her size there)",
+              "path": "sprites/tilly_reach_shelf.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: she appears on the chest, no climb",
+              "path": "r14/tour3/25-pose-reach-shelf.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into the chat; the agent keys it (process-chromakey-sprite.mjs), sizes it to the reach sheet and adds the climb up and down around the reach."
+        },
+        {
+          "title": "Grandpa's drawing shows an arched door; every line calls it our round door",
+          "detail": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest. One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest.",
+          "where": "backgrounds/chest_closeup.webp (the crayon drawing); its cuts: items/grandpas_drawing.png and closeups/grandpas_drawing.webp, the keypad's reference (build_drawing_item.py); RUNBOOK.md step 'Grandpa's drawing: make its little door round'.",
+          "fix": "One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
+          "attach": [
+            {
+              "label": "The close-up with the drawing's little door masked in magenta",
+              "path": "backgrounds/edit_masks/chest_closeup_round_door_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting (the real round door, for its shape)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The close-up painting as it is (for style)",
+              "path": "backgrounds/chest_closeup.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the lock with Grandpa's drawing (an arched door, not a round one)",
+              "path": "r14/play3/shots/061a-keypad.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp, re-cuts the item and the big drawing (scripts/build_drawing_item.py) and checks the lid and the keypad in the game."
+        },
+        {
+          "title": "The item tip shows over her voiced line",
+          "detail": "The first time something lands in Items, the tip ('Ooh, that went in my Items ...', in her voice, silent) appears at the top while she is still saying the line that gave it at the bottom ('I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.'): two of her sentences on screen at once, one spoken, one not, at the one moment a child most needs to read the tip. Show the tip only once the game is at rest (engine.isAtRest(), as the password banner does) and start its 9 s then; optionally item_tip {text, voice} so a game can voice it.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first time something lands in Items, the tip ('Ooh, that went in my Items ...', in her voice, silent) appears at the top while she is still saying the line that gave it at the bottom ('I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.'): two of her sentences on screen at once, one spoken, one not, at the one moment a child most needs to read the tip.",
+          "where": "client/src/components/ScenarioPlayer.tsx (itemTip 'pending' -> 'shown'); play2 shot 024. Shared request filed (scratchpad/r15/shared-requests.md).",
+          "fix": "Show the tip only once the game is at rest (engine.isAtRest(), as the password banner does) and start its 9 s then; optionally item_tip {text, voice} so a game can voice it."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.9,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "Played with a six-year-old who can't read yet: for the first time she played it on her own, because everything Tilly and Grandpa say is spoken, she laughed at the raisin and again when the card remembered it, and the 'none yet, there are six hiding up here' line sent her straight back to look. The one moment she turned to me was the silent tip that popped up while Tilly was talking about Pepper.",
+      "improvements": [
+        {
+          "title": "The item tip shows over her voiced line",
+          "detail": "The first time something lands in Items, the tip ('Ooh, that went in my Items ...', in her voice, silent) appears at the top while she is still saying the line that gave it at the bottom ('I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.'): two of her sentences on screen at once, one spoken, one not, at the one moment a child most needs to read the tip. Show the tip only once the game is at rest (engine.isAtRest(), as the password banner does) and start its 9 s then; optionally item_tip {text, voice} so a game can voice it.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first time something lands in Items, the tip ('Ooh, that went in my Items ...', in her voice, silent) appears at the top while she is still saying the line that gave it at the bottom ('I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.'): two of her sentences on screen at once, one spoken, one not, at the one moment a child most needs to read the tip.",
+          "where": "client/src/components/ScenarioPlayer.tsx (itemTip 'pending' -> 'shown'); play2 shot 024. Shared request filed (scratchpad/r15/shared-requests.md).",
+          "fix": "Show the tip only once the game is at rest (engine.isAtRest(), as the password banner does) and start its 9 s then; optionally item_tip {text, voice} so a game can voice it."
+        },
+        {
+          "title": "Three short takes: the item tip and the win card's two captions",
+          "detail": "Every line in the room is voiced now, so the three bits of her text that aren't stand out: the one-time tip when the first thing lands in Items ('Ooh, that went in my Items, up in the corner on the right! ...'), and the win card's closing caption ('I check the cookies first. Chocolate chips, not raisins. Phew!' or 'Biscuit gets her own chair.'). A pre-reader sees them and hears nothing. Record the three takes below (Aspyn, one generation each); the agent cuts and installs them with tools/advkit/voice.py and joins each caption to the card's voice the way win_cocoa_note is joined (scripts/master_audio.py).",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Every line in the room is voiced now, so the three bits of her text that aren't stand out: the one-time tip when the first thing lands in Items ('Ooh, that went in my Items, up in the corner on the right! ...'), and the win card's closing caption ('I check the cookies first. Chocolate chips, not raisins. Phew!' or 'Biscuit gets her own chair.'). A pre-reader sees them and hears nothing.",
+          "where": "setting.item_tip and WIN_CARD's epilogue in scripts/build_scenario.py; the item tip needs the shared player change (item_tip with a voice, shown at rest) before its take can play.",
+          "fix": "Record the three takes below (Aspyn, one generation each); the agent cuts and installs them with tools/advkit/voice.py and joins each caption to the card's voice the way win_cocoa_note is joined (scripts/master_audio.py).",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "prompt": "ElevenLabs, Eleven v4. Voice: Tilly (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.\n2. [relieved giggle, mouth full of cookie] I check the cookies first. Chocolate chips, not raisins. Phew!\n3. [warm, proud of the cat] Biscuit gets her own chair.",
+          "result": "Drop the three takes into the chat (or name the ElevenLabs flow); the agent adds them to scripts/voice_takes.json, runs make.py audio, and joins the two captions into the win card's voice files."
+        },
+        {
+          "title": "Grandpa's drawing shows an arched door; every line calls it our round door",
+          "detail": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest. One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest.",
+          "where": "backgrounds/chest_closeup.webp (the crayon drawing); its cuts: items/grandpas_drawing.png and closeups/grandpas_drawing.webp, the keypad's reference (build_drawing_item.py); RUNBOOK.md step 'Grandpa's drawing: make its little door round'.",
+          "fix": "One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
+          "attach": [
+            {
+              "label": "The close-up with the drawing's little door masked in magenta",
+              "path": "backgrounds/edit_masks/chest_closeup_round_door_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting (the real round door, for its shape)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The close-up painting as it is (for style)",
+              "path": "backgrounds/chest_closeup.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the lock with Grandpa's drawing (an arched door, not a round one)",
+              "path": "r14/play3/shots/061a-keypad.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp, re-cuts the item and the big drawing (scripts/build_drawing_item.py) and checks the lid and the keypad in the game."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.8,
+      "potential": 9.3,
+      "ready": true,
+      "verdict": "Still the package I'd copy: one generator on advkit, scenario.json byte-identical, check --strict green, the route played through the player's own clicks (she walks now), passwords replayed from the route, a runbook that makes its own masks. Two things a builder would trip on: the end card plays one voice file, so a card that varies needs a joined clip made by a script, and the validator then offers to break it.",
+      "improvements": [
+        {
+          "title": "An end card plays one voice file, so a card that varies needs a joined clip",
+          "detail": "To voice Grandpa's note on the win card, round 15 had to join two clips into one file in master_audio.py and hang it on an epilogue part (the engine plays the first shown part's voice). A builder with a card that remembers two things would need a joined file per combination; none of that is in the docs. Schema first: play the card's voice, then each shown part's own voice in turn (a part's voice reads only its own text); keep the old 'part voice reads the reason too' for one release behind a flag. Tilly then drops win_cocoa_note.mp3 and its join step.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "To voice Grandpa's note on the win card, round 15 had to join two clips into one file in master_audio.py and hang it on an epilogue part (the engine plays the first shown part's voice). A builder with a card that remembers two things would need a joined file per combination; none of that is in the docs.",
+          "where": "client/src/engine/ScenarioEngine.ts game_over (cardVoice), ScenarioPlayer.tsx (plays gameOverResult.voice), SCENARIO_SCHEMA → game_over.epilogue.",
+          "fix": "Schema first: play the card's voice, then each shown part's own voice in turn (a part's voice reads only its own text); keep the old 'part voice reads the reason too' for one release behind a flag. Tilly then drops win_cocoa_note.mp3 and its join step."
+        },
+        {
+          "title": "The validator offers to break a card voiced through its parts",
+          "detail": "With the card's voice on its parts, the validator warns that the reason has a recorded take but no voice; following it would silence the parts. Tilly accepts the warning by count (metadata.lint.accept voice-unattached 2). Don't count the reason as attachable when any epilogue part has a voice; warn instead if some combination of shown parts leaves the card unvoiced.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "With the card's voice on its parts, the validator warns that the reason has a recorded take but no voice; following it would silence the parts. Tilly accepts the warning by count (metadata.lint.accept voice-unattached 2).",
+          "where": "tools/validate-scenario.mjs (game_over branch of the voice check). Shared request filed.",
+          "fix": "Don't count the reason as attachable when any epilogue part has a voice; warn instead if some combination of shown parts leaves the card unvoiced."
+        },
+        {
+          "title": "'24 pictures a person made in Gemini' is a typed number",
+          "detail": "The About panel's voiced-lines number is counted from the game now, but the pictures number is typed; it drifts the next time a picture is added or retired. Count the owner's raw pictures (sprites/raw/*_raw.*, backgrounds/edit_raw/*, backgrounds/source/*, closeups/raw/*) in the generator, as the voiced lines are.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The About panel's voiced-lines number is counted from the game now, but the pictures number is typed; it drifts the next time a picture is added or retired.",
+          "where": "scripts/build_scenario.py metadata made_stats.",
+          "fix": "Count the owner's raw pictures (sprites/raw/*_raw.*, backgrounds/edit_raw/*, backgrounds/source/*, closeups/raw/*) in the generator, as the voiced lines are."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.3,
+      "potential": 9.2,
+      "ready": false,
+      "verdict": "The attic is lovely and the poses sit in it (the fishing kneel, the pet, the reach are true-size and graded to the room); Grandpa's voice, warm and a little distant up the stairs, finally completes the soundscape, and Pepper's creak now answers 'she rocks'. What still reads as a stand-in: every effect is synthesised, the chest pops open, she appears on top of the chest, and the clue drawing draws the wrong door.",
+      "improvements": [
+        {
+          "title": "Real foley for the stand-in effects",
+          "detail": "Every effect (purr, rocker creak, clink, chest rattle, door creak, kettle) is a code-made stand-in beside a real voice and the owner's real score; the purr and the creak are the ones a child repeats most, and they sound synthetic. Supply six short recordings; the agent masters them to -18 LUFS and installs them over the stand-ins under the same names.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Every effect (purr, rocker creak, clink, chest rattle, door creak, kettle) is a code-made stand-in beside a real voice and the owner's real score; the purr and the creak are the ones a child repeats most, and they sound synthetic.",
+          "where": "audio/sfx/*.mp3, audio/chest_open.mp3, audio/door_creak.mp3 (scripts/make_sfx.py stand-ins).",
+          "fix": "Supply six short recordings; the agent masters them to -18 LUFS and installs them over the stand-ins under the same names.",
+          "prompt_label": "Prompt (ElevenLabs sound effects)",
+          "prompt": "Six short, clean, close-miked foley sound effects for a cosy children's game, no music, no voices, no reverb tails: 1) a contented house cat purring softly, 3 seconds; 2) an old wooden rocking horse creaking back and forth on a wooden floor, three slow rocks, 6 seconds; 3) a small brass key clinking onto a metal magnet, one bright clink, under 1 second; 4) a child tugging a locked wooden toy chest lid, the latch rattling, 2 seconds; 5) a small round wooden door with brass hinges creaking open slowly, 1.5 seconds; 6) an old stovetop kettle whistling softly two rooms away downstairs, rising then cut off, 2.5 seconds.",
+          "result": "Download each take and drop them into the chat; the agent masters and installs them under the same filenames."
+        },
+        {
+          "title": "Grandpa's drawing shows an arched door; every line calls it our round door",
+          "detail": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest. One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest.",
+          "where": "backgrounds/chest_closeup.webp (the crayon drawing); its cuts: items/grandpas_drawing.png and closeups/grandpas_drawing.webp, the keypad's reference (build_drawing_item.py); RUNBOOK.md step 'Grandpa's drawing: make its little door round'.",
+          "fix": "One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
+          "attach": [
+            {
+              "label": "The close-up with the drawing's little door masked in magenta",
+              "path": "backgrounds/edit_masks/chest_closeup_round_door_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting (the real round door, for its shape)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The close-up painting as it is (for style)",
+              "path": "backgrounds/chest_closeup.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the lock with Grandpa's drawing (an arched door, not a round one)",
+              "path": "r14/play3/shots/061a-keypad.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp, re-cuts the item and the big drawing (scripts/build_drawing_item.py) and checks the lid and the keypad in the game."
+        },
+        {
+          "title": "A half-open lid frame for the chest opening",
+          "detail": "The toy chest pops from shut to fully open in a single frame at the game's second payoff. One Nano Banana edit of the masked chest; the agent cuts the half-open frame and rebuilds the lift.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The toy chest pops from shut to fully open in a single frame at the game's second payoff.",
+          "where": "RUNBOOK.md step 'A half-open lid frame'; sprites/chest_lift.png (build_chest_lift.py).",
+          "fix": "One Nano Banana edit of the masked chest; the agent cuts the half-open frame and rebuilds the lift.",
+          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "prompt": "Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel exactly as it is. In the magenta area paint the same blue wooden toy chest with yellow stars and gold trim as the chest's lower half below it, with its domed lid lifted about one third of the way open, tilted back on hinges at the back edge, so a thin wedge of warm golden light and the tops of toys (a brown teddy bear's ear, a red-and-white striped sail) show in the gap. The star-shaped brass lock hangs open on the front. Same lantern light from upper right, same gouache brushstrokes and ink outlines as the rest of the attic, 1990s Sierra King's Quest VI style. No people, no living creatures. No text, no numbers or labels.",
+          "attach": [
+            {
+              "label": "The attic with the chest's lid masked in magenta",
+              "path": "backgrounds/edit_masks/attic_chest_open_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The fully open chest (what comes next)",
+              "path": "sprites/chest_open.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the edited picture into the chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the frame (build_paint_edits.py) and rebuilds chest_lift.png."
+        },
+        {
+          "title": "Let her climb onto the chest before the shelf reach",
+          "detail": "To take the magnet she appears standing on top of the toy chest with no climb, then appears back on the floor: the one pose in the game that teleports. Two frames (one knee up on the chest's front edge, then standing up on the lid) and the same two in reverse for getting down; the agent keys them, sizes them to the reach sheet (advkit.refs.true_size) and plays them as play_pose steps before and after the reach.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "To take the magnet she appears standing on top of the toy chest with no climb, then appears back on the floor: the one pose in the game that teleports.",
+          "where": "sprites/tilly_reach_shelf.png (build_walkout_poses.py; REACH in build_scenario.py); the TAKE_MAGNET pose chain.",
+          "fix": "Two frames (one knee up on the chest's front edge, then standing up on the lid) and the same two in reverse for getting down; the agent keys them, sizes them to the reach sheet (advkit.refs.true_size) and plays them as play_pose steps before and after the reach.",
+          "prompt_label": "Prompt (Gemini)",
+          "prompt": "A two-frame sprite sheet of the girl in the first picture (same face, ginger pigtails with yellow bows, red cardigan, yellow dress, red-and-white striped tights, brown shoes, same flat cel-shaded storybook style and line weight), side by side on a pure #0000FF background, the same size as she is in the second picture: frame 1, she climbs onto a low toy chest, one knee up on its front edge, both hands flat on the lid; frame 2, she stands up on top of the chest's domed lid, arms still down, looking up. Draw only the girl, no chest, no floor, no shadow, no blue anywhere on her. No text, no numbers or labels.",
+          "attach": [
+            {
+              "label": "Tilly as she stands (her idle sheet)",
+              "path": "sprites/tilly_idle.png",
+              "role": "attach"
+            },
+            {
+              "label": "The reach on the chest she climbs into (her size there)",
+              "path": "sprites/tilly_reach_shelf.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: she appears on the chest, no climb",
+              "path": "r14/tour3/25-pose-reach-shelf.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into the chat; the agent keys it (process-chromakey-sprite.mjs), sizes it to the reach sheet and adds the climb up and down around the reach."
+        },
+        {
+          "title": "Tilly reads as a clean cartoon sticker on a textured gouache room",
+          "detail": "Her flat cel shading and thin even outline sit on a brushy painting; in wide shots (the cover, every play shot) she looks pasted on, the skeptic's first screenshot. The poses are the same art, so they sit better only where a pose is small. Cheapest real fix is engine-side: let sprite_filter take a paper-grain overlay (an SVG feTurbulence filter or a tiled grain image blended at low opacity) matched to the room; try it on Tilly and judge in the game. A redraw is out of scope.",
+          "gain": 0.1,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "Her flat cel shading and thin even outline sit on a brushy painting; in wide shots (the cover, every play shot) she looks pasted on, the skeptic's first screenshot. The poses are the same art, so they sit better only where a pose is small.",
+          "where": "sprites/tilly_*.png, her sprite sets' sprite_filter (engine: CSS filter only, no texture).",
+          "fix": "Cheapest real fix is engine-side: let sprite_filter take a paper-grain overlay (an SVG feTurbulence filter or a tiled grain image blended at low opacity) matched to the room; try it on Tilly and judge in the game. A redraw is out of scope."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.5,
+      "potential": 9.2,
+      "ready": false,
+      "verdict": "The checks caught up with last round's by-eye fixes: the reactions lint found two voiced lines telling a reaction the game never showed (fixed by staging), the repetition lint reads two-line repeats, and play.cjs walks her. What a fresh agent would still miss first try: a silent tip over a voiced line (no overlap check reads the two subtitle places together), the joined clip a varying end card needs, and a clue picture that contradicts its words.",
+      "improvements": [
+        {
+          "title": "An end card plays one voice file, so a card that varies needs a joined clip",
+          "detail": "To voice Grandpa's note on the win card, round 15 had to join two clips into one file in master_audio.py and hang it on an epilogue part (the engine plays the first shown part's voice). A builder with a card that remembers two things would need a joined file per combination; none of that is in the docs. Schema first: play the card's voice, then each shown part's own voice in turn (a part's voice reads only its own text); keep the old 'part voice reads the reason too' for one release behind a flag. Tilly then drops win_cocoa_note.mp3 and its join step.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "To voice Grandpa's note on the win card, round 15 had to join two clips into one file in master_audio.py and hang it on an epilogue part (the engine plays the first shown part's voice). A builder with a card that remembers two things would need a joined file per combination; none of that is in the docs.",
+          "where": "client/src/engine/ScenarioEngine.ts game_over (cardVoice), ScenarioPlayer.tsx (plays gameOverResult.voice), SCENARIO_SCHEMA → game_over.epilogue.",
+          "fix": "Schema first: play the card's voice, then each shown part's own voice in turn (a part's voice reads only its own text); keep the old 'part voice reads the reason too' for one release behind a flag. Tilly then drops win_cocoa_note.mp3 and its join step."
+        },
+        {
+          "title": "Words against a clue picture are still by eye",
+          "detail": "'Grandpa drew our round door' still passes every check while the drawing shows an arched door; three rounds have named it and no check would have caught it first. metadata.lint.picture_facts: {object: ['round door', 'balloons red yellow blue green left to right']}; the checklist writes a crop of each object's box beside its facts to playthrough-out/, and the review-dashboard skill tells the panel to read them.",
+          "gain": 0.12,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "'Grandpa drew our round door' still passes every check while the drawing shows an arched door; three rounds have named it and no check would have caught it first.",
+          "where": "tools/lint/showcase-checklist.mjs; metadata.lint.picture_facts (proposed).",
+          "fix": "metadata.lint.picture_facts: {object: ['round door', 'balloons red yellow blue green left to right']}; the checklist writes a crop of each object's box beside its facts to playthrough-out/, and the review-dashboard skill tells the panel to read them."
+        },
+        {
+          "title": "The item tip shows over her voiced line",
+          "detail": "The first time something lands in Items, the tip ('Ooh, that went in my Items ...', in her voice, silent) appears at the top while she is still saying the line that gave it at the bottom ('I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.'): two of her sentences on screen at once, one spoken, one not, at the one moment a child most needs to read the tip. Show the tip only once the game is at rest (engine.isAtRest(), as the password banner does) and start its 9 s then; optionally item_tip {text, voice} so a game can voice it.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first time something lands in Items, the tip ('Ooh, that went in my Items ...', in her voice, silent) appears at the top while she is still saying the line that gave it at the bottom ('I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.'): two of her sentences on screen at once, one spoken, one not, at the one moment a child most needs to read the tip.",
+          "where": "client/src/components/ScenarioPlayer.tsx (itemTip 'pending' -> 'shown'); play2 shot 024. Shared request filed (scratchpad/r15/shared-requests.md).",
+          "fix": "Show the tip only once the game is at rest (engine.isAtRest(), as the password banner does) and start its 9 s then; optionally item_tip {text, voice} so a game can voice it."
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 8.0,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "I came for slop and mostly found a game someone cared about: specific, kid-sized writing, a grandfather with a real rasp and a reason to speak, Grandpa's note read by the girl on the last card, and an About panel that now says what a person did instead of boasting how little. What I'd still post: the clue drawing's arched door under 'our round door', Tilly's flat cartoon outline on a gouache room, and effects that sound like a synth.",
+      "improvements": [
+        {
+          "title": "Grandpa's drawing shows an arched door; every line calls it our round door",
+          "detail": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest. One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The one clue in the game, Grandpa's balloon drawing, shows a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and Tilly says 'Grandpa drew our round door'. Words and picture disagree on the screen a child studies longest.",
+          "where": "backgrounds/chest_closeup.webp (the crayon drawing); its cuts: items/grandpas_drawing.png and closeups/grandpas_drawing.webp, the keypad's reference (build_drawing_item.py); RUNBOOK.md step 'Grandpa's drawing: make its little door round'.",
+          "fix": "One masked Nano Banana edit repaints only the little door; the agent merges it (advkit.edits.merge, match_sharpness) and re-cuts the item, the big drawing and the keypad reference.",
+          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
+          "attach": [
+            {
+              "label": "The close-up with the drawing's little door masked in magenta",
+              "path": "backgrounds/edit_masks/chest_closeup_round_door_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting (the real round door, for its shape)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The close-up painting as it is (for style)",
+              "path": "backgrounds/chest_closeup.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the lock with Grandpa's drawing (an arched door, not a round one)",
+              "path": "r14/play3/shots/061a-keypad.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp, re-cuts the item and the big drawing (scripts/build_drawing_item.py) and checks the lid and the keypad in the game."
+        },
+        {
+          "title": "Tilly reads as a clean cartoon sticker on a textured gouache room",
+          "detail": "Her flat cel shading and thin even outline sit on a brushy painting; in wide shots (the cover, every play shot) she looks pasted on, the skeptic's first screenshot. The poses are the same art, so they sit better only where a pose is small. Cheapest real fix is engine-side: let sprite_filter take a paper-grain overlay (an SVG feTurbulence filter or a tiled grain image blended at low opacity) matched to the room; try it on Tilly and judge in the game. A redraw is out of scope.",
+          "gain": 0.15,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "Her flat cel shading and thin even outline sit on a brushy painting; in wide shots (the cover, every play shot) she looks pasted on, the skeptic's first screenshot. The poses are the same art, so they sit better only where a pose is small.",
+          "where": "sprites/tilly_*.png, her sprite sets' sprite_filter (engine: CSS filter only, no texture).",
+          "fix": "Cheapest real fix is engine-side: let sprite_filter take a paper-grain overlay (an SVG feTurbulence filter or a tiled grain image blended at low opacity) matched to the room; try it on Tilly and judge in the game. A redraw is out of scope."
+        },
+        {
+          "title": "Real foley for the stand-in effects",
+          "detail": "Every effect (purr, rocker creak, clink, chest rattle, door creak, kettle) is a code-made stand-in beside a real voice and the owner's real score; the purr and the creak are the ones a child repeats most, and they sound synthetic. Supply six short recordings; the agent masters them to -18 LUFS and installs them over the stand-ins under the same names.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "Every effect (purr, rocker creak, clink, chest rattle, door creak, kettle) is a code-made stand-in beside a real voice and the owner's real score; the purr and the creak are the ones a child repeats most, and they sound synthetic.",
+          "where": "audio/sfx/*.mp3, audio/chest_open.mp3, audio/door_creak.mp3 (scripts/make_sfx.py stand-ins).",
+          "fix": "Supply six short recordings; the agent masters them to -18 LUFS and installs them over the stand-ins under the same names.",
+          "prompt_label": "Prompt (ElevenLabs sound effects)",
+          "prompt": "Six short, clean, close-miked foley sound effects for a cosy children's game, no music, no voices, no reverb tails: 1) a contented house cat purring softly, 3 seconds; 2) an old wooden rocking horse creaking back and forth on a wooden floor, three slow rocks, 6 seconds; 3) a small brass key clinking onto a metal magnet, one bright clink, under 1 second; 4) a child tugging a locked wooden toy chest lid, the latch rattling, 2 seconds; 5) a small round wooden door with brass hinges creaking open slowly, 1.5 seconds; 6) an old stovetop kettle whistling softly two rooms away downstairs, rising then cut off, 2.5 seconds.",
+          "result": "Download each take and drop them into the chat; the agent masters and installs them under the same filenames."
+        },
+        {
+          "title": "Hand-made, keep it",
+          "detail": "What a skeptic would admit is authored: Grandpa's raspy voice calling up over the kettle and his clue that follows your progress; the raisin gag with Biscuit's slow judging blink and its callback on the win card; 'a small, cocoa-wanting genius'; the sock captain; 'Pepper is a horse. Pepper can't read.'; the pigtail tugged toward the magnet; Mr. Buttons, Grandpa's own teddy; the win painting with Biscuit on her own chair and the balloon drawings on the fridge. Keep these word for word and frame for frame when changing anything near them.",
+          "gain": 0.0,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "What a skeptic would admit is authored: Grandpa's raspy voice calling up over the kettle and his clue that follows your progress; the raisin gag with Biscuit's slow judging blink and its callback on the win card; 'a small, cocoa-wanting genius'; the sock captain; 'Pepper is a horse. Pepper can't read.'; the pigtail tugged toward the magnet; Mr. Buttons, Grandpa's own teddy; the win painting with Biscuit on her own chair and the balloon drawings on the fridge.",
+          "where": "Everywhere above.",
+          "fix": "Keep these word for word and frame for frame when changing anything near them."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Owner: the round door in Grandpa's drawing (RUNBOOK step with its mask): named by every persona, the biggest single gain",
+    "Owner: real foley, the chest climb frames, the half-open lid; three short takes (the item tip, the two win-card captions)",
+    "Agent (shared): the item tip only at rest, end-card voices part by part, picture facts, a paper-grain sprite filter"
+  ],
+  "owner_asks": [
+    "Grandpa's drawing shows an arched door; every line calls it our round door (critic). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.\nThen: Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp, re-cuts the item and the big drawing (scripts/build_drawing_item.py) and checks the lid and the keypad in the game.",
+    "Three short takes: the item tip and the win card's two captions (critic).\nPrompt (ElevenLabs, Eleven v4): ElevenLabs, Eleven v4. Voice: Tilly (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.\n2. [relieved giggle, mouth full of cookie] I check the cookies first. Chocolate chips, not raisins. Phew!\n3. [warm, proud of the cat] Biscuit gets her own chair.\nThen: Drop the three takes into the chat (or name the ElevenLabs flow); the agent adds them to scripts/voice_takes.json, runs make.py audio, and joins the two captions into the win card's voice files.",
+    "Let her climb onto the chest before the shelf reach (veteran). Attach, in order: 1) Tilly as she stands (her idle sheet) [sprites/tilly_idle.png]; 2) The reach on the chest she climbs into (her size there) [sprites/tilly_reach_shelf.png].\nPrompt (Gemini): A two-frame sprite sheet of the girl in the first picture (same face, ginger pigtails with yellow bows, red cardigan, yellow dress, red-and-white striped tights, brown shoes, same flat cel-shaded storybook style and line weight), side by side on a pure #0000FF background, the same size as she is in the second picture: frame 1, she climbs onto a low toy chest, one knee up on its front edge, both hands flat on the lid; frame 2, she stands up on top of the chest's domed lid, arms still down, looking up. Draw only the girl, no chest, no floor, no shadow, no blue anywhere on her. No text, no numbers or labels.\nThen: Drop the sheet into the chat; the agent keys it (process-chromakey-sprite.mjs), sizes it to the reach sheet and adds the climb up and down around the reach.",
+    "Real foley for the stand-in effects (art_sound).\nPrompt (ElevenLabs sound effects): Six short, clean, close-miked foley sound effects for a cosy children's game, no music, no voices, no reverb tails: 1) a contented house cat purring softly, 3 seconds; 2) an old wooden rocking horse creaking back and forth on a wooden floor, three slow rocks, 6 seconds; 3) a small brass key clinking onto a metal magnet, one bright clink, under 1 second; 4) a child tugging a locked wooden toy chest lid, the latch rattling, 2 seconds; 5) a small round wooden door with brass hinges creaking open slowly, 1.5 seconds; 6) an old stovetop kettle whistling softly two rooms away downstairs, rising then cut off, 2.5 seconds.\nThen: Download each take and drop them into the chat; the agent masters and installs them under the same filenames.",
+    "A half-open lid frame for the chest opening (art_sound). Attach, in order: 1) The attic with the chest's lid masked in magenta [backgrounds/edit_masks/attic_chest_open_masked.png]; 2) The fully open chest (what comes next) [sprites/chest_open.png].\nPrompt (Gemini, a Nano Banana edit): Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel exactly as it is. In the magenta area paint the same blue wooden toy chest with yellow stars and gold trim as the chest's lower half below it, with its domed lid lifted about one third of the way open, tilted back on hinges at the back edge, so a thin wedge of warm golden light and the tops of toys (a brown teddy bear's ear, a red-and-white striped sail) show in the gap. The star-shaped brass lock hangs open on the front. Same lantern light from upper right, same gouache brushstrokes and ink outlines as the rest of the attic, 1990s Sierra King's Quest VI style. No people, no living creatures. No text, no numbers or labels.\nThen: Drop the edited picture into the chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the frame (build_paint_edits.py) and rebuilds chest_lift.png."
+  ]
+}

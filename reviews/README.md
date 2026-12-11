@@ -1,6 +1,6 @@
 # Reviews
 
-Six-persona panel reviews of the game components (the showcase scenarios, and `menu`: the menu and splash screen),
+Review-panel results (seven personas since Dec 10 2026, when the AI Skeptic joined; six before) of the game components (the showcase scenarios, and `menu`: the menu and splash screen),
 saved as data by the `review-dashboard` skill (`.claude/skills/review-dashboard/SKILL.md`): `reviews/<id>/latest.json`
 and one dated copy per run.
 

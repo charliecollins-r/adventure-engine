@@ -1,0 +1,171 @@
+[
+ {
+  "do": "note",
+  "text": "The Harvest's first floor, from the wake-up in the Stasis Hold to the ventilation shaft (the spacewalk prologue and the vent maze are not in it). The shortest routes of the three proven legs (tools/softlock-search.mjs --emit-route), joined; route-check.mjs replays it in CI."
+ },
+ {
+  "do": "start",
+  "opening": "skip"
+ },
+ {
+  "do": "note",
+  "text": "Across the gap: the hook, the strap, the grappling line"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_stasis_hold_to_act1_containment_corridor",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_containment_corridor_to_act1_feeding_station",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_feeding_station_to_act1_morgue",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "morgue_carcass_hook",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_morgue_to_act1_feeding_station",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_feeding_station_to_act1_containment_corridor",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_containment_corridor_to_act1_processing_lab",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "instrument_rack",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "restraint_straps",
+  "verb": "use_item",
+  "item": "surgical_probe"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_processing_lab_to_act1_containment_corridor",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_containment_corridor_to_act1_stasis_hold",
+  "verb": "move"
+ },
+ {
+  "do": "combine",
+  "a": "carcass_hook",
+  "b": "restraint_strap"
+ },
+ {
+  "do": "interact",
+  "obj": "broken_pod",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "platform_gap",
+  "verb": "use_item",
+  "item": "grappling_line"
+ },
+ {
+  "do": "interact",
+  "obj": "specimen_tag_hook",
+  "verb": "hand"
+ },
+ {
+  "do": "note",
+  "text": "The lab code and the security override"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_stasis_hold_to_act1_containment_corridor",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_containment_corridor_to_act1_processing_lab",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "lab_startup_display",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "lab_terminal_keypad",
+  "verb": "hand"
+ },
+ {
+  "do": "keypad",
+  "keys": [
+   "fern",
+   "curl",
+   "sprout",
+   "sprout"
+  ]
+ },
+ {
+  "do": "back"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_processing_lab_to_act1_containment_corridor",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_containment_corridor_to_act1_security_hub",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "hub_override_button",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "key_card_drawer",
+  "verb": "use_item",
+  "item": "pod_glass_shard"
+ },
+ {
+  "do": "interact",
+  "obj": "hub_override_button",
+  "verb": "hand"
+ },
+ {
+  "do": "note",
+  "text": "Into the vent"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_security_hub_to_act1_containment_corridor",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "vent_cover_open",
+  "verb": "move"
+ },
+ {
+  "do": "reach",
+  "view": "act1_ventilation_shaft"
+ }
+]

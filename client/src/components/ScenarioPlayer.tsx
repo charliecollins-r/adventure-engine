@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
-import { capLines, bandTopFraction, bandAvoids, cornerCovers } from '../subtitleBand';
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
+import { capLines, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Password, Scenario, ScenarioObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
@@ -28,19 +28,37 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
-import { PasswordReveal, PasswordScreen, wrongCodeLine, type ReachedCode } from './PasswordScreen';
-import { findPassword, loadReachedCodes, passwordList, saveReachedCodes } from '../engine/passwords';
+import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
+import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
+import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
+import { bonusLine } from '../scoreLines';
+import { SaveScreen } from './SaveScreen';
+import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
   onExit: () => void;
+  /** Continue: start from this adventure's newest save (saves.latestSave), past the opening. */
+  startSave?: boolean;
   /** Start from this password (setting.passwords id): a fresh game in its state, past the opening. */
   startPassword?: string;
 }
 
 /** A fresh engine: the game's start, or a password's state (past the opening, see ScenarioEngine.startFromPassword). */
+/** A game loaded from a save (☰ Restore, the card's Continue): begun, then put back exactly as saved (restore()
+ *  drops the opening's lines, timers and sounds). Codes this player has reached already show no banner again (the
+ *  player's quietCodes). */
+function restoredEngine(scenario: Scenario, snap: EngineSnapshot): ScenarioEngine {
+  const e = new ScenarioEngine(scenario, { begin: false });
+  e.beginGame();
+  if (e.getCutscene()) e.finishCutscene();
+  e.restore(snap);
+  e.takePasswordReveals();
+  return e;
+}
+
 function freshEngine(scenario: Scenario, password?: Password | null): ScenarioEngine {
   if (!password) return new ScenarioEngine(scenario);
   const e = new ScenarioEngine(scenario, { begin: false });
@@ -128,6 +146,8 @@ const styles: Record<string, CSSProperties> = {
   fsTopLeft: { pointerEvents: 'auto', opacity: 0.85 },
   fsStatus: {
     display: 'inline-block', marginLeft: 0, fontSize: '13px', color: '#e0d0a8', background: 'rgba(8,8,6,0.6)',
+    // the HUD's own type (the room name's serif), figures in even widths so a ticking clock doesn't jitter
+    fontFamily: '"Georgia", serif', fontVariantNumeric: 'tabular-nums',
     border: '1px solid rgba(120,100,60,0.5)', borderRadius: '4px', padding: '4px 9px', letterSpacing: '0.5px',
   },
   fsButton: {
@@ -250,7 +270,7 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: '9px', maxWidth: '17vw', whiteSpace: 'nowrap' as const,
     overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
     fontSize: '13px', lineHeight: '17px', fontFamily: '"Georgia", serif', fontStyle: 'italic', letterSpacing: '1px', color: 'rgba(236, 215, 154, 0.8)',
-    textShadow: '0 0 3px #000, 0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const,
+    textShadow: '0 0 3px #000, 0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const, transition: 'opacity 0.3s',
   },
   hintTab: {
     pointerEvents: 'auto' as const,
@@ -311,10 +331,16 @@ function fadeAudio(a: HTMLAudioElement, to: number, ms: number, stop = false): v
   (a as unknown as { _fade?: number })._fade = id;
 }
 
-export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlayerProps) {
-  const startPw = useRef(startPassword ? passwordList(scenario).find((p) => p.id === startPassword) ?? null : null).current;
+export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: ScenarioPlayerProps) {
+  const startPw = useRef(startPassword ? startingPassword(scenario, startPassword) : null).current;
+  // Continue (the card): the newest save, if this version of the adventure can still load it
+  const startSv = useRef((() => {
+    if (!startSave || startPw || !savesOn(scenario)) return null;
+    const e = latestSave(scenario.metadata.id);
+    return e && saveFits(scenario, e) ? e : null;
+  })()).current;
   const engineRef = useRef<ScenarioEngine>(null as unknown as ScenarioEngine);
-  if (!engineRef.current) engineRef.current = freshEngine(scenario, startPw);
+  if (!engineRef.current) engineRef.current = startSv ? restoredEngine(scenario, startSv.snap) : freshEngine(scenario, startPw);
   const [, setVersion] = useState(0);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -324,7 +350,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     return {
       startView: params.get('view'),
       // a game started from a password (setting.passwords) is past the opening too: no intro, prologue or wake-up
-      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword,
+      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword || !!startSv,
       debug: params.has('debug') || isDev,
       isDev,
       forceTutorial: params.has('tutorial'),
@@ -372,10 +398,31 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   const hasPasswords = passwordList(scenario).length > 0;
   const [revealQueue, setRevealQueue] = useState<Password[]>([]);
   const revealing = revealQueue[0];
-  const [codeScreenOpen, setCodeScreenOpen] = useState(false);
+  const [codeScreenOpenRaw, setCodeScreenOpen] = useState(false);
+  // ☰ Save game / Restore game (SaveScreen): pauses the game like the password screen
+  const [saveScreen, setSaveScreen] = useState<'save' | 'restore' | null>(null);
+  const codeScreenOpen = codeScreenOpenRaw || !!saveScreen;
   const codeScreenOpenRef = useRef(false);
   codeScreenOpenRef.current = codeScreenOpen;   // the game clock stops while it is open, like the journal
-  const [codeToast, setCodeToast] = useState<string | null>(() => startPw?.title ?? null);
+  const [codeToast, setCodeToast] = useState<string | null>(() => (startPw && !startPw.id.startsWith('dev_skip:') ? `Code accepted · ${startPw.title}` : startSv ? `Game restored · ${startSv.room}` : null));
+  // The room name fades while the subtitle band runs into it (measured after each render: the band's size depends on
+  // its words, the screen and where it sits); opacity only, so the name keeps its box and the measure stays stable
+  const [nameUnderLine, setNameUnderLine] = useState(false);
+  const measureNameUnderLine = useCallback(() => {
+    const name = document.querySelector('[data-room-name]');
+    let hit = false;
+    if (name) {
+      const a = name.getBoundingClientRect();
+      for (const b of Array.from(document.querySelectorAll('[data-subtitle-style]'))) {
+        const r = b.getBoundingClientRect();
+        if (r.width > 1 && Math.min(a.right, r.right) - Math.max(a.left, r.left) > 0 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 0) hit = true;
+      }
+    }
+    setNameUnderLine((was) => (was === hit ? was : hit));
+  }, []);
+  // after every render, and on a slow tick for what changes size without one (fonts loading, the window resizing)
+  useLayoutEffect(measureNameUnderLine);
+  useEffect(() => { const t = window.setInterval(measureNameUnderLine, 300); return () => window.clearInterval(t); }, [measureNameUnderLine]);
   useEffect(() => { if (!codeToast) return; const t = window.setTimeout(() => setCodeToast(null), 4500); return () => window.clearTimeout(t); }, [codeToast]);
   /** Every code this player has reached in this adventure: this game's and earlier games' (browser storage). */
   const reachedCodes = (): ReachedCode[] => {
@@ -486,7 +533,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   const [activeVerb, setActiveVerb] = useState(simpleVerbs ? 'auto' : 'look');
   const plainVerb = activeVerb === 'auto' ? 'look' : activeVerb;   // what an auto click on nothing means
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
-  const [muted, setMuted] = useState(false);
+  // the menu's ♪ Sound off (ScenarioLoader's MENU_SOUND_KEY, 'ae.menu.sound') carries into the game
+  const [muted, setMuted] = useState(() => { try { return window.localStorage.getItem('ae.menu.sound') === 'off'; } catch { return false; } });
   const [debugMode, setDebugMode] = useState(() => dev.debug);
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [combinedOnce, setCombinedOnce] = useState(false);
@@ -597,6 +645,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   // A delayed traverse (a fall, a second leg of a stunt) starts here too, and delayed sounds play.
   useEffect(() => { engine.setChangeListener(() => onEngineChangeRef.current()); return () => engine.setChangeListener(null); }, [engine]);
   const savedCodes = useRef('');
+  // a restored game: the codes this player had reached when it loaded show no banner when the engine finds them again
+  const quietCodes = useRef<Set<string>>(new Set(startSv ? loadReachedCodes(scenario.metadata.id) : []));
   // A password reached (reveal_when came true after a move): show it, and remember it for this adventure's Codes.
   // A game started from a password remembers the codes it starts past, without showing them.
   useEffect(() => {
@@ -604,7 +654,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const fresh = engine.takePasswordReveals();
     const ids = engine.getRevealedPasswords();
     if (ids.join() !== savedCodes.current) { savedCodes.current = ids.join(); saveReachedCodes(scenario.metadata.id, ids); }
-    if (fresh.length) setRevealQueue((q) => [...q, ...fresh]);
+    // setting.passwords_banner false: reached codes go to the journal and ☰ → Codes without a banner
+    const shown = scenario.setting.passwords_banner === false ? [] : fresh.filter((p) => !quietCodes.current.has(p.id));
+    if (shown.length) setRevealQueue((q) => [...q, ...shown]);
   });
 
   const hasIntroVoice = !!scenario.setting.sounds?.intro_voice;
@@ -948,10 +1000,15 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
         if (Array.isArray(x)) { x.forEach(walk); return; }
         if (x && typeof x === 'object') {
           const o = x as Record<string, unknown>;
-          if (typeof o.voice === 'string' && typeof o.text === 'string') {
-            const moves = heroMouthMoves(o as MouthLine, scenario.character);
-            map.set(o.voice, (map.get(o.voice) ?? true) && moves);
-          }
+          const note = (voice: unknown, text: unknown) => {
+            if (typeof voice !== 'string' || typeof text !== 'string') return;
+            const moves = heroMouthMoves({ ...(o as MouthLine), text }, scenario.character);
+            map.set(voice, (map.get(voice) ?? true) && moves);
+          };
+          if (o.type === 'show_dialogue') note(o.voice, o.prompt);   // a prompt said aloud: as a message with its speaker
+          else if (o.type === 'random_message' && Array.isArray(o.voices) && Array.isArray(o.messages))
+            o.voices.forEach((v, i) => note(v, (o.messages as unknown[])[i]));
+          else note(o.voice, o.text);
           Object.values(o).forEach(walk);
         }
       };
@@ -973,8 +1030,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const playSound = useCallback(
-    (file: string) => {
-      if (muted) return;
+    (file: string): HTMLAudioElement | undefined => {
+      if (muted) return undefined;
       const lineStyle = engineRef.current.getLineStyle(file);
       const isVoice = file.includes('voice/') || !!lineStyle;
       const audio = new Audio(resolveAsset(scenarioId, file));
@@ -1001,6 +1058,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
       }
       // A voice the browser refuses to play (autoplay blocked: no click yet) never ends, so it must not hold input.
       audio.play().catch(() => { if (isVoice && voiceRef.current === audio) { if (isLockVoice(file)) releaseLock(0); engineRef.current.voiceEnded(file); } });
+      return audio;
     },
     [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice, isLockVoice, releaseLock, bump],
   );
@@ -1046,6 +1104,49 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const a = voiceRef.current;
     return (!!a && !a.paused && !a.ended) || (engine.getMessages().length > 0 && engine.isTalking()) || engine.isChainBusy();
   }, [engine]);
+  // A reached password waits until the game is at rest (no line said or to come, no pose, traverse, walk, puzzle,
+  // close-up, conversation or menu) for about a second, so the banner never lands in the middle of the moment that
+  // earned it. A moment that never comes to rest (a beat waiting on a voice that never plays) lets it through after 30 s.
+  const [revealReady, setRevealReady] = useState(false);
+  useEffect(() => {
+    if (!revealing) { setRevealReady(false); return; }
+    if (revealReady) return;
+    let calm = 0;
+    const since = Date.now();
+    const t = window.setInterval(() => {
+      const e = engineRef.current;
+      const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
+      const rest = e.isAtRest() && !talkingNow() && !uiBusy && !e.getCloseupImage() && !codeScreenOpen && !journalOpen && !hudMenuOpen;
+      calm = rest ? calm + 1 : 0;
+      if (calm >= 4 || Date.now() - since > 30000) setRevealReady(true);
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [revealing, revealReady, talkingNow, codeScreenOpen, journalOpen, hudMenuOpen]);
+  const closeBanner = useCallback(() => { setRevealReady(false); setRevealQueue((q) => q.slice(1)); }, []);
+  const bannerUp = !!revealing && revealReady && codeBannerMayShow({
+    dialogue: !!engine.getDialogue(), widget: !!engine.getActiveWidget(), closeup: !!engine.getCloseupImage(), gameOver: engine.isGameOver() });
+  // Once up, the banner goes at the first of: the player's next action (any click or key but one on the banner), a
+  // new line that isn't the moment that earned it, something opening over the picture, or about 6 s (codeBanner.ts)
+  useEffect(() => {
+    if (!bannerUp) return;
+    const watch = { shownAt: Date.now(), lines: engineRef.current.getMessages().slice() };
+    let acted = false, done = false;
+    const check = () => {
+      if (done) return;
+      const e = engineRef.current;
+      const why = codeBannerClose(watch, { now: Date.now(), lines: e.getMessages(), acted,
+        dialogue: !!e.getDialogue(), widget: !!e.getActiveWidget(), closeup: !!e.getCloseupImage(), gameOver: e.isGameOver() });
+      if (why) { done = true; closeBanner(); }
+    };
+    const onInput = (ev: Event) => {
+      if ((ev.target as Element | null)?.closest?.('[data-code-reveal]')) return;   // a click on it closes it itself
+      acted = true; check();
+    };
+    window.addEventListener('pointerdown', onInput, true);
+    window.addEventListener('keydown', onInput, true);
+    const t = window.setInterval(check, 200);
+    return () => { done = true; window.clearInterval(t); window.removeEventListener('pointerdown', onInput, true); window.removeEventListener('keydown', onInput, true); };
+  }, [bannerUp, closeBanner]);
   /** Skip the line being said (a click, Esc, Space, Enter): its voice stops, its subtitle clears, and the next line of
    *  the chain comes. A line the player must hear (lock_input) is skipped too, but its staged sequence carries on.
    *  `click`: a click within 300 ms of the line starting is taken as a double-click and skips nothing. Returns whether
@@ -1147,6 +1248,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   }, [camView, cinematicUp, engine]);
   // camera_zoom effect: the room's camera pushes in on a point (and holds) until the room changes or a cutscene ends.
   const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number } | null>(null);
+  const fxCamRaf = useRef(0);
   useEffect(() => {
     const c = engine.takeCameraZoom();
     if (!c) return;
@@ -1155,15 +1257,18 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const fx = c.focus[0], fy = c.focus[1] * 0.75;   // 960x540 picture pixels
     const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
     setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
-    const r = requestAnimationFrame(() => requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })));
-    return () => cancelAnimationFrame(r);
+    // the push starts two frames later (so the transition runs from 1). Not cancelled by a re-render in between: the
+    // zoom has been taken from the engine, so a cancelled push would never come back (it once never ran at all).
+    cancelAnimationFrame(fxCamRaf.current);
+    fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })); });
   });
+  useEffect(() => () => cancelAnimationFrame(fxCamRaf.current), []);
   const fxCamUp = useRef(false);
   useEffect(() => {   // a cutscene ending, or another room, puts the camera back at once
     if (cinematicUp) { fxCamUp.current = true; return; }
     if (fxCamUp.current) { fxCamUp.current = false; setFxCam(null); }
   }, [cinematicUp]);
-  useEffect(() => { setFxCam(null); }, [camView]);
+  useEffect(() => { cancelAnimationFrame(fxCamRaf.current); setFxCam(null); }, [camView]);
   const finishEnterCam = () => { setCameraQuiet(false); setEnterCam((c) => (c && c.going ? { ...c, seconds: 0.45, z: 1, tx: 0, ty: 0 } : c)); };
 
   const prevViewRef = useRef(engine.currentViewId);
@@ -1213,7 +1318,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   // Points: a short sting when the score rises (setting.sounds.score, else discovery).
   const prevScore = useRef(0);
   useEffect(() => {
-    const sc = engine.getScore();
+    const sc = engine.getScore() + engine.getBonus();
     if (sc > prevScore.current) { const s = scenario.setting.sounds?.score ?? scenario.setting.sounds?.discovery; if (s) playSound(s); }
     prevScore.current = sc;
   });
@@ -1268,6 +1373,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     playPendingSounds();
     bump();
   };
+  // test harnesses (tour.cjs) that drive the engine directly: draw what a click would (a traverse, a walk-in, sounds)
+  (window as unknown as Record<string, unknown>).__engineChanged = () => onEngineChangeRef.current();
   const runRef = useRef(runInteraction);
   runRef.current = runInteraction;
 
@@ -1356,7 +1463,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
 
   const finishWalk = useCallback((job: WalkJob) => {
     if (job.endAt) {
-      engine.setCharacterPosition({ x: job.endAt.x, y: job.endAt.y, facing: job.endAt.facing });
+      // the engine put him at the end when the traverse began; a turn since (its `then`, his talk_facing for a line
+      // said on the way) is his facing now, so it isn't stamped back to the facing the route started with
+      engine.setCharacterPosition({ x: job.endAt.x, y: job.endAt.y, facing: engine.getCharacterPlacement()?.facing ?? job.endAt.facing });
       walkRef.current = null; setPose(null); bump();
       return;
     }
@@ -1560,10 +1669,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   }, [engine, scenario]);
 
   const handleObjectClick = useCallback(
-    (objectId: string) => {
+    // `as`: the verb (and item) to click with instead of the cursor's (play.cjs drives a route through here)
+    (objectId: string, as?: { verb: string; item?: string }) => {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
-      const itemId = selectedItem ?? undefined;
-      const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      const itemId = as ? as.item : selectedItem ?? undefined;
+      const verb = itemId ? 'use_item' : as ? as.verb : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      const cursorVerb = as ? as.verb : activeVerb;
       // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
       // (and that click is its own action, not the hotspot's: clickAction.ts)
       const pt = clickPointRef.current;
@@ -1579,11 +1690,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
       cutTalk(action);
       {
         if (own) {
-          if (!itemId) markVerbUsed(activeVerb);
+          if (!itemId) markVerbUsed(cursorVerb);
           setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own); bump(); return;
         }
       }
-      if (!itemId) markVerbUsed(activeVerb);
+      if (!itemId) markVerbUsed(cursorVerb);
       if (itemId) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
       if (prologueActive && verb !== 'move' && !scenario.objects.find((o) => o.id === objectId)?.interactions.some((x) => x.verb === verb || (verb === 'hand' && x.verb === 'take'))) {
@@ -1709,21 +1820,26 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     tutorialEvent('verb_changed');
   }, [tutorialEvent]);
 
+  /** One item used on another in the items panel: they combine (or say why not). */
+  const combineNow = useCallback((a: string, b: string) => {
+    cutTalk(`combine|${a}|${b}`);
+    undoRef.current = engine.snapshot();
+    const result = engine.combineItems(a, b);
+    if (result.success) {
+      setCombinedOnce(true);
+      // A successful combination sounds like getting a new item (setting.sounds.combine, else item_pickup).
+      const combineSound = scenario.setting.sounds?.combine ?? scenario.setting.sounds?.item_pickup;
+      if (combineSound) playSound(combineSound);
+    }
+    setSelectedItem(null);
+    playPendingSounds();
+    bump();
+    return result;
+  }, [engine, bump, playPendingSounds, playSound, scenario, cutTalk]);
   const handleItemSelect = useCallback(
     (itemId: string) => {
       if (selectedItem && selectedItem !== itemId) {
-        cutTalk(`combine|${selectedItem}|${itemId}`);
-        undoRef.current = engine.snapshot();
-        const result = engine.combineItems(selectedItem, itemId);
-        if (result.success) {
-          setCombinedOnce(true);
-          // A successful combination sounds like getting a new item (setting.sounds.combine, else item_pickup).
-          const combineSound = scenario.setting.sounds?.combine ?? scenario.setting.sounds?.item_pickup;
-          if (combineSound) playSound(combineSound);
-        }
-        setSelectedItem(null);
-        playPendingSounds();
-        bump();
+        combineNow(selectedItem, itemId);
       } else if (selectedItem === itemId) {
         setSelectedItem(null);
       } else {
@@ -1736,7 +1852,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
         }
       }
     },
-    [engine, selectedItem, bump, playPendingSounds, playSound, scenario, tutorialEvent, cutTalk],
+    [engine, selectedItem, bump, tutorialEvent, combineNow],
   );
 
   const handleItemExamine = useCallback(
@@ -1788,10 +1904,50 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     setSelectedItem(null);
     setInventoryOpen(false);
     setRevealQueue([]);
-    if (password) setCodeToast(password.title);
+    quietCodes.current = new Set();
+    if (password) setCodeToast(`Code accepted · ${password.title}`);
     bump();
   }, [scenario, bump]);
   const handleRestart = useCallback(() => restartFrom(null), [restartFrom]);
+  // the autosave: kept each time he enters a room (not the first room as the game opens, not in an opening or after
+  // the end), so the card's Continue and ☰ Restore always have the last room
+  const autosaveView = useRef<string | null>(null);
+  useEffect(() => {
+    const e = engineRef.current;
+    if (autosaveView.current === null) { autosaveView.current = viewNow; return; }
+    if (autosaveView.current === viewNow) return;
+    autosaveView.current = viewNow;
+    if (!savesOn(scenario) || prologueActive || cinematicUp || e.isGameOver() || dev.isDev) return;
+    writeSave(scenario.metadata.id, saveEntry('auto'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewNow]);
+  // and each time he scores (a one-room game has no room changes to autosave on)
+  const scoreNow = engineRef.current.getScore();
+  const autosaveScore = useRef(scoreNow);
+  useEffect(() => {
+    const e = engineRef.current;
+    if (scoreNow <= autosaveScore.current) { autosaveScore.current = scoreNow; return; }
+    autosaveScore.current = scoreNow;
+    if (!savesOn(scenario) || prologueActive || cinematicUp || e.isGameOver() || dev.isDev) return;
+    writeSave(scenario.metadata.id, saveEntry('auto'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scoreNow]);
+
+  // Saved games (saves.ts): a slot or the autosave holds the engine's snapshot plus the room, score and time
+  const saveEntry = (slot: SaveEntry['slot']): SaveEntry => {
+    const e = engineRef.current;
+    return { slot, room: e.getCurrentView().name, score: e.getScore(), ...(scenario.setting.max_score ? { maxScore: scenario.setting.max_score } : {}), at: new Date().toISOString(), snap: e.snapshot() };
+  };
+  const saveTo = (slot: number) => writeSave(scenario.metadata.id, saveEntry(slot));
+  /** ☰ Restore game: a new game put back exactly as saved (sounds, walks and poses of the old one stop). */
+  const restoreSave = useCallback((entry: SaveEntry) => {
+    restartFrom(null);
+    engineRef.current.dispose();
+    engineRef.current = restoredEngine(scenario, entry.snap);
+    quietCodes.current = new Set(loadReachedCodes(scenario.metadata.id));
+    setCodeToast(`Game restored · ${entry.room}`);
+    bump();
+  }, [restartFrom, scenario, bump]);
 
   const handleNavigateBack = useCallback(() => {
     // Leaving a view the way you came sounds like entering it did (a silent close-up stays silent).
@@ -1841,13 +1997,34 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   const handleDialogueSelect = useCallback(
     (index: number) => {
       undoRef.current = engine.snapshot();
+      // the prompt's own voice (show_dialogue.voice) stops as he answers
+      const asked = engine.getDialogue()?.voice;
+      if (asked && voiceRef.current?.dataset.voiceFile === asked) stopVoice();
       engine.selectDialogueChoice(index);
       playPendingSounds();
       bump();
     },
-    [engine, bump, playPendingSounds],
+    [engine, bump, playPendingSounds, stopVoice],
   );
 
+  // tools/playthrough/play.cjs plays a route as the player does: each step through the player's own click handlers, so
+  // walking, stand spots, look and talk ranges, traverses and the next-line rule run as they do for a real click.
+  // `__playerClick` clicks an object's middle with a verb (and item); false while he can't act (mid-crossing).
+  // The route waits for rest, not for the last line to end, so a repeated action is never read as "next line".
+  Object.assign(window as unknown as Record<string, unknown>, {
+    __playerClick: (objectId: string, verb: string, item?: string): boolean => {
+      if (walkRef.current?.locked) return false;
+      const f = engine.getObjectFocus(objectId);
+      clickPointRef.current = f ? { x: f.x, y: f.y } : null;
+      lastAction.current = '';
+      handleObjectClick(objectId, { verb, item });
+      return true;
+    },
+    __playerCombine: (a: string, b: string) => combineNow(a, b),
+    __playerChoose: (index: number) => handleDialogueSelect(index),
+    __playerExamine: (itemId: string) => handleItemExamine(itemId),
+    __playerBack: () => handleNavigateBack(),
+  });
   const handleWidgetKey = useCallback(() => { engine.pressWidgetKey(); }, [engine]);
   const handleWidgetSubmit = useCallback(
     (entry: string[]) => {
@@ -1992,10 +2169,20 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   const itemTipOn = scenario.setting.item_tip !== false && !tipsOff && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial);
   const [itemTip, setItemTip] = useState<'pending' | 'shown' | 'done'>('pending');
   const itemTipBlocked = cinematicUp || engine.isGameOver();
+  // it waits until the game is at rest (as a reached password's banner does), so it never sits beside the line that
+  // gave the item, unvoiced in a voiced game; its 9 s start then
   useEffect(() => {
     if (itemTip !== 'pending' || !itemTipOn || inventory.length === 0 || itemTipBlocked) return;
-    setItemTip('shown');
-  }, [itemTip, itemTipOn, inventory.length, itemTipBlocked]);
+    let calm = 0;
+    const since = Date.now();
+    const t = window.setInterval(() => {
+      const e = engineRef.current;
+      const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
+      calm = e.isAtRest() && !talkingNow() && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
+      if (calm >= 4 || Date.now() - since > 30000) setItemTip('shown');
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [itemTip, itemTipOn, inventory.length, itemTipBlocked, talkingNow]);
   useEffect(() => { if (tipsOff && itemTip === 'shown') setItemTip('done'); }, [tipsOff, itemTip]);
   // it belongs to the screen where the item was found: leaving it (or selecting an item) retires the tip
   const itemTipView = useRef<string | null>(null);
@@ -2013,6 +2200,15 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const fmt = scenario.setting.score_format ?? (max ? 'Score: {score} of {max}' : 'Score: {score}');
     return fmt.replace(/\{score\}/g, String(engine.getScore())).replace(/\{max\}/g, String(max ?? ''));
   };
+  // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of
+  // it; none found: setting.bonus_none, or no line (scoreLines.ts)
+  const bonusText = (): string | null => bonusLine(scenario.setting, engine.getBonus());
+  // item_tip `{text, voice}`: said out loud as it shows (once)
+  const itemTipVoice = typeof scenario.setting.item_tip === 'object' && scenario.setting.item_tip ? scenario.setting.item_tip.voice : undefined;
+  useEffect(() => {
+    if (itemTip === 'shown' && itemTipVoice) playSound(itemTipVoice);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemTip]);
   useEffect(() => {
     if (itemTip !== 'shown') return;
     const t = window.setTimeout(() => setItemTip('done'), 9000);
@@ -2076,6 +2272,29 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     window.addEventListener('keydown', onInput, true);
     return () => { done = true; clearInterval(poll); window.removeEventListener('pointerdown', onInput, true); window.removeEventListener('keydown', onInput, true); };
   }, [endSig, engine, fullscreen]);
+  /** Where the hero is drawn, as fractions of the picture (0-1): a pose of his that shows (kneeling at the bowl,
+   *  in the bunk) or, unless he hides, where he stands; null when neither. The dialogue box keeps clear of it. */
+  const heroOnScreen = (): { x: number; y: number } | null => {
+    const shown = new Set(engine.getHeroPosesShown());
+    const o = engine.getVisibleObjects().find((v) => shown.has(v.id));
+    const at = o ? (o.sprite ? o.position : { x: o.position.x + o.size.width / 2, y: o.position.y + o.size.height })   // a sprite's position is its feet
+      : !engine.isHiding() ? engine.getCharacterPosition() ?? engine.getCharacterPlacement() : null;
+    return at ? { x: at.x / 960, y: at.y / 720 } : null;
+  };
+  /** The hero's figure as drawn (fractions of the picture): his feet (heroOnScreen, or mid-walk where he is drawn)
+   *  and his frame at that depth. A speaker's portrait keeps off it. */
+  const heroBox = (): FigureBox | null => {
+    const walking = pose?.x !== undefined && pose?.y !== undefined && !engine.isHiding() && !engine.getHeroPosesShown().length;
+    const feet = walking ? { x: pose!.x! / 960, y: pose!.y! / 720 } : heroOnScreen();
+    const ch = scenario.character;
+    if (!feet || !ch) return null;
+    const pl = engine.getCharacterPlacement();
+    const set = ch.sprite_sets?.[pl?.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
+    const area = engine.getWalkArea();
+    const k = (set?.scale ?? ch.scale ?? 1) * (pl?.scale ?? 1) * (area ? depthScaleAt(area, feet.y * 720, feet.x * 960) : 1);
+    const w = ((set?.frame_width ?? ch.frame_width) * k) / 960, h = ((set?.frame_height ?? ch.frame_height) * k) / 0.75 / 720;
+    return { x0: feet.x - w / 2, x1: feet.x + w / 2, y0: feet.y - h, y1: feet.y };
+  };
   /** The end card is up: the HUD (items, room name, hint button) steps aside for it. */
   const endCardUp = !!endSig && endShown === endSig;
   // its voice (game_over `voice`) is said as the card appears
@@ -2084,8 +2303,16 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     if (!endCardUp) { if (!endSig) endVoiceSaid.current = ''; return; }
     if (endVoiceSaid.current === endSig) return;
     endVoiceSaid.current = endSig;
-    if (gameOverResult?.voice) playSound(gameOverResult.voice);
-  }, [endCardUp, endSig, gameOverResult?.voice, playSound]);
+    // game_over voice_parts: the card is said part by part, each clip after the last has ended (gone with the card)
+    const clips = [gameOverResult?.voice, ...(gameOverResult?.voicesAfter ?? [])].filter((v): v is string => !!v);
+    const sig = endSig;
+    const say = (i: number) => {
+      if (i >= clips.length || endVoiceSaid.current !== sig) return;
+      const a = playSound(clips[i]);
+      if (a && i + 1 < clips.length) a.addEventListener('ended', () => window.setTimeout(() => say(i + 1), 250), { once: true });
+    };
+    say(0);
+  }, [endCardUp, endSig, gameOverResult?.voice, gameOverResult?.voicesAfter, playSound]);
   // The end of the game has its own sound (setting.sounds.death / win), and the music fades out under it.
   const endKey = gameOverResult ? (gameOverResult.won ? (endCardUp ? 'win' : null) : 'death') : null;
   const prevEndKey = useRef<string | null>(null);
@@ -2167,15 +2394,30 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     );
   }
 
+  // A reached code: only once the game is at rest (revealReady), never over a dialogue or the end card, and at the
+  // picture's other edge from the subtitle band (linesTop: the lines are at the top, so the banner goes to the bottom)
+  // (codeBanner.ts: never over a conversation, the keypad or any widget, a close-up or the end card)
+  const revealBanner = (linesTop: boolean) => bannerUp && revealing ? (
+    <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} at={linesTop ? 'bottom' : 'top'}
+      young={scenario.metadata.audience === 'young'} onDone={closeBanner} />
+  ) : null;
+
   const overlays = (
     <>
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
       {codeToast && !revealing && (
-        <div data-code-started role="status" style={styles.codeToast}>Code accepted · {codeToast}</div>
+        <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
       )}
-      {revealing && <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} onDone={() => setRevealQueue((q) => q.slice(1))} />}
-      {codeScreenOpen && (
-        <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)}
+      {/* the reached code (revealBanner, below): framed play draws it here; full screen draws it beside the subtitles */}
+      {!fullscreen && revealBanner(false)}
+      {saveScreen && (
+        <SaveScreen mode={saveScreen} adventure={scenario.metadata.title} saves={listSaves(scenario.metadata.id)}
+          fits={(e) => saveFits(scenario, e)} onClose={() => setSaveScreen(null)}
+          onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(`Game saved · slot ${slot}`); } return ok; }}
+          onRestore={(e) => { setSaveScreen(null); restoreSave(e); }} />
+      )}
+      {codeScreenOpenRaw && (
+        <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)} length={codeLength(passwordList(scenario))}
           onTry={(code) => {
             const p = findPassword(scenario, code);
             if (!p) return wrongCodeLine(code, scenario.metadata.title);
@@ -2204,6 +2446,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           choices={dialogue.choices}
           onSelect={handleDialogueSelect}
           scale={fullscreen ? stageScale : 1}
+          avoid={fullscreen ? heroOnScreen() : null}
           portrait={dialogue.portrait}
           scenarioId={scenario.metadata.id}
           pixelArt={!!scenario.setting.pixel_art}
@@ -2239,11 +2482,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           result={gameOverResult}
           scenarioId={scenario.metadata.id}
           scoreLine={(scenario.setting.max_score || engine.getScore() > 0) ? scoreText() : null}
+          bonusLine={bonusText()}
           fullscreen={fullscreen}
           stageScale={stageScale}
           checkpointLabel={engine.getCheckpoint()?.label ?? null}
           onCheckpoint={handleCheckpoint}
           onUndo={scenario.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo ? handleUndo : null}
+          onRestore={savesOn(scenario) && listSaves(scenario.metadata.id).length > 0 ? () => setSaveScreen('restore') : null}
           onRestart={handleRestart}
           onExit={onExit}
         />
@@ -2293,6 +2538,19 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
               {a.label}
             </button>
           ))}
+          {/* saved games (setting.saves, default on): Sierra's Save / Restore */}
+          {savesOn(scenario) && !cinematicUp && !prologueActive && !engine.isGameOver() && (
+            <button data-save-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setSaveScreen('save'); }}>
+              Save game
+            </button>
+          )}
+          {savesOn(scenario) && !cinematicUp && !prologueActive && listSaves(scenario.metadata.id).length > 0 && (
+            <button data-restore-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setSaveScreen('restore'); }}>
+              Restore game
+            </button>
+          )}
           {/* passwords (setting.passwords): the password screen, players' too */}
           {hasPasswords && !cinematicUp && !prologueActive && (
             <button data-code-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
@@ -2416,12 +2674,15 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           onEmptyClick={handleEmptyClick}
           onCycleVerb={handleCycleVerb}
           onNavigateBack={handleNavigateBack}
+          onFrameSound={(s) => playSound(scenario.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
           heroStandIn={standIn}
           fadeRooms={!seamlessCut}
+          // (while the prologue's Skip intro button shows, the label sits under it and the item tray moves down to 22%)
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}
+          hideVerbLabel={inputLocked || engine.isGameOver()}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
@@ -2467,6 +2728,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
         {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !engine.isGameOver() && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
             {typeof scenario.setting.item_tip === 'string' ? scenario.setting.item_tip
+              : typeof scenario.setting.item_tip === 'object' && scenario.setting.item_tip ? scenario.setting.item_tip.text
               : scenario.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
               : 'Click an item to use it on something, or on another item to combine. Right-click it to look.'}
           </div>
@@ -2483,8 +2745,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
             {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
+            {/* and faded while the subtitle band runs into it (a two-line line at the bottom, 1920x1080), back after */}
             {engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && (
-              <span data-room-name style={styles.roomName}>{engine.getCurrentView().name}</span>
+              <span data-room-name style={{ ...styles.roomName, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             <button
               data-hint-button data-hint-pulse={hintPulse && !cinematicUp ? '' : undefined}
@@ -2575,6 +2838,28 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
   const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0);
   const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, scenario.setting.subtitle_max_lines ?? 1)) : messages;
+  // Full screen: where the line goes (the top or the bottom of the picture) and its portrait's side
+  const hasLine = fullscreen && !cinematicUp && !wakeQuiet && messages.length > 0;
+  // the band moves to the top while a play_pose figure stands under it (by default), and with
+  // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
+  const avoid = scenario.setting.subtitle_avoid;
+  const linesAvoid = hasLine && !activeWidget && avoid !== false && (() => {
+    let hero: { x: number; y: number } | null = null;
+    if (avoid && !engine.isHiding()) {
+      const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
+      if (at) hero = { x: at.x, y: at.y };
+    }
+    const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
+    // the box style's speaker name adds most of a line on top
+    const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
+    return bandAvoids(avoid, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
+  })();
+  const linesUp = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
+  // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
+  // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
+  const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
+  const portraitAt = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
+  const linesTop = linesUp || !!portraitAt?.top;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
@@ -2606,7 +2891,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           </div>);
           // message.portrait: the speaker's talking head, framed beside the subtitle (Sierra style)
           return portrait ? (
-            <div data-line-portrait style={{ display: 'flex', alignItems: 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: portrait.side === 'right' ? 'row-reverse' : 'row' }}>
+            <div data-line-portrait data-portrait-side={portraitAt?.side ?? portrait.side ?? 'left'} style={{ display: 'flex', alignItems: 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: (portraitAt?.side ?? portrait.side) === 'right' ? 'row-reverse' : 'row' }}>
               <PortraitFrame portrait={portrait} scenarioId={scenario.metadata.id} height={Math.round((fullscreen ? 540 * stageScale : 540) * 0.3)} pixelArt={!!scenario.setting.pixel_art} />
               {band}
             </div>
@@ -2618,22 +2903,6 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   );
 
   if (fullscreen) {
-    const hasLine = !cinematicUp && !wakeQuiet && messages.length > 0;
-    // the band moves to the top while a play_pose figure stands under it (by default), and with
-    // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
-    const avoid = scenario.setting.subtitle_avoid;
-    const linesAvoid = hasLine && !activeWidget && avoid !== false && (() => {
-      let hero: { x: number; y: number } | null = null;
-      if (avoid && !engine.isHiding()) {
-        const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
-        if (at) hero = { x: at.x, y: at.y };
-      }
-      const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
-      // the box style's speaker name adds most of a line on top
-      const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
-      return bandAvoids(avoid, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
-    })();
-    const linesTop = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
@@ -2707,8 +2976,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
-          {inventory.length > 0 && !endCardUp && !cinematicUp && !wakeBlack && (
-            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
+          {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !cinematicUp && !wakeBlack && (
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
@@ -2751,6 +3020,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
                 // a show_closeup picture (z 500) never hides the line that comes with it
                 ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}
         </div>
+        {revealBanner(linesTop)}
         {overlays}
       </div>
     );

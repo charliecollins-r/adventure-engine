@@ -275,6 +275,11 @@
   "do": "back"
  },
  {
+  "do": "wait",
+  "ms": 5000,
+  "text": "back in the attic at rest: the BISCUIT code shows on its own"
+ },
+ {
   "do": "note",
   "text": "The colour lock on the round door"
  },

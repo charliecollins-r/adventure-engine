@@ -1,6 +1,6 @@
 # Art Guide — Generating, Processing, Sizing, and Placing Scenario Art
 
-> **Audience:** scenario authors and AI agents. Everything here was learned building *The Harvest*. Follow it and new art will match the existing look on the first or second try instead of the fifth.
+> **For:** builders and AI agents making pictures for a scenario. Most of it was learned the slow way on *The Harvest*, then tested on Tilly and Blackmarsh: what made a picture get rejected, and the prompt or script that fixed it.
 
 The engine renders two kinds of art on top of each other: backgrounds, and sprites and item icons laid over them. **The rule is one sentence: every sprite matches the hero's fidelity, not the background's.** What that means depends on the game's art style, which you pick once per scenario and write at the top of its `design.md`:
 
@@ -8,7 +8,7 @@ The engine renders two kinds of art on top of each other: backgrounds, and sprit
 |-----------|-------------|-------------------------------------|---------|
 | **Sierra painted (VGA sprites on gouache)** | 2D gouache, visible brushstrokes (Sierra *King's Quest V/VI* backdrops) | **VGA pixel art**: hand-placed pixels, limited palette, crisp dark outlines, stepped shading. A smoothly painted prop next to a pixel-art hero looks pasted in | The Harvest |
 | **Storybook (painted sprites)** | 2D gouache | **The room's own gouache**: hero, creatures, poses and props painted in the same brushwork, with the approved room attached to every prompt as the style reference (agent guide → 3. Style: Match the Room) | Tilly and the Attic Door |
-| **Pixel-art game** | Real low-resolution pixel art (`setting.pixel_art`) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)) | Isolation |
+| **Pixel-art game** | Real low-resolution pixel art (`setting.pixel_art`) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)) | Blackmarsh |
 
 The single most common rejection in review was a sprite whose fidelity didn't match the hero's: *"too painterly"* next to a pixel-art hero in The Harvest, a pixel-art icon next to Tilly's painted one. The template below is the Sierra-painted one; for a storybook game swap its pixel-art clauses for "painted in exactly the same gouache style as the attached room".
 
@@ -54,6 +54,7 @@ Rules that matter:
 - **Anchor a palette per scenario** and repeat it in every prompt (The Harvest: bioluminescent teal/green, amber stasis fluid, rust, bone).
 - **Leave walkable floor** in the lower third where the character stands.
 - Describe interactive scenery explicitly ("an open morgue drawer at upper left", "a gap in the walkway with torn railing stubs on both sides") so hotspots have something to sit on.
+- **No writing anywhere.** Gemini letters every sign, screen and label it paints, in readable English ("CONTAINMENT BREACH - LEVEL RED" on The Harvest's alien corridor) or near-letters, and anti-AI players spot it first. Say "no letters, words, numbers or symbols that look like writing anywhere: screens show abstract shapes and light", and check every screen, sign and label by eye at 2x before installing the painting (OCR and edge heuristics were tried on The Harvest's rooms and were wrong as often as right). A screen that must show something legible gets a glyph sheet attached; a lettered painting gets a masked edit (`advkit.edits`), not a code repair.
 
 Full background workflow and more examples: `.claude/skills/scenario-builder/SKILL.md` § 2.
 
@@ -168,14 +169,14 @@ Keyed frames look fine on the sheet and janky in motion. `scenarios/the-harvest/
 Two more things decide how the walk reads:
 
 - **Smooth scaling when shrunk.** The engine draws character sprites with smooth scaling whenever they are shrunk (scale below 1), and pixel-exact only when they are blown up. At a third of their size, nearest-neighbour drops pixels unevenly and the edges shimmer.
-- **Frame rate matched to the stride.** If the cycle moves him less or more than `walk_speed` per second, his feet slide. Follow the planted boot frame by frame on the side row (feet as blobs on the ground row, in units = sheet px × `scale`): it must move back the same amount every frame, and `walk_speed / frame_rate` is that amount. Gus's move 21-24 a frame against his 20. But choose the pace first (about 6 s across the screen at his usual depth): The Harvest's pilot moves his boot 10.0 units a frame, a short drawn stride, so at the owner's pace (`walk_speed` 160) he plays at 12 fps and accepts a 35% slide; 50 at 5 fps held the feet still and was "wayyy too slow" (the agent guide, "Choose the pace first").
+- **Frame rate matched to the stride.** If the cycle moves him less or more than `walk_speed` per second, his feet slide. Follow the planted boot frame by frame on the side row (feet as blobs on the ground row, in units = sheet px × `scale`): it must move back the same amount every frame, and `walk_speed / frame_rate` is that amount. Gus's move 21-24 a frame against his 20. But choose the pace first (about 6 s across the screen at his usual depth): The Harvest's pilot moves his boot 10.0 units a frame, a short drawn stride, so at the pace chosen for it (`walk_speed` 160) he plays at 12 fps and accepts a 35% slide; 50 at 5 fps held the feet still and was "wayyy too slow" (the agent guide, "Choose the pace first").
 
 **The walk came from Gemini, one sheet per direction, on the standard method** (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp; references from `scripts/build_walk_refs_v3.py`). Each sheet is a 3 × 2 grid of six frames on flat blue, kept in `sprites/raw/walk_v3/` (`side_try2.png`, `front_try2.png`, `back_try1.png`).
 - The side frames alternate legs (the near trouser leg is lighter, with a knee patch): 0 near-leg stride, 1 pass, 2 far-leg stride, 3 far-leg stride, 4 pass, 5 near-leg stride. Frames 2 and 5 should have been reaches (the swing foot in the air in front, as the stick guide drew it) but came back as a second stride with both feet down, so in six-frame order the planted boot moved back 15, 11, 0, 16, -3 and 6 units a frame and skated about 9 units every frame. The first whole sheet and the stick-leg swap edit led with the near leg in every frame; this second whole-sheet run alternated them.
 - `scripts/build_walk_v3.py` keys the blue (`advkit.keying`), uses frames 0, 1, 3, 4 of every sheet (stride, pass, stride, pass) and scales each frame to the idle's height (276 px side, 281 front and back). Each frame is scaled on its own: Gemini drew each sheet's bottom row with legs about 4% longer than the top row's, and one factor per sheet made his head sink and rise once a cycle.
 - It lines up each frame's head and shoulders with the idle's, then shifts the side frames a few pixels (`SIDE_SHIFT`, ±11 sheet px) so the planted boot moves back an even 10.7 units a frame (the head stays within 4 units of still), and puts the planted foot on the ground row. Front frames 2 and 5 came back with darker trousers; `tone_like()` matches them to the others (they are unused in four-frame order).
 - It writes `sprites/source/character_walk.png`: 4 × 3, rows right, toward the camera and away. `clean_player_sprites.py` then finishes it.
-- A real six-frame cycle (two reach frames) is an owner ask: a new side sheet.
+- A real six-frame cycle (two reach frames) needs a new side sheet, drawn by whoever makes the pictures.
 - Don't hold a walk frame as a standing pose: every one has a foot lifted, which looks odd when he stands still. The idle keeps its own frames. With no away row it falls back to the side pose, and the engine skips the talking frames when he faces away.
 - Asking for the trousers in "warm grey-brown with no blue tint" kept the keying from eating them.
 - From behind, the helmet's visor and hoses would show through his head. The away rows use a back view instead, `sprites/emergency_helmet_back.png` (`build_helmet_back.py`: a shaded copper dome with patina, a ridge and a neck ring).
@@ -258,7 +259,7 @@ Keep the processed PNG's real dimensions in the JSON: `frame_width` × `frame_he
 
 ## Reference Pictures at True Size
 
-The biggest single fix for sprites that don't fit their room (Tilly, Isolation and The Harvest all paid for it): **Gemini draws a figure at whatever size the reference shows.** Before asking for a pose, a person or a prop the hero stands next to, make a reference picture yourself and attach it:
+The biggest single fix for sprites that don't fit their room (Tilly, Blackmarsh and The Harvest all paid for it): **Gemini draws a figure at whatever size the reference shows.** Before asking for a pose, a person or a prop the hero stands next to, make a reference picture yourself and attach it:
 
 1. Crop the room painting around where it happens.
 2. Paste the hero's real game sprite into it **at the size he is in the game at that spot**: `frame_height × character.scale × the floor's depth_scale at his feet` (in 960×720 units; ×2 for a 1920×1080 painting), feet on the same floor line the new figure will use. In a pixel-art game, at scale 2.0 on the room's grid.
@@ -280,17 +281,17 @@ Keep masks and raw edits under `backgrounds/edit_masks/` and `backgrounds/edit_r
 
 ## Floor Masks: the Floor He May Stand On
 
-Every room the hero walks in gets one more mask: the painting with **every bit of open floor where a person could stand** pure magenta (#FF00FF), kept as `backgrounds/floor_masks/<view>.png` (a working folder the packer leaves out). The floor polygon is traced from it (`advkit.floors.walk_area_from_mask`) and proved against it (`preview-hotspots --check --mask`), so the floor follows the painting, not a guess. The agent makes the mask itself; it is not an owner step:
+Every room the hero walks in gets one more mask: the painting with **every bit of open floor where a person could stand** pure magenta (#FF00FF), kept as `backgrounds/floor_masks/<view>.png` (a working folder the packer leaves out). The floor polygon is traced from it (`advkit.floors.walk_area_from_mask`) and proved against it (`preview-hotspots --check --mask`), so the floor follows the painting, not a guess. The agent makes the mask itself; no person needs to paint it:
 
 1. **Fill from seeds.** `advkit.floors.floor_mask_from_painting(painting, seeds, out=mask_png)` flood-fills the floor from seed points (960x720 units). Put a seed on every differently lit patch of floor: a pool of lamplight, a sunlit stripe, a puddle, the glow from a doorway. For a pixel-art game pass `grid=` (the cell size of the installed upscale, or `"auto"`): the fill runs on the room's own game pixels, so a dithered floor reads as one colour and a one-pixel outline stops it.
 2. **Look at it once** (`node tools/preview-hotspots.mjs scenario.json <view> --clean --mask <mask>` tints it on the room) and fix what colour can't tell, with boxes `[x, y, w, h]` or polygons in 960x720 units:
    - `exclude` furniture that has the floor's colour (a steel bunk on grey concrete), **from its top down to its base**, so the floor behind it goes too: he is always drawn over the painting, and standing behind a thing makes him look like he stands on it;
-   - `exclude` walls of the floor's colour along their foot (Isolation's concrete yard: the back wall and both side fences), and a small thing at a wall's foot he must not stand behind (a dandelion, a basketball);
+   - `exclude` walls of the floor's colour along their foot (Blackmarsh's concrete yard: the back wall and both side fences), and a small thing at a wall's foot he must not stand behind (a dandelion, a basketball);
    - `include` floor-level things he may stand on that the fill stops at (a drain grate, a puddle).
 3. **A dark copy of a room** (night, lights out) reuses the lit room's mask: `save_floor_mask(day_mask, night_painting, path)`; a dark painting is too dark to tell floor from wall by colour.
-4. **Only when the fill can't find the floor** (a floor painted in the walls' colours with no edge between them), ask the owner in the runbook: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing, no other edits." It is the same file.
+4. **Only when the fill can't find the floor** (a floor painted in the walls' colours with no edge between them), ask for it in the runbook: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing, no other edits." It is the same file.
 
-Isolation's `scripts/build_floors.py` is the worked example: seven rooms, the seeds and excludes for each with a comment, masks in `backgrounds/floor_masks/`, floors in `scripts/floors.json`. A painterly game in dark, close colours (The Harvest) floods up the walls on colour alone: there each room also gives `bounds`, the floor's outline where it meets wall, pit, railing or furniture base, read off the painting, and the fill decides inside it (`scenarios/the-harvest/scripts/build_floor_masks.py`, fourteen rooms and a ledge).
+Blackmarsh's `scripts/build_floors.py` is the worked example: seven rooms, the seeds and excludes for each with a comment, masks in `backgrounds/floor_masks/`, floors in `scripts/floors.json`. A painterly game in dark, close colours (The Harvest) floods up the walls on colour alone: there each room also gives `bounds`, the floor's outline where it meets wall, pit, railing or furniture base, read off the painting, and the fill decides inside it (`scenarios/the-harvest/scripts/build_floor_masks.py`, fourteen rooms and a ledge).
 
 ## Painted Facts: Reconcile the Painting With the Script
 
@@ -335,7 +336,7 @@ Rules of thumb:
 
 ## Placement
 
-### Anchoring (the #1 source of misplaced sprites)
+### Anchoring (the most common cause of misplaced sprites)
 
 | Object kind | `position` means | Clickable area |
 |-------------|------------------|----------------|
@@ -544,23 +545,23 @@ Screenshot every frame class next to the character, and check the map hint in se
 
 ## Pixel-Art Games
 
-A game drawn as real low-resolution pixel art (Isolation: a 1990 VGA look) has one more rule: **everything shares one pixel grid.**
+A game drawn as real low-resolution pixel art (Blackmarsh: a 1990 VGA look) has one more rule: **everything shares one pixel grid.**
 
 - Turn on `setting.pixel_art` (`{ "width": 480, "height": 270 }`): the engine draws every picture with hard pixels at any window size and snaps sprites to the grid. Without it the browser smooths the 4x backgrounds when it scales them and everything goes soft.
-- **Gemini's "pixel art" is already pixel art on its own grid** (Isolation's rooms: about 2.87 raw pixels a cell; sprite sheets 2.7 to 5.7). Never shrink it with an averaging filter (BOX, LANCZOS) onto a grid that doesn't line up with its own: that mixes neighbouring cells and everything comes out blurry. Find the picture's grid (its cell size and where the cells start) and read each cell at its centre, in the picture's own colours, with no palette cut: **`tools/advkit/pixgrid.py`** (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`; tested, documented in tools/advkit/README.md → Pixel-art games). Isolation's `scripts/pixgrid.py` is where it started. `advkit.sprites.pixelate()` averages and is not for pixel art (it refuses unless told `allow_average=True`).
-- Backgrounds: read on their own grid, one cell per game pixel, and saved 4x with nearest-neighbour (`build_backgrounds.py`). Isolation's rooms come out at 480x270.
+- **Gemini's "pixel art" is already pixel art on its own grid** (Blackmarsh's rooms: about 2.87 raw pixels a cell; sprite sheets 2.7 to 5.7). Never shrink it with an averaging filter (BOX, LANCZOS) onto a grid that doesn't line up with its own: that mixes neighbouring cells and everything comes out blurry. Find the picture's grid (its cell size and where the cells start) and read each cell at its centre, in the picture's own colours, with no palette cut: **`tools/advkit/pixgrid.py`** (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`; tested, documented in tools/advkit/README.md → Pixel-art games). Blackmarsh's `scripts/pixgrid.py` is where it started. `advkit.sprites.pixelate()` averages and is not for pixel art (it refuses unless told `allow_average=True`).
+- Backgrounds: read on their own grid, one cell per game pixel, and saved 4x with nearest-neighbour (`build_backgrounds.py`). Blackmarsh's rooms come out at 480x270.
 - Sprites: pick the size in game pixels (scale k = target / frame height in raw pixels), fit the grid's phase on the whole raw sheet with that step (`grid_of(sheet, 1 / k)`), then read each frame's crop with its offset in the sheet, and draw it at `scale` 2.0 (one sprite pixel = one game pixel; 960 / 480). A pose that "needs to be a bit bigger" gets rebuilt bigger, never drawn at 1.8: that makes its pixels a different size from the room's. For the same reason a pixel-art room has no `depth_scale`: non-integer scaling drops pixel rows and distorts faces.
-- **A picture arriving on another pixel grid is a re-prompt, not a GRID override.** When a new picture's own cells are a different size from the room's (Isolation's marsh came back on a coarser 5x grid), ask for it again at the rooms' pixel size; never force it onto the room's grid in a script or let it keep its own: either way its pixels are a different size from everything around it.
+- **A picture arriving on another pixel grid is a re-prompt, not a GRID override.** When a new picture's own cells are a different size from the room's (Blackmarsh's marsh came back on a coarser 5x grid), ask for it again at the rooms' pixel size; never force it onto the room's grid in a script or let it keep its own: either way its pixels are a different size from everything around it.
 - Sprites cut from mask edits: crop Gemini's 1377-wide edit to 1376 (never resample it) and read it on the room's own grid, so its pixels land exactly on the room's (`build_state_sprites.py`).
 - The bigger the shrink, the more detail a centre sample can skip (a face 10 pixels high loses its glasses). Make small people bigger in the prompt's layout or accept it; don't blur it back.
-- Anything more detailed than the grid looks pasted on. A face seen through a 5-pixel slit is a 5-pixel sliver of face (an eye, the bridge of the nose, a collar), cut to the painted glass exactly and drawn in the room's colours; who it is goes in a framed portrait beside their lines ([Portraits](SCENARIO_SCHEMA.md#portraits)), the way Sierra did it, at the sheet's own resolution. Isolation's `build_people.py` finds the slit in the painting, reads the face so the head is 19 game pixels, takes the five columns from the near eye to the nose, and keeps a few of the face's own colours (the room has no skin tones).
-- **A face the player must recognise is at least about 24 units tall and wide on the 960x720 stage** (frame size x scale; 12 game pixels in a 480x270 game), in any game. Smaller (a face at a door slit, a guard across a yard) is fine only when **every** line that character speaks carries a portrait, and in a game that shows portraits every speaking NPC gets one on every line (the hero, a tannoy and a narrator may be listed in `metadata.lint.no_portrait`). Isolation's guards at the slit are 10 units wide and couldn't be told apart; Ruiz talked with no portrait while the others had one. The validator warns on both (`tools/lint/face-size.mjs`, `speaker-portraits.mjs`).
+- Anything more detailed than the grid looks pasted on. A face seen through a 5-pixel slit is a 5-pixel sliver of face (an eye, the bridge of the nose, a collar), cut to the painted glass exactly and drawn in the room's colours; who it is goes in a framed portrait beside their lines ([Portraits](SCENARIO_SCHEMA.md#portraits)), the way Sierra did it, at the sheet's own resolution. Blackmarsh's `build_people.py` finds the slit in the painting, reads the face so the head is 19 game pixels, takes the five columns from the near eye to the nose, and keeps a few of the face's own colours (the room has no skin tones).
+- **A face the player must recognise is at least about 24 units tall and wide on the 960x720 stage** (frame size x scale; 12 game pixels in a 480x270 game), in any game. Smaller (a face at a door slit, a guard across a yard) is fine only when **every** line that character speaks carries a portrait, and in a game that shows portraits every speaking NPC gets one on every line (the hero, a tannoy and a narrator may be listed in `metadata.lint.no_portrait`). Blackmarsh's guards at the slit are 10 units wide and couldn't be told apart; Ruiz talked with no portrait while the others had one. The validator warns on both (`tools/lint/face-size.mjs`, `speaker-portraits.mjs`).
 - **Prove it by numbers, not by eye:** `python3 tools/check-pixel-art.py scenarios/<id>/scenario.json` checks that every background is a whole multiple of the game size and drawn in flat k×k blocks, and that every sprite's `scale` lands its pixels on whole game pixels with no soft edges (exit 1 otherwise). The validator also errors on a `depth_scale` in a pixel-art game and warns on an off-grid sprite scale. Headless browsers render in software and hide GPU blur, so a crisp screenshot proves nothing.
 - Then check it at 1440x900 and 1920x1080 with a zoomed crop: every edge should be a hard step, and a sprite's pixels the same size as the wall's.
 
 ## Cover Pictures
 
-Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. Draw every room **as the player first sees it**, with its sprites on: a cover of bare paintings leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (the owner caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
+Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. Draw every room **as the player first sees it**, with its sprites on: a cover of bare paintings leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (a reviewer caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
 
 ```python
 from advkit.cover import cover_main
@@ -579,7 +580,7 @@ cover_main(SPEC)        # scripts/build_cover.py: writes the still; --spec print
 
 **The hover loop.** `node tools/cover-video.mjs scenarios/<id>` films the same panels live in the running game (dev server on: `cd client && npm run dev`): it opens each view with `?view=<view>&skipIntro&noPatrols` under a fake clock, puts the game in the panel's state (the same visibility, object states and flags as the still; the hero on his spot or out of the picture), hides the HUD and camera moves, screenshots one frame per clock step, then `compose_loop()` cuts them on the same slant, cross-fades the end into the start so it loops without a seam, and writes `covers/cover_live.mp4` (H.264) and `.webm` (VP9), 960 px wide and muted (6 s by default; well under 1.5 MB). Set `metadata.cover_video` to both; the card fades the loop in over the still while the pointer is on it.
 
-Each showcase has a `scripts/build_cover.py` that does this (The Harvest: the spacewalk and the Stasis Hold without a figure, the pilot at the base of the Specimen Archive's pedestal; Isolation: the cell, Gus in the chow hall, the showers; Tilly: the whole attic). Point `metadata.cover` at the still and `metadata.cover_video` at the loop.
+Each showcase has a `scripts/build_cover.py` that does this (The Harvest: the spacewalk and the Stasis Hold without a figure, the pilot at the base of the Specimen Archive's pedestal; Blackmarsh: the cell, Gus in the chow hall, the showers; Tilly: the whole attic). Point `metadata.cover` at the still and `metadata.cover_video` at the loop.
 
 ## Verifying In-Game
 

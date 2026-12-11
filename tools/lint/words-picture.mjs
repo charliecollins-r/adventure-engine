@@ -12,8 +12,13 @@
 //    glows brighter, then settles"), when that action draws nothing: no visual effect (show/hide, set_state,
 //    set_animation, play_animation, move_object, play_pose, traverse, visual_cue, camera_zoom, set_character), no flag
 //    set that the room's pictures read, and no cut away (set_view, show_closeup, play_cutscene, game_over).
-// The phrases: metadata.lint.change_words (a list of phrases replaces the default; false turns the check off). A flag,
-// object or event that is right as it is goes in metadata.lint.words_picture: id -> why.
+//  - a deed: a Hand, use or Move line where the hero does something to a thing you can see ("I close his eyes", "I set
+//    it upright", "I scrape the frost off one window", "I tear the poster down"), when that action draws nothing, as
+//    above. The painting still shows the eyes open, the chair on its side: give the thing a state sprite (set_state,
+//    show/hide), or say it without the deed.
+// The phrases: metadata.lint.change_words (a list of phrases replaces the default; false turns the check off);
+// metadata.lint.deed_words the same for the deeds. A flag, object or event that is right as it is goes in
+// metadata.lint.words_picture: id -> why.
 import { deep, condsDeep, list } from './util.mjs';
 
 // Each is a regular expression source, matched case-insensitively on word boundaries.
@@ -36,6 +41,23 @@ export const CHANGE_PHRASES = [
   'no longer (?:lit|glowing|burning|there|locked|moving|breathing|alive|running)',
   '(?:starts|started|begins|began) (?:to glow|glowing|to blink|blinking|flashing|to flash|moving|to move|spinning|to spin)',
 ];
+
+// The hero's own deeds on a visible thing (first person, matched case-sensitively on "I"): a verb that changes how the
+// thing looks, then the thing (his/her/its/the/one … noun), or a pronoun and a resulting position (set it upright).
+const DEED_VERB = '(?:close|shut|open|tear|rip|scrape|scratch|cut|smash|break|snap|crack|light|blow out|knock over|tip over|pull down|tear down|cover|uncover|straighten|bend|untie|tie)';
+export const DEED_PHRASES = [
+  `I (?:\\w+ly )?${DEED_VERB} (?:his|her|its|their|the|this|that|one|both) (?:[\\w'-]+ ){0,2}?(?:eyes?|mouth|window|frost|glass|door|lid|panel|seal|curtain|sheet|poster|sign|cover|grate|cage|straps?|ropes?|cords?|wires?|cables?|lamp|light|candle|fire|chair|table|box|drawer|book|map|screen|wall|plant|petals?|web|vines?|growth|skin|membrane|bandage|blanket)\\b`,
+  `I (?:\\w+ly )?(?:set|stand|turn|push|pull|knock|tip|roll) (?:it|them|him|her) (?:upright|back up|over|on (?:its|his|her|their) side|onto (?:its|his|her|their) back)\\b`,
+];
+
+/** The deed pattern: metadata.lint.deed_words (plain phrases) or the default; null when off. Case-sensitive on "I". */
+export function deedPattern(s) {
+  const words = s.metadata?.lint?.deed_words;
+  if (words === false || s.metadata?.lint?.change_words === false) return null;
+  const src = Array.isArray(words) ? words.map((w) => String(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')) : DEED_PHRASES;
+  return new RegExp(`\\b(?:${src.join('|')})`);
+}
+const DEED_VERBS = new Set(['hand', 'take', 'use_item', 'move']);
 
 /** Flags a condition list reads (all_of / any_of opened). */
 const flagsIn = (cs) => condsDeep(cs).filter((c) => (c.type === 'flag_is' || c.type === 'flag_not') && c.flag).map((c) => c.flag);
@@ -82,6 +104,7 @@ export function phrasePattern(s) {
 export function findings(s, ctx = {}) {
   const re = phrasePattern(s);
   if (!re) return [];
+  const deedRe = deedPattern(s);
   const ok = s.metadata?.lint?.words_picture || {};
   const prefix = ctx.prefix || '';
   const objs = new Map((s.objects || []).map((o) => [o.id, o]));
@@ -135,16 +158,16 @@ export function findings(s, ctx = {}) {
 
     // 2. reactions: an action whose own words say the thing changes, and nothing is drawn
     const actions = [];
-    for (const o of here) if (!ok[o.id]) for (const i of o.interactions || []) if (i.verb !== 'look') actions.push({ from: `${o.id} ${i.verb}${i.item ? ' ' + i.item : ''}`, es: i.then });
+    for (const o of here) if (!ok[o.id]) for (const i of o.interactions || []) if (i.verb !== 'look') actions.push({ from: `${o.id} ${i.verb}${i.item ? ' ' + i.item : ''}`, es: i.then, deeds: DEED_VERBS.has(i.verb) });
     for (const ev of eventsIn(v.id)) if (!ok[ev.id]) actions.push({ from: `event ${ev.id}`, es: ev.effects });
     for (const a of actions) {
       const all = deep(a.es);
       if (drawn(a.es)) continue;
       if (all.some((e) => e.type === 'set_flag' && e.flag && (ok[e.flag] || shows(e.flag)))) continue;
       for (const l of lines(a.es, [], [])) {
-        const m = l.text.match(re);
-        if (!m || flagged.has(l.text)) continue;
-        found.push({ kind: 'reaction', view: v.id, from: a.from, phrase: m[0], text: l.text });
+        const m = l.text.match(re), d = !m && a.deeds && deedRe ? l.text.match(deedRe) : null;
+        if (!(m || d) || flagged.has(l.text)) continue;
+        found.push({ kind: m ? 'reaction' : 'deed', view: v.id, from: a.from, phrase: (m || d)[0], text: l.text });
         flagged.add(l.text);
       }
     }
@@ -154,6 +177,7 @@ export function findings(s, ctx = {}) {
 
 export function format(f) {
   return f.kind === 'gated' ? `${f.view}: ${f.from} on ${f.flag} says "${f.phrase}" ("${short(f.text)}")`
+    : f.kind === 'deed' ? `${f.view}: ${f.from} does "${f.phrase}" and the picture doesn't change ("${short(f.text)}")`
     : `${f.view}: ${f.from} says "${f.phrase}" and draws nothing ("${short(f.text)}")`;
 }
 

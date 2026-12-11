@@ -20,7 +20,7 @@ python3 scenarios/tilly-and-the-attic-door/scripts/make.py runbook          # th
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove, runbook
 ```
 
-`pack` makes the adventure package (`tools/pack-scenario.mjs`): under the 10 MB budget (9.71 MB at the last pack, with the 800 px hover loop), from about 17 MB as
+`pack` makes the adventure package (`tools/pack-scenario.mjs`): under the 12 MB budget (11.4 MB at the last pack, with the 800 px hover loop and every line voiced), from about 19 MB as
 the files are. The options are in the scenario's `pack.json`, which the tool reads on every pack, so running
 `node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door` by hand makes the same package. Only the packed copies change: her character sheets are quantized to 256 colours (`--lossy-match
 '^sprites/(tilly|biscuit)_'`: they are drawn at about a quarter of their size, where it doesn't show), the sprites
@@ -58,9 +58,9 @@ frame size or position they print changed.
 | `draw_window_rain.py` | nothing | `sprites/window_rain.png` (8 frames, drawn in code) |
 | `build_win_cocoa.py` | `closeups/raw/win_cocoa_raw.webp` (the owner's painting) | `closeups/win_cocoa.webp`: the win card's picture |
 | `make_ambience.py` | nothing | `audio/attic_rain.mp3` (synthesised rain, a 60 s loop), the chimes (`pickup`, `combine`, `win`, `score`), `wah_wah`, `door_creak`, `chest_open`; each mastered by `advkit.audio` (measure, gain, limiter) |
-| `make_sfx.py` | nothing | `audio/sfx/*.mp3`: the rocker creak, clink, sparkle, purr, the button boops (eight colours; pink and teal last, on their own seed), the walk-out's paw pats and stair creak, the kettle downstairs (round 12), and the rest; `audio/steps/wood_step_1..6.mp3`, her shoes on the floorboards |
+| `make_sfx.py` | nothing | `audio/sfx/*.mp3`: the rocker creak (and `rocker_nod`, one rock as she says "she rocks"), clink, sparkle, purr, the button boops (eight colours; pink and teal last, on their own seed), the walk-out's paw pats and stair creak, the kettle downstairs (round 12), and the rest; `audio/steps/wood_step_1..6.mp3`, her shoes on the floorboards |
 | `voice_takes.json` (read by `tools/advkit/voice.py`, the first step of `make.py audio`) | the raw takes in `audio/voice/source/` | `audio/voice/<clip>.mp3` (silence trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip); `build_scenario.py` puts `voice` (and a hint's `nudge_voice`) on every line whose text matches, so a reworded line simply goes silent. An installed clip is left alone. |
-| `master_audio.py` | `audio/voice/*.mp3`, `audio/steps/*.mp3` | the same files, levelled in place: voices to -16 LUFS, footsteps within 2 dB of each other (re-run safely) |
+| `master_audio.py` | `audio/voice/*.mp3`, `audio/steps/*.mp3`, `audio/voice/source/b5/tilly_take_1.mp3` | the same files, levelled in place: voices to -16 LUFS, footsteps within 2 dB of each other (re-run safely); and once, `audio/voice/win_note.mp3`: Grandpa's note in her voice, cut from the take that reads the back of the drawing; the win card says her win line, then this part (`game_over.voice_parts`) |
 | `make_music.py` | `audio/source/attic_door_adventure.mp3` and `secret_round_door.mp3` (the owner's tracks, as they arrived), `audio/source/applause_jppi_stu.flac` (CC BY 4.0) | `audio/music_attic.mp3`: the attic theme as a seamless loop (its last 2 s before the fade cross-faded into the opening), -20 LUFS; `audio/win_applause.mp3`: the win music cut to 40 s with a fade, applause under its first 7 s, -22 LUFS. Moves make_ambience's bare sting `audio/win.mp3` to `audio/source/` |
 | `build_scenario.py` | the numbers the art scripts print, `audio/voice/voices.json` (text -> clip) and `audio/voice/marks.json` (marks inside a clip: the CLINK, the purr) | `scenario.json` (built on `tools/advkit`) |
 | `make.py` | | runs the steps above: `scenario`, `check`, `prove`, `play` |
@@ -82,8 +82,11 @@ tested kit, not private helpers (`pocket`, an item with its art in `items/`, is 
 are this game's conventions: `SAY` (a line by clip name), `art` (a sprite at the painting's scale),
 `THEN`/`OPEN_LOCK_AFTER` (her line, then something once it is said), `AFTER` (a sequence beat once the line before it
 is said: after its voice, or its reading time), `GRANDPA` (his line, `speaker: "Grandpa"`), `GIGGLE` (a secret
-giggle's star) and `TAKE_MAGNET` (the shelf pickup, shared by Hand and the yo-yo). The script checks that `max_score` equals the points on offer and that every
-object is in a view.
+giggle's bonus point, `add_score` with `bonus: true`) and `TAKE_MAGNET` (the shelf pickup, shared by Hand and the
+yo-yo). The script checks that `max_score` equals the points on offer (and `max_bonus` the giggles) and that every
+object is in a view. The two passwords' states are not typed: `PASSWORDS` names a route to each milestone and
+`advkit.scenario.password_from_route` replays it through the engine at build time (`make.py check --strict` fails if
+the committed states drift; the build fails if a route can't be taken or its `reveal_when` doesn't hold).
 
 Every pose is one `play_pose` effect (SCENARIO_SCHEMA → Effect Types): the ride (with the empty floor under Pepper as
 `also`), the tug, fishing (a sequence: the key comes up at the CLINK, `at_voice`, Biscuit peeks, and Grandpa calls
@@ -95,8 +98,9 @@ front of her once her feet pass it), `hide_at_end` and `then`.
 No delay is timed to a recording. A beat that follows a line is a `sequence` beat with `after_voice` (the lock opens,
 the close-up comes, the sad trombone plays once her line is said); a beat inside a line uses `at_voice`, a mark kept
 in `audio/voice/marks.json` (the key comes up at the CLINK, the purr under "Purrrr"); an event's line simply waits its
-turn. The `delay_then`s left time sounds to the art (the lid's puff, the cushion, the paws under the trot) and the
-opening's fade.
+turn. Sounds timed to the art sit on the sheet's own frame (`sprite.frame_sounds`: the lid's puff on `chest_lift`,
+the cushion on `tilly_climb`, the paws on `biscuit_trot_a`, the mrrp on `biscuit_peek`), and Biscuit's peek is a
+`play_pose` with `instead_of: ["biscuit_loaf"]`; the `delay_then`s left time the opening's fade and the lid's swap.
 
 ## Moments and how they're built
 
@@ -107,18 +111,18 @@ art script behind its sprite. Search `build_scenario.py` for the name in the thi
 | Tour stop | What you see | In `build_scenario.py` | Schema feature (SCENARIO_SCHEMA) | Art from |
 | --- | --- | --- | --- | --- |
 | `01-attic-start`, `02-attic-after-intro` | the attic fading in, her three opening lines | `phases` (`on_enter` SEQ), `setting.wake`, `setting.music` | Phases; `sequence` (after_voice); Cutscenes and a playable prologue (wake) | `build_paint_edits.py` (the painting), `draw_window_rain.py` |
-| `03-attic-yoyo-taken` | the yo-yo gone from Pepper's ear | `rocking_horse` Hand | `hide_object`, `set_state`, `add_item` | `build_paint_edits.py` (`yoyo_on_horse`) |
+| `03-attic-yoyo-taken` | the yo-yo gone from Pepper's nose strap | `rocking_horse` Hand | `hide_object`, `set_state`, `add_item` | `build_paint_edits.py` (`yoyo_on_horse`) |
 | `04-attic-magnet-taken`, `25-`, `26-pose-reach-shelf*` | on the chest, reaching the magnet down | `TAKE_MAGNET`, `toy_shelf` Hand and `U("yoyo")` | `play_pose`; `delay_then` (the magnet leaves the shelf) | `build_walkout_poses.py` (`reach_shelf`) |
 | `05-attic-rod-made` | magnet + yo-yo = fishing rod | `combinations` | Combinations | `items/` |
 | `06-`, `07-pose-ride*` | riding Pepper, her mouth moving | `rocking_horse` Hand (`play_pose(..., also=["pepper_gone"])`) | `play_pose`; `talk_overlay` | `build_sprites.py` (`tilly_ride`, `pepper_gone`) |
 | `08-`, `09-`, `10-pose-*` | climbing into the armchair, sitting, climbing down | `armchair` Hand (`play_pose(steps=...)`) | `play_pose` steps | `build_sprites.py` (`tilly_climb`, `tilly_sit`) |
 | `11-pose-tug` | tugging the locked lid | `toy_chest` Hand | `play_pose` | `build_sprites.py` (`tilly_tug`) |
-| `12-`, `13-pose-fish*`, `14-attic-key-in-hand` | fishing; the key at the CLINK; Biscuit peeks; Grandpa calls up | `floor_crack` `U("magnet_on_string")`, `BISCUIT_PEEKS`, `GRANDPA` | `sequence` (`at_voice` from `audio/voice/marks.json`); `message.speaker` | `build_sprites.py` (`tilly_fish`, `biscuit_peek`) |
+| `12-`, `13-pose-fish*`, `14-attic-key-in-hand` | fishing; the clink at the CLINK; Biscuit peeks; the key in her Items as she stands; Grandpa calls up; then the PEPPER code | `floor_crack` `U("magnet_on_string")`, `BISCUIT_PEEKS`, `WARMER`, `PASSWORDS` | `sequence` (`at_voice` from `audio/voice/marks.json`); `play_pose.then`; `message.speaker`; Passwords (`reveal_when` on `key_caught`, set in the last beat) | `build_sprites.py` (`tilly_fish`, `biscuit_peek`) |
 | `15-chest-closeup` | the drawing pinned in the lid | `chest_closeup`, `balloon_drawing` | Views (`back_label`); `lid_lining` state sprite | `build_lid_lining.py`, `build_drawing_item.py` |
 | `16-attic-chest-open` | the lid pops open | `toy_chest` `U("little_key")` | `sequence`; sprite `loop: false` (`chest_lift`) | `build_chest_lift.py` |
 | `17-keypad-open` | the colour lock, the drawing beside the keys | `color_lock` (`reference`, `on_fail` ladder) | Puzzle Widgets → keypad | `build_drawing_item.py` (the reference) |
 | `18-attic-door-open`, `19-walking-out` | the door open; she walks into the doorway, Biscuit trots after | `color_lock.on_solve`, `WALK_OUT` | `traverse` (`front`, `hide_at_end`); `play_pose` steps (`hide_player: false`) | `build_door_rim.py`, `build_walkout_poses.py` (`tilly_walk_away`, `biscuit_trot_*`) |
-| `20-win` | the cocoa card, the giggles count | `WIN_CARD` (`epilogue`) | `game_over` (`image`, `epilogue`) | `build_win_cocoa.py` |
+| `20-win` | the cocoa card: her voiced sentence, 20 of 20 stars, the giggles on their own line, Grandpa's note if the drawing wasn't turned over | `WIN_CARD`, `WIN_CARD_NOTE`, `setting.bonus_format` | `game_over` (`image`); `add_score` `bonus` | `build_win_cocoa.py` |
 | `21-`, `22-raisin-*` | the raisin gag, Biscuit's verdict | `floor_crack` Hand (SEQ) | `sequence` (after_voice), `play_pose` | `build_walkout_poses.py` (`tilly_raisin`) |
 | `23-`, `24-pose-pet*` | kneeling at the pouf, scratching Biscuit | `biscuit_cat` Hand | `play_pose`; object `shadow`; the purr at a mark (`at_voice`) | `build_walkout_poses.py` (`pet`) |
 

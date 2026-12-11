@@ -24,12 +24,20 @@
 > `advkit.keying` (the soft blue/green-screen key with despill that six art scripts each had a copy of). Still open
 > here: K1 (the Harvest's own loudness code, which would change the mastered clips), K4/K5/K7, `build_curator_sheet`'s
 > background-distance key and `build_eva_tune`'s despill (each a one-off).
+>
+> **10 Dec 2026 (round 9 fixes): the seven maze-era views are still the one hand-owned part.** act1_vent_junction ...
+> act1_earth_closeup are patched in place by `vent_story_v6.py` and `build_vent_maze_v6.py`; the round 9 panel's
+> leftovers there (the stand spot at the gas source, four shadowed lines, the collapsed skeleton's words-picture line,
+> "vapor" spelt the American way three times, the win card with no title or voice) are theirs and wait for the
+> maze-era rooms to move into a generator of their own (§5.1 `story.py`). The first floor's leftovers from that round
+> are fixed in `scripts/first_floor/`. Script inputs the validator listed as unreferenced (the helmet drawings, the
+> panel paintings, the grate frame, two audio beds) now live in `source/` folders.
 
 Read-only audit, 2 Dec 2026. Nothing in the repo was edited. Generators were run only on copies under
 `scratchpad/purity/` (`the-harvest/` = one full rebuild, `probe/` = an ownership probe, explained in §2).
 
-**Goal (CLAUDE.md, "Next after Isolation"):** everything the player sees is a documented schema feature, one generator
-is the source of truth (like `scenarios/isolation/scripts/build_scenario.py` on `tools/advkit`), reusable pipeline steps
+**Goal (CLAUDE.md, "Next after Blackmarsh"):** everything the player sees is a documented schema feature, one generator
+is the source of truth (like `scenarios/blackmarsh/scripts/build_scenario.py` on `tools/advkit`), reusable pipeline steps
 live in `tools/advkit` with tests, and a builder can rebuild any moment from the docs.
 
 ## 0. Where it stands (measured)
@@ -79,7 +87,7 @@ solution).
 | --- | --- | --- |
 | `build_walk_v3.py` (was `build_walk_v2.py`) | `sprites/source/character_walk.png` | key (`advkit.keying`), cut 6 figures, scale, align, tone-match |
 | `clean_player_sprites.py` | `sprites/character_{walk,idle,standup,rope}.png` | hard alpha, halo, specks, one ground row: generic |
-| `build_helmet_back.py` | `sprites/emergency_helmet_back.png` | |
+| `build_helmet_back.py` | `sprites/source/emergency_helmet_back.png` | |
 | `build_helmet_sheets.py` | `character_idle_helmet.png`, `character_walk_helmet.png` | **fakes a wearable**: pastes the helmet on every frame (engine has `wearable` overlays, fixed offset only) |
 | `build_talk_sheet.py` | `sprites/character_talk.png` | stand-in mouth shapes, generic |
 | `build_player_idle.py <frame>` | `character_idle.png` | by hand (argument) |
@@ -114,10 +122,10 @@ solution).
 | `make_intro_placeholders.py` | opening stand-ins | own synth |
 | `make_vent_audio_v6.py` | `audio/vents/*.mp3` | imports `make_placeholder_assets` helpers |
 | `make_room_beds.py` | door, alarm, stasis music re-level, two beds | uses `tools/sfx.py`; **missing from `make.py` and `scripts/README.md`** |
-| `install_voice_takes.py` | `audio/voice/<name>.mp3` | own `lufs()`; same job as Isolation's `install_voice.py` |
+| `install_voice_takes.py` | `audio/voice/<name>.mp3` | own `lufs()`; same job as Blackmarsh's `install_voice.py` |
 | `tts_intro_lines.py` | the opening's pilot lines | own `master()`; ElevenLabs API |
 
-Four independent loudness implementations in this folder (plus Isolation's fifth).
+Four independent loudness implementations in this folder (plus Blackmarsh's fifth).
 
 ### 1d. Analysis, one-off, data
 
@@ -193,7 +201,7 @@ marker is owned by no script. Results (full lists in the probe output; the impor
 | T1 | The opening's timing (radio exchange, P4 → C2, the star count) and the sighting's beats (1.3/2.2/2.9/4.6 s) | `delay_then` seconds computed from **ffprobe'd clip lengths** (`later()`, `LEN`) and hand-tuned delays | a builder can't derive them; every re-recording forces a re-time (the "9.17 s instead of 7.19" note) |
 | T2 (done, E5) | The armed override pulses red | 2 baked 4-frame halo sheets + json position copied by hand | a pulse is a rendering property, not art |
 | T3 (done, E6) | The grappling line sags and bounces as he climbs | 16 baked frames + `CROSS_PATH` copied into `traverse.path` | the engine already draws sagging lines (`tether`, cutscene `rope`) |
-| T4 (done, E7) | The carcass hook hangs behind the rail | pixels of the rail cut out of the hook sprite (re-run when the hook moves) | a priority/foreground mask; Tilly (`pouf_rim_front.png`) and Isolation (`S.behind`) repeat the same trick |
+| T4 (done, E7) | The carcass hook hangs behind the rail | pixels of the rail cut out of the hook sprite (re-run when the hook moves) | a priority/foreground mask; Tilly (`pouf_rim_front.png`) and Blackmarsh (`S.behind`) repeat the same trick |
 | T5 (done, E8) | The helmet on his head while he walks and idles | 2 duplicated sheets with the helmet pasted per frame; `set_character` swaps to `idle_helmet`; `walk: walk_helmet` | the engine's `wearable` overlay exists but can't follow the head per frame |
 | T6 | The Curator on the CCTV feed (cutscene) | a baked green-graded still + overlay and static sprites + a CSS filter string copied from the cctv look | `view.cctv` / `screen_feed` already render a room live with a filter |
 | T7 (in progress) | Sprites cut from paintings (breach panels, open vent, hub cover, glow, door, hook) placed exactly | scripts print `scale 960/W` and an anchor, copied by hand; Dec 2026: their frame sizes are read from the picture (`sprite_file`), the scale is the shared `PAINTED`, the anchor is still copied (E4) | coordinate conversion a builder would have to redo by hand (rule 9) |
@@ -202,7 +210,7 @@ marker is owned by no script. Results (full lists in the probe output; the impor
 | T10 | Score "of 123" | summed by `build_vent_maze_v6.py` | derivable at load |
 | T11 (done, G4) | Each death's own sound | applied after the fact by title match, only if the clip exists | belongs at the death; "pending recording" needs a declared notion |
 | T12 (done, G5) | Soft steps in the Gut | post-pass by grid row | a per-zone declaration in the maze generator |
-| T13 (done, G3) | First-person lines | 998-line exact-match search-and-replace after generation; voice relinked by file mtime | the words should be in the source; voices by a text→clip index (Isolation's `voices.json`) |
+| T13 (done, G3) | First-person lines | 998-line exact-match search-and-replace after generation; voice relinked by file mtime | the words should be in the source; voices by a text→clip index (Blackmarsh's `voices.json`) |
 | T14 | The pilot drawn the same size in the cutscene as in play | `PANEL_SCALE` computed by a copy of the engine's depth formula | the cutscene could ask for "the player as he is" |
 | T15 | The helmet radio sounds like a tiny speaker | filter baked into the music file | the engine has radio/comms filters for voices only |
 | T16 | Delayed beats that only happen if he's still in the room | each `delay_then` wraps a `conditional_effect view_is` | boilerplate a builder must know to write |
@@ -254,7 +262,7 @@ texture keeps the VGA strap look). `traverse.along: "<line object id>"` takes it
 `anchor: "top"` the hands follow it), and while he is on it the line dips under him. Replaces
 `draw_rigged_line.py`'s 16 frames and the copied `CROSS_PATH`.
 
-**E7. Foreground masks: scenery that stands in front (M).** Fixes T4 (and Tilly's pouf rim, Isolation's gate). View
+**E7. Foreground masks: scenery that stands in front (M).** Fixes T4 (and Tilly's pouf rim, Blackmarsh's gate). View
 `foreground`: `[{ "polygon": [[x,y],…], "baseline": y? }]`. The background's own pixels inside each polygon are redrawn
 over sprites and the character (or only over those whose feet are above `baseline`, the classic Sierra priority
 band). No cut art, no re-run when a sprite moves. Editor: draw polygons on the Floor tab. Validator: polygon in
@@ -296,7 +304,7 @@ document them. The validator warns on unknown keys (a schema key list, so new ha
 
 | Id | Helper | Signature | Replaces |
 | --- | --- | --- | --- |
-| K1 | `advkit.audio` (M) | `lufs(path) -> float`; `master(src, dst, lufs, peak=-1.0, trim_silence=False, trim_to=None, fade_out=None, filter=None) -> float`; `make_loop(samples, crossfade_s) -> ndarray`; `master_tree(pairs: list[(src_glob, dst_dir, lufs)], originals="source/")` | `master_intro_audio.match`, `make_radio_rock.master`, `tts_intro_lines.master`, `install_voice_takes.lufs`, Isolation's `install_voice.lufs`, `make_placeholder_assets.write_mp3/loopable` |
+| K1 | `advkit.audio` (M) | `lufs(path) -> float`; `master(src, dst, lufs, peak=-1.0, trim_silence=False, trim_to=None, fade_out=None, filter=None) -> float`; `make_loop(samples, crossfade_s) -> ndarray`; `master_tree(pairs: list[(src_glob, dst_dir, lufs)], originals="source/")` | `master_intro_audio.match`, `make_radio_rock.master`, `tts_intro_lines.master`, `install_voice_takes.lufs`, Blackmarsh's `install_voice.lufs`, `make_placeholder_assets.write_mp3/loopable` |
 | K2 | `advkit.voice` (M) | `install_takes(takes: dict[str, str], voice_dir="audio/voice", lufs=-16, backup=None, filter=None)`; `index(voice_dir) -> dict[text, clip]` (writes/reads `voices.json`); `tts(lines: dict[id, text], voice_id, cues: dict, model="eleven_v4", out_dir)` | `install_voice_takes.py`, `tts_intro_lines.py`, the mtime-based `voice_relink` |
 | K3 (done: `advkit.edits`) | `S.merge_edit_aligned` (S-M) | `merge_edit_aligned(original, edit, mask, feather=24, align=True) -> rgb`; `magenta_mask(path) -> bool[h,w]`; `boxes(mask) -> list[(x0,y0,x1,y1)]` | `merge_bg_edit.py`, the copies in `build_hub_screens.py` and `build_hub_cover.py` |
 | K4 | `S.clean` (S) | `clean(frame, hard_alpha=True, halo=True, min_speck=40) -> rgba`; `S.ground(cells, row)` | `clean_player_sprites.py`'s logic (the script keeps only its file list) |
@@ -313,7 +321,7 @@ document them. The validator warns on unknown keys (a schema key list, so new ha
 | --- | --- | --- |
 | G1 | **The first floor in code**: each room a module of `obj()`/`I()`/`M(voice=)` calls, plus `hunt.py` (hunter patrol, alarm events, `lighting_variants`, the sighting), items, combinations, the keypad widget, phases. Migrated with K8 and the golden check (§5) | L |
 | G2 (done) | **The opening**: `build_intro_v2.py` becomes `opening.py`, which also owns `setting.wake` (derived from the cutscene's end) and the first phase's opening line, ending the overwrite of hand-owned keys. Run the audio mastering first. Done Dec 5 2026: `scripts/first_floor/opening.py`, assembled by `build_first_floor.py` (never reads scenario.json; `metadata.description/difficulty` hand-owned, `metadata.lint.characters` moved to `game.py`; the panel's `later(1.2)` is a `sequence` beat; `make.py scenario` = first floor then maze, `--check` covers the opening) | S |
-| G3 (done) | **The words in the source**: apply `voice_pass.json` once to the generator's source text (vent story, first floor), then retire `apply_voice_pass.py`. Voices come from K2's `voices.json` (text → clip), as in Isolation | M |
+| G3 (done) | **The words in the source**: apply `voice_pass.json` once to the generator's source text (vent story, first floor), then retire `apply_voice_pass.py`. Voices come from K2's `voices.json` (text → clip), as in Blackmarsh | M |
 | G4 (done) | **Death sounds at the death**: `DIE(title, reason, sound="audio/deaths/gas.mp3")`, with E12 `pending` for unrecorded clips. Retires `wire_death_sounds.py` | S |
 | G5 (done) | **Gut footsteps per zone**: in the maze view builder (`walk_area.footsteps` when `zone == 2`). Retires `wire_footsteps.py` | S |
 | G6 | **Painted-piece positions from sidecars**: `hub_screen_*` from `hub_screens.json`, glow and cut sprites from K7 sidecars (or E4) | S |

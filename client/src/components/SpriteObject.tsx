@@ -5,6 +5,7 @@ import type { ObjectSprite, CharacterShadow, SpriteGlow } from '../engine/types'
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { resolveAsset } from '../engine/assetResolver';
+import { withGrain } from '../spriteGrain';
 import { TetherLine } from './TetherLine';
 
 interface SpriteObjectProps {
@@ -33,10 +34,14 @@ interface SpriteObjectProps {
   fixedFrame?: number;
   /** The view's sprite_filter (lights the sprite like the room); the sprite's own `filter` wins, "none" opts out. */
   roomFilter?: string;
+  /** setting/view sprite_grain in force: paper grain on this sprite (unless its `grain: false` or `filter: "none"`). */
+  grain?: boolean;
   /** Seconds: the object was just hidden and this is its last look, fading out (sprite.fade_out). Takes no clicks. */
   fadingOut?: number;
   /** sprite.glow, when its `when` holds (the engine decides): a halo and brightening that swell and fade. */
   glow?: SpriteGlow;
+  /** sprite.frame_sounds: called with the sound (a setting.sounds key or a file) each time its frame shows. */
+  onFrameSound?: (sound: string) => void;
 }
 
 /** sprite.glow as CSS: keyframes between the dim and the bright look, on top of the sprite's own filter. */
@@ -75,16 +80,19 @@ export function SpriteObject({
   passThrough,
   opacity,
   roomFilter,
+  grain,
   patrolId,
   fixedFrame,
   fadingOut,
   glow,
+  onFrameSound,
 }: SpriteObjectProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
   const animRef = useRef<number>(0);
 
   const { frame_width: fw, frame_height: fh, columns, frame_rate, scale } = sprite;
+  const steps = sprite.sequence?.length || columns;
   // sprite.talk: while a spoken line plays, the talking sheet's row follows how open the mouth is
   const mouthOpen = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
   // sprite.talk_overlay wins: the frame keeps animating and only the mouth patch changes (TalkOverlayPatch below)
@@ -103,25 +111,37 @@ export function SpriteObject({
       if (last < 0) last = time;              // the first frame is shown for a whole interval, not skipped
       else if (time - last >= interval) {
         last = time;
-        setCurrentFrame((f) => (sprite.loop === false ? Math.min(f + 1, columns - 1) : (f + 1) % columns));
+        // sprite.sequence: step through its frames (currentFrame is then the step), else through every column
+        setCurrentFrame((f) => (sprite.loop === false ? Math.min(f + 1, steps - 1) : (f + 1) % steps));
       }
       animRef.current = requestAnimationFrame(tick);
     };
     animRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animRef.current);
-  }, [frame_rate, columns, fixedFrame !== undefined]);
+  }, [frame_rate, steps, fixedFrame !== undefined]);
 
   const renderW = fw * scale;
   const renderH = fh * scale;
   const snap = useGridSnap();
   const screenX = snap(x * scaleX);
   const screenY = snap(y * scaleY);
-  const shownFrame = fixedFrame ?? currentFrame;
+  const shownFrame = fixedFrame ?? (sprite.sequence?.length ? sprite.sequence[currentFrame % sprite.sequence.length] : currentFrame);
+  // sprite.frame_sounds: a sound each time its frame shows (once per showing: a repeat render, or React's dev
+  // double effect, is not a new frame)
+  const soundedFrame = useRef(-1);
+  useEffect(() => {
+    if (soundedFrame.current === shownFrame) return;
+    soundedFrame.current = shownFrame;
+    const s = sprite.frame_sounds?.[String(shownFrame)];
+    if (s && onFrameSound) onFrameSound(s);
+  }, [shownFrame]); // eslint-disable-line react-hooks/exhaustive-deps
   const bgX = -(shownFrame * fw);
   const sheetW = columns * fw * scale;
   const sheetH = rows * fh * scale;
 
-  const baseFilter = (sprite.filter ?? roomFilter) && (sprite.filter ?? roomFilter) !== 'none' ? (sprite.filter ?? roomFilter) : undefined;
+  const ownFilter = sprite.filter ?? roomFilter;
+  const baseFilter = sprite.filter === 'none' ? undefined
+    : withGrain(ownFilter === 'none' ? undefined : ownFilter, !!grain && sprite.grain !== false);
   const glowLook = glow ? glowCss(glow, baseFilter, scaleX) : null;
   const style: CSSProperties = {
     position: 'absolute',

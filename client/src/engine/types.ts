@@ -5,7 +5,14 @@ export interface Metadata {
   author: string;
   difficulty: string;
   estimated_minutes: number;
-  tags: string[];
+  /** "young" for a game made for young children ("all", the default, otherwise). The validator holds it to the kids'
+   *  rules; the player words a reached password's banner for the grown-up beside the child. */
+  audience?: 'young' | 'all';
+  /** Short tags that say what makes this adventure distinct, shown as small chips on its adventure card (the first
+   *  few; all of them in its About panel) and, later, as its Steam Workshop tags (docs/STEAM_WORKSHOP.md). A tag is a
+   *  few words, with an optional family prefix that picks the chip's colour: "theme: prison break", "feature: day loop",
+   *  "style: VGA pixel art"; a plain tag ("cozy") is fine. At most 10, each 24 characters or fewer after the prefix (tools/lint/tags.mjs). */
+  tags?: string[];
   version: string;
   patterns_used?: string[];
   /** A short credits line shown on the scenario's main-menu card, e.g. "Voices by ElevenLabs (elevenlabs.io)". */
@@ -20,13 +27,14 @@ export interface Metadata {
   tagline?: string;
   /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
   made_note?: string;
-  /** Who made it, shown at the top of its Community card ("Made by an AI agent"; on the showcase "Showcase · by …"). */
+  /** Who made it, kept for the record (every card shows the same maker line). */
   made_by?: string;
   /** Honest numbers shown as a tidy grid in its Community card's "How it was made" block, e.g. [{"n": "118 s", "label": "to build"}]. */
   made_stats?: { n: string; label: string }[];
   /** The heading of that block. Default "How it was made". */
   made_stats_title?: string;
-  /** Marks the engine creator's own showcase: it leads the Community page as a large, highlighted card. */
+  /** Marks one of the Showcase adventures that ship with the engine (The Harvest, Tilly, Blackmarsh): its card wears a
+   *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
   showcase?: boolean;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
@@ -68,11 +76,20 @@ export interface Metadata {
     /** The words the --showcase words-vs-picture check looks for in Look and entry lines gated on a flag ("dark",
      *  "open", "gone"…), replacing its default list; false turns the check off (tools/lint/words-picture.mjs). */
     change_words?: string[] | false;
+    /** The hero's deeds on a visible thing the same check looks for in Hand, use and Move lines ("I close his eyes",
+     *  "I set it upright"), replacing its default list; false turns the deed half off (tools/lint/words-picture.mjs). */
+    deed_words?: string[] | false;
+    /** The spelling the game is written in, "en-GB" (colour, grey, centre; -ize is fine, Oxford style) or "en-US"
+     *  (color, gray, center): tools/lint/locale.mjs warns on a word spelt the other way. */
+    locale?: 'en-GB' | 'en-US';
     /** A flag → why such a line may name it with nothing in the room's picture reading it (tools/lint/words-picture.mjs). */
     words_picture?: Record<string, string>;
     /** An item id → the object ids it should answer with its own use_item, not the generic fallback
      *  (tools/lint/item-coverage.mjs warns on a pair with none), e.g. {"magnet": ["lantern"]}. */
     item_affinity?: Record<string, string[]>;
+    /** Object ids that are people for the item-coverage lint's person check (over those found from Talk: a dialogue
+     *  or a line with someone else's `speaker`): each should answer half the items tried on him (tools/lint/item-coverage.mjs). */
+    people?: string[];
   };
 }
 
@@ -162,6 +179,10 @@ export interface Setting {
   /** `music` plays only while these conditions hold: it fades in (2 s) when they first hold and fades out when they
    *  stop. Absent = always. A view's own `music` still overrides it. */
   music_when?: Condition[];
+  /** Music that follows the game's state rather than the room: the first entry whose `when` holds plays instead of
+   *  any other track (a view's own `music` included), e.g. an alarm cue while the hunters are out. `music: null` is
+   *  silence. None holds: the usual view `music`, then `music`/`music_when`. */
+  music_variants?: { when: Condition[]; music: string | null }[];
   /** How the game opens after the intro: the eyes open (fade from black), sounds.intro_voice describes the room,
    *  and the player stands up (the `standup` sprite set) as the voice ends. */
   wake?: {
@@ -194,12 +215,21 @@ export interface Setting {
    *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
-   *  a string is the scenario's own wording (in its hero's voice). It never shows over a puzzle widget. */
-  item_tip?: boolean | string;
+   *  a string is the scenario's own wording (in its hero's voice); `{text, voice}` also says it out loud (a clip in
+   *  the hero's voice). It never shows over a puzzle widget. */
+  item_tip?: boolean | string | { text: string; voice?: string };
+  /** Saved games: ☰ → Save game / Restore game (a few slots and an autosave on every room change, in the player's
+   *  browser) and Continue on the adventure's card. Default true; false turns them off (a short game, a demo). */
+  saves?: boolean;
   /** Full screen: the first time the player gets an item, the Items tab on the right edge glows and pulses for about
    *  3 s, so they see where their items went. Default true; false turns it off; "every" pulses it for every new item
    *  and shows that item's icon on the tab for about 1.5 s. */
   item_tab_pulse?: boolean | 'every';
+  /** Paper grain on the hero and every object sprite, so clean, flat sprite art sits in a textured painted room
+   *  instead of reading as a sticker on it: a number (0-1, how strong; about 0.35 is a start) or `{amount, scale}`
+   *  (`scale`: the grain's size in screen px, default 1.5). A view's `sprite_grain` overrides it; a sprite's
+   *  `grain: false` or `filter: "none"` opts out. Never in a pixel-art game (it blurs the pixel grid). Default off. */
+  sprite_grain?: SpriteGrain;
   /** Hovering a way out (an object whose Move interaction leads to another room and can run right now) shows a small
    *  pill with the room's name beside the hotspot, e.g. "→ Exercise Yard". Default false. See SCENARIO_SCHEMA → Exit hints. */
   exit_hints?: boolean;
@@ -221,6 +251,15 @@ export interface Setting {
    *  the player character's feet and patrol units, so a line never covers what is about to catch him. false: the
    *  band never moves (a line's `position` still can). */
   subtitle_avoid?: boolean;
+  /** Bonus points on offer (add_score with `bonus: true`): the {max_bonus} in bonus_format. Not part of max_score. */
+  max_bonus?: number;
+  /** The end screen's bonus line, under the score: {bonus} and {max_bonus} are filled in (e.g. "Secret giggles: {bonus}
+   *  of {max_bonus}"). Default "Bonus: {bonus} of {max_bonus}" (or "Bonus: {bonus}"). Shown when max_bonus is set or a
+   *  bonus point was earned (with none earned only as bonus_none). */
+  bonus_format?: string;
+  /** The end screen's bonus line when none was found ({max_bonus} filled in), e.g. "Secret giggles: none yet. There
+   *  are six hiding up here." Unset: no bonus line then, never "0 of 6". */
+  bonus_none?: string;
   /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
@@ -245,6 +284,9 @@ export interface Setting {
    *  ☰ menu) to start a fresh game in a fully realized later state, and that the game shows him when he gets there.
    *  Player-facing and packed (unlike dev_skip). See SCENARIO_SCHEMA → Passwords. */
   passwords?: Password[];
+  /** false: a reached code shows no banner; it goes to the journal and ☰ → Codes quietly (a young or short game where a
+   *  card mid-play would interrupt). Default true. */
+  passwords_banner?: boolean;
   /** Buttons beside the verbs for things the player does to himself (hold your breath and listen, squeeze the lung-sac).
    *  Each runs its effects like an interaction; shown while `when` holds. See SCENARIO_SCHEMA → Player actions. */
   actions?: PlayerAction[];
@@ -657,6 +699,8 @@ export interface View {
   /** A CSS filter applied to the player character and every object sprite in this view, so they are lit like the
    *  room (moonlight, a dark tunnel). An object sprite's own `sprite.filter` overrides it ("none" opts out). */
   sprite_filter?: string;
+  /** This view's paper grain on sprites, overriding setting.sprite_grain (0 = none here). */
+  sprite_grain?: SpriteGrain;
   character?: CharacterPlacement;
   ambient_lighting?: AmbientLighting;
   /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes. */
@@ -708,19 +752,23 @@ export interface WalkArea {
 }
 
 /** Where the character stands (feet, bottom-center) and which way he faces. */
-/** play_pose: one pose in a sequence: a hidden pass_through sprite object and how long it shows. */
+/** play_pose (and start_hiding's way in): one pose in a sequence: a hidden pass_through sprite object and how long it shows. */
 export interface PoseStep {
   object: string;
   seconds: number;
+  /** A sound as this step shows (a setting.sounds key or a file): the creak as the lid lifts, on the step itself
+   *  instead of a delay_then timed beside the pose. */
+  sound?: string;
 }
 
 /** sequence: one beat of a staged moment. It runs after the previous beat: first, when `after_voice` is true, once the
- *  previous beat's voiced line has finished (or after the time it takes to read it, when the clip can't play), then
- *  after `wait` more seconds. */
+ *  previous beat's line has finished (its clip, or the time it takes to read it when it has none or the clip can't
+ *  play), then after `wait` more seconds. */
 export interface SequenceStep {
   /** Seconds to wait before this beat (after the previous beat, or after its voice when `after_voice`). Default 0. */
   wait?: number;
-  /** true = wait for the previous beat's voiced line to finish first, so re-recording a line never breaks the timing. */
+  /** true = wait for the previous beat's line to finish first (its clip, or its reading time if it has none), so
+   *  re-recording a line never breaks the timing and an unvoiced build is paced the same way. */
   after_voice?: boolean;
   /** A point inside the previous beat's voiced line: run this beat that many seconds after its clip STARTS playing
    *  (the CLINK in "wiggle, wiggle... CLINK!"), and at the latest when the clip ends, whichever comes first. Without a
@@ -757,6 +805,8 @@ export interface Condition {
   type: string;
   flag?: string;
   value?: string;
+  /** object_state: the object whose state is compared. object_visible / object_hidden: the object that is (not) shown
+   *  now: not hidden by hide_object (or initially_visible false), and its visible_with leader and visible_when hold. */
   object?: string;
   state?: string;
   item?: string;
@@ -837,15 +887,25 @@ export interface Effect {
   /** game_over: heading for the end screen. */
   title?: string;
   /** game_over: parts added after `reason` on the end card, each where its `when` holds (in order, joined with a space):
-   *  an ending that remembers what the player did, in one effect instead of a tree of endings. `voice` stays on `reason`. */
-  epilogue?: { when?: Condition[]; text: string }[];
+   *  an ending that remembers what the player did, in one effect instead of a tree of endings. A part's `voice` is the
+   *  card's voice when that part shows and the game_over has no `voice` of its own: a take that reads the reason with
+   *  this part (the first shown part with one wins), so each variant of an ending can have its own recording. */
+  epilogue?: { when?: Condition[]; text: string; voice?: string }[];
+  /** game_over: say the card in turn instead of as one take: the game_over's own `voice` reads `reason` alone, then
+   *  each shown epilogue part's `voice` reads that part alone, one after another (a part with no voice is read on
+   *  screen only). Each variant of an ending then needs no joined recording. Default false. */
+  voice_parts?: boolean;
   seconds?: number;
   effects?: Effect[];
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
    *  if a newer chained delay is scheduled, so a conversation's later lines never turn up in another room. Default false. */
   chain?: boolean;
   /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
-   *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose. */
+   *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose.
+   *  start_hiding: the way into the hiding pose, the same shape (sit on the edge, swing the legs up): each shown in his
+   *  place in turn, as a hiding pose itself (a click to walk gets him up from it with its own exit_steps), then the
+   *  pose `object` and `then`. The hiding and `at` start at once. See SCENARIO_SCHEMA → Getting into and out of a
+   *  hiding pose. */
   steps?: PoseStep[];
   /** sequence: the beats, in order (see SequenceStep). */
   beats?: SequenceStep[];
@@ -876,6 +936,9 @@ export interface Effect {
   also?: string[];
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
   hide_player?: boolean;
+  /** play_pose: objects the pose stands in for (the sleeping cat while her peek plays): hidden as it starts and shown
+   *  again as it ends, before `then`. Only those showing at the start; presentation for the length of the pose. */
+  instead_of?: string[];
   /** visual_cue: "shake" (the picture jiggles), "red_pulse" (a red glow pulses at the edges), "flash", "flicker",
    *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it.
    *  "fade_to_black": the whole picture fades to black over `seconds` (default 1.5), stays black for `hold`
@@ -892,10 +955,14 @@ export interface Effect {
   image_fit?: 'cover' | 'contain';
   /** game_over: a burst of confetti as the end screen appears. Default true for a win, false for a loss; false turns it off. */
   celebrate?: boolean;
+  /** random_message: the lines to pick from (one at random, said as a `message` is). */
   messages?: string[];
+  /** random_message: a voice clip per line of `messages`, same order (null or a missing entry: that line is silent). */
+  voices?: (string | null)[];
   when?: Condition[];
   /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse and move_object:
-   *  effects when the route ends (after its `seconds`). */
+   *  effects when the route ends (after its `seconds`). start_hiding: effects once he is in the pose (after its
+   *  `steps`; at once without them), and only if he is still hiding in it then (a walk or a newer hiding drops them). */
   then?: Effect[];
   else?: Effect[];
   sprite_set?: string;
@@ -914,6 +981,8 @@ export interface Effect {
   /** add_score: points to add; with `id`, awarded only once per id. */
   points?: number;
   id?: string;
+  /** message: the line's recorded clip. show_dialogue: the prompt said aloud as the box opens (stopped when a choice is
+   *  clicked; lip-sync and speaker as for a message). game_over: the end card's voice. */
   voice?: string;
   widget?: string;
   /** meter_add / meter_set / meter_transfer: the meter. */
@@ -975,7 +1044,10 @@ export interface Effect {
   position?: 'top' | 'bottom';
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
-  bonus?: { when: Condition[]; radius: number };
+  /** add_score: `true` makes these bonus points (extras off the main path): counted apart from the score, never part of
+   *  setting.max_score, shown on the end card as their own line (setting.bonus_format).
+   *  sense: a bigger reach while conditions hold. */
+  bonus?: boolean | { when: Condition[]; radius: number };
   /** sense: what can be sensed: views where something is, or a patrol (where it is right now). */
   kinds?: { label: string; views?: string[]; patrol?: string }[];
 }
@@ -1023,6 +1095,13 @@ export interface ObjectSprite {
   sync_cycle?: string;
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */
   frame_when?: { when: Condition[]; frame: number }[];
+  /** The frames the animation plays, in order, instead of every column (`[0, 1, 2]`: a pacing loop that leaves frame 3
+   *  for a `frame_when`; `[0, 1, 2, 1]`: a ping-pong). Indices count along the row from 0. Default: every column. */
+  sequence?: number[];
+  /** Sounds on frames: {"3": "mrrp"} plays that sound (a setting.sounds key or a file) each time frame 3 shows, in
+   *  step with the sheet whatever its frame_rate (a purr on the peek's frame, a clunk as the lid lands). Frames count
+   *  along the row from 0. Presentation only: nothing in the game state waits for it. */
+  frame_sounds?: Record<string, string>;
   /** true: clicks go through the picture to whatever is behind it (a figure in the foreground of a close-up). */
   /** A small pickup's click pad: at least this many 960x720 units wide and tall, centred on the sprite. */
   hit_min?: number;
@@ -1044,6 +1123,8 @@ export interface ObjectSprite {
   fade_out?: number;
   /** A CSS filter for this sprite, overriding its view's sprite_filter ("none" = drawn as painted). */
   filter?: string;
+  /** false: no paper grain on this sprite (setting.sprite_grain), e.g. a glowing screen. A `filter` of "none" also opts out. */
+  grain?: boolean;
   /** A light that swells and fades around the sprite (an armed button, a charged crystal), drawn by the engine. */
   glow?: SpriteGlow;
 }
@@ -1171,6 +1252,13 @@ export interface ScenarioObject {
   sprite?: ObjectSprite;
   shadow?: CharacterShadow;
   interactions: Interaction[];
+  /** This object's own catch-all lines for a verb (or an item) it has no interaction for, in the voice of whoever
+   *  answers: a guard who answers any item offered in his own words instead of the scenario-wide generic. Verb pools
+   *  only (look, move, hand, talk, use_item; no `empty`/`self`/`combine`). Each pool wins over the view's and the
+   *  scenario's `fallbacks`. `{object}` = this object's name, `{item}` = the held item's name (both lower case; a line
+   *  with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
+   *  See SCENARIO_SCHEMA → Fallback lines. */
+  fallbacks?: FallbackPools;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
   /** Walking views: how close (game units, from his feet to this object's stand point) the hero must be to Look at
@@ -1193,7 +1281,7 @@ export interface ScenarioObject {
   /** A hiding pose (a start_hiding `object`): how he gets out of it when the player clicks to walk away. The player
    *  shows each step's pose in his place in turn, then he walks from start_hiding's `at`. Presentation only: the
    *  hiding ends at once, as without it; clicks during it change where he walks; reduced motion skips it. See
-   *  SCENARIO_SCHEMA → Getting out of a hiding pose. */
+   *  SCENARIO_SCHEMA → Getting into and out of a hiding pose. */
   exit_steps?: ExitStep[];
 }
 
@@ -1509,7 +1597,9 @@ export interface CharacterConfig {
   lip_sync?: 'spoken' | 'always';
   /** Which way he turns to say his own line while he stands with his back to us (facing up, after walking to a
    *  thing): "side" (toward the middle of the room), "camera" (down), or "as_is" (default: he stays as he stands).
-   *  A pose, hiding or a set_character facing in the same click win. */
+   *  "camera" also turns him to the camera from a side his sprite set has no talking frames for (a talk set drawn
+   *  facing down only), so his mouth moves on every line of his. A pose, hiding or a set_character facing in the
+   *  same click win. */
   talk_facing?: 'side' | 'camera' | 'as_is';
 }
 
@@ -1669,6 +1759,8 @@ export interface GameOverResult {
   sound?: string;
   /** The end screen's line said out loud (game_over effect `voice`); the player plays it when the end screen appears. */
   voice?: string;
+  /** game_over `voice_parts`: the clips said after `voice`, one after another (each shown epilogue part's own voice). */
+  voicesAfter?: string[];
   /** The ending's picture (game_over effect `image`), scenario-relative: framed on a win's card, the backdrop of a death. */
   image?: string;
   /** How `image` fills the screen: "cover" (default) or "contain". */
@@ -1682,3 +1774,6 @@ export interface InteractionResult {
   messages: string[];
   noiseGenerated: number;
 }
+
+/** setting.sprite_grain / view.sprite_grain: a number (0-1, how strong) or `{amount, scale}` (scale: grain size in screen px). */
+export type SpriteGrain = number | { amount: number; scale?: number };

@@ -729,6 +729,8 @@ async function init() {
     sel.innerHTML = '<option value="">-- Select --</option>' +
       ids.map(id => `<option value="${id}">${id}</option>`).join('');
     sel.onchange = () => loadScenario(sel.value);
+    const want = new URLSearchParams(location.search).get('scenario');  // /editor.html?scenario=<id> opens it
+    if (want && ids.includes(want)) { sel.value = want; loadScenario(want); }
   } catch {
     document.getElementById('scenarioSelect').innerHTML =
       '<option value="">Failed to load manifest</option>';

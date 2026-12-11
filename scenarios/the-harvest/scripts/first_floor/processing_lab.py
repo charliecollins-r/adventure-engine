@@ -23,6 +23,8 @@ act1_processing_lab = {
     "id": "act1_processing_lab",
     "name": "Processing Lab",
     "objects": [
+        "idle_lab_tube",
+        "idle_lab_eye",
         "examination_tables",
         "instrument_rack",
         "sample_jars",
@@ -40,24 +42,24 @@ act1_processing_lab = {
     "background_file": "backgrounds/act1_processing_lab.webp",
     "sprite_filter": "brightness(0.86) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
-        H("A specimen processing lab. The surgical instruments and data screens are worth investigating.",
+        H("The surgical instruments and the data screens in this lab are worth a closer Look.",
           nudge="A lab. Tools, screens, jars. Somebody's workshop.", nudge_voice=VO("pl_nudge_lab")),
-        H("The instrument rack holds alien surgical tools: take one as a makeshift tool. The sample jars on the shelf might be useful too.", when=[NHAS("surgical_probe")],
+        H("A tool from the instrument rack would do me, and the sample jars on the shelf might be useful too.", when=[NHAS("surgical_probe")],
           nudge="Those instruments on the rack look sharp. Sharp is useful.", nudge_voice=VO("pl_nudge_sharp")),
-        H("The data screens on the wall lead to a terminal with an alien keypad. It wants four characters in the right order.", when=[HAS("surgical_probe"), NF("terminal_unlocked")],
+        H("The wall screens lead to a terminal whose keypad wants four characters in the right order.", when=[HAS("surgical_probe"), NF("terminal_unlocked")],
           nudge="That terminal wants a code. I've seen alien writing on this deck somewhere.", nudge_voice=VO("pl_nudge_code")),
-        H("A sample jar on the lower shelf is empty and cracked open. You could collect liquids in it.", when=[NHAS("empty_sample_jar"), NF("stasis_fluid_collected"), HAS("surgical_probe")],
+        H("One sample jar on the lower shelf is empty and cracked open, good for carrying a liquid.", when=[NHAS("empty_sample_jar"), NF("stasis_fluid_collected"), HAS("surgical_probe")],
           nudge="One of those jars on the shelf isn't like the others.", nudge_voice=VO("pl_nudge_jar")),
-        H("The restraint straps held creatures far bigger than you, so they'd hold your weight. Your hands can't tear them; the scalpel from the rack can.", when=[
+        H("The straps held creatures far bigger than me, so they'd hold my weight, and the scalpel can cut one where my hands can't.", when=[
             HAS("surgical_probe"),
             ST("restraint_straps", "default"),
             NF("gap_crossed"),
             NHAS("grappling_line"),
         ], nudge="Those straps held something big. They'd hold me.", nudge_voice=VO("pl_nudge_straps")),
-        H("The terminal armed the emergency override at the security console. The Security Hub is off the corridor.", when=[F("terminal_unlocked"), NF("security_locks_overridden")],
+        H("The terminal armed the emergency override in the Security Hub, across the corridor.", when=[F("terminal_unlocked"), NF("security_locks_overridden")],
           nudge="The terminal woke something up across the corridor.", nudge_voice=VO("pl_nudge_woke")),
-        H("You've unlocked the lab terminal and opened the deck's locks. Keep exploring.", when=[F("terminal_unlocked"), F("security_locks_overridden")]),
-        H("A hunter drone is guarding the terminal. Don't touch anything near it: leave the lab, and it will give up.", when=[F("hunter_in_lab")]),
+        H("The lab terminal is unlocked and the deck's locks are open, so the rest is out there.", when=[F("terminal_unlocked"), F("security_locks_overridden")]),
+        H("A hunter drone is guarding the terminal, so I touch nothing near it and leave the lab until it gives up.", when=[F("hunter_in_lab")]),
     ],
     "character": {"x": 440, "y": 650, "facing": "down", "sprite_set": "idle"},
     "ambient_lighting": PROCESSING_LAB_LIGHTS,
@@ -66,6 +68,13 @@ act1_processing_lab = {
         "depth_scale": {"far_y": 367, "far": 0.3, "near_y": 544, "near": 1},
     },
     "lighting_variants": deck_lighting(PROCESSING_LAB_LIGHTS),
+    # dust turning in the cold light under the two big ceiling lamps (behind him; still under reduced motion)
+    "particles": [
+        {"kind": "drift", "region": [[85, 125], [200, 125], [240, 390], [60, 390]], "count": 9, "angle": 100,
+         "spread": 30, "speed": 4, "sway": 3, "size": [1, 2], "period": [8, 14], "color": [205, 240, 255], "opacity": 0.24},
+        {"kind": "drift", "region": [[815, 130], [895, 130], [930, 380], [790, 380]], "count": 6, "angle": 100,
+         "spread": 30, "speed": 4, "sway": 3, "size": [1, 2], "period": [8, 14], "color": [205, 240, 255], "opacity": 0.2},
+    ],
 }
 
 # ── the view act1_lab_terminal_closeup ──────────────────────────────────────────────────────────────────────────────────
@@ -77,13 +86,19 @@ act1_lab_terminal_closeup = {
     "background_file": "closeups/lab_terminal.webp",
     "back_label": "Processing Lab",
     "hints": [
-        H("The keypad wants four alien characters in order. Guessing would take forever: the specimen displays on the cataloguer, across the gap in the Stasis Hold, show them in order.", when=[NF("lab_code_known")],
+        H("The four characters are on the cataloguer's specimen screens, across the gap in the Stasis Hold.", when=[NF("lab_code_known")],
           nudge="Four symbols, in order. I've seen this script somewhere on this deck. Guessing would take all week.", nudge_voice=VO("lt_nudge_symbols")),
-        H("You've memorized the four characters on the specimen displays, in order. The ship's keypads use the same script.", when=[ALL(F("lab_code_known"), NF("terminal_unlocked"))]),
-        H("You've unlocked the terminal, and it armed the emergency override at the security console.", when=[F("terminal_unlocked")]),
+        H("I've memorized the four characters in order, and the ship's keypads use the same script.", when=[ALL(F("lab_code_known"), NF("terminal_unlocked"))]),
+        H("The terminal is unlocked, and it armed the emergency override at the security console.", when=[F("terminal_unlocked")]),
     ],
     "ambient_audio": "audio/ambient_lab.mp3",
     "enter_sound": None,
+    # once it's unlocked the picture answers the lines: the keys glow green and the red symbol the lines speak of
+    # pulses at the foot of the big screen (the same mark as the button in Security), drawn as lights
+    "lighting_variants": [{"when": [F("terminal_unlocked")], "lighting": {"lights": [
+        light(0.375, 0.705, 0.075, [90, 255, 160], 0.5, 0.25, 0.4, 0),
+        light(0.52, 0.565, 0.035, [255, 40, 30], 1.6, 0.6, 0.6, 0),
+    ]}}],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
@@ -95,8 +110,8 @@ examination_tables = obj("examination_tables", "Examination Tables",
         I("look", M("Two examination tables, their organic clamps sized for things far larger than a man. They've seen a lot of use.", voice=VO("pl_tables_look"))),
         I("hand", M("I touch the restraints and they twitch, sensing a meal of biomass. I step back quickly.")),
         I("move", M("I put my shoulder to the table. The table, which weighs about as much as a car, does not notice.")),
-        I("talk", M("\"Whatever they did here, they did it to a lot of us.\"")),
-        I("use_item", M("I tap the table with the scalpel. It flinches. So do I."), item="surgical_probe"),
+        I("talk", M("\"How many went through here before me?\" The straps are worn shiny where the buckles bite.")),
+        I("use_item", M("I tap the table with the scalpel. The surface gives like a bruise. I stop."), item="surgical_probe"),
         I("use_item", M("I put my tag down on the table. It looks far too at home there. I take it back."), item="specimen_tag"),
     ])
 
@@ -114,7 +129,7 @@ instrument_rack = obj("instrument_rack", "Surgical Instrument Rack",
             ANIM("instrument_rack"),
             SF("surgical_probe_taken"),
         ], when=[NHAS("surgical_probe")]),
-        I("move", M("I give the rack a tug. It tugs back. I stop.")),
+        I("move", M("I give the rack a tug. It is rooted to the wall, and the tools on it clink like teeth.")),
         I("talk", M("None of these tools match any surgery I know, which is not reassuring.")),
     ], look_range=100)
 
@@ -131,7 +146,7 @@ sample_jars = obj("sample_jars", "Sample Jars",
         ], when=[NHAS("empty_sample_jar"), NF("stasis_fluid_collected")]),
         I("hand", M("I reach toward the jars and pull back. Their contents shift when my shadow falls on them.")),
         I("move", M("The jars are grown into their recesses. Also, I'd really rather not hold one.")),
-        I("talk", M("I whisper to the nearest jar. The pale thing inside twitches. I stop whispering.")),
+        I("talk", M("I whisper to the nearest jar. The pale thing inside turns toward the sound.")),
         I("use_item", M("One more jar of amber goo on a shelf full of them. Mine stays with me."), item="stasis_fluid_vial"),
     ], look_range=180)
 
@@ -142,7 +157,7 @@ lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
         I("look", M("Not with the hunter drone hanging right beside it. I'll leave the lab and come back when it's gone."), when=[F("hunter_in_lab")]),
         I("hand", [
             M("I reach for the terminal. The drone's lens snaps onto me."),
-            DIE("Caught", "The drone was waiting for exactly that. It pins you to the terminal until whatever owns it arrives. Next time, leave the lab and let it lose interest.", sound="audio/deaths/caught_drone.mp3"),
+            DIE("Caught", "You reached past a hunter drone to touch its terminal. It pins your hand to the keys and hums until its owner comes to look. Next time, leave the lab and let it lose interest.", sound="audio/deaths/caught_drone.mp3"),
         ], when=[F("hunter_in_lab")]),
         I("look", [
             M("The screens cycle through intake, classification, preservation, disposal. Below them, a terminal with an alien keypad. I lean in...", voice=VO("pl_screens_look")),
@@ -154,22 +169,21 @@ lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
             ANIM("lab_startup_display"),
             VIEW("act1_lab_terminal_closeup"),
         ]),
-        I("move", M("I'd sooner try to move a patch of skin. Which, to be fair, is roughly what this is.")),
-        I("talk", M("\"Hello?\" A symbol flickers politely. I feel like I've just tried French on a fax machine.")),
+        I("move", M("It's grown into the wall, wired in like a nerve.")),
+        I("talk", M("\"Hello?\" The symbols scroll on without me. I feel like I've just tried French on a fax machine.")),
     ], look_range=160)
 
 anatomy_display = obj("anatomy_display", "Anatomy Display",
     "A large holographic screen showing anatomical cross-sections.",
-    698, 155, 121, 220, visual={"color": "#1a3a2a", "label": "Anatomy Screen", "animation": "pulse"},
+    838, 95, 122, 300, visual={"color": "#1a3a2a", "label": "Anatomy Screen", "animation": "pulse"},
     interactions=[
-        I("look", M("Cross-sections of... me. A human nervous system in green lines, the pain receptors picked out in red. Thorough.")),
-        I("look", M("Dozens more species, each mapped in detail. My entry carries the same symbol as the pod labels. Catalogued.")),
+        I("look", M("Cross-sections of... me. A human nervous system in green lines, the pain receptors picked out in red, filed beside dozens more species mapped just as thoroughly. Catalogued.")),
         I("talk", M("\"I'm not just a number.\" The hologram flips to a little drawing of a man talking to a box, filed under something with a lot of red ticks. Noted.")),
     ], look_range=160)
 
 restraint_straps = obj("restraint_straps", "Restraint Straps",
     "Leather-like straps on the examination table, worn smooth by struggling.",
-    587, 508, 137, 193, color="#4a3a2a", label="Restraints",
+    587, 508, 137, 193, color="#4a3a2a", label="Restraints", walk_to=(548, 505, "right"),
     interactions=[
         I("look", M("Thick straps, worn smooth. The buckles fit something far bigger, but new holes are punched in my size.", voice=VO("pl_straps_look")), when=[ST("restraint_straps", "default")]),
         I("look", M("One strap hangs severed where I cut it free. The rest can stay for the next guest."), when=[ST("restraint_straps", "cut")]),
@@ -191,7 +205,7 @@ restraint_straps = obj("restraint_straps", "Restraint Straps",
             when=[ST("restraint_straps", "cut")],
             item="pod_glass_shard",
         ),
-        I("talk", M("\"Who did they keep here?\" The straps don't say. The holes punched in my size say plenty. Somebody my size was strapped here before me.")),
+        I("talk", M("\"Who did they keep here?\" The straps don't say. The holes punched in my size say enough.")),
         I("move", M("The straps are bolted to the table. I'd have to cut one free.")),
     ], look_range=170)
 
@@ -200,7 +214,7 @@ corridor_drag_marks = obj("corridor_drag_marks", "Drag Marks",
     520, 544, 170, 116, visible=False, color="#3a1a1a", label="Marks",
     sprite=sprite_file("sprites/drag_marks.png", scale=0.14, filter=LIT_BY_ITSELF),
     interactions=[
-        I("look", M("Claw gouges leading to the examination tables, dark stains beside them. They weren't here before. Something was processed while I was out.")),
+        I("look", M("Claw gouges leading to the examination tables, dark stains beside them. They weren't here the first time I came in, and whatever made them didn't walk out.")),
         I("hand", M("Five parallel grooves under my fingers. Claws, or fingers, and whoever made them didn't want to go.")),
         I("talk", M("Claw marks don't make conversation. Their message is clear enough anyway: don't get caught.")),
     ])
@@ -237,7 +251,7 @@ nav_act1_processing_lab_to_act1_containment_corridor = obj("nav_act1_processing_
     "A passage leading to the Containment Corridor.",
     559, 45, 139, 323, color="rgba(70, 130, 180, 0.25)", label="Archway",
     interactions=[
-        I("look", M("A wide archway at the back of the lab leads to the containment corridor. Orange light flickers beyond.")),
+        I("look", M("A wide archway at the back of the lab leads to the Containment Corridor. Orange light flickers beyond.")),
         I("move", [
             IF([F("hunter_in_lab")], [
                 SF("hunter_in_lab", "false"),
@@ -247,7 +261,7 @@ nav_act1_processing_lab_to_act1_containment_corridor = obj("nav_act1_processing_
             IF([F("corridor_visited"), NF("cat_petted")], [SHOW("black_cat"), SF("cat_seen")]),
             SF("corridor_visited"),
             VIEW("act1_containment_corridor", at={"x": 230, "y": 554, "facing": "right"}),
-            M("I pass under the archway into the containment corridor."),
+            M("I pass under the archway into the Containment Corridor."),
         ]),
         I("hand", M("The doorframe contracts slightly under my palm. The ship knows I'm here.")),
         I("talk", M("Out in the corridor I at least have choices about where to go.")),
@@ -262,7 +276,7 @@ lab_hunter_drone = obj("lab_hunter_drone", "Hunter Drone",
         I("look", M("A hunter drone hangs by the terminal, lens sweeping, humming the same three notes over and over like a song it is proud of. Waiting for whoever tripped the alarm. Touch nothing near it. Leave the lab and let it lose interest.", voice=VO("pl_drone_look"))),
         I("hand", [
             M("I reach for the drone. It is much faster than I am."),
-            DIE("Caught", "The hunter drone pins you to the floor in a blink and hums until whatever owns it arrives. Next time, leave the lab and let it lose interest.", sound="audio/deaths/caught_drone.mp3"),
+            DIE("Caught", "You reached for a hunter drone, and it reached back faster. It holds you to the floor and hums until its owner arrives. Next time, leave the lab and let it fold itself back into the ceiling.", sound="audio/deaths/caught_drone.mp3"),
         ]),
         I("talk", M("Its lens snaps toward my voice. I stop talking.")),
     ])
@@ -273,7 +287,7 @@ alarm_hunter_processing_lab = obj("alarm_hunter_processing_lab", "Hunter Drone",
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
     sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
     interactions=[
-        I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
+        I("look", M("It hangs over the tables, its lens going from strap to strap. Counting.")),
     ])
 
 lab_terminal_screen = obj("lab_terminal_screen", "Main Display",
@@ -287,9 +301,9 @@ lab_terminal_screen = obj("lab_terminal_screen", "Main Display",
             SF("terminal_data_read"),
             SCORE("terminal_data_read", 2),
         ], when=[F("terminal_unlocked"), NF("terminal_data_read")]),
-        I("look", M("Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. A red symbol pulses at the bottom of the screen, and somewhere across the deck something clunks, like a safety catch coming off."), when=[F("terminal_data_read")]),
+        I("look", M("Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. The red symbol at the foot of the screen keeps pulsing: the button in Security is waiting for me."), when=[F("terminal_data_read")]),
         I("hand", M("The screen ripples like warm, wet skin. Living tissue, not a monitor.")),
-        I("talk", M("I ask the screen nicely. It continues not to speak English.")),
+        I("talk", M("I say a word to the screen. The script along its edge rearranges itself, then settles.")),
     ])
 
 lab_terminal_keypad = obj("lab_terminal_keypad", "Alien Keypad",
@@ -302,8 +316,8 @@ lab_terminal_keypad = obj("lab_terminal_keypad", "Alien Keypad",
         I("hand", WIDGET("lab_terminal_lock"), when=[NF("terminal_unlocked")]),
         I("hand", M("The keypad is already green and the terminal unlocked. No need to enter the code again."), when=[F("terminal_unlocked")]),
         I("talk", M("\"Open sesame.\" The keypad, which has never heard of Ali Baba, stays shut.")),
-        I("use_item", M("Picking an organic lock with a scalpel. It squeals. Let's not."), item="surgical_probe"),
-        I("use_item", M("Picking an organic lock with a shard of glass. It squeals. Let's not."), item="pod_glass_shard"),
+        I("use_item", M("Picking an organic lock with a scalpel. The keys clench around the tip like gums. Let's not."), item="surgical_probe"),
+        I("use_item", M("Picking an organic lock with a shard of glass. The keys clench around it like gums. Let's not."), item="pod_glass_shard"),
         I("use_item", M("I wave my tag at the keys. They don't care who I am. They want four characters."), item="specimen_tag"),
     ])
 
@@ -319,7 +333,7 @@ lab_terminal_data_left = obj("lab_terminal_data_left", "Processing Status",
             SCORE("integration_schedule_known", 2),
         ], when=[F("terminal_unlocked")]),
         I("hand", M("The same warm, damp membrane as the main screen. The keypad controls it.")),
-        I("talk", M("I glare at the processing queue. The queue, being a list, glares back without blinking.")),
+        I("talk", M("The processing queue scrolls on. Every entry ends in the same red mark.")),
     ])
 
 lab_terminal_data_right = obj("lab_terminal_data_right", "Specimen Registry",
@@ -332,7 +346,7 @@ lab_terminal_data_right = obj("lab_terminal_data_right", "Specimen Registry",
             IF([F("corridor_visited"), ANY(F("cat_petted"), F("cat_seen"))], [M("So that's where the black cat came from. It got out, like me.")]),
         ], when=[F("terminal_unlocked")]),
         I("hand", M("I can't work this display directly. The keypad controls all the terminal's screens.")),
-        I("talk", M("\"Show me what you've got.\" What it's got is a lock symbol. Fair enough.")),
+        I("talk", M("A lock symbol, and under it something like a clock, counting.")),
         I("use_item", [
             M("The registry knows my tag. Up comes a little primate, a blue planet, and a brain drawn in angry red, circled twice. They've noticed I'm stubborn. I'm flattered, and terrified."),
             SOUND("discovery"),
@@ -342,7 +356,10 @@ lab_terminal_data_right = obj("lab_terminal_data_right", "Specimen Registry",
     ])
 
 VIEWS = [act1_processing_lab, act1_lab_terminal_closeup]
+lab_idle = [IDLE("lab_tube", "Ceiling tube"), IDLE("lab_eye", "Green eye-light")]
+
 OBJECTS = [
+    *lab_idle,
     examination_tables,
     instrument_rack,
     sample_jars,

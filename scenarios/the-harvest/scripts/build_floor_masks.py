@@ -116,7 +116,7 @@ def room_mask(view, cfg, mask_dir=MASKS):
     These are painterly rooms in dark, close colours: a grated floor and the pipes beside it differ more within
     themselves than from each other, so colour alone floods up the walls. `bounds` ([[x, y], ...] outlines in 960x720
     units, read off the painting where the floor meets wall, pit, railing or furniture base) are where the floor can
-    be at all, like Isolation's wall-foot excludes; the fill from the seeds then decides inside them, and `exclude`
+    be at all, like Blackmarsh's wall-foot excludes; the fill from the seeds then decides inside them, and `exclude`
     cuts the furniture standing on the floor from its top down to its base."""
     import cv2
     painting = os.path.join(ROOT, cfg['painting'])

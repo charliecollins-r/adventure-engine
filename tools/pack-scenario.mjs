@@ -5,7 +5,7 @@
  *
  * Usage:
  *   node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report]
- *                                [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio]
+ *                                [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--voice-kbps <N>]
  *                                [--budget <MB>] [--fail-over-budget]
  *
  * What goes in (inside one top folder named after the scenario id):
@@ -29,8 +29,9 @@
  * whose path in the scenario matches (e.g. '^sprites/(tilly|biscuit)_': the character sheets, drawn small, while the
  * state sprites laid over the painting stay pixel-identical so no seam shows); the rest stay lossless. --no-optimize packs the files as they are.
  * --compact-audio re-encodes the packed copies of sounds (ffmpeg, cached the same way): spoken lines (any file under a
- * voice/ folder) to mono MP3 at 64 kbps, which speech doesn't miss, and any other MP3 above 128 kbps (music) to
- * 128 kbps with its channels kept. A copy is kept only if it is smaller. Like --lossy, listen to it in the game.
+ * voice/ folder) to mono MP3 at 48 kbps (--voice-kbps <N> sets the rate; given alone it turns --compact-audio on),
+ * which speech doesn't miss, and any other MP3 above 128 kbps (music) to 128 kbps with its channels kept; effects
+ * under 128 kbps are left alone. A copy is kept only if it is smaller. Like --lossy, listen to it in the game.
  * The package size is checked against a budget (default 10 MB, --budget <MB>); over it you get a warning listing the
  * biggest files, and with --fail-over-budget the command exits 1 (a showcase's make.py check uses it as a gate).
  * A scenario can keep its options in <scenario>/pack.json ({"args": [...]}), added after the command line's (which win);
@@ -49,9 +50,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (name) => args.includes(name);
-const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views', '--budget', '--lossy-match'].includes(args[i - 1]));
+const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views', '--budget', '--lossy-match', '--voice-kbps'].includes(args[i - 1]));
 if (!target) {
-  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--budget <MB>] [--fail-over-budget] [--no-pack-json]');
+  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--voice-kbps <N>] [--budget <MB>] [--fail-over-budget] [--no-pack-json]');
   process.exit(1);
 }
 const dir = resolve(target.endsWith('.json') ? dirname(target) : target);
@@ -191,7 +192,9 @@ if (!flag('--no-optimize')) {
 }
 
 // ---- 3b. --compact-audio: smaller packed copies of voices and music (ffmpeg; cached by content) -------------
-if (flag('--compact-audio')) {
+const voiceKbps = Number(opt('--voice-kbps') ?? 48);
+if (!(voiceKbps >= 8 && voiceKbps <= 320)) { console.error(`--voice-kbps: ${opt('--voice-kbps')} is not a bit rate from 8 to 320`); process.exit(1); }
+if (flag('--compact-audio') || opt('--voice-kbps') !== undefined) {
   const cacheDir = join(ROOT, 'packages', '.audio-cache');
   mkdirSync(cacheDir, { recursive: true });
   const probe = (f) => {
@@ -206,7 +209,7 @@ if (flag('--compact-audio')) {
     const src = join(dir, rel);
     const data = readFileSync(src);
     let args;
-    if (voice) args = ['-ac', '1', '-b:a', '64k'];
+    if (voice) args = ['-ac', '1', '-b:a', `${voiceKbps}k`];
     else { const { ch, br } = probe(src); if (br <= 132000) continue; args = ['-ac', String(ch), '-b:a', '128k']; }
     // a voice clip keeps its path (scenario.json names it), so it stays an .mp3 only if it was one
     if (voice && !/\.mp3$/i.test(rel)) continue;
@@ -221,7 +224,7 @@ if (flag('--compact-audio')) {
     if (out.length < data.length) { packed.set(rel, out); after += out.length; n++; } else after += data.length;
   }
   if (failed) console.log(`--compact-audio: ${failed} sound(s) left as they are (ffmpeg failed or missing)`);
-  if (before) console.log(`sounds: ${(before / 1048576).toFixed(2)} MB → ${(after / 1048576).toFixed(2)} MB (${n} re-encoded: voices mono 64 kbps, music 128 kbps; listen to them in the game)`);
+  if (before) console.log(`sounds: ${(before / 1048576).toFixed(2)} MB → ${(after / 1048576).toFixed(2)} MB (${n} re-encoded: voices mono ${voiceKbps} kbps, music 128 kbps; listen to them in the game)`);
 }
 
 const sorted = [...files].sort((a, b) => (a === 'scenario.json' ? -1 : b === 'scenario.json' ? 1 : a.localeCompare(b)));
@@ -273,6 +276,6 @@ if (budget > 0 && zip.length > budget * 1048576) {
   console.log(`warning: the package is ${mb(zip.length)}, over the ${budget} MB budget (--budget <MB> to change it). Biggest files: ` +
     big.map(([r, n]) => `${r} ${mb(n)}`).join(', ') +
     (flag('--lossy') ? '' : '. --lossy quantizes PNGs to 256 colours; long talk sheets shrink most if only the mouth is redrawn.') +
-    (flag('--compact-audio') ? '' : ' --compact-audio re-encodes voices to mono 64 kbps and music to 128 kbps.'));
+    (flag('--compact-audio') ? '' : ' --compact-audio re-encodes voices to mono 48 kbps (--voice-kbps) and music to 128 kbps.'));
   if (flag('--fail-over-budget')) { console.log('error: over budget (--fail-over-budget)'); process.exit(1); }
 }

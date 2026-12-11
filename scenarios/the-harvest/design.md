@@ -1,5 +1,7 @@
 # The Harvest — Scenario Documentation
 
+> **One game, no acts (owner, Dec 10 2026).** The Harvest is one self-contained game: the spacewalk, the first floor, the vent maze and the Airlock Bay, where it ends. There is no Act 2 or 3. The maze story is to be finished later (likely January 2027), and the Airlock Bay ending will be reframed as the way off the ship (an idea: an old human ship the harvester swallowed long ago, docked inside it). "Act 1" below and the `act1_*` ids are history and internal names.
+
 ## Story Synopsis (as built)
 
 You are the pilot of the *Outrider*, out on a routine spacewalk at relay satellite LUMEN-7, high above Earth, with a deadpan android dispatcher in your ear and easy-listening rock on your helmet radio. The satellite's boards have vanished from their sockets: not pulled, not burnt, just gone. Then the stars go out. A living harvester ship, kilometres long, slides over you, and the beam takes you.

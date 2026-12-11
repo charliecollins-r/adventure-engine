@@ -182,6 +182,49 @@ describe('view.fallbacks', () => {
   });
 });
 
+describe('object.fallbacks', () => {
+  const make = () => new ScenarioEngine({
+    schema_version: '1.0', metadata: { id: 'ofb', title: 'Object fallbacks' },
+    setting: { initial_view: 'a', fallbacks: { use_item: ['Scenario: the {item} on the {object}.'], hand: ['Scenario hand.'], talk: ['Scenario talk.'] } },
+    flags: {}, items: [{ id: 'spoon', name: 'Bent Spoon', description: '', icon: '' }],
+    views: [{ id: 'a', background_key: 'a', objects: ['guard', 'crate'], fallbacks: { hand: ['View hand on the {object}.'] } }],
+    objects: [
+      obj('guard', [{ verb: 'talk', when: [], then: [{ type: 'message', text: 'Move along.' }] }],
+        { name: 'Officer Kroll', fallbacks: { use_item: ['Kroll: "Keep your {item}, inmate."'], hand: ['Kroll: "Hands off the {object}."'], look: ['never said'] } }),
+      obj('crate', [], { name: 'Crate', fallbacks: { use_item: ['A crate wants no {item}.'], move: ['The crate stays put.'] } }),
+    ],
+  } as unknown as Scenario);
+  it('answers any item offered in the object\'s own voice, {item} and {object} filled in', () => {
+    const e = make();
+    e.runEffects([{ type: 'add_item', item: 'spoon' }] as never);
+    expect(e.interact('guard', 'use', 'spoon').messages).toEqual(['Kroll: "Keep your bent spoon, inmate."']);
+    expect(e.interact('guard', 'use_item', 'spoon').messages).toEqual(['Kroll: "Keep your bent spoon, inmate."']);
+  });
+  it('wins over the view\'s pool, which wins over the scenario\'s', () => {
+    const e = make();
+    expect(e.interact('guard', 'hand').messages).toEqual(['Kroll: "Hands off the officer kroll."']);
+    expect(e.interact('crate', 'hand').messages).toEqual(['View hand on the crate.']);
+    expect(e.interact('crate', 'talk').messages).toEqual(['Scenario talk.']);
+    expect(e.interact('crate', 'move').messages).toEqual(['The crate stays put.']);
+  });
+  it('fills placeholders in the view and scenario pools too', () => {
+    const e = make();
+    e.runEffects([{ type: 'add_item', item: 'spoon' }] as never);
+    // the crate's own {item} line wins; with it gone, the scenario's line names both
+    expect(e.interact('crate', 'use', 'spoon').messages).toEqual(['A crate wants no bent spoon.']);
+    expect(e.fallbackLine('use_item', undefined, 'Crate', 'Bent Spoon')).toBe('Scenario: the bent spoon on the crate.');
+  });
+  it('keeps the description for a Look and never uses object pools for empty or self clicks', () => {
+    const e = make();
+    expect(e.interact('guard', 'look').messages).toEqual(['']);
+    expect(e.fallbackLine('hand', 'self', '', '', { hand: ['object line'] })).toBeNull();
+  });
+  it('skips an {item} line with nothing in hand', () => {
+    const e = make();
+    expect(e.fallbackLine('use_item', undefined, 'Crate', '', { use_item: ['A crate wants no {item}.'] })).toBeNull();
+  });
+});
+
 describe('tiered hints and the status line', () => {
   const make4 = () => new ScenarioEngine({
     schema_version: '1.0', metadata: { id: 'hints', title: 'Hints' },

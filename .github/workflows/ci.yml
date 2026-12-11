@@ -33,8 +33,10 @@ jobs:
 
       # ffmpeg/ffprobe: the validator measures voice clips with ffprobe,
       # and advkit's voice tests run ffmpeg (they skip without it).
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      # ImageMagick: preview-hotspots.mjs reads WebP paintings through
+      # `convert` (the floor checks); the runner image no longer ships it.
+      - name: Install ffmpeg and ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg imagemagick
 
       # The packages the advkit tests and the validator's Python lints import.
       - name: Install Python packages
@@ -70,8 +72,8 @@ jobs:
       - name: Docs drift lint
         run: node tools/check-docs.mjs
 
-      - name: Validate Isolation
-        run: node tools/validate-scenario.mjs scenarios/isolation/scenario.json
+      - name: Validate Blackmarsh
+        run: node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json
 
       - name: Validate Tilly and the Attic Door
         run: node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
@@ -79,10 +81,30 @@ jobs:
       - name: Validate The Harvest (Act 1)
         run: node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 
+      # The winning routes play.cjs plays in a browser, replayed through the
+      # engine in Node: a step a player couldn't take, or no win (or for a
+      # part of a game, not reaching its "reach" step), fails.
+      - name: Route check (Tilly, Blackmarsh, The Harvest's first floor)
+        run: |
+          node tools/playthrough/route-check.mjs tilly-and-the-attic-door
+          node tools/playthrough/route-check.mjs blackmarsh
+          node tools/playthrough/route-check.mjs the-harvest   # the first floor, wake-up to the vent (a "reach" step, no win yet)
+
+      # The generated showcases: the validator and the showcase bar, then
+      # scenario.json (and Blackmarsh's puzzle graph and the walkthrough's
+      # steps) rebuilt in a temp dir and compared with the committed files.
+      # No dev server: the walkthrough is checked without a play log.
+      - name: Blackmarsh check --strict (showcase bar, no drift)
+        run: python scenarios/blackmarsh/scripts/make.py check --strict
+
+      - name: Tilly and the Attic Door check --strict (loudness, floor, no drift)
+        run: python scenarios/tilly-and-the-attic-door/scripts/make.py check --strict
+
       - name: Build
         working-directory: client
         run: npm run build
 
       # Not run here: the browser suites (Playwright and a dev server),
       # the soft-lock proofs (hours and several GB per segment) and the
-      # make.py rebuilds (they need the owners' raw art and audio tools).
+      # make.py art and audio rebuilds (they need the owners' raw art and
+      # audio tools).

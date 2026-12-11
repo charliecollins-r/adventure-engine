@@ -1,16 +1,16 @@
 # Overnight report, 3 December 2026
 
-The review panel ran on the three showcase adventures and the fixes after each round are in. The Harvest had rounds 2 and 3 (the opening and the first floor). Tilly and Isolation each had round 3. The scores below are from the latest round. They were all given before that round's fixes, so the next round should score higher.
+The review panel ran on the three showcase adventures and the fixes after each round are in. The Harvest had rounds 2 and 3 (the opening and the first floor). Tilly and Blackmarsh each had round 3. The scores below are from the latest round. They were all given before that round's fixes, so the next round should score higher.
 
 - 🔴 **The Harvest** (round 3): Critic **7.6** (ready). Veteran 7.9 (ready), Casual 7.8 (ready), Builder 7.0 (**not ready**), Art and Sound 7.6 (ready).
 - 🟡 **Tilly and the Attic Door** (round 3): Critic **7.6** (ready). Veteran 7.9 (ready), Casual 8.1 (ready), Builder 8.1 (ready), Art and Sound 7.8 (**not ready**).
-- 🔴 **Isolation** (round 3): Critic **7.4** (ready). Veteran 7.6 (ready), Casual 7.4 (ready), Builder 7.6 (**not ready**), Art and Sound 7.1 (**not ready**).
+- 🔴 **Blackmarsh** (round 3): Critic **7.4** (ready). Veteran 7.6 (ready), Casual 7.4 (ready), Builder 7.6 (**not ready**), Art and Sound 7.1 (**not ready**).
 
 Green needs all five to say ready and the Critic to give 8 or more. None is green yet.
 
 - **The Harvest** is red because of agent work: the Builder wants a generator for the first floor and the Act 2-5 drafts out of the shipping file.
 - **Tilly** is yellow because she is waiting on you: the pictures and voices below.
-- **Isolation** is red because of agent work (the proof, the generator) plus your ending picture.
+- **Blackmarsh** is red because of agent work (the proof, the generator) plus your ending picture.
 
 The reviews are saved in `reviews/<id>/latest.json`, and the dashboard is up to date: https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR
 
@@ -52,7 +52,7 @@ The reviews are saved in `reviews/<id>/latest.json`, and the dashboard is up to 
 - **"Break's over" is gone** from the armchair line (the clip was trimmed; the old take is kept in `audio/voice/source/break_backup/`).
 - **Smaller fixes.** New paw-pat and stair-creak sounds, and a tidier chest-lift sheet. The drawing item and close-up were recut. `design.md` is rewritten as built, and the scripts' README matches. A magenta mask for the lid repaint (`backgrounds/edit_masks/chest_closeup_drawing_masked.png`) is ready for your edit.
 
-### Isolation (round 3)
+### Blackmarsh (round 3)
 
 - **The cell door reads as the way out.**
   - Its Look line says when it opens.
@@ -131,12 +131,12 @@ Edit the first picture. Keep EVERYTHING identical: the attic, the girl's room, t
 
 **Then:** drop it in the chat. The agent cuts out only the chest and builds a three-step lid lift (closed, this frame, open) with a longer creak.
 
-#### 5. Isolation: the marsh at dawn, the ending picture (Gemini)
+#### 5. Blackmarsh: the marsh at dawn, the ending picture (Gemini)
 
 Attach in this order:
 
-1. ![Style: the yard and the pipe chase as they look in the game](../scenarios/isolation/art_refs/ref_p1_marsh_style.png)
-2. ![Gus at his true size](../scenarios/isolation/art_refs/ref_p2_gus_true_size.png)
+1. ![Style: the yard and the pipe chase as they look in the game](../scenarios/blackmarsh/art_refs/ref_p1_marsh_style.png)
+2. ![Gus at his true size](../scenarios/blackmarsh/art_refs/ref_p2_gus_true_size.png)
 
 ```
 Pixel art game background in the exact style of the first attached picture: a 1990 VGA point-and-click adventure, hard square pixels, a limited palette with Bayer dithering, dark outlines, no anti-aliasing, the same pixel size as the attached rooms. 16:9, 1920x1080. A flat salt marsh at first light seen from low down at the water's edge: in the foreground a rusted round brick outfall pipe mouth half sunk in reeds on the left, a trickle of water running out of it into the marsh. A man in an orange prison jumpsuit (the man in the second attached picture: shaved head, dark beard, muscular, white sandals), seen from behind and a little to the side, stands knee-deep in grey water among the reeds, about one third of the frame height, holding one hand high with a tiny white chess king made of bread in his fingers. Above him, a small black quadcopter drone tilting toward him against the sky. Far behind on the horizon on the right, small and grey: the prison, a long concrete wall, razor wire, one guard tower with a dim searchlight still on, and a line of dark pines. The sky is pale grey turning peach and gold at the horizon, with mist lying low over the water; the water reflects it. Mood: quiet, cold, earned freedom. No text, no labels, no numbers, no UI, no other people.
@@ -144,12 +144,12 @@ Pixel art game background in the exact style of the first attached picture: a 19
 
 **Then:** drop it in the chat. The agent crops it (never resamples), reads it on its own pixel grid into `closeups/win_marsh.webp`, sets it as the win's end-card picture and re-captures the ending.
 
-#### 6. Isolation: Preacher's talking-head portrait (Gemini)
+#### 6. Blackmarsh: Preacher's talking-head portrait (Gemini)
 
 Attach in this order:
 
-1. ![Dunleavy's portrait: frame, size and style](../scenarios/isolation/portraits/dunleavy.png)
-2. ![Preacher's yard figure: who he is](../scenarios/isolation/sprites/raw/preacher_raw.webp)
+1. ![Dunleavy's portrait: frame, size and style](../scenarios/blackmarsh/portraits/dunleavy.png)
+2. ![Preacher's yard figure: who he is](../scenarios/blackmarsh/sprites/raw/preacher_raw.webp)
 
 ```
 Pixel-art character portrait in the exact style, framing and pixel size of the first attached picture: a 1990 VGA adventure-game talking head, hard square pixels, limited palette, dithered shading, dark outlines, no smoothing. Head and shoulders, facing the viewer, slightly turned, on the same plain dark green-grey background. The man is the same person as in the second attached picture: an old Black prisoner in his seventies, thin face, short white beard, close-cropped white hair, round wire-rimmed glasses, an orange prison jumpsuit open at the collar over a white undershirt, deep lines around kind, tired, amused eyes and a slight knowing half-smile. He looks like a preacher who has been through a war and is still winning arguments. One portrait only. No hands, no text, no name, no numbers, no frame, no border.
@@ -157,12 +157,12 @@ Pixel-art character portrait in the exact style, framing and pixel size of the f
 
 **Then:** drop it in the chat. The agent reads it on its own grid, saves it as `portraits/preacher.png`, makes a darker "through the pipe" variant and adds both to every Preacher line.
 
-#### 7. Isolation: Dunleavy turns his back when he's bribed (Gemini)
+#### 7. Blackmarsh: Dunleavy turns his back when he's bribed (Gemini)
 
 Attach in this order:
 
-1. ![Dunleavy at his true size in the yard](../scenarios/isolation/art_refs/ref_p5_dunleavy_true_size.png)
-2. ![His current sheet (front view)](../scenarios/isolation/sprites/raw/dunleavy_smoke_raw.webp)
+1. ![Dunleavy at his true size in the yard](../scenarios/blackmarsh/art_refs/ref_p5_dunleavy_true_size.png)
+2. ![His current sheet (front view)](../scenarios/blackmarsh/sprites/raw/dunleavy_smoke_raw.webp)
 
 ```
 Pixel art sprite sheet in the exact style and pixel size of the attached pictures: a 1990 VGA adventure game character, hard square pixels, dark outline, limited palette, no anti-aliasing. A heavy-set prison guard in a grey uniform shirt and trousers, balding grey hair, the same man as the guard standing at the gate in the first attached picture and in the second attached picture, at exactly the same size. He stands with his BACK to us, turned toward the fence on the left, one hand at his mouth holding a cigarette, the other hand in his pocket, shoulders relaxed. Four frames side by side in one row, evenly spaced: 1) cigarette at his lips, 2) lowering it, a small puff of grey smoke above his head, 3) arm down, smoke drifting, 4) raising it again. Full figure from head to shoes in every frame, nothing cropped. Background: pure flat #0000FF blue everywhere, no blue anywhere in the man or the smoke, no cast shadow, no floor, no fence. No text, no labels, no numbers.
@@ -170,12 +170,12 @@ Pixel art sprite sheet in the exact style and pixel size of the attached picture
 
 **Then:** drop it in the chat. The agent keys it on its own grid in `build_props.py`, draws the gate's rails and chain-link over him and shows it once the bribe is paid.
 
-#### 8. Isolation: the shower guards from behind (Gemini, lower priority)
+#### 8. Blackmarsh: the shower guards from behind (Gemini, lower priority)
 
 Attach in this order:
 
-1. ![The guards as they are now (since split into two sprites, `shower_dunleavy` and `shower_kroll`)](../scenarios/isolation/scripts/runbooks/shower_guards/now_guards.png)
-2. ![The showers room](../scenarios/isolation/backgrounds/showers.webp)
+1. ![The guards as they are now (since split into two sprites, `shower_dunleavy` and `shower_kroll`)](../scenarios/blackmarsh/scripts/runbooks/shower_guards/now_guards.png)
+2. ![The showers room](../scenarios/blackmarsh/backgrounds/showers.webp)
 
 ```
 Pixel-art game sprite in the exact style of the first attached picture: early-1990s VGA pixel art, hard visible pixels, limited palette, dark outlines, the same size and proportions. Two prison guards in grey uniforms standing side by side, seen from BEHIND and turned away from the viewer, heads tilted toward each other as if talking quietly. The left one is heavyset and balding with grey hair. The right one is taller and broad-shouldered with a dark crew cut and a flashlight on his belt. Upper bodies to just below the belt. Solid pure #0000FF blue background, with no blue anywhere on the figures. No cast shadow, no bars, no other objects, no text, no numbers, no labels.
@@ -353,17 +353,17 @@ Hints (the new ladder; nudges first). Cue for all of them: [thinking out loud, w
 2. **The Harvest: the lab room bed's source.** `ambient_lab.mp3` has no recorded source or licence. Tell us where it came from, or approve replacing it with a synthesised lab bed before release.
 3. **The Harvest: 67 unreferenced files** (retired takes, backups, menu clips). Keep them, or delete them from the folder (git keeps the history).
 4. **Tilly: go-ahead and credits for V6 to V9.** It is roughly 3,500 to 4,500 credits if you do all of it. V6 is the one every reviewer names first.
-5. **Isolation: the next voice batch.** Gus and Preacher stop after the first ~4 minutes; 448 lines are unvoiced. The Critic names this. Say yes and the agent writes the next batch along the route (the pipe exchanges and the kites first), with credit estimates.
-6. **Isolation: give Preacher his own space ("pods")?**
+5. **Blackmarsh: the next voice batch.** Gus and Preacher stop after the first ~4 minutes; 448 lines are unvoiced. The Critic names this. Say yes and the agent writes the next batch along the route (the pipe exchanges and the kites first), with credit estimates.
+6. **Blackmarsh: give Preacher his own space ("pods")?**
    - **What the reviewers think:** four of the five advise against a separate screen for him. It costs a room, a floor, an exit and a new proof, it breaks the story's "four rooms", and talking to him through two fences is part of the charm. They would rather give him a portrait (picture 6 above).
    - **The middle option:** Art and Sound suggests painting him into the yard picture itself, behind the real painted mesh, so he sits better than a keyed sprite.
    - **The agent's suggestion:** do the portrait now. Choose the painted-in Preacher only if the round-4 yard still looks pasted.
 
    If you want the painted-in Preacher, attach in this order:
 
-   1. ![The yard painting to edit](../scenarios/isolation/backgrounds/yard.webp)
-   2. ![Preacher's model](../scenarios/isolation/sprites/raw/preacher_raw.webp)
-   3. ![Portrait style (the guards' faces)](../scenarios/isolation/sprites/raw/faces_raw.webp)
+   1. ![The yard painting to edit](../scenarios/blackmarsh/backgrounds/yard.webp)
+   2. ![Preacher's model](../scenarios/blackmarsh/sprites/raw/preacher_raw.webp)
+   3. ![Portrait style (the guards' faces)](../scenarios/blackmarsh/sprites/raw/faces_raw.webp)
 
    ```
    Edit the FIRST picture (a pixel-art prison yard cage). Repaint ONLY inside the right-hand chain-link fence section, in the neighbouring cage seen through that fence: add one old Black man standing in that next cage, about 3/4 the height of the inmate in the middle of the picture, thin, white beard, wire glasses, orange prison jumpsuit, both hands raised with his fingers hooked through the chain-link, looking toward the viewer with a tired, kind half-smile. He must be clearly BEHIND the fence: the diamond chain-link mesh and the fence's metal posts and rails pass in front of his whole body. Match the SECOND picture for his face, beard, glasses and build. Keep EVERYTHING else identical: same camera, same fence, gate, camera pole, trees, razor wire, basketball, dandelion and drain, same colours, same pixel size, same hard-edged 1990 VGA pixel-art style with Bayer dithering and no anti-aliasing. Do not add any numbers, labels, text or UI. Also, as a separate image: a head-and-shoulders portrait of the same man, front-facing, on a plain dark green background, in the same pixel-art style as the THIRD picture (the guards' faces), square framing.
@@ -393,7 +393,7 @@ Hints (the new ladder; nudges first). Cue for all of them: [thinking out loud, w
   - Fix any remaining drift between the card and the README.
   - Then round 4.
 
-### Isolation
+### Blackmarsh
 
 - **Agent:**
   - Split the first two proof milestones so they are exhaustive again.

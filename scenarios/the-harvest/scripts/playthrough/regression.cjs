@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const { passSplash } = require('./lib.cjs');
 let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); }; const ok = (m) => console.log('ok   ' + m);
-const URL = 'http://localhost:5173/';
+const URL = require('./lib.cjs').BASE + '/';
 const PLAY = URL + '?play=the-harvest';
 
 async function page(b, { audioHang = false } = {}) {
@@ -93,6 +93,11 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
       if (!/The Harvest/.test(card) || !/Made by/i.test(card) || !(await p.$('[data-menu-page="community"] [data-play]'))) fail('Community has no Harvest showcase card with a Play button');
       else {
         ok('Community leads with The Harvest as the showcase');
+        // the voices' credit is in the card's About panel (credits moved off the menu page into AdventureCard)
+        await p.click('[data-showcase-card] [data-made-toggle]'); await p.waitForTimeout(400);
+        const credits = await p.evaluate(() => document.querySelector('[data-showcase-card] [data-card-credits]')?.innerText || '');
+        if (!/elevenlabs\.io/i.test(credits)) fail(`ElevenLabs credit missing from the card's About (${credits.slice(0, 80)})`); else ok('the ElevenLabs credit shows in the card\'s About');
+        await p.click('[data-showcase-card] [data-made-close]'); await p.waitForTimeout(300);
         // metadata.status "under_construction": the card says so, and Play shows a notice first (Escape backs out, Play anyway starts)
         const building = await p.$('[data-showcase-card][data-under-construction] [data-card-construction]');
         await p.click('[data-play]'); await p.waitForTimeout(600);
@@ -121,8 +126,9 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     await p.waitForTimeout(4000);
     const later = await p.evaluate(() => window.__audioSources());
     if (notMenu(later).length) fail(`a sound started on the menu after leaving: ${notMenu(later).join(', ')}`); else ok('nothing from the old game starts on the menu');
-    if (!later.some((x) => /^menu_stargazer/.test(x))) fail('the menu ambience is not playing on the title screen'); else ok('the title screen plays its own ambience');
-    if (!/elevenlabs\.io/i.test(await p.evaluate(() => document.body.innerText))) fail('ElevenLabs credit missing on the menu'); else ok('the ElevenLabs credit shows on the menu');
+    // the title theme is the menu's own <audio data-menu-audio> (never tracked by audioBus), fading back in after a game
+    const theme = await p.evaluate(() => window.__plays.filter((x) => x.el.dataset.menuAudio === '1' && !x.el.paused).map((x) => x.el.src.split('/').pop()));
+    if (!theme.length) fail('the title theme is not playing on the menu'); else ok(`the menu plays its title theme (${theme[theme.length - 1]})`);
     await p.close();
   }
   // 6. A delayed death shows on screen without another click, and Undo works
