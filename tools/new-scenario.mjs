@@ -158,7 +158,7 @@ const scenario = {
     ],
   }],
   items: [{
-    id: 'brass_key', name: 'Brass Key', description: 'A small brass key, warm from the drawer.', icon: 'key',
+    id: 'brass_key', name: 'Brass Key', description: 'Still warm from the drawer. Something in here has a lock this small.', icon: 'key',
     examine: [{ verb: 'look', when: [], then: [{ type: 'message', text: 'A small brass key. It looks about the size of that door\'s lock.' }] }],
   }],
   combinations: [],
@@ -479,9 +479,9 @@ LIGHTS = [light(0.16, 0.27, 0.22, [150, 180, 255], 0.35, 0.2, 0.2, 0),
 # fallback). Until the icon is drawn (runbook step icon_brass_key), item() with a built-in icon keeps it green.
 KEY_LOOK = SAY("A small brass key. It looks about the size of that door's lock.")
 items = [
-    pocket('brass_key', 'Brass Key', 'A small brass key, warm from the drawer.', 'key', KEY_LOOK)
+    pocket('brass_key', 'Brass Key', 'Still warm from the drawer. Something in here has a lock this small.', 'key', KEY_LOOK)
     if have('items/brass_key.png') else
-    item('brass_key', 'Brass Key', 'A small brass key, warm from the drawer.', KEY_LOOK, icon='key'),
+    item('brass_key', 'Brass Key', 'Still warm from the drawer. Something in here has a lock this small.', KEY_LOOK, icon='key'),
 ]
 
 # ── the opening: dropped into the room (setting.wake), then the hero speaking, each line after the last one's voice

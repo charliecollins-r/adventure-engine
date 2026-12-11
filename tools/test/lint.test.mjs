@@ -1208,6 +1208,18 @@ test('locale: inflected forms, hyphenated compounds, doubled l, -ise in en-US; o
   assert.deepEqual(find(sc).map((h) => [h.word, h.want]).sort(), [['center', 'centre'], ['color', 'colour'], ['traveled', 'travelled']]);
 });
 
+test('item blurbs: a description that repeats its name or is a tag; item_blurbs accepts one', async () => {
+  const { check, problem } = await import('../lint/item-blurbs.mjs');
+  assert.match(problem({ name: 'Steel Mirror', description: 'Steel mirror: a steel mirror the size of a paperback.' }), /opens with its own name/);
+  assert.match(problem({ name: 'The Penlight', description: 'A penlight from the drop.' }), /opens with its own name/);
+  assert.match(problem({ name: 'Key', description: 'A key.' }), /under four words/);
+  assert.equal(problem({ name: 'Brass Key', description: 'Still warm from the drawer. Something here has a lock this small.' }), null);
+  const sc = { items: [{ id: 'm', name: 'Mirror', description: 'Mirrors: shiny, flat, mine.' }], metadata: {} };
+  assert.match(check(sc)[0], /^item blurbs: 1 item description/);
+  sc.metadata.lint = { item_blurbs: { m: 'the joke is the name' } };
+  assert.deepEqual(check(sc), []);
+});
+
 test('read-foley: a voiced narration line that only names the sound beside it', async () => {
   const { check } = await import('../lint/read-foley.mjs');
   const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });
