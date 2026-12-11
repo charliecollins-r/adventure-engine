@@ -27,6 +27,8 @@ const BUILD_STEPS = [
   { n: '1', title: 'Write a scenario.json', text: 'Rooms, objects, items, puzzles, dialogue and deaths, all as plain JSON. No code.' },
   { n: '2', title: 'Drop in images and audio', text: 'A painting per room, sprites, music and voices in the same folder.' },
   { n: '3', title: 'Check it, then play it', text: 'The validator catches mistakes, and the soft-lock search proves it can be finished.' },
+  // how a finished game reaches anyone else (round 8's builder: nothing said how to share one)
+  { n: '4', title: 'Share it', text: 'node tools/pack-scenario.mjs scenarios/<id> packs the folder into one .zip. Anyone opens it with Play your own file, under Guides and tools.' },
 ];
 
 /** The menu's own paintings (client/public/menu/), with a painted-looking gradient until the art is in. */
@@ -116,7 +118,7 @@ const AGENT_PROMPT = `You are going to help me build a point-and-click adventure
 SETUP
 1. Clone https://github.com/charliecollins-r/adventure-engine (branch main). In .claude/skills/scenario-builder/SKILL.md, read these first, closely: the Ground Rules, the Fast path and The Showcase Recipe (how Tilly and the Attic Door got from one prompt to a finished showcase). Keep the rest of the guide as your reference while you work. The Ground Rules are not optional. If you can start sub-agents, follow "Work in Parallel: Sub-agents Make It Fast": split the script, art, sound, engine work, docs and the review panel across agents (one owner per file) and keep checking for work that has become unblocked. Use .claude/skills/scenario-builder/examples/snowbound-observatory/ as your reference package, and scenarios/tilly-and-the-attic-door/ as the example of the finished quality to aim for.
 2. Start the engine so I can play as we go: cd client && npm install && npm run dev, then tell me the exact link to open (http://localhost:5173/?play=<my-scenario-id>).
-   If you can only chat (no commands, no files): say so, read the guide (.claude/skills/scenario-builder/SKILL.md on GitHub at the address above, or /guide/AGENT_GUIDE.md on the engine's own site), and write scenario.json and design.md here in full; I will put them in scenarios/<id>/ and run the two checks in step 4 for you, pasting back what they say.
+   If you can only chat (no commands, no files): say so, read the guide (.claude/skills/scenario-builder/SKILL.md on GitHub at the address above), and write scenario.json and design.md here in full; I will put them in scenarios/<id>/ and run the validator and the soft-lock search for you (node tools/validate-scenario.mjs scenarios/<id>/scenario.json --showcase, then node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win), pasting back what they say.
 
 INTERVIEW ME FIRST (one short question at a time, offer 2-4 suggestions for each, and accept "you pick")
 - The idea: a theme, a place and a goal in one line ("Escape a flooding submarine", "Find Grandma's lost cat in a haunted toy shop").
@@ -124,14 +126,15 @@ INTERVIEW ME FIRST (one short question at a time, offer 2-4 suggestions for each
 - Size: one room (about 10 minutes), a few rooms, or bigger. Recommend one room for a first adventure.
 - Difficulty and tone: cosy, funny, tense, spooky.
 - The hero: who they are and how they talk (lines are first person, short and a little wry).
-- Art: can I make images in Gemini (free) or another image tool? If not, we build with labelled placeholder boxes first: the game is fully playable without art.
+- Spelling: British or American (it goes in --locale).
+- Art: can I make images in Gemini (free) or another image tool? A one-room game needs about 20 to 25 pictures from me. If not, we build with labelled placeholder boxes first: the game is fully playable without art.
 - Voices and sound: do I have ElevenLabs? (a) connected to you as a connector/MCP: you generate the lines yourself, one take each, after showing me the credit estimate and a short voice test; (b) an API key: put it in an environment variable, never in chat or in a file you commit; (c) neither: you give me a numbered script of lines and I record or generate them myself; (d) no voices: text only. Room sound can be synthesised by a script, no account needed.
 Then write back a one-paragraph plan (story, rooms, the puzzle chain, how it ends) and wait for my OK.
 
 BUILD
-3. Scaffold it, don't hand-write it: node tools/new-scenario.mjs <id> --title "<title>" --template showcase --audience <young|all> --prompt "<my one-line idea>" --hero "<the hero>" --pronouns <he|she|they>, then pip install -r scenarios/<id>/requirements.txt (and ffmpeg). It writes scripts/build_scenario.py (the source of truth: edit it, never scenario.json), make.py, a runbook, a route and stand-in art and sound that already walk, talk and win. Write the puzzle chain as a list in design.md first, then into build_scenario.py; every item and clue must be reachable, nothing consumed that is still needed.
+3. Scaffold it, don't hand-write it: node tools/new-scenario.mjs <id> --title "<title>" --template showcase --audience <young|all> --prompt "<my one-line idea>" --hero "<the hero>" --pronouns <he|she|they> --locale <en-US|en-GB>, then pip install -r scenarios/<id>/requirements.txt (and ffmpeg). It writes scripts/build_scenario.py (the source of truth: edit it, never scenario.json), make.py, a runbook, a route and stand-in art and sound that already walk, talk and win. Write the puzzle chain as a list in design.md first, then into build_scenario.py; every item and clue must be reachable, nothing consumed that is still needed.
 4. Make it playable with the stand-ins, then run, and fix until all three are clean:
-   python3 scenarios/<id>/scripts/make.py check   (the validator with the showcase bar: fix every FAIL row)
+   python3 scenarios/<id>/scripts/make.py check showcase   (the validator, then the showcase bar and its checklist: fix every FAIL row; only the cover video waits for the end)
    node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win
    node tools/playthrough/route-check.mjs <id>
    Tell me in plain words what the checks proved. Then ask me to play it and tell you what felt off.
@@ -144,7 +147,7 @@ VOICES AND SOUND
 7. Mark which lines matter most (the clues, the solutions, the ending). Follow the option I chose: generate with my connector (test 1-2 lines first, show the cost, one take per line), or hand me a numbered script with file names (audio/voice/<object>_<n>.mp3) and tell me where to drop the files. Master and wire every clip, then let me listen in the game.
 
 FINISH
-8. Re-run make.py check --strict and make.py prove, then node tools/playthrough/play.cjs <id> <out> (it must win) and tour.cjs, and look at every screenshot yourself. Then run the guide's seven-persona review panel ("The Review Panel") for three rounds, fixing between rounds, and report 🟢/🔴 with each persona's score before you hand it to me. Give me a short walkthrough and tell me what to try next. Keep going until I say it's done.`;
+8. Re-run python3 scenarios/<id>/scripts/make.py check showcase prove --strict, then node tools/playthrough/play.cjs <id> <out> (it must win) and tour.cjs, and look at every screenshot yourself. Film the card's hover loop with node tools/cover-video.mjs scenarios/<id> (dev server running). To share it, node tools/pack-scenario.mjs scenarios/<id> makes one .zip anyone can open with Play your own file. Then run the guide's seven-persona review panel ("The Review Panel") for three rounds, fixing between rounds, and report 🟢/🔴 with each persona's score before you hand it to me. Give me a short walkthrough and tell me what to try next. Keep going until I say it's done.`;
 const HAND_TOOLS = [
   'A visual editor: drag hotspots, draw floors, preview sprites',
   'A validator that catches broken references and missing files',
@@ -183,6 +186,12 @@ const HUMAN_GUIDES = [
   { title: 'Scenario reference', text: 'Every field of scenario.json.', path: 'docs/SCENARIO_SCHEMA.md', doc: 'schema' },
   { title: 'Art guide', text: 'Painted rooms, pixel-art sprites, prompts that work.', path: 'docs/ART_GUIDE.md', doc: 'art' },
   { title: 'Placing hotspots', text: 'From painting pixels to clickable boxes.', path: 'docs/HOTSPOT_POSITIONING_GUIDE.md', doc: 'hotspots' },
+];
+const CLI_TOOLS = [
+  { id: 'new', title: 'Start a scenario', text: 'A winnable one room to build on.', cmd: 'node tools/new-scenario.mjs <id>', path: 'tools/new-scenario.mjs' },
+  { id: 'preview', title: 'Hotspot preview', text: 'Draws every hotspot, sprite and floor on your painting.', cmd: 'node tools/preview-hotspots.mjs <scenario.json> <view>', path: 'tools/preview-hotspots.mjs' },
+  { id: 'graph', title: 'Puzzle graph', text: 'Your puzzle chain as a chart.', cmd: 'node tools/puzzle-graph.mjs <scenario.json>', path: 'tools/puzzle-graph.mjs' },
+  { id: 'pack', title: 'Pack to share', text: 'One .zip anyone can play.', cmd: 'node tools/pack-scenario.mjs scenarios/<id>', path: 'tools/pack-scenario.mjs' },
 ];
 const AI_GUIDES = [
   { title: 'Scenario-builder skill', text: 'Hand it to an AI agent with a theme ("a haunted lighthouse in 1890s Maine") and it writes the whole package: story, rooms, puzzles, JSON, art and audio prompts.', path: '.claude/skills/scenario-builder/SKILL.md', doc: 'agent' },
@@ -739,17 +748,24 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
 
   // finished adventures before ones still being built (round 7: a stranger's first card, and the Play button that takes
   // the focus, was the unfinished flagship); the first finished Showcase adventure leads, else the first finished one
-  const finished = metas.filter((m) => !underConstruction(m));
-  const featured = finished.find((m) => m.showcase) ?? finished[0] ?? metas[0];
-  const others = [...finished, ...metas.filter((m) => underConstruction(m))].filter((m) => m !== featured);
+  // finished Showcase adventures, other finished ones, Showcase adventures still being built, then the rest (round 8: a
+  // builder's fresh stub went in front of the flagship)
+  const rank = (m: ScenarioMeta) => (underConstruction(m) ? 2 : 0) + (m.showcase ? 0 : 1);
+  const sorted = metas.map((m, k) => ({ m, k })).sort((a, b) => rank(a.m) - rank(b.m) || a.k - b.k).map((x) => x.m);
+  const finished = sorted.filter((m) => !underConstruction(m));
+  const featured = finished.find((m) => m.showcase) ?? finished[0] ?? sorted[0];
+  const others = sorted.filter((m) => m !== featured);
   // every adventure as an equal card, the featured one first (a Showcase adventure only gets a badge)
   const ordered = featured ? [featured, ...others] : metas;
   // the ★ Showcase badge only means something beside adventures that aren't (a package, later the Workshop); round 7
   const badges = metas.some((m) => !m.showcase);
   // which to start with, from the cards' own data: the first two finished adventures (their play times are on the chips)
   const starters = ordered.filter((m) => !underConstruction(m) && !m.loading && !m.error).slice(0, 2);
+  // say why each: its play time from the card's own data (round 8: "Start with A or B" offered a ten-minute kids'
+  // game and a long prison break as if they were the same), and only on the door, not again over the grid
+  const why = (m: ScenarioMeta) => (m.playTime ? `${m.title} takes ${m.playTime}` : m.title);
   const startHint = starters.length
-    ? `New here? Start with ${starters.map((m) => m.title).join(' or ')}.`
+    ? `New here? ${starters.map(why).join('; ')}.`
     : 'Pick one and play.';
   // the Build page's example of a real game made from one sentence: the first adventure that shows its prompt
   const fromPrompt = ordered.find((m) => m.madePrompt && m.cover && !m.loading && !m.error);
@@ -1021,7 +1037,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <div style={styles.frameHead}>
               <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
               <div style={styles.frameTitle}>Play an adventure</div>
-              <div style={styles.frameLead}>Every adventure made with Adventure Engine. {startHint} Or load an adventure file someone sent you.</div>
+              <div style={styles.frameLead}>Every adventure made with Adventure Engine, or load an adventure file someone sent you.</div>
             </div>
             {/* phones lay the cards out readable and scroll; a desktop window still fits it all on one screen */}
             {/* the cards fill the page: laid out at a width, then scaled (up on a big screen, down on a small one) until
@@ -1108,6 +1124,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                       </div>
                     </div>
                     <div style={styles.stepText}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then takes you through the pictures and the voices one at a time.</div>
+                    <div data-build-bring style={styles.stepText}><b style={{ color: '#f0e2b8', fontWeight: 'normal' }}>What you bring:</b> the taste, and the pictures (about 20 to 25 for one room; Gemini is enough). For voices, an ElevenLabs account. Until then it plays on drawn stand-ins and text.</div>
                     <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
                   </div>
                   <div data-route="hand" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
@@ -1151,7 +1168,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 </div>
               )}
               {buildTab === 'guides' && (
-                <div data-build-guides style={buildCols}>
+                <div data-build-guides style={{ ...buildCols, alignItems: 'start' }}>
+                  {/* the guides stacked in the first column, the tools in the other two (round 8: one long column beside two short) */}
+                  <div style={{ display: 'grid', gap: '16px', alignContent: 'start' }}>
                   <div data-guides="human" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Guides for people</div>
                     {HUMAN_GUIDES.map((g) => (
@@ -1170,6 +1189,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                       </div>
                     ))}
                   </div>
+                  </div>
                   <div style={{ ...styles.panel, ...accentPanel(ACCENT.green) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.green) }}>❀ Tools</div>
                     {/* each tool says what it does, like the guides beside it (round 15: a column of bare links read unfinished) */}
@@ -1185,6 +1205,16 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                       <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub ↗</a>
                       <div style={styles.stepText}>The engine, the tools and all three showcase adventures with their build scripts. Free.</div>
                     </div>
+                  </div>
+                  <div data-tools-cli style={{ ...styles.panel, ...accentPanel(ACCENT.gold) }}>
+                    <div style={{ ...styles.panelHead, ...accentHead(ACCENT.gold) }}>✧ On the command line</div>
+                    {/* the command-line tools a builder reaches for most (round 8: the tab read empty beside the guides) */}
+                    {CLI_TOOLS.map((t) => (
+                      <div key={t.cmd} data-tool={t.id} style={styles.guide}>
+                        <a data-doc-link style={styles.docLink} href={GH(t.path)} target="_blank" rel="noopener">{t.title} ↗</a>
+                        <div style={styles.stepText}>{t.text} <code style={{ display: 'block', marginTop: '3px', fontFamily: MONO, fontSize: '12px', color: '#cdbf9c' }}>{t.cmd}</code></div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -1205,7 +1235,7 @@ function MenuCredits({ onClose }: { onClose: () => void }) {
     ['Adventure Engine', 'A free, open-source engine for point-and-click adventures in the Sierra manner, built by AI agents with a person directing them.'],
     ['The gallery painting', 'Made by the project\'s maker in Gemini, then edited to hang our three games on its walls.'],
     ['Title theme', '"Invitation to Adventure", by the project\'s maker.'],
-    ['Menu sounds', 'Made in code (tools/make-menu-sfx.py): no recordings.'],
+    ['Menu sounds', 'Made in code: no recordings.'],
     ['Built with', 'React, Vite, TypeScript, fflate and marked.'],
     ['The adventures', 'Each one\'s pictures, voices and music are credited under About on its card.'],
   ];
@@ -1249,13 +1279,16 @@ const ID_RULE = /^[a-z0-9][a-z0-9-]{1,47}$/;
  * (client/vite.config.ts), which runs tools/new-scenario.mjs: a one-room adventure that already validates and can be
  * won, in scenarios/<id>/ with its manifest entry. It answers with the Play and Editor links shown here.
  */
+const dir = (m: { folder: string }) => m.folder.replace(/\/$/, '');
 function NewAdventure() {
   const [title, setTitle] = useState('');
   const [id, setId] = useState('');
   const [idTouched, setIdTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [made, setMade] = useState<{ id: string; play: string; editor: string; folder: string } | null>(null);
+  // plain: the JSON alone, to edit by hand; showcase: the generator, make.py and stand-ins the agent prompt scaffolds
+  const [template, setTemplate] = useState<'plain' | 'showcase'>('plain');
+  const [made, setMade] = useState<{ id: string; play: string; editor: string; folder: string; template?: string } | null>(null);
   const shownId = idTouched ? id : slugify(title);
   const idOk = ID_RULE.test(shownId);
   const create = async (e: React.FormEvent) => {
@@ -1266,7 +1299,7 @@ function NewAdventure() {
     if (!idOk) { setError('The id is 2-48 of a-z, 0-9 and hyphens, starting with a letter or digit.'); return; }
     setBusy(true);
     try {
-      const r = await fetch('/__editor/new-scenario', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: shownId, title: title.trim() }) });
+      const r = await fetch('/__editor/new-scenario', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: shownId, title: title.trim(), template }) });
       const body = await r.json().catch(() => ({}));
       if (r.ok) { setMade(body); setTitle(''); setId(''); setIdTouched(false); }
       else if (r.status === 409) setError(`There is already an adventure called "${shownId}" (scenarios/${shownId}/). Pick another id.`);
@@ -1292,6 +1325,12 @@ function NewAdventure() {
             placeholder="the-lighthouse" disabled={busy} aria-invalid={!!shownId && !idOk} spellCheck={false}
             onChange={(e) => { setIdTouched(true); setId(e.target.value.toLowerCase()); }} />
         </label>
+        <label style={{ ...newStyles.label, flex: '0 1 auto' }}>Start from
+          <select data-new-template style={newStyles.input} value={template} disabled={busy} onChange={(e) => setTemplate(e.target.value as 'plain' | 'showcase')}>
+            <option value="plain">A JSON file to edit</option>
+            <option value="showcase">A generator (the agent's way)</option>
+          </select>
+        </label>
         <button data-new-create type="submit" style={{ ...newStyles.create, ...(busy ? { opacity: 0.6, cursor: 'wait' } : null) }} disabled={busy}>{busy ? 'Creating…' : 'Create'}</button>
       </div>
       <div aria-live="polite">
@@ -1305,9 +1344,15 @@ function NewAdventure() {
             </span>
             {/* what to do next, so the builder isn't left with a blank room (round 7) */}
             <ol data-new-next style={{ margin: '2px 0 0', paddingLeft: '20px', display: 'grid', gap: '2px' }}>
-              <li>Change the door's lines in <code style={{ fontFamily: MONO }}>{made.folder.replace(/\/$/, '')}/scenario.json</code> (the builder's guide's Quick Start walks through it).</li>
-              <li>Drop a 16:9 painting in <code style={{ fontFamily: MONO }}>{made.folder.replace(/\/$/, '')}/backgrounds/</code>, set the room's background_file to it, and line up the hotspots in the editor.</li>
-              <li>Check it: <code style={{ fontFamily: MONO }}>node tools/validate-scenario.mjs {made.folder.replace(/\/$/, '')}/scenario.json</code></li>
+              {made.template === 'showcase' ? (<>
+                <li>Edit <code style={{ fontFamily: MONO }}>{dir(made)}/scripts/build_scenario.py</code>: it writes scenario.json, so never edit the JSON itself.</li>
+                <li>Rebuild and check: <code style={{ fontFamily: MONO }}>python3 {dir(made)}/scripts/make.py all</code> (its RUNBOOK.md lists the pictures to make).</li>
+                <li>Share it: <code style={{ fontFamily: MONO }}>node tools/pack-scenario.mjs {dir(made)}</code></li>
+              </>) : (<>
+                <li>Change the door's lines in <code style={{ fontFamily: MONO }}>{dir(made)}/scenario.json</code> (the builder's guide's Quick Start walks through it).</li>
+                <li>Drop a 16:9 painting in <code style={{ fontFamily: MONO }}>{dir(made)}/backgrounds/</code>, set the room's background_file to it, and line up the hotspots in the editor.</li>
+                <li>Check it: <code style={{ fontFamily: MONO }}>node tools/validate-scenario.mjs {dir(made)}/scenario.json</code>, then share it: <code style={{ fontFamily: MONO }}>node tools/pack-scenario.mjs {dir(made)}</code></li>
+              </>)}
             </ol>
           </div>
         )}

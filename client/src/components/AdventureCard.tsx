@@ -82,11 +82,13 @@ export function firstSentence(note: string): string {
 /** Hazard tape: amber and near-black stripes. */
 const HAZARD = 'repeating-linear-gradient(135deg, #e8b53a 0 9px, #1a1408 9px 18px)';
 
-/** The striped ribbon across the cover's top-right corner. */
-function ConstructionRibbon() {
+/** One small badge on the cover's bottom edge: "Under construction" and what is playable so far (round 8: a striped
+ *  tape across a third of the painting was the loudest thing on the grid, and said it twice with the caption). */
+function ConstructionBadge({ a }: { a: AdventureInfo }) {
   return (
-    <div data-card-construction aria-label="Under construction" style={s.ribbonWrap}>
-      <div style={s.ribbon}><span style={s.ribbonText}>Under construction</span></div>
+    <div data-card-construction aria-label={`Under construction: ${statusNote(a)}`} style={s.coverNote} title={statusNote(a)}>
+      <span style={s.coverNoteTag}>Under construction</span>
+      <span data-card-status-note style={s.coverNoteText}>{firstSentence(statusNote(a))}</span>
     </div>
   );
 }
@@ -308,8 +310,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
         <div style={s.coverShade} />
         <div data-card-sheen aria-hidden="true" />
         <div style={s.coverTop}><Badge showcase={a.showcase && badge} /></div>
-        {building && <ConstructionRibbon />}
-        {building && <div data-card-status-note style={s.coverNote} title={statusNote(a)}>{firstSentence(statusNote(a))}</div>}
+        {building && <ConstructionBadge a={a} />}
       </div>
 
       <div style={s.body}>
@@ -538,22 +539,16 @@ const s: Record<string, CSSProperties> = {
   promptText: { fontSize: '13px', color: '#f0e2bc', fontStyle: 'italic', lineHeight: 1.4 },
   tryBtn: { fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', padding: '6px 11px', background: 'transparent', color: '#cdb4ff', border: '1px solid rgba(180,140,255,0.6)', borderRadius: '4px', cursor: 'pointer' },
   credits: { fontFamily: MONO, fontSize: '10px', color: '#8f8064', lineHeight: 1.5 },
-  // the under-construction ribbon: a striped band across the cover's top-right corner, clipped by the cover
-  // the band's centre sits 58px in from the corner along the diagonal, so the whole label shows inside the clip
-  ribbonWrap: { position: 'absolute', top: 0, right: 0, width: '170px', height: '170px', overflow: 'hidden', pointerEvents: 'none' },
-  ribbon: {
-    position: 'absolute', top: '47px', left: '-8px', width: '240px', transform: 'rotate(45deg)', textAlign: 'center',
-    background: HAZARD, padding: '4px 0', boxShadow: '0 3px 10px rgba(0,0,0,0.55)', borderTop: '1px solid rgba(255,230,160,0.6)', borderBottom: '1px solid rgba(0,0,0,0.6)',
-  },
-  ribbonText: {
-    display: 'inline-block', fontFamily: MONO, fontSize: '9px', fontWeight: 'bold', letterSpacing: '1.2px', textTransform: 'uppercase', color: '#f6dc8a',
-    background: 'rgba(14,11,5,0.92)', padding: '2px 8px', borderRadius: '2px',
-  },
   coverNote: {
-    position: 'absolute', left: '12px', right: '12px', bottom: '9px', fontSize: '12.5px', color: '#f6e2a8', fontStyle: 'italic', lineHeight: 1.3,
-    textShadow: '0 1px 3px #000, 0 0 8px rgba(0,0,0,0.9)', paddingLeft: '9px', borderLeft: '3px solid #e8b53a',
-    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+    position: 'absolute', left: '10px', bottom: '9px', maxWidth: 'calc(100% - 20px)', display: 'flex', alignItems: 'center', gap: '7px',
+    background: 'rgba(14,11,5,0.82)', border: '1px solid rgba(232,181,58,0.55)', borderRadius: '4px', padding: '3px 8px 3px 3px',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.5)', overflow: 'hidden',
   },
+  coverNoteTag: {
+    fontFamily: MONO, fontSize: '9px', letterSpacing: '1.2px', textTransform: 'uppercase', color: '#1a1408', background: '#e8b53a',
+    borderRadius: '2px', padding: '2px 6px', whiteSpace: 'nowrap', flexShrink: 0,
+  },
+  coverNoteText: { fontSize: '12px', color: '#f6e2a8', fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
   panelConstruction: { borderRadius: '6px', overflow: 'hidden', border: '1px solid rgba(232,181,58,0.55)', background: 'rgba(232,181,58,0.08)', flexShrink: 0 },
   panelTape: { height: '6px', background: HAZARD },
   chipTag: {
