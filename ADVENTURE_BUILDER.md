@@ -1476,7 +1476,7 @@ Settings for the subtitles, all in `setting`:
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
 | `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never |
 | `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Blackmarsh's cell door) |
-| `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `false` turns it off |
+| `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `{text, voice}` says it out loud too, `false` turns it off |
 | `item_tab_pulse` | on | The Items tab glows on the first pickup; `"every"` pulses it with each new item's icon |
 
 **Your hero's catch-all lines.** When the player clicks something you wrote nothing for, the engine answers with a generic line ("You grasp at nothing."). Give your hero their own with `setting.fallbacks`: lists of lines per verb (`look`, `move`, `hand`, `talk`, `use_item`; `{object}` is the thing's name and `{item}` the held item's), plus `empty` (a click on nothing), `self` (a click on the hero) and `combine` (two items that don't go together, `{a}` and `{b}`). One line is picked at random.

@@ -1000,8 +1000,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const playSound = useCallback(
-    (file: string) => {
-      if (muted) return;
+    (file: string): HTMLAudioElement | undefined => {
+      if (muted) return undefined;
       const lineStyle = engineRef.current.getLineStyle(file);
       const isVoice = file.includes('voice/') || !!lineStyle;
       const audio = new Audio(resolveAsset(scenarioId, file));
@@ -1028,6 +1028,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
       }
       // A voice the browser refuses to play (autoplay blocked: no click yet) never ends, so it must not hold input.
       audio.play().catch(() => { if (isVoice && voiceRef.current === audio) { if (isLockVoice(file)) releaseLock(0); engineRef.current.voiceEnded(file); } });
+      return audio;
     },
     [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice, isLockVoice, releaseLock, bump],
   );
@@ -2130,6 +2131,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of
   // it; none found: setting.bonus_none, or no line (scoreLines.ts)
   const bonusText = (): string | null => bonusLine(scenario.setting, engine.getBonus());
+  // item_tip `{text, voice}`: said out loud as it shows (once)
+  const itemTipVoice = typeof scenario.setting.item_tip === 'object' && scenario.setting.item_tip ? scenario.setting.item_tip.voice : undefined;
+  useEffect(() => {
+    if (itemTip === 'shown' && itemTipVoice) playSound(itemTipVoice);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemTip]);
   useEffect(() => {
     if (itemTip !== 'shown') return;
     const t = window.setTimeout(() => setItemTip('done'), 9000);
@@ -2620,6 +2627,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
         {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !engine.isGameOver() && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
             {typeof scenario.setting.item_tip === 'string' ? scenario.setting.item_tip
+              : typeof scenario.setting.item_tip === 'object' && scenario.setting.item_tip ? scenario.setting.item_tip.text
               : scenario.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
               : 'Click an item to use it on something, or on another item to combine. Right-click it to look.'}
           </div>

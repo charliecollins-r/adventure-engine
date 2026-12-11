@@ -215,8 +215,9 @@ export interface Setting {
    *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
-   *  a string is the scenario's own wording (in its hero's voice). It never shows over a puzzle widget. */
-  item_tip?: boolean | string;
+   *  a string is the scenario's own wording (in its hero's voice); `{text, voice}` also says it out loud (a clip in
+   *  the hero's voice). It never shows over a puzzle widget. */
+  item_tip?: boolean | string | { text: string; voice?: string };
   /** Full screen: the first time the player gets an item, the Items tab on the right edge glows and pulses for about
    *  3 s, so they see where their items went. Default true; false turns it off; "every" pulses it for every new item
    *  and shows that item's icon on the tab for about 1.5 s. */
