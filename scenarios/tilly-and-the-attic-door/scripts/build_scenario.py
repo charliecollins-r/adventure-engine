@@ -35,6 +35,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../../../tools"))
 from advkit.scenario import (  # noqa: E402
+    after_line,
     M, SF, SS, ADD, REM, SHOW, HIDE, VIEW, DELAY, IF, WIN, SOUND, SCORE, ANIM, SEQ, BEAT, TRAVERSE, play_pose,
     F, NF, ST, HAS, NHAS, INV, ANY, ALL, I, U, obj, prop, item, combo, H, sprite, light, write_json,
     LINE, THEN as _THEN, pocket, check_score, check_views, voiced, password_from_route,
@@ -77,11 +78,8 @@ def THEN(line, *effects, gap=0.4):
     return _THEN(line, *effects, voices=VOICES, gap=gap)
 
 def AFTER(line, *effects, gap=0.4):
-    """A SEQ beat that comes once `line` (the beat before's line) has been said: after its recording when it has one,
-    else after its reading time (advkit THEN's rule, for a beat in the middle of a SEQ)."""
-    if voiced(line, VOICES):
-        return BEAT(*effects, after_voice=True, wait=gap)
-    return BEAT(*effects, wait=round(voicekit.reading_seconds(line["text"]) + gap, 1))
+    """A SEQ beat that comes once `line` (the beat before's line) has been said (advkit after_line, with her voices)."""
+    return after_line(line, *effects, voices=VOICES, gap=gap)
 
 def GRANDPA(text):
     """Grandpa, calling up the stairs from the kitchen (round 12): his own words as his own line, named on the
@@ -96,7 +94,9 @@ GIGGLES = ["ride", "chair", "raisin", "pet", "soldiers", "biscuit_drawing"]
 def GIGGLE(name):
     """The first time a giggle is found: a bonus point, one more on the win card's giggle line."""
     assert name in GIGGLES, name
-    return IF([NF(f"giggle_{name}")], [SF(f"giggle_{name}"), SCORE(f"giggle_{name}", 1, bonus=True)])
+    # round 17: a little twinkle of its own (audio/sfx/giggle.mp3, make_sfx.py), so a child hears she found one
+    return IF([NF(f"giggle_{name}")], [SF(f"giggle_{name}"), SCORE(f"giggle_{name}", 1, bonus=True),
+                                       SOUND("audio/sfx/giggle.mp3")])
 
 def art(file, w, h, columns=1, fps=0, scale=0.6977, **kw):
     """A pass-through sprite block. 0.6977 is the painting's scale (1376 px wide drawn at 960)."""
@@ -150,9 +150,11 @@ WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT,
                image="closeups/win_cocoa.webp",   # the owner's painting (build_win_cocoa.py)
                voice=V("win_cocoa"), voice_parts=True,
                # one short line after her words, never two: the raisin callback takes the chair's place
-               epilogue=[{"when": [NF("drawing_turned")], "text": NOTE_SAID, "voice": V("win_note")},
-                         {"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"},
-                         {"when": [NF("raisin_eaten")], "text": "Biscuit gets her own chair."}])
+               # round 17: the note last, so the card ends on Grandpa's words; the chair line says "she", as Biscuit
+               # is in the sentence before it
+               epilogue=[{"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"},
+                         {"when": [NF("raisin_eaten")], "text": "She gets her own chair, right next to mine."},
+                         {"when": [NF("drawing_turned")], "text": NOTE_SAID, "voice": V("win_note")}])
 WALK_OUT = [
     # her feet pass the rim's bottom (y 462) onto the old stairs: the rim is drawn in front of her from then on
     TRAVERSE([(400, 532), (398, 500), (394, 474), (392, 446)], 1.8, "walk_away",
@@ -283,7 +285,9 @@ floor_crack = obj(
           [NF("raisin_eaten")]),
         # the gag plays in full once; after that a quick no-thank-you
         I("hand", SAY("No more raisins for me. Yuck!")),
-        I("talk", SAY("\"Hello down there!\" ...Hello down there, says the echo.", "floor_crack_3")),
+        # round 17: the gap answers as her shout ends (crack_echo: the tail of her own shout, dulled, make_sfx.py)
+        I("talk", SEQ(BEAT(SAY("\"Hello down there!\" ...Hello down there, says the echo.", "floor_crack_3")),
+                      BEAT(SOUND("audio/sfx/crack_echo.mp3"), at_voice=MARK("floor_crack_3", "echo")))),
         # fishing: she kneels (tilly_fish, 21 steps at 3 fps); the key comes up at the CLINK in her line (a mark in
         # the recording, audio/voice/marks.json): the glint goes out and the clink sounds right then. Round 13: the key
         # reaches her Items only when the pose ends and she has it in her hand (the pose's then), not before the CLINK.
@@ -325,7 +329,9 @@ toy_chest = obj(
                     SOUND("audio/sfx/chest_rattle.mp3"), play_pose("tilly_tug", 6.2)],
            [ST("toy_chest", "locked")]),
         I("hand", VIEW("chest_closeup")),
-        I("talk", SAY("\"Open sesame!\" Hmm. That only works in stories.")),
+        # round 17 (Veteran): "Open sesame!" only while it's locked; open, she thanks Grandpa (her drawing_thanks take)
+        I("talk", SAY("\"Open sesame!\" Hmm. That only works in stories."), [ST("toy_chest", "locked")]),
+        I("talk", SAY("\"Thank you, Grandpa!\"")),
         # the key: the lid pops open in a puff of light (chest_lift, 3 frames), then the open chest stays; it
         # glimmers until the drawing is seen
         # once her line is said, the close-up (it follows her: the close-up is where the drawing is)
@@ -544,7 +550,10 @@ teddy_bear = obj(
         I("look", SAY("Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.", "teddy_look")),
         I("hand", [SAY("I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.", "teddy_hug"),
                     DELAY(0.3, [SOUND("audio/sfx/squeak.mp3")])]),
-        I("talk", SAY("He whispered something! ...No, that was Biscuit snoring.", "teddy_whisper"), [F("teddy_said_night")]),
+        # round 17: she hears it first (Biscuit's snore, make_sfx.py), then says what it was
+        I("talk", SEQ(BEAT(SOUND("audio/sfx/cat_snore.mp3")),
+                      BEAT(SAY("He whispered something! ...No, that was Biscuit snoring.", "teddy_whisper"), wait=1.2)),
+          [F("teddy_said_night")]),
         I("talk", [SAY("\"Night night, Mr. Buttons.\"", "teddy_bear_1"), SF("teddy_said_night")]),
         U("grandpas_drawing", SAY("Look, Mr. Buttons, Grandpa's balloons! His button eye looks very impressed.")),
     ])
@@ -744,6 +753,16 @@ attic = {
     "background_file": "backgrounds/attic.webp",
     # lantern, lamp, the rainy window, and the key's glint in the crack (which goes out once she has the key)
     "ambient_lighting": {"flicker": True, "lights": [LANTERN, LAMP, WINDOW, KEY_GLINT]},
+    # round 17 (Art and Sound): a few dust motes in the lantern's warm glow and the rainy window's cool light, slow
+    # and faint (restraint: a handful, never a screensaver)
+    "particles": [
+        {"kind": "drift", "region": {"x": 330, "y": 60, "width": 240, "height": 230}, "count": 7, "angle": -80,
+         "spread": 40, "speed": 5, "sway": 6, "period": [8, 14], "size": [1.2, 2.2], "color": [255, 214, 150],
+         "opacity": 0.3},
+        {"kind": "drift", "region": {"x": 770, "y": 90, "width": 160, "height": 200}, "count": 4, "angle": 100,
+         "spread": 30, "speed": 4, "sway": 4, "period": [9, 15], "size": [1, 1.8], "color": [200, 215, 255],
+         "opacity": 0.22},
+    ],
     "character": {"x": 488, "y": 640, "facing": "down", "sprite_set": "idle"},
     # open floor only (rule 16): traced 14 units inside the floor mask build_floor.py flood-fills from the painting
     # (the crack, the chest, Pepper, the armchair and the pouf cut out); she shrinks toward the door (depth)
@@ -873,7 +892,8 @@ setting = {
         "talk": ["\"Hello, {object}!\" It doesn't say anything back.", "I tell the {object} a secret. It keeps it.",
                  "The {object} is a very good listener. A very quiet one."],
         # round 12: "I can't go in there" read oddly on the cat
-        "move": ["I can't walk through the {object}, silly! The way out is the round door.",
+        # round 17: no {object} here (names read oddly mid-sentence); the way out is always the round door
+        "move": ["I can't walk through that, silly! The way out is the round door.",
                  "That's not a door. The door is the round one!"],
         "use_item": ["Hmm. My {item} doesn't do anything there.", "I try my {item}. Nope! That's not what it's for.",
                      "My {item} and that? They don't go together."],
@@ -1029,6 +1049,8 @@ scenario = {
 
 # ── checks, then write ───────────────────────────────────────────────────────────────────────────────────────────
 # the passwords' states, from the finished game (its own passwords aren't read): each route replayed in the engine
+# round 17 (Veteran, Casual): a ten-minute kids' game keeps its codes out of play: no banner, the journal and ☰ → Codes
+setting["passwords_banner"] = False
 setting["passwords"] = [password_from_route(scenario, route, pid, title, code, reveal_when=reveal)
                         for pid, title, code, route, reveal in PASSWORDS]
 check_score(scenario)      # max_score is exactly the points on offer
