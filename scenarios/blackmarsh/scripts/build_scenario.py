@@ -2541,7 +2541,11 @@ def _find_deaths(node):
         for _v in node:
             _find_deaths(_v)
 _find_deaths(scenario)
-_counted = {"VOICED": f"{len(_voiced):,}", "VOICED_LABEL": f"different lines voiced ({_voiced_all:,} counting repeats)", "DEATHS": str(len(_deaths)), "MAX_SCORE": str(scenario["setting"]["max_score"])}
+# the headline is `voice.py --report`'s own game-wide count (coverage_total: each line once, though cell and
+# cell_night share objects), so a reader who runs the report lands on the card's numbers exactly
+_cov_voiced, _cov_total = voicekit.coverage_total(scenario)
+_all_lines = sum(1 for _t, _k, _n in voicekit._lines(scenario, []))
+_counted = {"VOICED": f"{_cov_voiced:,}", "VOICED_LABEL": f"of {_cov_total:,} different lines voiced ({_voiced_all:,} of {_all_lines:,} counting repeats)", "DEATHS": str(len(_deaths)), "MAX_SCORE": str(scenario["setting"]["max_score"])}
 for _st in scenario["metadata"]["made_stats"]:
     _st["n"], _st["label"] = _counted.get(_st["n"], _st["n"]), _counted.get(_st["label"], _st["label"])
 write_json(scenario, OUT)
