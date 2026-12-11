@@ -139,7 +139,7 @@ async function desktop(browser) {
   check(cards.length >= 3, `the adventure grid shows every adventure (${cards.length})`);
   check((await clippedTitles(page, '[data-adventure-card] h2')).length === 0, 'no card title is cut off', (await clippedTitles(page, '[data-adventure-card] h2')).join(', '));
   const workshop = await page.$$eval('body *', (els) => els.filter((e) => e.children.length === 0 && /Steam Workshop/.test(e.textContent || '')).length);
-  check(workshop <= 2, 'Steam Workshop is mentioned once (its card)', `${workshop} mentions`);
+  check(workshop === 0, 'no Steam Workshop "coming soon" on the Play page (round 7)', `${workshop} mentions`);
   // every card's tag row: the chips that fit, then a visible "+N" for the rest (round 2: the count was clipped away)
   const tagRows = await page.$$eval('[data-card-tags]', (rows) => rows.map((r) => {
     const box = r.getBoundingClientRect(), more = r.querySelector('[data-card-tags-more]');
@@ -149,8 +149,14 @@ async function desktop(browser) {
     return { shown, total: r.querySelector('[data-tag-ruler]')?.children.length ?? chips.length, more: more ? Number(more.textContent.replace('+', '')) : 0, moreIn: !m || (m.right <= box.right + 1 && m.width > 0) };
   }));
   check(tagRows.every((t) => t.shown + t.more === t.total && t.moreIn), 'every tag row adds up: chips shown + "+N" = all tags, "+N" in sight', JSON.stringify(tagRows));
-  const maker = await page.$$eval('[data-card-maker]', (els) => [...new Set(els.map((e) => e.textContent))]);
-  check(maker.length === 1, 'every card says the same maker line', maker.join(' | '));
+  // each card's maker line is its own metadata.made_by (the three showcases share the owner's words)
+  const makers = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => [c.getAttribute('data-showcase-card') !== null, c.querySelector('[data-card-maker]')?.textContent ?? '']));
+  const maker = [...new Set(makers.filter(([sc]) => sc).map(([, t]) => t))];
+  check(maker.length === 1 && /^Made by /.test(maker[0]), 'the Showcase cards say their maker line (metadata.made_by)', maker.join(' | '));
+  const order = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => c.hasAttribute('data-under-construction')));
+  check(order.indexOf(true) === -1 || order.slice(order.indexOf(true)).every(Boolean), 'finished adventures come before ones still being built (round 7)', JSON.stringify(order));
+  const status = await page.$$eval('[data-card-status-note]', (els) => els.map((e) => ({ t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })));
+  check(status.every((x) => !x.cut), "an under-construction card's cover note is whole (its first sentence)", JSON.stringify(status));
   // the About panel hides the card under it (round 2: the card ghosted through)
   await page.click('[data-adventure-card] [data-made-toggle]');
   await page.waitForTimeout(400);
@@ -173,7 +179,6 @@ async function desktop(browser) {
   check(/role=tab/.test(a.attrs) && /aria-selected=true/.test(a.attrs), 'the open Build tab has focus', a.attrs);
   check(!!(await page.$('[data-build-tab="ways"] [data-start-here]')), 'START HERE is on the tab that opens first');
   const nums = await page.$$eval('[data-build-numbers] > div', (els) => els.map((e) => e.textContent));
-  const doorNums = await page.$$eval('[data-door-numbers] > div', (els) => els.map((e) => e.textContent));
   for (const tab of ['ways', 'make', 'guides']) {
     await page.click(`[data-build-tab="${tab}"]`);
     await page.waitForTimeout(600);
@@ -183,7 +188,7 @@ async function desktop(browser) {
       const heads = await page.$$eval('[data-build-matrix] *', (els) => els.filter((e) => /working (effects|conditions)/.test(e.textContent || '') && e.children.length <= 3).map((e) => e.textContent));
       const eff = nums.find((n) => /effects/.test(n))?.match(/\d+/)?.[0], cond = nums.find((n) => /conditions/.test(n))?.match(/\d+/)?.[0];
       check(heads.some((h) => h.includes(`${eff} working effects`)) && heads.some((h) => h.includes(`${cond} working conditions`)), `the capability map says the header's numbers (${eff} effects, ${cond} conditions)`, heads.slice(0, 4).join(' | '));
-      check(doorNums.some((n) => n.startsWith(eff)) && doorNums.some((n) => n.startsWith(cond)), 'the Build door says the same numbers', doorNums.join(' | '));
+      check(!(await page.$('[data-door-numbers]')), 'the counts are on the Build page only, not on the player\'s door (round 7)');
     }
   }
   await page.click('[data-build-tab="ways"]');
@@ -230,6 +235,25 @@ async function desktop(browser) {
   check(/Scenario Builder/i.test(await reader.$eval('[data-docs] h1', (e) => e.textContent)), "the agent guide's Read it here opens it in the reader");
   await reader.close();
   check(!errors.length, 'no console errors (desktop)', errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
+async function footExtras(browser) {
+  const { ctx, page } = await newPage(browser, 1366, 768);
+  await page.goto(`${base}/?menu&framed`); await page.waitForTimeout(1500);
+  const before = await page.$eval('[data-menu-sound]', (e) => e.textContent);
+  await page.click('[data-menu-sound]'); await page.waitForTimeout(200);
+  const after = await page.$eval('[data-menu-sound]', (e) => e.textContent);
+  check(before !== after && /off/i.test(after), '♪ Sound on the menu foot switches the menu sound off', `${before} → ${after}`);
+  const stored = await page.evaluate(() => localStorage.getItem('ae.menu.sound'));
+  check(stored === 'off', 'the sound choice is remembered', String(stored));
+  await page.click('[data-menu-sound]');
+  await page.click('[data-menu-credits]'); await page.waitForTimeout(400);
+  const txt = await page.$eval('[data-menu-credits-panel]', (e) => e.innerText).catch(() => '');
+  check(/title theme/i.test(txt) && /About/.test(txt), 'Credits opens the menu credits (and points to each card\'s About)', txt.slice(0, 80));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  const back = await page.evaluate(() => document.activeElement?.hasAttribute('data-menu-credits'));
+  check(!(await page.$('[data-menu-credits-panel]')) && back, 'Esc closes the credits and focus returns to the Credits button');
   await ctx.close();
 }
 
@@ -370,6 +394,7 @@ async function reader(browser) {
   const browser = await chromium.launch();
   try {
     await desktop(browser);
+    await footExtras(browser);
     for (const w of [390, 360]) await phone(browser, w);
     await reducedMotion(browser);
     await reader(browser);

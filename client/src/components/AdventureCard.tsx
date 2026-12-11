@@ -4,7 +4,7 @@ import { resolveAsset } from '../engine/assetResolver';
 /**
  * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
  * the same card, the same size and the same layout, driven only by its scenario metadata: a cover painting, the title,
- * one maker line (the same for every adventure: MAKER_LINE), a brief description (metadata.tagline), an "at a glance"
+ * one maker line (metadata.made_by, else the author: makerLine), a brief description (metadata.tagline), an "at a glance"
  * row (difficulty, play time, points to earn) and a big Play button. The longer story (description, made_stats, made_note,
  * made_prompt, credits, every tag) opens over the card itself under "About", so cards stay the same height. A Showcase
  * adventure only gets a small badge. metadata.tags show as one line of small chips under the brief (as many as fit,
@@ -20,7 +20,10 @@ export interface AdventureInfo {
   cover?: string;
   /** metadata.cover_video: the cover's live loop (paths in the order to try), played over it on hover or focus */
   coverVideo?: string[];
+  /** metadata.made_by: who made it, in the maker's words ("an AI agent, with some human love") */
   madeBy?: string;
+  /** metadata.author: the maker line when there is no made_by */
+  author?: string;
   madeStats?: { n: string; label: string }[];
   madeStatsTitle?: string;
   madeNote?: string;
@@ -49,10 +52,17 @@ const SERIF = '"Georgia", "Times New Roman", serif';
 const MONO = 'ui-monospace, Menlo, monospace';
 const GOLD = '#f0d27a';
 
-/** Every adventure says the same thing about who made it. */
+/** The showcases' maker line (their metadata.made_by, the owner's words). */
 export const MAKER_LINE = 'Made by an AI agent, with some human love';
-export function makerLine(_a?: AdventureInfo): string {
-  return MAKER_LINE;
+/** Who made it, one line in the same place on every card: metadata.made_by ("Made by …"), else metadata.author
+ *  ("By …"), else nothing claimed. Never the showcases' line on someone else's adventure. */
+export function makerLine(a?: AdventureInfo): string {
+  const by = a?.madeBy?.trim();
+  if (by) return /^made\b/i.test(by) ? by : `Made by ${by}`;
+  const author = a?.author?.trim();
+  // "builder" is new-scenario.mjs's placeholder, not a name
+  if (author && !/^(ai-generated|builder)$/i.test(author)) return `By ${author}`;
+  return 'Made with Adventure Engine';
 }
 
 /** metadata.status: an adventure still being built. */
@@ -62,6 +72,11 @@ export function underConstruction(a?: { status?: string }): boolean {
 export const DEFAULT_STATUS_NOTE = 'Still being built: some of it may be missing or rough.';
 export function statusNote(a: AdventureInfo): string {
   return a.statusNote?.trim() || DEFAULT_STATUS_NOTE;
+}
+
+/** The note's first sentence, for the one line on the cover (the whole note is in About). */
+export function firstSentence(note: string): string {
+  return note.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? note;
 }
 
 /** Hazard tape: amber and near-black stripes. */
@@ -239,8 +254,10 @@ function TagRow({ tags }: { tags?: string[] }) {
   );
 }
 
-export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode }: {
+export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode, badge = true }: {
   a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
+  /** show the ★ Showcase badge (the menu hides it when every adventure listed is a Showcase one: it would say nothing) */
+  badge?: boolean;
   onPlay: () => void; onTry?: () => void;
   /** "Enter a code" (setting.passwords): shown when the adventure has codes */
   onCode?: () => void;
@@ -251,6 +268,18 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
   const closeRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (open) closeRef.current?.focus(); }, [open]);
+  // the About panel scrolls inside the card: fade its bottom edge while more is below, so a cut-off line reads as "scroll"
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const measureMore = () => { const el = panelRef.current; setMore(!!el && el.scrollHeight - el.scrollTop - el.clientHeight > 4); };
+  useEffect(() => {
+    if (!open) return;
+    measureMore();
+    const el = panelRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measureMore); ro.observe(el);
+    return () => ro.disconnect();
+  }, [open]);
   const disabled = !!a.loading || !!a.error || !!busy;
   const rating = a.rating != null ? Math.max(0, Math.min(10, Math.round(a.rating))) : null;
   const img = coverUrl(a);
@@ -274,12 +303,13 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
       <div data-card-cover style={s.cover} onClick={() => { if (!disabled) onPlay(); }}>
         <div data-card-art style={{ ...s.art, backgroundImage: img ? `url("${img}")` : undefined }}>
           <CoverVideo a={a} live={(hover || focused) && !open} />
+          {!img && <NoCover title={a.title} />}
         </div>
         <div style={s.coverShade} />
         <div data-card-sheen aria-hidden="true" />
-        <div style={s.coverTop}><Badge showcase={a.showcase} /></div>
+        <div style={s.coverTop}><Badge showcase={a.showcase && badge} /></div>
         {building && <ConstructionRibbon />}
-        {building && <div data-card-status-note style={s.coverNote}>{statusNote(a)}</div>}
+        {building && <div data-card-status-note style={s.coverNote} title={statusNote(a)}>{firstSentence(statusNote(a))}</div>}
       </div>
 
       <div style={s.body}>
@@ -317,7 +347,8 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
       </div>
 
       {open && (
-        <div data-made-panel role="dialog" aria-label={`About ${a.title}`} style={s.panel}
+        <div data-made-panel ref={panelRef} onScroll={measureMore} data-more={more || undefined} role="dialog" aria-label={`About ${a.title}`}
+          style={s.panel}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ ...s.label, fontSize: '11px', letterSpacing: '3px', color: '#c9b582', flex: 1 }}>{a.title}</div>
@@ -362,6 +393,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode 
             </div>
           )}
           {a.credits && <div data-card-credits style={s.credits}>{a.credits}</div>}
+          {more && <div data-made-more aria-hidden style={s.panelMore} />}
         </div>
       )}
     </article>
@@ -376,8 +408,21 @@ export function chipLine(a: AdventureInfo): string {
   return parts.length ? parts.join(' · ') : makerLine(a);
 }
 
+/** An adventure with no cover yet (no metadata.cover and no painted first room): an empty gilt frame with its title,
+ *  so a fresh adventure's card reads as "picture to come", not as a broken image. */
+function NoCover({ title }: { title: string }) {
+  return (
+    <div data-card-nocover style={s.noCover}>
+      <div style={s.noCoverFrame}>
+        <div style={s.noCoverTitle}>{title}</div>
+        <div style={s.noCoverHint}>cover painting to come</div>
+      </div>
+    </div>
+  );
+}
+
 /** The card in miniature: the same cover, badge and title, with its kind and play time, for a line in a list (the menu's play door). */
-export function AdventureChip({ a }: { a: AdventureInfo }) {
+export function AdventureChip({ a, badge = true }: { a: AdventureInfo; badge?: boolean }) {
   const img = coverUrl(a);
   return (
     <div data-adventure-chip={a.id} style={s.chip}>
@@ -385,7 +430,7 @@ export function AdventureChip({ a }: { a: AdventureInfo }) {
       <div style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
         {/* the badges wrap under the title when the row is narrow (a phone), so the title is never squeezed */}
         <div data-chip-row style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', minWidth: 0 }}>
-          <span data-chip-title style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase} />
+          <span data-chip-title style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase && badge} />
           {underConstruction(a) && <span data-chip-construction title={statusNote(a)} style={s.chipTag}>Under construction</span>}
         </div>
         {/* what kind of game and how long, not the maker line again (it is on every card; round 2: six times on one screen) */}
@@ -428,6 +473,12 @@ const s: Record<string, CSSProperties> = {
   art: { position: 'absolute', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.92) saturate(0.98)' },
   // the live loop sits exactly over the still (same box, same cover framing) and cross-fades with it
   video: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', pointerEvents: 'none', transition: 'opacity 0.45s ease', display: 'block' },
+  noCover: { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: '8%',
+    background: 'radial-gradient(ellipse at 50% 40%, #3a2d18 0%, #1a140b 60%, #0c0a07 100%)' },
+  noCoverFrame: { width: '100%', height: '100%', display: 'grid', alignContent: 'center', justifyItems: 'center', gap: '8px', padding: '6%',
+    border: '3px double rgba(217,181,74,0.55)', borderRadius: '3px', boxShadow: 'inset 0 0 30px rgba(0,0,0,0.6)', textAlign: 'center' },
+  noCoverTitle: { fontFamily: SERIF, fontSize: 'clamp(16px, 2.2vw, 30px)', color: '#e8cf86', letterSpacing: '1px', lineHeight: 1.2 },
+  noCoverHint: { fontFamily: MONO, fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8f8064' },
   coverShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(14,12,8,0.9) 0%, rgba(14,12,8,0) 34%), linear-gradient(180deg, rgba(5,5,4,0.45) 0%, rgba(5,5,4,0) 28%)' },
   coverTop: { position: 'absolute', top: '10px', left: '12px' },
   badge: {
@@ -477,6 +528,9 @@ const s: Record<string, CSSProperties> = {
     // opaque: the card under it must not show through (round 2: its title and buttons ghosted through the numbers)
     background: 'linear-gradient(180deg, #1a150b, #0a0907) #0c0a07', borderTop: `2px solid ${GOLD}`,
   },
+  // drawn over the panel's last visible lines (not a mask: a mask would let the card under it show through)
+  panelMore: { position: 'sticky', bottom: '-16px', flexShrink: 0, height: '48px', marginTop: '-48px', marginBottom: '-16px', pointerEvents: 'none',
+    background: 'linear-gradient(180deg, rgba(10,9,7,0), #0a0907 85%)' },
   closeBtn: { background: 'transparent', border: '1px solid rgba(217,181,74,0.5)', color: GOLD, borderRadius: '4px', width: '28px', height: '28px', cursor: 'pointer', fontSize: '13px', flexShrink: 0 },
   allStats: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px 12px' },
   note: { margin: 0, fontSize: '13px', color: '#d8c89c', fontStyle: 'italic', lineHeight: 1.45 },

@@ -15,7 +15,7 @@ const GENRES: Genre[] = [
   { id: 'G', name: 'Gothic mystery', short: 'Gothic', line: 'A manor that remembers, something in the walls, and a choice at the very end.' },
   { id: 'N', name: 'Noir detective', short: 'Noir', line: 'Clues you carry in your head, suspects who lie, more than one ending.' },
   { id: 'W', name: 'Country-house whodunit', short: 'Whodunit', line: 'A body in the library, and every guest has a secret.' },
-  { id: 'V', name: 'Cozy village mystery', short: 'Cozy', line: 'Tea, gossip and a missing cat. Nobody gets hurt.' },
+  { id: 'V', name: 'Cosy village mystery', short: 'Cosy', line: 'Tea, gossip and a missing cat. Nobody gets hurt.' },
   { id: 'L', name: 'Time-loop mystery', short: 'Time loop', line: 'The same hour, again and again, until you learn what changes it.' },
   { id: 'H', name: 'Survival horror', short: 'Horror', line: 'Light running out, something hunting you, nowhere safe for long.' },
   { id: 'C', name: 'Cosmic horror', short: 'Cosmic', line: 'Old books, older things, and a mind that slowly frays.' },
