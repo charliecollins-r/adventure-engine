@@ -30,7 +30,33 @@ Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every oth
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the item and the big drawing (scripts/build_drawing_item.py, which the keypad shows as its reference) and checks the lid and the keypad in the game.
 
-## 2. A half-open lid frame for the chest opening
+## 2. Tilly climbs onto the toy chest before the shelf reach
+
+She appears on top of a chest as tall as her shoulders with no climb (round 16: Art and Sound, Casual).
+
+**Attach, in this order (Gemini):**
+
+1. The attic painting (style only) (`backgrounds/attic.webp`)
+
+   ![The attic painting (style only)](backgrounds/attic.webp)
+
+2. True-size reference: Tilly next to the toy chest (`sprites/raw/ref_chest_and_tilly.png`)
+
+   ![True-size reference: Tilly next to the toy chest](sprites/raw/ref_chest_and_tilly.png)
+
+3. Tilly's model sheet (`sprites/raw/tilly_idle_raw.webp`)
+
+   ![Tilly's model sheet](sprites/raw/tilly_idle_raw.webp)
+
+**Prompt (Gemini):**
+
+```text
+Draw the girl from the third attached picture (the first girl on that model sheet) as the exact model: same 7-year-old girl, curly auburn hair in two puffy pigtails with yellow ribbons, freckles, red knitted cardigan over a yellow dress, red-and-white striped socks, brown shoes, same painted style and outline. Make her exactly as tall as the girl standing in front of the toy chest in the second attached picture. She is climbing up onto the front of the closed, domed blue toy chest, which is as tall as her shoulders, seen from the front and a little to her right. Draw ONLY the girl: no chest, no wall. Frame 1: standing on the floor facing the chest, both hands flat on the top edge of the lid at shoulder height. Frame 2: pulling herself up, one knee raised high and resting on the lid's front edge, the other foot on the floor, elbows bent. Frame 3: kneeling on the lid on both knees, hands on the lid in front of her. Frame 4: standing up on the lid, knees still a little bent, arms out for balance. Frames 1 and 2 have her shoes on the same low line (the floor); in frames 3 and 4 her knees or shoes rest on a line exactly as high as the top of her shoulders in frame 1 (the lid). Use the first attached picture (the attic painting) ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the girl. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them, the girl the same size in every frame. 16:9. No text, no numbers or labels.
+```
+
+**Then:** Drop the sheet into the chat as sprites/raw/tilly_climb_chest_raw.webp. The agent keys it (process-chromakey-sprite, padding 0), sizes it to the true-size reference, places it at the chest under the shelf, chains it before the reach (and reversed after it), and checks the contact of hands, knees and shoes with the lid in a tour stop for each frame.
+
+## 3. A half-open lid frame for the chest opening
 
 The chest pops from shut to fully open in one frame; a lid a third of the way up makes it lift.
 
@@ -51,3 +77,97 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 ```
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
+
+## 4. Real rain for the attic's room bed
+
+The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).
+
+**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
+
+1. The attic painting (the rain-streaked round window this bed belongs to) (`backgrounds/attic.webp`)
+
+   ![The attic painting (the rain-streaked round window this bed belongs to)](backgrounds/attic.webp)
+
+**Prompt (ElevenLabs Sound Effects (the connector)):**
+
+```text
+Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.
+```
+
+**Then:** Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.
+
+## 5. A real purr for Biscuit
+
+Biscuit's purr when she's petted is an oscillator stand-in (scripts/make_sfx.py).
+
+**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
+
+1. The attic painting (Biscuit asleep on her pouf, bottom right) (`backgrounds/attic.webp`)
+
+   ![The attic painting (Biscuit asleep on her pouf, bottom right)](backgrounds/attic.webp)
+
+**Prompt (ElevenLabs Sound Effects (the connector)):**
+
+```text
+A contented domestic house cat purring softly and steadily while being scratched behind the ears, recorded close and warm indoors. Gentle rhythmic purr with the soft in-and-out of her breathing, a tiny happy chirp near the start. No meowing, no hissing, no music, no room noise. 4 seconds.
+```
+
+**Then:** Drop the clip into the chat as audio/source/purr_real.mp3. The agent trims and masters it into audio/sfx/purr.mp3, marks it real in make_sfx.py and audio/CREDITS.md, and plays the pet pose to check it lines up with her fingers on Biscuit's ear.
+
+## 6. Say the one-time item tip in her voice
+
+The tip that shows when the first thing lands in Items is the one line a pre-reader can't hear.
+
+**1 line, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/item_tip/item_tip.mp3",
+  "clip": "item_tip",
+  "text": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it."
+ }
+]
+```
+
+**Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice.
+
+## 7. Her remaining silent lines, in one batch
+
+These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
+
+**2 lines, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [relieved giggle, mouth full of cookie] I check the cookies first. Chocolate chips, not raisins. Phew!
+2. [warm, proud of the cat] Biscuit gets her own chair.
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/r12/i_check_the_cookies.mp3",
+  "clip": "i_check_the_cookies",
+  "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+ },
+ {
+  "take": "audio/voice/source/r12/biscuit_gets_her_own.mp3",
+  "clip": "biscuit_gets_her_own",
+  "text": "Biscuit gets her own chair."
+ }
+]
+```
+
+**Then:** Download each take to its take path (audio/voice/source/r12/...), paste the takes block into scripts/voice_takes.json, then run make.py audio and make.py scenario check: voice.py trims and masters them and the generator attaches each by its exact text.

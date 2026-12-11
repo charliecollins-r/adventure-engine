@@ -12,11 +12,11 @@
     "tags": [
       "theme: for kids",
       "theme: one-room escape",
-      "feature: colour-code lock",
+      "feature: color-code lock",
       "style: painterly",
       "feature: poses",
       "theme: no deaths",
-      "style: fully voiced"
+      "style: voiced"
     ],
     "showcase": true,
     "version": "1.0",
@@ -35,15 +35,15 @@
         "label": "attic, one round door"
       },
       {
-        "n": "179",
-        "label": "lines, every one voiced"
+        "n": "177",
+        "label": "lines voiced (of 181)"
       },
       {
         "n": "2",
         "label": "voices: Tilly and Grandpa"
       },
       {
-        "n": "24",
+        "n": "23",
         "label": "pictures a person made in Gemini"
       },
       {
@@ -57,13 +57,26 @@
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the licence. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_scenario.py",
     "lint": {
       "locale": "en-US",
       "clues": {
         "color_lock": "drawing_seen=true"
+      },
+      "picture_facts": {
+        "balloon_drawing": [
+          "a round door",
+          "balloons red, yellow, blue, green, left to right"
+        ],
+        "item:grandpas_drawing": [
+          "a round door"
+        ],
+        "closeups/grandpas_drawing.webp": [
+          "a round door",
+          "balloons red, yellow, blue, green, left to right"
+        ]
       },
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
@@ -156,6 +169,7 @@
     "item_tab_pulse": "every",
     "item_tip": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.",
     "subtitle_scale": 1.2,
+    "sprite_grain": 0.3,
     "subtitle_style": "soft",
     "music": "audio/music_attic.mp3",
     "music_volume": 0.2,
@@ -894,6 +908,11 @@
               "type": "flag_not",
               "flag": "drawing_turned",
               "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "unlocked"
             }
           ],
           "nudge": "Grandpa's drawing is in my Items now... I wonder what's on the back?",
@@ -1144,41 +1163,9 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Grandpa's puzzle lock! Eight round buttons. I have to press four of them in the right order.",
-                      "voice": "audio/voice/round_door_1.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.4,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "object_state",
-                          "object": "round_door",
-                          "state": "locked"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "open_widget",
-                          "widget": "color_lock"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "Grandpa's puzzle lock! Eight round buttons. I have to press four of them in the right order.",
+              "voice": "audio/voice/round_door_1.mp3"
             }
           ]
         },
@@ -1277,6 +1264,8 @@
                   "title": "Hooray, Tilly!",
                   "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
                   "image": "closeups/win_cocoa.webp",
+                  "voice": "audio/voice/win_cocoa.mp3",
+                  "voice_parts": true,
                   "epilogue": [
                     {
                       "when": [
@@ -1287,7 +1276,7 @@
                         }
                       ],
                       "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
-                      "voice": "audio/voice/win_cocoa_note.mp3"
+                      "voice": "audio/voice/win_note.mp3"
                     },
                     {
                       "when": [
@@ -1297,8 +1286,7 @@
                           "value": "true"
                         }
                       ],
-                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!",
-                      "voice": "audio/voice/win_cocoa.mp3"
+                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
                     },
                     {
                       "when": [
@@ -1308,8 +1296,7 @@
                           "value": "true"
                         }
                       ],
-                      "text": "Biscuit gets her own chair.",
-                      "voice": "audio/voice/win_cocoa.mp3"
+                      "text": "Biscuit gets her own chair."
                     }
                   ]
                 }
@@ -1391,6 +1378,8 @@
                   "title": "Hooray, Tilly!",
                   "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
                   "image": "closeups/win_cocoa.webp",
+                  "voice": "audio/voice/win_cocoa.mp3",
+                  "voice_parts": true,
                   "epilogue": [
                     {
                       "when": [
@@ -1401,7 +1390,7 @@
                         }
                       ],
                       "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
-                      "voice": "audio/voice/win_cocoa_note.mp3"
+                      "voice": "audio/voice/win_note.mp3"
                     },
                     {
                       "when": [
@@ -1411,8 +1400,7 @@
                           "value": "true"
                         }
                       ],
-                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!",
-                      "voice": "audio/voice/win_cocoa.mp3"
+                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
                     },
                     {
                       "when": [
@@ -1422,8 +1410,7 @@
                           "value": "true"
                         }
                       ],
-                      "text": "Biscuit gets her own chair.",
-                      "voice": "audio/voice/win_cocoa.mp3"
+                      "text": "Biscuit gets her own chair."
                     }
                   ]
                 }
@@ -1549,28 +1536,6 @@
                               "voice": "audio/voice/grandpa_look_up.mp3"
                             }
                           ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.4,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "object_state",
-                          "object": "round_door",
-                          "state": "locked"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "open_widget",
-                          "widget": "color_lock"
                         }
                       ]
                     }
@@ -1747,12 +1712,17 @@
                 {
                   "type": "hide_object",
                   "object": "magnet_on_shelf"
+                },
+                {
+                  "type": "add_item",
+                  "item": "magnet"
+                },
+                {
+                  "type": "add_score",
+                  "id": "magnet",
+                  "points": 2
                 }
               ]
-            },
-            {
-              "type": "add_item",
-              "item": "magnet"
             },
             {
               "type": "set_state",
@@ -1763,11 +1733,6 @@
               "type": "set_animation",
               "object": "toy_shelf",
               "value": ""
-            },
-            {
-              "type": "add_score",
-              "id": "magnet",
-              "points": 2
             }
           ]
         },
@@ -1848,12 +1813,17 @@
                 {
                   "type": "hide_object",
                   "object": "magnet_on_shelf"
+                },
+                {
+                  "type": "add_item",
+                  "item": "magnet"
+                },
+                {
+                  "type": "add_score",
+                  "id": "magnet",
+                  "points": 2
                 }
               ]
-            },
-            {
-              "type": "add_item",
-              "item": "magnet"
             },
             {
               "type": "set_state",
@@ -1864,11 +1834,6 @@
               "type": "set_animation",
               "object": "toy_shelf",
               "value": ""
-            },
-            {
-              "type": "add_score",
-              "id": "magnet",
-              "points": 2
             }
           ]
         },

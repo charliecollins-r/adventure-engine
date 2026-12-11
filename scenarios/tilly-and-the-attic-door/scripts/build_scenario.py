@@ -142,19 +142,17 @@ NOTE = "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
 # The card remembers the game (game_over.epilogue, parts by condition). Round 14: a child who ate the raisin checks
 # the cookies in the painting (chocolate chips) first; a player who never turned Grandpa's drawing over still gets his
 # note, under her words; one who read it on the back of the drawing doesn't get it twice.
-# Round 15: the card is voiced as it reads. It plays one file, chosen from its parts (the first shown part with a
-# voice; game_over has none of its own): with the note on the card, her win line joined to her own reading of the
-# note (win_cocoa_note: master_audio.py joins win_cocoa and the note cut from the take that reads the back of the
-# drawing); without it, the win line alone. The note comes straight after her line, as she reads it; the one short
-# line about the raisin or Biscuit's chair is last, a caption under the painting.
+# Round 16: the card is said in turn (game_over.voice_parts): her win line (win_cocoa) reads the reason, then the
+# note part in her own voice (win_note: master_audio.py cuts it from the take that reads the back of the drawing).
+# The raisin and chair captions have no take yet (an owner ask): they show on the card and are not counted as voiced.
 NOTE_SAID = f"{NOTE} ...He knew I'd do it!"
 WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT,
                image="closeups/win_cocoa.webp",   # the owner's painting (build_win_cocoa.py)
+               voice=V("win_cocoa"), voice_parts=True,
                # one short line after her words, never two: the raisin callback takes the chair's place
-               epilogue=[{"when": [NF("drawing_turned")], "text": NOTE_SAID, "voice": V("win_cocoa_note")},
-                         {"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!",
-                          "voice": V("win_cocoa")},
-                         {"when": [NF("raisin_eaten")], "text": "Biscuit gets her own chair.", "voice": V("win_cocoa")}])
+               epilogue=[{"when": [NF("drawing_turned")], "text": NOTE_SAID, "voice": V("win_note")},
+                         {"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"},
+                         {"when": [NF("raisin_eaten")], "text": "Biscuit gets her own chair."}])
 WALK_OUT = [
     # her feet pass the rim's bottom (y 462) onto the old stairs: the rim is drawn in front of her from then on
     TRAVERSE([(400, 532), (398, 500), (394, 474), (392, 446)], 1.8, "walk_away",
@@ -182,18 +180,18 @@ GRANDPA_CLUE = IF([ST("toy_chest", "locked")], [TREASURE], [IF([F("drawing_seen"
 round_door = obj(
     "round_door", "Round Door", "A little round wooden door with four rows of colored buttons.",
     316, 262, 200, 215, color="rgba(100, 150, 255, 0.2)", label="Door", state="locked", walk_to=(400, 532), interactions=[
-        # Look, Move and Talk on the locked door all end at the colour lock, after her line
-        I("look", OPEN_LOCK_AFTER(SAY("Grandpa's puzzle lock! Eight round buttons. I have to press four of them in "
-                                      "the right order.", "round_door_1")), [DOOR_LOCKED]),
+        # Hand and Move on the locked door open the colour lock (Move after her line); Look and Talk don't (round
+        # 16, the veteran: a Look is a look, and the lock popping up over Grandpa's clue cut it off)
+        I("look", SAY("Grandpa's puzzle lock! Eight round buttons. I have to press four of them in the right order.",
+                      "round_door_1"), [DOOR_LOCKED]),
         I("look", SAY("The door is open! I can smell the cocoa from here.", "round_door_2")),
         I("hand", OPEN_LOCK, [DOOR_LOCKED]),
         I("hand", WALK_OUT),
         I("move", WALK_OUT, [ST("round_door", "unlocked")]),
         I("move", OPEN_LOCK_AFTER(SAY("I push and push. The door just giggles... no, that was me.", "round_door_3")),
           [DOOR_LOCKED]),
-        # her call, then Grandpa's answer as his own line (round 12: his words were inside hers), then the lock
-        I("talk", SEQ(BEAT(ASK_GRANDPA), AFTER(ASK_GRANDPA, GRANDPA_CLUE),
-                      AFTER(TREASURE, IF([DOOR_LOCKED], [OPEN_LOCK])), in_view=True), [DOOR_LOCKED]),
+        # her call, then Grandpa's answer as his own line (round 12: his words were inside hers)
+        I("talk", SEQ(BEAT(ASK_GRANDPA), AFTER(ASK_GRANDPA, GRANDPA_CLUE), in_view=True), [DOOR_LOCKED]),
         I("talk", [SAY("\"Thank you, door!\" Creeeak. You're welcome, Tilly."), SOUND("audio/door_creak.mp3")]),
         U("little_key", SAY("This door wants buttons, not keys. My star key is looking for a star... like the one on "
                             "the toy chest!")),
@@ -207,8 +205,10 @@ round_door = obj(
     ])
 
 # taking the magnet off the shelf, whichever way she asks (Hand, or the yo-yo held up to it)
-TAKE_MAGNET = [play_pose("tilly_reach_shelf", REACH_S), DELAY(REACH["magnet_gone"], [HIDE("magnet_on_shelf")]),
-               ADD("magnet"), SS("toy_shelf", "empty"), ANIM("toy_shelf"), SCORE("magnet", 2)]
+# round 16 (the skeptic): the magnet reaches Items as it leaves the shelf in her hand, not as she starts to reach
+TAKE_MAGNET = [play_pose("tilly_reach_shelf", REACH_S),
+               DELAY(REACH["magnet_gone"], [HIDE("magnet_on_shelf"), ADD("magnet"), SCORE("magnet", 2)]),
+               SS("toy_shelf", "empty"), ANIM("toy_shelf")]
 toy_shelf = obj(
     "toy_shelf", "Toy Shelf", "A shelf full of toys, with a red magnet on the end.",
     34, 145, 214, 140, color="rgba(220, 80, 60, 0.3)", label="Shelf", state="has_magnet", animation="glimmer",
@@ -760,12 +760,13 @@ attic = {
 def _gemini_pictures():
     """The pictures a person made in Gemini, counted from the folders that keep them: every raw
     generation (the true-size `ref_*` pictures attached to prompts are the agent's, not counted),
-    plus the two paintings installed as they came, which have no raw copy."""
+    plus the painting installed as it came, which has no raw copy (closeups/grandpas_drawing.webp is cut from the
+    close-up by build_drawing_item.py, so it isn't counted: round 16, the builder)."""
     root = os.path.dirname(HERE)
     raw = ["backgrounds/source", "backgrounds/edit_raw", "sprites/raw", "closeups/raw"]
     n = sum(1 for d in raw for f in os.listdir(os.path.join(root, d))
             if f.endswith((".webp", ".png", ".jpg")) and not f.startswith("ref_"))
-    as_made = ["backgrounds/chest_closeup.webp", "closeups/grandpas_drawing.webp"]
+    as_made = ["backgrounds/chest_closeup.webp"]
     return n + sum(os.path.exists(os.path.join(root, f)) for f in as_made)
 
 
@@ -779,9 +780,10 @@ chest_closeup = {
         H("I should look at Grandpa's drawing. I can take it with me, too!",
           nudge=DREW, nudge_voice=V("drawing_code")),
         H(LOOK_AGAIN, [F("drawing_seen")], nudge=DREW, nudge_voice=V("drawing_code")),
-        # taken but never turned over: point at the back (Grandpa's note), round 11
+        # taken but never turned over: point at the back (Grandpa's note), round 11; round 16 (the veteran): only once
+        # the door is open, so a child still at the lock is pointed at the balloons, not at an extra
         H("I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
-          [HAS("grandpas_drawing"), NF("drawing_turned")],
+          [HAS("grandpas_drawing"), NF("drawing_turned"), ST("round_door", "unlocked")],
           nudge="Grandpa's drawing is in my Items now... I wonder what's on the back?"),
         H(FIRST_RED, [F("lock_missed")], nudge=LOOK_AGAIN),
         H(COLOURS, [F("lock_missed2")], nudge=FIRST_RED),
@@ -803,7 +805,7 @@ metadata = {
     "audience": "young",   # the validator holds it to the kids' rules (no deaths)
     "estimated_minutes": 10,
     # what makes it distinct (SCENARIO_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
-    "tags": ["theme: for kids", "theme: one-room escape", "feature: colour-code lock", "style: painterly",
+    "tags": ["theme: for kids", "theme: one-room escape", "feature: color-code lock", "style: painterly",
              "feature: poses", "theme: no deaths", "style: fully voiced"],
     "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
@@ -830,7 +832,7 @@ metadata = {
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the licence. Music: \"Attic Door Adventure\" and \"The "
+    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The "
                "Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. "
                "Footsteps and the other effects: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a "
@@ -842,6 +844,11 @@ metadata = {
     # code only once the drawing has been seen, the way a player must
     "lint": {"locale": "en-US",  # one spelling: American, as the script is written ("colors")
              "clues": {"color_lock": "drawing_seen=true"},
+             # what the clue pictures must show (validate --showcase crops each beside its facts for the panel to read);
+             # the round door is still an arch in the drawing: RUNBOOK step 1 (the owner)
+             "picture_facts": {"balloon_drawing": ["a round door", "balloons red, yellow, blue, green, left to right"],
+                               "item:grandpas_drawing": ["a round door"],
+                               "closeups/grandpas_drawing.webp": ["a round door", "balloons red, yellow, blue, green, left to right"]},
              "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
@@ -896,6 +903,9 @@ setting = {
     "item_tip": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room "
                 "to try it.",
     "subtitle_scale": 1.2,   # a little bigger for beginner readers (round 6)
+    # round 16 (Art and Sound, the skeptic: "a clean cartoon sticker on a gouache room"): paper grain on her and every
+    # sprite, inside the outlines and lit like the room (0.35 already reads dirty on her face at 1920)
+    "sprite_grain": 0.3,
     "subtitle_style": "soft",   # outlined words over the room, no dark box (owner: the band covered her); bigger for beginner readers
     "music": "audio/music_attic.mp3",   # the owner's "Attic Door Adventure", looped (make_music.py)
     "music_volume": 0.2,   # owner: lower, under her voice
@@ -1034,6 +1044,9 @@ for _st in metadata["made_stats"]:
         _st["n"] = str(_vr["voiced"])
         if _vr["unvoiced"]:
             _st["label"] = f"lines voiced (of {_vr['voiced'] + _vr['unvoiced']})"
+# the card's "fully voiced" tag, only while it's true (round 16: two win-card captions wait on their takes)
+if _vr["unvoiced"]:
+    metadata["tags"] = ["style: voiced" if t == "style: fully voiced" else t for t in metadata["tags"]]
 
 write_json(scenario, OUT)
 print(f"wrote {OUT}: {len(objects)} objects, {len(items)} items, {len(scenario['views'])} views")

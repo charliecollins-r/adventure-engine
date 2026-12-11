@@ -96,7 +96,7 @@ Tilly is Aspyn (Eleven v4, one take each). How many lines are voiced is counted,
 `make.py play`) lists every clip and every unvoiced line, and `python3 tools/advkit/voice.py --report scenario.json`
 prints the totals. New takes go in `scripts/voice_takes.json` and are installed by `make.py audio`
 (`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio/voice/voices.json`); `build_scenario.py` attaches each clip to
-the line whose text matches exactly. Every line is voiced (Dec 10 2026, batch b5): Grandpa is Frank Sullivan, a warm, slightly raspy grandfather calling up
+the line whose text matches exactly. Every line in the room is voiced (Dec 10 2026, batch b5; the win card's two closing captions and the one-time item tip still wait on their takes): Grandpa is Frank Sullivan, a warm, slightly raspy grandfather calling up
 the stairs (a touch of distance added at install), and her last silent lines (off-path looks, the item answers, the hint
 nudges, the drawing's back note) are Aspyn's. A new or reworded line goes silent until it is recorded; the runbook's
 `silent_lines` step (`scripts/runbook.json`) gathers such lines again whenever there are any.

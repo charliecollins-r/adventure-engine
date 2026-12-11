@@ -38,6 +38,32 @@
    "done_when": "backgrounds/edit_raw/chest_closeup_round_door.webp"
   },
   {
+   "id": "chest_climb",
+   "title": "Tilly climbs onto the toy chest before the shelf reach",
+   "tool": "Gemini",
+   "why": "She appears on top of a chest as tall as her shoulders with no climb (round 16: Art and Sound, Casual).",
+   "covers": [
+    "pose:tilly_reach_shelf"
+   ],
+   "attach": [
+    {
+     "label": "The attic painting (style only)",
+     "path": "backgrounds/attic.webp"
+    },
+    {
+     "label": "True-size reference: Tilly next to the toy chest",
+     "path": "sprites/raw/ref_chest_and_tilly.png"
+    },
+    {
+     "label": "Tilly's model sheet",
+     "path": "sprites/raw/tilly_idle_raw.webp"
+    }
+   ],
+   "prompt": "Draw the girl from the third attached picture (the first girl on that model sheet) as the exact model: same 7-year-old girl, curly auburn hair in two puffy pigtails with yellow ribbons, freckles, red knitted cardigan over a yellow dress, red-and-white striped socks, brown shoes, same painted style and outline. Make her exactly as tall as the girl standing in front of the toy chest in the second attached picture. She is climbing up onto the front of the closed, domed blue toy chest, which is as tall as her shoulders, seen from the front and a little to her right. Draw ONLY the girl: no chest, no wall. Frame 1: standing on the floor facing the chest, both hands flat on the top edge of the lid at shoulder height. Frame 2: pulling herself up, one knee raised high and resting on the lid's front edge, the other foot on the floor, elbows bent. Frame 3: kneeling on the lid on both knees, hands on the lid in front of her. Frame 4: standing up on the lid, knees still a little bent, arms out for balance. Frames 1 and 2 have her shoes on the same low line (the floor); in frames 3 and 4 her knees or shoes rest on a line exactly as high as the top of her shoulders in frame 1 (the lid). Use the first attached picture (the attic painting) ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the girl. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them, the girl the same size in every frame. 16:9. No text, no numbers or labels.",
+   "result": "Drop the sheet into the chat as sprites/raw/tilly_climb_chest_raw.webp. The agent keys it (process-chromakey-sprite, padding 0), sizes it to the true-size reference, places it at the chest under the shelf, chains it before the reach (and reversed after it), and checks the contact of hands, knees and shoes with the lid in a tour stop for each frame.",
+   "done_when": "sprites/raw/tilly_climb_chest_raw.webp"
+  },
+  {
    "id": "empty_lid",
    "title": "Repaint the empty chest lid (where the drawing was)",
    "tool": "Gemini, a Nano Banana edit",
@@ -170,6 +196,52 @@
    "done_when": "sprites/raw/tilly_pet_raw.webp"
   },
   {
+   "id": "rain_bed",
+   "title": "Real rain for the attic's room bed",
+   "tool": "ElevenLabs Sound Effects (the connector)",
+   "why": "The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).",
+   "attach": [
+    {
+     "label": "The attic painting (the rain-streaked round window this bed belongs to)",
+     "path": "backgrounds/attic.webp"
+    }
+   ],
+   "prompt": "Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.",
+   "result": "Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.",
+   "done_when": "audio/source/attic_rain_real.mp3"
+  },
+  {
+   "id": "purr",
+   "title": "A real purr for Biscuit",
+   "tool": "ElevenLabs Sound Effects (the connector)",
+   "why": "Biscuit's purr when she's petted is an oscillator stand-in (scripts/make_sfx.py).",
+   "attach": [
+    {
+     "label": "The attic painting (Biscuit asleep on her pouf, bottom right)",
+     "path": "backgrounds/attic.webp"
+    }
+   ],
+   "prompt": "A contented domestic house cat purring softly and steadily while being scratched behind the ears, recorded close and warm indoors. Gentle rhythmic purr with the soft in-and-out of her breathing, a tiny happy chirp near the start. No meowing, no hissing, no music, no room noise. 4 seconds.",
+   "result": "Drop the clip into the chat as audio/source/purr_real.mp3. The agent trims and masters it into audio/sfx/purr.mp3, marks it real in make_sfx.py and audio/CREDITS.md, and plays the pet pose to check it lines up with her fingers on Biscuit's ear.",
+   "done_when": "audio/source/purr_real.mp3"
+  },
+  {
+   "id": "item_tip",
+   "kind": "voice",
+   "title": "Say the one-time item tip in her voice",
+   "why": "The tip that shows when the first thing lands in Items is the one line a pre-reader can't hear.",
+   "voice": "Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl",
+   "model": "Eleven v4",
+   "lines": [
+    {
+     "clip": "item_tip",
+     "cue": "excited, pointing it out to a friend",
+     "text": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it."
+    }
+   ],
+   "result": "Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice."
+  },
+  {
    "id": "silent_lines",
    "kind": "unvoiced",
    "title": "Her remaining silent lines, in one batch",
@@ -257,7 +329,9 @@
     "The little lamp makes my key shine gold. Pretty! But there's nothing up there to unlock.": "admiring, then matter-of-fact",
     "The lamp is right over the door. One wobbly yo-yo and... no. Not today, yo-yo.": "tempted, then sensible",
     "In the lamplight the yellow balloon almost disappears. I'd better remember it's there!": "noticing, a little worried",
-    "Hmm... Grandpa's balloons, left to right. The first one is...": "thinking it through, trailing off"
+    "Hmm... Grandpa's balloons, left to right. The first one is...": "thinking it through, trailing off",
+    "I check the cookies first. Chocolate chips, not raisins. Phew!": "relieved giggle, mouth full of cookie",
+    "Biscuit gets her own chair.": "warm, proud of the cat"
    },
    "note": "Cues written Dec 5 2026 (one per line, the style of scripts/voice_takes.json). Three are already recorded, one take each, in ElevenLabs flow UknwwsE7b170WqbsZl8L (not yet downloaded): 'Here it comes...', 'I turn the drawing over...', 'Pepper, the rocking horse...'. Only her lines are gathered here (speaker: hero): Grandpa's words are his own lines (the grandpa_voice step), so her door line is just \"Grandpa! Is there a clue?\".",
    "speaker": "hero"
