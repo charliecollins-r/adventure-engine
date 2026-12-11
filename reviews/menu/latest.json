@@ -2,578 +2,886 @@
   "scenario": "menu",
   "title": "Menu and splash screen",
   "kind": "component",
-  "date": "2026-12-10",
-  "commit": "0489c03",
-  "round": 6,
+  "date": "2026-12-11",
+  "commit": "17556a6",
+  "round": 7,
   "status": "red",
-  "average": 8.67,
-  "panel_note": "Played by one reviewer agent taking the seven personas in turn, strictly and separately, from the same material (no sub-agent tool in this session).",
-  "material": "Playwright screenshots at 1920x1080, 1366x768 and 390x844 (splash at 0.3-6 s, doors and hovers, the grid, every About panel, the Code screen, the three Build tabs, the agent prompt dialog, three guides in the reader), a reduced-motion pass, twelve GalleryLife frames under ?galleryDemo, the text of every card and About panel, and tools/playthrough/menu.cjs (74/74).",
-  "why": "Round 6 (re-review of the personas Blackmarsh's About and the Build page touch; one reviewer playing each in turn): average 8.67, up from 8.53. Six of seven ready; nobody at 9. All three About panels now say what a person did in one voice (Tilly fully voiced), the phone menu fits one screen, the Build page's tools are described and its one-sentence game links its JSON. What stands between the menu and 9 is the owner's gallery repaint (and an upscale after it); for the Builder and AI Agent, a big idea: start a new adventure from the Build page (shared).",
+  "average": 8.4,
+  "panel_note": "Seven independent reviewer agents, one per persona, each with fresh eyes on the same material; none saw another's review.",
+  "material": "Playwright screenshots at 1920x1080, 1366x768 and 390x844 (splash 0.3-6 s, doors and hovers, the grid, every About panel, the Code screen, the three Build tabs, the agent prompt dialog, three guides in the reader), a reduced-motion pass, twelve GalleryLife frames under ?galleryDemo, the text of every screen, tools/playthrough/menu.cjs (77/77); reviewers drove the live dev server themselves.",
+  "why": "Round 7 (round 16 pass, seven independent reviewer agents): average 8.40, down from 8.67 (round 6 was one reviewer playing all seven). One of seven ready (Casual 8.7). Everyone flagged the same two pictures: the splash's Harvest canvas (a melted white figure and its ghost on Earth) and the Play door, which still hangs the old generic fantasy gallery. Agent work: the Harvest cover note cut mid-word, the maker line on every card, a blank card and no next step after Start a new adventure, laptop text on the Build page, the agent prompt not starting from the showcase generator, no hint which game to start with.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.6,
-      "potential": 9.3,
-      "ready": true,
-      "verdict": "A front door with taste: the splash reveal, the two doors, cards that look like the same family. The About panels finally read like a maker talking, not a press release, at least on two of three. What keeps it under 9 is still the wall of generic fantasy paintings in the one picture everyone sees first.",
+      "score": 8.4,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "Close, and better looking than most free engines, but not yet: the Play door still hangs the old generic-fantasy gallery the splash just got rid of, the splash's Harvest canvas has a ghost astronaut, and the copy has a handful of tics (three identical 'with some human love' bylines, a ★ Showcase badge on every game, 'classic old-school' twice, a repeats count offered as a boast) that a harsh stranger will quote back.",
       "improvements": [
         {
-          "title": "Hang our three games in the splash gallery",
-          "detail": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual). One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "gain": 0.4,
+          "title": "Repaint the Play door so it hangs our three games, like the splash",
+          "detail": "client/public/menu/community.webp (the Play an adventure door on the main menu, every width) is still the old gallery crop: lighthouse, sailing ship, a floating tower and a jungle temple. The splash was repainted on Dec 10 to hang Tilly's attic, The Harvest's orbit and the Blackmarsh cell precisely because generic fantasy canvases read as stock AI art; the very next screen brings the floating tower back, larger. The door is 895x1200 and shown big at 1920, so cropping splash.webp (1376x768) would be too soft: it needs the owner's edit.",
+          "gain": 0.3,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual).",
-          "where": "client/public/menu/splash.webp (the splash and the menu's Play door); mask client/public/menu/source/splash_mask_three_frames.png",
-          "fix": "One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "status": "open",
-          "prompt": "Edit picture 1, a painting of a candle-lit picture gallery. Repaint ONLY the three areas that are solid magenta in picture 2 (picture 2 is picture 1 with those areas filled in); keep every other pixel of picture 1 exactly as it is: the carved wood, every gold frame and its shadow, the other paintings, the candles, the lanterns, the telescope, the books, the rug and the light. Each magenta area is the canvas inside one gold frame. Paint a new picture on each of those three canvases, filling the whole canvas up to the frame's inner edge, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish, the same soft light falling from the left), turned to the wall's perspective the way the old canvas was:\n- The tall frame high on the left wall: the attic of picture 3, recomposed for a tall canvas: the round wooden door in the middle of the back wall with the sloping roof beams above it, the blue toy chest with gold stars at the lower left, the dapple-grey rocking horse at the right, the brass lantern hanging from the beam, warm lamplight.\n- The tall arched frame high on the right wall: the scene of picture 4, recomposed for a tall arched canvas: the gold satellite with its white dish and blue solar panels and the small white shuttle beside it, above the curve of the blue Earth at night with its city lights, stars behind.\n- The frame low on the right wall: the prison cell of picture 5, painted in the gallery's gouache, NOT as pixel art, recomposed for a tall canvas: the green cinder-block walls with patches of bare grey, the steel bunk with a folded grey blanket, the steel toilet and sink, the riveted grey steel door with its narrow window, the caged lamp on the ceiling throwing a pool of yellow light on the concrete floor.\nNo people and no animals in the three new pictures. No text, no numbers or labels. Keep the picture the same size and shape as picture 1.",
-          "prompt_label": "Gemini (Nano Banana): attach pictures 1 to 5 in this order, then paste",
-          "result": "Download the edited picture and drop it in the chat with the agent (or save it as client/public/menu/source/splash_edit_three_games.webp). The agent merges only the three canvases into splash.webp, checks the gallery life still sits on its paintings, and runs the menu suite.",
+          "summary": "The splash shows our three games on the walls, then the Play door right after shows the old generic fantasy paintings (a floating tower, a sailing ship) instead.",
+          "where": "Main menu, left door (client/public/menu/community.webp)",
+          "fix": "- Owner: one Nano Banana edit of community.webp with the prompt below.\n- Agent: merge only the three canvases into the original with advkit.edits (mask the canvases, keep every other pixel), install over client/public/menu/community.webp (original to client/public/menu/source/community_before_three_games.webp), re-run node tools/playthrough/menu.cjs and screenshot the menu at 1920, 1366 and phone.",
+          "prompt": "Edit the first picture (a painted wood-panelled gallery corridor with framed paintings on the walls). Keep EVERYTHING identical: the wood panelling, the gilded frames, the arched window frames, the candles, the light, the brushwork, the framing and the size. Change ONLY what is painted inside three of the frames: 1) inside the tall arched frame in the middle (now a floating tower in pink clouds), paint the scene from the second picture: a small gold satellite with solar panels over the blue curve of the Earth, stars behind, no people, no astronaut; 2) inside the big gilded frame on the right (now a jungle temple), paint the attic from the third picture: a cosy attic with a little round wooden door, a blue star-covered toy chest and a rocking horse, warm lamplight, no people; 3) inside the gilded frame on the left (now a sailing ship at sunset), paint the prison cell from the fourth picture as a painting of it: green-tiled walls, a steel bunk and a steel toilet under a single bulb, no people. Each new canvas is in the same 1990s Sierra King's Quest gouache style as the rest of the corridor, with visible brushstrokes and the corridor's warm candlelight falling on it. Leave the lighthouse canvas exactly as it is. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
           "attach": [
             {
-              "label": "1. The gallery painting (the picture to edit)",
-              "path": "client/public/menu/splash.webp",
-              "role": "attach",
-              "url": "/_blob/e1acefc4ee82198d7560eb3e731fb102",
-              "w": 1376,
-              "h": 768
+              "label": "The Play door painting (edit this)",
+              "path": "client/public/menu/community.webp",
+              "role": "attach"
             },
             {
-              "label": "2. The mask: the three canvases in magenta",
-              "path": "client/public/menu/source/splash_mask_three_frames.png",
-              "role": "attach",
-              "url": "/_blob/ed95ed3c6cafc5c1f366aca7b7463f5c",
-              "w": 1376,
-              "h": 768
+              "label": "The Harvest: the satellite over Earth",
+              "path": "scenarios/the-harvest/covers/cover_collage.webp",
+              "role": "attach"
             },
             {
-              "label": "3. Tilly's attic (upper left frame)",
-              "path": "scenarios/tilly-and-the-attic-door/covers/cover.webp",
-              "role": "attach",
-              "url": "/_blob/16f2f249e4edc55c378b7aeda7d712e7",
-              "w": 1600,
-              "h": 900
+              "label": "Tilly's attic",
+              "path": "scenarios/tilly-and-the-attic-door/backgrounds/attic.webp",
+              "role": "attach"
             },
             {
-              "label": "4. The Harvest's orbit (upper right arched frame)",
-              "path": "scenarios/the-harvest/intro/backgrounds/intro_orbit.webp",
-              "role": "attach",
-              "url": "/_blob/4210594307a39f9de5e1ce9b5c1ba60f",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "5. Blackmarsh's cell (lower right frame)",
+              "label": "The Blackmarsh cell",
               "path": "scenarios/blackmarsh/backgrounds/cell_day.webp",
-              "role": "attach",
-              "url": "/_blob/2a3be50842a7a32d59a87e64e7dcf984",
-              "w": 1600,
-              "h": 900
+              "role": "attach"
+            },
+            {
+              "label": "Now: the main menu at 1920",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_03_menu.png",
+              "role": "now"
             }
-          ]
+          ],
+          "result": "Drop the edited picture into this chat; the agent merges only the three canvases into community.webp and shows the menu at three widths.",
+          "status": "open"
         },
         {
-          "title": "Blackmarsh's About panel: say what the person did",
-          "detail": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word. Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
+          "title": "Fix the ghost astronaut on the splash's Harvest canvas",
+          "detail": "client/public/menu/splash.webp, right wall, the tall arched canvas (about 82-90% across, top 40%): the satellite has a white human figure floating beside it and a second faint white figure painted onto the Earth below. At 1920 it is plainly visible on the first screen anyone sees and reads as an AI artefact (a duplicated subject). The owner re-prompt card already exists; it stays the single biggest art fault on the front door.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "On the title screen, the satellite painting has a white ghostly figure next to it and a second one smeared on the Earth.",
+          "where": "Splash screen, right wall arch (client/public/menu/splash.webp)",
+          "fix": "Owner: one Nano Banana edit with the mask below. Agent: merge only the masked canvas with advkit.edits (aligned on the unchanged painting), keep the original in client/public/menu/source/, check GalleryLife's satellite blink still sits on the satellite's light.",
+          "prompt": "Edit the first picture (a painted wood-panelled gallery). Repaint ONLY the magenta area shown in the second picture (the inside of the tall arched frame on the right wall); keep every other pixel exactly as it is. Inside that arch, paint: a small gold-foil satellite with two long blue solar panels and a white dish, drifting in black space full of small stars, with the blue and white curve of the Earth filling the lower third of the arch. There is NOTHING else in the arch: no astronaut, no person, no spacesuit, no shuttle, no white figure, and nothing painted on the Earth but clouds and ocean. Same 1990s Sierra King's Quest gouache style, brushwork and warm candlelit gallery light as the rest of the picture. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The splash painting (edit this)",
+              "path": "client/public/menu/splash.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The mask: the Harvest canvas in magenta",
+              "path": "client/public/menu/source/splash_mask_harvest_canvas.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the splash at 1920",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_01_splash_06000ms.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent merges only the arch into splash.webp and screenshots the splash.",
+          "status": "open"
+        },
+        {
+          "title": "One maker line, said once, without the cutesy 'human love'",
+          "detail": "client/src/components/AdventureCard.tsx line 53, MAKER_LINE = 'Made by an AI agent, with some human love', printed in italics under every title: three identical lines in a row on the Play grid, right under the names. To an anti-AI reader 'with some human love' sounds like a wink asking for forgiveness, and the About panels already say precisely what the person did. Replace it with a plain line, and say it once on the grid header instead of on every card.",
           "gain": 0.2,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word.",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py metadata (made_note, made_stats); routed: scratchpad/r15/shared-requests.md \"menu → blackmarsh\"",
-          "fix": "Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "status": "fixed"
+          "needs_owner": true,
+          "summary": "Every card says 'Made by an AI agent, with some human love' in the same words, three times in a row; it reads twee and defensive.",
+          "where": "Play an adventure grid, under each title (AdventureCard.tsx MAKER_LINE); grid header line in ScenarioLoader.tsx",
+          "fix": "The owner chose these words on Dec 10, so this is the owner's call. Suggested:\n- Drop the per-card line (or keep it only on community cards whose metadata says who made them).\n- Grid header: 'Three free games, built by AI agents from a person's story, pictures and voice casting. Play one here, or load an adventure file someone sent you.'\n- If a per-card line must stay: 'Built by AI agents; pictures and casting by a person.'",
+          "prompt": "Choice for the owner: keep 'Made by an AI agent, with some human love' on every card, or replace it with one plain line in the grid header ('Three free games, built by AI agents from a person's story, pictures and voice casting.')?",
+          "prompt_label": "Choice",
+          "attach": [
+            {
+              "label": "Now: the grid at 1920",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_07_grid.png",
+              "role": "now"
+            }
+          ],
+          "result": "Reply with keep or replace; the agent changes MAKER_LINE and the header and re-runs menu.cjs.",
+          "status": "open"
         },
         {
-          "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "gain": 0,
+          "title": "Don't cut The Harvest's construction note off mid-word on its cover",
+          "detail": "AdventureCard.tsx line 299 shows firstSentence(statusNote) over the cover, but the first sentence ('Playable from the spacewalk to the airlock. The vent maze a…') is clipped with an ellipsis at 1920 and 1366 on the flagship card, so the most important honesty note on the page reads as a layout bug. Either shorten metadata.status_note in scenarios/the-harvest/scenario.json (hand-owned metadata) or let the cover note wrap to two lines.",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
-          "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "status": "fixed"
+          "summary": "The Harvest's 'under construction' note on its picture is cut off with '…' in the middle of a word.",
+          "where": "Play grid, The Harvest card cover (AdventureCard.tsx coverNote style; scenarios/the-harvest/scenario.json metadata.status_note)",
+          "fix": "- Make firstSentence() actually stop at the first full stop (it currently runs into the second sentence), so the cover reads 'Playable from the spacewalk to the airlock.'\n- Or set s.coverNote to white-space: normal with -webkit-line-clamp: 2 so the whole note shows.\n- Check at 1920, 1366 and phone (menu.cjs).",
+          "status": "open"
         },
         {
-          "title": "Fixed in round 6",
-          "gain": 0,
+          "title": "A Showcase badge on every game says nothing",
+          "detail": "All three games carry ★ SHOWCASE on the menu door list and on every card, and the door says 'Start with a Showcase adventure:' above a list where every entry is one. A badge that every item has is noise; it will mean something only once community games appear. Until then hide the badge when every listed adventure is a showcase, and rewrite the door line.",
+          "gain": 0.12,
           "effort": "S",
           "needs_owner": false,
-          "status": "fixed",
-          "summary": "Blackmarsh's About panel rewritten (its agent, f2f6b32): \"By the numbers\", what the person did, no maker line repeated. The Build page links the one-sentence game's scenario.json and folder beside Play it (0489c03).",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py, ScenarioLoader.tsx",
-          "fix": "f2f6b32, 0489c03.",
-          "detail": ""
+          "summary": "Every game wears the same '★ Showcase' badge, so it tells the player nothing and clutters the menu.",
+          "where": "Main menu Play door list and Play grid cards (ScenarioLoader.tsx door list; AdventureCard.tsx badge)",
+          "fix": "- Show the badge only when the grid also holds a non-showcase adventure (a package or a Workshop item).\n- Door copy: 'Pick one and play. Start with a Showcase adventure:' → 'Three free adventures to start with:'.\n- Grid header: drop ', starting with the Showcase adventures'.",
+          "status": "open"
+        },
+        {
+          "title": "Blackmarsh's words: say 'classic old-school' at most once, and spell it the game's way",
+          "detail": "scenarios/blackmarsh/scripts/build_scenario.py lines 2162-2163: the tagline starts 'A classic old-school prison break' and the About starts 'A classic old-school prison break adventure', so opening About repeats the card word for word; 'classic old-school' is also a redundant cliché, and 'in the style of a 1990 VGA adventure' says it a third time. 'neighbor' is American beside 'colour-code lock' and 'synthesised' on the same page.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Blackmarsh's card and About both open with the same stock phrase, 'A classic old-school prison break'.",
+          "where": "Play grid Blackmarsh card and its About panel (build_scenario.py metadata tagline/description)",
+          "fix": "- tagline: 'Sixty days in the Hole, and an old man on the other end of the toilet pipe.'\n- description: 'A prison break in the Hole at Blackmarsh Supermax, drawn like a 1990 VGA adventure: a neighbour who talks through the toilet, a guard with debts, and a drone in the pines.'\n- Rebuild with make.py scenario and re-run check --strict.",
+          "status": "open"
+        },
+        {
+          "title": "Drop the 'counting repeats' boast and the filler stat",
+          "detail": "Blackmarsh's About: '684 DIFFERENT LINES VOICED (1,407 COUNTING REPEATS)' (build_scenario.py line 2544) invites the reader to notice that half the voiced lines are repeats; a skeptic reads it as padding. Tilly's '1 ATTIC, ONE ROUND DOOR' (tilly build_scenario.py line 824) is not a number, it is a joke dressed as a stat. The Harvest's '188 OF 697 LINES VOICED SO FAR' is honest but undercuts itself next to the counts above it.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The About panels' numbers include a repeats count and a non-number ('1 attic, one round door') that read like padding.",
+          "where": "About panels: Blackmarsh, Tilly, The Harvest (each scenario's generator metadata.about numbers)",
+          "fix": "- Blackmarsh: label 'different lines, all voiced but the hints' (or 'lines voiced'), drop the parenthesis.\n- Tilly: replace '1 attic, one round door' with '2 puzzles' or '4 items to find' (counted from the file).\n- The Harvest: keep the voiced count but say 'lines voiced; the rest still to record'.",
+          "status": "open"
+        },
+        {
+          "title": "Keep engine jargon off the player's door",
+          "detail": "The main menu's Build door shows '42 EFFECTS 24 CONDITIONS 30 PATTERNS 1 JSON FILE' plus a JSON+images+audio formula, six genre chips and a paragraph: it is the busiest panel on the first real screen and its numbers mean nothing to someone who came to play. The Build page itself already shows the same four numbers. On the door, keep the title, the line 'Every game next door is made this way.' (on a phone it is above, not next door: 'Every game here is made this way.' works everywhere), the genre chips and the button.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Build door crams engine counts (effects, conditions, patterns) onto the first menu, where they mean nothing to a player.",
+          "where": "Main menu, right door (ScenarioLoader.tsx, BUILD_NUMBERS on the door)",
+          "fix": "- Remove the four counts and the JSON+images+audio row from the door (keep them on the Build page header).\n- Change 'Every game next door is made this way.' to 'Every game here is made this way.'",
+          "status": "open"
+        },
+        {
+          "title": "Don't promise a Steam Workshop on the Play grid yet",
+          "detail": "The grid's lower left tile, 'Steam Workshop: Browse, subscribe and play adventures from everyone. COMING SOON', advertises a feature with no code yet (CLAUDE.md: publishing does not exist). On a harsh stranger's first look it is vapourware beside three games, and it takes half the row. Let 'Load an adventure file' have the full row until the Workshop works.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Half the bottom row advertises a Steam Workshop that doesn't exist yet.",
+          "where": "Play an adventure grid, bottom row (ScenarioLoader.tsx)",
+          "fix": "Hide the Steam Workshop tile (or show it only in the desktop build) and let the Load an adventure file tile span the row.",
+          "status": "open"
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 8.7,
-      "potential": 9.3,
-      "ready": true,
-      "verdict": "It feels like booting a 1991 Sierra disk: palette fade, a typed line, a click to begin, then straight to the games. Passwords on the card are a lovely touch. I want the gallery to show me what I am about to play.",
+      "score": 8.6,
+      "potential": 9.2,
+      "ready": false,
+      "verdict": "The title box over a candlelit gallery that now hangs our own three games, cards with difficulty, play time and Sierra-style points, and an SNES password screen all feel right; but there is no Restore Game anywhere for a 2-4 hour and a 45-90 minute adventure, the Play door's painting still shows the old generic fantasy gallery, and the flagship card says Under Construction, so I'd recommend it to a fellow old-timer with caveats, not show it to a harsh stranger yet.",
       "improvements": [
         {
-          "title": "Hang our three games in the splash gallery",
-          "detail": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual). One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual).",
-          "where": "client/public/menu/splash.webp (the splash and the menu's Play door); mask client/public/menu/source/splash_mask_three_frames.png",
-          "fix": "One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "status": "open",
-          "prompt": "Edit picture 1, a painting of a candle-lit picture gallery. Repaint ONLY the three areas that are solid magenta in picture 2 (picture 2 is picture 1 with those areas filled in); keep every other pixel of picture 1 exactly as it is: the carved wood, every gold frame and its shadow, the other paintings, the candles, the lanterns, the telescope, the books, the rug and the light. Each magenta area is the canvas inside one gold frame. Paint a new picture on each of those three canvases, filling the whole canvas up to the frame's inner edge, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish, the same soft light falling from the left), turned to the wall's perspective the way the old canvas was:\n- The tall frame high on the left wall: the attic of picture 3, recomposed for a tall canvas: the round wooden door in the middle of the back wall with the sloping roof beams above it, the blue toy chest with gold stars at the lower left, the dapple-grey rocking horse at the right, the brass lantern hanging from the beam, warm lamplight.\n- The tall arched frame high on the right wall: the scene of picture 4, recomposed for a tall arched canvas: the gold satellite with its white dish and blue solar panels and the small white shuttle beside it, above the curve of the blue Earth at night with its city lights, stars behind.\n- The frame low on the right wall: the prison cell of picture 5, painted in the gallery's gouache, NOT as pixel art, recomposed for a tall canvas: the green cinder-block walls with patches of bare grey, the steel bunk with a folded grey blanket, the steel toilet and sink, the riveted grey steel door with its narrow window, the caged lamp on the ceiling throwing a pool of yellow light on the concrete floor.\nNo people and no animals in the three new pictures. No text, no numbers or labels. Keep the picture the same size and shape as picture 1.",
-          "prompt_label": "Gemini (Nano Banana): attach pictures 1 to 5 in this order, then paste",
-          "result": "Download the edited picture and drop it in the chat with the agent (or save it as client/public/menu/source/splash_edit_three_games.webp). The agent merges only the three canvases into splash.webp, checks the gallery life still sits on its paintings, and runs the menu suite.",
-          "attach": [
-            {
-              "label": "1. The gallery painting (the picture to edit)",
-              "path": "client/public/menu/splash.webp",
-              "role": "attach",
-              "url": "/_blob/e1acefc4ee82198d7560eb3e731fb102",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "2. The mask: the three canvases in magenta",
-              "path": "client/public/menu/source/splash_mask_three_frames.png",
-              "role": "attach",
-              "url": "/_blob/ed95ed3c6cafc5c1f366aca7b7463f5c",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "3. Tilly's attic (upper left frame)",
-              "path": "scenarios/tilly-and-the-attic-door/covers/cover.webp",
-              "role": "attach",
-              "url": "/_blob/16f2f249e4edc55c378b7aeda7d712e7",
-              "w": 1600,
-              "h": 900
-            },
-            {
-              "label": "4. The Harvest's orbit (upper right arched frame)",
-              "path": "scenarios/the-harvest/intro/backgrounds/intro_orbit.webp",
-              "role": "attach",
-              "url": "/_blob/4210594307a39f9de5e1ce9b5c1ba60f",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "5. Blackmarsh's cell (lower right frame)",
-              "path": "scenarios/blackmarsh/backgrounds/cell_day.webp",
-              "role": "attach",
-              "url": "/_blob/2a3be50842a7a32d59a87e64e7dcf984",
-              "w": 1600,
-              "h": 900
-            }
-          ]
+          "title": "Add Save/Restore and a Continue on the card",
+          "detail": "Neither the menu, the card nor the in-game ☰ menu has Save or Restore (ScenarioPlayer.tsx only keeps Undo, Restart and checkpoints in memory; the only localStorage is the tips switch and the reached passwords list). Close the tab 70 minutes into Blackmarsh and you start again from the last password milestone. Sierra drilled 'save early, save often' into us; a 2-4 hour flagship with no save reads as a demo.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "There is no way to save a game or pick up where you left off: only milestone codes.",
+          "where": "client/src/components/ScenarioPlayer.tsx (☰ menu), client/src/components/AdventureCard.tsx (card buttons), client/src/engine/ScenarioEngine.ts (state snapshot)",
+          "fix": "- Engine: serialise the state the engine already snapshots for Undo (flags, object states, items, view, clock, meters, checkpoint, journal, score) to localStorage under ae.save.<scenarioId>, on every room change and on Save.\n- ☰ menu: 'Save game' and 'Restore game' (three named slots is plenty, Sierra style, each with room name, score and date).\n- Card: when a save exists, the Play button becomes '▶ Continue' with a small 'New game' text button beside Code; the About panel can list the slots.\n- Document it in SCENARIO_SCHEMA (no schema change needed: it is player-side) and add a menu.cjs check that Continue appears after a save.",
+          "status": "open"
         },
         {
-          "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "gain": 0,
+          "title": "Repaint the Play door with our three games",
+          "detail": "The splash now hangs Tilly's attic, the Harvest satellite and the Blackmarsh cell, but the 'Play an adventure' door (client/public/menu/community.webp, Dec 5) still shows the floating tower, lighthouse, ship and jungle temple: the exact generic fantasy the splash repaint fixed. It is the first painting you see after clicking in, right beside the three thumbnails it doesn't match.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The Play door's painting shows generic fantasy paintings instead of the three adventures it leads to.",
+          "where": "Main menu, left door: client/public/menu/community.webp",
+          "fix": "Owner repaints three of the hanging canvases in community.webp as an edit; the agent masks the three frames (magenta), merges only the masked areas back with advkit.edits.merge so the rest keeps its sharpness, and re-runs tools/playthrough/menu.cjs.",
+          "prompt": "Edit the first picture (a painted gallery corridor in 1990s Sierra King's Quest gouache style: visible brushstrokes, warm candlelight, dark wood panelling, gilded frames). Keep EVERYTHING identical: the corridor, the wood, the frames, the candles, the light, the composition, the brushwork. Repaint ONLY the canvases inside three frames, each as a painting hanging on the wall in the same gouache style and lighting as the room: the tall arched frame in the middle (with the floating tower) becomes a small gold satellite with blue solar panels drifting over the curve of the Earth against a starry black sky, no figures and no spacecraft other than the satellite; the large gilded frame on the right (the jungle temple) becomes a cosy wooden attic under a sloping roof with a small round wooden door in the back wall, a blue toy chest with gold stars and a dapple-grey rocking horse, warm lantern light; the gilded frame on the left (the sailing ship) becomes a grim grey-green prison cell with a steel bunk, a steel toilet and a heavy door with a small window, cold overhead light. Match each scene to the attached cover pictures for content and colour, but paint them in the corridor's own style. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The Play door painting to edit",
+              "path": "client/public/menu/community.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The Harvest cover (satellite over Earth)",
+              "path": "scenarios/the-harvest/covers/cover_collage.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Tilly's attic cover",
+              "path": "scenarios/tilly-and-the-attic-door/covers/cover.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Blackmarsh cover (the cell)",
+              "path": "scenarios/blackmarsh/covers/cover_collage.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the main menu",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_03_menu.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent merges only the three canvases into community.webp with advkit.edits, keeps the original in client/public/menu/source/, and screenshots the menu at 1920, 1366 and phone width.",
+          "status": "open"
+        },
+        {
+          "title": "Fix the Harvest canvas on the splash (white figure and its ghost)",
+          "detail": "On the splash's right wall the satellite canvas has a white blob figure beside the satellite and a faint ghost of it on the Earth below (visible in 1920_01_splash_06000ms.png). It is the first image a player studies while the title types. The owner re-prompt card with the canvas mask already exists on the dashboard; this persona just confirms it is the most visible flaw left on the front door.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The space painting on the splash has a stray white figure and a ghost of it on the Earth.",
+          "where": "Splash, right wall, tall arch: client/public/menu/splash.webp",
+          "fix": "Owner re-runs the existing Harvest-canvas edit; the agent merges only the masked canvas with advkit.edits and checks GalleryLife's satellite blink still lands on the light.",
+          "prompt": "Edit the first picture. Keep EVERYTHING identical except the magenta area of the second picture: repaint ONLY that area as the inside of the tall arched painting, a small gold satellite with blue solar panels and a white dish drifting above the curve of the blue Earth with white clouds, against a black sky full of small stars, in the same 1990s Sierra gouache style and candlelit tone as the rest of the gallery. Nothing else in the sky: no astronaut, no figures, no spacecraft, no reflections or shapes on the Earth. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The splash painting",
+              "path": "client/public/menu/splash.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Mask of the Harvest canvas (magenta)",
+              "path": "client/public/menu/source/splash_mask_harvest_canvas.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the splash",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_01_splash_06000ms.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent merges the canvas only and re-captures the splash.",
+          "status": "open"
+        },
+        {
+          "title": "A Sierra-style Options and Credits on the main menu",
+          "detail": "The main menu has only the two doors and Exit. There is no volume (the title theme cannot be muted on the menu: ScenarioLoader.tsx has no mute control), no text speed or subtitle size, and no engine credits (comment at ScenarioLoader.tsx:383: credits live only in each card's About). Every Sierra/LucasArts front end had at least Sound and About.",
+          "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
-          "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "status": "fixed"
+          "summary": "No sound toggle, settings or credits on the menu: only Play, Build and Exit.",
+          "where": "Main menu foot, client/src/components/ScenarioLoader.tsx (next to ⏻ Exit)",
+          "fix": "- Add '♪ Sound on/off' beside ⏻ Exit (mutes the title theme and UI sounds, remembered in localStorage, carried into the game's mute).\n- Add 'Credits' beside it: a small parchment panel in the menu's gold and wood with the engine's credits (made by, the gallery painting and title theme by the owner, ElevenLabs, fflate, marked, React) and a line pointing to each card's About for the game credits.\n- Keep it to one row so the phone menu still fits one screen.",
+          "status": "open"
+        },
+        {
+          "title": "Say how long a code is on the Code screen",
+          "detail": "The Code screen shows six empty tiles, but codes are 4-12 characters (PasswordScreen.tsx: slots = max(6, code.length+1)). Six fixed boxes tell a veteran 'this code is six letters', which may be wrong for a given game. The copy is otherwise right ('write it down' is exactly the SNES feel).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Six empty boxes suggest every code is six letters long.",
+          "where": "Card → Code: client/src/components/PasswordScreen.tsx",
+          "fix": "Size the tiles to the game's longest code (from setting.passwords, at least 4), or keep six and add a small line under them: 'Letters and numbers, no spaces.' If a game's codes are all one length, show exactly that many tiles.",
+          "status": "open"
         }
       ]
     },
     {
       "persona": "casual",
-      "score": 8.8,
-      "potential": 9.3,
+      "score": 8.7,
+      "potential": 9.2,
       "ready": true,
-      "verdict": "I knew what to click within seconds on the laptop and the phone; on the phone both doors and Exit now fit without a scroll. Cards tell me how long and how hard. The painting is pretty but none of the pictures are the games.",
+      "verdict": "Yes, I'd send a friend the link: the splash is lovely, the two doors are clear and the cards tell me genre, length and difficulty in one glance. What stops a 9 is that nothing tells a newcomer which game to start with: all three wear the same Showcase badge, and the card that gets the focus glow and sits first is the one marked Under Construction, at 8/10 difficulty and 2-4 hours.",
       "improvements": [
         {
-          "title": "Hang our three games in the splash gallery",
-          "detail": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual). One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual).",
-          "where": "client/public/menu/splash.webp (the splash and the menu's Play door); mask client/public/menu/source/splash_mask_three_frames.png",
-          "fix": "One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "status": "open",
-          "prompt": "Edit picture 1, a painting of a candle-lit picture gallery. Repaint ONLY the three areas that are solid magenta in picture 2 (picture 2 is picture 1 with those areas filled in); keep every other pixel of picture 1 exactly as it is: the carved wood, every gold frame and its shadow, the other paintings, the candles, the lanterns, the telescope, the books, the rug and the light. Each magenta area is the canvas inside one gold frame. Paint a new picture on each of those three canvases, filling the whole canvas up to the frame's inner edge, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish, the same soft light falling from the left), turned to the wall's perspective the way the old canvas was:\n- The tall frame high on the left wall: the attic of picture 3, recomposed for a tall canvas: the round wooden door in the middle of the back wall with the sloping roof beams above it, the blue toy chest with gold stars at the lower left, the dapple-grey rocking horse at the right, the brass lantern hanging from the beam, warm lamplight.\n- The tall arched frame high on the right wall: the scene of picture 4, recomposed for a tall arched canvas: the gold satellite with its white dish and blue solar panels and the small white shuttle beside it, above the curve of the blue Earth at night with its city lights, stars behind.\n- The frame low on the right wall: the prison cell of picture 5, painted in the gallery's gouache, NOT as pixel art, recomposed for a tall canvas: the green cinder-block walls with patches of bare grey, the steel bunk with a folded grey blanket, the steel toilet and sink, the riveted grey steel door with its narrow window, the caged lamp on the ceiling throwing a pool of yellow light on the concrete floor.\nNo people and no animals in the three new pictures. No text, no numbers or labels. Keep the picture the same size and shape as picture 1.",
-          "prompt_label": "Gemini (Nano Banana): attach pictures 1 to 5 in this order, then paste",
-          "result": "Download the edited picture and drop it in the chat with the agent (or save it as client/public/menu/source/splash_edit_three_games.webp). The agent merges only the three canvases into splash.webp, checks the gallery life still sits on its paintings, and runs the menu suite.",
-          "attach": [
-            {
-              "label": "1. The gallery painting (the picture to edit)",
-              "path": "client/public/menu/splash.webp",
-              "role": "attach",
-              "url": "/_blob/e1acefc4ee82198d7560eb3e731fb102",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "2. The mask: the three canvases in magenta",
-              "path": "client/public/menu/source/splash_mask_three_frames.png",
-              "role": "attach",
-              "url": "/_blob/ed95ed3c6cafc5c1f366aca7b7463f5c",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "3. Tilly's attic (upper left frame)",
-              "path": "scenarios/tilly-and-the-attic-door/covers/cover.webp",
-              "role": "attach",
-              "url": "/_blob/16f2f249e4edc55c378b7aeda7d712e7",
-              "w": 1600,
-              "h": 900
-            },
-            {
-              "label": "4. The Harvest's orbit (upper right arched frame)",
-              "path": "scenarios/the-harvest/intro/backgrounds/intro_orbit.webp",
-              "role": "attach",
-              "url": "/_blob/4210594307a39f9de5e1ce9b5c1ba60f",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "5. Blackmarsh's cell (lower right frame)",
-              "path": "scenarios/blackmarsh/backgrounds/cell_day.webp",
-              "role": "attach",
-              "url": "/_blob/2a3be50842a7a32d59a87e64e7dcf984",
-              "w": 1600,
-              "h": 900
-            }
-          ]
-        },
-        {
-          "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "gain": 0,
+          "title": "Tell a newcomer which adventure to start with, and don't lead with the unfinished one",
+          "detail": "ScenarioLoader.tsx line 956 says 'Pick one and play. Start with a Showcase adventure:' but all three are Showcase adventures, so the advice says nothing. On the grid the first card (and the one AdventureCard.tsx line 87 focuses, with the gold glow) is The Harvest: UNDER CONSTRUCTION tape, 8/10, 2-4 hours. A stranger's first click lands on the hardest, unfinished game.",
+          "gain": 0.3,
           "effort": "S",
           "needs_owner": false,
-          "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
-          "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "status": "fixed"
+          "summary": "Every card says Showcase, so I can't tell which to try first, and the highlighted one is the unfinished, hardest one.",
+          "where": "Main menu Play door (ScenarioLoader.tsx ~956) and the Play an adventure grid (scenarios/manifest.json order, AdventureCard.tsx focus).",
+          "fix": "- Replace the door line with: 'New here? Try Blackmarsh (about an hour). Playing with a child? Tilly (ten minutes).'\n- Order scenarios/manifest.json as blackmarsh, tilly-and-the-attic-door, the-harvest, so the finished games come first and the first Play focused is a finished game (keep every card identical: the order changes, not the card).\n- Optionally a one-word chip under the card's genre line from metadata (e.g. metadata.start_here: 'Start here'), shown on one card only.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [
+            {
+              "label": "Now: the grid, focus on The Harvest",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1366_07_grid.png",
+              "role": "now"
+            }
+          ],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Move the 'Steam Workshop: Coming soon' tile off the Play page",
+          "detail": "ScenarioLoader.tsx line 1016 puts a dashed SideCard 'Steam Workshop … COMING SOON' under the three games. To a player it is a dead end with jargon in it, the only thing on the page that doesn't work.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A greyed 'Coming soon' Steam tile sits under the games and does nothing when I click it.",
+          "where": "Play an adventure grid, bottom left (ScenarioLoader.tsx ~1016).",
+          "fix": "- Remove the Steam Workshop SideCard from the Play page; let 'Load an adventure file' span the row (or sit centred at half width).\n- If the Workshop plan should stay visible, put one line on the Build page's Guides tab ('Steam Workshop publishing is planned').",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Make the card's 'Code' button say what it is",
+          "detail": "AdventureCard: 'CODE' beside PLAY and ABOUT reads as source code on an engine site. A first-time player has no code yet.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "'Code' next to Play made me think of programming, not a save password.",
+          "where": "Every AdventureCard's button row (AdventureCard.tsx).",
+          "fix": "Label it 'Enter code' (fits at 1366; on phones keep 'Code' if needed) and give it title='Start from a password the game gave you'. Or show it only once a code for that adventure is remembered in localStorage, with ☰ → Enter a code always available in the game.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Quiet the builder numbers on the main menu",
+          "detail": "The Build door on the main menu shows '42 EFFECTS 24 CONDITIONS 30 PATTERNS 1 JSON FILE' and 'JSON + images + audio' chips. A player who came to play reads them as clutter; the Build page already shows them.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The main menu throws 'effects' and 'conditions' counts at me before I've played anything.",
+          "where": "Main menu, Build your own door (ScenarioLoader.tsx, the door's stats row).",
+          "fix": "Keep the title, 'Every game next door is made this way.', the genre chips and START BUILDING; drop the numbers row and the JSON/images/audio chips from the door (they stay on the Build page header).",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Say 'Tap' on touch screens",
+          "detail": "ScenarioLoader.tsx line 334 always says 'Click anywhere to begin', also on a phone (phone_01_splash_06000ms.png).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "My phone tells me to click.",
+          "where": "Splash (ScenarioLoader.tsx 334).",
+          "fix": "Use matchMedia('(hover: none) and (pointer: coarse)') to render 'Tap anywhere to begin'.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Don't cut The Harvest's construction note mid-word",
+          "detail": "On 1366 and 1920 the cover caption reads 'Playable from the spacewalk to the airlock. The vent maze an…'. The ellipsis hides exactly what is unfinished.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The under-construction note on the Harvest card is cut off before it says what's missing.",
+          "where": "The Harvest card cover caption (AdventureCard.tsx; words from scenarios/the-harvest scenario.json metadata.status_note).",
+          "fix": "Let the caption wrap to two lines, or shorten status_note in the generator (scripts/first_floor/game.py or wherever metadata is owned) to 'Playable to the airlock; the maze is being finished.'",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 8.9,
-      "potential": 9.3,
-      "ready": true,
-      "verdict": "The Build page answers \"how\" in one screen: two honest ways in, a real game from one sentence beside its prompt, a capability map that lights up per kind of game, and now a Tools column that says what each tool is for. The About panels say who did what, which is what a builder wants to know. One click from the one-sentence game to its scenario.json is the proof a builder wants. What is left is a terminal step to start a new game.",
+      "score": 8.4,
+      "potential": 9.2,
+      "ready": false,
+      "verdict": "The Build page sells the idea well and the agent prompt and capability map are the best part of the front door. But I couldn't send it to a builder yet. On a 1366 or 1280 laptop its explanations shrink to 9-10 px. And the new Start a new adventure form, which I tried, leaves you with a blank card that says \"Made by an AI agent\", an editor with a broken image and no next step.",
       "improvements": [
         {
-          "title": "Big idea: start a new adventure from the Build page",
-          "gain": 0.2,
-          "effort": "L",
+          "title": "Stop shrinking the Two ways tab below a readable size on laptops",
+          "detail": "I measured it with Playwright on the live server. FitBox draws the Two ways to build body text at 10.0 px at 1366x768, 9.3 px at 1280x720 and 16.6 px at 1920x1080. The Guides and tools tab at 1920 goes the other way, to about 30 px (11_build_guides). The same page jumps from fine print to billboard type between tabs.",
+          "gain": 0.3,
+          "effort": "S",
           "needs_owner": false,
-          "status": "open",
-          "summary": "Everything on the Build page points outward (copy a prompt, open GitHub, open the editor). A builder who has the engine running still has to drop to a terminal for node tools/new-scenario.mjs to get a first playable room.",
-          "where": "ScenarioLoader.tsx Build page + a dev-server endpoint beside the editor's /__editor/walk-area save (vite.config.ts, shared)",
-          "fix": "A \"New adventure\" button under ?dev or the dev server that runs new-scenario.mjs with a title and opens the new one-room game, then the editor on it.",
-          "detail": "Shared request filed (menu: start a new adventure from the Build page)."
+          "summary": "On a normal laptop, the text that explains how to build is too small to read comfortably.",
+          "where": "Build page, Two ways to build tab (ScenarioLoader.tsx, the FitBox around the three Build columns); compare cap/1366_11_build_ways.png with cap/1920_11_build_guides.png.",
+          "fix": "- Give the Build tabs' FitBox a minimum scale so body text never renders under 13 px, and a maximum so it never goes over about 20 px. Where the minimum applies, let the tab scroll vertically instead of shrinking.\n- Use the empty bottom halves of the first two columns at 1366 (about 200 px of blank panel under 'The agent guide →' and 'The builder's guide →') before shrinking: for example, move 'Paste it into any coding agent…' up beside the prompt box.\n- Add a menu.cjs check: the effective font size of the 'Copy the prompt below' paragraph is at least 13 px at 1280x720 and 1366x768.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
         },
         {
-          "title": "Blackmarsh's About panel: say what the person did",
-          "detail": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word. Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
+          "title": "Don't credit every adventure to an AI agent",
+          "detail": "MAKER_LINE in AdventureCard.tsx is hard-coded: 'Made by an AI agent, with some human love' for every adventure. I created a scenario by hand with the Build page form, and its card said that too. Every community or Workshop game would carry the same false credit, which is exactly what an anti-AI reader will call out.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A game you build yourself shows up on the Play grid labelled 'Made by an AI agent'.",
+          "where": "client/src/components/AdventureCard.tsx (MAKER_LINE, makerLine()); tools/new-scenario.mjs (metadata it writes).",
+          "fix": "- makerLine(a): if metadata.made_by (or metadata.credit) is set, show it. If the adventure is a showcase (metadata.showcase), keep the current line. Otherwise show 'Made by <metadata.author>', or nothing at all.\n- tools/new-scenario.mjs: write metadata.author from --author, with no AI wording. Don't write 'builder' as the author; omit it.\n- Update the CLAUDE.md note ('one maker line, the same for every adventure') to say the line is the same for the showcases only.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Make a freshly created adventure look like something on the grid and in the editor",
+          "detail": "I created 'Builder Panel Test Room' with the form; it was deleted afterwards, along with its manifest entry. On the Play grid at 1366 it was an empty fourth card with no cover and no visible title, cut off at the bottom of the screen. The editor (/editor.html?scenario=<id>) showed a broken-image icon labelled 'background'. The game itself showed brown placeholder boxes and played fine.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The first thing a new builder makes looks broken in the grid and in the editor.",
+          "where": "tools/new-scenario.mjs; the Play an adventure grid (AdventureCard with no cover); editor.html.",
+          "fix": "- new-scenario.mjs: write a placeholder background, backgrounds/room.png (1920x1080, the room_style colours with a faint 960x720 grid and 'Replace me: backgrounds/room.png' in small type), and a covers/cover.png drawn from it. Point view.background and metadata.cover at them, so the editor, the game and the card all show the same honest placeholder.\n- AdventureCard: when there is no cover, draw a styled title plate (the title in the menu's gold on the room colour) instead of an empty box.\n- editor.html: when a background fails to load, show 'No painting yet: drop one at scenarios/<id>/backgrounds/…' instead of the browser's broken-image icon.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Tell the builder what to do next after Create",
+          "detail": "After Create, the panel says 'Made scenarios/<id>/: a one-room adventure that already validates and can be won', with Play and Editor links. A first-time builder doesn't learn which file to open, where a painting goes, or which check to run.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Create works, but leaves you without a next step.",
+          "where": "ScenarioLoader.tsx, NewAdventure(), the data-new-made block.",
+          "fix": "Under the links, add three short numbered lines:\n1. Open scenarios/<id>/scenario.json and change the door's lines (the builder's guide's Quick Start walks through it).\n2. Drop a 16:9 painting at scenarios/<id>/backgrounds/room.webp, then line up the hotspots in the editor.\n3. Check it: node tools/validate-scenario.mjs scenarios/<id>/scenario.json\nAlso add a checkbox, 'Script-built (for an AI agent)', that passes --template showcase, the agent guide's fast path, so the form can start either kind of project the guide describes.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Small word fixes on the Build page",
+          "detail": "Three things a careful reader trips on.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word.",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py metadata (made_note, made_stats); routed: scratchpad/r15/shared-requests.md \"menu → blackmarsh\"",
-          "fix": "Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "status": "fixed"
+          "summary": "A couple of lines are wrong on some screens, and one guide is listed twice.",
+          "where": "Build page, Two ways to build and Guides and tools tabs (ScenarioLoader.tsx).",
+          "fix": "- 'Tilly and the Attic Door began this way: one sentence (on the right)' is wrong on a phone, where the example sits below (phone_11_build_ways_full). Say 'one sentence (shown with Tilly below)', or just 'one sentence, shown with Tilly'.\n- 'Scenario reference →' appears in both Guides for people and Guides for AI agents. Keep it under people and replace the agents' copy with 'Agent prompt →', which opens the prompt dialog.\n- The agent prompt's chat-only fallback says 'read the guide from the link I give you', but the page gives no link to give. Add the raw guide URL in the prompt itself: '(/guide/AGENT_GUIDE.md on this site, or .claude/skills/scenario-builder/SKILL.md on GitHub)'.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
         },
         {
-          "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "gain": 0,
+          "title": "Give the 2,600-line builder's guide a ten-minute path",
+          "detail": "The reader is good: a side list, a phone top bar and a working back button. But ADVENTURE_BUILDER.md runs 2,607 lines and SCENARIO_SCHEMA.md 2,902. A builder going by hand from the Build page lands on a long table of contents.",
+          "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
-          "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "status": "fixed"
-        },
-        {
-          "title": "Fixed in round 6",
-          "gain": 0,
-          "effort": "S",
-          "needs_owner": false,
-          "status": "fixed",
-          "summary": "Blackmarsh's About panel rewritten (its agent, f2f6b32): \"By the numbers\", what the person did, no maker line repeated. The Build page links the one-sentence game's scenario.json and folder beside Play it (0489c03).",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py, ScenarioLoader.tsx",
-          "fix": "f2f6b32, 0489c03.",
-          "detail": ""
+          "summary": "The hand-building route opens onto a very long manual with no short path through it.",
+          "where": "Build page, 'The builder's guide →' link; DocsViewer (?docs=builder).",
+          "fix": "Point 'The builder's guide →' at the Quick Start anchor (?docs=builder#quick-start-your-first-scenario). Add one line above the table of contents in ADVENTURE_BUILDER.md: 'New here? Do the Quick Start (10 minutes), then dip into the rest as you need it.'",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
         }
       ]
     },
     {
       "persona": "art_sound",
-      "score": 8.5,
-      "potential": 9.4,
-      "ready": true,
-      "verdict": "Warm, coherent and alive: the gallery life sits on its paintings, the harp click and the title theme are under the UI, the cards share one look. Under 9 because the gallery is generic fantasy rather than our three games, and at 1920 the painting is visibly an upscale beside the crisp title box.",
+      "score": 8.3,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "Not yet. The gallery repaint is the right idea, but the first picture anyone sees has a flaw a harsh stranger will screenshot: The Harvest's canvas shows a white blob of a figure and ghostly see-through figures smeared across Earth. The Play door still shows the old gallery with the floating fantasy tower the repaint was meant to remove, and the splash is a 1376x768 picture blown up to full screen, so it looks soft at 1080p.",
       "improvements": [
         {
-          "title": "Hang our three games in the splash gallery",
-          "detail": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual). One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "gain": 0.5,
+          "title": "Repaint The Harvest canvas on the splash (white figure, ghosts on Earth)",
+          "detail": "The tall arched canvas on the right wall of client/public/menu/splash.webp (about x 1095-1180, y 75-310 in the 1376x768 picture). Beside the satellite floats a lumpy white figure where the shuttle should be, and pale see-through shapes like ghosted copies of it sit over the Earth. It is the brightest, most-looked-at canvas, it sits right of the title box at every width, and it is exactly the AI tell an anti-AI reviewer looks for.",
+          "gain": 0.4,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual).",
-          "where": "client/public/menu/splash.webp (the splash and the menu's Play door); mask client/public/menu/source/splash_mask_three_frames.png",
-          "fix": "One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "status": "open",
-          "prompt": "Edit picture 1, a painting of a candle-lit picture gallery. Repaint ONLY the three areas that are solid magenta in picture 2 (picture 2 is picture 1 with those areas filled in); keep every other pixel of picture 1 exactly as it is: the carved wood, every gold frame and its shadow, the other paintings, the candles, the lanterns, the telescope, the books, the rug and the light. Each magenta area is the canvas inside one gold frame. Paint a new picture on each of those three canvases, filling the whole canvas up to the frame's inner edge, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish, the same soft light falling from the left), turned to the wall's perspective the way the old canvas was:\n- The tall frame high on the left wall: the attic of picture 3, recomposed for a tall canvas: the round wooden door in the middle of the back wall with the sloping roof beams above it, the blue toy chest with gold stars at the lower left, the dapple-grey rocking horse at the right, the brass lantern hanging from the beam, warm lamplight.\n- The tall arched frame high on the right wall: the scene of picture 4, recomposed for a tall arched canvas: the gold satellite with its white dish and blue solar panels and the small white shuttle beside it, above the curve of the blue Earth at night with its city lights, stars behind.\n- The frame low on the right wall: the prison cell of picture 5, painted in the gallery's gouache, NOT as pixel art, recomposed for a tall canvas: the green cinder-block walls with patches of bare grey, the steel bunk with a folded grey blanket, the steel toilet and sink, the riveted grey steel door with its narrow window, the caged lamp on the ceiling throwing a pool of yellow light on the concrete floor.\nNo people and no animals in the three new pictures. No text, no numbers or labels. Keep the picture the same size and shape as picture 1.",
-          "prompt_label": "Gemini (Nano Banana): attach pictures 1 to 5 in this order, then paste",
-          "result": "Download the edited picture and drop it in the chat with the agent (or save it as client/public/menu/source/splash_edit_three_games.webp). The agent merges only the three canvases into splash.webp, checks the gallery life still sits on its paintings, and runs the menu suite.",
+          "summary": "On the first screen, The Harvest's painting has a melted white figure next to the satellite and ghost shapes smeared over the Earth.",
+          "where": "Splash screen, right wall, tall arch (client/public/menu/splash.webp)",
+          "fix": "- Owner: run the prompt below in Gemini (Nano Banana) with the three pictures attached in order.\n- Agent: merge only the masked canvas back into splash.webp with advkit.edits.merge(), keeping every pixel outside it (the same way the Dec 10 three-games edit went in). Check that GalleryLife's satellite blink still sits on the satellite's light, then re-run tools/playthrough/menu.cjs.",
+          "prompt": "Edit the first picture (a painted gallery of framed paintings). Repaint ONLY the area covered in magenta in the second picture: the tall arched painting on the right wall. Keep every other pixel exactly as it is: the frame, the wall, the candles, the other paintings and the lighting. Inside the arch, paint a smaller version of the third picture as a painting on canvas, in the same hand-painted gouache style and brushwork as the gallery's other paintings: a gold-foil satellite with a white dish and blue solar panels at the top, a small white-and-orange space shuttle docked to its right side, solid and opaque, the curve of a blue Earth with white cloud swirls and golden city lights across the bottom third, and a starry purple sky above. Nothing else in the painting: no people, no astronauts, no floating figures, no transparent or ghostly shapes, no reflections of the shuttle on the Earth. Keep the arch's shape and the canvas's slightly darker, varnished look so it matches its neighbours. Same size and framing as the first picture. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
           "attach": [
             {
-              "label": "1. The gallery painting (the picture to edit)",
+              "label": "The splash painting to edit",
               "path": "client/public/menu/splash.webp",
-              "role": "attach",
-              "url": "/_blob/e1acefc4ee82198d7560eb3e731fb102",
-              "w": 1376,
-              "h": 768
+              "role": "attach"
             },
             {
-              "label": "2. The mask: the three canvases in magenta",
-              "path": "client/public/menu/source/splash_mask_three_frames.png",
-              "role": "attach",
-              "url": "/_blob/ed95ed3c6cafc5c1f366aca7b7463f5c",
-              "w": 1376,
-              "h": 768
+              "label": "Mask: the Harvest canvas in magenta",
+              "path": "client/public/menu/source/splash_mask_harvest_canvas.png",
+              "role": "attach"
             },
             {
-              "label": "3. Tilly's attic (upper left frame)",
-              "path": "scenarios/tilly-and-the-attic-door/covers/cover.webp",
-              "role": "attach",
-              "url": "/_blob/16f2f249e4edc55c378b7aeda7d712e7",
-              "w": 1600,
-              "h": 900
-            },
-            {
-              "label": "4. The Harvest's orbit (upper right arched frame)",
+              "label": "Reference: The Harvest's orbit painting",
               "path": "scenarios/the-harvest/intro/backgrounds/intro_orbit.webp",
-              "role": "attach",
-              "url": "/_blob/4210594307a39f9de5e1ce9b5c1ba60f",
-              "w": 1376,
-              "h": 768
+              "role": "attach"
             },
             {
-              "label": "5. Blackmarsh's cell (lower right frame)",
-              "path": "scenarios/blackmarsh/backgrounds/cell_day.webp",
-              "role": "attach",
-              "url": "/_blob/2a3be50842a7a32d59a87e64e7dcf984",
-              "w": 1600,
-              "h": 900
+              "label": "Now: the splash at 1920",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_01_splash_06000ms.png",
+              "role": "now"
             }
-          ]
-        },
-        {
-          "title": "The splash painting at twice the size",
-          "detail": "The gallery painting is 1376 x 768 and fills a 1920 or 2560 screen, so on a big monitor its brushwork is soft next to the sharp title box. Best done after the three canvases are repainted, on the result. Owner card menu-1-art_sound-13 on the dashboard (its pictures and prompt are there): a 2x upscale of the finished painting in Gemini, then the agent re-checks GalleryLife anchors (they are in picture pixels and scale with it).",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "The gallery painting is 1376 x 768 and fills a 1920 or 2560 screen, so on a big monitor its brushwork is soft next to the sharp title box. Best done after the three canvases are repainted, on the result.",
-          "where": "client/public/menu/splash.webp",
-          "fix": "Owner card menu-1-art_sound-13 on the dashboard (its pictures and prompt are there): a 2x upscale of the finished painting in Gemini, then the agent re-checks GalleryLife anchors (they are in picture pixels and scale with it).",
+          ],
+          "result": "Drop the edited picture into this chat. The agent merges only the arch into splash.webp, keeps the original in client/public/menu/source/, and re-checks the life layer and the menu suite.",
           "status": "open"
         },
         {
-          "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "gain": 0,
+          "title": "Make the Play door painting match the new gallery (it still shows the floating tower)",
+          "detail": "client/public/menu/community.webp (895x1200, from Dec 5) is a close-up of the OLD gallery wall: the lighthouse, the ship, the jungle ruin and the pink floating-island tower. The Dec 10 repaint removed that tower from the splash because it read as generic fantasy, and now it is back one click later on the Play door. The two screens no longer show the same room.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "One click after the splash, the Play an adventure door shows a different gallery, with the floating fantasy tower the splash just got rid of.",
+          "where": "Main menu, left door, Play an adventure (client/public/menu/community.webp)",
+          "fix": "- Owner: run the prompt below with the two pictures attached in order.\n- Agent: if Gemini re-renders the whole picture, merge only the arched painting back into community.webp with advkit.edits (a mask drawn from the arch), keep the old file in menu/source/, and re-shoot the menu at 1920, 1366 and phone width (the door crops the painting differently at each width).",
+          "prompt": "Edit the first picture, a close-up of a painted gallery wall with framed paintings. Repaint ONLY the painting inside the tall arched frame near the middle right, the one that shows a pink sky with a castle on a floating island. Replace that painting with the satellite-over-Earth painting from the tall arch in the second picture: a gold-foil satellite with a white dish and blue solar panels, a small white-and-orange space shuttle docked to it, the blue curve of Earth across the bottom with white clouds and golden city lights, and a starry purple night sky. Paint it in the same gouache brushwork as the neighbouring paintings, seen at the same angle on the wall as the arch it replaces. Keep everything else exactly as it is: the arch's frame and shape, the lighthouse, the ship, the jungle ruin, the wood panelling, the candlelight and the dark colours. No people, no astronauts, no floating figures, no ghostly shapes. Same size and framing as the first picture. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The Play door painting to edit",
+              "path": "client/public/menu/community.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Reference: the new gallery (use the tall right arch)",
+              "path": "client/public/menu/splash.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the main menu",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_03_menu.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat. The agent merges only the arch into community.webp and re-shoots the menu at all three widths. Run it after the Harvest canvas fix, so both show the same corrected satellite.",
+          "status": "open"
+        },
+        {
+          "title": "Splash at full resolution (1376x768 stretched to the screen)",
+          "detail": "splash.webp is 1376x768 and drawn full-bleed with object-fit: cover, so it is scaled 1.4x at 1920x1080, 1.9x at 1440p and 2.8x at 4K. Brushwork turns to mush and the canvases' edges smear; compare the crisp UI text over it. It is the one picture every player sees.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "The splash painting looks soft and blurry on a normal desktop screen because it is a small picture stretched to full screen.",
+          "where": "Splash screen (client/public/menu/splash.webp)",
+          "fix": "- Owner: once the Harvest canvas is fixed, run the prompt below on the fixed splash.\n- Agent: check that the 2x result lines up with the 1x picture (GalleryLife's effects are in picture pixels: scale the anchors or keep a 1376-wide coordinate space), serve it with image-set() for 1x/2x, keep it under about 600 KB as WebP q82, and re-check the life layer's positions with ?galleryDemo.",
+          "prompt": "Upscale this painting to exactly twice its size (2752 x 1536 pixels). Keep the composition, every object, every painting on the walls, the colours and the lighting exactly as they are: do not add, remove, move or redraw anything. Sharpen it as a hand-painted gouache illustration: crisp visible brushstrokes, clean edges on the gold frames, the wood carvings and the lanterns, fine detail inside each small framed painting. Not photorealistic, no added texture or noise, no smoothing. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana)",
+          "attach": [
+            {
+              "label": "The splash painting (after the Harvest canvas fix)",
+              "path": "client/public/menu/splash.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the 2x picture into this chat. The agent checks it lines up with the 1x picture, wires it in as the 2x source and re-checks the life layer's positions.",
+          "status": "open"
+        },
+        {
+          "title": "Give the guide reader the menu's look",
+          "detail": "DocsViewer.tsx draws flat #0b0b0b black with a plain side list. Every other screen sits over a dim painting with gold-hairline panels, so the reader looks like a different app. Change: in DocsViewer's root style, set background to `linear-gradient(rgba(10,8,5,.93), rgba(10,8,5,.96)), url(/menu/build.webp) center/cover fixed`. Give the side list the card panel treatment (1px solid rgba(232,200,120,.28) right border, background rgba(20,16,10,.85)). Give the article column a 1px gold hairline frame with 32px padding, like the About panel. Keep the text contrast at AA or better.",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
-          "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "status": "fixed"
+          "summary": "Open a guide and the warm painted world disappears into a plain black web page.",
+          "where": "In-app guide reader (client/src/components/DocsViewer.tsx)",
+          "fix": "Put a 93-96% dark wash over build.webp as the page background, and give the side list and the article the menu's gold-hairline panel style. Re-shoot 13_guide_* at 1920 and phone width and check contrast.",
+          "status": "open"
+        },
+        {
+          "title": "Loop the title theme without a fade and silence every two minutes",
+          "detail": "music/invitation_to_adventure.mp3 is 122.6 s. Its last ~10 s fade from -20 dB RMS to silence, then 2.5 s of digital silence, then <audio loop> starts it again. Anyone who stays on the Build page or in the reader hears the music stop and restart, like a stuck CD. Change tools/make-menu-music.py to master a seamless loop: find a bar line near the end, crossfade 2 s of the tail into the head, and drop the fade-out and gap. Or keep the file and play it through Web Audio with loopStart/loopEnd set to the bar points. Keep -20 LUFS and the 0.28 playback gain.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "On the menu the title music fades out, goes silent and starts over every two minutes.",
+          "where": "Title theme (client/public/menu/music/invitation_to_adventure.mp3, tools/make-menu-music.py)",
+          "fix": "Remaster as a seamless loop (a crossfade at a bar line, no fade-out, no gap), or play it with Web Audio loop points. Check with ebur128 that it is still -20 LUFS integrated.",
+          "status": "open"
+        },
+        {
+          "title": "A period display face for titles instead of system Georgia",
+          "detail": "Every heading (ADVENTURE ENGINE, PLAY AN ADVENTURE, card titles) is system Georgia/Times, and every label and button is the system monospace (Menlo, Consolas or DejaVu Mono depending on the OS). So the look changes by platform, and the tracked mono caps read as a developer dashboard, not a Sierra box. Load one display face from Google Fonts (e.g. 'Cinzel' 500/600 for the title box, door titles and card titles, or 'IM Fell English SC'). Use it through one TITLE constant shared by ScenarioLoader.tsx, AdventureCard.tsx, PasswordScreen.tsx and DocsViewer.tsx. Keep Georgia for body text. Swap the mono button labels for the display face in small caps; keep mono only for code, JSON and file names.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The titles and buttons use whatever fonts the computer happens to have, so the menu looks like a web dashboard instead of a game box.",
+          "where": "All menu screens (SERIF/MONO constants in ScenarioLoader.tsx, AdventureCard.tsx, PasswordScreen.tsx, DocsViewer.tsx, BuildMatrix.tsx)",
+          "fix": "Add one Google Fonts display face and one shared TITLE constant. Titles and buttons use it; mono stays for code only. Re-shoot every screen at 1920 and phone width to check that nothing wraps differently.",
+          "status": "open"
+        },
+        {
+          "title": "Fix the About panel clipping and the raised first card",
+          "detail": "1) In The Harvest's About (09_about_the-harvest at 1920), the last stat label '188 OF 697 LINES VOICED SO FAR' runs into the card's bottom border: 'SO FAR' is cut. Give the About scroller padding-bottom: 20px and a 24px fade mask at the bottom edge when it overflows. 2) On the grid (07_grid) the first card sits about 6 px higher than the other two and wears the gold ring, because the initial focus applies the hover lift. In a still it looks misaligned. Apply the translateY lift only on :hover/:focus-visible, not on programmatic focus, or don't lift on focus at all.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Harvest's About panel cuts off its last line, and the first adventure card sits higher than its neighbours.",
+          "where": "Play an adventure grid (client/src/components/AdventureCard.tsx)",
+          "fix": "Add bottom padding and a fade mask to the About scroller, and lift a card only on real hover or keyboard focus.",
+          "status": "open"
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 8.8,
-      "potential": 9.3,
-      "ready": true,
-      "verdict": "As the next builder's agent I would get far from this front door: the prompt has a first step for chat-only agents, the guides read in the app, the numbers are counted from the code, and the About panels now state what the human did, which is the honest model a new builder copies. All three About panels now say it the same way.",
+      "score": 8.3,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "Close, but I would not show it to a harsh stranger yet. The tooling behind the Build page is excellent: `new-scenario.mjs --template showcase` scaffolded a lighthouse game in 26 s that validates, wins in the soft-lock search and passes 16 of 18 showcase rows. The page's own agent prompt sends a fresh agent around that path, though. It says to hand-write scenario.json. It never asks for --showcase or the review panel. And it clones a public main that is 234 commits behind. Followed as written, the first try lands nearer a 7 than an 8.",
       "improvements": [
         {
-          "title": "Big idea: start a new adventure from the Build page",
+          "title": "Make the agent prompt start from the showcase generator, not hand-written JSON",
+          "detail": "ScenarioLoader.tsx AGENT_PROMPT step 3 says 'Create scenarios/<id>/ with scenario.json and design.md, add the id to scenarios/manifest.json'. But SKILL.md's Build order step 2 and Fast path step 2 say to start from `node tools/new-scenario.mjs <id> --template showcase ...`. CLAUDE.md agrees ('Generators live in the repo'). I ran it here: node tools/new-scenario.mjs haunted-lighthouse --template showcase --audience all --prompt 'A haunted lighthouse in 1890s Maine' --hero '...' --pronouns she --out-dir <scratch>. In 26 s it wrote a generator, make.py, runbook, route and tour, stand-in hero, floor mask, music and cover. The result has 0 validator errors, wins in 3 moves in the soft-lock search, and passes 16 of 18 showcase checklist rows. An agent that obeys the prompt literally throws all of that away and hand-writes JSON.",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Build page's prompt tells an agent to hand-write the JSON, but the guide and the best tool in the repo start from a generator that already passes most of the showcase bar.",
+          "where": "client/src/components/ScenarioLoader.tsx, AGENT_PROMPT (line ~109), BUILD step 3",
+          "fix": "Replace step 3 with:\n'3. Scaffold it: node tools/new-scenario.mjs <id> --title \"<title>\" --template showcase --audience <young|all> --prompt \"<my one-line idea>\" --hero \"<the hero>\" --pronouns <he|she|they>. It writes scripts/build_scenario.py (the source of truth: edit it, never scenario.json), make.py, a runbook, a route and stand-in art that already walks, talks and wins. Write the puzzle chain as a list in design.md first, then into build_scenario.py. Every item and clue must be reachable, and nothing consumed that is still needed.'\nAlso mention in step 2 that the scaffold needs Python 3 with NumPy, SciPy, Pillow and OpenCV, plus ffmpeg: pip install -r scenarios/<id>/requirements.txt.",
+          "status": "open"
+        },
+        {
+          "title": "Point the prompt at a repo state that matches the page",
+          "detail": "The prompt says 'Clone https://github.com/charliecollins-r/adventure-engine (branch main)'. The public repo exists. Its main (e59db2a, Dec 7) is 234 commits behind the working branch: 63 files differ in SKILL.md and tools/, about 4,800 lines. A fresh agent today reads 'The Review Panel: Six Personas' and an older new-scenario.mjs and validator. The page shows seven personas, the dev-server form and the newer lints.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "An agent who copies the prompt today clones a four-day-old repo whose guide and tools don't match what the Build page promises.",
+          "where": "GitHub charliecollins-r/adventure-engine main vs branch claude/dreamy-volta-ha3r6v; ScenarioLoader.tsx AGENT_PROMPT step 1",
+          "fix": "- Open a PR from the working branch and merge it into main once CI is green (CONTRIBUTING.md).\n- Add a CI or check-docs.mjs step that fails when the agent guide's section names quoted in AGENT_PROMPT (Ground Rules, Fast path, The Showcase Recipe, Work in Parallel, The Art List) are missing from SKILL.md.\n- Merge often, so the copied prompt always clones a matching main.",
+          "status": "open"
+        },
+        {
+          "title": "Add the showcase bar and the review panel to the prompt's checks",
+          "detail": "Steps 4 and 8 run only the plain validator and softlock-search --goal win. The 8-rated bar lives elsewhere: validate-scenario.mjs --showcase (the Showcase Recipe checklist), make.py check --strict, route-check.mjs and play.cjs (a real win in a browser), and the seven-persona review panel. SKILL.md 'Build order' rows 9-11 and 'The Review Panel' cover them. Step 8 says 'play the whole adventure yourself in the browser' but names no tool.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The prompt's checks prove the game can be finished, not that it is good, so an agent stops at a playable draft.",
+          "where": "ScenarioLoader.tsx AGENT_PROMPT steps 4 and 8",
+          "fix": "Step 4: add 'python3 scenarios/<id>/scripts/make.py check (it runs the validator with --showcase); fix every FAIL row'.\nStep 8: replace it with 'Re-run make.py check --strict and prove, then node tools/playthrough/play.cjs <id> <out> (must win) and tour.cjs, and read every screenshot. Then run the seven-persona review panel (the guide, \"The Review Panel\") for three rounds, fixing between rounds. Report 🟢/🔴 with each persona's score before you hand it to me.'",
+          "status": "open"
+        },
+        {
+          "title": "Let the dev-server form make a showcase scaffold and say what to do next",
+          "detail": "NewAdventure (ScenarioLoader.tsx ~1187) posts {id, title}. vite.config.ts runs new-scenario.mjs with no --template, so the result is the plain one-room JSON. The success line offers only Play and Editor links, with no next step. The client ID_RULE /^[a-z0-9][a-z0-9-]{1,47}$/ also accepts 'ab-' and 'a--b'. new-scenario.mjs rejects those, so the form shows a raw 'It didn't work (500): bad id ...'.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The new-adventure form makes the bare template and leaves you there. A tidy-looking id can come back as a 500 error.",
+          "where": "client/src/components/ScenarioLoader.tsx NewAdventure + ID_RULE; client/vite.config.ts /__editor/new-scenario",
+          "fix": "- Add a 'Kind' toggle (Plain JSON / Showcase generator) and pass --template showcase from vite.config.ts. The showcase scaffold takes about 26 s, so keep the 'Creating…' state.\n- Use one ID rule on both sides, the one new-scenario.mjs uses: /^[a-z0-9]+(-[a-z0-9]+)*$/, 2-48 chars.\n- After creation, add a line: 'Next: open scenarios/<id>/scenario.json (or scripts/build_scenario.py), then run node tools/validate-scenario.mjs scenarios/<id>/scenario.json — or hand the folder to your agent with the prompt on the left.'",
+          "status": "open"
+        },
+        {
+          "title": "Fix the scaffold's showcase claim (locale row fails)",
+          "detail": "The new-scenario.mjs header says the showcase template 'passes every machine-checked row of the Showcase Recipe ... but the cover video'. On a fresh scaffold, --showcase also fails 'One spelling, chosen for the setting (metadata.lint.locale)'.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A brand-new showcase scaffold fails a checklist row its own docs say it passes.",
+          "where": "tools/new-scenario.mjs (showcase template's metadata.lint), header comment",
+          "fix": "Write metadata.lint.locale 'en-US' by default in the generated build_scenario.py, and add a --locale en-US|en-GB flag. Add a tools/test case: a fresh showcase scaffold fails only the cover_video row.",
+          "status": "open"
+        },
+        {
+          "title": "Give the in-app guide reader a section list for the 2,131-line agent guide",
+          "detail": "DocsViewer.tsx renders SKILL.md as one long page with no table of contents and no anchors. The prompt and the Build page tell people to read 'the Ground Rules, the Fast path and The Showcase Recipe'. A chat-only builder pasting from the reader has to scroll about 300 lines to find them (13_guide_agent.png).",
           "gain": 0.1,
-          "effort": "L",
+          "effort": "M",
           "needs_owner": false,
-          "status": "open",
-          "summary": "Everything on the Build page points outward (copy a prompt, open GitHub, open the editor). A builder who has the engine running still has to drop to a terminal for node tools/new-scenario.mjs to get a first playable room.",
-          "where": "ScenarioLoader.tsx Build page + a dev-server endpoint beside the editor's /__editor/walk-area save (vite.config.ts, shared)",
-          "fix": "A \"New adventure\" button under ?dev or the dev server that runs new-scenario.mjs with a title and opens the new one-room game, then the editor on it.",
-          "detail": "Shared request filed (menu: start a new adventure from the Build page)."
-        },
-        {
-          "title": "Blackmarsh's About panel: say what the person did",
-          "detail": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word. Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word.",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py metadata (made_note, made_stats); routed: scratchpad/r15/shared-requests.md \"menu → blackmarsh\"",
-          "fix": "Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "status": "fixed"
-        },
-        {
-          "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "gain": 0,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
-          "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "status": "fixed"
-        },
-        {
-          "title": "Fixed in round 6",
-          "gain": 0,
-          "effort": "S",
-          "needs_owner": false,
-          "status": "fixed",
-          "summary": "Blackmarsh's About panel rewritten (its agent, f2f6b32): \"By the numbers\", what the person did, no maker line repeated. The Build page links the one-sentence game's scenario.json and folder beside Play it (0489c03).",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py, ScenarioLoader.tsx",
-          "fix": "f2f6b32, 0489c03.",
-          "detail": ""
+          "summary": "The agent guide in the reader is a wall with no way to jump to the sections the prompt names.",
+          "where": "client/src/components/DocsViewer.tsx (?docs=agent)",
+          "fix": "Collect the h2/h3 headings from marked's tokens and render them as a collapsible 'On this page' list under the doc's entry in the left rail. Give each heading an id slug and support ?docs=agent#fast-path, so the prompt can link straight to the three sections.",
+          "status": "open"
         }
       ]
     },
     {
       "persona": "skeptic",
-      "score": 8.4,
+      "score": 8.1,
       "potential": 9.1,
       "ready": false,
-      "verdict": "Fewer tells than last time: no landing-page copy, the maker line once per card, About panels that say a person picked every picture and voice and played it through instead of bragging about two minutes. I still would not post it: the gallery is the most generic AI-fantasy picture possible (floating castle, galaxy dome, mushroom cottage) and it is the first thing anyone sees.",
+      "verdict": "Closer, but not yet: the first screen now has a classic Gemini tell (a melted white figure next to the satellite and its ghost smeared across Earth), one click later the Play door still hangs the generic fantasy paintings the repaint was meant to retire, and the cards' copy still has stock phrases ('classic old-school', 'Wake up, get out, get home', 'with some human love') a hater would quote.",
       "improvements": [
         {
-          "title": "Hang our three games in the splash gallery",
-          "detail": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual). One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "gain": 0.6,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "Three canvases in the splash gallery show generic fantasy paintings (a palm oasis, a floating tower, a mushroom cottage). The gallery is the front door of a platform with three games: hang the three games on its walls, painted in the gallery's own gouache. Every persona who looked at the splash asked for it (AI Skeptic, Art and Sound, Critic, Veteran, Casual).",
-          "where": "client/public/menu/splash.webp (the splash and the menu's Play door); mask client/public/menu/source/splash_mask_three_frames.png",
-          "fix": "One Nano Banana edit with the mask. The agent merges only the masked canvases back into the original with advkit.edits (so the rest of the painting keeps its sharpness) and re-anchors GalleryLife's effects if a canvas moved.",
-          "status": "open",
-          "prompt": "Edit picture 1, a painting of a candle-lit picture gallery. Repaint ONLY the three areas that are solid magenta in picture 2 (picture 2 is picture 1 with those areas filled in); keep every other pixel of picture 1 exactly as it is: the carved wood, every gold frame and its shadow, the other paintings, the candles, the lanterns, the telescope, the books, the rug and the light. Each magenta area is the canvas inside one gold frame. Paint a new picture on each of those three canvases, filling the whole canvas up to the frame's inner edge, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish, the same soft light falling from the left), turned to the wall's perspective the way the old canvas was:\n- The tall frame high on the left wall: the attic of picture 3, recomposed for a tall canvas: the round wooden door in the middle of the back wall with the sloping roof beams above it, the blue toy chest with gold stars at the lower left, the dapple-grey rocking horse at the right, the brass lantern hanging from the beam, warm lamplight.\n- The tall arched frame high on the right wall: the scene of picture 4, recomposed for a tall arched canvas: the gold satellite with its white dish and blue solar panels and the small white shuttle beside it, above the curve of the blue Earth at night with its city lights, stars behind.\n- The frame low on the right wall: the prison cell of picture 5, painted in the gallery's gouache, NOT as pixel art, recomposed for a tall canvas: the green cinder-block walls with patches of bare grey, the steel bunk with a folded grey blanket, the steel toilet and sink, the riveted grey steel door with its narrow window, the caged lamp on the ceiling throwing a pool of yellow light on the concrete floor.\nNo people and no animals in the three new pictures. No text, no numbers or labels. Keep the picture the same size and shape as picture 1.",
-          "prompt_label": "Gemini (Nano Banana): attach pictures 1 to 5 in this order, then paste",
-          "result": "Download the edited picture and drop it in the chat with the agent (or save it as client/public/menu/source/splash_edit_three_games.webp). The agent merges only the three canvases into splash.webp, checks the gallery life still sits on its paintings, and runs the menu suite.",
-          "attach": [
-            {
-              "label": "1. The gallery painting (the picture to edit)",
-              "path": "client/public/menu/splash.webp",
-              "role": "attach",
-              "url": "/_blob/e1acefc4ee82198d7560eb3e731fb102",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "2. The mask: the three canvases in magenta",
-              "path": "client/public/menu/source/splash_mask_three_frames.png",
-              "role": "attach",
-              "url": "/_blob/ed95ed3c6cafc5c1f366aca7b7463f5c",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "3. Tilly's attic (upper left frame)",
-              "path": "scenarios/tilly-and-the-attic-door/covers/cover.webp",
-              "role": "attach",
-              "url": "/_blob/16f2f249e4edc55c378b7aeda7d712e7",
-              "w": 1600,
-              "h": 900
-            },
-            {
-              "label": "4. The Harvest's orbit (upper right arched frame)",
-              "path": "scenarios/the-harvest/intro/backgrounds/intro_orbit.webp",
-              "role": "attach",
-              "url": "/_blob/4210594307a39f9de5e1ce9b5c1ba60f",
-              "w": 1376,
-              "h": 768
-            },
-            {
-              "label": "5. Blackmarsh's cell (lower right frame)",
-              "path": "scenarios/blackmarsh/backgrounds/cell_day.webp",
-              "role": "attach",
-              "url": "/_blob/2a3be50842a7a32d59a87e64e7dcf984",
-              "w": 1600,
-              "h": 900
-            }
-          ]
-        },
-        {
-          "title": "Blackmarsh's About panel: say what the person did",
-          "detail": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word. Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
+          "title": "Repaint The Harvest canvas on the splash (melted astronaut, ghost on Earth)",
+          "detail": "Splash, right wall, the tall arched canvas. Next to the satellite is a white blob that is half astronaut, half shuttle, with no readable shape, and a faint copy of it is smeared across the Earth below. It is on the first screen anyone sees, at full size on a 1920 monitor. To an anti-AI player it is the textbook Gemini artifact, and it undoes the point of hanging our own games.",
           "gain": 0.4,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "Blackmarsh's About still opens with the card's maker line again, leads its numbers with \"1 prompt from a person\" (a boast about how little a person did), has a whole sentence as one stat label (\"pictures a person made in Gemini from the agents' prompts, and picked\") and says 684 voiced lines where the scenario now has 1,000. Tilly's and The Harvest's About panels were rewritten this round (Tilly says every one of its lines is voiced); Blackmarsh's rewrite is filed with its agent word for word.",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py metadata (made_note, made_stats); routed: scratchpad/r15/shared-requests.md \"menu → blackmarsh\"",
-          "fix": "Apply the filed words (made_stats_title \"By the numbers\"; 4 rooms, pictures, voices cast, lines voiced, ways to die, points; the new made_note), rebuild.",
-          "status": "fixed"
-        },
-        {
-          "title": "The splash painting at twice the size",
-          "detail": "The gallery painting is 1376 x 768 and fills a 1920 or 2560 screen, so on a big monitor its brushwork is soft next to the sharp title box. Best done after the three canvases are repainted, on the result. Owner card menu-1-art_sound-13 on the dashboard (its pictures and prompt are there): a 2x upscale of the finished painting in Gemini, then the agent re-checks GalleryLife anchors (they are in picture pixels and scale with it).",
-          "gain": 0.1,
-          "effort": "S",
           "needs_owner": true,
-          "summary": "The gallery painting is 1376 x 768 and fills a 1920 or 2560 screen, so on a big monitor its brushwork is soft next to the sharp title box. Best done after the three canvases are repainted, on the result.",
-          "where": "client/public/menu/splash.webp",
-          "fix": "Owner card menu-1-art_sound-13 on the dashboard (its pictures and prompt are there): a 2x upscale of the finished painting in Gemini, then the agent re-checks GalleryLife anchors (they are in picture pixels and scale with it).",
+          "summary": "On the very first screen, the Harvest painting has a melted white figure beside the satellite and a ghost of it on Earth: the clearest AI tell on the menu.",
+          "where": "client/public/menu/splash.webp, right wall, tall arch (about x 1095-1185, y 75-315 of 1376x768)",
+          "fix": "Owner re-prompts only the masked canvas. The agent then merges the masked area into splash.webp with advkit.edits.merge (aligned on the unchanged painting, every pixel outside the canvas kept), re-checks GalleryLife's satellite blink anchor, and re-captures the splash at 1920.",
+          "prompt": "Edit this painting. Repaint ONLY the magenta area of the mask, the tall arched canvas on the right wall; keep every other pixel exactly as it is, the same size, framing, frame and lighting. Inside the arch: a painterly gouache night scene in the same 1990s Sierra adventure style as the other canvases in the gallery, with visible brush strokes. Deep black space with a few stars and a faint violet nebula at the top. A gold-foil communications satellite with a white dish and two long blue solar panels crosses the upper middle diagonally. Just right of it, one small astronaut in a plain white spacesuit with a gold visor floats beside the satellite, holding a tool, clearly a single human figure, whole, with two arms and two legs, about a quarter of the satellite's size. The curve of Earth fills the bottom quarter: blue ocean, white cloud swirls, a thin bright blue atmosphere line. Nothing on the Earth except clouds and ocean: no figures, no shapes, no reflections of the astronaut. No other spacecraft, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The splash painting (attach first)",
+              "path": "client/public/menu/splash.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The mask of the Harvest canvas alone (attach second)",
+              "path": "client/public/menu/source/splash_mask_harvest_canvas.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the splash as the player sees it",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_01_splash_06000ms.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent merges only the canvas into splash.webp and shows you the splash before and after.",
           "status": "open"
         },
         {
-          "title": "Fixed in round 5",
-          "detail": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt. 8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "gain": 0,
+          "title": "The Play door still shows the retired generic paintings",
+          "detail": "client/public/menu/community.webp (Dec 5) is a portrait crop of an older gallery: the floating tower, the snowy clock village, the lighthouse and the jungle temple. The splash right before it (Dec 10) replaced exactly those generic canvases with our three games. So the player clicks past a gallery of our games into a door painted with the stock fantasy the skeptic complained about. It is also visibly a different room from the splash (different layout, books and telescope placed differently): two versions of the same gallery, one click apart.",
+          "gain": 0.35,
           "effort": "S",
           "needs_owner": false,
-          "summary": "About panels in one honest voice: Tilly's says it is fully voiced (175+ lines, Tilly and Grandpa, \"fully voiced\" tag) and what the person did, no \"~2 min\", \"1 prompt\", \"free\" or \"a free month's worth\"; The Harvest's says \"a person\", \"lines voiced so far\", no \"hand-built deck\" (both by their scenario agents, words from this panel). Phone: both doors and Exit fit one 390x844 screen, Exit no longer flush on the Build door. Build page: the Tools column says what each tool does, the header's \"=\" never wraps alone. The gallery mask refitted to the three canvases (the old one left paint showing and covered two frames), and the owner card rebuilt with its five pictures and one prompt.",
-          "where": "ScenarioLoader.tsx, client/public/menu/source/splash_mask_three_frames.png, Tilly and Harvest metadata",
-          "fix": "8e5cf6e, aae4283, 6d00ad8; 6375ec1 (tilly), cbfd3bf (harvest), f2f6b32 (blackmarsh).",
-          "status": "fixed"
+          "summary": "One click after the splash, the Play an adventure door shows the floating tower and the other generic paintings that the splash repaint removed, in a slightly different version of the same room.",
+          "where": "Main menu, left door: client/public/menu/community.webp (used in ScenarioLoader.tsx, DOOR_ART.community)",
+          "fix": "Once the Harvest canvas is fixed, rebuild community.webp as a portrait crop of the new splash.webp: the right wall, about x 800-1376 at full height (the ship, the satellite, the jungle, the Blackmarsh cell, the tomb), upscaled with Lanczos to 895x1200 and saved as webp q90. Keep the old file in client/public/menu/source/community_before_three_games.webp. Re-run tools/playthrough/menu.cjs and look at 1920_03_menu and phone_03_menu. Later, a proper 2x splash can feed a sharper crop.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [
+            {
+              "label": "Now: the menu's Play door",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_03_menu.png",
+              "role": "now"
+            }
+          ],
+          "result": "",
+          "status": "open"
         },
         {
-          "title": "Fixed in round 6",
-          "gain": 0,
+          "title": "Cut the stock phrases from the card taglines",
+          "detail": "Blackmarsh's tagline and About both open 'A classic old-school prison break': two filler adjectives, said twice. The Harvest's tagline is the tidy triplet 'Wake up, get out, get home.' plus the boast 'Go in knowing nothing.' These are the lines a hater screenshots as generated copy. Rewrite them with the specific details each game already has:\n- Blackmarsh tagline (scenarios/blackmarsh/scripts/build_scenario.py line 2163): \"Sixty days in the Hole, a guard with debts, and an old man on the other end of the toilet pipe.\"\n- Blackmarsh description (line 2162): \"You're in the Hole at Blackmarsh Supermax. The man next door talks through the toilet, one guard owes money, and something is waiting out in the pines. Drawn like a 1990 VGA adventure.\"\n- The Harvest tagline (scenario.json metadata, hand-owned words): \"Snatched off a spacewalk by a living ship, you wake in a cracked pod among a thousand stolen specimens.\"",
+          "gain": 0.25,
           "effort": "S",
           "needs_owner": false,
-          "status": "fixed",
-          "summary": "Blackmarsh's About panel rewritten (its agent, f2f6b32): \"By the numbers\", what the person did, no maker line repeated. The Build page links the one-sentence game's scenario.json and folder beside Play it (0489c03).",
-          "where": "scenarios/blackmarsh/scripts/build_scenario.py, ScenarioLoader.tsx",
-          "fix": "f2f6b32, 0489c03.",
-          "detail": ""
+          "summary": "Two of the three card blurbs read like marketing copy ('A classic old-school prison break', 'Wake up, get out, get home. Go in knowing nothing.').",
+          "where": "Adventure grid, card taglines and About panels: scenarios/blackmarsh/scripts/build_scenario.py (metadata description and tagline); scenarios/the-harvest/scenario.json metadata.tagline",
+          "fix": "Apply the three rewrites above. Rebuild Blackmarsh (make.py scenario, then check --strict). Make sure the Harvest card still fits on two lines at 1366 and on a phone (07_grid captures).",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "Reconsider 'Made by an AI agent, with some human love'",
+          "detail": "The maker line appears three times on the grid. 'with some human love' reads twee and a little defensive, and the singular 'an AI agent' contradicts every About panel ('AI agents wrote, built and tested the rest'; Blackmarsh: 'the agents designed...'). The About panels are honest and specific; the card line is the one cute phrase a skeptic will mock. Suggested choice: \"Built by AI agents; pictures, voices and notes by a person\", or, to keep the owner's warmth, \"Made by AI agents, with a person's hand on every picture and voice\".",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The cutesy maker line on every card ('with some human love') invites mockery and says one agent where the About panels say several.",
+          "where": "Adventure grid, each card's subtitle: metadata.made_by in all three scenarios (Tilly and Blackmarsh build_scenario.py; The Harvest scenario.json)",
+          "fix": "Owner picks the wording (it was his Dec 10 line). The agent then sets metadata.made_by in all three generators to the same words and rebuilds them.",
+          "prompt": "Pick the card's maker line: (a) keep \"Made by an AI agent, with some human love\"; (b) \"Built by AI agents; pictures, voices and notes by a person\"; (c) \"Made by AI agents, with a person's hand on every picture and voice\"; (d) your own words.",
+          "prompt_label": "Choice",
+          "attach": [
+            {
+              "label": "Now: the grid, the line on all three cards",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_07_grid.png",
+              "role": "now"
+            }
+          ],
+          "result": "Reply with a letter or your words; the agent applies it to all three games.",
+          "status": "open"
+        },
+        {
+          "title": "The Harvest card's cover note is cut off mid-word",
+          "detail": "On the card's cover, the under-construction note shows 'Playable from the spacewalk to the airlock. The vent maze a…' at 1920 and 1366 (truncated text is exactly the sloppiness a skeptic notices). The full sentence is in About anyway. Shorten metadata.status_note to \"Playable to the airlock. The ending is still being built.\" (57 characters, fits), or let the cover note wrap to two lines in AdventureCard.tsx.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Harvest card shows a sentence cut off with an ellipsis on its cover.",
+          "where": "Adventure grid, The Harvest card cover: scenarios/the-harvest/scenario.json metadata.status_note (or AdventureCard.tsx's cover-note style)",
+          "fix": "Shorten status_note as above, or allow two lines (-webkit-line-clamp: 2 instead of a one-line ellipsis). Check 1920, 1366 and phone grid captures.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [
+            {
+              "label": "Now: the grid",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/menu/cap/1920_07_grid.png",
+              "role": "now"
+            }
+          ],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "The JSON example's words don't match its code",
+          "detail": "Build page, 'The whole idea, in one interaction': the code is a \"hand\" interaction with a has_item condition, but the caption says 'Use the rope on something, if you have it'. Using an item is \"use_item\" with \"item\": \"rope\" (SCENARIO_SCHEMA line 519). A builder, or a skeptic looking for sloppiness, will catch it. Change JSON_EXAMPLE in client/src/components/ScenarioLoader.tsx (line 162) to:\n{\n  \"verb\": \"use_item\",\n  \"item\": \"rope\",\n  \"then\": [\n    { \"type\": \"message\", \"text\": \"It'll hold.\" },\n    { \"type\": \"set_flag\", \"flag\": \"rigged\" },\n    { \"type\": \"show_object\", \"object\": \"bridge\" }\n  ]\n}\nand the caption to: \"Use the rope on the gap: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.\"",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Build page's one-interaction example says 'use the rope' but its code is a Hand click with a rope in the pocket.",
+          "where": "Build page, Two ways to build tab, right column: client/src/components/ScenarioLoader.tsx JSON_EXAMPLE and its caption",
+          "fix": "Apply the code and caption above; re-run tools/playthrough/menu.cjs.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
+        },
+        {
+          "title": "One spelling, and counts that match the project's own tools",
+          "detail": "The menu mixes British and American spelling: 'colour-code lock', 'licence', 'Sierra mould', 'synthesised' beside 'neighbor' (Blackmarsh About) and 'Cozy village mystery' (Build page, BuildMatrix.tsx line 18). Pick en-GB (The Harvest's locale): 'neighbour', 'Cosy village mystery'. Also the 'By the numbers' panels are stale against voice.py --report today: Tilly says 175 lines voiced (the report: 179 of 179), The Harvest says 188 of 697 (the report on the first floor: 197 voiced, 533 not), Blackmarsh says 684 different lines (the report: 641 of 781). Each scenario's number should come from the same `advkit.voice.coverage_total` call at build time, and the label should say what it counts.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Mixed British and American spelling across the menu, and voiced-line counts that don't match the project's own report.",
+          "where": "Blackmarsh About (build_scenario.py line 2162), Build page kinds (BuildMatrix.tsx line 18), each scenario's metadata.made_stats",
+          "fix": "Change 'neighbor' to 'neighbour' and 'Cozy' to 'Cosy'. Recount made_stats from advkit.voice.coverage_total in each generator (The Harvest's hand-owned metadata: recount and update), rebuild, and check the About panels.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "",
+          "status": "open"
         }
       ]
     }
   ],
   "next": [
-    "Owner: hang our three games in the splash gallery (dashboard card menu-5-art_sound-gallery: five pictures, one prompt)",
-    "Owner: then the finished painting at twice the size (card menu-1-art_sound-13)",
-    "Shared (big idea): start a new adventure from the Build page"
+    "Agent: the round 7 fixes (maker line, no-cover card, About fade, cover note, start-here order, Build page min text size, agent prompt steps)",
+    "Owner: repaint The Harvest canvas on the splash",
+    "Owner: repaint the Play door with our three games",
+    "Owner: the 2x splash"
   ],
   "owner_asks": [
-    "Hang our three games in the splash gallery: Edit picture 1, a painting of a candle-lit picture gallery. Repaint ONLY the three areas that are solid magenta in picture 2 (picture 2 is picture 1 with those areas filled in); keep every other pixel of picture 1 exactly as it is: the carved wood, every gold frame and its shadow, the other paintings, the candles, the lanterns, the telescope, the books, the rug and the light. Each magenta area is the canvas inside one gold frame. Paint a new picture on each of those three canvases, filling the whole canvas up to the frame's inner edge, in the same 2D gouache style as the rest of the gallery (1990s Sierra King's Quest V/VI, visible brushstrokes, warm candle-lit varnish, the same soft light falling from the left), turned to the wall's perspective the way the old canvas was:\n- The tall frame high on the left wall: the attic of picture 3, recomposed for a tall canvas: the round wooden door in the middle of the back wall with the sloping roof beams above it, the blue toy chest with gold stars at the lower left, the dapple-grey rocking horse at the right, the brass lantern hanging from the beam, warm lamplight.\n- The tall arched frame high on the right wall: the scene of picture 4, recomposed for a tall arched canvas: the gold satellite with its white dish and blue solar panels and the small white shuttle beside it, above the curve of the blue Earth at night with its city lights, stars behind.\n- The frame low on the right wall: the prison cell of picture 5, painted in the gallery's gouache, NOT as pixel art, recomposed for a tall canvas: the green cinder-block walls with patches of bare grey, the steel bunk with a folded grey blanket, the steel toilet and sink, the riveted grey steel door with its narrow window, the caged lamp on the ceiling throwing a pool of yellow light on the concrete floor.\nNo people and no animals in the three new pictures. No text, no numbers or labels. Keep the picture the same size and shape as picture 1."
+    "Repaint the Play door so it hangs our three games, like the splash: The splash shows our three games on the walls, then the Play door right after shows the old generic fantasy paintings (a floating tower, a sailing ship) instead.",
+    "Fix the ghost astronaut on the splash's Harvest canvas: On the title screen, the satellite painting has a white ghostly figure next to it and a second one smeared on the Earth.",
+    "One maker line, said once, without the cutesy 'human love': Every card says 'Made by an AI agent, with some human love' in the same words, three times in a row; it reads twee and defensive.",
+    "Repaint the Play door with our three games: The Play door's painting shows generic fantasy paintings instead of the three adventures it leads to.",
+    "Fix the Harvest canvas on the splash (white figure and its ghost): The space painting on the splash has a stray white figure and a ghost of it on the Earth.",
+    "Repaint The Harvest canvas on the splash (white figure, ghosts on Earth): On the first screen, The Harvest's painting has a melted white figure next to the satellite and ghost shapes smeared over the Earth.",
+    "Make the Play door painting match the new gallery (it still shows the floating tower): One click after the splash, the Play an adventure door shows a different gallery, with the floating fantasy tower the splash just got rid of.",
+    "Splash at full resolution (1376x768 stretched to the screen): The splash painting looks soft and blurry on a normal desktop screen because it is a small picture stretched to full screen.",
+    "Repaint The Harvest canvas on the splash (melted astronaut, ghost on Earth): On the very first screen, the Harvest painting has a melted white figure beside the satellite and a ghost of it on Earth: the clearest AI tell on the menu.",
+    "Reconsider 'Made by an AI agent, with some human love': The cutesy maker line on every card ('with some human love') invites mockery and says one agent where the About panels say several."
   ],
   "previous": {
-    "round": 5,
-    "average": 8.53
+    "round": 6,
+    "average": 8.67
   }
 }
