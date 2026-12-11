@@ -2159,8 +2159,8 @@ scenario = {
     "metadata": {
         "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins.",
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_scenario.py",
-        "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbor who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
-        "tagline": "A classic old-school prison break: sixty days in the Hole, and an old man on the other end of the toilet pipe.",
+        "description": "You're in the Hole at Blackmarsh Supermax. The man next door talks through the toilet, one guard owes money, and something is waiting out in the pines. Drawn like a 1990 VGA adventure.",
+        "tagline": "Sixty days in the Hole, a guard with debts, and an old man on the other end of the toilet pipe.",
         "cover": "covers/cover_collage.webp",
         "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],   # the hover loop: tools/cover-video.mjs
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
