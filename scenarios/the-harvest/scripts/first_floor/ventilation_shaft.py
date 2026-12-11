@@ -44,7 +44,9 @@ act1_ventilation_shaft = {
     },
     "ambient_audio": "audio/ambient_industrial.mp3",
     "walk_area": FLOOR("act1_ventilation_shaft"),   # traced from its floor mask (scripts/build_floor_masks.py)
-    "music": "audio/music_ducts.mp3",
+    # the owner's "Alarm" goes on down the shaft (the hunters are out whenever he is here): the vents' chiptune
+    # stand-in started here 6 dB louder than the score, a placeholder in the last room of the floor
+    "music": "audio/music/alarm.mp3",
     "enter_sound": "crawl",
     # red dust hanging in the draught, and now and then a hot drop falling from the right-hand tube's end
     "particles": [

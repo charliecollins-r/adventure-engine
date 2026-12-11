@@ -24,7 +24,7 @@ SETTING = {
     # no music of its own (the Stasis Hold and its close-up play "The Hold"); the vents keep theirs
     "music": "audio/music/corridors.mp3",
     "music_volume": 0.28,
-    # "Alarm" while the hunters are out, in the first-floor rooms only (the shaft and the maze keep their own music)
+    # "Alarm" while the hunters are out, in the first-floor rooms only (the shaft plays it as its own music; the maze keeps its own)
     "music_variants": [{"when": [F("alarm_hunters_out"), ANY(*[INV(v) for v in FIRST_FLOOR_ROOMS])],
                         "music": "audio/music/alarm.mp3"}],
     "clock": {"show": False, "hold_for_voice": True, "hold_in_closeups": True},
@@ -672,6 +672,11 @@ WORDS_PICTURE = {
 # voiced lines say it that way), so colour, centre, grey, metres, armoured. Written to metadata.lint.locale.
 LOCALE = "en-GB"
 
+# The card's two short lines, written here so a rebuild keeps them (the menu panel, Dec 11 2026: the old tagline read as
+# marketing copy, and the status note's first sentence was cut on the card)
+TAGLINE = "A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold."
+STATUS_NOTE = "Playable to the airlock. The vent maze and the way off the ship are not finished yet."
+
 
 def card_stats(s):
     """The adventure card's numbers, counted from the built scenario (never typed): the game's hand-built screens and maze
@@ -707,7 +712,9 @@ def card_stats(s):
         {"n": str(len(views) - len(hand)), "label": "screens in a generated maze"},
         {"n": str(len(paintings)), "label": "paintings"},
         # the same count as `voice.py --report scenario.json --views act1 --exclude act1_v6` (each line once)
-        {"n": str(rv), "label": f"of {rt} lines voiced so far"},
+        # each line counted once (the report also prints a bigger number that counts a repeated line each time it is said);
+        # kept short: the About panel cut "so far" off the end
+        {"n": str(rv), "label": f"of {rt} lines voiced"},
         {"n": str(len(deaths)), "label": "ways to die"},
         {"n": str(s['setting'].get('max_score', 0)), "label": "points to earn"},
     ]

@@ -3,9 +3,9 @@
   "metadata": {
     "id": "the-harvest",
     "title": "The Harvest",
-    "tagline": "Snatched off a spacewalk by a living ship. Wake up, get out, get home. Go in knowing nothing.",
+    "tagline": "A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold.",
     "status": "under_construction",
-    "status_note": "Playable from the spacewalk to the airlock. The vent maze and the escape are still being finished.",
+    "status_note": "Playable to the airlock. The vent maze and the way off the ship are not finished yet.",
     "description": "A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.",
     "author": "Adventure Engine",
     "difficulty": "Hard",
@@ -68,7 +68,7 @@
       },
       {
         "n": "188",
-        "label": "of 697 lines voiced so far"
+        "label": "of 697 lines voiced"
       },
       {
         "n": "13",
@@ -6315,7 +6315,7 @@
           [417, 530]
         ]
       },
-      "music": "audio/music_ducts.mp3",
+      "music": "audio/music/alarm.mp3",
       "enter_sound": "crawl",
       "particles": [
         {
