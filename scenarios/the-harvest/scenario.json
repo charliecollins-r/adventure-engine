@@ -68,7 +68,7 @@
       },
       {
         "n": "188",
-        "label": "of 696 lines voiced so far"
+        "label": "of 697 lines voiced so far"
       },
       {
         "n": "13",
@@ -3500,7 +3500,7 @@
     ]
   },
   "character": {
-    "walk_speed": 107,
+    "walk_speed": 118,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -3571,7 +3571,7 @@
         },
         "columns": 4,
         "rows": 3,
-        "frame_rate": 6.7,
+        "frame_rate": 7.4,
         "directions": [
           "right",
           "down",
@@ -5455,6 +5455,7 @@
         "morgue_chemical_cabinet",
         "morgue_drain_channel",
         "human_body",
+        "okafor_eyes_closed",
         "morgue_carcass_hook",
         "pilot_hook_step",
         "pilot_hook_grip",
@@ -31327,7 +31328,7 @@
     {
       "id": "caged_prisoner",
       "name": "Caged Creature",
-      "description": "A creature pacing behind the nearest energy barrier, watching me with clever, sad eyes.",
+      "description": "A creature standing behind the nearest energy barrier, watching me with clever, sad eyes.",
       "position": {
         "x": 242,
         "y": 448
@@ -31360,7 +31361,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A lean, lilac-grey creature with three eyes and long, shackled hands paces behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."
+              "text": "A lean, lilac-grey creature with three eyes and long, shackled hands stands behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."
             }
           ]
         },
@@ -31771,7 +31772,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "The Keth-Vari stops pacing and turns to me, chain swinging.",
+              "prompt": "The Keth-Vari turns to me, chain swinging.",
               "choices": [
                 {
                   "label": "\"Do you know a way out of here?\"",
@@ -32280,9 +32281,7 @@
         "frame_rate": 2,
         "scale": 0.35,
         "sequence": [
-          0,
-          1,
-          2
+          0
         ],
         "frame_when": [
           {
@@ -35908,7 +35907,7 @@
             },
             {
               "type": "message",
-              "text": "The feeding room, live. The thing in the cage is still pacing."
+              "text": "The feeding room, live. The thing in the cage hasn't moved; it's still watching the door."
             },
             {
               "type": "set_flag",
@@ -35937,7 +35936,7 @@
             },
             {
               "type": "message",
-              "text": "A room of glowing cages. In the nearest, a lilac-grey shape paces, turns and paces."
+              "text": "A room of glowing cages. In the nearest, a lilac-grey shape stands very still, watching the door."
             },
             {
               "type": "set_flag",
@@ -36667,6 +36666,11 @@
               "value": "true"
             },
             {
+              "type": "set_flag",
+              "flag": "okafor_eyes_closed",
+              "value": "true"
+            },
+            {
               "type": "add_score",
               "id": "body_seen",
               "points": 1
@@ -36706,6 +36710,27 @@
               "type": "add_score",
               "id": "ring_taken",
               "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "okafor_eyes_closed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I close his eyes. It's the least I can do, and right now the most."
+            },
+            {
+              "type": "set_flag",
+              "flag": "okafor_eyes_closed",
+              "value": "true"
             }
           ]
         },
@@ -77675,6 +77700,43 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "okafor_eyes_closed",
+      "name": "Okafor's Closed Eyes",
+      "description": "Okafor's Closed Eyes.",
+      "position": {
+        "x": 302.1,
+        "y": 539.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/okafor_eyes_closed.png",
+        "frame_width": 70,
+        "frame_height": 53,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "filter": "none",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "okafor_eyes_closed",
+          "value": "true"
+        }
+      ]
     }
   ],
   "puzzle_widgets": [

@@ -30,6 +30,7 @@ act1_morgue = {
         "morgue_chemical_cabinet",
         "morgue_drain_channel",
         "human_body",
+        "okafor_eyes_closed",
         "morgue_carcass_hook",
         "pilot_hook_step",
         "pilot_hook_grip",
@@ -144,6 +145,7 @@ human_body = obj("human_body", "Open Drawer",
             M("A human, like me. I close his eyes. Cold but not stiff: not dead long. I wasn't the first to wake up, and the first didn't make it.", voice=VO("mo_body_hand")),
             SOUND("discovery"),
             SF("body_seen"),
+            SF("okafor_eyes_closed"),
             SCORE("body_seen", 1),
         ], when=[NF("body_seen")]),
         I("hand", [
@@ -152,9 +154,18 @@ human_body = obj("human_body", "Open Drawer",
             SF("ring_taken"),
             SCORE("ring_taken", 2),
         ], when=[F("body_seen"), NF("ring_taken")]),
+        # a player who looked first (his eyes open in that line) and took the ring hasn't closed them yet
+        I("hand", [M("I close his eyes. It's the least I can do, and right now the most."), SF("okafor_eyes_closed")],
+          when=[NF("okafor_eyes_closed")]),
         I("hand", M("I've closed his eyes. All that's left to do for him is get out and tell someone."), when=[F("body_seen")]),
         I("talk", M("\"I'll tell someone you were here.\" It's the one promise on this ship I can keep.")),
     ], look_range=175)
+
+# his eyes shut once the pilot has closed them: the owner's edit cut to the eyes (build_okafor_eyes.py), drawn over
+# the painting in its own pixels; no hotspot of its own (the drawer under it answers)
+okafor_eyes_closed = prop("okafor_eyes_closed", "Okafor's Closed Eyes", 302.1, 539.1,
+    sprite_file("sprites/okafor_eyes_closed.png", scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
+    visible_when=[F("okafor_eyes_closed")])
 
 morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     "A barbed bio-metal hook hanging from a rail over the drawers.",
@@ -230,6 +241,7 @@ OBJECTS = [
     morgue_chemical_cabinet,
     morgue_drain_channel,
     human_body,
+    okafor_eyes_closed,
     morgue_carcass_hook,
     pilot_hook_step,
     pilot_hook_grip,

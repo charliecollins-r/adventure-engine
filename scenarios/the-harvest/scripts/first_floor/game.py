@@ -460,8 +460,9 @@ PASSWORDS = [
 HEAD = sidecar("helmet_wearable.json")["anchors"]
 # The walk is on the standard method (the agent guide, "Walking: the standard method"): build_walk_v3.py's four-frame
 # cycle (side: stride on the near leg, pass, stride on the far leg, the same pass; see ROWS there), a footstep on frame
-# 0 and frame 2 (the two foot plants). The pace is set first, for the room: 107 units a second crosses the 960-wide
-# screen in 9 s at depth 1 (at 160 and 12 fps, 6 s, then 145 and 10 fps, 6.6 s, still "a little weirdly fast":
+# 0 and frame 2 (the two foot plants). The pace is set first, for the room: 118 units a second at 7.4 fps (Dec 11
+# 2026, the owner: "speed main player up 10%", both raised together so the step looks the same, 36 units a footfall)
+# crosses the 960-wide screen in 8.1 s at depth 1. Before that, 107 at 6.7 fps crossed it in 9 s (at 160 and 12 fps, 6 s, then 145 and 10 fps, 6.6 s, still "a little weirdly fast":
 # the owner asked for 2/3 of both, 97 at 6.7 fps, then the movement 10% faster, Dec 5 2026), where he walks on every first-floor floor (at 50 it took 19 s, "wayyy too slow"; at 120,
 # 8 s, "little too slow", owner). Then the legs: the boot moves back 10.0 units a frame as drawn, a short stride (19.8
 # units a footfall, a fifth of his 97-unit height), so holding it still at 107 would take 10.7 fps. 6.7 fps (3.35 steps a
@@ -470,7 +471,7 @@ HEAD = sidecar("helmet_wearable.json")["anchors"]
 # depth_scale shrinks his speed with his size, so the ratio holds across the floor. The walk areas' own `speed`
 # multipliers (the Warren's 3-3.4, the spacewalk's 0.85) were tuned at walk_speed 125.
 CHARACTER = {
-    "walk_speed": 107,
+    "walk_speed": 118,
     "sprite_sets": {
         "idle": {
             "file": "sprites/character_idle.png",
@@ -486,7 +487,7 @@ CHARACTER = {
             "anchors": {"head": HEAD["walk"]},
             "columns": 4,
             "rows": 3,
-            "frame_rate": 6.7,
+            "frame_rate": 7.4,
             "directions": ["right", "down", "up"],
         },
         "standup": {

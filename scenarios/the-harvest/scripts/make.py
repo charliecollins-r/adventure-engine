@@ -56,7 +56,7 @@ ART = [
     # the first floor: the glyph screens merged in, the glyph keys (found on the painting's data plate) before the tag
     # code and the panel that use them; the hub screens,
     # then the cover, then the glow
-    'build_glyph_screens.py', 'extract_glyphs.py', 'build_tag_code.py', 'build_breach_panel.py', 'build_vent_open.py',
+    'build_glyph_screens.py', 'extract_glyphs.py', 'build_tag_code.py', 'build_breach_panel.py', 'build_vent_open.py', 'build_okafor_eyes.py',
     'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'draw_line_ends.py',
     'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',
     'build_keth_sheet.py', 'build_pilot_poses.py',   # the owner's Keth-Vari sheet and the pilot's leap, fall and hook climb

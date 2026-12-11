@@ -145,15 +145,15 @@ def FEED_PASTE():
     )
 
 caged_prisoner = obj("caged_prisoner", "Caged Creature",
-    "A creature pacing behind the nearest energy barrier, watching me with clever, sad eyes.",
+    "A creature standing behind the nearest energy barrier, watching me with clever, sad eyes.",
     242, 448, 75, 69, state="pacing", color="#3a2a4a", label="Prisoner",
-    # the owner's sheet (build_keth_sheet.py): paces on frames 0-2 (side-on, facing the room), turns to face the pilot
-    # on frame 3 from his first word until he picks what to say (keth_talking); a head taller than him (332 px x 0.35),
-    # inside the barrier's frame
-    sprite=sprite_file("sprites/caged_prisoner.png", columns=4, frame_rate=2, scale=0.35, sequence=[0, 1, 2],
+    # the owner's sheet (build_keth_sheet.py): stands still on frame 0 (side-on, facing the room; the owner, Dec 11
+    # 2026: its walking in place looked wrong), turns to face the pilot on frame 3 from his first word until he picks
+    # what to say (keth_talking); a head taller than him (332 px x 0.35), inside the barrier's frame
+    sprite=sprite_file("sprites/caged_prisoner.png", columns=4, frame_rate=2, scale=0.35, sequence=[0],
                        frame_when=[{"when": [F("keth_talking")], "frame": 3}]),
     interactions=[
-        I("look", M("A lean, lilac-grey creature with three eyes and long, shackled hands paces behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."), when=[NF("prisoner_spoken"), NF("prisoner_freed")]),
+        I("look", M("A lean, lilac-grey creature with three eyes and long, shackled hands stands behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."), when=[NF("prisoner_spoken"), NF("prisoner_freed")]),
         I("look", M("The Keth-Vari watches me, its chain hanging between its wrists. Two prisoners, both a long way from home."), when=[F("prisoner_spoken"), NF("prisoner_freed")]),
         I("hand", SEQ(
             BEAT(M("Static crackles as I reach out.", voice=VO("pilot_keth_static"))),
@@ -196,7 +196,7 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
         ), when=[NF("prisoner_spoken")]),
         # it stops pacing and faces him while the choices are open (keth_talking: every choice clears it with its
         # deeds, and keth_talk_dropped if he walks out with the choices open)
-        I("talk", [SF("keth_talking"), DLG("The Keth-Vari stops pacing and turns to me, chain swinging.", [
+        I("talk", [SF("keth_talking"), DLG("The Keth-Vari turns to me, chain swinging.", [
             CH(WAY_OUT, SEQ(
                 BEAT(ASK(WAY_OUT, "pilot_keth_way_out"), SF("keth_talking", "false"), SF("airlock_hinted")),
                 BEAT(KETH_WAY(), after_voice=True),
