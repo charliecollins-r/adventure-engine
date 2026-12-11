@@ -138,7 +138,9 @@ def loudness(path):
     """Integrated loudness (LUFS) of an audio file, measured by ffmpeg."""
     err = subprocess.run(['ffmpeg', '-i', path, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'],
                          capture_output=True, text=True).stderr
-    return float(json.loads(err[err.rindex('{'):])['input_i'])
+    # the report is the last {...} block; ffmpeg 8 prints more after it, so cut at its closing brace
+    start = err.rindex('{')
+    return float(json.loads(err[start:err.index('}', start) + 1])['input_i'])
 
 def write(song, path):
     """Render, then set the loudness exactly: measure, apply the gain, and catch any peaks with a limiter.
