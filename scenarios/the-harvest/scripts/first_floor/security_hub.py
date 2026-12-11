@@ -118,7 +118,7 @@ security_console = obj("security_console", "Security Console",
         I("hand", [
             SF("security_hub_accessed"),
             IF([F("curator_glimpsed")], [M("Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. A hunter drone sweeps through on the same loop every forty-five seconds, since my pod turned up empty. Watch it go by, and I can time my moves around it.")], [
-                M("Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."),
+                M("Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Every feed is still. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."),
             ]),
             SOUND("discovery"),
             SF("curator_location_known"),
@@ -362,7 +362,7 @@ security_black_cat = obj("security_black_cat", "Black Cat",
     layer="front",
     sprite=sprite_file("sprites/black-cat.png", columns=10, frame_rate=2, scale=0.23),
     interactions=[
-        I("look", M("The black cat has followed me and taken the console like it owns the place. Maybe it does. Nothing here bothers it.")),
+        I("look", M("The black cat has followed me and taken the console like it owns the place. Maybe it does. It hasn't blinked at a single alarm.")),
         I("hand", [
             M("It allows exactly one scratch behind the ear. Then, holding my gaze, it pushes a stylus off the console. On purpose."),
             SCORE("cat_followed", 2),

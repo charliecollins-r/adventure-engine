@@ -89,7 +89,7 @@ nutrient_dispenser = obj("nutrient_dispenser", "Nutrient Dispenser",
         ], when=[NHAS("nutrient_paste_tube")]),
         I("move", M("It's plumbed into the wall. A tank inside sloshes when I push.")),
         I("talk", M("Pale green fluid still cycles through the tubes to the cages. Fed on a timer, like livestock.")),
-        I("use_item", M("I hold the jar under the spout. Nothing comes out. Probably for the best."), item="empty_sample_jar"),
+        I("use_item", M("I hold the jar under the spout. Not a drop. Probably for the best."), item="empty_sample_jar"),
     ], look_range=180)
 
 feeding_troughs = obj("feeding_troughs", "Feeding Troughs",

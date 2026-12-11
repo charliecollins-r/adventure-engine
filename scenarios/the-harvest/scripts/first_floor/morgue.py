@@ -122,7 +122,7 @@ morgue_drain_channel = obj("morgue_drain_channel", "Drainage Channel",
     428, 548, 134, 167, color="#1a2a1a", label="Drain",
     interactions=[
         I("look", M("A green channel of runoff flows back into the ship's recycling. Small things glint in the murk. I decide they're pebbles.")),
-        I("hand", M("Warm, thick, and the hard thing I find is a bit of bone. I drop it back. Nothing useful here.")),
+        I("hand", M("Warm, thick, and the hard thing I find is a bit of bone. I drop it back and wipe my hand on my leg.")),
         I("talk", M("The channel gurgles as it drains. It sounds uncomfortably like digestion.")),
         I("use_item", M("It's mostly runoff from the vats. I'll find something cleaner to bottle."), item="empty_sample_jar"),
     ], look_range=160)

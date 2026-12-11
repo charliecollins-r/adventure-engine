@@ -314,7 +314,7 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
         I("talk", M("Air moves through the grate in slow gusts. In, out. The ship breathes through these vents.")),
         I("use_item", M("I work the tip into a bio-bolt. It's like trying to pick a knuckle. This lock is held from somewhere else."), when=[NF("security_locks_overridden")], item="surgical_probe"),
         I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), when=[NF("security_locks_overridden")], item="containment_key_card"),
-        I("use_item", M("Nothing to hook. The grate's flush with the floor, and locked besides."), when=[NF("security_locks_overridden")], item="grappling_line"),
+        I("use_item", M("No edge to hook. The grate's flush with the floor, and locked besides."), when=[NF("security_locks_overridden")], item="grappling_line"),
     ])
 
 vent_cover_open = obj("vent_cover_open", "Open Vent",
@@ -328,7 +328,7 @@ vent_cover_open = obj("vent_cover_open", "Open Vent",
             M("I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red."),
         ]),
         I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light.")),
-        I("talk", M("Nothing answers from the shaft. Plenty is answering up here.")),
+        I("talk", M("The shaft keeps quiet. Plenty is answering up here.")),
     ])
 
 VIEWS = [act1_containment_corridor]

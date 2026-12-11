@@ -25225,7 +25225,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold the jar under the spout. Nothing comes out. Probably for the best."
+              "text": "I hold the jar under the spout. Not a drop. Probably for the best."
             }
           ]
         }
@@ -25680,7 +25680,7 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
+                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Every feed is still. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
                 }
               ]
             },
@@ -28548,7 +28548,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm, thick, and the hard thing I find is a bit of bone. I drop it back. Nothing useful here."
+              "text": "Warm, thick, and the hard thing I find is a bit of bone. I drop it back and wipe my hand on my leg."
             }
           ]
         },
@@ -30060,7 +30060,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing to hook. The grate's flush with the floor, and locked besides."
+              "text": "No edge to hook. The grate's flush with the floor, and locked besides."
             }
           ]
         }
@@ -30131,7 +30131,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing answers from the shaft. Plenty is answering up here."
+              "text": "The shaft keeps quiet. Plenty is answering up here."
             }
           ]
         }
@@ -35257,7 +35257,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The black cat has followed me and taken the console like it owns the place. Maybe it does. Nothing here bothers it."
+              "text": "The black cat has followed me and taken the console like it owns the place. Maybe it does. It hasn't blinked at a single alarm."
             }
           ]
         },
