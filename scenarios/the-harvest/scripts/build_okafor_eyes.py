@@ -7,7 +7,7 @@ rescaled) is aligned to the morgue painting on everything outside the eyes, shar
 and only the eyes' magenta area (backgrounds/edit_masks/act1_morgue_eyes_masked.png) is kept as the sprite's alpha.
 The painting itself keeps his eyes open: the sprite shows once the pilot has closed them (`body_seen`). It is cut in
 the painting's own pixels, so drawn at scale 960/1376 it lines up when its bottom-centre anchor is at ANCHOR
-(printed; the morgue's `okafor_eyes_closed` position).
+(written to scripts/okafor_eyes_closed.json, which the morgue's `okafor_eyes_closed` reads).
 """
 import os
 import sys
@@ -39,5 +39,10 @@ alpha[:Y0], alpha[Y1:], alpha[:, :X0], alpha[:, X1:] = 0, 0, 0, 0
 rgba = cv2.cvtColor(edit, cv2.COLOR_BGR2BGRA)
 rgba[..., 3] = (np.clip(alpha, 0, 1) * 255).astype(np.uint8)
 cv2.imwrite('sprites/okafor_eyes_closed.png', rgba[Y0:Y1, X0:X1])
+# where it sits, for scripts/first_floor/morgue.py (read at build time, never copied by hand)
+import json  # noqa: E402
+with open('scripts/okafor_eyes_closed.json', 'w') as f:
+    json.dump({"x": round((X0 + (X1 - X0) / 2) / fx, 1), "y": round(Y1 / fy, 1), "scale": round(960 / W, 4)}, f, indent=2)
+    f.write('\n')
 print(f'sprites/okafor_eyes_closed.png {X1 - X0}x{Y1 - Y0}: aligned on {inliers}/{n}, sharpened {amount}; '
       f'scale {960 / W:.4f}, ANCHOR json ({(X0 + (X1 - X0) / 2) / fx:.1f}, {Y1 / fy:.1f})')

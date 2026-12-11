@@ -9,8 +9,8 @@ detail, and only what it changed is kept: the hatch's magenta area (backgrounds/
 act1_containment_corridor_vent_masked.png) plus whatever clearly changed around it (the lifted grate lies past the
 patch, over the floor grating). That is the sprite's alpha; everything else is transparent. The corridor painting
 itself stays closed: the sprite shows only once the vent is open (`vent_cover_open`). It is cut in the painting's own
-pixels, so drawn at scale 960/1376 it lines up exactly when its bottom-centre anchor is at ANCHOR (printed; the
-first floor's `vent_cover_open` position).
+pixels, so drawn at scale 960/1376 it lines up exactly when its bottom-centre anchor is at ANCHOR (written to
+scripts/vent_cover_open.json, which the first floor's `vent_cover_open` reads).
 """
 import os
 import sys
@@ -39,9 +39,27 @@ edit, amount = edits.match_sharpness(edit, orig, (X0, Y0, X1, Y1))
 changed = edits.changed_near(orig, edit, (X0, Y0, X1, Y1), threshold=60, open_px=3, close_px=11, grow_px=5)
 alpha = edits.weight(region, also=changed, grow_px=7, feather=2.0)
 alpha[:Y0], alpha[Y1:], alpha[:, :X0], alpha[:, X1:] = 0, 0, 0, 0
+# round 12: the edit came back warmer than the painting, and alpha clipped at the canvas edge left a hard seam. Shift
+# the edit's colour to the painting's, measured on the canvas's unchanged pixels, then fade alpha out over the last
+# TAPER px inside the canvas so no edge is hard.
+keep = np.zeros((H, W), bool); keep[Y0:Y1, X0:X1] = True
+keep &= alpha < 0.02
+shift = (orig[keep].astype(np.float32) - edit[keep].astype(np.float32)).mean(0)
+edit = np.clip(edit.astype(np.float32) + shift, 0, 255).astype(np.uint8)
+TAPER = 12
+yy, xx = np.mgrid[0:H, 0:W]
+ramp = np.clip(np.minimum.reduce([xx - X0, X1 - 1 - xx, yy - Y0, Y1 - 1 - yy]) / TAPER, 0, 1)
+alpha = alpha * ramp
 
 rgba = cv2.cvtColor(edit, cv2.COLOR_BGR2BGRA)
 rgba[..., 3] = (np.clip(alpha, 0, 1) * 255).astype(np.uint8)
 cv2.imwrite('sprites/vent_cover_open.png', rgba[Y0:Y1, X0:X1])
+# where it sits, for scripts/first_floor/containment_corridor.py (read at build time: a re-done edit never means
+# copying numbers by hand)
+import json  # noqa: E402
+with open('scripts/vent_cover_open.json', 'w') as f:
+    json.dump({"x": round((X0 + (X1 - X0) / 2) / fx, 1), "y": round(Y1 / fy, 1), "scale": round(960 / W, 4),
+               "colour_shift_bgr": [round(float(v), 1) for v in shift]}, f, indent=2)
+    f.write('\n')
 print(f'sprites/vent_cover_open.png {X1 - X0}x{Y1 - Y0}: aligned on {inliers}/{n}, sharpened {amount}; '
       f'scale {960 / W:.4f}, ANCHOR json ({(X0 + (X1 - X0) / 2) / fx:.0f}, {Y1 / fy:.0f})')
