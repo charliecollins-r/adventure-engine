@@ -424,6 +424,15 @@ def test_report_voice_parts():
     assert r["unused"] == [] and r["reworded"] == [] and r["voiced"] == 2 and r["unvoiced"] == 1
 
 
+def test_report_counts_item_tip():
+    """setting.item_tip is a line the player reads: voiced only in its object form with a voice."""
+    from advkit import voice as v
+    assert v.report({"setting": {"item_tip": "Pick a thing, then click."}}, {})["unvoiced"] == 1
+    r = v.report({"setting": {"item_tip": {"text": "Pick a thing.", "voice": "audio/voice/tip.mp3"}}}, {"Pick a thing.": "audio/voice/tip.mp3"})
+    assert r["voiced"] == 1 and r["unvoiced"] == 0 and r["unused"] == []
+    assert v.report({"setting": {"item_tip": True}}, {})["unvoiced"] == 0
+
+
 def test_chain_keeps_a_random_line_in_its_turn():
     """The tier news (Blackmarsh, Dec 10 2026): a spoken choice, then a conditional answer whose else is a
     random_message. The random line is words, not a deed: it waits in the answer's beat instead of being said ahead of
