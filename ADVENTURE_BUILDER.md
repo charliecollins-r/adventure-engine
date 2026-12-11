@@ -1730,6 +1730,15 @@ node tools/playthrough/tour.cjs my-scenario /tmp/my/tour
 
 See [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts) and `tools/playthrough/README.md`.
 
+**Checks you switch on in `metadata.lint`.** Some of the validator's checks need to know your game, so you turn them on:
+`locale` (`"en-US"` or `"en-GB"`: every word spelt one way), `reveals` (a name the hero can't know before a flag),
+`presence` (a person's name and the objects that draw them: a line that sees them while they're off screen warns),
+`characters` (what a character is not: `forbid: ["four-armed"]`), `item_affinity` (an item and the things that should
+answer it) and `picture_facts` (what the words say each clue picture shows: `{"balloon_drawing": ["a round door",
+"balloons red, yellow, blue, green, left to right"]}`). With `--showcase`, `picture_facts` crops each picture beside
+its facts into `playthrough-out/picture-facts/<id>/index.md`, a page you check by eye, so a clue line never promises
+what the painting doesn't show. Full list: SCENARIO_SCHEMA → metadata → `lint`.
+
 ### In-Game Dev Panel (`?dev`)
 
 Add `?dev` to the game URL to activate a developer panel alongside the game viewport:

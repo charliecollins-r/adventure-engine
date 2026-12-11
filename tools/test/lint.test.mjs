@@ -1238,6 +1238,17 @@ test('presence: a line that sees a person whose sprite is not in the room or may
   assert.deepEqual(find(s), []);
 });
 
+test('widget verb: a Look or Talk that opens a widget; widget_verb accepts one', async () => {
+  const { find } = await import('../lint/widget-verb.mjs');
+  const w = { type: 'open_widget', widget: 'lock' };
+  const s = { metadata: {}, objects: [
+    { id: 'door', interactions: [{ verb: 'look', then: [{ type: 'message', text: 'A lock.' }, { type: 'conditional_effect', when: [], then: [w] }] }, { verb: 'hand', then: [w] }] },
+    { id: 'queen', interactions: [{ verb: 'talk', then: [w] }] }] };
+  assert.deepEqual(find(s), ['door.look', 'queen.talk']);
+  s.metadata.lint = { widget_verb: { queen: 'the hum duel is the conversation' } };
+  assert.deepEqual(find(s), ['door.look']);
+});
+
 test('read-foley: a voiced narration line that only names the sound beside it', async () => {
   const { check } = await import('../lint/read-foley.mjs');
   const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });
