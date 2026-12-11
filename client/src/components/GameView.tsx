@@ -49,6 +49,8 @@ interface GameViewProps {
   reveal?: boolean;
   /** Hide the verb label while an item is selected (full screen shows "Using X" instead). */
   hideItemLabel?: boolean;
+  /** No verb or item chip at all (a locked moment, an ending): nothing to click. */
+  hideVerbLabel?: boolean;
   /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
   showRoomName?: boolean;
 }
@@ -211,6 +213,7 @@ export function GameView({
   labelTop = 6,
   labelRight = 8,
   hideItemLabel = false,
+  hideVerbLabel = false,
   showRoomName = true,
   reveal = false,
 }: GameViewProps) {
@@ -494,7 +497,7 @@ export function GameView({
           top: `${labelTop}px`,
           right: `${labelRight}px`,
           whiteSpace: 'nowrap',
-          display: hideItemLabel && selectedItem ? 'none' : cursorLabel ? undefined : 'none',
+          display: hideVerbLabel || (hideItemLabel && selectedItem) ? 'none' : cursorLabel ? undefined : 'none',
           fontSize: '14px',
           fontFamily: '"Georgia", serif',
           letterSpacing: '0.5px',

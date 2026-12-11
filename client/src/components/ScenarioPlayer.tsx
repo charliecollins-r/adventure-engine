@@ -1372,6 +1372,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     playPendingSounds();
     bump();
   };
+  // test harnesses (tour.cjs) that drive the engine directly: draw what a click would (a traverse, a walk-in, sounds)
+  (window as unknown as Record<string, unknown>).__engineChanged = () => onEngineChangeRef.current();
   const runRef = useRef(runInteraction);
   runRef.current = runInteraction;
 
@@ -2679,6 +2681,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           // (while the prologue's Skip intro button shows, the label sits under it and the item tray moves down to 22%)
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}
+          hideVerbLabel={inputLocked || engine.isGameOver()}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
@@ -2972,7 +2975,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
-          {inventory.length > 0 && !endCardUp && !cinematicUp && !wakeBlack && (
+          {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !cinematicUp && !wakeBlack && (
             <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">

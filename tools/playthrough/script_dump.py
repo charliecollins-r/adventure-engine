@@ -39,7 +39,11 @@ def main(argv):
                 vs = e.get('voices') or []
                 for k, m in enumerate(e.get('messages', [])):
                     rows.append(('line', where + ' [random]' + (' [voiced]' if k < len(vs) and vs[k] else ''), c, m))
-            elif t == 'game_over': rows.append(('win' if e.get('result') == 'win' else 'death', where + (' [voiced]' if e.get('voice') else ''), c, f"{e.get('title', '')}: {e.get('reason', '')}"))
+            elif t == 'game_over':
+                kind = 'win' if e.get('result') == 'win' else 'death'
+                rows.append((kind, where + (' [voiced]' if e.get('voice') else ''), c, f"{e.get('title', '')}: {e.get('reason', '')}"))
+                for part in e.get('epilogue') or []:   # the card's parts, each shown when its conditions hold
+                    rows.append((kind, where + ' [epilogue]' + (' [voiced]' if part.get('voice') else ''), cond(part.get('when')), part.get('text', '')))
             elif t == 'show_dialogue':
                 if e.get('prompt'): rows.append(('line', where + ' [dialogue prompt]' + (' [voiced]' if e.get('voice') else ''), c, e['prompt']))
                 for ch in e.get('choices', []):
@@ -54,6 +58,9 @@ def main(argv):
             elif t == 'sequence':
                 for k, b in enumerate(e.get('beats', []), 1):
                     walk(b.get('effects'), where + f" [beat {k}]", c)
+            else:   # effects that carry others (play_pose, traverse, move_object, start_hiding, delay chains): their lines too
+                for key in ('then', 'else', 'effects', 'chain'):
+                    if isinstance(e.get(key), list): walk(e[key], where + f" [{t} {key}]", c)
 
     for o in s['objects']:
         for it in o.get('interactions', []):

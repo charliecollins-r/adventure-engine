@@ -34,6 +34,7 @@
 //   "clicks": true (play the stop's steps through the player's own clicks, as play.cjs does: he walks to his stand
 //   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
 //   "on_expect"),
+//   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
 //   other before any stop, settle 0 excepted) }
 // The tour hides the room's fade up from black (its state jumps aren't arrivals; "fade": true keeps it, and the shot
@@ -245,7 +246,8 @@ async function main(argv) {
         } catch (err) { bad.push(String(err)); }
       }
       window.__playPending && window.__playPending();   // the voices start with their lines, as after a click
-      window.__bump && window.__bump();
+      // as after a click: a traverse or walk-in the steps started is drawn (__bump alone left the hero at the route's end)
+      if (window.__engineChanged) window.__engineChanged(); else if (window.__bump) window.__bump();
       said.push(...e.getMessages());
       const over = e.isGameOver() ? e.getGameOverResult() : null;
       if (over) said.push(`GAME OVER (${over.won ? 'win' : 'lose'}): ${over.title || ''} ${over.text || ''}`);
@@ -302,6 +304,16 @@ async function main(argv) {
       const left = Math.max(1000, secs * 1000 - (Date.now() - t0));
       await page.waitForSelector('[data-game-over]', { timeout: left })
         .catch(() => r.bad.push(`until_end_card: no end card within ${secs} s (voices and lines ended after ${((Date.now() - t0 - left) / 1000).toFixed(1)} s)`));
+    }
+    // a win card that reads "Score: 0" in a scored game is a staged ending, not one a player reaches: start the stop
+    // from a password, a dev_skip or effects that give the real score ("score_ok": true when 0 is the point)
+    if (!stop.score_ok) {
+      const zero = await page.evaluate(() => {
+        const e = window.__engine;
+        const over = e.isGameOver() ? e.getGameOverResult() : null;
+        return !!(over && over.won && e.getScenario().setting.max_score && e.getScore() === 0 && document.querySelector('[data-game-over]'));
+      });
+      if (zero) r.bad.push('the win card says Score: 0: start the stop from a password or dev_skip with the real score, or set "score_ok": true');
     }
     const ex = stop.expect;
     const check = () => page.evaluate(({ x, before, said, heroMatch }) => {
