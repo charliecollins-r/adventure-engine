@@ -1,29 +1,6 @@
 {
   "about": "tools/softlock-search.mjs --milestones --cache: segments proven exhaustive with no soft-lock, by logic fingerprint (see the tool's header)",
   "segments": {
-    "628c99faee4bc8ea": {
-      "label": "the start → 4: met Preacher",
-      "goal": "skip:4",
-      "proved": "2026-12-11T02:12:05.336Z",
-      "parts": {
-        "logic": "85feef784d48fa3e",
-        "engine": "31589b0176a7cd6b",
-        "tool": "3e5af28d22a9c137",
-        "options": "93561d057a936df8",
-        "start": "start",
-        "goal": "skip:105d851bce08d17e"
-      },
-      "result": {
-        "states": 5898504,
-        "shortest": 3,
-        "seconds": 5633.747,
-        "locked": 0,
-        "deaths": 14,
-        "transitions": 28326120,
-        "canWin": true,
-        "capped": false
-      }
-    },
     "b2a55db6debe9224": {
       "label": "4: met Preacher → 2: kite read",
       "goal": "skip:2",
@@ -135,6 +112,29 @@
         "locked": 0,
         "deaths": 14,
         "transitions": 34026960,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "64a571934a88103d": {
+      "label": "the start → 4: met Preacher",
+      "goal": "skip:4",
+      "proved": "2026-12-11T23:03:43.441Z",
+      "parts": {
+        "logic": "90376cafac43cef7",
+        "engine": "e9f6fb1d138f0395",
+        "tool": "f3e815b2935e31a9",
+        "options": "93561d057a936df8",
+        "start": "start",
+        "goal": "skip:105d851bce08d17e"
+      },
+      "result": {
+        "states": 5898504,
+        "shortest": 3,
+        "seconds": 6110.76,
+        "locked": 0,
+        "deaths": 14,
+        "transitions": 28445352,
         "canWin": true,
         "capped": false
       }
