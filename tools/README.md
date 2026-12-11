@@ -123,7 +123,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 node tools/new-scenario.mjs <id> --title "My Adventure" [--template showcase] [--audience all] [--prompt "…"] [--hero "…"] [--pronouns they]
 ```
 
-Scaffolds `scenarios/<id>/` with a winnable one-room adventure, `design.md` and the manifest entry.
+Scaffolds `scenarios/<id>/` with a winnable one-room adventure, `design.md` and the manifest entry. The id is 2-48 lower-case letters, digits and single hyphens (the dev server's `POST /__editor/new-scenario` uses the same rule and takes `template: "showcase"` too). The plain template also writes a placeholder painting, `backgrounds/room.png` (the room's colours, a faint grid and "Replace me", made with ImageMagick), as the room and the card's cover. `--author` sets `metadata.author` (none by default: the card then says it was made with Adventure Engine); `--locale en-US|en-GB` (default en-US) sets `metadata.lint.locale`, the spelling the validator holds every line to.
 
 - `--template showcase` (or `--generated`) scaffolds a showcase generator, starting where Tilly ended rather than from scratch:
   - `build_scenario.py` on advkit (`LINE`, `THEN`, a score `check_score` proves, `check_views`, voices attached by text, stand-in sounds wired in);

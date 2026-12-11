@@ -2097,7 +2097,7 @@ node tools/new-scenario.mjs the-haunted-lighthouse --title "The Haunted Lighthou
 
 This writes `scenarios/the-haunted-lighthouse/` with a one-room adventure that already validates and can be won (a
 drawer, a key, a locked door). It also writes `design.md`, the manifest entry and, with `--generated`, the files below.
-Without `--generated` you get just `scenario.json` and `design.md`, for editing by hand. `--out-dir <dir>` puts the
+Without `--generated` you get just `scenario.json`, `design.md` and a placeholder painting (`backgrounds/room.png`, "Replace me") to paint over, for editing by hand. `--author "Your Name"` puts your name on the card; `--locale en-GB` holds the lines to British spelling (en-US by default). `--out-dir <dir>` puts the
 scenario somewhere else, so you can try it in a scratch folder first. The manifest is only changed if that folder has
 one. `--force` writes into an existing folder, overwriting its files.
 

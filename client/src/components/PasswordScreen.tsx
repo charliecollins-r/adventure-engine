@@ -13,7 +13,13 @@ export interface ReachedCode { id: string; title: string; code: string }
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const SERIF = '"Georgia", "Times New Roman", serif';
 
-export function PasswordScreen({ adventure, onTry, onClose, reached = [], tone = 'game' }: {
+/** The tiles a password screen shows: the adventure's longest code (spaces and hyphens left out), at least 4. */
+export function codeLength(passwords: { code: string }[]): number | undefined {
+  const n = Math.max(0, ...passwords.map((p) => normalizeCode(p.code).replace(/[^A-Z0-9]/g, '').length));
+  return n ? Math.max(4, Math.min(CODE_MAX, n)) : undefined;
+}
+
+export function PasswordScreen({ adventure, onTry, onClose, reached = [], tone = 'game', length }: {
   /** The adventure's title, shown at the top. */
   adventure: string;
   /** Try a code: null when it opened (the screen goes), else the line to show. */
@@ -24,6 +30,8 @@ export function PasswordScreen({ adventure, onTry, onClose, reached = [], tone =
   /** "menu" when it opens from an adventure's card: the menu's gold and dark wood instead of the game's console blue
    *  (round 3: a royal-blue box on the gold front door read as another template). */
   tone?: 'game' | 'menu';
+  /** How many tiles: the adventure's longest code (codeLength); default 6. More appear as he types past them. */
+  length?: number;
 }) {
   const m = tone === 'menu';
   const [typed, setTyped] = useState('');
@@ -38,7 +46,8 @@ export function PasswordScreen({ adventure, onTry, onClose, reached = [], tone =
   }, []);
 
   const code = normalizeCode(typed).replace(/[^A-Z0-9]/g, '').slice(0, CODE_MAX);
-  const slots = Math.max(6, Math.min(CODE_MAX, code.length + 1));
+  // the adventure's longest code (length) is exactly that many tiles until he types past it; unknown: six and one more
+  const slots = length ? Math.max(length, Math.min(CODE_MAX, code.length > length ? code.length + 1 : 0)) : Math.max(6, Math.min(CODE_MAX, code.length + 1));
   const close = () => { playUiSound('back'); onClose(); };
   const submit = async () => {
     if (busy) return;
@@ -83,6 +92,7 @@ export function PasswordScreen({ adventure, onTry, onClose, reached = [], tone =
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } }} />
         </label>
 
+        <div style={m ? { ...st.hint, ...mt.lead } : st.hint}>Letters and numbers, no spaces.</div>
         <div data-code-error aria-live="polite" style={{ ...st.error, visibility: error ? 'visible' : 'hidden' }}>{error ?? ' '}</div>
 
         <div style={st.buttons}>
@@ -177,6 +187,7 @@ const st: Record<string, CSSProperties> = {
   tileFull: { background: '#22337c', borderColor: '#9fb4ff', color: '#fff6d0', textShadow: '0 2px 0 #060a22' },
   tileCursor: { borderColor: '#f0d27a', color: '#f0d27a' },
   input: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, border: 'none', fontSize: '16px', cursor: 'text', caretColor: 'transparent' },
+  hint: { marginTop: '-8px', fontSize: '12px', color: '#a8b0e0' },
   error: { minHeight: '1.4em', fontSize: '14px', lineHeight: 1.4, color: '#ffc8a0', maxWidth: '46ch' },
   buttons: { display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' },
   back: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', padding: '0.9em 1.4em', background: 'transparent', color: '#c8ccf0', border: '2px solid #4a5aa8', borderRadius: '4px', cursor: 'pointer' },

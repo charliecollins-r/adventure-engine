@@ -2,7 +2,7 @@ import path from 'path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import fs from 'fs'
-import { execFileSync } from 'child_process'
+import { execFile, execFileSync } from 'child_process'
 
 /**
  * Dev-server only: lets the visual editor (public/editor.html) save a view's walk_area straight into
@@ -50,8 +50,9 @@ function editorSave(): Plugin {
           }
         })
       })
-      // POST {id, title}: a new winnable one-room scenario from tools/new-scenario.mjs (scenarios/<id>/ and its
-      // manifest entry), for the Build page's "New adventure" button. Dev server only: a production build has no such route.
+      // POST {id, title, template?}: a new winnable one-room scenario from tools/new-scenario.mjs (scenarios/<id>/ and
+      // its manifest entry), for the Build page's "New adventure" button; template "showcase" makes the generator
+      // package (about 30 s; run without blocking the dev server). Dev server only: a production build has no such route.
       server.middlewares.use('/__editor/new-scenario', (req, res) => {
         const reply = (code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }
         if (req.method !== 'POST') return reply(405, { error: 'POST only' })
@@ -59,18 +60,17 @@ function editorSave(): Plugin {
         req.on('data', (c) => { raw += c })
         req.on('end', () => {
           try {
-            const { id, title } = JSON.parse(raw || '{}')
-            if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{1,47}$/.test(id)) return reply(400, { error: 'id: 2-48 of a-z, 0-9 and hyphens, starting with a letter or digit' })
+            const { id, title, template = 'plain' } = JSON.parse(raw || '{}')
+            // the same rule as tools/new-scenario.mjs
+            if (typeof id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || id.length < 2 || id.length > 48) return reply(400, { error: 'id: 2-48 lower-case letters, digits and single hyphens (the-haunted-lighthouse)' })
             if (typeof title !== 'string' || !title.trim() || title.length > 80) return reply(400, { error: 'title: 1-80 characters' })
+            if (template !== 'plain' && template !== 'showcase') return reply(400, { error: 'template: "plain" or "showcase"' })
             if (fs.existsSync(path.join(root, 'scenarios', id))) return reply(409, { error: `scenarios/${id} already exists` })
-            let log = ''
-            try {
-              log = execFileSync('node', ['tools/new-scenario.mjs', id, '--title', title.trim()], { cwd: root, encoding: 'utf8' })
-            } catch (e) {
-              const err = e as { stdout?: string; stderr?: string }
-              return reply(500, { error: (err.stderr || err.stdout || String(e)).trim() })
-            }
-            reply(200, { ok: true, id, play: `/?play=${id}`, editor: `/editor.html?scenario=${id}`, folder: `scenarios/${id}/`, log })
+            execFile('node', ['tools/new-scenario.mjs', id, '--title', title.trim(), '--template', template], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
+              if (e) return reply(500, { error: (stderr || stdout || String(e)).trim() })
+              const log = stdout
+              reply(200, { ok: true, id, template, play: `/?play=${id}`, editor: `/editor.html?scenario=${id}`, folder: `scenarios/${id}/`, log })
+            })
           } catch (e) {
             reply(500, { error: String(e) })
           }

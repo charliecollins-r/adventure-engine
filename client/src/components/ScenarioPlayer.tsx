@@ -28,7 +28,7 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
-import { PasswordReveal, PasswordScreen, wrongCodeLine, type ReachedCode } from './PasswordScreen';
+import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
 import { bonusLine } from '../scoreLines';
@@ -533,7 +533,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   const [activeVerb, setActiveVerb] = useState(simpleVerbs ? 'auto' : 'look');
   const plainVerb = activeVerb === 'auto' ? 'look' : activeVerb;   // what an auto click on nothing means
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
-  const [muted, setMuted] = useState(false);
+  // the menu's ♪ Sound off (ScenarioLoader's MENU_SOUND_KEY, 'ae.menu.sound') carries into the game
+  const [muted, setMuted] = useState(() => { try { return window.localStorage.getItem('ae.menu.sound') === 'off'; } catch { return false; } });
   const [debugMode, setDebugMode] = useState(() => dev.debug);
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [combinedOnce, setCombinedOnce] = useState(false);
@@ -2413,7 +2414,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           onRestore={(e) => { setSaveScreen(null); restoreSave(e); }} />
       )}
       {codeScreenOpenRaw && (
-        <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)}
+        <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)} length={codeLength(passwordList(scenario))}
           onTry={(code) => {
             const p = findPassword(scenario, code);
             if (!p) return wrongCodeLine(code, scenario.metadata.title);
