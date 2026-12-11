@@ -182,6 +182,7 @@ function effs(es, ctx) {
         if (!(st?.seconds > 0)) errors.push(`${ctx}: start_hiding step "${st?.object}" needs "seconds" above 0`);
         if (st?.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
           errors.push(`${ctx}: start_hiding step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
+        if (st?.effects?.length) errors.push(`${ctx}: start_hiding step "${st.object}" has "effects", which only play_pose steps run: put them in start_hiding.then`);
       }
     }
     if (e.type === 'move_object') {   // a sprite object running along a path (feet points, 960x720; off-canvas is fine)
@@ -242,6 +243,10 @@ function effs(es, ctx) {
     }
     conds(e.when, ctx); effs(e.then, ctx); effs(e.else, ctx); effs(e.effects, ctx);
     for (const b of e.beats || []) effs(b.effects, ctx);
+    if (e.type === 'play_pose') (e.steps || []).forEach((st, j) => {
+      effs(st?.effects, `${ctx} play_pose step #${j + 1}`);
+      if (st?.at_frame != null && !st.effects?.length) warnings.push(`${ctx} play_pose step #${j + 1}: at_frame without effects does nothing`);
+    });
     for (const ch of e.choices || []) { conds(ch.when, ctx); effs(ch.then, ctx); }
   }
 }
@@ -486,6 +491,20 @@ for (const c of s.combinations || []) {
   c.items.forEach(i => { checkItem(i, ctx); required.add(i); }); checkItem(c.result, ctx); granted.add(c.result); conds(c.conditions, ctx);
 }
 for (const [k, p] of Object.entries(s.setting?.sounds || {})) asset(p, `setting.sounds.${k}`);
+// voiced catch-all lines (setting/view/object fallbacks entries {text, voice}) and a voiced item tip
+{
+  const fbVoices = (fb, ctx) => {
+    const walkFb = (p, c) => Array.isArray(p)
+      ? p.forEach((l, i) => { if (l && typeof l === 'object') { if (!l.text) errors.push(`${c}[${i}]: a {text, voice} entry has no text`); if (l.voice) { asset(l.voice, `${c}[${i}] voice`); if (/\{(object|item|a|b)\}/.test(l.text || '')) warnings.push(`${c}[${i}]: a voiced fallback fills in {object}/{item}, but its take says fixed words: write the words out or drop the voice`); } } })
+      : p && typeof p === 'object' && Object.entries(p).forEach(([k, q]) => walkFb(q, `${c}.${k}`));
+    walkFb(fb, ctx);
+  };
+  fbVoices(s.setting?.fallbacks, 'setting.fallbacks');
+  for (const v of s.views || []) { fbVoices(v.fallbacks, `view ${v.id} fallbacks`); for (const o of v.objects || []) if (o && typeof o === 'object') fbVoices(o.fallbacks, `object ${o.id} fallbacks`); }
+  for (const o of s.objects || []) fbVoices(o.fallbacks, `object ${o.id} fallbacks`);
+  const tip = s.setting?.item_tip;
+  if (tip && typeof tip === 'object' && tip.voice) asset(tip.voice, 'setting.item_tip voice');
+}
 const ambient = s.setting?.ambient_audio; (Array.isArray(ambient) ? ambient : ambient ? [ambient] : []).forEach(p => asset(p, 'setting.ambient_audio'));
 if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) {
   asset(ss.file, `character.sprite_sets.${k}`);

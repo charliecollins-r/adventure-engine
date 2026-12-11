@@ -278,3 +278,55 @@ describe('play_pose instead_of and step sounds', () => {
     expect(visible(e, 'peek') || visible(e, 'peek_b')).toBe(false);
   });
 });
+
+describe('play_pose steps[].effects (frame cues)', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  /** She reaches for the magnet: on the reach step, 3 frames in (6 fps = 0.5 s), the shelf's magnet goes and she has it. */
+  const reach = () => {
+    const s = scenario();
+    s.views[0].objects.push('shelf', 'reach_a', 'reach_b', 'magnet');
+    s.items = [{ id: 'magnet', name: 'Magnet', description: '', examine: [] }] as never;
+    s.objects.push(
+      obj('shelf', [{ verb: 'hand', when: [], then: [{ type: 'play_pose', steps: [
+        { object: 'reach_a', seconds: 1 },
+        { object: 'reach_b', seconds: 2, at_frame: 3, effects: [{ type: 'hide_object', object: 'magnet' }, { type: 'add_item', item: 'magnet' }] }],
+        then: [{ type: 'set_flag', flag: 'reached', value: 'true' }] }] }]) as never,
+      { ...obj('reach_a', [], false), sprite: { frame_rate: 6 } } as never,
+      { ...obj('reach_b', [], false), sprite: { frame_rate: 6 } } as never,
+      obj('magnet', []) as never);
+    return s;
+  };
+
+  it('runs a step\'s effects at_frame frames into the step, not before', () => {
+    const e = new ScenarioEngine(reach());
+    e.interact('shelf', 'hand');
+    vi.advanceTimersByTime(1000);                       // reach_b shows
+    expect(visible(e, 'reach_b')).toBe(true);
+    expect(visible(e, 'magnet')).toBe(true);
+    vi.advanceTimersByTime(500);                        // frame 3 at 6 fps
+    expect(visible(e, 'magnet')).toBe(false);
+    expect(e.getInventory().some((i) => i.id === 'magnet')).toBe(true);
+    expect(e.getFlags().reached).not.toBe('true');
+    vi.advanceTimersByTime(1500);
+    expect(e.getFlags().reached).toBe('true');
+  });
+
+  it('a pose cut short still runs the effects of the steps it never reached, before then', () => {
+    const e = new ScenarioEngine(reach());
+    e.interact('shelf', 'hand');
+    e.stopHiding();                                     // he walked off during the first step
+    vi.advanceTimersByTime(1000);
+    expect(e.getInventory().some((i) => i.id === 'magnet')).toBe(true);
+    expect(e.getFlags().reached).toBe('true');
+  });
+
+  it('under immediate delays (the soft-lock search) the effects all run at once', () => {
+    const e = new ScenarioEngine(reach());
+    e.immediateDelays = true;
+    e.interact('shelf', 'hand');
+    expect(e.getInventory().some((i) => i.id === 'magnet')).toBe(true);
+    expect(visible(e, 'magnet')).toBe(false);
+  });
+});

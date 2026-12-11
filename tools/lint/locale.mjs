@@ -107,7 +107,9 @@ export function texts(s, prefix = '') {
       else if (k === 'messages' && Array.isArray(v)) {
         for (const m of v) out.push({ text: typeof m === 'string' ? m : m?.text || '', where });
       } else if (k === 'fallbacks' && v && typeof v === 'object') {
-        for (const pool of Object.values(v)) for (const m of [].concat(pool)) if (typeof m === 'string') out.push({ text: m, where });
+        // verb pools, and the empty/self groups of pools; an entry is a string or {text, voice}
+        const lines = (p) => Array.isArray(p) ? p : p && typeof p === 'object' ? Object.values(p).flatMap(lines) : [p];
+        for (const m of lines(v)) { const t = typeof m === 'string' ? m : m?.text; if (typeof t === 'string') out.push({ text: t, where }); }
       } else if (typeof v === 'object') walk(v, where);
     }
   };

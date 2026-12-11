@@ -30,7 +30,7 @@ import type {
   Pursuer,
   RhythmConfig,
   PlayerAction,
-  CharacterShadow, Password, Fallbacks, FallbackPools } from './types';
+  CharacterShadow, Password, Fallbacks, FallbackPools, FallbackLine } from './types';
 
 /** A patrol unit walking through the room the player is in, for the UI to draw. */
 export interface PatrolSighting {
@@ -1152,8 +1152,10 @@ export class ScenarioEngine {
         this._messages = [obj.description];
         return { success: true, messages: [obj.description], noiseGenerated: 0 };
       }
-      const msg = this.getDefaultFailMessage(verb, obj.name, itemId ? this.scenario.items.find((i) => i.id === itemId)?.name : undefined, obj.fallbacks);
-      this._messages = [msg];
+      const itemName = itemId ? this.scenario.items.find((i) => i.id === itemId)?.name : undefined;
+      const own = this.fallbackEntry(verb === 'use' ? 'use_item' : verb, undefined, obj.name, itemName, obj.fallbacks);
+      const msg = own?.text ?? this.narrate(this.defaultFailLine(verb, obj.name));
+      this.showMessage(msg, own?.voice);
       return {
         success: false,
         messages: [msg],
@@ -1812,7 +1814,24 @@ export class ScenarioEngine {
     };
     const still = (o: string) => !run.hero || (this._isHiding && this._hidePose === o);
     const out: string[] = [];
+    // steps[].effects: run as the step shows (or at_frame frames in), once; a pose cut short runs the rest at its end
+    const ran = new Set<number>();
+    const cue = (i: number, timed: boolean) => {
+      const st = run.steps[i];
+      if (ran.has(i) || !st?.effects?.length) return;
+      ran.add(i);
+      const msgs = timed ? this.asTimed(null, () => this.applyEffects(st.effects!)) : this.applyEffects(st.effects!);
+      if (!timed) out.push(...msgs);
+    };
+    const cueStep = (i: number, timed: boolean) => {
+      const st = run.steps[i];
+      if (!st?.effects?.length) return;
+      const fps = this.objectIndex.get(st.object)?.sprite?.frame_rate ?? 0;
+      const at = st.at_frame && fps > 0 ? Math.min(st.at_frame / fps, st.seconds) : 0;
+      if (at > 0) this.later(at, () => cue(i, true)); else cue(i, timed);
+    };
     const finish = (last: string) => {
+      for (let i = 0; i < run.steps.length; i++) cue(i, true);
       this.objectVisibility[last] = false;
       this._posing.delete(last);
       for (const o of run.also) this.objectVisibility[o] = false;
@@ -1828,11 +1847,13 @@ export class ScenarioEngine {
           this.objectVisibility[cur] = false;
           this._posing.delete(cur);
           show(run.steps[i + 1].object, run.steps[i + 1].sound);
+          cueStep(i + 1, true);
           step(i + 1);
         } else finish(cur);
       });
     };
     show(run.steps[0].object, run.steps[0].sound);
+    cueStep(0, false);
     step(0);
     return out;
   }
@@ -2130,9 +2151,11 @@ export class ScenarioEngine {
       const own = this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks?.combine;
       const pool = own?.length ? own : this.scenario.setting.fallbacks?.combine;
       const name = (id: string) => (this.scenario.items.find(i => i.id === id)?.name ?? id).toLowerCase();
-      const line = pool?.length
-        ? ScenarioEngine.pick(pool).replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB))
+      const got = pool?.length ? ScenarioEngine.fallbackText(ScenarioEngine.pick(pool)) : null;
+      const line = got?.text
+        ? got.text.replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB))
         : "Those items can't be combined.";
+      this.showMessage(line, got?.text ? got.voice : undefined);
       return { success: false, messages: [line], noiseGenerated: 0 };
     }
 
@@ -2196,8 +2219,10 @@ export class ScenarioEngine {
     return { success: true, messages, noiseGenerated: 0 };
   }
 
-  showMessage(text: string): void {
+  /** Put one line on screen in place of what is there; `voice` (a recorded take) is queued like a message effect's. */
+  showMessage(text: string, voice?: string): void {
     this._messages = [text];
+    if (voice) { this._pendingSounds.push(voice); this.talkVoice = voice; }
   }
 
   dismissMessages(): void {
@@ -3132,7 +3157,7 @@ export class ScenarioEngine {
     }
   }
 
-  private static pick(pool: string[]): string {
+  private static pick<T>(pool: T[]): T {
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
@@ -3151,31 +3176,39 @@ export class ScenarioEngine {
     return line.replace(/\bYour\b/g, 'My').replace(/\byour\b/g, 'my').replace(/\bYou\b/g, 'I').replace(/\byou\b/g, 'me');
   }
 
-  private getDefaultFailMessage(verb: string, objectName: string, itemName?: string, objectFallbacks?: FallbackPools): string {
-    const own = this.fallbackLine(verb === 'use' ? 'use_item' : verb, undefined, objectName, itemName, objectFallbacks);
-    return own ?? this.narrate(this.defaultFailLine(verb, objectName));
-  }
-
   /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
    *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character.
    *  `objectFallbacks`: the clicked object's own `fallbacks` (verb pools), which win over the view's and the scenario's.
    *  `{object}` and `{item}` are filled in at every level (lower case); an `{item}` line needs an item in hand. */
   fallbackLine(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools): string | null {
+    return this.fallbackEntry(verb, where, objectName, itemName, objectFallbacks)?.text ?? null;
+  }
+
+  /** A pool entry as words and an optional voice: a plain string, or `{text, voice}`. */
+  static fallbackText(l: FallbackLine): { text: string; voice?: string } {
+    return typeof l === 'string' ? { text: l } : { text: l?.text ?? '', voice: l?.voice };
+  }
+
+  /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
+   *  with `showMessage(text, voice)`. */
+  fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools): { text: string; voice?: string } | null {
     // Pool by pool: the object's own `fallbacks`, then the current view's, then the scenario's `setting.fallbacks`.
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
       where ? undefined : objectFallbacks,
       this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks,
       this.scenario.setting.fallbacks,
     ];
-    let pool: string[] | undefined;
+    let pool: { text: string; voice?: string }[] | undefined;
     for (const fb of fbs) {
       const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
-      const p = pools?.[verb as keyof typeof pools] as string[] | undefined;
-      const usable = itemName ? p : p?.filter((l) => !l.includes('{item}'));
+      const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(ScenarioEngine.fallbackText).filter((l) => l.text);
+      const usable = itemName ? p : p?.filter((l) => !l.text.includes('{item}'));
       if (usable?.length) { pool = usable; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
-    return ScenarioEngine.pick(pool).replace(/\{object\}/g, objectName.toLowerCase()).replace(/\{item\}/g, itemName.toLowerCase());
+    const got = ScenarioEngine.pick(pool);
+    const text = got.text.replace(/\{object\}/g, objectName.toLowerCase()).replace(/\{item\}/g, itemName.toLowerCase());
+    return got.voice ? { text, voice: got.voice } : { text };
   }
 
   private defaultFailLine(verb: string, name: string): string {

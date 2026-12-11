@@ -759,6 +759,13 @@ export interface PoseStep {
   /** A sound as this step shows (a setting.sounds key or a file): the creak as the lid lifts, on the step itself
    *  instead of a delay_then timed beside the pose. */
   sound?: string;
+  /** Effects run as this step shows: the magnet leaves the shelf as the reach shows, on the step itself instead of a
+   *  delay_then tuned to the sheet. With `at_frame`, that many frames into the step's sprite (its frame_rate), at the
+   *  latest when the step ends. They are deeds as well as words: if the pose is cut short (he walked off), the effects
+   *  of steps not reached yet still run before the pose's `then`. */
+  effects?: Effect[];
+  /** With `effects`: the frame of this step's sprite (0 = as it shows) at which they run. */
+  at_frame?: number;
 }
 
 /** sequence: one beat of a staged moment. It runs after the previous beat: first, when `after_voice` is true, once the
@@ -1372,12 +1379,15 @@ export interface Combination {
   conditions?: Condition[];
 }
 
-export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | 'use_item', string[]>>;
+/** A fallback line: plain words, or `{text, voice}` with a recorded take (a voiced entry should not use `{object}` or
+ *  `{item}`: the take says fixed words). */
+export type FallbackLine = string | { text: string; voice?: string };
+export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | 'use_item', FallbackLine[]>>;
 export interface Fallbacks extends FallbackPools {
   empty?: FallbackPools;
   self?: FallbackPools;
   /** Two items that don't combine (no matching `combinations` entry): `{a}` and `{b}` = their names in lower case. */
-  combine?: string[];
+  combine?: FallbackLine[];
 }
 
 export interface KeypadKey {

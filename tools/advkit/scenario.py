@@ -586,13 +586,16 @@ def fallback_pools(pools, where="fallbacks"):
     """An object's `fallbacks`: verb -> list of lines (a single string is one line). Verb pools only: look, move,
     hand, talk, use_item (an object has no `empty`, `self` or `combine`). `{object}` = the object's name and `{item}` =
     the held item's, both lower case; a line with `{item}` is used only with an item in hand. A Look with no
-    interaction still says the object's description, so a `look` pool there is rarely heard."""
+    interaction still says the object's description, so a `look` pool there is rarely heard. A line may be
+    `{"text": ..., "voice": clip}` (a recorded take; write its words out, no `{object}`/`{item}`)."""
+    ok = lambda x: (isinstance(x, str) and x.strip()) or (isinstance(x, dict) and isinstance(x.get("text"), str)
+                                                       and x["text"].strip() and set(x) <= {"text", "voice"})
     out = {}
     for verb, lines in pools.items():
         if verb not in FALLBACK_VERBS:
             raise ValueError(f"{where}: fallbacks has unknown key {verb!r} (an object takes {', '.join(FALLBACK_VERBS)})")
-        lines = [lines] if isinstance(lines, str) else list(lines)
-        if not lines or not all(isinstance(x, str) and x.strip() for x in lines):
+        lines = [lines] if isinstance(lines, (str, dict)) else list(lines)
+        if not lines or not all(ok(x) for x in lines):
             raise ValueError(f"{where}: fallbacks.{verb} needs one or more non-empty lines")
         out[verb] = lines
     return out
