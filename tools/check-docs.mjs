@@ -173,15 +173,30 @@ export function repoDrift({ pkg, texts } = {}) {
   return [...new Set(out)];
 }
 
+/** The Build page's agent prompt sends an agent to sections of the agent guide by name; each name it uses must still be
+ *  a heading there (a renamed section would send every new agent looking for nothing). */
+export const PROMPT_SECTIONS = ['Ground Rules', 'Fast path', 'The Showcase Recipe', 'Work in Parallel: Sub-agents Make It Fast', 'The Art List', 'The Review Panel'];
+export function promptSectionsDrift({ loader, skill } = {}) {
+  loader ??= readFileSync(join(ROOT, 'client/src/components/ScenarioLoader.tsx'), 'utf8');
+  skill ??= readFileSync(join(ROOT, '.claude/skills/scenario-builder/SKILL.md'), 'utf8');
+  const prompt = loader.match(/const AGENT_PROMPT = `([\s\S]*?)`;/)?.[1];
+  if (!prompt) return ['client/src/components/ScenarioLoader.tsx: no AGENT_PROMPT found (check-docs reads its section names)'];
+  const heads = [...skill.matchAll(/^#{1,4}\s+(.+)$/gm)].map((m) => m[1].trim().toLowerCase());
+  return PROMPT_SECTIONS.filter((name) => prompt.includes(name) && !heads.some((h) => h.startsWith(name.toLowerCase()) || h.startsWith(`the ${name.toLowerCase()}`)))
+    .map((name) => `ScenarioLoader.tsx AGENT_PROMPT names the agent guide's "${name}", but SKILL.md has no heading by that name`);
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift();
+  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift();
   for (const h of hits) console.log(h);
   for (const d of drift) console.log(d);
   for (const d of nums) console.log(d);
   for (const d of repo) console.log(d);
+  for (const d of secs) console.log(d);
   console.log(hits.length ? `\n${hits.length} retired fact(s) in the docs` : 'docs: no retired facts');
   console.log(drift.length ? `${drift.length} place(s) where the schema docs and types.ts disagree` : 'schema docs: in step with types.ts');
   console.log(nums.length ? `${nums.length} place(s) where the Build page's numbers could drift` : "Build page numbers: counted from the capability map, in step with types.ts");
   console.log(repo.length ? `${repo.length} place(s) that name another repository` : 'repository: one name everywhere (client/package.json)');
-  process.exit(hits.length || drift.length || nums.length || repo.length ? 1 : 0);
+  console.log(secs.length ? `${secs.length} agent-guide section(s) the Build page's prompt names are gone` : "agent prompt: every guide section it names exists");
+  process.exit(hits.length || drift.length || nums.length || repo.length || secs.length ? 1 : 0);
 }
