@@ -107,6 +107,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── review-check.mjs          ← A panel round's quoted word fixes (cuts, rewrites) checked against scenario.json (+ tools/test/)
 │   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back; schema docs in step with types.ts; the Build page's numbers counted from BuildMatrix's lists, in step with schema-keys.json; one repository name everywhere (client/package.json's `repository`) (+ tools/test/)
 │   ├── make-menu-music.py, make-menu-sfx.py ← The menu's title theme (mastered from the owner's recording) and UI sounds
+│   ├── make-readme-hero.py       ← README.md's first picture: a scene from each showcase cut on a slant like the card covers
 │   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit, stand spots; accept.mjs: warnings accepted by class and count for --strict; + tools/test/lint.test.mjs) and the key map built from types.ts
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
 │   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)

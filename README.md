@@ -5,7 +5,7 @@
 A browser engine for Sierra-style point-and-click adventures, where the whole game is one JSON file.
 
 <p align="center">
-  <img src="docs/images/readme-play-blackmarsh.webp" width="860" alt="Blackmarsh Supermax in play: Gus on his bunk in cell D-14, with a subtitle along the bottom" />
+  <img src="docs/images/readme-hero.webp" width="860" alt="The three showcase adventures side by side: the pilot in The Harvest's Specimen Archive, Tilly in Grandpa's attic, Gus in the Blackmarsh chow hall" />
 </p>
 
 An adventure is a folder: a `scenario.json`, the room paintings, the sprite sheets and the sounds. The JSON holds every room, hotspot, item, puzzle, line of dialogue, death and ending. The engine reads it and plays it: click to walk, right-click to change the verb, pick things up, combine them, talk, hide, die, undo. The engine has no code for any particular game; the three adventures below use nothing a new builder can't write in JSON.
@@ -98,8 +98,9 @@ Three adventures ship with the engine. Each shows a different kind of game.
 </table>
 
 <p align="center">
-  <img src="docs/images/readme-play-the-harvest.webp" width="49%" alt="The Harvest in play: the pilot in the Stasis Hold" />
-  <img src="docs/images/readme-play-tilly.webp" width="49%" alt="Tilly and the Attic Door in play: Tilly in Grandpa's attic" />
+  <img src="docs/images/readme-play-the-harvest.webp" width="32%" alt="The Harvest in play: the pilot in the Stasis Hold" />
+  <img src="docs/images/readme-play-tilly.webp" width="32%" alt="Tilly and the Attic Door in play: Tilly in Grandpa's attic" />
+  <img src="docs/images/readme-play-blackmarsh.webp" width="32%" alt="Blackmarsh Supermax in play: Gus on his bunk in cell D-14, with a subtitle along the bottom" />
 </p>
 
 **Are they good?** Not yet good enough to show widely. Each game is reviewed in rounds by a panel of seven AI-played personas (a critic, an adventure veteran, a casual player, a builder, an art and sound director, an AI agent and an AI skeptic), who play it and score it. The bar is every persona at 9 out of 10 or more. None of the three is there; most scores sit around 8, and the skeptic's lowest. The scores and the reasons are saved as data in [`reviews/`](reviews/).
