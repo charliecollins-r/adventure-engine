@@ -33,8 +33,10 @@ jobs:
 
       # ffmpeg/ffprobe: the validator measures voice clips with ffprobe,
       # and advkit's voice tests run ffmpeg (they skip without it).
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      # ImageMagick: preview-hotspots.mjs reads WebP paintings through
+      # `convert` (the floor checks); the runner image no longer ships it.
+      - name: Install ffmpeg and ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg imagemagick
 
       # The packages the advkit tests and the validator's Python lints import.
       - name: Install Python packages
