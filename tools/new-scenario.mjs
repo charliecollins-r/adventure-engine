@@ -1102,7 +1102,7 @@ opencv-python-headless>=4.8
     scenario.views[0].background_file = placeholder;
     scenario.metadata.cover = placeholder;
     written.push(`${placeholder} (a placeholder painting: replace it)`);
-  } catch { console.error(`(no ImageMagick: no placeholder painting; the room is drawn in its room_style colours until ${placeholder} exists)`); }
+  } catch (e) { console.error(`(ImageMagick failed: no placeholder painting; the room is drawn in its room_style colours until ${placeholder} exists)\n${e.stderr || e.message}`); }
   write('scenario.json', JSON.stringify(scenario, null, 2) + '\n');
 }
 
