@@ -499,7 +499,7 @@ PUZZLE_WIDGETS = [
             "reference": {"image": "ui/code_reference.webp", "when": [F("lab_code_known")]},
         },
         "on_solve": [
-            M("I press the four characters from the specimen displays, in order. The keys flush green and the screens unlock. Red pictures crawl past, two I know: the big red button in Security, and a hand pressing down. The override is armed. It wants a hand on that button in Security."),
+            M("I press the four characters from the specimen displays, in order. The keys flush green, the screens unlock, and a red symbol starts pulsing at the foot of the screen: the same mark as on the big red button in Security. The override is armed. It wants a hand on that button."),
             SOUND("discovery"),
             SF("terminal_unlocked"),
             SCORE("terminal_unlocked", 5),

@@ -4454,7 +4454,50 @@
         }
       ],
       "ambient_audio": "audio/ambient_lab.mp3",
-      "enter_sound": null
+      "enter_sound": null,
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.375,
+                "y": 0.705,
+                "radius": 0.075,
+                "color": [
+                  90,
+                  255,
+                  160
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.25,
+                "alpha": 0.4,
+                "phase": 0
+              },
+              {
+                "x": 0.52,
+                "y": 0.565,
+                "radius": 0.035,
+                "color": [
+                  255,
+                  40,
+                  30
+                ],
+                "pulse_speed": 1.6,
+                "pulse_amount": 0.6,
+                "alpha": 0.6,
+                "phase": 0
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "act1_processing_lab",
@@ -24404,7 +24447,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. A red symbol pulses at the bottom of the screen, and somewhere across the deck something clunks, like a safety catch coming off."
+              "text": "Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. The red symbol at the foot of the screen keeps pulsing: the button in Security is waiting for me."
             }
           ]
         },
@@ -77809,7 +77852,7 @@
       "on_solve": [
         {
           "type": "message",
-          "text": "I press the four characters from the specimen displays, in order. The keys flush green and the screens unlock. Red pictures crawl past, two I know: the big red button in Security, and a hand pressing down. The override is armed. It wants a hand on that button in Security."
+          "text": "I press the four characters from the specimen displays, in order. The keys flush green, the screens unlock, and a red symbol starts pulsing at the foot of the screen: the same mark as on the big red button in Security. The override is armed. It wants a hand on that button."
         },
         {
           "type": "play_sound",

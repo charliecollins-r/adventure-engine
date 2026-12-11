@@ -93,6 +93,12 @@ act1_lab_terminal_closeup = {
     ],
     "ambient_audio": "audio/ambient_lab.mp3",
     "enter_sound": None,
+    # once it's unlocked the picture answers the lines: the keys glow green and the red symbol the lines speak of
+    # pulses at the foot of the big screen (the same mark as the button in Security), drawn as lights
+    "lighting_variants": [{"when": [F("terminal_unlocked")], "lighting": {"lights": [
+        light(0.375, 0.705, 0.075, [90, 255, 160], 0.5, 0.25, 0.4, 0),
+        light(0.52, 0.565, 0.035, [255, 40, 30], 1.6, 0.6, 0.6, 0),
+    ]}}],
 }
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
@@ -295,7 +301,7 @@ lab_terminal_screen = obj("lab_terminal_screen", "Main Display",
             SF("terminal_data_read"),
             SCORE("terminal_data_read", 2),
         ], when=[F("terminal_unlocked"), NF("terminal_data_read")]),
-        I("look", M("Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. A red symbol pulses at the bottom of the screen, and somewhere across the deck something clunks, like a safety catch coming off."), when=[F("terminal_data_read")]),
+        I("look", M("Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. The red symbol at the foot of the screen keeps pulsing: the button in Security is waiting for me."), when=[F("terminal_data_read")]),
         I("hand", M("The screen ripples like warm, wet skin. Living tissue, not a monitor.")),
         I("talk", M("I say a word to the screen. The script along its edge rearranges itself, then settles.")),
     ])
