@@ -64,7 +64,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── SaveScreen.tsx       ← setting.saves: ☰ Save game / Restore game (five slots and an autosave; saves.ts keeps them in localStorage)
 │   │   │   ├── IntroCinematic.tsx, IntroSequence.tsx, EyeOpenTransition.tsx, TutorialCoach.tsx, VerbNudge.tsx
 │   │   │   ├── InventoryPanel.tsx, ItemIcon.tsx, AmbientCanvas.tsx, NoiseIndicator.tsx, FitBox.tsx
-│   │   │   ├── DocsViewer.tsx       ← In-app guide reader (?docs=builder|schema|art|hotspots|agent|tools; a top bar under 760 px)
+│   │   │   ├── DocsViewer.tsx       ← In-app guide reader (?docs=builder|schema|art|hotspots|agent|tools, `#heading-slug` opens at a heading (GitHub's slugs); an "On this page" list; the menu's look over build.webp; a top bar under 760 px) (+ test)
 │   │   │   └── DevPanel.tsx         ← ?dev tools panel
 │   │   ├── App.tsx               ← ScenarioLoader → ScenarioPlayer (unloads a package when the game closes)
 │   │   ├── packageLoader.ts      ← Opens a .zip adventure package (fflate) or a bare scenario.json (+ test)

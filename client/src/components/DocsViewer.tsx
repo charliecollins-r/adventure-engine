@@ -23,13 +23,15 @@ const MENU_URL = '/?menu';
 
 const SERIF = '"Georgia", "Times New Roman", serif';
 const styles: Record<string, CSSProperties> = {
-  page: { minHeight: '100vh', background: '#0b0a08', color: '#e2d8bf', fontFamily: SERIF, display: 'flex' },
-  nav: { width: '260px', flexShrink: 0, padding: '28px 20px', borderRight: '1px solid #2a241a', position: 'sticky', top: 0, height: '100vh', boxSizing: 'border-box', overflowY: 'auto' },
+  page: { minHeight: '100vh', background: 'linear-gradient(rgba(11,10,8,0.95), rgba(11,10,8,0.95)), #0b0a08 url(/menu/build.webp) center / cover fixed', color: '#e2d8bf', fontFamily: SERIF, display: 'flex' },
+  nav: { width: '260px', flexShrink: 0, padding: '28px 20px', borderRight: '1px solid rgba(217,181,74,0.28)', background: 'rgba(14,12,9,0.72)', position: 'sticky', top: 0, height: '100vh', boxSizing: 'border-box', overflowY: 'auto' },
   brand: { fontSize: '13px', letterSpacing: '4px', textTransform: 'uppercase', color: '#d9b54a', textDecoration: 'none', display: 'block', marginBottom: '14px' },
   link: { display: 'block', padding: '8px 10px', borderRadius: '4px', color: '#b8a878', textDecoration: 'none', marginBottom: '4px' },
   linkOn: { background: '#1d1810', color: '#f0d27a' },
   blurb: { display: 'block', fontSize: '12px', color: '#7a6c4c', marginTop: '2px' },
-  main: { flex: 1, minWidth: 0, padding: '32px clamp(16px, 5vw, 64px) 80px', maxWidth: '920px', margin: '0 auto', boxSizing: 'border-box', lineHeight: 1.65, fontSize: '16px' },
+  tocHead: { fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#9a8c6c', margin: '18px 0 6px 10px' },
+  toc: { display: 'block', padding: '3px 10px', color: '#a8986c', textDecoration: 'none', fontSize: '13px', lineHeight: 1.35 },
+  main: { flex: 1, minWidth: 0, padding: '32px clamp(16px, 5vw, 64px) 80px', maxWidth: '920px', margin: '0 auto', boxSizing: 'border-box', lineHeight: 1.65, fontSize: '16px', background: 'rgba(14,12,9,0.6)', borderLeft: '1px solid rgba(217,181,74,0.16)', borderRight: '1px solid rgba(217,181,74,0.16)', minHeight: '100vh' },
   // phones: a slim sticky bar instead of the side list
   bar: { position: 'sticky', top: 0, zIndex: 2, display: 'none', alignItems: 'center', gap: '12px', padding: '10px 16px', background: 'rgba(11,10,8,0.96)', borderBottom: '1px solid #2a241a' },
   barMenu: { fontFamily: 'ui-monospace, Menlo, monospace', fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#f0d27a', textDecoration: 'none', border: '1px solid rgba(217,181,74,0.5)', borderRadius: '3px', padding: '7px 10px', whiteSpace: 'nowrap' },
@@ -37,7 +39,8 @@ const styles: Record<string, CSSProperties> = {
 };
 
 const CSS = `
-[data-docs] h1, [data-docs] h2, [data-docs] h3 { color: #f0d27a; line-height: 1.25; }
+[data-docs] h1, [data-docs] h2, [data-docs] h3 { color: #f0d27a; line-height: 1.25; scroll-margin-top: 64px; }
+[data-docs-toc] a:hover { color: #f0d27a; }
 [data-docs] h1 { font-size: 34px; } [data-docs] h2 { font-size: 24px; margin-top: 2em; border-bottom: 1px solid #2a241a; padding-bottom: 6px; }
 [data-docs] a { color: #d9b54a; }
 [data-docs] code { font-family: ui-monospace, Menlo, monospace; font-size: 0.88em; background: #17140e; padding: 1px 5px; border-radius: 3px; color: #e8d9a8; }
@@ -51,9 +54,34 @@ const CSS = `
 @media (max-width: 760px) { [data-docs-nav] { display: none; } [data-docs-page] { flex-direction: column; } [data-docs-bar] { display: flex !important; } [data-docs-main] { padding-top: 16px !important; } }
 `;
 
+/** A heading's anchor, GitHub's way ("Quick Start — Your First Scenario" -> "quick-start--your-first-scenario"), so links
+ *  written for the repository (and ?docs=builder#…) land on the same heading here. */
+export function slug(text: string): string {
+  return text.toLowerCase().trim().replace(/<[^>]+>/g, '').replace(/&[a-z]+;|&#\d+;/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+}
+
+interface TocEntry { id: string; text: string; level: number }
+
+/** Give every h1-h3 an id (repeats get -1, -2 as on GitHub) and list the h2/h3 for "On this page". */
+export function anchorHeadings(html: string): { html: string; toc: TocEntry[] } {
+  const seen = new Map<string, number>();
+  const toc: TocEntry[] = [];
+  const out = html.replace(/<h([1-3])>([\s\S]*?)<\/h\1>/g, (_m, lv: string, inner: string) => {
+    const text = inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    const base = slug(text);
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    const id = n ? `${base}-${n}` : base;
+    if (lv !== '1') toc.push({ id, text, level: Number(lv) });
+    return `<h${lv} id="${id}">${inner}</h${lv}>`;
+  });
+  return { html: out, toc };
+}
+
 export function DocsViewer({ docId }: { docId: string }) {
   const guide = GUIDES.find((g) => g.id === docId) ?? GUIDES[0];
   const [html, setHtml] = useState('');
+  const [toc, setToc] = useState<TocEntry[]>([]);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -62,24 +90,39 @@ export function DocsViewer({ docId }: { docId: string }) {
     fetch(`/guide/${guide.file}`)
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
       .then((md) => {
-        const out = (marked.parse(md, { async: false }) as string)
-          .replace(/(src|href)="(?:\.\/)?(?:docs\/)?images\//g, '$1="/guide/images/');
-        if (live) { setHtml(out); document.title = `${guide.title} · Adventure Engine`; window.scrollTo(0, 0); }
+        const parsed = anchorHeadings((marked.parse(md, { async: false }) as string)
+          .replace(/(src|href)="(?:\.\/)?(?:docs\/)?images\//g, '$1="/guide/images/'));
+        if (live) { setHtml(parsed.html); setToc(parsed.toc); document.title = `${guide.title} · Adventure Engine`; }
       })
       .catch(() => live && setError(true));
     return () => { live = false; };
   }, [guide]);
 
+  // ?docs=agent#fast-path: once the guide is drawn, open at that heading (else at the top)
+  useEffect(() => {
+    if (!html) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const el = id ? document.getElementById(id) : null;
+    if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
+  }, [html]);
+
   useEffect(() => { preloadUiSounds(); }, []);
   // the menu's click sound (uiSound.ts): choosing a guide in the reader sounds like every other menu click
-  const go = (id: string) => { playUiSound('select'); window.history.pushState(null, '', `?docs=${id}`); window.dispatchEvent(new PopStateEvent('popstate')); };
+  const go = (id: string, hash = '') => { playUiSound('select'); window.history.pushState(null, '', `?docs=${id}${hash}`); window.dispatchEvent(new PopStateEvent('popstate')); };
   // Links between the guides stay in the reader; everything else behaves as a normal link.
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     const a = (e.target as HTMLElement).closest('a');
     const href = a?.getAttribute('href');
     if (!href) return;
-    const target = GUIDES.find((g) => href.split('#')[0].endsWith(g.file));
-    if (target) { e.preventDefault(); go(target.id); }
+    const [file, hash] = href.split('#');
+    if (!file && hash) {   // a link to a heading on this page: keep the ?docs= address, mark the heading
+      e.preventDefault();
+      window.history.replaceState(null, '', `?docs=${guide.id}#${hash}`);
+      document.getElementById(decodeURIComponent(hash))?.scrollIntoView();
+      return;
+    }
+    const target = GUIDES.find((g) => file.endsWith(g.file));
+    if (target) { e.preventDefault(); go(target.id, hash ? `#${hash}` : ''); }
   };
 
   return (
@@ -100,6 +143,16 @@ export function DocsViewer({ docId }: { docId: string }) {
           </a>
         ))}
         <a href="/editor.html" style={{ ...styles.link, marginTop: '18px' }}>Visual editor<span style={styles.blurb}>Place hotspots and floors on your paintings</span></a>
+        {toc.length > 0 && (
+          <div data-docs-toc>
+            <div style={styles.tocHead}>On this page</div>
+            {toc.map((t) => (
+              <a key={t.id} href={`?docs=${guide.id}#${t.id}`} data-toc={t.id}
+                onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); window.history.replaceState(null, '', `?docs=${guide.id}#${t.id}`); document.getElementById(t.id)?.scrollIntoView(); } }}
+                style={{ ...styles.toc, paddingLeft: t.level === 3 ? 22 : 10, fontSize: t.level === 3 ? '12px' : '13px' }}>{t.text}</a>
+            ))}
+          </div>
+        )}
       </nav>
       <main data-docs-main style={styles.main}>
         {error ? <p>This guide could not be loaded.</p> : <div data-docs onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />}
