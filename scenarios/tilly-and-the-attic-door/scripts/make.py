@@ -145,9 +145,9 @@ def check_strict():
     sys.exit(1)
 
 # The whole game, exhaustively (a few hundred states). The keypad lets the search guess the code, so the clue is
-# proven reachable on its own too.
+# proven reachable on its own, and the win again with the code entered only after its clue (--fair-keypads).
 GOALS = [('the win', ['--goal', 'win']), ('the clue (the drawing seen)', ['--goal', 'flag:drawing_seen=true']),
-         ('the code on screen', ['--goal', 'flag:drawing_seen=true']),
+         ('the win, the code only after its clue', ['--goal', 'win', '--fair-keypads']),
          # each password's state (setting.passwords) to the win, built as the player gets it
          ('password PEPPER (key) to the win', ['--from-password', 'key', '--goal', 'win']),
          ('password BISCUIT (drawing) to the win', ['--from-password', 'drawing', '--goal', 'win'])]
