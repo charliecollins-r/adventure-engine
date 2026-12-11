@@ -1026,27 +1026,12 @@ check_views(scenario)      # every object in its view
 
 # Lines recorded after their text was written get their clips by exact text (VOICES, read at the top)
 voicekit.attach(scenario, VOICES, keys=(("text", "voice"), ("nudge", "nudge_voice")))
-# the card's voiced lines, counted from the game (voice.py --report's count), so the number can't go stale; the label
-# says "every one voiced" only while no line is silent
+# the card's voiced lines: voice.py --report's own first number ("voices: N lines voiced"), so the About panel and
+# the report can never disagree; the label says "every one voiced" only while no line is silent
 _vr = voicekit.report(scenario, VOICES)
-# the report counts each variant of the win card (her line with each epilogue part) as a line: the card is one line
-# here, however many variants it has, so the number is what a player hears said, not how the card is built
-_cards = [n for _t, _k, n in voicekit._lines(scenario, []) if str(n.get(_t, "")).startswith(WIN_SAID)]
-_card_count = 0
-def _count_cards(node):
-    global _card_count
-    if isinstance(node, dict):
-        if node.get("type") == "game_over":
-            _card_count += 1
-        for v in node.values():
-            _count_cards(v)
-    elif isinstance(node, list):
-        for v in node:
-            _count_cards(v)
-_count_cards(scenario)
 for _st in metadata["made_stats"]:
     if _st["n"] == "VOICED":
-        _st["n"] = str(_vr["voiced"] - sum(1 for n in _cards if n.get("voice")) + _card_count)
+        _st["n"] = str(_vr["voiced"])
         if _vr["unvoiced"]:
             _st["label"] = f"lines voiced (of {_vr['voiced'] + _vr['unvoiced']})"
 
