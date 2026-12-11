@@ -19,7 +19,7 @@ Run from the scenario folder (after build_backgrounds.py and build_state_sprites
   sprites/food_slot_open.png  the open food slot WITH the tray on its shelf (Step 26), from food_slot_open_empty.png
   sprites/shower_fan.png      the fan's blades turning inside the painted housing (Step 30)
   sprites/shelf_*.png, dish_soap.png  the shelf items and the soap in the shower dish (Step 32)
-  items/<item>.png            inventory icons (Steps 33 to 36 and 38), on their own grid, drawn at a whole-number scale
+  items/<item>.png            inventory icons (Steps 33 to 36, 38 and 40: reply_kite, danny_letter mirrored), on their own grid, drawn at a whole-number scale
   sprites/chow_tank.png       Tank sitting behind the left chow hall table (Step 37, row 2)
   sprites/chow_ruiz.png, chow_tank_stand.png  Ruiz writing in his notebook behind the corner table and Tank standing up
                               behind his (the owner's second people sheet, chow_people_v2_raw.webp: Ruiz at Tank's size)
@@ -332,6 +332,12 @@ def icons():
             s = max(1, ICON_FILE // side)
             Image.fromarray(np.repeat(np.repeat(cell, s, 0), s, 1), 'RGBA').save(f'items/{name}.png')
         print(f'{sheet}: {len([n for n in names if n])} icons (cell {period:.2f} raw px)')
+    # Step 40: two folded papers drawn as their twins seen from the other side (mirrored, every pixel kept), so no
+    # paper in the Items strip falls back to a built-in icon: Preacher's answer is his kite turned over, the letter
+    # to Danny the order kite's fold (both can be held beside their twin, so they face the other way)
+    for src, dst in (('kite', 'reply_kite'), ('order_kite', 'danny_letter')):
+        Image.open(f'items/{src}.png').transpose(Image.FLIP_LEFT_RIGHT).save(f'items/{dst}.png')
+    print('Step 40: reply_kite, danny_letter mirrored from kite, order_kite')
 
 # ── Step 37: Tank sitting at the left chow hall table (row 2 of the first people sheet) ──
 PEOPLE = {   # name: (row, game px from the crown to the table edge, loop of frames)

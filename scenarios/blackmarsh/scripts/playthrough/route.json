@@ -345,17 +345,6 @@
   "label": "Genesis"
  },
  {
-  "do": "interact",
-  "obj": "bible",
-  "verb": "look"
- },
- {
-  "do": "interact",
-  "obj": "bible",
-  "verb": "use_item",
-  "item": "reply_kite"
- },
- {
   "do": "choose",
   "label": "\"light\""
  },

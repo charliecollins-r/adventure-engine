@@ -4,189 +4,187 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 
 ## Day 1, morning: the cell (a yard day)
 
-- Look at the **Cell Door**. *Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.*
-- Look at the **Slit Window**. *A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write…*
-- Look at the **Bunk**. *The bunk: a two-inch mattress on a steel shelf. The grey blanket's folded at its foot, hem coming loose.*
-- Look at the **Breakfast Tray**. *Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil.*
-- Use your hand on the **Breakfast Tray**. *I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen.*
-- Look at the **Toilet**. *A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door.*
-- Look at the **Left Wall**. *The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.*
-- Use your hand on the **Left Wall**. *"Use the phone, son. Bail your bowl."*
-- Look at the **Bible**. *A Bible, older than me, the spine taped twice. It was waiting on the shelf when I arrived. Pages dog-eared all over.*
-- Look at the **Bread Chess Set**. *A chess set made of bread: chewed, moulded and dried rock hard, the black pieces rubbed with pencil lead. Somebody's work. Somebody with a lot of time.*
-- Look at the **Floor Grille**. *A rusted iron grille at floor level, four bolt heads, and around it the mortar's crumbling like old cake. Somebody started on it a long time ago. Steel…*
-- Use your hand on the **Floor Grille**. *Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting.*
-- Use the **Styrofoam Cup** on the **Toilet**. *I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door:…*
-- Talk to the **Toilet**. *I put my head down to the dry bowl. "Hello? Anybody down there?"*
+- Look at the **Cell Door**.
+- Look at the **Slit Window**.
+- Look at the **Bunk**.
+- Look at the **Breakfast Tray**.
+- Use your hand on the **Breakfast Tray**.
+- Look at the **Toilet**.
+- Look at the **Left Wall**.
+- Use your hand on the **Left Wall**.
+- Look at the **Bible**.
+- Look at the **Bread Chess Set**.
+- Look at the **Floor Grille**.
+- Use your hand on the **Floor Grille**.
+- Use the **Styrofoam Cup** on the **Toilet**.
 - Talk to the **Toilet**.
-- Say: *"Tell me about this cell"* *"Tell me about this cell."*
-- Use your hand on the **Wool Blanket**. *I find the loose end in the hem and pull. And pull. A long grey thread unravels, ten feet if it's an inch.*
-- Use your hand on the **Bread Chess Set**. *I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.*
-- Look at the **Blanket Thread** in your items. *Ten feet of grey thread. On its own it won't go anywhere: it needs something heavy on the end.*
-- Combine the **Blanket Thread** with the **Bread Pawn**. *I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.*
-- Use the **Fishing Line** on the **Gap Under the Door**. *I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.*
-- Look at the **Kite** in your items. *Rows of numbers in pencil: 124:7:7, 23:4:9, 91:5:3... Chapter, verse, word. It's a book code, and I know which book.*
+- Talk to the **Toilet**.
+- Say: *"Tell me about this cell"*
+- Use your hand on the **Wool Blanket**.
+- Use your hand on the **Bread Chess Set**.
+- Look at the **Blanket Thread** in your items.
+- Combine the **Blanket Thread** with the **Bread Pawn**.
+- Use the **Fishing Line** on the **Gap Under the Door**.
+- Look at the **Kite** in your items.
 - Use the **Kite** on the **Bible**.
-- Say: *""bird""* *Bird. Then the next group, and the next, each verse with Preacher's faint pencil line under it. Twenty minutes of counting, and the kite reads:*
-- Use the **Spork** on the **Bunk**. *I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint.*
-- Look at the **Steel Mirror**. *Polished steel, not glass: glass is a weapon. My face looks back, blurry and tired. Somebody's going to have to look this tired in my bunk.*
+- Say: *""bird""*
+- Use the **Spork** on the **Bunk**.
+- Look at the **Steel Mirror**.
 - Use your hand on the **Cell Door**.
-- Say: *"Yard. Yes."* *"Yard. Yes. Fresh air."*
+- Say: *"Yard. Yes."*
 
 ## Day 1: the yard
 
-- Look at the **Camera**. *A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing…*
-- Look at the **Treeline**. *Past the wall and the razor wire: a dark line of pines and the flat marsh. Freedom, a quarter mile off, with a wall in the way.*
-- Look at **Preacher**. *Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.*
+- Look at the **Camera**.
+- Look at the **Treeline**.
+- Look at **Preacher**.
 - Talk to **Preacher**.
-- Say: *"Tell me about the camera"* *"Tell me about the camera."*
+- Say: *"Tell me about the camera"*
 - Talk to **Preacher**.
-- Say: *"How do I get Dunleavy"* *"How do I get Dunleavy to look away?"*
-- Look at the **Dandelion**. *A dandelion, growing out of a crack in the concrete. Doing time like the rest of us, and blooming anyway.*
-- Use your hand on the **Basketball**. *I dribble it. It goes "fwump" and stays on the floor.*
+- Say: *"How do I get Dunleavy"*
+- Look at the **Dandelion**.
+- Use your hand on the **Basketball**.
 - Use your hand on the **Cage Gate**.
-- Say: *"Done. Take me back in."* *"Done. Take me back in."*
+- Say: *"Done. Take me back in."*
 
 ## Day 1, evening and night
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep, and wake up in the night."* *I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.*
+- Say: *"Sleep, and wake up in the night."*
 - Talk to the **Cell Door**.
-- Say: *"No, Sergeant"* *"No, Sergeant."*
+- Say: *"No, Sergeant"*
 - Talk to the **Toilet**.
-- Say: *"What are you in for?"* *"What are you in for?"*
+- Say: *"What are you in for?"*
 - Talk to the **Toilet**.
-- Say: *"Why help me?"* *"Why help me?"*
+- Say: *"Why help me?"*
 - Talk to the **Toilet**.
-- Say: *"Tell me about this cell"* *"Tell me about this cell."*
+- Say: *"Tell me about this cell"*
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till morning"* *I lie down. The count goes past twice. Then it's morning, because it always is.*
+- Say: *"Sleep till morning"*
 
 ## Day 2, morning: Shoes, the order and the radio (a shower day)
 
-- Look at **Shoes**. *Darnell "Shoes" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. "Shoes" because he's resoled half the tier with tyre rubber.*
+- Look at **Shoes**.
 - Talk to **Shoes**.
-- Say: *"Got a pencil?"* *"Got a pencil?"*
+- Say: *"Got a pencil?"*
 - Talk to **Shoes**.
-- Say: *"Your radio died?"* *"Your radio died?"*
-- Look at the **Broken Radio** in your items. *A little transistor radio. I pop the battery door: the contacts are green with corrosion, and one tab has snapped clean off. Two problems. Both fixable.*
-- Look at the **Request Form**. *A pad of INMATE REQUEST forms: medical, dental, legal, other. They come back DENIED in the same handwriting every time. But the backs are blank, and blank…*
+- Say: *"Your radio died?"*
+- Look at the **Broken Radio** in your items.
+- Look at the **Request Form**.
 - Use the **Pencil Stub** on the **Request Form**.
 - Say: *"On the back"*
-- Say: *"Two hacksaw blades"* *I count out the words and fold it small. An order a man could escape with.*
-- Say: *"On the front"* *I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody…*
-- Say: *"A letter to Danny"* *I get as far as "Danny," and stop. Some things you say in person. I'm working on the in-person part.*
-- Use the **Order Kite** on the **Gap Under the Door**. *I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.*
-- Look at the **Preacher's Answer** in your items. *Preacher's answer, in numbers: 1:3:7, 27:1:4, 18:28:2... Chapter, verse, word, like before.*
+- Say: *"Two hacksaw blades"*
+- Say: *"On the front"*
+- Say: *"A letter to Danny"*
+- Use the **Order Kite** on the **Gap Under the Door**.
+- Look at the **Preacher's Answer** in your items.
 - Use the **Preacher's Answer** on the **Bible**.
-- Say: *"Genesis"* *Genesis. Where else would a preacher start? Chapter one, verse three has his faint pencil line under it. I'll read the verse, then count.*
-- Look at the **Bible**. *Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: "And God said, Let there be light: and there was light."*
-- Use the **Preacher's Answer** on the **Bible**.
-- Say: *""light""* *Light. I count out the rest, slower, and get:*
-- Use your hand on the **Toothpaste**. *I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it.*
-- Use your hand on the **Toilet Paper**. *I take the roll. Toilet paper's the one thing in here they hand out without counting.*
-- Combine the **Broken Radio** with the **Toothpaste**. *I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though.*
-- Combine the **Cleaned Radio** with the **Butter Foil**. *I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears.*
+- Say: *"Genesis"*
+- Say: *""light""*
+- Use your hand on the **Toothpaste**.
+- Use your hand on the **Toilet Paper**.
+- Combine the **Broken Radio** with the **Toothpaste**.
+- Combine the **Cleaned Radio** with the **Butter Foil**.
 - Talk to **Shoes**.
-- Say: *"Here's your radio. Fixed."* *"Here's your radio. Fixed."*
+- Say: *"Here's your radio. Fixed."*
 
 ## Day 2: the showers
 
-- Use your hand on the **Cell Door**. *"Shower, Mulvaney. Hands through the slot."*
-- Look at the **Bars**. *Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open.*
-- Look at the **Shower**. *A push-button shower: thirty seconds of water per push, either boiling or freezing, never anything in between. Steam rolls off the tiles.*
-- Look at the **Drain**. *A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the colour of mine.*
-- Use your hand on the **Drain**. *I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh.*
-- Use your hand on the **Soap**. *I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs.*
-- Look at the **Loose Mirror**. *A little steel mirror, hanging crooked by its last screw. Somebody got three out with their fingernails. The fourth won the argument.*
-- Use the **Bent Spork** on the **Loose Mirror**. *The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.*
-- Look at the **Steel Mirror** in your items. *Polished steel the size of a paperback. It throws the light like a signal lamp.*
+- Use your hand on the **Cell Door**.
+- Look at the **Bars**.
+- Look at the **Shower**.
+- Look at the **Drain**.
+- Use your hand on the **Drain**.
+- Use your hand on the **Soap**.
+- Look at the **Loose Mirror**.
+- Use the **Bent Spork** on the **Loose Mirror**.
+- Look at the **Steel Mirror** in your items.
 - Use your hand on the **Bars**.
-- Say: *"Done. Take me back."* *"Done. Take me back."*
+- Say: *"Done. Take me back."*
 
 ## Day 2, night: making a head
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep, and wake up in the night."* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
-- Use the **Toilet Paper** on the **Sink**. *I soak the roll under the tap till it's a grey sludge that holds its shape. Papier-mâché, Hole edition.*
-- Combine the **Wet Paper** with the **Soap**. *I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.*
-- Combine the **Blank Head** with the **Hair**. *I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.*
-- Look at the **Dummy Head** in your items. *Soap face, drain hair, a thumbprint nose. My mother would cry.*
-- Combine the **Fishing Line** with the **Bent Spork**. *I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds.*
+- Say: *"Sleep, and wake up in the night."*
+- Use the **Toilet Paper** on the **Sink**.
+- Combine the **Wet Paper** with the **Soap**.
+- Combine the **Blank Head** with the **Hair**.
+- Look at the **Dummy Head** in your items.
+- Combine the **Fishing Line** with the **Bent Spork**.
 - Talk to the **Toilet**.
-- Say: *"What's the plan?"* *"What's the plan?"*
-- Use the **Steel Mirror** on the **Toilet**. *I wedge the mirror into the gap behind the bowl, where the pipe goes into the wall. Kroll looks in toilets. Nobody looks behind them.*
+- Say: *"What's the plan?"*
+- Use the **Steel Mirror** on the **Toilet**.
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till morning"* *I lie down. The count goes past twice. Then it's morning, because it always is.*
+- Say: *"Sleep till morning"*
 
 ## Day 3, morning: the bribe (a yard day)
 
-- Use your hand on the **Toilet**. *I fish the mirror out from behind the bowl. Damp, but it still throws the light.*
-- Use the **Book of Stamps** on **Dunleavy**. *"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday."*
+- Use your hand on the **Toilet**.
+- Use the **Book of Stamps** on **Dunleavy**.
 - Use your hand on the **Cell Door**.
-- Say: *"Yard. Yes."* *"Yard. Yes. Fresh air."*
+- Say: *"Yard. Yes."*
 
 ## Day 3: the drone
 
-- Look at the **Cage Gate**. *The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point.*
+- Look at the **Cage Gate**.
 - Talk to **Preacher**.
-- Say: *"Where's Birdie?"* *"Where's Birdie?"*
-- Look at the **Camera**. *Right now it's pointed straight at me. Whatever I do next, I don't do it now.*
-- Use your hand on the **Treeline**. *It's a quarter mile away and there's a wall in between. I can wave.*
+- Say: *"Where's Birdie?"*
+- Look at the **Camera**.
+- Use your hand on the **Treeline**.
 - Wait until the camera turns to the wall.
-- Use the **Steel Mirror** on the **Treeline**. *The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny…*
-- Look at the **Sock**. *A grey tube sock, knotted and bulging, lying on the mesh. Birdie's delivery.*
-- Use the **Hook Line** on the **Sock**. *I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight…*
-- Look at the **Tunnel Map** in your items. *Birdie's drawing, from the county records: my cell, a crawlspace, a ladder, a junction. LEFT goes to the river outfall, with an X and a little sun. RIGHT…*
-- Look at the **Hacksaw Blades** in your items. *Two hacksaw blades, no handle. The teeth bite my fingers just holding them. They need a grip.*
+- Use the **Steel Mirror** on the **Treeline**.
+- Look at the **Sock**.
+- Use the **Hook Line** on the **Sock**.
+- Look at the **Tunnel Map** in your items.
+- Look at the **Hacksaw Blades** in your items.
 - Use your hand on the **Cage Gate**.
-- Say: *"Done. Take me back in."* *"Done. Take me back in."*
+- Say: *"Done. Take me back in."*
 
 ## Day 3, evening: the chow hall
 
 - Use your hand on the **Cell Door**.
-- Say: *"Coming."* *"Coming."*
-- Look at the **Serving Line**. *The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.*
-- Talk to the **Serving Line**. *"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants."*
-- Look at **Tank**. *Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.*
+- Say: *"Coming."*
+- Look at the **Serving Line**.
+- Talk to the **Serving Line**.
+- Look at **Tank**.
 - Talk to **Tank**.
-- Say: *"It's your cornbread"* *"It's your cornbread, Tank."*
-- Look at **Ruiz**. *Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him…*
+- Say: *"It's your cornbread"*
+- Look at **Ruiz**.
 - Talk to **Ruiz**.
-- Say: *"What would it take"* *"What would it take to clear Dunleavy's marker?"*
-- Look at the **Metal Detector**. *A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.*
+- Say: *"What would it take"*
+- Look at the **Metal Detector**.
 - Use your hand on the **Metal Detector**.
-- Say: *"Done. Walk me back."* *"Done. Walk me back."*
+- Say: *"Done. Walk me back."*
 
 ## Day 3, night: the escape
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep, and wake up in the night."* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
-- Use your hand on the **Sheet**. *I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask.*
-- Combine the **Hacksaw Blades** with the **Sheet Strip**. *I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.*
-- Use the **Dummy Head** on the **Bunk**. *I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. Under the floodlight stripe it could be anybody. It has to…*
+- Say: *"Sleep, and wake up in the night."*
+- Use your hand on the **Sheet**.
+- Combine the **Hacksaw Blades** with the **Sheet Strip**.
+- Use the **Dummy Head** on the **Bunk**.
 - Talk to the **Toilet**.
-- Say: *"Cover me tonight"* *"Cover me tonight. I'm cutting the grille."*
-- Look at the **White King** in your items. *The white king, moulded out of bread by a patient man. When I'm out, I hold it up for Birdie. The white side won.*
-- Use the **Wrapped Blade** on the **Floor Grille**. *Preacher flushes. Flushes again. The pipes bang like a steel band, and under the racket I saw. Flush, saw, flush, saw.*
-- Use the **Wrapped Blade** on the **Floor Grille**. *Flush, saw, flush, saw. The last bolt goes with a tiny ping, and the grille is free in its frame.*
-- Look at the **Floor Grille**. *The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door.*
+- Say: *"Cover me tonight"*
+- Look at the **White King** in your items.
+- Use the **Wrapped Blade** on the **Floor Grille**.
+- Use the **Wrapped Blade** on the **Floor Grille**.
+- Look at the **Floor Grille**.
 - Talk to the **Toilet**.
-- Say: *"Grille's off"* *"Grille's off, Preacher."*
-- Say: *"Tank, in the chow hall"* *"Tank, in the chow hall. Big man. Says you looked after him."*
-- Say: *"Thank you, Preacher"* *"Thank you, Preacher."*
-- Use your hand on the **Floor Grille**. *I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.*
+- Say: *"Grille's off"*
+- Say: *"Tank, in the chow hall"*
+- Say: *"Thank you, Preacher"*
+- Use your hand on the **Floor Grille**.
 - Use the **Pencil Stub** on the **Request Form**.
-- Say: *"Tonight, I can finish it"* *"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you." I fold it twice.*
-- Say: *"Nothing more."* *I tuck the pencil behind my ear.*
-- Use the **Letter to Danny** on the **Gap Under the Door**. *"I'll see it into the mail sack myself, son."*
-- Use your hand on the **Hole in the Wall**. *I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark.*
+- Say: *"Tonight, I can finish it"*
+- Say: *"Nothing more."*
+- Use the **Letter to Danny** on the **Gap Under the Door**.
+- Use your hand on the **Hole in the Wall**.
 
 ## The pipe chase
 
-- Look at the **Darkness**. *Black. I can't see my own hand. Good thing that sock had a light in it.*
-- Look at the **Right Passage**. *Heat, hiss and an orange glow. On Birdie's map: a little fire, and NO, underlined twice.*
-- Use the **Tunnel Map** on the **Iron Gate**. *Left: the river, and a little sun. Right: a fire, and NO, underlined twice. Left it is.*
-- Use your hand on the **Valve Wheel**. *I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.*
-- Use the **Wrapped Blade** on the **Iron Gate**. *Ten minutes, and the shackle parts with a clank. The lock swings open on its hasp, and the gate groans open.*
-- Walk to the **Iron Gate**. *I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.*
+- Look at the **Darkness**.
+- Look at the **Right Passage**.
+- Use the **Tunnel Map** on the **Iron Gate**.
+- Use your hand on the **Valve Wheel**.
+- Use the **Wrapped Blade** on the **Iron Gate**.
+- Walk to the **Iron Gate**.

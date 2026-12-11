@@ -1836,6 +1836,101 @@
     "type": "stop_hiding"
    },
    {
+    "type": "add_score",
+    "id": "bribe",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "radio_fixed",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "stamps",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "letter",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "shakedown",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "dummy",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "kite_read",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "reply_read",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "grille_cut",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "met_preacher",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "cover",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "bail",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "signal",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "sock",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "debt",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "mirror",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "lit",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "padlock",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "line",
+    "points": 2
+   },
+   {
     "type": "set_flag",
     "flag": "time",
     "value": "night"

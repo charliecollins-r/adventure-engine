@@ -25,6 +25,7 @@ The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3)
 import glob, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
 import sfx, chiptune, json
+import numpy as np
 
 COUGH = 'audio/source/cough_owlstorm_151217.wav'                                   # OwlStorm, CC0
 FENCE = 'audio/source/fence_rattle_fartmuffin_571421.mp3'                           # FartMuffin, CC0
@@ -38,12 +39,21 @@ def beds():
                          sfx.at(sfx.load(COUGH, pitch=0.89), 31.5, L, gain=0.7, far=True)]),
              'audio/ambient_cell_night.mp3', lufs=-30, loop=True)
     # cell by day: the fluorescent tube's hum, a drip, distant doors slamming down the block
-    sfx.save(sfx.bed(L, [sfx.hum(L, 120), *[sfx.at(sfx.drip(1 + 0.05 * (i % 3)), 3.5 + 7.3 * i, L, gain=0.25) for i in range(6)],
+    # (the panel's round 16: events on a fixed grid read as a machine, so they fall at seeded random times, 3 to 12 s apart)
+    rng = np.random.default_rng(16)
+    def scattered(n, start, lo, hi):
+        t, out = start, []
+        for _ in range(n):
+            out.append(t)
+            t += rng.uniform(lo, hi)
+        return [x for x in out if x < L - 1.5]
+    sfx.save(sfx.bed(L, [sfx.hum(L, 120), *[sfx.at(sfx.drip(rng.uniform(0.92, 1.12)), t, L, gain=rng.uniform(0.15, 0.3)) for t in scattered(8, 2.2, 3, 12)],
                          sfx.at(sfx.slam(), 14, L, gain=0.45, far=True), sfx.at(sfx.slam(), 36.5, L, gain=0.3, far=True)]),
              'audio/ambient_cell.mp3', lufs=-30, loop=True)
     # the yard: wind, and the chain-link rattling in a gust (the first part of FartMuffin's recording), twice per loop
     rattle = sfx.load(FENCE, 0.1, 3.2)
-    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 6, L, gain=0.9), sfx.at(sfx.load(FENCE, 0.1, 3.2, pitch=0.92), 27, L, gain=0.6)]),
+    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 11.5, L, gain=0.9), sfx.at(sfx.load(FENCE, 0.1, 3.2, pitch=0.92), 26.8, L, gain=0.6),
+                         sfx.at(sfx.load(FENCE, 0.1, 1.6, pitch=1.06), 35.3, L, gain=0.35)]),   # off the loop's seam, three gusts unevenly spaced
              'audio/ambient_yard.mp3', lufs=-30, loop=True)
     # the showers: the extractor fan, a shower dripping, water somewhere in the pipes
     sfx.save(sfx.bed(L, [sfx.fan(L), sfx.running_water(L) * 0.4, *[sfx.at(sfx.drip(1.2 + 0.1 * (i % 2)), 1.7 + 2.9 * i, L, gain=0.35) for i in range(15)]]),
@@ -52,7 +62,7 @@ def beds():
     sfx.save(sfx.bed(L, [sfx.hiss(L), sfx.throb(L), *[sfx.at(sfx.drip(0.8), 4.1 + 6.6 * i, L, gain=0.4, far=True) for i in range(6)]]),
              'audio/ambient_chase.mp3', lufs=-30, loop=True)
     # the chow hall: the tubes' hum and trays and cutlery clattering
-    sfx.save(sfx.bed(L, [sfx.hum(L, 120) * 0.6, *[sfx.at(sfx.clank(1.6 + 0.3 * ((i * 7) % 4)), 1.3 + 2.6 * i + (i % 3) * 0.4, L, gain=0.18 + 0.1 * (i % 2), far=True) for i in range(17)]]),
+    sfx.save(sfx.bed(L, [sfx.hum(L, 120) * 0.6, *[sfx.at(sfx.clank(rng.uniform(1.4, 2.6)), t, L, gain=rng.uniform(0.12, 0.3), far=True) for t in scattered(24, 0.9, 0.6, 4.2)]]),
              'audio/ambient_chow.mp3', lufs=-30, loop=True)
     # the marsh at dawn (the ending): a soft wind over the reeds, water lapping, the drone passing high up now and then
     sfx.save(sfx.bed(L, [sfx.wind(L, 120, 900) * 0.7, sfx.running_water(L) * 0.25,

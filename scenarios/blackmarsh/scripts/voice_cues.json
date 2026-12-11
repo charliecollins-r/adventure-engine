@@ -895,13 +895,13 @@
       ]
     },
     "c_shoes_face_5": {
-      "text": "Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tyre rubber.",
+      "text": "Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tire rubber.",
       "file": "audio/voice/c_shoes_face_5.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_shoes_face_5",
-          "prompt": "[low, dry] Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tyre rubber."
+          "prompt": "[low, dry] Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tire rubber."
         }
       ]
     },
@@ -1325,13 +1325,13 @@
       ]
     },
     "c_bunk_18": {
-      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+      "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
       "file": "audio/voice/c_bunk_18.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_bunk_18",
-          "prompt": "[low, dry] A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+          "prompt": "[low, dry] A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
         }
       ]
     },
@@ -2307,13 +2307,13 @@
       ]
     },
     "c_vent_grille_30": {
-      "text": "The spork bends against the bolts like it's apologising.",
+      "text": "The spork bends against the bolts like it's apologizing.",
       "file": "audio/voice/c_vent_grille_30.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_vent_grille_30",
-          "prompt": "[low, dry] The spork bends against the bolts like it's apologising."
+          "prompt": "[low, dry] The spork bends against the bolts like it's apologizing."
         }
       ]
     },
@@ -3669,13 +3669,13 @@
       ]
     },
     "t3_156": {
-      "text": "A valve wheel, rusted stiff, on a pipe stencilled BOILER RETURN. Open that and this tunnel would scream like a kettle.",
+      "text": "A valve wheel, rusted stiff, on a pipe stenciled BOILER RETURN. Open that and this tunnel would scream like a kettle.",
       "file": "audio/voice/t3_156.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "b3_00_chase",
-          "prompt": "[low, thinking] A valve wheel, rusted stiff, on a pipe stencilled BOILER RETURN. Open that and this tunnel would scream like a kettle.",
+          "prompt": "[low, thinking] A valve wheel, rusted stiff, on a pipe stenciled BOILER RETURN. Open that and this tunnel would scream like a kettle.",
           "start": 29.56,
           "end": 37.112
         }
@@ -7483,13 +7483,13 @@
       ]
     },
     "b4_shoes_morning": {
-      "text": "\"Morning, D-14! Oatmeal, coffee-flavoured water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
+      "text": "\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
       "file": "audio/voice/b4_shoes_morning.mp3",
       "parts": [
         {
           "voice": "shoes",
           "take": "b4_shoes",
-          "prompt": "[cheerful, easygoing] Morning, D-Fourteen! Oatmeal, coffee-flavoured water, and the finest butter in the county. No music, though. My radio died. What you need?",
+          "prompt": "[cheerful, easygoing] Morning, D-Fourteen! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?",
           "end": 9.48
         }
       ]
@@ -7980,13 +7980,13 @@
       ]
     },
     "b4_valve": {
-      "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.",
+      "text": "Up on the left-hand pipe, a rusted valve wheel, stenciled BOILER RETURN.",
       "file": "audio/voice/b4_valve.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "b4_gus_out",
-          "prompt": "[whispering, tense] Up on the left-hand pipe, a rusted valve wheel, stencilled boiler return.",
+          "prompt": "[whispering, tense] Up on the left-hand pipe, a rusted valve wheel, stenciled boiler return.",
           "start": 58.97,
           "end": 63.373
         }

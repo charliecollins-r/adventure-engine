@@ -64,7 +64,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | --- | --- | --- | --- |
 | A bed in every room, chiptune music cues | views' `ambient_audio`, `setting.music` | Audio | `make_audio.py` (`tools/sfx.py`, `tools/chiptune.py`, songs in `audio/songs/`) |
 | Effects on the lines that need them (a flush, keys, a clank) | `play_sound` added by the cue table (`sfx=` tags and word matches) | Effects → `play_sound` | `cues` (advkit `Cues`) in section 6 |
-| Voiced lines (Gus: Jerry B., Preacher: Brother Wayne Hudson, and Shoes, Dunleavy and Kroll; Ruiz, Tank and the CO not cast yet) | `voice` on messages; `lock_input` on every line of a talk but the last | Effects → `message` (`voice`, `lock_input`) | `install_voice.py` → `audio/voice/voices.json`; `_voice()` |
+| Voiced lines (Gus: Jerry B., Preacher: Brother Wayne Hudson, and Shoes, Dunleavy, Kroll, Ruiz, Tank, the CO and the death cards' narrator) | `voice` on messages; `lock_input` on every line of a talk but the last | Effects → `message` (`voice`, `lock_input`) | `install_voice.py` → `audio/voice/voices.json`; `_voice()` |
 | A talk of several voiced lines (Preacher on the pipe, the morning, the opening) | one `sequence`: each later line in a beat with `after_voice` (no clip lengths anywhere), `in_view: true`, every deed in the first beat; a pause with a cough down the pipe is a sound beat then a `wait` | Effects → `sequence` | advkit `voice.chain_all()` (every list with two voiced lines), `BEAT()` (a pause before a line), the opening's `SEQ`; the marsh's `in_turn()` (beats with `after_voice`, which waits an unvoiced line's reading time) |
 | Footsteps (softer on wet tile and in the pipes) | `character.footsteps`; `walk_area.footsteps` in `showers`, `chase_dark`, `chase` | Walkable Areas, Character Sprite | `steps()` |
 
@@ -72,7 +72,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 
 | What | Where | Built by |
 | --- | --- | --- |
-| Six soft-lock segments (the start and five `dev_skip` milestones to the win), each exhaustive, 0 soft-locked (Dec 6 2026: 5.85 M, 5.86 M, 5.98 M, 2.68 M, 206 k and 76 k states) | `setting.dev_skip` | `make.py prove` (`prove()`: `softlock-search.mjs --milestones`); see [`design.md`](design.md) → Proof |
+| Six soft-lock segments (the start and five `dev_skip` milestones to the win), each exhaustive, 0 soft-locked (Dec 11 2026: 5.90 M, 5.91 M, 6.03 M, 2.73 M, 219 k and 84 k states) | `setting.dev_skip` | `make.py prove` (`prove()`: `softlock-search.mjs --milestones`); see [`design.md`](design.md) → Proof |
 | The whole route plays to a win in the browser | `scripts/playthrough/route.json` | `make.py play` → `walkthrough.md` |
 | Every room, pose, death and the win as screenshots | `scripts/playthrough/tour.json` | `tools/playthrough/tour.cjs` |
 

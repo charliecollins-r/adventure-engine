@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, the death cards by Robert - Measured Thriller Narrator (Eleven v4, ElevenLabs paid plan).",
+    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesized stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, the death cards by Robert - Measured Thriller Narrator (Eleven v4, ElevenLabs paid plan).",
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_scenario.py",
@@ -46,8 +46,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "641",
-        "label": "of 781 different lines voiced (1,407 of 1,566 counting repeats)"
+        "n": "639",
+        "label": "of 779 different lines voiced (1,417 of 1,576 counting repeats)"
       },
       {
         "n": "11",
@@ -78,8 +78,8 @@
           "why": "owner ask: Tank's portrait"
         },
         "locale": {
-          "count": 3,
-          "why": "voiced lines that say 'aluminium' and 'jewellery' the British way: respelling them would not match the take (owner's voice batch 6)"
+          "count": 5,
+          "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"
         }
       },
       "locale": "en-US",
@@ -1006,7 +1006,7 @@
     ],
     "fallbacks": {
       "look": [
-        "In here, even that's interesting. For about a minute."
+        "I give it a long look. It gives me nothing back. Fair trade."
       ],
       "hand": [
         "I try it with both hands. Nothing moves but me.",
@@ -1020,7 +1020,7 @@
         "Walk into that? I've had enough walls for one lifetime."
       ],
       "combine": [
-        "The {a} and the {b}? Not even in here.",
+        "The {a} and the {b}? Not unless I want to look stupid with both.",
         "I try the {a} with the {b}. Nothing. Wrong order, or wrong idea."
       ],
       "use_item": [
@@ -1046,7 +1046,7 @@
       },
       "self": {
         "look": [
-          "Gus Mulvaney. Forty, broke, and doing twelve years for my kid brother's worst Tuesday."
+          "Gus Mulvaney. Forty, broke, and doing twelve years for my kid brother's worst night."
         ],
         "hand": [
           "I pinch myself. Still here."
@@ -7953,7 +7953,7 @@
               "value": "true"
             }
           ],
-          "nudge": "In here, nothing that comes through the slot is only what it looks like."
+          "nudge": "Nothing that comes through the slot is only what it looks like."
         },
         {
           "text": "Somebody's coughing through the left wall. Knock.",
@@ -8132,7 +8132,7 @@
           "nudge": "Chapter one, verse three. Every book has one. Where would a preacher start?"
         },
         {
-          "text": "Genesis 1:3: look at the Bible to read the verse, count to the seventh word, then use the reply on the Bible again.",
+          "text": "Use Preacher's answer on the Bible again: Genesis 1:3, the seventh word.",
           "when": [
             {
               "type": "has_item",
@@ -8152,7 +8152,7 @@
           "nudge": "You've found the verse. Read it, and count."
         },
         {
-          "text": "Something shiny to flash. The shower mirror hangs on its last screw, and the spork folds on any hard edge in here.",
+          "text": "Something shiny to flash. The shower mirror hangs on its last screw, and the spork folds on any hard edge.",
           "when": [
             {
               "type": "flag_is",
@@ -8351,7 +8351,7 @@
               "value": "true"
             }
           ],
-          "nudge": "Kroll's light only has to see a head on your pillow. What in here is pale and shapeable, and what's hair-coloured?"
+          "nudge": "Kroll's light only has to see a head on your pillow. What's pale and shapeable, and what's hair-colored?"
         },
         {
           "text": "Wrap a blade in a strip of sheet. Tonight: the dummy in the bunk, Preacher flushing, then cut.",
@@ -8504,7 +8504,7 @@
               "item": "steel_mirror"
             }
           ],
-          "nudge": "Kroll's tossing cells for a mirror. Where in here does nobody ever look?"
+          "nudge": "Kroll's tossing cells for a mirror. Where does nobody ever look?"
         },
         {
           "text": "Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk; then lie down and let the lights go out.",
@@ -8714,6 +8714,14 @@
           "nudge": "Your signal lamp's still hidden."
         }
       ],
+      "fallbacks": {
+        "use_item": [
+          "I hold the {item} up to the {object}. Day one and I'm already showing the furniture my things.",
+          "The {item} on the {object}? This cell has enough broken stuff in it.",
+          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool, Gus."
+        ]
+      },
       "ambient_lighting": {
         "flicker": true,
         "lights": [
@@ -9023,6 +9031,14 @@
           "nudge": "Footsteps and keys: the count."
         }
       ],
+      "fallbacks": {
+        "use_item": [
+          "The {item} and the {object}, in the dark, with Kroll walking. Not that, Gus.",
+          "I feel the {item} against the {object}. Nothing catches. I put it away before the light comes round.",
+          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool, Gus."
+        ]
+      },
       "sprite_filter": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)",
       "ambient_lighting": {
         "lights": [
@@ -9285,6 +9301,7 @@
         "dandelion",
         "basketball",
         "sock_on_roof",
+        "hook_thread",
         "gus_mirror",
         "gus_hook",
         "drone_flyin",
@@ -9589,6 +9606,14 @@
           "nudge": "It's out of reach. Your line goes under doors; could it go up through mesh, with something to grab?"
         }
       ],
+      "fallbacks": {
+        "use_item": [
+          "Waving the {item} at the {object}, under a camera. Smart, Gus.",
+          "Not out here. The {item} stays down my sleeve till it means something.",
+          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool, Gus."
+        ]
+      },
       "ambient_lighting": {
         "lights": [
           {
@@ -9739,6 +9764,7 @@
                     {
                       "type": "message",
                       "text": "Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.",
+                      "position": "top",
                       "voice": "audio/voice/s3_113.mp3"
                     }
                   ]
@@ -9788,7 +9814,7 @@
               ]
             }
           ],
-          "nudge": "A face needs something pale and something hair-coloured."
+          "nudge": "A face needs something pale and something hair-colored."
         },
         {
           "text": "Listen in: look at the guards through the bars.",
@@ -9802,6 +9828,14 @@
           "nudge": "Guards talk like nobody's listening. Somebody is."
         }
       ],
+      "fallbacks": {
+        "use_item": [
+          "The {item} and the {object}. Wet tile and a bad idea.",
+          "Ten minutes without a guard at my elbow, and I spend them on the {object}? Think, Gus.",
+          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool, Gus."
+        ]
+      },
       "ambient_lighting": {
         "lights": [
           {
@@ -9914,6 +9948,14 @@
           "nudge": "It's dark. You brought something for that."
         }
       ],
+      "fallbacks": {
+        "use_item": [
+          "I fumble the {item} at something I can't see. Light first.",
+          "The {item}? In this dark I can't even find my own feet.",
+          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool, Gus."
+        ]
+      },
       "sprite_filter": "brightness(0.16) saturate(0.3)",
       "ambient_lighting": {
         "lights": [
@@ -10060,6 +10102,14 @@
           "nudge": "That detector at the door doesn't like kitchen steel."
         }
       ],
+      "fallbacks": {
+        "use_item": [
+          "Not in front of the CO. The {item} stays in my shirt.",
+          "Two hundred men eating and I'm fooling with the {object}. Eat your tray, Gus.",
+          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool, Gus."
+        ]
+      },
       "foreground": [
         {
           "polygon": [
@@ -10256,6 +10306,14 @@
           "nudge": "The way's open."
         }
       ],
+      "fallbacks": {
+        "use_item": [
+          "No time for the {object}. The count doesn't wait for me.",
+          "The {item} on the {object}? Keep moving.",
+          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool, Gus."
+        ]
+      },
       "sprite_filter": "brightness(0.9)",
       "ambient_lighting": {
         "lights": [
@@ -10546,7 +10604,7 @@
     {
       "id": "bread_pawn",
       "name": "Bread Pawn",
-      "description": "A bread pawn, hard enough to chip a tooth.",
+      "description": "Chewed, dried, heavy as a sinker. It'll drag a line.",
       "icon": "gem",
       "examine": [
         {
@@ -10606,7 +10664,7 @@
     {
       "id": "kite",
       "name": "Kite",
-      "description": "Preacher's note. Numbers in pencil, folded small.",
+      "description": "Pencil numbers, folded into a triangle. His hand leans left.",
       "icon": "note",
       "examine": [
         {
@@ -10643,7 +10701,7 @@
     {
       "id": "reply_kite",
       "name": "Preacher's Answer",
-      "description": "Preacher's answer. More numbers.",
+      "description": "1:3:7 and on. This time he doesn't say which book.",
       "icon": "note",
       "examine": [
         {
@@ -10674,12 +10732,13 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/reply_kite.png"
     },
     {
       "id": "danny_letter",
       "name": "Letter to Danny",
-      "description": "My letter to Danny, folded twice. Nobody else reads it.",
+      "description": "Three lines. Took me two years.",
       "icon": "document",
       "examine": [
         {
@@ -10693,7 +10752,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/danny_letter.png"
     },
     {
       "id": "pencil_stub",
@@ -10718,7 +10778,7 @@
     {
       "id": "order_kite",
       "name": "Order Kite",
-      "description": "My order to Preacher, in his code.",
+      "description": "Blades, a light, a map. In God's own numbers.",
       "icon": "document",
       "examine": [
         {
@@ -10818,7 +10878,7 @@
     {
       "id": "stamp_book",
       "name": "Book of Stamps",
-      "description": "Twenty stamps. In here, that's cash.",
+      "description": "Twenty stamps from Shoes. A down payment, if I've got the nerve.",
       "icon": "card",
       "examine": [
         {
@@ -10838,7 +10898,7 @@
     {
       "id": "steel_mirror",
       "name": "Steel Mirror",
-      "description": "A steel mirror the size of a paperback.",
+      "description": "Four screw holes and a bent corner. It still catches the sun.",
       "icon": "mirror",
       "examine": [
         {
@@ -10978,7 +11038,7 @@
     {
       "id": "sheet_strip",
       "name": "Sheet Strip",
-      "description": "A strip torn off my sheet.",
+      "description": "Torn cotton. Wrapped tight, it makes a grip.",
       "icon": "rope",
       "examine": [
         {
@@ -11038,7 +11098,7 @@
     {
       "id": "penlight",
       "name": "Penlight",
-      "description": "The penlight from the drop. A dime of light.",
+      "description": "From the drop. A beam the size of a dime, and it works.",
       "icon": "flashlight",
       "examine": [
         {
@@ -11093,7 +11153,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.",
+                      "text": "Up on the left-hand pipe, a rusted valve wheel, stenciled BOILER RETURN.",
                       "voice": "audio/voice/b4_valve.mp3"
                     }
                   ]
@@ -11140,7 +11200,7 @@
     {
       "id": "pie_tin",
       "name": "Pie Tin",
-      "description": "An aluminum pie tin, polished bright. Metal, though.",
+      "description": "Bright enough to signal with. Exactly what the wand looks for.",
       "icon": "mirror",
       "examine": [
         {
@@ -11180,7 +11240,7 @@
     {
       "id": "white_king",
       "name": "White King",
-      "description": "Preacher's white king, made of bread.",
+      "description": "Bread, rubbed pale. Birdie will know what it means.",
       "icon": "gem",
       "examine": [
         {
@@ -11199,7 +11259,7 @@
     {
       "id": "tunnel_map",
       "name": "Tunnel Map",
-      "description": "Birdie's map of the steam tunnels.",
+      "description": "Left, a river and a little sun. Right, a fire and NO.",
       "icon": "map",
       "examine": [
         {
@@ -11330,6 +11390,69 @@
       "result": "wet_paper",
       "consumes": false,
       "message": "Hair on sludge just sinks in. It needs the soap kneaded through first."
+    },
+    {
+      "items": [
+        "broken_radio",
+        "butter_foil"
+      ],
+      "result": "broken_radio",
+      "consumes": false,
+      "message": "The tab's only half of it. These contacts are green right through: no strip of foil talks through that. Clean them first."
+    },
+    {
+      "items": [
+        "blanket_thread",
+        "spork"
+      ],
+      "result": "blanket_thread",
+      "consumes": false,
+      "message": "Too light. It'd float on the draft under the door. A line wants something heavy on the end."
+    },
+    {
+      "items": [
+        "blanket_thread",
+        "styrofoam_cup"
+      ],
+      "result": "blanket_thread",
+      "consumes": false,
+      "message": "A cup on a string. It'd skate under the door and stop dead on the first bump. It wants weight."
+    },
+    {
+      "items": [
+        "blanket_thread",
+        "butter_foil"
+      ],
+      "result": "blanket_thread",
+      "consumes": false,
+      "message": "Foil weighs less than the thread does. Something heavy, Gus."
+    },
+    {
+      "items": [
+        "fishing_line",
+        "spork"
+      ],
+      "result": "fishing_line",
+      "consumes": false,
+      "message": "Straight, it just dangles. Folded double, it'd hook."
+    },
+    {
+      "items": [
+        "hacksaw_blade",
+        "blanket_thread"
+      ],
+      "result": "hacksaw_blade",
+      "consumes": false,
+      "message": "Thread round a blade just cuts itself. I need a strip of cloth, something wide."
+    },
+    {
+      "items": [
+        "steel_mirror",
+        "toothpaste"
+      ],
+      "result": "steel_mirror",
+      "consumes": false,
+      "message": "It's polished already. Any brighter and it'd signal on its own."
     }
   ],
   "objects": [
@@ -11831,6 +11954,7 @@
                                               "type": "message",
                                               "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                               "lock_input": true,
+                                              "position": "top",
                                               "voice": "audio/voice/shower_call_3.mp3"
                                             }
                                           ]
@@ -11911,6 +12035,7 @@
                                       "type": "message",
                                       "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                       "lock_input": true,
+                                      "position": "top",
                                       "voice": "audio/voice/shower_call_3.mp3"
                                     }
                                   ]
@@ -12111,6 +12236,7 @@
                                               "type": "message",
                                               "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                               "lock_input": true,
+                                              "position": "top",
                                               "voice": "audio/voice/shower_call_3.mp3"
                                             }
                                           ]
@@ -12191,6 +12317,7 @@
                                       "type": "message",
                                       "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                       "lock_input": true,
+                                      "position": "top",
                                       "voice": "audio/voice/shower_call_3.mp3"
                                     }
                                   ]
@@ -12391,6 +12518,7 @@
                                               "type": "message",
                                               "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                               "lock_input": true,
+                                              "position": "top",
                                               "voice": "audio/voice/shower_call_3.mp3"
                                             }
                                           ]
@@ -12471,6 +12599,7 @@
                                       "type": "message",
                                       "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                       "lock_input": true,
+                                      "position": "top",
                                       "voice": "audio/voice/shower_call_3.mp3"
                                     }
                                   ]
@@ -16253,7 +16382,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tyre rubber.",
+              "text": "Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tire rubber.",
               "voice": "audio/voice/c_shoes_face_5.mp3"
             }
           ]
@@ -16270,7 +16399,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Morning, D-14! Oatmeal, coffee-flavoured water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
+              "prompt": "\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
               "choices": [
                 {
                   "label": "Got a pencil?",
@@ -17630,6 +17759,7 @@
                                               "type": "message",
                                               "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                               "lock_input": true,
+                                              "position": "top",
                                               "voice": "audio/voice/shower_call_3.mp3"
                                             }
                                           ]
@@ -17710,6 +17840,7 @@
                                       "type": "message",
                                       "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                       "lock_input": true,
+                                      "position": "top",
                                       "voice": "audio/voice/shower_call_3.mp3"
                                     }
                                   ]
@@ -20386,7 +20517,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -20619,7 +20750,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -21009,7 +21140,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -21242,7 +21373,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -21632,6 +21763,7 @@
                                               "type": "message",
                                               "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                               "lock_input": true,
+                                              "position": "top",
                                               "voice": "audio/voice/shower_call_3.mp3"
                                             }
                                           ]
@@ -21712,6 +21844,7 @@
                                       "type": "message",
                                       "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                       "lock_input": true,
+                                      "position": "top",
                                       "voice": "audio/voice/shower_call_3.mp3"
                                     }
                                   ]
@@ -22342,7 +22475,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -22575,7 +22708,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -23129,7 +23262,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -23362,7 +23495,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -23814,7 +23947,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -24047,7 +24180,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -24650,7 +24783,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -24883,7 +25016,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -25273,7 +25406,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -25506,7 +25639,7 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                               "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
@@ -25868,6 +26001,7 @@
                                               "type": "message",
                                               "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                               "lock_input": true,
+                                              "position": "top",
                                               "voice": "audio/voice/shower_call_3.mp3"
                                             }
                                           ]
@@ -25948,6 +26082,7 @@
                                       "type": "message",
                                       "text": "Cuffs on, and Kroll walks me down the tier himself.",
                                       "lock_input": true,
+                                      "position": "top",
                                       "voice": "audio/voice/shower_call_3.mp3"
                                     }
                                   ]
@@ -26578,7 +26713,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -26811,7 +26946,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -27365,7 +27500,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -27598,7 +27733,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -28050,7 +28185,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -28283,7 +28418,7 @@
                                               "then": [
                                                 {
                                                   "type": "message",
-                                                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                                  "text": "A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.",
                                                   "voice": "audio/voice/c_bunk_18.mp3"
                                                 }
                                               ]
@@ -29230,14 +29365,180 @@
                   "label": "The first page: Genesis.",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Genesis. Where else would a preacher start? Chapter one, verse three has his faint pencil line under it. I'll read the verse, then count.",
-                      "voice": "audio/voice/c_bible_16.mp3"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "reply_book",
-                      "value": "true"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Genesis. Where else would a preacher start? Chapter one, verse three has his faint pencil line under it. I'll read the verse, then count.",
+                              "voice": "audio/voice/c_bible_16.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "reply_book",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "show_dialogue",
+                              "prompt": "Genesis 1:3, underlined: \"And God said, Let there be light: and there was light.\" The seventh word is...",
+                              "choices": [
+                                {
+                                  "label": "\"And\"",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "And: that's one. Seven's a lot further. Again.",
+                                      "voice": "audio/voice/r11_07.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"God\"",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "God's the second word. Even He comes before seven. Again.",
+                                      "voice": "audio/voice/c_bible_14.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"said\"",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "And, God, said. That's three. Preacher didn't count it out for me to rush it. Again.",
+                                      "voice": "audio/voice/c_bible_8.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"Let\"",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Let's the fourth. Three more. Again.",
+                                      "voice": "audio/voice/r11_08.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"there\"",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Close. There's a 'there' at five. Seven's further. Again.",
+                                      "voice": "audio/voice/c_bible_9.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"be\"",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "'Be' is six. One more. Again.",
+                                      "voice": "audio/voice/r11_09.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"light\"",
+                                  "then": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "reply_read",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "add_score",
+                                              "id": "reply_read",
+                                              "points": 1
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "Light. I count out the rest, slower, and get:",
+                                              "voice": "audio/voice/c_bible_10.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.5,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "\"BIRDIE WATCHES EVERY YARD DAY. HE ANSWERS LIGHT WITH LIGHT.\"",
+                                              "journal": true,
+                                              "voice": "audio/voice/c_bible_11.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.5,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Light with light. Something shiny, a yard day, and the sun. And nobody looking at me while I do it.",
+                                              "voice": "audio/voice/c_bible_12.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"and\" (again)",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "That's the eighth. Back one. Again.",
+                                      "voice": "audio/voice/b4_and_again.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"there\" (again)",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "The second 'there' is the ninth. Too far. Again.",
+                                      "voice": "audio/voice/b4_there_again.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "\"was\"",
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "'Was' is the tenth. Way past. Again.",
+                                      "voice": "audio/voice/b4_was_tenth.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "voice": "audio/voice/r11_10.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -31566,6 +31867,14 @@
               "type": "message",
               "text": "Plastic on rusted bolts? It just bends. ...Bends. Folded double, it'd be stiff enough for a screw, maybe.",
               "voice": "audio/voice/c_vent_grille_1.mp3"
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
             }
           ]
         },
@@ -32584,7 +32893,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The spork bends against the bolts like it's apologising.",
+              "text": "The spork bends against the bolts like it's apologizing.",
               "voice": "audio/voice/c_vent_grille_30.mp3"
             }
           ]
@@ -35106,7 +35415,7 @@
       },
       "fallbacks": {
         "use_item": [
-          "Drop the {item} down the bowl? In here the plumbing keeps everything. Including grudges."
+          "Drop the {item} down the bowl? This plumbing keeps everything. Including grudges."
         ]
       }
     },
@@ -36668,6 +36977,38 @@
       }
     },
     {
+      "id": "hook_thread",
+      "name": "Fishing Line",
+      "description": "My line, up through the mesh.",
+      "position": {
+        "x": 486,
+        "y": 60
+      },
+      "size": {
+        "width": 6,
+        "height": 180
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Fishing Line"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "line": {
+        "from": [489, 237],
+        "to": [488, 66],
+        "sag": 0,
+        "width": 2,
+        "color": [
+          40,
+          34,
+          40
+        ],
+        "outline": null
+      }
+    },
+    {
       "id": "cage_roof",
       "name": "Mesh Roof",
       "description": "Chain-link across the top of the cage.",
@@ -36770,6 +37111,10 @@
           ],
           "then": [
             {
+              "type": "show_object",
+              "object": "hook_thread"
+            },
+            {
               "type": "start_hiding",
               "object": "gus_hook"
             },
@@ -36787,6 +37132,14 @@
                 },
                 {
                   "type": "stop_hiding"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "hook_thread"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "sock_on_roof"
                 }
               ]
             },
@@ -36794,10 +37147,6 @@
               "type": "message",
               "text": "I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg.",
               "voice": "audio/voice/r_cage_roof_1.mp3"
-            },
-            {
-              "type": "hide_object",
-              "object": "sock_on_roof"
             },
             {
               "type": "add_item",
@@ -37000,6 +37349,10 @@
           ],
           "then": [
             {
+              "type": "show_object",
+              "object": "hook_thread"
+            },
+            {
               "type": "start_hiding",
               "object": "gus_hook"
             },
@@ -37017,6 +37370,14 @@
                 },
                 {
                   "type": "stop_hiding"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "hook_thread"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "sock_on_roof"
                 }
               ]
             },
@@ -37024,10 +37385,6 @@
               "type": "message",
               "text": "I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg.",
               "voice": "audio/voice/r_cage_roof_1.mp3"
-            },
-            {
-              "type": "hide_object",
-              "object": "sock_on_roof"
             },
             {
               "type": "add_item",
@@ -37866,6 +38223,7 @@
                           "type": "message",
                           "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
                           "speaker": "Dunleavy",
+                          "position": "top",
                           "voice": "audio/voice/s3_075.mp3"
                         }
                       ]
@@ -37883,6 +38241,7 @@
                     {
                       "type": "message",
                       "text": "Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open.",
+                      "position": "top",
                       "voice": "audio/voice/s3_073.mp3"
                     }
                   ]
@@ -37895,6 +38254,7 @@
                       "type": "message",
                       "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
                       "speaker": "Kroll",
+                      "position": "top",
                       "voice": "audio/voice/s3_074.mp3"
                     }
                   ]
@@ -37906,6 +38266,7 @@
                     {
                       "type": "message",
                       "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_076.mp3"
                     }
                   ]
@@ -37938,6 +38299,7 @@
                           "type": "message",
                           "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
                           "speaker": "Dunleavy",
+                          "position": "top",
                           "voice": "audio/voice/s3_075.mp3"
                         }
                       ]
@@ -37955,6 +38317,7 @@
                     {
                       "type": "message",
                       "text": "I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll aren't looking my way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_077.mp3"
                     }
                   ]
@@ -37967,6 +38330,7 @@
                       "type": "message",
                       "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
                       "speaker": "Kroll",
+                      "position": "top",
                       "voice": "audio/voice/s3_074.mp3"
                     }
                   ]
@@ -37978,6 +38342,7 @@
                     {
                       "type": "message",
                       "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_076.mp3"
                     }
                   ]
@@ -39381,7 +39746,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.",
+                              "text": "Up on the left-hand pipe, a rusted valve wheel, stenciled BOILER RETURN.",
                               "voice": "audio/voice/b4_valve.mp3"
                             }
                           ]
@@ -39453,7 +39818,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.",
+                              "text": "Up on the left-hand pipe, a rusted valve wheel, stenciled BOILER RETURN.",
                               "voice": "audio/voice/b4_valve.mp3"
                             }
                           ]
@@ -39565,7 +39930,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.",
+                      "text": "Up on the left-hand pipe, a rusted valve wheel, stenciled BOILER RETURN.",
                       "voice": "audio/voice/b4_valve.mp3"
                     }
                   ]
@@ -39687,7 +40052,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Up on the left-hand pipe, a rusted valve wheel, stencilled BOILER RETURN.",
+                      "text": "Up on the left-hand pipe, a rusted valve wheel, stenciled BOILER RETURN.",
                       "voice": "audio/voice/b4_valve.mp3"
                     }
                   ]
@@ -40028,7 +40393,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny's letter went out in the morning mail."
+                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
                                                 },
                                                 {
                                                   "when": [
@@ -40152,7 +40517,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny's letter went out in the morning mail."
+                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
                                                 },
                                                 {
                                                   "when": [
@@ -40268,7 +40633,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny's letter went out in the morning mail."
+                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
                                                 },
                                                 {
                                                   "when": [
@@ -40372,7 +40737,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny's letter went out in the morning mail."
+                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
                                                 },
                                                 {
                                                   "when": [
@@ -40596,7 +40961,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny's letter went out in the morning mail."
+                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
                                                 },
                                                 {
                                                   "when": [
@@ -40720,7 +41085,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny's letter went out in the morning mail."
+                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
                                                 },
                                                 {
                                                   "when": [
@@ -40836,7 +41201,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny's letter went out in the morning mail."
+                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
                                                 },
                                                 {
                                                   "when": [
@@ -40940,7 +41305,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny's letter went out in the morning mail."
+                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
                                                 },
                                                 {
                                                   "when": [
@@ -41110,17 +41475,6 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "I can hear him say it, plain as if he was down here: \"Sleep tight, Mulvaney.\"",
-                      "voice": "audio/voice/b4_gate_sleeptight.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
                       "text": "\"Sleep tight yourself, Sergeant.\"",
                       "speaker": "Gus",
                       "voice": "audio/voice/t3_176.mp3"
@@ -41240,7 +41594,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A valve wheel, rusted stiff, on a pipe stencilled BOILER RETURN. Open that and this tunnel would scream like a kettle.",
+              "text": "A valve wheel, rusted stiff, on a pipe stenciled BOILER RETURN. Open that and this tunnel would scream like a kettle.",
               "voice": "audio/voice/t3_156.mp3"
             }
           ]
@@ -41267,39 +41621,18 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.",
-                      "voice": "audio/voice/t3_158.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "valve_roar"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "chase_cover",
-                      "value": "true"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "The roar swallows everything. I can't hear the flushing any more. I hope that's the valve.",
-                      "voice": "audio/voice/r11_18.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.",
+              "voice": "audio/voice/t3_158.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "valve_roar"
+            },
+            {
+              "type": "set_flag",
+              "flag": "chase_cover",
+              "value": "true"
             }
           ]
         },
@@ -42175,7 +42508,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story."
+              "text": "I keep the spoon flat against my wrist and walk the long way round the CO. Not today."
             }
           ]
         },
@@ -42359,7 +42692,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Shoes turns the dial. Nothing. \"Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.\""
+              "text": "Shoes turns the dial. Nothing. \"Nice and shiny, and still dead. One of them battery tabs is gone, man.\""
             }
           ]
         }
@@ -48500,7 +48833,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Shoes turns the dial. Nothing. \"Clean as a whistle and twice as quiet. One of them battery tabs is gone, man.\""
+              "text": "Shoes turns the dial. Nothing. \"Nice and shiny, and still dead. One of them battery tabs is gone, man.\""
             }
           ]
         }
@@ -49085,7 +49418,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I keep the spoon flat against my wrist. Handing kitchen steel to the man who checks for kitchen steel is a very short story."
+              "text": "I keep the spoon flat against my wrist and walk the long way round the CO. Not today."
             }
           ]
         },
@@ -49276,6 +49609,7 @@
                           "type": "message",
                           "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
                           "speaker": "Dunleavy",
+                          "position": "top",
                           "voice": "audio/voice/s3_075.mp3"
                         }
                       ]
@@ -49293,6 +49627,7 @@
                     {
                       "type": "message",
                       "text": "Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open.",
+                      "position": "top",
                       "voice": "audio/voice/s3_073.mp3"
                     }
                   ]
@@ -49305,6 +49640,7 @@
                       "type": "message",
                       "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
                       "speaker": "Kroll",
+                      "position": "top",
                       "voice": "audio/voice/s3_074.mp3"
                     }
                   ]
@@ -49316,6 +49652,7 @@
                     {
                       "type": "message",
                       "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_076.mp3"
                     }
                   ]
@@ -49348,6 +49685,7 @@
                           "type": "message",
                           "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
                           "speaker": "Dunleavy",
+                          "position": "top",
                           "voice": "audio/voice/s3_075.mp3"
                         }
                       ]
@@ -49365,6 +49703,7 @@
                     {
                       "type": "message",
                       "text": "I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll aren't looking my way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_077.mp3"
                     }
                   ]
@@ -49377,6 +49716,7 @@
                       "type": "message",
                       "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
                       "speaker": "Kroll",
+                      "position": "top",
                       "voice": "audio/voice/s3_074.mp3"
                     }
                   ]
@@ -49388,6 +49728,7 @@
                     {
                       "type": "message",
                       "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_076.mp3"
                     }
                   ]
@@ -49965,6 +50306,7 @@
                           "type": "message",
                           "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
                           "speaker": "Dunleavy",
+                          "position": "top",
                           "voice": "audio/voice/s3_075.mp3"
                         }
                       ]
@@ -49982,6 +50324,7 @@
                     {
                       "type": "message",
                       "text": "Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open.",
+                      "position": "top",
                       "voice": "audio/voice/s3_073.mp3"
                     }
                   ]
@@ -49994,6 +50337,7 @@
                       "type": "message",
                       "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
                       "speaker": "Kroll",
+                      "position": "top",
                       "voice": "audio/voice/s3_074.mp3"
                     }
                   ]
@@ -50005,6 +50349,7 @@
                     {
                       "type": "message",
                       "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_076.mp3"
                     }
                   ]
@@ -50037,6 +50382,7 @@
                           "type": "message",
                           "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
                           "speaker": "Dunleavy",
+                          "position": "top",
                           "voice": "audio/voice/s3_075.mp3"
                         }
                       ]
@@ -50054,6 +50400,7 @@
                     {
                       "type": "message",
                       "text": "I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll aren't looking my way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_077.mp3"
                     }
                   ]
@@ -50066,6 +50413,7 @@
                       "type": "message",
                       "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
                       "speaker": "Kroll",
+                      "position": "top",
                       "voice": "audio/voice/s3_074.mp3"
                     }
                   ]
@@ -50077,6 +50425,7 @@
                     {
                       "type": "message",
                       "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way.",
+                      "position": "top",
                       "voice": "audio/voice/s3_076.mp3"
                     }
                   ]
@@ -50733,18 +51082,6 @@
             },
             {
               "wait": 0.5,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose.",
-                  "voice": "audio/voice/intro_2.mp3",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 0.1,
               "after_voice": true,
               "effects": [
                 {
