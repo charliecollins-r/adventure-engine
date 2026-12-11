@@ -1195,6 +1195,19 @@ test('locale: one spelling, opt-in (metadata.lint.locale); -ize is fine in en-GB
   assert.ok(!find(sc).some((h) => h.word === 'meter' || h.word === 'story'));
 });
 
+test('locale: inflected forms, hyphenated compounds, doubled l, -ise in en-US; one-way words never flagged in en-GB', async () => {
+  const { find } = await import('../lint/locale.mjs');
+  const sc = clone(BASE);
+  const say = (text) => { sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'look', when: [], then: [{ type: 'message', text }] }]; };
+  sc.metadata.lint = { locale: 'en-US' };
+  say('Coffee-flavoured water, initialled and stencilled, a bald tyre, maths, the organisation synthesised it. A torch. I rise, I promise.');
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want]).sort(), [['flavour', 'flavor'], ['initialled', 'initialed'], ['maths', 'math'],
+    ['organisation', 'organization'], ['stencilled', 'stenciled'], ['synthesise', 'synthesize'], ['tyre', 'tire']]);
+  sc.metadata.lint.locale = 'en-GB';
+  say('I tire of math and practice; the program traveled to the colored center, memorized.');
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want]).sort(), [['center', 'centre'], ['color', 'colour'], ['traveled', 'travelled']]);
+});
+
 test('read-foley: a voiced narration line that only names the sound beside it', async () => {
   const { check } = await import('../lint/read-foley.mjs');
   const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });
