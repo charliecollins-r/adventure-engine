@@ -1,0 +1,46 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { deleteSave, hasSave, latestSave, listSaves, saveFits, savedAgo, writeSave, type SaveEntry } from './saves';
+import type { Scenario } from './engine/types';
+
+const store = new Map<string, string>();
+beforeEach(() => {
+  store.clear();
+  (globalThis as unknown as { window: unknown }).window = { localStorage: {
+    getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } } };
+});
+const snap = (view: string, inventory: string[] = []) => ({ view, inventory } as unknown as SaveEntry['snap']);
+const entry = (slot: SaveEntry['slot'], at: string, view = 'attic'): SaveEntry => ({ slot, room: 'Attic', score: 3, at, snap: snap(view) });
+
+describe('saves', () => {
+  it('keeps slots and the autosave per adventure; Continue is the newest', () => {
+    expect(hasSave('t')).toBe(false);
+    writeSave('t', entry(2, '2026-12-11T10:00:00Z'));
+    writeSave('t', entry('auto', '2026-12-11T11:00:00Z'));
+    writeSave('other', entry(1, '2026-12-11T12:00:00Z'));
+    expect(listSaves('t').map((e) => e.slot)).toEqual(['auto', 2]);
+    expect(latestSave('t')?.slot).toBe('auto');
+    writeSave('t', entry(2, '2026-12-11T13:00:00Z'));
+    expect(latestSave('t')?.slot).toBe(2);
+    deleteSave('t', 2);
+    expect(listSaves('t').map((e) => e.slot)).toEqual(['auto']);
+  });
+  it('a broken file or no storage is no saves, never a crash', () => {
+    store.set('ae.save.t', '{oops');
+    expect(listSaves('t')).toEqual([]);
+    (globalThis as unknown as { window: unknown }).window = { localStorage: { getItem: () => { throw new Error('off'); }, setItem: () => { throw new Error('off'); } } };
+    expect(hasSave('t')).toBe(false);
+    expect(writeSave('t', entry(1, '2026-12-11T10:00:00Z'))).toBe(false);
+  });
+  it('a save fits only while its room and items still exist', () => {
+    const s = { views: [{ id: 'attic' }], items: [{ id: 'key' }] } as unknown as Scenario;
+    expect(saveFits(s, { ...entry(1, ''), snap: snap('attic', ['key']) })).toBe(true);
+    expect(saveFits(s, { ...entry(1, ''), snap: snap('cellar') })).toBe(false);
+    expect(saveFits(s, { ...entry(1, ''), snap: snap('attic', ['gone']) })).toBe(false);
+  });
+  it('says when, in plain words', () => {
+    const now = Date.parse('2026-12-11T12:00:00Z');
+    expect(savedAgo('2026-12-11T11:59:30Z', now)).toBe('just now');
+    expect(savedAgo('2026-12-11T11:40:00Z', now)).toBe('20 min ago');
+    expect(savedAgo('2026-12-11T09:00:00Z', now)).toBe('3 h ago');
+  });
+});

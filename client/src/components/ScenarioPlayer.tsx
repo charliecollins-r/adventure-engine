@@ -32,17 +32,33 @@ import { PasswordReveal, PasswordScreen, wrongCodeLine, type ReachedCode } from 
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
 import { bonusLine } from '../scoreLines';
+import { SaveScreen } from './SaveScreen';
+import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
   onExit: () => void;
+  /** Continue: start from this adventure's newest save (saves.latestSave), past the opening. */
+  startSave?: boolean;
   /** Start from this password (setting.passwords id): a fresh game in its state, past the opening. */
   startPassword?: string;
 }
 
 /** A fresh engine: the game's start, or a password's state (past the opening, see ScenarioEngine.startFromPassword). */
+/** A game loaded from a save (☰ Restore, the card's Continue): begun, then put back exactly as saved (restore()
+ *  drops the opening's lines, timers and sounds). Codes this player has reached already show no banner again (the
+ *  player's quietCodes). */
+function restoredEngine(scenario: Scenario, snap: EngineSnapshot): ScenarioEngine {
+  const e = new ScenarioEngine(scenario, { begin: false });
+  e.beginGame();
+  if (e.getCutscene()) e.finishCutscene();
+  e.restore(snap);
+  e.takePasswordReveals();
+  return e;
+}
+
 function freshEngine(scenario: Scenario, password?: Password | null): ScenarioEngine {
   if (!password) return new ScenarioEngine(scenario);
   const e = new ScenarioEngine(scenario, { begin: false });
@@ -315,10 +331,16 @@ function fadeAudio(a: HTMLAudioElement, to: number, ms: number, stop = false): v
   (a as unknown as { _fade?: number })._fade = id;
 }
 
-export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlayerProps) {
+export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: ScenarioPlayerProps) {
   const startPw = useRef(startPassword ? startingPassword(scenario, startPassword) : null).current;
+  // Continue (the card): the newest save, if this version of the adventure can still load it
+  const startSv = useRef((() => {
+    if (!startSave || startPw || !savesOn(scenario)) return null;
+    const e = latestSave(scenario.metadata.id);
+    return e && saveFits(scenario, e) ? e : null;
+  })()).current;
   const engineRef = useRef<ScenarioEngine>(null as unknown as ScenarioEngine);
-  if (!engineRef.current) engineRef.current = freshEngine(scenario, startPw);
+  if (!engineRef.current) engineRef.current = startSv ? restoredEngine(scenario, startSv.snap) : freshEngine(scenario, startPw);
   const [, setVersion] = useState(0);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -328,7 +350,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     return {
       startView: params.get('view'),
       // a game started from a password (setting.passwords) is past the opening too: no intro, prologue or wake-up
-      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword,
+      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword || !!startSv,
       debug: params.has('debug') || isDev,
       isDev,
       forceTutorial: params.has('tutorial'),
@@ -376,10 +398,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   const hasPasswords = passwordList(scenario).length > 0;
   const [revealQueue, setRevealQueue] = useState<Password[]>([]);
   const revealing = revealQueue[0];
-  const [codeScreenOpen, setCodeScreenOpen] = useState(false);
+  const [codeScreenOpenRaw, setCodeScreenOpen] = useState(false);
+  // ☰ Save game / Restore game (SaveScreen): pauses the game like the password screen
+  const [saveScreen, setSaveScreen] = useState<'save' | 'restore' | null>(null);
+  const codeScreenOpen = codeScreenOpenRaw || !!saveScreen;
   const codeScreenOpenRef = useRef(false);
   codeScreenOpenRef.current = codeScreenOpen;   // the game clock stops while it is open, like the journal
-  const [codeToast, setCodeToast] = useState<string | null>(() => (startPw && !startPw.id.startsWith('dev_skip:') ? startPw.title : null));
+  const [codeToast, setCodeToast] = useState<string | null>(() => (startPw && !startPw.id.startsWith('dev_skip:') ? `Code accepted · ${startPw.title}` : startSv ? `Game restored · ${startSv.room}` : null));
   // The room name fades while the subtitle band runs into it (measured after each render: the band's size depends on
   // its words, the screen and where it sits); opacity only, so the name keeps its box and the measure stays stable
   const [nameUnderLine, setNameUnderLine] = useState(false);
@@ -619,6 +644,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
   // A delayed traverse (a fall, a second leg of a stunt) starts here too, and delayed sounds play.
   useEffect(() => { engine.setChangeListener(() => onEngineChangeRef.current()); return () => engine.setChangeListener(null); }, [engine]);
   const savedCodes = useRef('');
+  // a restored game: the codes this player had reached when it loaded show no banner when the engine finds them again
+  const quietCodes = useRef<Set<string>>(new Set(startSv ? loadReachedCodes(scenario.metadata.id) : []));
   // A password reached (reveal_when came true after a move): show it, and remember it for this adventure's Codes.
   // A game started from a password remembers the codes it starts past, without showing them.
   useEffect(() => {
@@ -626,7 +653,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     const fresh = engine.takePasswordReveals();
     const ids = engine.getRevealedPasswords();
     if (ids.join() !== savedCodes.current) { savedCodes.current = ids.join(); saveReachedCodes(scenario.metadata.id, ids); }
-    if (fresh.length) setRevealQueue((q) => [...q, ...fresh]);
+    const shown = fresh.filter((p) => !quietCodes.current.has(p.id));
+    if (shown.length) setRevealQueue((q) => [...q, ...shown]);
   });
 
   const hasIntroVoice = !!scenario.setting.sounds?.intro_voice;
@@ -1872,10 +1900,50 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     setSelectedItem(null);
     setInventoryOpen(false);
     setRevealQueue([]);
-    if (password) setCodeToast(password.title);
+    quietCodes.current = new Set();
+    if (password) setCodeToast(`Code accepted · ${password.title}`);
     bump();
   }, [scenario, bump]);
   const handleRestart = useCallback(() => restartFrom(null), [restartFrom]);
+  // the autosave: kept each time he enters a room (not the first room as the game opens, not in an opening or after
+  // the end), so the card's Continue and ☰ Restore always have the last room
+  const autosaveView = useRef<string | null>(null);
+  useEffect(() => {
+    const e = engineRef.current;
+    if (autosaveView.current === null) { autosaveView.current = viewNow; return; }
+    if (autosaveView.current === viewNow) return;
+    autosaveView.current = viewNow;
+    if (!savesOn(scenario) || prologueActive || cinematicUp || e.isGameOver() || dev.isDev) return;
+    writeSave(scenario.metadata.id, saveEntry('auto'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewNow]);
+  // and each time he scores (a one-room game has no room changes to autosave on)
+  const scoreNow = engineRef.current.getScore();
+  const autosaveScore = useRef(scoreNow);
+  useEffect(() => {
+    const e = engineRef.current;
+    if (scoreNow <= autosaveScore.current) { autosaveScore.current = scoreNow; return; }
+    autosaveScore.current = scoreNow;
+    if (!savesOn(scenario) || prologueActive || cinematicUp || e.isGameOver() || dev.isDev) return;
+    writeSave(scenario.metadata.id, saveEntry('auto'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scoreNow]);
+
+  // Saved games (saves.ts): a slot or the autosave holds the engine's snapshot plus the room, score and time
+  const saveEntry = (slot: SaveEntry['slot']): SaveEntry => {
+    const e = engineRef.current;
+    return { slot, room: e.getCurrentView().name, score: e.getScore(), ...(scenario.setting.max_score ? { maxScore: scenario.setting.max_score } : {}), at: new Date().toISOString(), snap: e.snapshot() };
+  };
+  const saveTo = (slot: number) => writeSave(scenario.metadata.id, saveEntry(slot));
+  /** ☰ Restore game: a new game put back exactly as saved (sounds, walks and poses of the old one stop). */
+  const restoreSave = useCallback((entry: SaveEntry) => {
+    restartFrom(null);
+    engineRef.current.dispose();
+    engineRef.current = restoredEngine(scenario, entry.snap);
+    quietCodes.current = new Set(loadReachedCodes(scenario.metadata.id));
+    setCodeToast(`Game restored · ${entry.room}`);
+    bump();
+  }, [restartFrom, scenario, bump]);
 
   const handleNavigateBack = useCallback(() => {
     // Leaving a view the way you came sounds like entering it did (a silent close-up stays silent).
@@ -2334,11 +2402,17 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
     <>
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
       {codeToast && !revealing && (
-        <div data-code-started role="status" style={styles.codeToast}>Code accepted · {codeToast}</div>
+        <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
       )}
       {/* the reached code (revealBanner, below): framed play draws it here; full screen draws it beside the subtitles */}
       {!fullscreen && revealBanner(false)}
-      {codeScreenOpen && (
+      {saveScreen && (
+        <SaveScreen mode={saveScreen} adventure={scenario.metadata.title} saves={listSaves(scenario.metadata.id)}
+          fits={(e) => saveFits(scenario, e)} onClose={() => setSaveScreen(null)}
+          onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(`Game saved · slot ${slot}`); } return ok; }}
+          onRestore={(e) => { setSaveScreen(null); restoreSave(e); }} />
+      )}
+      {codeScreenOpenRaw && (
         <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)}
           onTry={(code) => {
             const p = findPassword(scenario, code);
@@ -2410,6 +2484,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
           checkpointLabel={engine.getCheckpoint()?.label ?? null}
           onCheckpoint={handleCheckpoint}
           onUndo={scenario.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo ? handleUndo : null}
+          onRestore={savesOn(scenario) && listSaves(scenario.metadata.id).length > 0 ? () => setSaveScreen('restore') : null}
           onRestart={handleRestart}
           onExit={onExit}
         />
@@ -2459,6 +2534,19 @@ export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlay
               {a.label}
             </button>
           ))}
+          {/* saved games (setting.saves, default on): Sierra's Save / Restore */}
+          {savesOn(scenario) && !cinematicUp && !prologueActive && !engine.isGameOver() && (
+            <button data-save-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setSaveScreen('save'); }}>
+              Save game
+            </button>
+          )}
+          {savesOn(scenario) && !cinematicUp && !prologueActive && listSaves(scenario.metadata.id).length > 0 && (
+            <button data-restore-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setSaveScreen('restore'); }}>
+              Restore game
+            </button>
+          )}
           {/* passwords (setting.passwords): the password screen, players' too */}
           {hasPasswords && !cinematicUp && !prologueActive && (
             <button data-code-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}

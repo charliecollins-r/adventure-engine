@@ -206,6 +206,8 @@ export interface EndScreenProps {
   onCheckpoint?: () => void;
   /** Death only: Undo last move, when allowed. */
   onUndo?: (() => void) | null;
+  /** Death only: Restore a saved game (☰ Save game), when there is one. */
+  onRestore?: (() => void) | null;
   onRestart: () => void;
   onExit: () => void;
 }
@@ -249,7 +251,7 @@ function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit
   );
 }
 
-function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestart, onExit }: EndScreenProps) {
+function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());   // a joke death may opt in
   return (
     <div data-game-over="death" style={{ ...deathStyles.overlay, ...(result.image ? { background: '#000' } : {}) }}>
@@ -275,6 +277,7 @@ function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, sta
             Undo last move
           </button>
         )}
+        {onRestore && <button style={deathStyles.button} onClick={onRestore} data-end-restore>Restore</button>}
         <button style={deathStyles.button} onClick={onRestart}>Restart</button>
         <button style={deathStyles.button} onClick={onExit}>Main menu</button>
       </div>

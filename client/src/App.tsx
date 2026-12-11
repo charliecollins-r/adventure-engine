@@ -14,10 +14,15 @@ const startParam = () => {
   return p.get('password') ?? (p.get('devSkip') != null ? `dev_skip:${p.get('devSkip')}` : null) ?? undefined;
 };
 
+// ?continue: the first game starts from its newest save (as the card's Continue does)
+const continueParam = () => new URLSearchParams(window.location.search).has('continue');
+
 function App() {
   const [scenario, setScenario] = useState<Scenario | null>(null);
   // a game started from a password (setting.passwords): its id
   const [password, setPassword] = useState<string | undefined>(undefined);
+  // Continue (an adventure's card): start from its newest save (saves.ts)
+  const [continueSave, setContinueSave] = useState(false);
   // The menu may jump straight into a game on the first visit only (?play=<id>, ?dev …); leaving a game shows it.
   const [firstVisit, setFirstVisit] = useState(true);
   // ?docs=<id>: the creator guides, read in the app
@@ -34,11 +39,15 @@ function App() {
   if (docs !== null) return <DocsViewer docId={docs} />;
 
   if (scenario) {
-    return <ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}`} scenario={scenario} startPassword={password}
-      onExit={() => { setFirstVisit(false); setScenario(null); setPassword(undefined); }} />;
+    return <ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}:${continueSave}`} scenario={scenario} startPassword={password} startSave={continueSave}
+      onExit={() => { setFirstVisit(false); setScenario(null); setPassword(undefined); setContinueSave(false); }} />;
   }
 
-  return <ScenarioLoader onLoad={(s, opts) => { setPassword(opts?.password ?? (firstVisit ? startParam() : undefined)); setScenario(s); }} autoLaunch={firstVisit} />;
+  return <ScenarioLoader onLoad={(s, opts) => {
+    setPassword(opts?.password ?? (firstVisit ? startParam() : undefined));
+    setContinueSave(!!(opts as { continue?: boolean } | undefined)?.continue || (firstVisit && continueParam()));
+    setScenario(s);
+  }} autoLaunch={firstVisit} />;
 }
 
 export default App;

@@ -218,6 +218,9 @@ export interface Setting {
    *  a string is the scenario's own wording (in its hero's voice); `{text, voice}` also says it out loud (a clip in
    *  the hero's voice). It never shows over a puzzle widget. */
   item_tip?: boolean | string | { text: string; voice?: string };
+  /** Saved games: ☰ → Save game / Restore game (a few slots and an autosave on every room change, in the player's
+   *  browser) and Continue on the adventure's card. Default true; false turns them off (a short game, a demo). */
+  saves?: boolean;
   /** Full screen: the first time the player gets an item, the Items tab on the right edge glows and pulses for about
    *  3 s, so they see where their items went. Default true; false turns it off; "every" pulses it for every new item
    *  and shows that item's icon on the tab for about 1.5 s. */
