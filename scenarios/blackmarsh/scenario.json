@@ -47,7 +47,7 @@
       },
       {
         "n": "639",
-        "label": "of 779 different lines voiced (1,417 of 1,576 counting repeats)"
+        "label": "of 783 different lines voiced (1,417 of 1,585 counting repeats)"
       },
       {
         "n": "11",
@@ -76,6 +76,10 @@
         "portraits": {
           "count": 1,
           "why": "owner ask: Tank's portrait"
+        },
+        "item-coverage": {
+          "count": 10,
+          "why": "every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"
         },
         "locale": {
           "count": 5,
@@ -863,11 +867,6 @@
             "type": "add_score",
             "id": "kite_read",
             "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "reply_read",
-            "points": 1
           }
         ],
         "reveal_when": [
@@ -918,6 +917,11 @@
             "type": "add_score",
             "id": "mirror",
             "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "dummy",
+            "points": 3
           }
         ],
         "reveal_when": [
@@ -981,6 +985,11 @@
           },
           {
             "type": "add_score",
+            "id": "dummy",
+            "points": 3
+          },
+          {
+            "type": "add_score",
             "id": "bribe",
             "points": 3
           },
@@ -1020,12 +1029,12 @@
         "Walk into that? I've had enough walls for one lifetime."
       ],
       "combine": [
-        "The {a} and the {b}? Not unless I want to look stupid with both.",
-        "I try the {a} with the {b}. Nothing. Wrong order, or wrong idea."
+        "Those two? Not unless I want to look stupid with both.",
+        "I try them together. Nothing. Wrong order, or wrong idea."
       ],
       "use_item": [
-        "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
-        "I try it. Nothing. Wrong tool, Gus."
+        "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+        "I try it. Nothing. Wrong tool."
       ],
       "empty": {
         "look": [
@@ -7632,6 +7641,30 @@
     ],
     "music": "audio/music_cell.mp3",
     "music_volume": 0.35,
+    "music_variants": [
+      {
+        "when": [
+          {
+            "type": "view_is",
+            "view": "cell_night"
+          },
+          {
+            "type": "patrol_near",
+            "patrol": "kroll_round"
+          }
+        ],
+        "music": null
+      },
+      {
+        "when": [
+          {
+            "type": "view_is",
+            "view": "chase_dark"
+          }
+        ],
+        "music": null
+      }
+    ],
     "sounds": {
       "item_pickup": "audio/pickup.mp3",
       "combine": "audio/combine.mp3",
@@ -7915,7 +7948,7 @@
           "nudge": "Days end. You decide when."
         },
         {
-          "text": "Mornings, use the door: yard or showers, depending on the day.",
+          "text": "Mornings, use the door. It's the yard or the showers, depending on the day.",
           "when": [
             {
               "type": "flag_is",
@@ -8014,7 +8047,7 @@
           "nudge": "Empty bowl, open pipe. Who's on the other end?"
         },
         {
-          "text": "Preacher wants a line: a long thread from the blanket and a heavy little weight from the shelf. Click one item, then the other.",
+          "text": "Preacher wants a line. Make it from a long thread off the blanket and and a heavy little weight from the shelf. Click one item, then the other.",
           "when": [
             {
               "type": "flag_is",
@@ -8062,7 +8095,7 @@
           "nudge": "A line that travels. A door with a gap. Preacher's on the other side of it."
         },
         {
-          "text": "The kite's a book code: chapter, verse, word. Use it on the Bible, and count the words carefully.",
+          "text": "The kite's a book code. Each group is chapter, verse and word. Use it on the Bible, and count the words carefully.",
           "when": [
             {
               "type": "has_item",
@@ -8092,7 +8125,7 @@
           "nudge": "To write back, you need something to write with. Who comes to your door every morning?"
         },
         {
-          "text": "Write your order: use the pencil on the request form on the shelf, then send it down the line under the door.",
+          "text": "Use the pencil on the request form on the shelf to write your order, then send it down the line under the door.",
           "when": [
             {
               "type": "flag_is",
@@ -8112,7 +8145,7 @@
           "nudge": "Paper's on the shelf. Your answer goes the way his kite came."
         },
         {
-          "text": "Preacher's answer is numbers too, but it names no book. Use it on the Bible: a preacher starts at the beginning, so Genesis.",
+          "text": "Preacher's answer is numbers too, but it names no book. Use it on the Bible. A preacher starts at the beginning, so Genesis.",
           "when": [
             {
               "type": "has_item",
@@ -8168,7 +8201,7 @@
           "nudge": "Birdie answers light with light. What in this prison throws light? Shower days, look at the walls."
         },
         {
-          "text": "The request form can ask for more than paper dreams: the step-down program gets you evening chow with other people. Use the pencil on it.",
+          "text": "The request form can ask for more than paper dreams. The step-down program gets you evening chow with other people. Use the pencil on it.",
           "when": [
             {
               "type": "has_item",
@@ -8188,7 +8221,7 @@
           "nudge": "That request form has a front as well as a back."
         },
         {
-          "text": "Shoes's radio: look at it in your items. Corroded contacts want something gritty, a missing tab wants something thin and metal.",
+          "text": "Look at Shoes's radio in your items. Corroded contacts want something gritty, a missing tab wants something thin and metal.",
           "when": [
             {
               "type": "any_of",
@@ -8209,10 +8242,10 @@
               "value": "true"
             }
           ],
-          "nudge": "You were a mechanic. Look at the radio closely: two things are wrong with it."
+          "nudge": "You were a mechanic. Look at the radio closely. Two things are wrong with it."
         },
         {
-          "text": "Dunleavy needs paying, and you're broke. Shoes's radio died: ask him about it at breakfast, then fix it.",
+          "text": "Dunleavy needs paying, and you're broke. Shoes's radio died. Ask him about it at breakfast, then fix it.",
           "when": [
             {
               "type": "flag_is",
@@ -8263,7 +8296,7 @@
           "nudge": "A working radio is worth something to its owner. Maybe to someone else, too."
         },
         {
-          "text": "Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.",
+          "text": "Step-down is approved, so in the evening, after your hour out, use the door. Chow hall, three times only.",
           "when": [
             {
               "type": "flag_is",
@@ -8318,7 +8351,7 @@
           "nudge": "You've got something a tired guard might want. Mornings, the guards come to your door."
         },
         {
-          "text": "Next yard day: the mirror at the pines while the camera looks at the wall, then hook the sock off the roof.",
+          "text": "Next yard day, flash the mirror at the pines while the camera looks at the wall, then hook the sock off the roof.",
           "when": [
             {
               "type": "flag_is",
@@ -8373,7 +8406,7 @@
           "nudge": "A blade with no handle opens your hand before it opens a bolt. Tonight you'll need a grip, a stand-in for the count, and a lot of noise."
         },
         {
-          "text": "Before you write the order: look closely at the floor grille. What would get you through it?",
+          "text": "Before you write the order, look closely at the floor grille. What would get you through it?",
           "when": [
             {
               "type": "flag_is",
@@ -8440,7 +8473,7 @@
           "nudge": "You hid something. Where?"
         },
         {
-          "text": "The last night: you can finally write to Danny. Pencil on the form, then send it to Preacher on the line.",
+          "text": "It's the last night, and you can finally write to Danny. Pencil on the form, then send it to Preacher on the line.",
           "when": [
             {
               "type": "flag_is",
@@ -8456,7 +8489,7 @@
           "nudge": "One thing you've never managed to write. Tonight you can."
         },
         {
-          "text": "Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.",
+          "text": "Step-down is approved, so in the evening, after your hour out, use the door. Chow hall, three times only.",
           "when": [
             {
               "type": "flag_is",
@@ -8487,7 +8520,7 @@
           "nudge": "That slip in the morning was good news. Evenings, the door."
         },
         {
-          "text": "Shakedown tomorrow. Stash the mirror before you sleep: somewhere Kroll won't look. Behind the toilet, say.",
+          "text": "Shakedown tomorrow. Stash the mirror before you sleep, somewhere Kroll won't look. Behind the toilet, say.",
           "when": [
             {
               "type": "flag_is",
@@ -8532,7 +8565,7 @@
           "nudge": "The chow hall can wait. Tonight Kroll's light only has to see a head on your pillow."
         },
         {
-          "text": "Everything's ready. Skip the chow hall tonight: lie on the bunk and let the lights go out.",
+          "text": "Everything's ready. Skip the chow hall tonight. Lie on the bunk and let the lights go out.",
           "when": [
             {
               "type": "flag_is",
@@ -8647,7 +8680,7 @@
           "nudge": "It's a shower day, and there's something on that wall you want."
         },
         {
-          "text": "Yard day, and Dunleavy's paid. Out to the yard: the mirror at the pines while the camera looks away.",
+          "text": "Yard day, and Dunleavy's paid. Go out to the yard and flash the mirror at the pines while the camera looks away.",
           "when": [
             {
               "type": "flag_is",
@@ -8716,10 +8749,10 @@
       ],
       "fallbacks": {
         "use_item": [
-          "I hold the {item} up to the {object}. Day one and I'm already showing the furniture my things.",
-          "The {item} on the {object}? This cell has enough broken stuff in it.",
-          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
-          "I try it. Nothing. Wrong tool, Gus."
+          "I hold it up to the {object}. Nothing. Give it a month and I'll be showing the furniture my things anyway.",
+          "On the {object}? This cell has enough broken stuff in it.",
+          "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool."
         ]
       },
       "ambient_lighting": {
@@ -8769,6 +8802,34 @@
             "lights": [
               {
                 "x": 0.5,
+                "y": 0.55,
+                "radius": 0.75,
+                "color": [
+                  34,
+                  26,
+                  70
+                ],
+                "alpha": 0.2,
+                "pulse_speed": 0.04,
+                "pulse_amount": 0.08,
+                "phase": 0
+              },
+              {
+                "x": 0.14,
+                "y": 0.5,
+                "radius": 0.32,
+                "color": [
+                  28,
+                  22,
+                  64
+                ],
+                "alpha": 0.22,
+                "pulse_speed": 0.04,
+                "pulse_amount": 0.08,
+                "phase": 0.7
+              },
+              {
+                "x": 0.5,
                 "y": 0.07,
                 "radius": 0.32,
                 "color": [
@@ -8784,15 +8845,15 @@
               {
                 "x": 0.39,
                 "y": 0.25,
-                "radius": 0.1,
+                "radius": 0.06,
                 "color": [
                   255,
-                  170,
-                  90
+                  150,
+                  70
                 ],
-                "alpha": 0.2,
+                "alpha": 0.32,
                 "pulse_speed": 0.1,
-                "pulse_amount": 0.3,
+                "pulse_amount": 0.25,
                 "phase": 1.0
               },
               {
@@ -8894,7 +8955,7 @@
       ],
       "hints": [
         {
-          "text": "Night. Kroll walks the tier: when you hear his keys, be in your bunk, or leave someone there.",
+          "text": "Night. Kroll walks the tier. When you hear his keys, be in your bunk, or leave someone there.",
           "nudge": "Night. The toilet's your phone, and the bunk sleeps you to morning."
         },
         {
@@ -8938,7 +8999,7 @@
           "nudge": "A saw on steel at night rings like a bell. Who could make a louder noise?"
         },
         {
-          "text": "Wrap a blade in a strip of sheet first: bare, it bites.",
+          "text": "Wrap a blade in a strip of sheet first. Bare, it bites.",
           "when": [
             {
               "type": "has_item",
@@ -9033,10 +9094,10 @@
       ],
       "fallbacks": {
         "use_item": [
-          "The {item} and the {object}, in the dark, with Kroll walking. Not that, Gus.",
-          "I feel the {item} against the {object}. Nothing catches. I put it away before the light comes round.",
-          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
-          "I try it. Nothing. Wrong tool, Gus."
+          "That and the {object}, in the dark, with Kroll walking? No.",
+          "I feel it against the {object}. Nothing catches. I put it away before the light comes round.",
+          "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool."
         ]
       },
       "sprite_filter": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)",
@@ -9570,7 +9631,7 @@
           "nudge": "That strip of numbers is still unread."
         },
         {
-          "text": "Watch the camera: when it turns to the wall (listen for its motor), use the mirror on the treeline.",
+          "text": "Watch the camera. When it turns to the wall (listen for its motor), use the mirror on the treeline.",
           "when": [
             {
               "type": "flag_is",
@@ -9608,10 +9669,10 @@
       ],
       "fallbacks": {
         "use_item": [
-          "Waving the {item} at the {object}, under a camera. Smart, Gus.",
-          "Not out here. The {item} stays down my sleeve till it means something.",
-          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
-          "I try it. Nothing. Wrong tool, Gus."
+          "Waving that at the {object}, under a camera. Smart.",
+          "Not out here. It stays in my jumpsuit till it means something.",
+          "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool."
         ]
       },
       "ambient_lighting": {
@@ -9830,10 +9891,10 @@
       ],
       "fallbacks": {
         "use_item": [
-          "The {item} and the {object}. Wet tile and a bad idea.",
-          "Ten minutes without a guard at my elbow, and I spend them on the {object}? Think, Gus.",
-          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
-          "I try it. Nothing. Wrong tool, Gus."
+          "That and the {object}. Wet tile and a bad idea.",
+          "Two guards at the bars, and I spend my water on the {object}? Think.",
+          "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool."
         ]
       },
       "ambient_lighting": {
@@ -9944,16 +10005,16 @@
       ],
       "hints": [
         {
-          "text": "It's pitch black. Use the penlight: click it in your items, then click anywhere in the dark.",
+          "text": "It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
           "nudge": "It's dark. You brought something for that."
         }
       ],
       "fallbacks": {
         "use_item": [
-          "I fumble the {item} at something I can't see. Light first.",
-          "The {item}? In this dark I can't even find my own feet.",
-          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
-          "I try it. Nothing. Wrong tool, Gus."
+          "I fumble it at something I can't see. Light first.",
+          "In this dark I can't even find my own feet.",
+          "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool."
         ]
       },
       "sprite_filter": "brightness(0.16) saturate(0.3)",
@@ -10104,10 +10165,10 @@
       ],
       "fallbacks": {
         "use_item": [
-          "Not in front of the CO. The {item} stays in my shirt.",
-          "Two hundred men eating and I'm fooling with the {object}. Eat your tray, Gus.",
-          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
-          "I try it. Nothing. Wrong tool, Gus."
+          "Not in front of the CO. It stays zipped in my jumpsuit.",
+          "A handful of men eating, a CO with a wand, and I'm fooling with the {object}. Eat your tray, Gus.",
+          "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool."
         ]
       },
       "foreground": [
@@ -10309,9 +10370,9 @@
       "fallbacks": {
         "use_item": [
           "No time for the {object}. The count doesn't wait for me.",
-          "The {item} on the {object}? Keep moving.",
-          "That doesn't go with that. Twenty years a mechanic: I know a part that won't fit.",
-          "I try it. Nothing. Wrong tool, Gus."
+          "On the {object}? Keep moving.",
+          "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+          "I try it. Nothing. Wrong tool."
         ]
       },
       "sprite_filter": "brightness(0.9)",
@@ -11220,7 +11281,7 @@
     {
       "id": "ruiz_marker",
       "name": "Dunleavy's Marker",
-      "description": "Ruiz's page: Dunleavy's debt, marked PAID.",
+      "description": "Dunleavy's debt on Ruiz's page, marked PAID.",
       "icon": "note",
       "examine": [
         {
@@ -11254,7 +11315,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/white_king.png"
     },
     {
       "id": "tunnel_map",
@@ -13706,6 +13768,34 @@
                               "text": "\"Coming.\"",
                               "speaker": "Gus",
                               "voice": "audio/voice/ch_coming.mp3"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "hacksaw_blade"
+                                    },
+                                    {
+                                      "type": "has_item",
+                                      "item": "wrapped_blade"
+                                    },
+                                    {
+                                      "type": "has_item",
+                                      "item": "penlight"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                                }
+                              ]
                             }
                           ]
                         },
@@ -13973,6 +14063,34 @@
                               "text": "\"Coming.\"",
                               "speaker": "Gus",
                               "voice": "audio/voice/ch_coming.mp3"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "hacksaw_blade"
+                                    },
+                                    {
+                                      "type": "has_item",
+                                      "item": "wrapped_blade"
+                                    },
+                                    {
+                                      "type": "has_item",
+                                      "item": "penlight"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                                }
+                              ]
                             }
                           ]
                         },
@@ -14240,6 +14358,34 @@
                               "text": "\"Coming.\"",
                               "speaker": "Gus",
                               "voice": "audio/voice/ch_coming.mp3"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "hacksaw_blade"
+                                    },
+                                    {
+                                      "type": "has_item",
+                                      "item": "wrapped_blade"
+                                    },
+                                    {
+                                      "type": "has_item",
+                                      "item": "penlight"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                                }
+                              ]
                             }
                           ]
                         },
@@ -17114,7 +17260,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Shoes squints at the {item}. \"Can't eat it, can't play it. Keep it, D-14.\""
+          "Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\""
         ]
       }
     },
@@ -18387,6 +18533,34 @@
                               "text": "\"Coming.\"",
                               "speaker": "Gus",
                               "voice": "audio/voice/ch_coming.mp3"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "hacksaw_blade"
+                                    },
+                                    {
+                                      "type": "has_item",
+                                      "item": "wrapped_blade"
+                                    },
+                                    {
+                                      "type": "has_item",
+                                      "item": "penlight"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                                }
+                              ]
                             }
                           ]
                         },
@@ -19409,7 +19583,7 @@
       ],
       "fallbacks": {
         "use_item": [
-          "Shoes squints at the {item}. \"Can't eat it, can't play it. Keep it, D-14.\""
+          "Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\""
         ]
       }
     },
@@ -19469,7 +19643,7 @@
       ],
       "fallbacks": {
         "use_item": [
-          "Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""
+          "Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\""
         ],
         "hand": [
           "I keep my hands where Kroll can see them. It's the only thing he likes about me."
@@ -19532,7 +19706,7 @@
       ],
       "fallbacks": {
         "use_item": [
-          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+          "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
         ],
         "hand": [
           "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
@@ -20781,6 +20955,55 @@
                               "type": "set_flag",
                               "flag": "eyes_shut",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "is_hiding"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "start_hiding",
+                                  "at": {
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
+                                  },
+                                  "steps": [
+                                    {
+                                      "object": "gus_bunk_elbow",
+                                      "seconds": 0.5
+                                    },
+                                    {
+                                      "object": "gus_bunk_swing",
+                                      "seconds": 0.45
+                                    },
+                                    {
+                                      "object": "gus_sit_edge",
+                                      "seconds": 1.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_push",
+                                      "seconds": 0.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_lift",
+                                      "seconds": 0.25
+                                    },
+                                    {
+                                      "object": "gus_bunk_rise",
+                                      "seconds": 0.3
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "stop_hiding"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -21404,6 +21627,55 @@
                               "type": "set_flag",
                               "flag": "eyes_shut",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "is_hiding"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "start_hiding",
+                                  "at": {
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
+                                  },
+                                  "steps": [
+                                    {
+                                      "object": "gus_bunk_elbow",
+                                      "seconds": 0.5
+                                    },
+                                    {
+                                      "object": "gus_bunk_swing",
+                                      "seconds": 0.45
+                                    },
+                                    {
+                                      "object": "gus_sit_edge",
+                                      "seconds": 1.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_push",
+                                      "seconds": 0.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_lift",
+                                      "seconds": 0.25
+                                    },
+                                    {
+                                      "object": "gus_bunk_rise",
+                                      "seconds": 0.3
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "stop_hiding"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -22739,6 +23011,55 @@
                                   "type": "set_flag",
                                   "flag": "eyes_shut",
                                   "value": "false"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      },
+                                      "steps": [
+                                        {
+                                          "object": "gus_bunk_elbow",
+                                          "seconds": 0.5
+                                        },
+                                        {
+                                          "object": "gus_bunk_swing",
+                                          "seconds": 0.45
+                                        },
+                                        {
+                                          "object": "gus_sit_edge",
+                                          "seconds": 1.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_push",
+                                          "seconds": 0.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_lift",
+                                          "seconds": 0.25
+                                        },
+                                        {
+                                          "object": "gus_bunk_rise",
+                                          "seconds": 0.3
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "stop_hiding"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -23526,6 +23847,55 @@
                                   "type": "set_flag",
                                   "flag": "eyes_shut",
                                   "value": "false"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      },
+                                      "steps": [
+                                        {
+                                          "object": "gus_bunk_elbow",
+                                          "seconds": 0.5
+                                        },
+                                        {
+                                          "object": "gus_bunk_swing",
+                                          "seconds": 0.45
+                                        },
+                                        {
+                                          "object": "gus_sit_edge",
+                                          "seconds": 1.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_push",
+                                          "seconds": 0.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_lift",
+                                          "seconds": 0.25
+                                        },
+                                        {
+                                          "object": "gus_bunk_rise",
+                                          "seconds": 0.3
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "stop_hiding"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -24211,6 +24581,55 @@
                                   "type": "set_flag",
                                   "flag": "eyes_shut",
                                   "value": "false"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      },
+                                      "steps": [
+                                        {
+                                          "object": "gus_bunk_elbow",
+                                          "seconds": 0.5
+                                        },
+                                        {
+                                          "object": "gus_bunk_swing",
+                                          "seconds": 0.45
+                                        },
+                                        {
+                                          "object": "gus_sit_edge",
+                                          "seconds": 1.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_push",
+                                          "seconds": 0.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_lift",
+                                          "seconds": 0.25
+                                        },
+                                        {
+                                          "object": "gus_bunk_rise",
+                                          "seconds": 0.3
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "stop_hiding"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -25047,6 +25466,55 @@
                               "type": "set_flag",
                               "flag": "eyes_shut",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "is_hiding"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "start_hiding",
+                                  "at": {
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
+                                  },
+                                  "steps": [
+                                    {
+                                      "object": "gus_bunk_elbow",
+                                      "seconds": 0.5
+                                    },
+                                    {
+                                      "object": "gus_bunk_swing",
+                                      "seconds": 0.45
+                                    },
+                                    {
+                                      "object": "gus_sit_edge",
+                                      "seconds": 1.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_push",
+                                      "seconds": 0.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_lift",
+                                      "seconds": 0.25
+                                    },
+                                    {
+                                      "object": "gus_bunk_rise",
+                                      "seconds": 0.3
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "stop_hiding"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -25670,6 +26138,55 @@
                               "type": "set_flag",
                               "flag": "eyes_shut",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "is_hiding"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "start_hiding",
+                                  "at": {
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
+                                  },
+                                  "steps": [
+                                    {
+                                      "object": "gus_bunk_elbow",
+                                      "seconds": 0.5
+                                    },
+                                    {
+                                      "object": "gus_bunk_swing",
+                                      "seconds": 0.45
+                                    },
+                                    {
+                                      "object": "gus_sit_edge",
+                                      "seconds": 1.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_push",
+                                      "seconds": 0.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_lift",
+                                      "seconds": 0.25
+                                    },
+                                    {
+                                      "object": "gus_bunk_rise",
+                                      "seconds": 0.3
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "stop_hiding"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -26977,6 +27494,55 @@
                                   "type": "set_flag",
                                   "flag": "eyes_shut",
                                   "value": "false"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      },
+                                      "steps": [
+                                        {
+                                          "object": "gus_bunk_elbow",
+                                          "seconds": 0.5
+                                        },
+                                        {
+                                          "object": "gus_bunk_swing",
+                                          "seconds": 0.45
+                                        },
+                                        {
+                                          "object": "gus_sit_edge",
+                                          "seconds": 1.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_push",
+                                          "seconds": 0.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_lift",
+                                          "seconds": 0.25
+                                        },
+                                        {
+                                          "object": "gus_bunk_rise",
+                                          "seconds": 0.3
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "stop_hiding"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -27764,6 +28330,55 @@
                                   "type": "set_flag",
                                   "flag": "eyes_shut",
                                   "value": "false"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      },
+                                      "steps": [
+                                        {
+                                          "object": "gus_bunk_elbow",
+                                          "seconds": 0.5
+                                        },
+                                        {
+                                          "object": "gus_bunk_swing",
+                                          "seconds": 0.45
+                                        },
+                                        {
+                                          "object": "gus_sit_edge",
+                                          "seconds": 1.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_push",
+                                          "seconds": 0.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_lift",
+                                          "seconds": 0.25
+                                        },
+                                        {
+                                          "object": "gus_bunk_rise",
+                                          "seconds": 0.3
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "stop_hiding"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -28449,6 +29064,55 @@
                                   "type": "set_flag",
                                   "flag": "eyes_shut",
                                   "value": "false"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      },
+                                      "steps": [
+                                        {
+                                          "object": "gus_bunk_elbow",
+                                          "seconds": 0.5
+                                        },
+                                        {
+                                          "object": "gus_bunk_swing",
+                                          "seconds": 0.45
+                                        },
+                                        {
+                                          "object": "gus_sit_edge",
+                                          "seconds": 1.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_push",
+                                          "seconds": 0.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_lift",
+                                          "seconds": 0.25
+                                        },
+                                        {
+                                          "object": "gus_bunk_rise",
+                                          "seconds": 0.3
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "stop_hiding"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -29721,7 +30385,7 @@
       "look_range": 170,
       "fallbacks": {
         "use_item": [
-          "The {item} on Preacher's board? He'd call it cheating. He'd be right."
+          "On Preacher's board? He'd call it cheating. He'd be right."
         ]
       }
     },
@@ -35415,7 +36079,7 @@
       },
       "fallbacks": {
         "use_item": [
-          "Drop the {item} down the bowl? This plumbing keeps everything. Including grudges."
+          "Drop that down the bowl? This plumbing keeps everything. Including grudges."
         ]
       }
     },
@@ -35879,7 +36543,7 @@
       ],
       "fallbacks": {
         "use_item": [
-          "I tap the wall with the {item}. Preacher taps back. Neither of us knows what it means."
+          "I tap the wall with it. Preacher taps back. Neither of us knows what it means."
         ]
       }
     },
@@ -37992,6 +38656,66 @@
               "voice": "audio/voice/b4_py_pretty.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hacksaw_blade",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not in front of that camera. Down your leg, and keep it there.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "penlight",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not in front of that camera. Down your leg, and keep it there.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wrapped_blade",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not in front of that camera. Down your leg, and keep it there.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tunnel_map",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Birdie drew that from the county records. Left. Always left.\"",
+              "speaker": "Preacher"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Those are for a scared man. I'm past scared.\"",
+              "speaker": "Preacher"
+            }
+          ]
         }
       ],
       "sprite": {
@@ -38012,7 +38736,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "\"A {item}? Son, I've had a lifetime to want things. That ain't one of them.\""
+          "\"I've had thirty-one years to want things. That ain't one of them.\""
         ]
       }
     },
@@ -40393,7 +41117,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
                                                 },
                                                 {
                                                   "when": [
@@ -40403,7 +41127,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
                                                 },
                                                 {
                                                   "when": [
@@ -40517,7 +41241,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
                                                 },
                                                 {
                                                   "when": [
@@ -40527,7 +41251,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
                                                 },
                                                 {
                                                   "when": [
@@ -40633,7 +41357,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
                                                 },
                                                 {
                                                   "when": [
@@ -40643,7 +41367,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
                                                 },
                                                 {
                                                   "when": [
@@ -40737,7 +41461,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
                                                 },
                                                 {
                                                   "when": [
@@ -40747,7 +41471,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
                                                 },
                                                 {
                                                   "when": [
@@ -40961,7 +41685,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
                                                 },
                                                 {
                                                   "when": [
@@ -40971,7 +41695,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
                                                 },
                                                 {
                                                   "when": [
@@ -41085,7 +41809,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
                                                 },
                                                 {
                                                   "when": [
@@ -41095,7 +41819,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
                                                 },
                                                 {
                                                   "when": [
@@ -41201,7 +41925,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
                                                 },
                                                 {
                                                   "when": [
@@ -41211,7 +41935,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
                                                 },
                                                 {
                                                   "when": [
@@ -41305,7 +42029,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote every month for two years. This month, for once, something came back."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
                                                 },
                                                 {
                                                   "when": [
@@ -41315,7 +42039,7 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never got Preacher's answer. He already knew."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
                                                 },
                                                 {
                                                   "when": [
@@ -41728,8 +42452,7 @@
         "scale": 0.5,
         "pass_through": true,
         "filter": "none"
-      },
-      "layer": "floor"
+      }
     },
     {
       "id": "right_passage",
@@ -42497,7 +43220,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring."
+              "text": "Show the man with the wand the exact thing his wand is for? I keep my jumpsuit zipped and my face boring."
             }
           ]
         },
@@ -42659,7 +43382,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Shoes sees the shape under my shirt and gets very interested in his ladle. \"Didn't see that, D-14. Don't make me see it twice.\""
+              "text": "Shoes sees the shape under my jumpsuit and gets very interested in his steam tray. \"Didn't see that, D-14. Don't make me see it twice.\""
             }
           ]
         },
@@ -42670,7 +43393,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still ladling. \"They wand you, then they wand me.\""
+              "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still scooping. \"They wand you, then they wand me.\""
             }
           ]
         },
@@ -43333,7 +44056,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Tank chews, swallows, and lets the {item} go by without comment."
+          "Tank chews, swallows, and lets it go by without comment."
         ]
       }
     },
@@ -43643,7 +44366,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Tank chews, swallows, and lets the {item} go by without comment."
+          "Tank chews, swallows, and lets it go by without comment."
         ]
       }
     },
@@ -44164,7 +44887,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Ruiz doesn't look up from his notebook. \"A {item} is not music, D-14.\""
+          "Ruiz glances at what I'm holding and goes back to his notebook. \"That is not music, D-14.\""
         ]
       }
     },
@@ -44470,7 +45193,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Tank chews, swallows, and lets the {item} go by without comment."
+          "Tank chews, swallows, and lets it go by without comment."
         ]
       }
     },
@@ -44993,7 +45716,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Ruiz doesn't look up from his notebook. \"A {item} is not music, D-14.\""
+          "Ruiz glances at what I'm holding and goes back to his notebook. \"That is not music, D-14.\""
         ]
       }
     },
@@ -45756,7 +46479,7 @@
       },
       "fallbacks": {
         "use_item": [
-          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+          "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
         ],
         "hand": [
           "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
@@ -45799,7 +46522,7 @@
       },
       "fallbacks": {
         "use_item": [
-          "Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""
+          "Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\""
         ],
         "hand": [
           "I keep my hands where Kroll can see them. It's the only thing he likes about me."
@@ -45842,7 +46565,7 @@
       },
       "fallbacks": {
         "use_item": [
-          "Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""
+          "Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\""
         ],
         "hand": [
           "I keep my hands where Kroll can see them. It's the only thing he likes about me."
@@ -47272,7 +47995,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+          "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
         ],
         "hand": [
           "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
@@ -47632,7 +48355,7 @@
       ],
       "fallbacks": {
         "use_item": [
-          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+          "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
         ],
         "hand": [
           "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
@@ -48241,7 +48964,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+          "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
         ],
         "hand": [
           "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
@@ -48800,7 +49523,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Shoes sees the shape under my shirt and gets very interested in his ladle. \"Didn't see that, D-14. Don't make me see it twice.\""
+              "text": "Shoes sees the shape under my jumpsuit and gets very interested in his steam tray. \"Didn't see that, D-14. Don't make me see it twice.\""
             }
           ]
         },
@@ -48811,7 +49534,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still ladling. \"They wand you, then they wand me.\""
+              "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still scooping. \"They wand you, then they wand me.\""
             }
           ]
         },
@@ -48850,7 +49573,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Shoes squints at the {item}. \"Can't eat it, can't play it. Keep it, D-14.\""
+          "Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\""
         ]
       }
     },
@@ -49407,7 +50130,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Show the man with the wand the exact thing his wand is for? I keep my shirt tucked and my face boring."
+              "text": "Show the man with the wand the exact thing his wand is for? I keep my jumpsuit zipped and my face boring."
             }
           ]
         },
@@ -49452,7 +50175,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "The CO taps his wand on his palm. \"Whatever that {item} is, it goes back to your cell with you.\""
+          "The CO taps his wand on his palm. \"Whatever that is, it goes back to your cell with you.\""
         ]
       }
     },
@@ -50204,7 +50927,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Dunleavy glances at the {item} and back at his phone. \"That's not money, Mulvaney.\""
+          "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
         ],
         "hand": [
           "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
@@ -50884,7 +51607,7 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Kroll eyes the {item}. \"Put that away before I make it evidence, Mulvaney.\""
+          "Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\""
         ],
         "hand": [
           "I keep my hands where Kroll can see them. It's the only thing he likes about me."

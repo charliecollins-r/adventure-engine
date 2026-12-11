@@ -338,6 +338,40 @@ def icons():
     for src, dst in (('kite', 'reply_kite'), ('order_kite', 'danny_letter')):
         Image.open(f'items/{src}.png').transpose(Image.FLIP_LEFT_RIGHT).save(f'items/{dst}.png')
     print('Step 40: reply_kite, danny_letter mirrored from kite, order_kite')
+    white_king_standin()
+
+# a stand-in until the owner's icon (dashboard card "Draw the white king's inventory icon"): the bread pawn's own cells,
+# its round head swapped for a crown band and a cross, the bread rubbed paler. Drawn on the icon's 5 px cells.
+KING_TOP = [   # rows 0-13 of the 42-cell icon: # outline, + bread, o shade, . clear
+    "..................####....................",
+    "..................#++#....................",
+    "................###++###..................",
+    "................#+++++o#..................",
+    "................###++###..................",
+    "..................#+o#....................",
+    "...............##########.................",
+    "..............#+++++++++o#................",
+    "..............#+#++#++#+o#................",
+    "..............#++++++++oo#................",
+    "...............#+++++++o#.................",
+    "...............#+++++++o#.................",
+    "...............##+++++oo##................",
+]
+def white_king_standin():
+    a = np.array(Image.open('items/bread_pawn.png').convert('RGBA'))
+    cells = a[2::5, 2::5].copy()
+    dark = cells[..., 3] > 0
+    lum = cells[..., :3].mean(2)
+    pick = lambda m: cells[m][len(cells[m]) // 2]
+    ink, bread, shade = pick(dark & (lum < 90)), pick(dark & (lum >= 170)), pick(dark & (lum >= 90) & (lum < 170))
+    cells[:13] = 0
+    for r, row in enumerate(KING_TOP):
+        for c, ch in enumerate(row):
+            if ch != '.':
+                cells[r, c] = {'#': ink, '+': bread, 'o': shade}[ch]
+    body = (cells[..., 3] > 0) & (cells[..., :3].mean(2) >= 90)
+    cells[body, :3] = np.minimum(255, cells[body, :3].astype(int) * 0.85 + 255 * 0.15).astype(np.uint8)   # rubbed pale
+    Image.fromarray(np.repeat(np.repeat(cells, 5, 0), 5, 1), 'RGBA').save('items/white_king.png')
 
 # ── Step 37: Tank sitting at the left chow hall table (row 2 of the first people sheet) ──
 PEOPLE = {   # name: (row, game px from the crown to the table edge, loop of frames)

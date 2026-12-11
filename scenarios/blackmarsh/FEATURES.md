@@ -25,6 +25,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | State changes painted by mask edits (open grille, dummy in the bunk, open gate, the mirror gone) | objects `grille_hole`, `dummy_in_bunk`, `gate_open`, `mirror_gone` | Objects → `show_object` / `hide_object` | `build_state_sprites.py` |
 | Breathing light (the night cell's window, the boiler, the dawn on the ending) | views' `ambient_lighting`, `chase.lighting_variants` | Ambient Lighting | `L()` in section 4 |
 | The night cell's light pools: floodlight on the shelf, the sink and the grille, the line under the door, Kroll's torch on his round | `cell_night.ambient_lighting`, its `lighting_variants` (`patrol_near`) | Ambient Lighting (`lighting_variants`) | `LIGHT["cell_night"]` in section 4 |
+| His fishing line drawn from his raised hand up through the mesh to the sock while he works it | object `hook_thread` (`line`, hidden until the hook) | Objects (`line`) | `_THREAD` and `hook_the_sock()` in the yard section |
 
 ## 2. The day loop
 
@@ -36,6 +37,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | Kroll's shakedown at breakfast; the night count (warns first, the bunk must look slept in) | `_morning_lines()`, `SHAKEDOWN_DEATH`; `patrols` (`kroll_round` warning, `safe_when` bunk `dummy`) | Patrols and the game clock | section 6, section 5 |
 | Every new line in his own voice when nothing answers | `setting.fallbacks` | Setting & Views (`fallbacks`) | section 5 |
 | People answer any item held up to them in their own voice (Kroll, Dunleavy, Shoes, Preacher, Tank, Ruiz, the CO) | `fallbacks` on objects (`shower_kroll`, `dunleavy_smoke`, `tank`, ...) | Objects (`fallbacks`) | `PEOPLE_FALLBACKS` near the end of the generator (advkit `fallback_pools`) |
+| A failed item use answers in the room's own words (the cell's furniture, the yard's camera, the showers' guards at the bars, the CO in the chow hall, the dark pipe), with a general pool behind them | `fallbacks.use_item` on the seven playable views; `setting.fallbacks.use_item` | Setting & Views (`fallbacks`) | `ROOM_USE` and `_GENERAL_USE` near the end of the generator |
 
 ## 3. Puzzles
 
@@ -44,7 +46,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | Talking to Preacher through the pipe | object `toilet` dialogues | Effects → `show_dialogue` | section 2 (cell) |
 | The kite and its reply, decoded with the Bible (pinned in the Journal): every word up to the ninth a choice, a wrong count free | items `kite`, `reply_kite`, `order_kite`; `journal: true` | Journal | `decode_kite()`, `decode_reply()`, `count_reply()` |
 | The fishing line, the hook, fishing the sock off the roof | combinations `fishing_line`, `hook_line`; object `sock_on_roof` | Combinations | section 3; `hook_the_sock()` |
-| The request form (its menu comes back after each thing written, "Nothing more." ends it) and the chow hall's three evening trips | object `request_form`; flag `chow_left` | Effects → `show_dialogue`, `sequence` | `form_menu()`, `order_choice()`, `AFTER()` |
+| The request form (its menu comes back after each thing written, "Nothing more." ends it) and the chow hall's three evening trips | object `request_form`; flag `chow_left` | Effects → `show_dialogue`, `sequence` | `form_menu()`, `order_choice()`, `after_said()` |
 | Ruiz the bookie, the radio, Dunleavy's marker | objects `ruiz`, `tank`; items `cleaned_radio`, `fixed_radio` | Combinations | `ruiz_choices()`, `ruiz_takes_radio()` |
 | Tank: a near miss first, then a fair death | object `tank` (flag `tank_warned`) | Effects → `game_over` | chow hall section |
 | The bribe, the drone drop | `bribe()`; object `drone_flyin` | Effects | section 1 |
@@ -63,6 +65,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | What you hear | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
 | A bed in every room, chiptune music cues | views' `ambient_audio`, `setting.music` | Audio | `make_audio.py` (`tools/sfx.py`, `tools/chiptune.py`, songs in `audio/songs/`) |
+| Beds that don't loop audibly: coughs down the night tier, shower drips and the pipe chase's distant flushes at scattered times; silence under the night count and in the dark pipe | views' `ambient_audio`; `setting.music_variants` (`music: null`) | Audio (`music_variants`) | `make_audio.py` `beds()` (`scattered()`, seeded); `music_variants` after `music_volume` in the generator |
 | Effects on the lines that need them (a flush, keys, a clank) | `play_sound` added by the cue table (`sfx=` tags and word matches) | Effects → `play_sound` | `cues` (advkit `Cues`) in section 6 |
 | Voiced lines (Gus: Jerry B., Preacher: Brother Wayne Hudson, and Shoes, Dunleavy, Kroll, Ruiz, Tank, the CO and the death cards' narrator) | `voice` on messages; `lock_input` on every line of a talk but the last | Effects → `message` (`voice`, `lock_input`) | `install_voice.py` → `audio/voice/voices.json`; `_voice()` |
 | A talk of several voiced lines (Preacher on the pipe, the morning, the opening) | one `sequence`: each later line in a beat with `after_voice` (no clip lengths anywhere), `in_view: true`, every deed in the first beat; a pause with a cough down the pipe is a sound beat then a `wait` | Effects → `sequence` | advkit `voice.chain_all()` (every list with two voiced lines), `BEAT()` (a pause before a line), the opening's `SEQ`; the marsh's `in_turn()` (beats with `after_voice`, which waits an unvoiced line's reading time) |
