@@ -179,6 +179,11 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
   manual('Contact: hands on what they grab, seats under bottoms, feet on the floor', 'a tour stop per pose with expect.pose; read each screenshot');
   manual('The win card describes its painting, and the painting shows the moment', 'a tour stop on the win with expect.game_over "win"; read the screenshot');
   manual('Every line describes what is on screen; painted facts (counts, colours) match the script and the keypad', 'read the tour and the room pictures against the script');
+  const pf = md.lint?.picture_facts;
+  const nPf = pf && typeof pf === 'object' ? Object.keys(pf).length : 0;
+  manual('Clue pictures show what the words say (metadata.lint.picture_facts)', nPf
+    ? `read playthrough-out/picture-facts/${md.id || '<id>'}/index.md: ${nPf} picture(s), each cropped beside its facts (written by --showcase)`
+    : 'list what the words say each clue picture shows (a drawing, a code, a count) in metadata.lint.picture_facts; --showcase then crops each picture beside its facts');
   manual('Footsteps sound like the floor (wood, rug, stone, metal)', 'listen in the game; sfx.footstep(surface=...)');
   manual('The combination is the player\'s idea: no event says it before about 20 s or the hint ladder', 'read the events and hints that name it');
   manual('Every line on the winning route is voiced (a voiced game)', `node tools/softlock-search.mjs <scenario.json> --goal win --hint-trail (the route's unvoiced lines)`);

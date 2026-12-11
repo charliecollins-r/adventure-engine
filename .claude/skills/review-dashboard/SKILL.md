@@ -115,7 +115,9 @@ facts, and listens to the clips) and hunts for the tells:
   emotion, breaths or artifacts in odd places, loudness jumps between lines.
 - **Padding and filler:** lines that say nothing, rooms with nothing to do, hotspots that exist only to be described.
 - **Sloppiness a human author would have caught:** typos, contradictions, a line that says something changed when
-  the picture doesn't, a name used before the hero could know it, a placeholder left in.
+  the picture doesn't, a name used before the hero could know it, a placeholder left in. When the scenario sets
+  `metadata.lint.picture_facts`, read `playthrough-out/picture-facts/<id>/index.md` (written by `validate-scenario.mjs
+  --showcase`): each clue picture beside what the words say it shows; tick or fail every fact.
 - **No authored point of view:** nothing surprising, personal or opinionated; a game that could have been made from
   the genre's average.
 

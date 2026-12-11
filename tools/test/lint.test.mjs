@@ -1210,3 +1210,23 @@ test('read-foley: a voiced narration line that only names the sound beside it', 
   assert.match(w[0], /1 voiced narration line/);
   assert.match(w[0], /door hand: "The door bangs\." \(with slot_clank\)/);
 });
+
+test('picture facts: an object crops its room, an item its icon, a file whole; bad entries say why', async () => {
+  const pf = await import('../lint/picture-facts.mjs');
+  const d = mkdtempSync(join(tmpdir(), 'pf-'));
+  spawnSync('convert', ['-size', '960x720', 'xc:white', '-fill', 'red', '-draw', 'rectangle 100,100 300,200', join(d, 'room.png')]);
+  const s = { metadata: { id: 'pf', lint: { picture_facts: {
+    door: ['a red box'], 'item:key': ['a key'], 'room.png': ['white'], ghost: ['x'], 'item:none': ['y'] } } },
+    views: [{ id: 'r', background_file: 'room.png', objects: ['door'] }],
+    objects: [{ id: 'door', position: { x: 100, y: 100 }, size: { width: 200, height: 100 } }],
+    items: [{ id: 'key', icon: 'key', icon_file: 'room.png' }] };
+  const f = pf.facts(s, d);
+  assert.deepEqual(f.find((e) => e.key === 'door').box, { x: 100, y: 100, w: 200, h: 100 });
+  assert.equal(f.find((e) => e.key === 'item:key').file, 'room.png');
+  assert.match(f.find((e) => e.key === 'ghost').error, /not an object id/);
+  assert.match(f.find((e) => e.key === 'item:none').error, /no item/);
+  const index = pf.writeSheet(f, d, join(d, 'out'));
+  const md = readFileSync(index, 'utf8');
+  assert.match(md, /!\[door\]\(door\.png\)/);
+  assert.match(md, /- \[ \] a red box/);
+});

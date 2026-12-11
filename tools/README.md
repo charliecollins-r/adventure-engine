@@ -93,6 +93,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 | `speaker-portraits.mjs` | Speakers with no portrait in a game that shows portraits (`metadata.lint.no_portrait`) |
 | `face-size.mjs` | A face sprite under about 24 units whose character speaks without a portrait |
 | `characters.mjs` | A character described against what the game shows (opt-in `metadata.lint.characters`) |
+| `picture-facts.mjs` | Opt-in `metadata.lint.picture_facts`: each clue picture (an object's box in its room, an item's icon, a file) cropped beside what the words say it shows, under `--showcase`, to `playthrough-out/picture-facts/<id>/index.md`; a by-eye row in the Showcase checklist |
 | `sprite-light.mjs` + `sprite_light.py` | Sprites brighter than the painting behind them or in the opposite colour cast (`sprite_filter`) |
 | `choice-voice.mjs` | Dialogue choices answered aloud while the hero's own words stay silent, in a voiced game |
 | `roaming-talk.mjs` | A `sequence` whose later beats hold talk but that has no `in_view`, so it follows him into the next room |

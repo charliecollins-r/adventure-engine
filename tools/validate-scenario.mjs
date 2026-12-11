@@ -57,13 +57,14 @@
  * --views act1 --exclude act1_v6 for the opening and first floor without the vent maze.
  */
 import { readFileSync, existsSync } from 'fs';
-import { dirname, join } from 'path';
+import { basename, dirname, join, resolve } from 'path';
 import { spawnSync } from 'child_process';
 import { unusedAssets } from './scenario-files.mjs';
 import { lint } from './lint/index.mjs';
 import * as passwordLint from './lint/passwords.mjs';
 import * as reworded from './lint/reworded.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
+import { facts as pictureFacts, writeSheet as writePictureFacts } from './lint/picture-facts.mjs';
 import * as accept from './lint/accept.mjs';
 
 const args = process.argv.slice(2);
@@ -946,6 +947,18 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
   if (lone.length) warnings.push(`${lone.length} voice clip(s) in audio/voice/ that no line uses (a retired take, or a line reworded beyond recognition): ${first(lone, 15)}`);
 }
 
+// metadata.lint.picture_facts: a bad entry is a warning; under --showcase each picture is cropped beside its facts
+// (playthrough-out/picture-facts/<id>/index.md) for the checklist's by-eye row (tools/lint/picture-facts.mjs)
+{
+  const pf = pictureFacts(s, dir);
+  for (const e of pf) if (e.error) warnings.push(`picture facts: ${e.key}: ${e.error} (metadata.lint.picture_facts)`);
+  if (showcase && pf.some((e) => !e.error) && !args.includes('--no-media')) {
+    try {
+      const out = join(dirname(dirname(resolve(dir))), 'playthrough-out', 'picture-facts', s.metadata?.id || basename(dir));
+      console.log(`picture facts: ${pf.filter((e) => !e.error).length} picture(s) cropped beside their facts: ${writePictureFacts(pf, dir, out)}`);
+    } catch (err) { warnings.push(`picture facts: could not write the crops (${String(err.message || err).split('\n')[0]})`); }
+  }
+}
 // the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
 if (showcase) {
   const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0 });
