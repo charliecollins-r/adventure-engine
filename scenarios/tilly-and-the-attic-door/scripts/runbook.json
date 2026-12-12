@@ -156,6 +156,25 @@
    "done_when": "backgrounds/edit_raw/chest_closeup_empty_lid.webp"
   },
   {
+   "id": "door_knob_left",
+   "title": "The round door's knob on its left edge (it is hinged on the right)",
+   "tool": "Gemini, a Nano Banana edit",
+   "why": "Shut, the door's brass knob is on the right edge of the disc; open, the leaf hangs from the ring's right edge, so the door is hinged on its own knob side, which no door is. A hostile reviewer spots it in two side-by-side shots (round 19, the AI Skeptic). Do this before the half-open frame, so that frame is painted against the corrected door.",
+   "attach": [
+    {
+     "label": "The attic with the closed door's wooden disc masked in magenta",
+     "path": "backgrounds/edit_masks/attic_door_masked.png"
+    },
+    {
+     "label": "The door open: it hangs from the ring's right edge",
+     "path": "sprites/door_open.png"
+    }
+   ],
+   "prompt": "Edit the first picture. Repaint ONLY the solid magenta disc inside the brass ring; keep every other pixel exactly as it is (the brass ring and its rivets, the panel of eight coloured buttons, the wall, the toys, the lantern, the floor). In the magenta disc paint the same small round wooden door as before: plain vertical wooden planks with dark ink lines between them, a little worn, filling the whole disc, with ONE small round brass knob on its LEFT edge, about halfway up. The door is hinged on the right side of the ring, as in the second picture where it hangs open from the ring's right edge, so the knob belongs on the left. Same gouache storybook style, ink line weight, warm lantern light and palette as the rest of the painting, 1990s Sierra King's Quest VI style. No people, no living creatures. No text, no numbers or labels.",
+   "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_door_knob_left.webp, merges only the disc into the room (advkit.edits.merge, align=True, match_sharpness, in build_paint_edits.py), and re-shoots the door shut and open side by side.",
+   "done_when": "backgrounds/edit_raw/attic_door_knob_left.webp"
+  },
+  {
    "id": "door_half_open",
    "title": "The round door half open, for a real swing",
    "tool": "Gemini, a Nano Banana edit",
@@ -173,6 +192,37 @@
    "prompt": "Edit the first picture. Repaint ONLY the two magenta areas; keep every other pixel exactly as it is, the brass ring with its rivets included. The small round wooden attic door is half open, swung about 45 degrees toward us on hinges at the right edge of the brass ring, like the second picture but only halfway: inside the ring, the left part shows a warm golden glow from a twisting wooden staircase going down (as in the second picture), and the door's planks, now a narrower upright oval seen at an angle with its thick plank edge toward us, fill the right part of the ring and stick out a little over the wall to its right. Where the door doesn't cover it, the magenta area right of the ring is the same plain cream-pink plastered wall with the small panel of eight coloured round buttons exactly as it is in the first picture. Same gouache storybook style, ink line weight, lantern light and palette as the rest of the painting. No people, no living creatures. No text, no numbers or labels.",
    "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_door_half_open.webp, merges only the masked areas (advkit.edits.merge, align=True, match_sharpness), cuts a door_swing sheet (shut, half open, open) and shows it on the solve before door_open.",
    "done_when": "backgrounds/edit_raw/attic_door_half_open.webp"
+  },
+  {
+   "id": "win_chair",
+   "title": "The win painting: a chair under Tilly",
+   "tool": "Gemini, a Nano Banana edit",
+   "why": "In the last picture of the game Biscuit has her own chair, as the card says, but nothing is under Tilly: her skirt and dangling legs float in front of the table (round 19, the AI Skeptic).",
+   "attach": [
+    {
+     "label": "The win painting with the space under Tilly masked in magenta",
+     "path": "closeups/edit_masks/win_cocoa_chair_masked.png",
+     "mask": {
+      "base": "closeups/win_cocoa.webp",
+      "boxes": [
+       [
+        930,
+        640,
+        1078,
+        888
+       ]
+      ],
+      "grow": 3
+     }
+    },
+    {
+     "label": "The win painting as it is (for her legs, the table and the cat's chair)",
+     "path": "closeups/win_cocoa.webp"
+    }
+   ],
+   "prompt": "Edit the first picture. Repaint ONLY the solid magenta area under the little red-haired girl in the red cardigan; keep every other pixel exactly as it is (the grandfather, the mug, the cookies, the cat on its own chair, the table, the window, the kitchen). In the magenta area paint her yellow skirt's lower edge, her red-and-white striped stockings and brown shoes dangling just as in the second picture, the table's right leg exactly where it is in the second picture, and under her a small wooden kitchen chair in the same style and wood as the cat's chair beside her: its seat under her skirt and its legs down to the floor, so she clearly sits on it. Same coloured-pencil and watercolour storybook style and warm lamplight. No text, no numbers or labels.",
+   "result": "Drop the edit into this chat; the agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the masked area into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the win card.",
+   "done_when": "closeups/edit_raw/win_cocoa_chair.webp"
   },
   {
    "id": "half_open_lid",
