@@ -258,8 +258,8 @@ export function featuresDrift({ root = ROOT } = {}) {
 }
 
 /** No studio, game series or console named in public copy (owner, Dec 2026: the README dropped "Sierra"): the README
- *  and every scenario's card words (`metadata`, which the Play grid and About show). Returns {errors, notes}: README
- *  hits fail; card words are notes for now (each scenario's agent owns its generator), to become errors once clean. */
+ *  and every scenario's card words (`metadata`, which the Play grid and About show). Returns {errors, notes}: every
+ *  hit is an error (card words were notes until the three showcases were clean, Dec 12 2026); notes stay empty. */
 export const NAMES = /\b(Sierra(?: On-Line)?|LucasArts|King'?s Quest|KQ ?[1-8]\b|SNES|Nintendo|Sega|Super NES|Commodore|Amiga)\b/i;
 export function publicNames({ root = ROOT } = {}) {
   const errors = [], notes = [];
@@ -275,7 +275,7 @@ export function publicNames({ root = ROOT } = {}) {
     let md;
     try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { continue; }
     const walk = (x, path) => {
-      if (typeof x === 'string') { const m = x.match(NAMES); if (m) notes.push(`scenarios/${id}: metadata.${path} names "${m[1]}" ("${x.slice(Math.max(0, m.index - 30), m.index + 40)}")`); }
+      if (typeof x === 'string') { const m = x.match(NAMES); if (m) errors.push(`scenarios/${id}: metadata.${path} names "${m[1]}" ("${x.slice(Math.max(0, m.index - 30), m.index + 40)}")`); }
       else if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${path}[${i}]`));
       else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'lint') walk(v, path ? `${path}.${k}` : k);
     };

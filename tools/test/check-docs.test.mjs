@@ -109,14 +109,14 @@ test('FEATURES.md: a generator that only runs a parts folder counts as its parts
   assert.match(out[0], /FEATURES\.md:4: `drone` is not in `parts\/cell\.py`/);
 });
 
-test('public copy: no studio or console names in the README; card words noted', () => {
+test('public copy: no studio or console names in the README or the card words', () => {
   const root = mkdtempSync(join(tmpdir(), 'names-'));
   mkdirSync(join(root, 'scenarios', 'g'), { recursive: true });
   writeFileSync(join(root, 'README.md'), '# Engine\n\nPlay it like King\'s Quest.\nAn early-90s painted adventure.\n');
   writeFileSync(join(root, 'scenarios', 'g', 'scenario.json'), JSON.stringify({ metadata: { made_note: 'In the Sierra mould.', tagline: 'Fine.' } }));
   const { errors, notes } = publicNames({ root });
-  assert.equal(errors.length, 1);
+  assert.equal(errors.length, 2);
   assert.match(errors[0], /README\.md:3: names "King's Quest"/);
-  assert.equal(notes.length, 1);
-  assert.match(notes[0], /metadata\.made_note names "Sierra"/);
+  assert.match(errors[1], /metadata\.made_note names "Sierra"/);
+  assert.equal(notes.length, 0);
 });
