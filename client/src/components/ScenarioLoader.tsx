@@ -187,7 +187,7 @@ const JSON_EXAMPLE = `{
 const REPO = 'https://github.com/charliecollins-r/adventure-engine';
 const GH = (path: string) => `${REPO}/blob/main/${path}`;
 const HUMAN_GUIDES = [
-  { title: "Builder's guide", text: 'Make an adventure from scratch, step by step.', path: 'ADVENTURE_BUILDER.md', doc: 'builder' },
+  { title: "Builder's guide", text: 'Make an adventure from scratch, step by step. Opens at its Quick Start.', path: 'ADVENTURE_BUILDER.md', doc: 'builder', anchor: 'quick-start--your-first-scenario' },
   { title: 'Scenario reference', text: 'Every field of scenario.json.', path: 'docs/SCENARIO_SCHEMA.md', doc: 'schema' },
   { title: 'Art guide', text: 'Painted rooms, pixel-art sprites, prompts that work.', path: 'docs/ART_GUIDE.md', doc: 'art' },
   { title: 'Placing hotspots', text: 'From painting pixels to clickable boxes.', path: 'docs/HOTSPOT_POSITIONING_GUIDE.md', doc: 'hotspots' },
@@ -781,7 +781,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   // away. If it can't load, the showcase's metadata.menu_audio plays instead (at its menu_audio_volume).
   const fallbackAudio = useRef<{ url: string; volume: number } | null>(null);
   fallbackAudio.current = featured?.menuAudio ? { url: `/scenarios/${featured.id}/${featured.menuAudio}`, volume: featured.menuVolume ?? 0.7 } : null;
-  // ♪ Sound on/off on the menu's foot (round 7: a Sierra front end lets you turn it down): the title theme and the UI
+  // ♪ Sound on/off on the menu's foot (round 7: an old front end lets you turn it down): the title theme and the UI
   // sounds, remembered per browser
   const [soundOff, setSoundOff] = useState(() => { try { return localStorage.getItem(MENU_SOUND_KEY) === 'off'; } catch { return false; } });
   const themeRef = useRef<HTMLAudioElement | null>(null);
@@ -854,7 +854,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     void navigator.clipboard?.writeText(`${AGENT_PROMPT}\n\nMY IDEA (skip the idea question): ${m.madePrompt}`)
       .then(() => { setCopiedId(m.id); setTimeout(() => setCopiedId(null), 1800); }).catch(() => {});
   };
-  const openGuide = (id: string) => window.open(`/?docs=${id}`, '_blank', 'noopener');
+  const openGuide = (id: string, anchor?: string) => window.open(`/?docs=${id}${anchor ? `#${anchor}` : ''}`, '_blank', 'noopener');
   // the splash shows once per load (coming back from a game goes straight to the doors); a click or key dismisses it
   // ?menu (the guide reader's way back) skips it too: the reader is only reached from the menu
   const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(() => (splashSeen || new URLSearchParams(window.location.search).has('menu') ? 'gone' : 'on'));
@@ -1182,7 +1182,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Guides for people</div>
                     {HUMAN_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
-                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc)}>{g.title} →</button>
+                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc, (g as { anchor?: string }).anchor)}>{g.title} →</button>
                         <div style={styles.stepText}>{g.text} <a data-doc-link data-github style={styles.ghLink} href={GH(g.path)} target="_blank" rel="noopener">on GitHub ↗</a></div>
                       </div>
                     ))}
@@ -1191,7 +1191,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Guides for AI agents</div>
                     {AI_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
-                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc)}>{g.title} →</button>
+                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc, (g as { anchor?: string }).anchor)}>{g.title} →</button>
                         <div style={styles.stepText}>{g.text} <a data-doc-link data-github style={styles.ghLink} href={GH(g.path)} target="_blank" rel="noopener">on GitHub ↗</a></div>
                       </div>
                     ))}
@@ -1239,7 +1239,7 @@ function MenuCredits({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { closeRef.current?.focus(); }, []);
   const rows: [string, string][] = [
-    ['Adventure Engine', 'A free, open-source engine for point-and-click adventures in the Sierra manner, built by AI agents with a person directing them.'],
+    ['Adventure Engine', 'A free, open-source engine for point-and-click adventures in the manner of the early-90s classics, built by AI agents with a person directing them.'],
     ['The gallery painting', 'Made by the project\'s maker in Gemini, then edited to hang our three games on its walls.'],
     ['Title theme', '"Invitation to Adventure", by the project\'s maker.'],
     ['Menu sounds', 'Made in code: no recordings.'],
