@@ -36,14 +36,14 @@ const ALL = GENRES.map((g) => g.id).join('');
 type Block = { name: string; eg: string; effects?: string[]; conditions?: string[]; patterns?: number[]; json?: string[]; genres: string };
 type Group = { title: string; color: string; glyph: string; blocks: Block[] };
 const GROUPS: Group[] = [
-  { title: 'Story and choice', color: '#b48cff', glyph: '❦', blocks: [
+  { title: 'Story and choice', color: '#c3a8d6', glyph: '❦', blocks: [
     { name: 'Branching dialogue', eg: 'A prisoner who remembers whether you kept your promise.', effects: ['show_dialogue', 'set_flag'], conditions: ['flag_is', 'flag_not'], patterns: [26], genres: 'FSPGNWVLCDOIKX' },
     { name: 'Choices that matter', eg: 'Spare the creature, or take its key. The last act remembers.', effects: ['conditional_effect'], patterns: [12, 25, 27], genres: 'FGNTWLOICA' },
     { name: 'Cutscenes and a playable prologue', eg: 'The stars go out one by one while you can still move.', effects: ['play_cutscene', 'camera_zoom', 'play_pose'], json: ['setting.cutscenes', 'setting.prologue'], genres: 'FSGHTXLCZO' },
     { name: 'Endings and a score', eg: 'Seven endings, and points for being curious.', effects: ['game_over', 'add_score'], json: ['win_conditions'], genres: 'FSPGNWLIOX' },
     { name: 'Voiced lines with moving lips', eg: 'A dispatcher crackling in over a helmet radio.', effects: ['message'], json: ['voice', 'style', 'spoken'], genres: ALL },
   ] },
-  { title: 'Puzzles', color: '#4fd1c5', glyph: '✦', blocks: [
+  { title: 'Puzzles', color: '#d9c79c', glyph: '✦', blocks: [
     { name: 'Puzzle chains', eg: 'An easy first win, then each answer opens the next question.', patterns: [1, 2, 3], genres: 'FEKMVZD' },
     { name: 'Items and inventory', eg: 'A glass shard that cuts a strap, and later a wire.', effects: ['add_item', 'remove_item', 'transform_item', 'equip_item'], conditions: ['has_item', 'not_has_item', 'item_count'], patterns: [6, 9], genres: 'FSPGNHEKWXADVZ' },
     { name: 'Combining things', eg: 'A strap and a hook become a grappling line.', json: ['combinations'], patterns: [19], genres: 'FSPEKADZ' },
@@ -53,7 +53,7 @@ const GROUPS: Group[] = [
     { name: 'Looking closer', eg: 'Lean in on a desk and find the drawer behind the drawer.', effects: ['show_closeup', 'set_view'], json: ['back_label'], patterns: [7, 24], genres: 'NMEGWVIC' },
     { name: 'Misdirection and many answers', eg: 'Three ways past the guard, and one shiny thing that leads nowhere.', patterns: [18, 20, 21], genres: 'PNSFWXV' },
   ] },
-  { title: 'Danger', color: '#ff6b6b', glyph: '✸', blocks: [
+  { title: 'Danger', color: '#e0907a', glyph: '✸', blocks: [
     { name: 'Deaths with a warning', eg: 'Look first: the hum was the warning. Undo, and try again.', effects: ['game_over'], patterns: [15], json: ['allow_undo'], genres: 'FSHGDACO' },
     { name: 'Checkpoints', eg: 'Die deep in the maze and start at its door, not the beginning.', effects: ['set_checkpoint', 'clear_checkpoint'], conditions: ['checkpoint_is'], genres: 'FSHTDAZL' },
     { name: 'Running out', eg: 'Nine breaths to cross the dark. A cold draught means air.', effects: ['meter_add', 'meter_set', 'meter_transfer'], conditions: ['meter_below', 'time_after', 'time_before'], patterns: [14, 30], json: ['meters'], genres: 'HETACZX' },
@@ -62,7 +62,7 @@ const GROUPS: Group[] = [
     { name: 'Hiding and noise', eg: 'Into the drawer before the footsteps reach the door.', effects: ['start_hiding', 'stop_hiding', 'add_noise', 'set_noise'], conditions: ['is_hiding', 'not_hiding', 'noise_above', 'noise_below'], patterns: [11, 16, 28], genres: 'THXA' },
     { name: 'Traps and distractions', eg: 'Drop the tray, and the guard goes to look.', patterns: [13, 17], genres: 'TPHXD' },
   ] },
-  { title: 'A living world', color: '#7fd67f', glyph: '❀', blocks: [
+  { title: 'A living world', color: '#b3c48e', glyph: '❀', blocks: [
     { name: 'Rooms, exits and walking', eg: 'Click the floor and he walks there, round the table.', effects: ['set_view', 'traverse', 'set_character'], conditions: ['view_is', 'not_in_view'], json: ['walk_area', 'line', 'foreground'], genres: ALL },
     { name: 'A world that changes', eg: 'After the alarm, every light in the ship turns red.', effects: ['advance_phase', 'show_object', 'hide_object', 'move_object', 'set_animation', 'play_animation', 'trigger_event', 'visual_cue'], conditions: ['phase_is', 'object_visible', 'object_hidden'], patterns: [4, 5, 29], json: ['events', 'lighting_variants'], genres: 'GMHFLZCA' },
     { name: 'Rhythms and cycles', eg: 'Leave on the in-breath, or the duct blows you back.', conditions: ['cycle_is'], json: ['cycles'], genres: 'MHLZ' },

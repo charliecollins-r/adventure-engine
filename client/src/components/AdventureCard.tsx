@@ -340,12 +340,12 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
             {loading ? 'Loading…' : a.error ? 'Unavailable' : a.loading ? '…' : '▶ Play'}
           </button>
           {onCode && (
-            <button data-enter-code={a.id} disabled={disabled} onClick={onCode} style={s.more} title="Enter a code: start at a point you have reached">
-              Code
+            <button data-enter-code={a.id} disabled={disabled} onClick={onCode} style={s.more} title="Enter a code the game showed you, to start from that point">
+              Got a code?
             </button>
           )}
           <button ref={toggleRef} data-made-toggle aria-expanded={open} onClick={() => setOpen(true)} style={s.more}>
-            About ▴
+            About ▾
           </button>
         </div>
       </div>
@@ -396,7 +396,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
             </div>
           )}
           {a.credits && <div data-card-credits style={s.credits}>{a.credits}</div>}
-          {more && <div data-made-more aria-hidden style={s.panelMore} />}
+          {more && <div data-made-more aria-hidden style={s.panelMore}><span style={s.panelMoreHint}>↓ more</span></div>}
         </div>
       )}
     </article>
@@ -532,6 +532,7 @@ const s: Record<string, CSSProperties> = {
     background: 'linear-gradient(180deg, #1a150b, #0a0907) #0c0a07', borderTop: `2px solid ${GOLD}`,
   },
   // drawn over the panel's last visible lines (not a mask: a mask would let the card under it show through)
+  panelMoreHint: { position: 'absolute', right: '4px', bottom: '18px', fontFamily: MONO, fontSize: '10px', letterSpacing: '1px', color: '#c9b582', textTransform: 'uppercase' },
   panelMore: { position: 'sticky', bottom: '-16px', flexShrink: 0, height: '48px', marginTop: '-48px', marginBottom: '-16px', pointerEvents: 'none',
     background: 'linear-gradient(180deg, rgba(10,9,7,0), #0a0907 85%)' },
   closeBtn: { background: 'transparent', border: '1px solid rgba(217,181,74,0.5)', color: GOLD, borderRadius: '4px', width: '28px', height: '28px', cursor: 'pointer', fontSize: '13px', flexShrink: 0 },

@@ -63,7 +63,7 @@ const spellMinutes = (n: number) =>
   `${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][n] ?? n}\u00a0minute${n === 1 ? '' : 's'}`;
 
 /** The line under the title: what this is, for the person deciding what to click. */
-const MENU_SUBTITLE = 'Old-style point-and-click adventures: look at everything, take what isn\'t nailed down, die now and then.';
+const MENU_SUBTITLE = 'Old-style point-and-click adventures. Click on everything: the walls usually answer.';
 
 /** Golden motes that rise through a door while it is hovered: left %, size px, seconds, delay, sideways drift px. */
 const MOTES = Array.from({ length: 18 }, (_, i) => {
@@ -85,25 +85,27 @@ function DoorLife() {
 
 /** Kinds of game one scenario.json can be, each with what makes it possible (all in docs/SCENARIO_SCHEMA.md today). */
 const GENRES = [
+  // the names the capability map uses (BuildMatrix's GENRES), so the door and the map agree (round 10's skeptic)
   { name: 'Escape room', how: 'One room, a locked door, codes hidden in plain sight. A first one takes minutes.' },
-  { name: 'Mystery', how: 'Clues you carry in your head, suspects with branching dialogue, several endings.' },
-  { name: 'Horror and survival', how: 'Air or light running out, something hunting you from behind the walls.' },
-  { name: 'Stealth', how: 'Guards on a patrol clock, places to hide, security cameras to plan by.' },
-  { name: 'Puzzle box', how: 'Keypads, rhythm locks, machines that only open in the right order.' },
-  { name: "Kids' storybook", how: 'Gentle puzzles, friendly voices, no deaths at all. Your call.' },
+  { name: 'Noir detective', how: 'Clues you carry in your head, suspects with branching dialogue, several endings.' },
+  { name: 'Survival horror', how: 'Air or light running out, something hunting you from behind the walls.' },
+  { name: 'Stealth infiltration', how: 'Guards on a patrol clock, places to hide, security cameras to plan by.' },
+  { name: 'Heist', how: 'Keypads, locks, machines that only open in the right order, and timing.' },
+  { name: 'Fairy-tale quest', how: 'A painted kingdom, odd things to collect, gentle puzzles. Deaths are your call.' },
 ];
 
 /** The Build page's tabs: one screen each, never scrolled. */
 const BUILD_TABS = [
-  { id: 'ways', label: 'Two ways to build', color: '#b48cff', glyph: '❦', start: true },
-  { id: 'make', label: 'What you can make', color: '#4fd1c5', glyph: '✦' },
-  { id: 'guides', label: 'Guides and tools', color: '#7fd67f', glyph: '❀' },
+  { id: 'ways', label: 'Two ways to build', color: '#c3a8d6', glyph: '❦', start: true },
+  { id: 'make', label: 'What you can make', color: '#d9c79c', glyph: '✦' },
+  { id: 'guides', label: 'Guides and tools', color: '#b3c48e', glyph: '❀' },
 ];
 
 /** The Build page's accents: the same five colours as the capability map (BuildMatrix), one per panel, so the page
  *  reads as one family instead of all gold. Each panel gets a coloured top edge, a faint wash of its colour fading
  *  into the dark, and a coloured heading. */
-const ACCENT = { violet: '#b48cff', teal: '#4fd1c5', red: '#ff6b6b', green: '#7fd67f', gold: '#f0c95a' };
+// the menu's warm family: parchment, dusty lavender, clay and sage beside the title gold, never neon (round 10)
+const ACCENT = { violet: '#c3a8d6', teal: '#d9c79c', red: '#e0907a', green: '#b3c48e', gold: '#f0c95a' };
 function accentPanel(c: string): CSSProperties {
   return {
     borderColor: `${c}55`, borderTop: `2px solid ${c}`,
@@ -112,7 +114,8 @@ function accentPanel(c: string): CSSProperties {
   };
 }
 function accentHead(c: string): CSSProperties { return { color: c }; }
-const NUMBER_COLORS = [ACCENT.gold, ACCENT.violet, ACCENT.teal, ACCENT.green];
+// one gold for every number: told apart by their labels (round 10's art director: the page left the menu's palette)
+const NUMBER_COLORS = [ACCENT.gold, ACCENT.gold, ACCENT.gold, ACCENT.gold];
 
 /** A touch screen with no mouse: the splash says "Tap" (round 7). */
 const TOUCH = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
@@ -121,7 +124,7 @@ const TOUCH = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: no
 const AGENT_PROMPT = `You are going to help me build a point-and-click adventure for Adventure Engine, step by step. Hold my hand: I may not be technical.
 
 SETUP
-1. Clone https://github.com/charliecollins-r/adventure-engine (branch main). In .claude/skills/scenario-builder/SKILL.md, read these first, closely: the Ground Rules, the Fast path and The Showcase Recipe (how Tilly and the Attic Door got from one prompt to a finished showcase). Keep the rest of the guide as your reference while you work. The Ground Rules are not optional. If you can start sub-agents, follow "Work in Parallel: Sub-agents Make It Fast": split the script, art, sound, engine work, docs and the review panel across agents (one owner per file) and keep checking for work that has become unblocked. Use .claude/skills/scenario-builder/examples/snowbound-observatory/ as your reference package, and scenarios/tilly-and-the-attic-door/ as the example of the finished quality to aim for.
+1. Clone https://github.com/charliecollins-r/adventure-engine (branch main). In .claude/skills/scenario-builder/SKILL.md, read these first, closely: the Ground Rules, "Build order for a showcase" (follow it step by step), The Showcase Recipe (how Tilly and the Attic Door got from one prompt to a finished showcase) and Writing the Words. Chat-only agents start from the Fast path. Keep the rest of the guide as your reference while you work. The Ground Rules are not optional. If you can start sub-agents, follow "Work in Parallel: Sub-agents Make It Fast": split the script, art, sound, engine work, docs and the review panel across agents (one owner per file) and keep checking for work that has become unblocked. Use .claude/skills/scenario-builder/examples/snowbound-observatory/ as your reference package, and scenarios/tilly-and-the-attic-door/ as the example of the finished quality to aim for.
 2. Start the engine so I can play as we go: cd client && npm install && npm run dev, then tell me the exact link to open (http://localhost:5173/?play=<my-scenario-id>).
    If you can only chat (no commands, no files): say so, read the guide (.claude/skills/scenario-builder/SKILL.md on GitHub at the address above), and write scenario.json and design.md here in full; I will put them in scenarios/<id>/ and run the validator and the soft-lock search for you (node tools/validate-scenario.mjs scenarios/<id>/scenario.json --showcase, then node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win), pasting back what they say.
 
@@ -579,13 +582,13 @@ function PromptDialog({ onClose, copied, onCopy, narrow }: { onClose: () => void
 
 const promptStyles: Record<string, CSSProperties> = {
   backdrop: { position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(5,5,4,0.78)', backdropFilter: 'blur(3px)', display: 'flex', padding: 'clamp(8px, 2.2vh, 28px) max(8px, 2vw)', boxSizing: 'border-box' },
-  dialog: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.6vh, 18px)', boxSizing: 'border-box', padding: 'clamp(14px, 2.2vh, 26px) clamp(14px, 1.8vw, 30px)', borderRadius: '10px', border: '1px solid #b48cff55', borderTop: '2px solid #b48cff', background: 'linear-gradient(180deg, #b48cff1f 0%, rgba(10,9,7,0.97) 140px, rgba(10,9,7,0.97) 100%)', boxShadow: '0 20px 60px rgba(0,0,0,0.7), 0 0 30px #b48cff1a', color: '#e8dcc0' },
+  dialog: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.6vh, 18px)', boxSizing: 'border-box', padding: 'clamp(14px, 2.2vh, 26px) clamp(14px, 1.8vw, 30px)', borderRadius: '10px', border: '1px solid #c3a8d655', borderTop: '2px solid #c3a8d6', background: 'linear-gradient(180deg, #c3a8d61f 0%, rgba(10,9,7,0.97) 140px, rgba(10,9,7,0.97) 100%)', boxShadow: '0 20px 60px rgba(0,0,0,0.7), 0 0 30px #c3a8d61a', color: '#e8dcc0' },
   head: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 18px' },
-  kicker: { fontFamily: MONO, fontSize: 'clamp(11px, 0.7vw, 15px)', letterSpacing: '3px', color: '#b48cff', textTransform: 'uppercase' },
+  kicker: { fontFamily: MONO, fontSize: 'clamp(11px, 0.7vw, 15px)', letterSpacing: '3px', color: '#c3a8d6', textTransform: 'uppercase' },
   title: { fontFamily: SERIF, fontSize: 'clamp(20px, 1.8vw, 34px)', color: '#f0d27a', letterSpacing: '1px' },
   meta: { fontFamily: MONO, fontSize: 'clamp(11px, 0.75vw, 15px)', color: '#9a8c6c' },
   copy: { fontFamily: MONO, fontSize: 'clamp(13px, 0.9vw, 18px)', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '0.7em 1.3em', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '5px', cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.5)', minWidth: '11em' },
-  copyDone: { background: '#7fd67f' },
+  copyDone: { background: '#b3c48e' },
   close: { fontFamily: MONO, fontSize: 'clamp(15px, 1vw, 20px)', width: '2.4em', height: '2.4em', display: 'grid', placeItems: 'center', background: 'rgba(10,9,7,0.6)', color: '#f0d27a', border: '1px solid rgba(217,181,74,0.5)', borderRadius: '5px', cursor: 'pointer' },
   text: { margin: 0, fontFamily: MONO, fontSize: '13px', lineHeight: 1.55, color: '#e8dcc0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', columnGap: '36px', columnRule: '1px solid rgba(180,140,255,0.22)', outline: 'none' },
   sr: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
@@ -1021,7 +1024,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               {GENRES.map((g) => <span key={g.name} style={styles.genreChip}>{g.name}</span>)}
             </div>
             {/* the counts and the JSON + images + audio formula live on the Build page's header, not on a player's door (round 7) */}
-            <div style={styles.doorLine}>Describe one to your own AI agent and let it build it, or write the JSON yourself with the editor and the checkers.</div>
+            <div style={styles.doorLine}>Describe a game to your own AI agent and let it build it, or build it by hand with the editor and the checkers.</div>
             <span data-door-go style={styles.doorGo}>Start building</span>
           </div>
         </button>
@@ -1061,7 +1064,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                   ))}
                 </div>
                 <div data-community-more style={styles.sideRow}>
-                  <SideCard icon="+" title="Load an adventure file" text={pkgBusy ? `Opening ${pkgBusy}…` : 'A package (.zip) or a scenario.json someone shared with you. Or drop it on this page.'} tag={pkgBusy ? 'Opening…' : 'Open file →'} onClick={() => fileRef.current?.click()} />
+                  <SideCard icon="+" title="Load an adventure file" text={pkgBusy ? `Opening ${pkgBusy}…` : 'Someone sent you an adventure? Open the file here (a .zip or a scenario.json), or drop it on this page.'} tag={pkgBusy ? 'Opening…' : 'Open file →'} onClick={() => fileRef.current?.click()} />
                 </div>
               </div>
             </FitBox>
@@ -1294,7 +1297,7 @@ function NewAdventure() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // plain: the JSON alone, to edit by hand; showcase: the generator, make.py and stand-ins the agent prompt scaffolds
-  const [template, setTemplate] = useState<'plain' | 'showcase'>('plain');
+  const [template, setTemplate] = useState<'plain' | 'showcase'>('showcase');
   // the showcase scaffold's questions (the agent prompt's step 3); blank ones keep the scaffold's defaults
   const [idea, setIdea] = useState('');
   const [hero, setHero] = useState('');
@@ -1341,8 +1344,8 @@ function NewAdventure() {
         </label>
         <label style={{ ...newStyles.label, flex: '0 1 auto' }}>Start from
           <select data-new-template style={newStyles.select} value={template} disabled={busy} onChange={(e) => setTemplate(e.target.value as 'plain' | 'showcase')}>
-            <option value="plain">A JSON file to edit</option>
-            <option value="showcase">A generator (the agent's way)</option>
+            <option value="showcase">A generator script (recommended)</option>
+            <option value="plain">One JSON file (by hand)</option>
           </select>
         </label>
         <button data-new-create type="submit" style={{ ...newStyles.create, ...(busy ? { opacity: 0.6, cursor: 'wait' } : null) }} disabled={busy}>{busy ? 'Creating…' : 'Create'}</button>
@@ -1411,7 +1414,7 @@ const newStyles: Record<string, CSSProperties> = {
     appearance: 'none', WebkitAppearance: 'none', background: `rgba(0,0,0,0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23d9b54a'/%3E%3C/svg%3E") no-repeat right 10px center`,
     border: `1px solid ${ACCENT.teal}88`, borderRadius: '4px', color: '#e8dcc0', padding: '6px 28px 6px 8px', fontSize: '14px', minWidth: 0, cursor: 'pointer', fontFamily: 'inherit',
   },
-  create: { fontFamily: MONO, fontSize: '12px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '8px 14px', background: ACCENT.teal, color: '#0b1a18', border: 'none', borderRadius: '4px', cursor: 'pointer' },
+  create: { fontFamily: MONO, fontSize: '12px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '8px 14px', background: ACCENT.gold, color: '#1a1206', border: 'none', borderRadius: '4px', cursor: 'pointer' },
   error: { color: '#ffb4a0', fontSize: '13px', lineHeight: 1.4 },
   made: { display: 'grid', gap: '4px', color: '#d8ccae', fontSize: '13px', lineHeight: 1.4 },
 };
