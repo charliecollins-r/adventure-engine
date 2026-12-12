@@ -110,12 +110,12 @@
         "Hmm. It doesn't do anything when I touch it."
       ],
       "talk": [
-        "I ask it for the door's colors. Worth a try!",
-        "\"Psst!\" Biscuit's ear twitches. Wrong listener.",
+        "I ask it for the door's colors. It keeps the secret.",
+        "\"Psst!\" No answer. Wrong listener.",
         "Grandpa says everything up here has a story. Not this one, I guess."
       ],
       "move": [
-        "I can't walk through that, silly! The way out is the round door.",
+        "Bonk! Not that way. Grandpa's round door goes down to the cocoa.",
         "That's not a door. The door is the round one!"
       ],
       "use_item": [
@@ -136,7 +136,7 @@
         ],
         "talk": [
           "\"Hello?\" The attic is quiet. Just the rain.",
-          "\"Anybody there?\" Only Biscuit, and she's busy."
+          "\"Anybody there?\" Just me and the raindrops."
         ],
         "use_item": [
           "There's nothing there to use it on.",
@@ -460,7 +460,6 @@
         "pepper_gone",
         "tilly_ride",
         "biscuit_loaf",
-        "biscuit_content",
         "tilly_sit",
         "tilly_tug",
         "tilly_fish",
@@ -2916,13 +2915,7 @@
                     {
                       "type": "play_pose",
                       "object": "tilly_pet",
-                      "seconds": 6.0,
-                      "also": [
-                        "biscuit_content"
-                      ],
-                      "instead_of": [
-                        "biscuit_loaf"
-                      ]
+                      "seconds": 6.0
                     },
                     {
                       "type": "conditional_effect",
@@ -3816,17 +3809,6 @@
                   ]
                 },
                 {
-                  "wait": 0.1,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "I'll take it with me.",
-                      "voice": "audio/voice/drawing_take_along.mp3"
-                    }
-                  ]
-                },
-                {
                   "wait": 0.4,
                   "after_voice": true,
                   "effects": [
@@ -4470,43 +4452,6 @@
         "frame_rate": 2,
         "scale": 0.19,
         "pass_through": true,
-        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "shadow": {
-        "width": 70,
-        "height": 11,
-        "opacity": 0.7,
-        "color": "rgba(45,25,30,0.8)",
-        "offset_y": -3
-      }
-    },
-    {
-      "id": "biscuit_content",
-      "name": "Biscuit, purring with her eyes shut",
-      "description": "Biscuit, purring with her eyes shut.",
-      "position": {
-        "x": 850,
-        "y": 660
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/biscuit_loaf.png",
-        "frame_width": 318,
-        "frame_height": 320,
-        "columns": 20,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 0.19,
-        "pass_through": true,
         "sequence": [
           0,
           1,
@@ -4530,7 +4475,7 @@
         "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "shadow": {
         "width": 70,
         "height": 11,
@@ -5528,6 +5473,59 @@
                   "type": "message",
                   "text": "Ooh! What if I tie my magnet to my yo-yo?",
                   "voice": "audio/voice/idea_tie.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sparkle_nudge",
+      "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her point at it (the attic's first hint nudge, already voiced); 20 s before the kettle",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "attic"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 40,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "object_state",
+                  "object": "floor_crack",
+                  "state": "key_inside"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "crack_seen",
+                  "value": "true"
+                },
+                {
+                  "type": "not_has_item",
+                  "item": "magnet_on_string"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "walking_out",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Something is sparkling down in that crack in the floor... I should look!",
+                  "voice": "audio/voice/hint_sparkle.mp3"
                 }
               ]
             }

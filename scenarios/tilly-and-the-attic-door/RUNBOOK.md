@@ -52,7 +52,43 @@ Edit the first picture. Repaint ONLY the solid magenta area at the top centre; k
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_no_lantern.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the drawing item (scripts/build_drawing_item.py) and re-shoots the close-up in the game.
 
-## 3. Tilly climbs onto the toy chest before the shelf reach
+## 3. Real rain for the attic's room bed
+
+The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).
+
+**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
+
+1. The attic painting (the rain-streaked round window this bed belongs to) (`backgrounds/attic.webp`)
+
+   ![The attic painting (the rain-streaked round window this bed belongs to)](backgrounds/attic.webp)
+
+**Prompt (ElevenLabs Sound Effects (the connector)):**
+
+```text
+Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.
+```
+
+**Then:** Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.
+
+## 4. Real foley for the payoffs: door, chest, clink, mrrp, snore, kettle
+
+Every sound at a reward is a synthesised stand-in (scripts/make_ambience.py, make_sfx.py): the door's creak at the DING, the chest pop, the key's CLINK, Biscuit's mrrp as she follows Tilly out, her snore, Grandpa's kettle. Fake cat sounds are the easiest of all for a listener to catch (round 19, Art and Sound).
+
+**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
+
+1. The attic painting (the round door with its brass rim, the toy chest, Biscuit's pouf) (`backgrounds/attic.webp`)
+
+   ![The attic painting (the round door with its brass rim, the toy chest, Biscuit's pouf)](backgrounds/attic.webp)
+
+**Prompt (ElevenLabs Sound Effects (the connector)):**
+
+```text
+Make six separate short sound effects for a cozy children's adventure set in a wooden attic on a rainy evening. Each is close, clean and dry, with no music, no voices, no room reverb beyond a small wooden room, and no other sounds. 1) A small round wooden door on old brass hinges swinging open: one soft, friendly, rising creak with a little wooden knock at the end, 1.3 seconds. 2) An old wooden toy chest lid popping open: a light latch click, then a hollow wooden thump as the lid falls back on its hinges, 0.7 seconds. 3) A tiny brass key snapping onto a horseshoe magnet: one bright, small metallic clink, 0.8 seconds. 4) A sleepy house cat waking up: one short, soft, rising 'mrrp' chirp, 0.5 seconds. 5) A cat asleep: two tiny, soft, wheezy snores, 2.5 seconds. 6) A kettle starting to whistle far away downstairs, muffled through a floor: a thin whistle that rises and stops, 3 seconds.
+```
+
+**Then:** Drop the six clips into the chat as audio/source/door_creak_real.mp3, chest_open_real.mp3, clink_real.mp3, mrrp_real.mp3, cat_snore_real.mp3 and kettle_real.mp3. The agent trims and masters each (advkit.audio TARGETS: effects about -18 LUFS), installs them over the stand-ins, updates audio/CREDITS.md, runs python3 tools/advkit/audio.py --check scenario.json, and re-tours the solve, the fishing and the walk-out.
+
+## 5. Tilly climbs onto the toy chest before the shelf reach
 
 She appears on top of a chest as tall as her shoulders with no climb (round 16: Art and Sound, Casual).
 
@@ -78,7 +114,7 @@ Draw the girl from the third attached picture (the first girl on that model shee
 
 **Then:** Drop the sheet into the chat as sprites/raw/tilly_climb_chest_raw.webp. The agent keys it (process-chromakey-sprite, padding 0), sizes it to the true-size reference, places it at the chest under the shelf, chains it before the reach (and reversed after it), and checks the contact of hands, knees and shoes with the lid in a tour stop for each frame.
 
-## 4. The round door half open, for a real swing
+## 6. The round door half open, for a real swing
 
 When the code is right the open door appears in a quick 0.25 s cut under the DING; one half-open frame between shut and open makes it swing, the game's biggest moment (round 18, Art and Sound).
 
@@ -100,7 +136,7 @@ Edit the first picture. Repaint ONLY the two magenta areas; keep every other pix
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_door_half_open.webp, merges only the masked areas (advkit.edits.merge, align=True, match_sharpness), cuts a door_swing sheet (shut, half open, open) and shows it on the solve before door_open.
 
-## 5. A half-open lid frame for the chest opening
+## 7. A half-open lid frame for the chest opening
 
 The chest pops from shut to fully open in one frame; a lid a third of the way up makes it lift.
 
@@ -122,25 +158,7 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
 
-## 6. Real rain for the attic's room bed
-
-The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).
-
-**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
-
-1. The attic painting (the rain-streaked round window this bed belongs to) (`backgrounds/attic.webp`)
-
-   ![The attic painting (the rain-streaked round window this bed belongs to)](backgrounds/attic.webp)
-
-**Prompt (ElevenLabs Sound Effects (the connector)):**
-
-```text
-Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.
-```
-
-**Then:** Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.
-
-## 7. A real purr for Biscuit
+## 8. A real purr for Biscuit
 
 Biscuit's purr when she's petted is an oscillator stand-in (scripts/make_sfx.py).
 
@@ -158,7 +176,7 @@ A contented domestic house cat purring softly and steadily while being scratched
 
 **Then:** Drop the clip into the chat as audio/source/purr_real.mp3. The agent trims and masters it into audio/sfx/purr.mp3, marks it real in make_sfx.py and audio/CREDITS.md, and plays the pet pose to check it lines up with her fingers on Biscuit's ear.
 
-## 8. Say the one-time item tip in her voice
+## 9. Say the one-time item tip in her voice
 
 The tip that shows when the first thing lands in Items is the one line a pre-reader can't hear.
 
@@ -184,7 +202,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 
 **Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice.
 
-## 9. Her catch-all lines, in one take
+## 10. Her catch-all lines, in one take
 
 Every thing in the attic answers with its own voiced line, but the catch-alls (a Hand or Talk on something with nothing special to say, a wrong item, a click on nothing or on Tilly herself) are the only silent lines a child hears often. They name nothing now, so the engine can voice each one ({text, voice} in setting.fallbacks) once it is recorded (round 18, the AI Agent and the Casual player).
 
@@ -196,10 +214,10 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 1. [playful, trying it] I give it a wiggle. Nothing happens.
 2. [playful, trying it] I poke it. Boop. Nothing.
 3. [playful, trying it] Hmm. It doesn't do anything when I touch it.
-4. [chatty, a little giggly] I ask it for the door's colors. Worth a try!
-5. [chatty, a little giggly] "Psst!" Biscuit's ear twitches. Wrong listener.
+4. [chatty, a little giggly] I ask it for the door's colors. It keeps the secret.
+5. [chatty, a little giggly] "Psst!" No answer. Wrong listener.
 6. [chatty, a little giggly] Grandpa says everything up here has a story. Not this one, I guess.
-7. [playfully scolding] I can't walk through that, silly! The way out is the round door.
+7. [playfully scolding] Bonk! Not that way. Grandpa's round door goes down to the cocoa.
 8. [playfully scolding] That's not a door. The door is the round one!
 9. [puzzled, light] Hmm. That doesn't do anything there.
 10. [puzzled, light] Nope! That's not what it's for.
@@ -211,7 +229,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 16. [giggly] My hand finds only air.
 17. [giggly] Nothing there to grab.
 18. [calling softly] "Hello?" The attic is quiet. Just the rain.
-19. [calling softly] "Anybody there?" Only Biscuit, and she's busy.
+19. [calling softly] "Anybody there?" Just me and the raindrops.
 20. [matter-of-fact] There's nothing there to use it on.
 21. [matter-of-fact] I need to use it ON something!
 22. [proud, happy] That's me! Tilly. I have very good pigtails.
@@ -245,12 +263,12 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
  {
   "take": "audio/voice/source/catch_alls/fb_talk_1.mp3",
   "clip": "fb_talk_1",
-  "text": "I ask it for the door's colors. Worth a try!"
+  "text": "I ask it for the door's colors. It keeps the secret."
  },
  {
   "take": "audio/voice/source/catch_alls/fb_talk_2.mp3",
   "clip": "fb_talk_2",
-  "text": "\"Psst!\" Biscuit's ear twitches. Wrong listener."
+  "text": "\"Psst!\" No answer. Wrong listener."
  },
  {
   "take": "audio/voice/source/catch_alls/fb_talk_3.mp3",
@@ -260,7 +278,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
  {
   "take": "audio/voice/source/catch_alls/fb_move_1.mp3",
   "clip": "fb_move_1",
-  "text": "I can't walk through that, silly! The way out is the round door."
+  "text": "Bonk! Not that way. Grandpa's round door goes down to the cocoa."
  },
  {
   "take": "audio/voice/source/catch_alls/fb_move_2.mp3",
@@ -320,7 +338,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
  {
   "take": "audio/voice/source/catch_alls/fb_empty_talk_2.mp3",
   "clip": "fb_empty_talk_2",
-  "text": "\"Anybody there?\" Only Biscuit, and she's busy."
+  "text": "\"Anybody there?\" Just me and the raindrops."
  },
  {
   "take": "audio/voice/source/catch_alls/fb_empty_use_item_1.mp3",
@@ -372,7 +390,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 
 **Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent cuts it at the take's word timings with tools/advkit/voice.py and writes each catch-all as {text, voice} in build_scenario.py's setting.fallbacks.
 
-## 10. Her remaining silent lines, in one batch
+## 11. Her remaining silent lines, in one batch
 
 These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
 

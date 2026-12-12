@@ -121,6 +121,7 @@ TROT_SEGS = [f"biscuit_trot_{c}" for c in "abc"]
 # Biscuit's mid-game moment: she opens her eyes, looks, and closes them again, with her "mrrp" (biscuit_peek: the
 # loaf's own frames, 12 steps at 4 fps, build_sprites.py; round 12). Shown in her loaf's place, then the loaf again.
 PEEK = TROT["peek"]
+LOAF_FRAMES = [i for i in range(20) if i not in (14, 15)]   # the loaf's 20 frames without the half-blink
 PEEK_S = round(PEEK["columns"] / PEEK["fps"], 2)
 # Tilly petting Biscuit (build_walkout_poses.py): kneeling against the pouf, her fingers behind Biscuit's ear
 PET = TROT["pet"]
@@ -371,7 +372,7 @@ biscuit_cat = obj(
         # a laugh at the motorboat; the owner's sheet, build_walkout_poses.py)
         I("hand", SEQ(BEAT(SAY("I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
                                "biscuit_cat_2"),
-                           play_pose("tilly_pet", PET_S, instead_of=["biscuit_loaf"], also=["biscuit_content"]),
+                           play_pose("tilly_pet", PET_S),
                            GIGGLE("pet")),
                       BEAT(SOUND("audio/sfx/purr.mp3"), at_voice=MARK("biscuit_cat_2", "Purr")))),
         # round 14: her line has Biscuit answer, and the loaf answered nothing; she opens her eyes at "yawn" (no yawn
@@ -484,14 +485,11 @@ attic_art = [
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
     prop("tilly_ride", "Tilly riding Pepper", 631.0, 600.0, visible=False,
          spr=art("tilly_ride", 467, 415, 12, 6, talk_overlay=MOUTHS["tilly_ride"])),
-    # her size is build_walkout_poses.py's (the trot starts from this loaf frame)
+    # her size is build_walkout_poses.py's (the trot starts from this loaf frame). Rounds 18-19 (Art and Sound): the
+    # loaf plays without its half-blink (frames 14-15 read as a cross stare at this size), so she sleeps content
+    # all game; her one look up is the peek
     prop("biscuit_loaf", "Biscuit, lying on her cushion", *PEEK["position"],
-         spr=art("biscuit_loaf", 318, 320, 20, 2, scale=TROT["loaf_scale"]), shadow=LOAF_SHADOW),
-    # round 18 (Art and Sound): the loaf without its half-blink (frames 14-15 read as a cross stare at this size), in
-    # the loaf's place while Tilly scratches her ear, so she stays eyes-shut and content for the whole purr
-    prop("biscuit_content", "Biscuit, purring with her eyes shut", *PEEK["position"], visible=False,
-         spr=art("biscuit_loaf", 318, 320, 20, 2, scale=TROT["loaf_scale"],
-                 sequence=[i for i in range(20) if i not in (14, 15)]), shadow=LOAF_SHADOW),
+         spr=art("biscuit_loaf", 318, 320, 20, 2, scale=TROT["loaf_scale"], sequence=LOAF_FRAMES), shadow=LOAF_SHADOW),
     # the loaf's own frames in the loaf's place and size (build_sprites.py), so only her eyes change when it swaps in
     prop("biscuit_peek", "Biscuit opening her eyes to look", *PEEK["position"], visible=False,
          spr=art("biscuit_peek", PEEK["frame_width"], PEEK["frame_height"], PEEK["columns"], PEEK["fps"],
@@ -532,7 +530,7 @@ attic_art = [
 # Seeing the drawing (Look, Hand or Talk) sets drawing_seen and stops both glimmers. The colours are then on screen,
 # so make.py prove's goal flag:drawing_seen=true shows a player can find the code (not only guess it).
 SEEN_DRAWING = [SF("drawing_seen"), ANIM("balloon_drawing"), ANIM("toy_chest")]
-TAKE_ALONG = SAY("I'll take it with me.", "drawing_take_along")
+UNPIN_HEAD = "I unpin Grandpa's drawing."
 UNPIN = SAY("I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me.",
             "drawing_unpin")
 
@@ -549,10 +547,10 @@ balloon_drawing = obj(
         # taken after a Look has already said the balloons: just the unpinning (round 11: no near-repeat of the Look;
         # the head and tail of the drawing_unpin take)
         # (the BISCUIT code is shown once her last word is said: drawing_taken, its reveal_when)
-        I("hand", SEQ(BEAT(SAY("I unpin Grandpa's drawing.", "drawing_unpin_head"),
+        # round 19 (the critic): one line, not two halves of one take (the tail "I'll take it with me." is retired)
+        I("hand", SEQ(BEAT(SAY(UNPIN_HEAD, "drawing_unpin_head"),
                            ADD("grandpas_drawing"), SHOW("lid_lining"), *SEEN_DRAWING, SCORE("drawing", 2)),
-                      BEAT(TAKE_ALONG, after_voice=True, wait=0.1),
-                      AFTER(TAKE_ALONG, SF("drawing_taken")), in_view=False),
+                      AFTER(SAY(UNPIN_HEAD), SF("drawing_taken")), in_view=False),
           [F("drawing_seen")]),
         # one smart click lands here, so the pickup carries the clue too; the empty lid (build_lid_lining.py) shows
         I("hand", SEQ(BEAT(UNPIN, ADD("grandpas_drawing"), SHOW("lid_lining"), *SEEN_DRAWING, SCORE("drawing", 2)),
@@ -734,7 +732,7 @@ attic = {
     "background_key": "attic",
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "magnet_on_shelf", "key_glint", "chest_open",
-                "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "biscuit_content", "tilly_sit", "tilly_tug", "tilly_fish",
+                "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
                 "door_rim_front", "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
@@ -917,11 +915,13 @@ setting = {
         # thing-doesn't-answer joke the voiced talk lines already make
         "hand": ["I give it a wiggle. Nothing happens.", "I poke it. Boop. Nothing.",
                  "Hmm. It doesn't do anything when I touch it."],
-        "talk": ["I ask it for the door's colors. Worth a try!", "\"Psst!\" Biscuit's ear twitches. Wrong listener.",
+        # round 19 (the critic, the casual player): a joke that lands, and no reaction the picture doesn't show
+        "talk": ["I ask it for the door's colors. It keeps the secret.", "\"Psst!\" No answer. Wrong listener.",
                  "Grandpa says everything up here has a story. Not this one, I guess."],
         # round 12: "I can't go in there" read oddly on the cat
         # round 17: no {object} here (names read oddly mid-sentence); the way out is always the round door
-        "move": ["I can't walk through that, silly! The way out is the round door.",
+        # round 19 (the critic): not a copy of Biscuit's voiced move line
+        "move": ["Bonk! Not that way. Grandpa's round door goes down to the cocoa.",
                  "That's not a door. The door is the round one!"],
         "use_item": ["Hmm. That doesn't do anything there.", "Nope! That's not what it's for.",
                      "Those two don't go together."],
@@ -929,7 +929,7 @@ setting = {
             "look": ["Nothing special there. Just attic. And some dust bunnies.", "Nothing there. Just the rain going pitter-patter.",
                      "I look and look. Nope, nothing."],
             "hand": ["I wave at nothing. Hi, nothing!", "My hand finds only air.", "Nothing there to grab."],
-            "talk": ["\"Hello?\" The attic is quiet. Just the rain.", "\"Anybody there?\" Only Biscuit, and she's busy."],
+            "talk": ["\"Hello?\" The attic is quiet. Just the rain.", "\"Anybody there?\" Just me and the raindrops."],
             "use_item": ["There's nothing there to use it on.", "I need to use it ON something!"],
         },
         "self": {    # clicks on Tilly
@@ -1041,6 +1041,13 @@ events = [{
     "description": "She has held the magnet and the yo-yo for 45 s without trying them together",
     "trigger": ALL(HAS("magnet"), HAS("yoyo")),
     "effects": [DELAY(45, [IF([HAS("magnet"), HAS("yoyo"), NF("idea_said")], [SF("idea_said"), SAY(IDEA)])])],
+}, {
+    "id": "sparkle_nudge",
+    "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her "
+                   "point at it (the attic's first hint nudge, already voiced); 20 s before the kettle",
+    "trigger": ALL(INV("attic")),
+    "one_shot": True,
+    "effects": [DELAY(40, [IF([KEY_INSIDE, NF("crack_seen"), NHAS("magnet_on_string"), NF("walking_out")], [SAY(SPARKLE)])])],
 }, {
     "id": "kettle",
     "description": "Grandpa's kettle whistles downstairs, once, about a minute in (the ambient text's kettle, round 12)",

@@ -69,6 +69,36 @@
    "done_when": "backgrounds/edit_raw/chest_closeup_no_lantern.webp"
   },
   {
+   "id": "rain_bed",
+   "title": "Real rain for the attic's room bed",
+   "tool": "ElevenLabs Sound Effects (the connector)",
+   "why": "The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).",
+   "attach": [
+    {
+     "label": "The attic painting (the rain-streaked round window this bed belongs to)",
+     "path": "backgrounds/attic.webp"
+    }
+   ],
+   "prompt": "Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.",
+   "result": "Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.",
+   "done_when": "audio/source/attic_rain_real.mp3"
+  },
+  {
+   "id": "payoff_foley",
+   "title": "Real foley for the payoffs: door, chest, clink, mrrp, snore, kettle",
+   "tool": "ElevenLabs Sound Effects (the connector)",
+   "why": "Every sound at a reward is a synthesised stand-in (scripts/make_ambience.py, make_sfx.py): the door's creak at the DING, the chest pop, the key's CLINK, Biscuit's mrrp as she follows Tilly out, her snore, Grandpa's kettle. Fake cat sounds are the easiest of all for a listener to catch (round 19, Art and Sound).",
+   "attach": [
+    {
+     "label": "The attic painting (the round door with its brass rim, the toy chest, Biscuit's pouf)",
+     "path": "backgrounds/attic.webp"
+    }
+   ],
+   "prompt": "Make six separate short sound effects for a cozy children's adventure set in a wooden attic on a rainy evening. Each is close, clean and dry, with no music, no voices, no room reverb beyond a small wooden room, and no other sounds. 1) A small round wooden door on old brass hinges swinging open: one soft, friendly, rising creak with a little wooden knock at the end, 1.3 seconds. 2) An old wooden toy chest lid popping open: a light latch click, then a hollow wooden thump as the lid falls back on its hinges, 0.7 seconds. 3) A tiny brass key snapping onto a horseshoe magnet: one bright, small metallic clink, 0.8 seconds. 4) A sleepy house cat waking up: one short, soft, rising 'mrrp' chirp, 0.5 seconds. 5) A cat asleep: two tiny, soft, wheezy snores, 2.5 seconds. 6) A kettle starting to whistle far away downstairs, muffled through a floor: a thin whistle that rises and stops, 3 seconds.",
+   "result": "Drop the six clips into the chat as audio/source/door_creak_real.mp3, chest_open_real.mp3, clink_real.mp3, mrrp_real.mp3, cat_snore_real.mp3 and kettle_real.mp3. The agent trims and masters each (advkit.audio TARGETS: effects about -18 LUFS), installs them over the stand-ins, updates audio/CREDITS.md, runs python3 tools/advkit/audio.py --check scenario.json, and re-tours the solve, the fishing and the walk-out.",
+   "done_when": "audio/source/door_creak_real.mp3"
+  },
+  {
    "id": "chest_climb",
    "title": "Tilly climbs onto the toy chest before the shelf reach",
    "tool": "Gemini",
@@ -246,21 +276,6 @@
    "done_when": "sprites/raw/tilly_pet_raw.webp"
   },
   {
-   "id": "rain_bed",
-   "title": "Real rain for the attic's room bed",
-   "tool": "ElevenLabs Sound Effects (the connector)",
-   "why": "The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).",
-   "attach": [
-    {
-     "label": "The attic painting (the rain-streaked round window this bed belongs to)",
-     "path": "backgrounds/attic.webp"
-    }
-   ],
-   "prompt": "Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.",
-   "result": "Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.",
-   "done_when": "audio/source/attic_rain_real.mp3"
-  },
-  {
    "id": "purr",
    "title": "A real purr for Biscuit",
    "tool": "ElevenLabs Sound Effects (the connector)",
@@ -317,12 +332,12 @@
     {
      "clip": "fb_talk_1",
      "cue": "chatty, a little giggly",
-     "text": "I ask it for the door's colors. Worth a try!"
+     "text": "I ask it for the door's colors. It keeps the secret."
     },
     {
      "clip": "fb_talk_2",
      "cue": "chatty, a little giggly",
-     "text": "\"Psst!\" Biscuit's ear twitches. Wrong listener."
+     "text": "\"Psst!\" No answer. Wrong listener."
     },
     {
      "clip": "fb_talk_3",
@@ -332,7 +347,7 @@
     {
      "clip": "fb_move_1",
      "cue": "playfully scolding",
-     "text": "I can't walk through that, silly! The way out is the round door."
+     "text": "Bonk! Not that way. Grandpa's round door goes down to the cocoa."
     },
     {
      "clip": "fb_move_2",
@@ -392,7 +407,7 @@
     {
      "clip": "fb_empty_talk_2",
      "cue": "calling softly",
-     "text": "\"Anybody there?\" Only Biscuit, and she's busy."
+     "text": "\"Anybody there?\" Just me and the raindrops."
     },
     {
      "clip": "fb_empty_use_item_1",
