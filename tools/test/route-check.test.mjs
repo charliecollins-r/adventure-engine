@@ -46,12 +46,12 @@ const WIN = [
   { do: 'interact', obj: 'door', verb: 'hand' },
 ];
 
-function run(route, mutate = (s) => s) {
+function run(route, mutate = (s) => s, extra = []) {
   const d = mkdtempSync(join(tmpdir(), 'route-check-'));
   mkdirSync(join(d, 'scripts', 'playthrough'), { recursive: true });
   writeFileSync(join(d, 'scenario.json'), JSON.stringify(mutate(scenario())));
   writeFileSync(join(d, 'scripts', 'playthrough', 'route.json'), JSON.stringify(route));
-  return spawnSync(process.execPath, [TOOL, d], { encoding: 'utf8' });
+  return spawnSync(process.execPath, [TOOL, d, ...extra], { encoding: 'utf8' });
 }
 
 test('route-check: a route that wins passes', () => {
@@ -99,6 +99,13 @@ test('route-check: a "reach" step ends a route that proves a part of the game', 
   assert.match(r.stdout, /step 3 \(reach \) fails: its conditions don't hold/);
   r = run([{ do: 'reach', view: 'cell' }, WIN[1]]);
   assert.match(r.stdout, /must be the route's last/);
+});
+
+test('route-check --state: a route ending in a "reach" step prints the state there', () => {
+  const r = run([...WIN.slice(0, 4), { do: 'reach', view: 'cell' }], undefined, ['--state']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const effects = JSON.parse(r.stdout);
+  assert.ok(effects.some((e) => e.type === 'add_item' && e.item === 'key'), r.stdout);
 });
 
 test('route-check: the showcases\' routes (Tilly) replay to a win', () => {

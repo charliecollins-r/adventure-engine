@@ -107,4 +107,8 @@ test('item coverage: an object fallback naming {item} half-covers every item; pe
   // the prisoner gets an {item} line: half of every item, exactly the bar
   s.objects.find((o) => o.id === 'prisoner').fallbacks.use_item.push('"A {item}? What would I do with a {item}?"');
   assert.deepEqual(check(s), []);
+  // an item's own fallback half-covers that item on every thing
+  s.items.find((i) => i.id === 'soap').fallback = ['The soap slips off the {object}.'];
+  const bunkSoap = coverage(s).items.find((r) => r.item === 'soap').pairs.find((p) => p.object === 'bunk');
+  assert.equal(bunkSoap.half, true);
 });

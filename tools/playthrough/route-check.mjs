@@ -194,6 +194,7 @@ for (const step of route) {
     if (step.view && view() !== step.view) fail(n, step, `the route is in ${view()}, not ${step.view}`);
     if (step.when && !e.conditionsHold(step.when)) fail(n, step, `its conditions don't hold: ${JSON.stringify(step.when)}`);
     if (over()) fail(n, step, 'the game is already over');
+    if (stateMode) break;   // --state: the state where the route's part of the game ends
     for (const m of new Set(pwNotes)) console.log(`route-check: note: ${m}`);
     for (const m of new Set(pwWarnings)) console.log(`route-check: warning: ${m}`);
     if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }

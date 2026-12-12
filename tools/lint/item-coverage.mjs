@@ -17,8 +17,9 @@
 // The things: every object shown in such a room that answers at least one verb, minus exits (a Move that changes the
 // room) and the object the item came from. A pair is covered when the object has a use_item interaction for that item
 // (any condition: a "not now" line counts; it was written for this pair). It is half covered when the object has its
-// own `fallbacks.use_item` line naming `{item}` (a guard who answers any item in his own voice): better than the
-// generic shrug, not as good as a line written for the pair. The ratio counts a half-covered pair as one half.
+// own `fallbacks.use_item` line naming `{item}` (a guard who answers any item in his own voice), or the item has its
+// own `fallback` ("The scalpel's too fine for the {object}."): better than the generic shrug, not as good as a line
+// written for the pair. The ratio counts a half-covered pair as one half.
 //
 // Warnings: coverage under COVERAGE_MIN in a one-room game (one room plus close-ups), a person answering under
 // PERSON_MIN of the items tried on him in any game (a person: an object whose Talk opens a dialogue or says a line of
@@ -44,6 +45,8 @@ const personTest = (s) => {
 };
 /** The object's own fallbacks.use_item has a line that names the item: every item gets an answer in his voice. */
 const halfAnswers = (o) => (o.fallbacks?.use_item || []).some((l) => (typeof l === 'string' ? l : l?.text || '').includes('{item}'));
+/** The item's own `fallback`: it answers every thing it doesn't fit in its own words. */
+const ownFallback = (def) => (def?.fallback || []).some((l) => (typeof l === 'string' ? l : l?.text || '').trim());
 const score = (p) => (p.covered ? 1 : p.half ? 0.5 : 0);
 
 const isExit = (o) => (o.interactions || []).some((i) => i.verb === 'move' && deep(i.then).some((e) => e.type === 'set_view' || e.type === 'game_over'));
@@ -105,6 +108,7 @@ export function coverage(s, opts = {}) {
   const spent = opts.allRooms ? new Map() : spentBefore(s, opts);
   const isPerson = personTest(s);
   const answers = (o, item) => (o.interactions || []).some((i) => i.verb === 'use_item' && i.item === item);
+  const itemDefs = new Map((s.items || []).map((d) => [d.id, d]));
   const things = new Map(views.map((v) => [v.id, (v.objects || []).map((id) => objs.get(id)).filter((o) => o && (o.interactions || []).length && !isExit(o))]));
   const rows = [];
   for (const item of items) {
@@ -114,7 +118,7 @@ export function coverage(s, opts = {}) {
     for (const vid of where) for (const o of things.get(vid) || []) {
       if (seen.has(o.id) || from.get(item)?.sources.has(o.id)) continue;
       const covered = answers(o, item);
-      seen.set(o.id, { object: o.id, view: vid, covered, half: !covered && halfAnswers(o), person: isPerson(o) });
+      seen.set(o.id, { object: o.id, view: vid, covered, half: !covered && (halfAnswers(o) || ownFallback(itemDefs.get(item))), person: isPerson(o) });
     }
     let untryable = 0;
     for (const vid of [...(held.get(item) || [])].filter((v) => gone.has(v))) for (const o of things.get(vid) || []) if (!seen.has(o.id) && !from.get(item)?.sources.has(o.id)) untryable++;
@@ -242,7 +246,7 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 
 /** A few lines for a terminal: the total, the items least covered, and their uncovered things (not a flood). */
 export function format(cv, { all = false, n = 6 } = {}) {
-  const out = [`item coverage: ${cv.covered} of ${cv.pairs} item × thing pairs answer use_item${cv.half ? `, ${cv.half} half (an {item} fallback of the thing's own)` : ''} (${pct(cv.ratio)}), ${cv.items.length} item(s) across ${cv.views} view(s)${cv.oneRoom ? ', one room' : ''}${cv.untryable ? `; ${cv.untryable} pair(s) no player can try left out (the item is spent before the room opens)` : ''}`];
+  const out = [`item coverage: ${cv.covered} of ${cv.pairs} item × thing pairs answer use_item${cv.half ? `, ${cv.half} half (an {item} fallback of the thing's own, or the item's own fallback)` : ''} (${pct(cv.ratio)}), ${cv.items.length} item(s) across ${cv.views} view(s)${cv.oneRoom ? ', one room' : ''}${cv.untryable ? `; ${cv.untryable} pair(s) no player can try left out (the item is spent before the room opens)` : ''}`];
   const rows = cv.items.filter((r) => r.pairs.length).map((r) => ({ ...r, c: r.pairs.reduce((n, p) => n + score(p), 0) }))
     .sort((a, b) => a.c / a.pairs.length - b.c / b.pairs.length || b.pairs.length - a.pairs.length);
   for (const r of all ? rows : rows.slice(0, n)) {
