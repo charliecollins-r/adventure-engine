@@ -83,6 +83,7 @@ function lines(es, gates, out) {
       lines(e.then, g, out); lines(e.else, g, out);
     } else for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) lines(e[k], gates, out);
     for (const b of e.beats || []) lines(b.effects, gates, out);
+    for (const st of e.steps || []) lines(st?.effects, gates, out);
   }
   return out;
 }

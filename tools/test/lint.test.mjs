@@ -753,6 +753,30 @@ test('delay after a pose: a delay_then as long as a traverse or play_pose beside
   assert.deepEqual(check(sc), []);
 });
 
+test('deed timed beside a pose: a delay_then of any length that shows, hides, gives or scores beside a pose', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  const gate = sc.objects.find((o) => o.id === 'gate');
+  gate.interactions = [{ verb: 'hand', when: [], then: [
+    { type: 'play_pose', object: 'p1', seconds: 2 },
+    { type: 'delay_then', seconds: 0.8, effects: [{ type: 'hide_object', object: 'magnet' }, { type: 'add_item', item: 'magnet' }] },
+    { type: 'delay_then', seconds: 1, effects: [{ type: 'message', text: 'Got it.' }] }] }];   // words only: fine
+  assert.ok(has(check(sc), /deed timed beside a pose: 1 delay_then.*gate hand: delay_then 0.8 s \(hide_object, add_item\) beside a play_pose/), check(sc).join('\n'));
+  // the fix: the step's effects at a frame
+  gate.interactions[0].then = [{ type: 'play_pose', steps: [{ object: 'p1', seconds: 2, at_frame: 3, effects: [{ type: 'hide_object', object: 'magnet' }] }] }];
+  assert.deepEqual(check(sc), []);
+});
+
+test('delay after a pose: a one-shot play_animation counts its frames', async () => {
+  const { check } = await import('../lint/delay-after-pose.mjs');
+  const sc = clone(BASE);
+  sc.objects.push(obj('drone', [], { initially_visible: false, sprite: { file: 'd.png', columns: 8, rows: 1, frame_rate: 4, loop: false, sequence: [0, 1, 2, 3, 4, 5] } }));
+  const gate = sc.objects.find((o) => o.id === 'gate');
+  gate.interactions = [{ verb: 'hand', when: [], then: [{ type: 'play_animation', object: 'drone' },
+    { type: 'delay_then', seconds: 1.5, effects: [{ type: 'set_flag', flag: 'dropped', value: 'true' }] }] }];
+  assert.ok(has(check(sc), /delay_then 1.5 s beside a play_animation of drone \(1.5 s/), check(sc).join('\n'));
+});
+
 test('delay after a pose: a legacy start_hiding pose chain timed to its sheet by hand', async () => {
   const { check } = await import('../lint/delay-after-pose.mjs');
   const sc = clone(BASE);
@@ -1336,4 +1360,77 @@ test('camera count: a line naming more cameras than the security feed shows warn
   assert.match(find(s)[0], /Two camera feeds/);
   delete s.views[0].cctv;
   assert.deepEqual(find(s), []);
+});
+
+test('a play_pose step\'s effects are walked like any nested list (util.children/deep)', async () => {
+  const { deep } = await import('../lint/util.mjs');
+  const es = [{ type: 'play_pose', steps: [{ object: 'reach', seconds: 1, at_frame: 3, effects: [{ type: 'add_item', item: 'magnet' }] }], then: [{ type: 'message', text: 'Got it.' }] }];
+  assert.deepEqual(deep(es).map((e) => e.type), ['play_pose', 'message', 'add_item']);
+});
+
+test('day words: a line that says the day or time with nothing gating it, in a game with a day loop', async () => {
+  const { check } = await import('../lint/day-words.mjs');
+  const sc = clone(BASE);
+  sc.metadata.lint = { day_words: true };
+  sc.setting.fallbacks = { hand: ['Day one, and already bored.'] };                          // a catch-all: never gated
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  lamp.interactions = [
+    { verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'time', value: 'night' }] },
+    { verb: 'talk', when: [], then: [{ type: 'set_flag', flag: 'time', value: 'morning' }, { type: 'message', text: 'Not today.' }] },
+    { verb: 'look', when: [{ type: 'flag_is', flag: 'time', value: 'night' }], then: [{ type: 'message', text: 'Tonight it hums.' }] }];
+  const out = check(sc);
+  assert.ok(has(out, /day words: 2 line\(s\) .*\(time\)/), out.join('\n'));
+  assert.ok(has(out, /setting\.fallbacks: "Day one"/) && has(out, /lamp talk: "today"/), out.join('\n'));
+  sc.metadata.lint = { day_words: { allow: ['not today'] } };
+  assert.equal(check(sc)[0].match(/(\d+) line/)[1], '1');
+  delete sc.metadata.lint;                                                                    // opt-in
+  assert.deepEqual(check(sc), []);
+});
+
+test('said twice: the same line twice on one way through an action, branches and choices apart', async () => {
+  const { check } = await import('../lint/said-twice.mjs');
+  const sc = clone(BASE);
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  const line = { type: 'message', text: 'Danny would have laughed at this.' };
+  lamp.interactions = [{ verb: 'look', when: [], then: [line, { type: 'sequence', beats: [{ effects: [{ type: 'message', text: 'Anyway.' }] }, { after_voice: true, effects: [line] }] }] }];
+  assert.ok(has(check(sc), /said twice: 1 action.*lamp look: "Danny would/), check(sc).join('\n'));
+  // the line in a branch or another branch: only one is ever shown
+  lamp.interactions = [{ verb: 'look', when: [], then: [{ type: 'conditional_effect', when: [], then: [line], else: [line] },
+    { type: 'show_dialogue', prompt: 'Well?', choices: [{ label: 'a', then: [line] }, { label: 'b', then: [line] }] }] }];
+  assert.deepEqual(check(sc), []);
+});
+
+test('near-miss combinations: chain siblings and look-alikes with no entry (opt-in)', async () => {
+  const { check, nearMisses } = await import('../lint/near-miss.mjs');
+  const sc = clone(BASE);
+  sc.items = ['thread', 'pawn', 'line', 'bent_spork', 'spork', 'hook'].map((id) => ({ id, name: id.replace('_', ' ') }));
+  sc.combinations = [{ items: ['thread', 'pawn'], result: 'line' }, { items: ['line', 'bent_spork'], result: 'hook' },
+    { items: ['thread', 'spork'], result: 'thread', then: [] }];   // a near miss already
+  const pairs = nearMisses(sc).map((p) => `${p.a}+${p.b} ${p.why}`);
+  assert.deepEqual(pairs.sort(), ['line+spork alike bent_spork', 'pawn+bent_spork chain', 'thread+bent_spork chain'].sort());
+  assert.deepEqual(check(sc), []);                                   // opt-in
+  sc.metadata.lint = { near_miss: { allow: ['line+spork'] } };
+  assert.ok(has(check(sc), /near-miss combinations: 2 pair/), check(sc).join('\n'));
+});
+
+test('the showcase checklist: the winning route and the catch-alls voiced (pass/fail once route_voiced is set)', async () => {
+  const { checklist } = await import('../lint/showcase-checklist.mjs');
+  const room = { views: [{ id: 'attic', objects: [] }], phases: [], objects: [], metadata: {}, character: {},
+    setting: { fallbacks: { look: [{ text: 'Dust.', voice: 'd.mp3' }], hand: ['Nope.'] } } };
+  const routeVoices = { lines: [{ step: 1, text: 'Hi.', voice: 'hi.mp3' }, { step: 4, text: 'Grandpa? Is that you?', voice: null }] };
+  const st = (rows, re) => rows.find((r) => re.test(r.item));
+  let rows = checklist(room, { dir: tmpdir(), routeVoices });
+  assert.equal(st(rows, /winning route is voiced \(scripts/).status, 'manual');              // not yet claimed: how far it is
+  assert.match(st(rows, /winning route is voiced \(scripts/).detail, /1 of 2 route lines voiced/);
+  room.metadata.lint = { route_voiced: true };
+  rows = checklist(room, { dir: tmpdir(), routeVoices });
+  assert.equal(st(rows, /winning route is voiced/).status, 'fail');
+  assert.match(st(rows, /winning route is voiced/).detail, /step 4: "Grandpa\? Is that you\?"/);
+  assert.equal(st(rows, /catch-alls are voiced/).status, 'fail');
+  // the silent line is Grandpa's, whose take is with the owner; the catch-alls too
+  room.phases = [{ id: 'p', on_enter: [{ type: 'message', text: 'Grandpa? Is that you?', speaker: 'Grandpa' }] }];
+  room.metadata.lint.voice_pending = { Grandpa: 'his step', 'catch-alls': 'step 9' };
+  rows = checklist(room, { dir: tmpdir(), routeVoices });
+  assert.equal(st(rows, /winning route is voiced/).status, 'pass');
+  assert.equal(st(rows, /catch-alls are voiced/).status, 'pass');
 });

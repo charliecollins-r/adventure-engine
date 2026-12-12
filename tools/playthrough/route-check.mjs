@@ -38,7 +38,7 @@
 //              game (flags, object states, shown and hidden things, animations, the points by id, items, a set_view
 //              last), the shape of setting.passwords[].effects. With --reveal, exits 1 unless those conditions hold
 //              there (the password's reveal_when: the code is shown where it starts).
-import { readFileSync, existsSync, mkdtempSync, statSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, statSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { tmpdir } from 'os';
 import { createRequire } from 'module';
@@ -48,9 +48,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
 const verbose = args.includes('--verbose');
 const stateMode = args.includes('--state');
+const voiceJsonAt = args.indexOf('--voice-json');   // --voice-json <file>: the lines said along the route and their voices
 const revealAt = args.indexOf('--reveal');
 const revealWhen = revealAt >= 0 ? JSON.parse(args[revealAt + 1]) : null;
-const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1));
+const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1) && !(voiceJsonAt >= 0 && i === voiceJsonAt + 1));
 if (!pos.length) {
   console.error('usage: node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]');
   process.exit(2);
@@ -90,6 +91,21 @@ if (start && route.slice(0, startAt).some((s) => !['note', 'answers'].includes(s
 }
 const startPoint = start ? routeStart(scenario, start) : null;
 if (startPoint?.error) { console.log(`route-check: step ${startAt + 1} (start): ${startPoint.error}`); process.exit(1); }
+// every line said along the route, with its voice or none (--voice-json; the showcase checklist's route row)
+const said = [];
+let stepNow = 0;
+{
+  const apply = e.applyEffects;
+  e.applyEffects = function (effects) {
+    for (const x of effects || []) {
+      if (!x || typeof x !== 'object') continue;
+      if (x.type === 'message' && x.text && x.spoken !== false) said.push({ step: stepNow, text: x.text, voice: x.voice || null });
+      if (x.type === 'show_dialogue' && x.prompt) said.push({ step: stepNow, text: x.prompt, voice: x.voice || null });
+      if (x.type === 'game_over' && x.reason) said.push({ step: stepNow, text: x.reason, voice: x.voice || (x.epilogue || []).find((p) => p?.voice)?.voice || null });
+    }
+    return apply.call(this, effects);
+  };
+}
 if (startPoint?.password) e.startFromPassword(startPoint.password);
 else if (start || !scenario.setting?.prologue) e.beginGame();
 
@@ -162,8 +178,15 @@ function checkPasswords(n) {
 
 let answersMap = {};
 let n = 0;
+const writeVoices = () => {
+  if (voiceJsonAt < 0) return;
+  const seen = new Map();
+  for (const l of said) if (!seen.has(l.text) || l.voice) seen.set(l.text, l);
+  writeFileSync(args[voiceJsonAt + 1], JSON.stringify({ lines: [...seen.values()], voiced: [...seen.values()].filter((l) => l.voice).length }, null, 1));
+};
+process.on('exit', writeVoices);
 for (const step of route) {
-  n += 1;
+  n += 1; stepNow = n;
   if (step.do === 'answers') { answersMap = { ...answersMap, ...(step.map || {}) }; continue; }
   if (step.do === 'note' || step.do === 'wait' || step.do === 'start') continue;
   if (step.do === 'reach') {
@@ -297,3 +320,7 @@ if (!end) {
   process.exit(1);
 }
 console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, wins ("${end.title ?? ''}"), score ${e.getScore()}`);
+// a win short of setting.max_score (bonus points are apart): the route skips points, or a winning player can't get
+// them all (a warning, not a failure: the soft-lock search's --goal win says which)
+{ const max = scenario.setting?.max_score;
+  if (typeof max === 'number' && e.getScore() < max) console.log(`route-check: warning: the route wins with ${e.getScore()} of ${max} points: put the missing points on the route, or check that a player can still earn them all before winning`); }

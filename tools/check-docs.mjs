@@ -220,6 +220,17 @@ export function featuresDrift({ root = ROOT } = {}) {
       }
       return cache.get('*');
     };
+    // a generator that is a driver (Blackmarsh's build_scenario.py runs scripts/parts/): the folders it imports count as it
+    const genParts = (gen) => {
+      const t = read(gen.replace(/^scripts\//, ''));
+      if (t === null || !existsSync(scripts)) return [];
+      return readdirSync(scripts, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name !== '__pycache__' && new RegExp(`(^|[^\\w])${e.name}[./]`).test(t)).map((e) => e.name);
+    };
+    const genText = (rel) => {
+      const t = read(rel);
+      if (t === null) return t;
+      return [t, ...genParts(rel).flatMap((d) => readdirSync(join(scripts, d)).filter((n) => n.endsWith('.py')).map((n) => readFileSync(join(scripts, d, n), 'utf8')))].join('\n');
+    };
     const lines = readFileSync(f, 'utf8').split('\n');
     lines.forEach((line, i) => {
       if (!line.startsWith('|')) return;
@@ -231,7 +242,7 @@ export function featuresDrift({ root = ROOT } = {}) {
       for (const m of missingMods) out.push(`scenarios/${id}/FEATURES.md:${i + 1}: "Built by" names \`${m}\`, which is not in scripts/, the scenario, tools/advkit or the repository`);
       // the generator (metadata.generated_by) defines every id; a row that names only the art module counts it too
       const gen = s.metadata?.generated_by;
-      const texts = [...mods.map(read), ...(gen && !mods.includes(gen) ? [read(gen.replace(/^scripts\//, ''))] : [])].filter((t) => t !== null && t !== undefined);
+      const texts = [...mods.map(read), ...(gen && !mods.some((m) => m === gen || m === gen.replace(/^scripts\//, '') || genParts(gen).some((d) => m.startsWith(`${d}/`))) ? [genText(gen.replace(/^scripts\//, ''))] : [])].filter((t) => t !== null && t !== undefined);
       if (!texts.length) return;
       const named = [...cols[1].matchAll(/`([^`]+)`/g)].flatMap((m) => m[1].split(/[\s,]+/)).map((w) => w.replace(/[^\w-]/g, '')).filter((w) => ids.has(w));
       for (const w of new Set(named)) {

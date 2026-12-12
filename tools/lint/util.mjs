@@ -1,13 +1,14 @@
 // Shared helpers for the lint modules (tools/lint/*.mjs). Each module exports check(scenario, ctx) -> warnings[];
 // ctx = { prefix, objOf, viewOf } (index.mjs builds it).
 
-/** Effect lists nested in an effect: branches, delays, beats, dialogue choices, a pose's `then`. */
+/** Effect lists nested in an effect: branches, delays, beats, dialogue choices, a pose's `then` and its steps' `effects`. */
 export function children(e) {
   const out = [];
   if (!e || typeof e !== 'object') return out;
   for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) out.push(e[k]);
   for (const b of e.beats || []) if (Array.isArray(b.effects)) out.push(b.effects);
   for (const c of e.choices || []) if (Array.isArray(c.then)) out.push(c.then);
+  for (const st of e.steps || []) if (st && Array.isArray(st.effects)) out.push(st.effects);   // play_pose steps' deeds
   return out;
 }
 

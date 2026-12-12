@@ -18,7 +18,7 @@ const allEffects = (s) => {
   return deep(out);
 };
 
-export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {}) {
+export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeVoices = null } = {}) {
   const st = s.setting || {}, md = s.metadata || {}, ch = s.character || {};
   const rows = [];
   const row = (ok, item, detail = '') => rows.push({ status: ok ? 'pass' : 'fail', item, detail: ok ? '' : detail });
@@ -175,6 +175,30 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
   const vids = [].concat(md.cover_video || []);
   row(vids.length > 0 && vids.every((v) => existsSync(join(dir, v))), 'A hover loop for the card (metadata.cover_video; node tools/cover-video.mjs)', vids.length ? `missing: ${vids.filter((v) => !existsSync(join(dir, v))).join(', ')}` : 'no metadata.cover_video');
 
+  // voices: every line on the winning route, and the catch-alls. A pass/fail row once the game says it means to be
+  // fully voiced (metadata.lint.route_voiced: true); otherwise how far it is, to check by ear. A speaker in
+  // metadata.lint.voice_pending ({"Grandpa": "why"}; "catch-alls" for the fallback lines) is waiting on an owner
+  // take: his lines don't fail the rows.
+  const pending = md.lint?.voice_pending || {};
+  const strictVoices = md.lint?.route_voiced === true;
+  const voiceRow = (ok, item, detail, info) => (ok || strictVoices ? row(ok, item, detail) : manual(item, info));
+  if (routeVoices) {
+    const bySpeaker = new Map(effects.filter((e) => e.type === 'message' && e.speaker).map((e) => [e.text, e.speaker]));
+    const silent = routeVoices.lines.filter((l) => !l.voice && !(pending[bySpeaker.get(l.text)] != null));
+    const n = routeVoices.lines.length;
+    voiceRow(!silent.length, 'Every line on the winning route is voiced (scripts/playthrough/route.json replayed; node tools/playthrough/route-check.mjs <id> --voice-json <file>)',
+      `${silent.length} of ${n} route line(s) silent: ${list(silent.map((l) => `step ${l.step}: "${l.text.slice(0, 50)}"`), 4)}`,
+      `${n - silent.length} of ${n} route lines voiced${silent.length ? `; silent: ${list(silent.map((l) => `"${l.text.slice(0, 40)}"`), 3)}` : ''} (metadata.lint.route_voiced: true makes this pass/fail)`);
+  }
+  const fbLines = [];
+  const fbWalk = (x) => { if (typeof x === 'string') fbLines.push({ text: x }); else if (Array.isArray(x)) x.forEach(fbWalk); else if (x && typeof x === 'object') { if (typeof x.text === 'string') fbLines.push(x); else Object.values(x).forEach(fbWalk); } };
+  fbWalk(st.fallbacks);
+  for (const v of s.views || []) fbWalk(v.fallbacks);
+  const fbSilent = fbLines.filter((l) => !l.voice && l.text !== '+');
+  if (fbLines.length) voiceRow(!fbSilent.length || pending['catch-alls'] != null, 'The catch-alls are voiced (setting and view fallbacks as {text, voice}; metadata.lint.voice_pending "catch-alls" while their take is with the owner)',
+    `${fbSilent.length} of ${fbLines.length} catch-all line(s) silent: ${list(fbSilent.map((l) => `"${l.text.slice(0, 40)}"`), 3)}`,
+    `${fbLines.length - fbSilent.length} of ${fbLines.length} catch-all lines voiced`);
+
   // what only eyes and ears can judge: the tour's expect checklist (tools/playthrough/tour.cjs)
   manual('Contact: hands on what they grab, seats under bottoms, feet on the floor', 'a tour stop per pose with expect.pose; read each screenshot');
   manual('The win card describes its painting, and the painting shows the moment', 'a tour stop on the win with expect.game_over "win"; read the screenshot');
@@ -186,7 +210,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
     : 'list what the words say each clue picture shows (a drawing, a code, a count) in metadata.lint.picture_facts; --showcase then crops each picture beside its facts');
   manual('Footsteps sound like the floor (wood, rug, stone, metal)', 'listen in the game; sfx.footstep(surface=...)');
   manual('The combination is the player\'s idea: no event says it before about 20 s or the hint ladder', 'read the events and hints that name it');
-  manual('Every line on the winning route is voiced (a voiced game)', `node tools/softlock-search.mjs <scenario.json> --goal win --hint-trail (the route's unvoiced lines)`);
+  if (!routeVoices) manual('Every line on the winning route is voiced (a voiced game)', `write scripts/playthrough/route.json (then --showcase replays it), or node tools/softlock-search.mjs <scenario.json> --goal win --hint-trail (the route's unvoiced lines)`);
   return rows;
 }
 

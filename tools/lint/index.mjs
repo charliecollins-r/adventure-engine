@@ -31,8 +31,11 @@ import * as reactions from './reactions.mjs';
 import * as itemBlurbs from './item-blurbs.mjs';
 import * as presence from './presence.mjs';
 import * as widgetVerb from './widget-verb.mjs';
+import * as dayWords from './day-words.mjs';
+import * as saidTwice from './said-twice.mjs';
+import * as nearMiss from './near-miss.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss };
 
 export function lint(s, ctx = {}) {
   const out = [];

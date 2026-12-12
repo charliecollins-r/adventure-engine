@@ -21,7 +21,7 @@ import re
 __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
-    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "lie_down", "steps_seconds",
+    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "pose_step", "lie_down", "steps_seconds",
     "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE", "SHOWN", "GONE",
@@ -347,21 +347,40 @@ def bare_poses(node, prefix=""):
             out += bare_poses(v, prefix)
     return out
 
-def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True, instead_of=(), sound=None):
+def pose_step(obj_id, seconds, sound=None, effects=(), at_frame=None):
+    """One play_pose step: `obj_id` shown for `seconds`, with `sound` as it shows and `effects` run as it shows, or
+    `at_frame` frames of its sheet in (the magnet leaves the shelf as her hand closes): the deed on the pose, never a
+    delay_then timed beside it. play_pose(steps=[pose_step("reach", 1.2, effects=[HIDE("magnet")], at_frame=3), ...])."""
+    st = {"object": obj_id, "seconds": seconds}
+    if sound:
+        st["sound"] = sound
+    if effects:
+        st["effects"] = list(effects)
+    if at_frame is not None:
+        if not effects:
+            raise ValueError(f"step {obj_id}: at_frame without effects")
+        st["at_frame"] = at_frame
+    return st
+
+def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True, instead_of=(), sound=None,
+              effects=(), at_frame=None):
     """The play_pose effect (one effect instead of pose()'s start_hiding/show/delay_then chain): show the hidden
     pass_through sprite object `obj_id` in the hero's place for `seconds`, or several in turn with
     steps=[(obj, seconds), ...] or [(obj, seconds, sound), ...] (a sound as that step shows: the creak as the lid
     lifts); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and
     shown again after (the sleeping cat while her peek plays); `then` runs when it ends. hide_player=False keeps the
-    hero drawn (someone else's sequence of sheets: a cat trotting off). sound= with obj_id: a sound as it shows."""
+    hero drawn (someone else's sequence of sheets: a cat trotting off). sound= with obj_id: a sound as it shows.
+    A step can also be a dict or pose_step(obj, seconds, sound=, effects=, at_frame=): effects run as it shows, or at_frame
+    frames in; with obj_id, effects= and at_frame= make it a one-step pose that carries them."""
     if (obj_id is None) == (steps is None):
         raise ValueError("play_pose: give obj_id and seconds, or steps")
     e = {"type": "play_pose"}
-    if steps is None and sound is None:
+    if steps is None and sound is None and not effects:
         e.update(object=obj_id, seconds=seconds)
+    elif steps is None:
+        e["steps"] = [pose_step(obj_id, seconds, sound, effects, at_frame)]
     else:
-        rows = [(obj_id, seconds, sound)] if steps is None else steps
-        e["steps"] = [{"object": s[0], "seconds": s[1], **({"sound": s[2]} if len(s) > 2 and s[2] else {})} for s in rows]
+        e["steps"] = [dict(st) if isinstance(st, dict) else pose_step(*st) for st in steps]
     if also:
         e["also"] = list(also)
     if instead_of:

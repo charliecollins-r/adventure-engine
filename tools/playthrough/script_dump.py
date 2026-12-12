@@ -61,6 +61,8 @@ def main(argv):
             else:   # effects that carry others (play_pose, traverse, move_object, start_hiding, delay chains): their lines too
                 for key in ('then', 'else', 'effects', 'chain'):
                     if isinstance(e.get(key), list): walk(e[key], where + f" [{t} {key}]", c)
+                for k, st in enumerate(e.get('steps') or [], 1):   # a play_pose step's deeds, as it shows
+                    if isinstance(st, dict) and isinstance(st.get('effects'), list): walk(st['effects'], where + f" [{t} step {k}]", c)
 
     for o in s['objects']:
         for it in o.get('interactions', []):

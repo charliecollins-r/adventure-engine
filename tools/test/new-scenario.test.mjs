@@ -32,6 +32,9 @@ test('new-scenario: the plain scaffold validates with no errors, a placeholder r
   assert.ok(s.views[0].background_file && existsSync(join(dir, s.views[0].background_file)),
     `the placeholder room picture is written\n${log.slice(-3000)}`);
   assert.match(run(['tools/validate-scenario.mjs', join(dir, 'scenario.json')]), /^0 error\(s\)/m);
+  assert.match(readFileSync(join(dir, 'design.md'), 'utf8'), /## Deaths\n\nNone yet\. Every death needs a warning/);
+  run(['tools/new-scenario.mjs', 'scaf-young', '--title', 'Scaf Young', '--audience', 'young', '--out-dir', out]);
+  assert.match(readFileSync(join(out, 'scaf-young', 'design.md'), 'utf8'), /## Deaths\n\nNone, ever: this game is for young players/);
 });
 
 test('new-scenario --template showcase: only the hover loop fails the showcase checklist', { timeout: 180000 }, () => {
@@ -42,6 +45,13 @@ test('new-scenario --template showcase: only the hover loop fails the showcase c
   assert.match(report, /^0 error\(s\)/m, report.slice(-2000));
   const fails = [...report.matchAll(/checklist: \d+ item\(s\) fail: (.*)/g)].map((m) => m[1]);
   assert.deepEqual(fails, ['A hover loop for the card'], `${log.slice(-4000)}\n${report.slice(-1500)}`);
+  // what the template is meant to show a builder: catch-alls that can be recorded, paper grain, a win card that
+  // remembers how it was played and is said in turn
+  const sc = JSON.parse(readFileSync(join(out, 'scaf-show', 'scenario.json'), 'utf8'));
+  assert.doesNotMatch(JSON.stringify(sc.setting.fallbacks), /\{(object|item|a|b)\}/i);
+  assert.ok(sc.setting.sprite_grain > 0);
+  const win = JSON.stringify(sc).match(/\{"type":"game_over","result":"win"[^]*?"voice_parts":true\}/);
+  assert.ok(win && /"epilogue":\[\{"text"/.test(win[0]), 'the win card has epilogue parts and voice_parts');
   // every script it wrote compiles (a JS template's "\n" once became a real newline inside a Python string)
   const scripts = join(out, 'scaf-show', 'scripts');
   const pys = readdirSync(scripts).filter((f) => f.endsWith('.py')).map((f) => join(scripts, f));

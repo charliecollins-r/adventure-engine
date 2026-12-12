@@ -48,6 +48,15 @@ class HelperShapes(unittest.TestCase):
         self.assertEqual(peek["steps"], [{"object": "peek", "seconds": 0.3}, {"object": "peek_b", "seconds": 0.5, "sound": "mrrp"}])
         self.assertEqual(peek["instead_of"], ["loaf"])
         self.assertEqual(play_pose("lid", 0.8, sound="creak")["steps"], [{"object": "lid", "seconds": 0.8, "sound": "creak"}])
+        # a step carries its deeds: effects as it shows, or at_frame frames in (tuple, pose_step() or a dict)
+        deed = [{"type": "hide_object", "object": "magnet"}]
+        want = {"object": "reach", "seconds": 1.2, "effects": deed, "at_frame": 3}
+        self.assertEqual(play_pose(steps=[("reach", 1.2, None, deed, 3)])["steps"], [want])
+        self.assertEqual(play_pose(steps=[pose_step("reach", 1.2, effects=deed, at_frame=3)])["steps"], [want])
+        self.assertEqual(play_pose("reach", 1.2, effects=deed, at_frame=3)["steps"], [want])
+        self.assertEqual(play_pose(steps=[dict(want), ("sit", 2)])["steps"][1], {"object": "sit", "seconds": 2})
+        with self.assertRaises(ValueError):
+            pose_step("reach", 1, at_frame=2)
 
     def test_lie_down(self):
         # the way into a hiding pose: steps like play_pose's, then once he is in it, at where he gets up

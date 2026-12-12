@@ -607,6 +607,7 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
     if (e.type) out.push(e);
     for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) deepTypes(e[k], out);
     for (const b of e.beats || []) deepTypes(b.effects, out);
+    for (const st of e.steps || []) deepTypes(st?.effects, out);
     for (const ch of e.choices || []) deepTypes(ch.then, out);
   }
   return out;
@@ -980,7 +981,16 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
 }
 // the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
 if (showcase) {
-  const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0 });
+  // the winning route's lines and their voices (route-check replays scripts/playthrough/route.json in the engine)
+  let routeVoices = null;
+  if (existsSync(join(dir, 'scripts', 'playthrough', 'route.json'))) {
+    const { mkdtempSync } = await import('fs');
+    const { tmpdir } = await import('os');
+    const out = join(mkdtempSync(join(tmpdir(), 'route-voices-')), 'voices.json');
+    spawnSync(process.execPath, [join(dirname(new URL(import.meta.url).pathname), 'playthrough', 'route-check.mjs'), file, '--voice-json', out], { encoding: 'utf8', timeout: 120000 });
+    try { routeVoices = JSON.parse(readFileSync(out, 'utf8')); } catch { /* no route replayed: no row */ }
+  }
+  const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0, routeVoices });
   console.log(formatChecklist(rows).join('\n') + '\n');
   const fails = rows.filter((r) => r.status === 'fail');
   if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);

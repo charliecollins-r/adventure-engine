@@ -89,6 +89,26 @@ test('FEATURES.md: a row whose "Built by" module never names its id is drift', (
   assert.match(out[1], /FEATURES\.md:7: "Built by" names `rooms\/gone\.py`/);
 });
 
+test('FEATURES.md: a generator that only runs a parts folder counts as its parts', () => {
+  const root = mkdtempSync(join(tmpdir(), 'features-'));
+  const d = join(root, 'scenarios', 'g');
+  mkdirSync(join(d, 'scripts', 'parts'), { recursive: true });
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify({ metadata: { generated_by: 'scripts/build_scenario.py' },
+    views: [{ id: 'cell' }], objects: [{ id: 'drone' }, { id: 'legs', sprite: { file: 'sprites/legs.png' } }] }));
+  writeFileSync(join(d, 'scripts', 'build_scenario.py'), 'from parts.sound import scenario\n');
+  writeFileSync(join(d, 'scripts', 'parts', 'cell.py'), "view('cell')\nobj('legs')\n");
+  writeFileSync(join(d, 'scripts', 'parts', 'yard.py'), "obj('drone')\n");
+  writeFileSync(join(d, 'scripts', 'build_props.py'), "save('seated')\n");
+  writeFileSync(join(d, 'FEATURES.md'), [
+    '| What | Where | Section | Built by |', '| --- | --- | --- | --- |',
+    '| Shins | object `legs` | Objects | the loop (sprites from `build_props.py`) |',   // art module + the generator: right
+    '| The drop | object `drone` | Effects | `parts/cell.py` |',                      // a part, the wrong one
+  ].join('\n'));
+  const out = featuresDrift({ root });
+  assert.equal(out.length, 1, out.join('\n'));
+  assert.match(out[0], /FEATURES\.md:4: `drone` is not in `parts\/cell\.py`/);
+});
+
 test('public copy: no studio or console names in the README; card words noted', () => {
   const root = mkdtempSync(join(tmpdir(), 'names-'));
   mkdirSync(join(root, 'scenarios', 'g'), { recursive: true });

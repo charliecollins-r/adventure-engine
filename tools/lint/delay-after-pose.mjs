@@ -9,6 +9,11 @@
 // play_animation of an animated sprite in the same list ("the mrrp is 0.3 s into the peek"), drifts the moment the
 // sheet or its frame rate changes. Put the sound on the frame (sprite.frame_sounds) or on the pose step (its `sound`).
 //
+// A deed timed beside a pose: any delay_then beside a play_pose or traverse in the same list whose effects (nested)
+// show, hide, give, take, score or change a state is staging the pose's moment on a clock of its own, whatever its
+// length: a step's `effects` (with `at_frame`) or the pose's `then` says it and stays in step (Tilly, round 18).
+// A one-shot play_animation (sprite.loop false) counts as a pose of its frames' length.
+//
 // The legacy pose chain counts as a pose too: a start_hiding whose `object` is a sprite object, or a start_hiding
 // followed in the same list by the show_object of a sprite object (tools/lint/pose-fit.mjs → legacyPoses). Its length
 // is its animated sheet's (frames / frame_rate), so a delay_then that long beside it is timing the next pose of the
@@ -35,7 +40,10 @@ function lists(es, out = []) {
 
 export function check(s, ctx = {}) {
   const prefix = ctx.prefix || '';
-  const found = [], sounds = [];
+  const found = [], sounds = [], deedsBeside = [];
+  // what a delay does to the world (not words or sounds): shown, hidden, given or scored
+  const DEEDS = new Set(['hide_object', 'show_object', 'add_item', 'remove_item', 'add_score', 'set_state', 'play_animation', 'move_object']);
+  const deeds = (es) => lists(es).flat().filter((x) => x && DEEDS.has(x.type)).map((x) => x.type);
   const objOf = new Map((s.objects || []).map((o) => [o.id, o]));
   const frames = (sp) => sp.frames || (sp.columns || 1) * (sp.rows || 1);
   const animated = (id) => { const sp = objOf.get(id)?.sprite; return !!sp && frames(sp) > 1 && sp.frame_rate > 0; };
@@ -52,11 +60,18 @@ export function check(s, ctx = {}) {
         const secs = Math.max(0, ...p.objects.map(sheetSeconds));
         if (secs > 0) poses.push({ what: `a start_hiding pose ${p.objects.join(' + ')} of ${+secs.toFixed(2)} s (its sheet)`, seconds: secs });
       }
+      // a one-shot play_animation is a pose too: its frames (sequence, else columns) at its frame rate
+      for (const e of l) if (e?.type === 'play_animation' && animated(e.object) && objOf.get(e.object).sprite.loop === false) {
+        const sp = objOf.get(e.object).sprite, secs = (sp.sequence?.length || sp.columns || 1) / sp.frame_rate;
+        poses.push({ what: `a play_animation of ${e.object} (${+secs.toFixed(2)} s, its frames)`, seconds: secs });
+      }
+      const staged = l.filter((e) => e && (e.type === 'play_pose' || e.type === 'traverse'));
       const sheet = l.find((e) => e && (e.type === 'play_pose' || ((e.type === 'show_object' || e.type === 'play_animation' || e.type === 'start_hiding') && animated(e.object))));
       for (const d of l) {
         if (d?.type !== 'delay_then') continue;
         const p = poses.find((x) => same(x.seconds, d.seconds));
         if (p) found.push(`${where}: delay_then ${d.seconds} s beside ${p.what}`);
+        else if (staged.length && deeds(d.effects).length) deedsBeside.push(`${where}: delay_then ${d.seconds} s (${[...new Set(deeds(d.effects))].join(', ')}) beside a ${staged[0].type}`);
         else if (sheet && (d.effects || []).length && d.effects.every((x) => x?.type === 'play_sound'))
           sounds.push(`${where}: ${d.effects.map((x) => x.sound).join(', ')} ${d.seconds} s into ${sheet.type === 'play_pose' ? 'a play_pose' : sheet.object}`);
       }
@@ -74,6 +89,7 @@ export function check(s, ctx = {}) {
   for (const [id, c] of Object.entries(s.setting?.cutscenes || {})) scan(c?.then, `cutscene ${id}`);
   const out = [];
   if (found.length) out.push(`delay after a pose: ${found.length} delay_then(s) wait exactly as long as a traverse, play_pose or start_hiding's steps beside them (or a start_hiding pose's sheet); put those effects in the pose's own "then" (it runs when the pose ends or he is in the hiding pose, and stays in step if the pose's seconds change; a start_hiding chain becomes a play_pose with steps): ${list(found, 6)}`);
+  if (deedsBeside.length) out.push(`deed timed beside a pose: ${deedsBeside.length} delay_then(s) beside a play_pose or traverse show, hide, give or score something on a clock of their own; put it on the pose (a step's \`effects\`, with \`at_frame\` for a moment inside it, or the pose's \`then\`), so it happens with the pose whatever its length, and still happens if the pose is cut short: ${list(deedsBeside, 6)}`);
   if (sounds.length) out.push(`sound timed by hand: ${sounds.length} delay_then(s) only play a sound partway through a sheet or pose beside them; put the sound on its frame (sprite.frame_sounds: {"3": "mrrp"}) or on the pose step (steps[].sound), so it stays in step if the sheet changes: ${list(sounds, 6)}`);
   return out;
 }

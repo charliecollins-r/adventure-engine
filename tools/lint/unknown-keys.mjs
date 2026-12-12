@@ -48,6 +48,7 @@ export function check(s, ctx = {}, keys = loadSchemaKeys()) {
       conds(e.when, where);
       for (const k of ['then', 'else', 'effects']) effs(e[k], where);
       for (const b of e.beats || []) effs(b.effects, where);
+      for (const st of e.steps || []) effs(st?.effects, where);
       for (const ch of e.choices || []) { node('dialogue_choice', ch, where); conds(ch.when, where); effs(ch.then, where); }
     }
   };
