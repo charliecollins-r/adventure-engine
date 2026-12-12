@@ -560,6 +560,7 @@ FLAGS = {
     "prisoner_spoken": "false",
     "prisoner_bond": "none",
     "keth_talking": "false",
+    "keth_facing": "false",
     "keth_missed": "false",
     "airlock_hinted": "false",
     "choir_nature_known": "false",

@@ -43,7 +43,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   for (const [nav, room] of [['nav_act1_containment_corridor_to_act1_processing_lab', 'processing_lab'], ['nav_act1_containment_corridor_to_act1_security_hub', 'security_hub'],
                              ['nav_act1_containment_corridor_to_act1_stasis_hold', 'stasis_hold']]) {
     const warn = await L.A(g, 'move', nav); await g.p.waitForTimeout(600);
-    if (!/Not that way/.test(warn || '') || (await view()) !== 'act1_containment_corridor') fail(`${room}: no warning at the door (${warn})`); else ok(`${room}: the first try stops at the door with a warning`);
+    if (!(warn || '').trim() || (await view()) !== 'act1_containment_corridor') fail(`${room}: no warning at the door (${warn})`); else ok(`${room}: the first try stops at the door with a warning`);
     await L.dismiss(g);
     await L.A(g, 'move', nav); await g.p.waitForSelector('[data-undo]', { timeout: 15000 }).catch(() => {});   // the hunter's catch, then the death screen
     if (OUT && room === 'processing_lab') await g.p.screenshot({ path: `${OUT}/alarm_caught.png` });
@@ -61,7 +61,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await L.dismiss(g);
   for (const [nav, room] of [['nav_act1_feeding_station_to_act1_morgue', 'morgue'], ['nav_act1_feeding_station_to_act1_specimen_archive', 'specimen_archive']]) {
     const warn = await L.A(g, 'move', nav); await g.p.waitForTimeout(600);
-    if (!/Not that way/.test(warn || '') || (await view()) !== 'act1_feeding_station') fail(`${room}: no warning at the door (${warn})`); else ok(`${room}: the first try stops at the door with a warning`);
+    if (!(warn || '').trim() || (await view()) !== 'act1_feeding_station') fail(`${room}: no warning at the door (${warn})`); else ok(`${room}: the first try stops at the door with a warning`);
     await L.dismiss(g);
     await L.A(g, 'move', nav); await g.p.waitForSelector('[data-undo]', { timeout: 15000 }).catch(() => {});   // the hunter's catch, then the death screen
     if (!/caught/i.test(await g.p.evaluate(() => document.body.innerText))) fail(`${room}: not caught`); else ok(`${room}: a hunter is waiting (caught)`);

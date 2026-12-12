@@ -89,25 +89,25 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     if (!/The Harvest/i.test(title) || !(await p.$('[data-door="community"]'))) fail('the title screen has no Harvest and no way in to play');
     else {
       await p.click('[data-door="community"]'); await p.waitForTimeout(800);
-      const card = await p.evaluate(() => document.querySelector('[data-showcase-card]')?.innerText || '');
-      if (!/The Harvest/.test(card) || !/Made by/i.test(card) || !(await p.$('[data-menu-page="community"] [data-play]'))) fail('Community has no Harvest showcase card with a Play button');
+      const card = await p.evaluate(() => document.querySelector('[data-adventure-card="the-harvest"]')?.innerText || '');
+      if (!/The Harvest/.test(card) || !/Made by/i.test(card) || !(await p.$('[data-menu-page="community"] [data-adventure-card="the-harvest"] [data-play-community]'))) fail('Community has no Harvest showcase card with a Play button');
       else {
         ok('Community leads with The Harvest as the showcase');
         // the voices' credit is in the card's About panel (credits moved off the menu page into AdventureCard)
-        await p.click('[data-showcase-card] [data-made-toggle]'); await p.waitForTimeout(400);
-        const credits = await p.evaluate(() => document.querySelector('[data-showcase-card] [data-card-credits]')?.innerText || '');
+        await p.click('[data-adventure-card="the-harvest"] [data-made-toggle]'); await p.waitForTimeout(400);
+        const credits = await p.evaluate(() => document.querySelector('[data-adventure-card="the-harvest"] [data-card-credits]')?.innerText || '');
         if (!/elevenlabs\.io/i.test(credits)) fail(`ElevenLabs credit missing from the card's About (${credits.slice(0, 80)})`); else ok('the ElevenLabs credit shows in the card\'s About');
-        await p.click('[data-showcase-card] [data-made-close]'); await p.waitForTimeout(300);
+        await p.click('[data-adventure-card="the-harvest"] [data-made-close]'); await p.waitForTimeout(300);
         // metadata.status "under_construction": the card says so, and Play shows a notice first (Escape backs out, Play anyway starts)
-        const building = await p.$('[data-showcase-card][data-under-construction] [data-card-construction]');
-        await p.click('[data-play]'); await p.waitForTimeout(600);
+        const building = await p.$('[data-adventure-card="the-harvest"][data-under-construction] [data-card-construction]');
+        await p.click('[data-adventure-card="the-harvest"] [data-play-community]'); await p.waitForTimeout(600);
         if (building) {
           if (!(await p.$('[data-construction-notice="the-harvest"]'))) fail('Play on an under-construction adventure showed no notice');
           else {
             await p.keyboard.press('Escape'); await p.waitForTimeout(300);
             if ((await p.$('[data-construction-notice]')) || !(await p.$('[data-menu-page="community"]'))) fail('Escape did not close the under-construction notice back to Community');
             else ok('the under-construction notice shows on Play and Escape backs out');
-            await p.click('[data-play]'); await p.waitForTimeout(600);
+            await p.click('[data-adventure-card="the-harvest"] [data-play-community]'); await p.waitForTimeout(600);
             await p.click('[data-construction-play]');
           }
         }

@@ -22595,6 +22595,7 @@
     "prisoner_spoken": "false",
     "prisoner_bond": "none",
     "keth_talking": "false",
+    "keth_facing": "false",
     "keth_missed": "false",
     "airlock_hinted": "false",
     "choir_nature_known": "false",
@@ -31877,7 +31878,7 @@
           "then": [
             {
               "type": "set_flag",
-              "flag": "keth_talking",
+              "flag": "keth_facing",
               "value": "true"
             },
             {
@@ -31899,7 +31900,7 @@
                             },
                             {
                               "type": "set_flag",
-                              "flag": "keth_talking",
+                              "flag": "keth_facing",
                               "value": "false"
                             },
                             {
@@ -31947,7 +31948,7 @@
                             },
                             {
                               "type": "set_flag",
-                              "flag": "keth_talking",
+                              "flag": "keth_facing",
                               "value": "false"
                             },
                             {
@@ -32004,7 +32005,7 @@
                             },
                             {
                               "type": "set_flag",
-                              "flag": "keth_talking",
+                              "flag": "keth_facing",
                               "value": "false"
                             },
                             {
@@ -32089,7 +32090,7 @@
                             },
                             {
                               "type": "set_flag",
-                              "flag": "keth_talking",
+                              "flag": "keth_facing",
                               "value": "false"
                             },
                             {
@@ -32163,6 +32164,11 @@
                               "type": "set_flag",
                               "flag": "keth_talking",
                               "value": "false"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "keth_facing",
+                              "value": "false"
                             }
                           ]
                         },
@@ -32217,7 +32223,7 @@
                             },
                             {
                               "type": "set_flag",
-                              "flag": "keth_talking",
+                              "flag": "keth_facing",
                               "value": "false"
                             }
                           ]
@@ -32284,6 +32290,11 @@
                     {
                       "type": "set_flag",
                       "flag": "keth_talking",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "keth_facing",
                       "value": "false"
                     }
                   ]
@@ -32411,9 +32422,19 @@
           {
             "when": [
               {
-                "type": "flag_is",
-                "flag": "keth_talking",
-                "value": "true"
+                "type": "any_of",
+                "conditions": [
+                  {
+                    "type": "flag_is",
+                    "flag": "keth_talking",
+                    "value": "true"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "keth_facing",
+                    "value": "true"
+                  }
+                ]
               }
             ],
             "frame": 3
@@ -78658,7 +78679,8 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft."
+                  "text": "The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.",
+                  "lock_input": true
                 }
               ]
             },
@@ -78667,7 +78689,8 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Behind the side doors, something fast is clicking. Lots of somethings. The vent, now."
+                  "text": "Behind the side doors, something fast is clicking. Lots of somethings. The vent, now.",
+                  "lock_input": true
                 }
               ]
             }
@@ -79483,6 +79506,31 @@
         {
           "type": "show_object",
           "object": "v6_warren_cat"
+        }
+      ]
+    },
+    {
+      "id": "keth_face_dropped",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "not_in_view",
+            "view": "act1_feeding_station"
+          },
+          {
+            "type": "flag_is",
+            "flag": "keth_facing",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": false,
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "keth_facing",
+          "value": "false"
         }
       ]
     }

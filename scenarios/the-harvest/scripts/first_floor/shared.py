@@ -175,6 +175,13 @@ EVENTS = [
         "effects": [SF("keth_talking", "false")],
     },
     {
+        # The same for the later talks' choices (keth_facing: only the sprite reads it).
+        "id": "keth_face_dropped",
+        "trigger": ALL(NOT_IN("act1_feeding_station"), F("keth_facing")),
+        "one_shot": False,
+        "effects": [SF("keth_facing", "false")],
+    },
+    {
         # Once he has fed it or promised it, the Keth-Vari notices when he comes back (keth_missed: he has left since).
         "id": "keth_missed",
         "trigger": ALL(NOT_IN("act1_feeding_station"), ANY(F("prisoner_fed"), F("promised_freedom")), NF("prisoner_freed")),
@@ -294,8 +301,10 @@ EVENTS = [
             SHOW("vent_cover_open"),
             SOUND("audio/noise_clang.mp3"),
             # two beats, not one three-row subtitle at the floor's biggest moment (round 12)
-            SEQ(BEAT(M("The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.")),
-                BEAT(M("Behind the side doors, something fast is clicking. Lots of somethings. The vent, now."), wait=4.5),   # the first beat's reading time (it has no voice yet)
+            # a staged moment (lock_input): a click skips one line at a time and never drops "The vent, now." (a click
+            # on the floor used to cut the rest of the walk-in's words, the clue with them)
+            SEQ(BEAT(M("The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.", lock_input=True)),
+                BEAT(M("Behind the side doors, something fast is clicking. Lots of somethings. The vent, now.", lock_input=True), wait=4.5),   # the first beat's reading time (it has no voice yet)
                 in_view=False),
             DELAY(5, [
                 IF([ANY(F("promised_freedom"), F("prisoner_fed")), NF("vent_route_known")], [
