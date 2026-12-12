@@ -333,6 +333,28 @@ test('sprite-light: a bright sprite in a dark room warns until the room lights i
   assert.deepEqual(check(s, { file }), []);
 });
 
+test('sprite-light: a sprite cut as an opaque box of the painting warns; a drop-shadow filter is read', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/sprite-light.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'sprite-box-'));
+  mkdirSync(join(dir, 'backgrounds')); mkdirSync(join(dir, 'sprites'));
+  const png = (w, h, draw) => { const c = createCanvas(w, h); draw(c.getContext('2d')); return c.toBuffer('image/png'); };
+  writeFileSync(join(dir, 'backgrounds', 'cell.png'), png(960, 720, (g) => { g.fillStyle = '#506070'; g.fillRect(0, 0, 960, 720); }));
+  // a dummy in the bunk made by copying the room: the room's colour edge to edge, the change in the middle
+  writeFileSync(join(dir, 'sprites', 'dummy.png'), png(100, 60, (g) => { g.fillStyle = '#506070'; g.fillRect(0, 0, 100, 60); g.fillStyle = '#806040'; g.fillRect(30, 20, 40, 20); }));
+  const s = { views: [{ id: 'cell', background_file: 'backgrounds/cell.png', objects: ['dummy'], sprite_filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.5)) brightness(0.8)' }],
+    objects: [{ id: 'dummy', position: { x: 300, y: 400 }, sprite: { file: 'sprites/dummy.png', frame_width: 100, frame_height: 60, columns: 1, rows: 1, scale: 1 } }] };
+  const file = join(dir, 'scenario.json');
+  writeFileSync(file, JSON.stringify(s));
+  const w = check(s, { file });
+  assert.equal(w.length, 1, w.join('\n'));
+  assert.match(w[0], /sprite cut as a box: dummy/);
+  // keyed to the change: no box
+  writeFileSync(join(dir, 'sprites', 'dummy.png'), png(100, 60, (g) => { g.fillStyle = '#806040'; g.fillRect(30, 20, 40, 20); }));
+  assert.deepEqual(check(s, { file }), []);
+});
+
 test('a cutscene feed must show a room that exists', () => {
   const d = mkdtempSync(join(tmpdir(), 'feed-'));
   const sc = clone(BASE);
@@ -1283,4 +1305,35 @@ test('picture facts: an object crops its room, an item its icon, a file whole; b
   const md = readFileSync(index, 'utf8');
   assert.match(md, /!\[door\]\(door\.png\)/);
   assert.match(md, /- \[ \] a red box/);
+});
+
+test('deed before its pose: an add_item beside a play_pose shows in Items while he still climbs', async () => {
+  const { find, check } = await import('../lint/deed-before-pose.mjs');
+  const pose = { type: 'play_pose', steps: [{ object: 'climb', seconds: 1 }], then: [] };
+  const s = { views: [{ id: 'morgue', objects: ['hook', 'climb'] }], objects: [
+    { id: 'hook', interactions: [{ verb: 'hand', when: [], then: [pose, { type: 'add_item', item: 'hook' }, { type: 'hide_object', object: 'hook' }] }] },
+    { id: 'climb', interactions: [] }] };
+  assert.equal(find(s).length, 2);
+  assert.match(check(s)[0], /^deed before its pose: 2 add_item\/hide_object/);
+  // in the pose's then: right (and a next pose beside them there, climbing down, is fine)
+  s.objects[0].interactions[0].then = [{ ...pose, then: [{ type: 'hide_object', object: 'hook' }, { ...pose }, { type: 'add_item', item: 'hook' }] }];
+  assert.deepEqual(find(s), []);
+  // another figure's pose standing in for what is hidden: staging
+  s.objects[0].interactions[0].then = [{ type: 'traverse', path: [[0, 0], [1, 1]], seconds: 1 }, { type: 'hide_object', object: 'cat' }, { type: 'play_pose', hide_player: false, steps: [{ object: 'cat_run', seconds: 1 }] }];
+  assert.deepEqual(find(s), []);
+  s.metadata = { lint: { deed_before_pose: { 'hook hand': 'why' } } };
+  s.objects[0].interactions[0].then = [pose, { type: 'add_item', item: 'hook' }];
+  assert.deepEqual(find(s), []);
+});
+
+test('camera count: a line naming more cameras than the security feed shows warns', async () => {
+  const { find } = await import('../lint/cctv-count.mjs');
+  const s = { views: [{ id: 'sec', objects: ['mon'], cctv: { cameras: [{ view: 'a' }, { view: 'b' }] } }],
+    objects: [{ id: 'mon', description: 'Two camera feeds flicker.', interactions: [{ verb: 'look', then: [{ type: 'message', text: 'Three cameras watch the hold.' }] }] }] };
+  assert.deepEqual(find(s).length, 1);
+  assert.match(find(s)[0], /Three cameras/);
+  s.views[0].cctv.cameras.push({ view: 'c' });
+  assert.match(find(s)[0], /Two camera feeds/);
+  delete s.views[0].cctv;
+  assert.deepEqual(find(s), []);
 });

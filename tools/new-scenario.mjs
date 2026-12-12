@@ -795,11 +795,12 @@ def check(strict=False):
                 sys.exit(1)
             print('\\nNo drift: scenario.json matches build_scenario.py.')
 
-def showcase():
+def showcase(strict=False):
     # the showcase bar as warnings and the Showcase Recipe checklist (pass, fail, by eye); the cover video is filmed
-    # last, with the dev server running (node tools/cover-video.mjs scenarios/<id>)
-    run(['node', 'tools/validate-scenario.mjs', JSON, '--showcase'])
-    print('\nThe cover video row fails until you film it: node tools/cover-video.mjs scenarios/${id} with the dev server running.')
+    # last, with the dev server running (node tools/cover-video.mjs scenarios/<id>). With --strict a warning (a
+    # checklist FAIL among them) fails the step.
+    print('The cover video row fails until you film it: node tools/cover-video.mjs scenarios/${id} with the dev server running.\\n', flush=True)
+    run(['node', 'tools/validate-scenario.mjs', JSON, '--showcase', *(['--strict'] if strict else [])])
 
 def prove():
     # a win that types a keypad code proves nothing about its clue: the search prints a note; prove the clue's flag too
@@ -847,6 +848,7 @@ if __name__ == '__main__':
     for name in [n for n in ORDER if n in args]:
         print(f'\\n=== {name} ===', flush=True)
         if name == 'check': check(strict)
+        elif name == 'showcase': showcase(strict)
         elif name == 'play': play(out)
         else: globals()[name]()
     print('\\nAll steps passed.')
@@ -1128,7 +1130,10 @@ if (fs.existsSync(manifest)) {
 const shown = rel(process.cwd(), dir) || '.';
 console.log(`\nScaffolded ${title} in ${shown}/:\n  ${written.join('\n  ')}`);
 console.log(`\nNext:\n  node ${rel(process.cwd(), path.join(ROOT, 'tools/validate-scenario.mjs'))} ${shown}/scenario.json`);
-if (generated) console.log(`  python3 ${shown}/scripts/make.py all            # edit scripts/build_scenario.py, then: make.py scenario check prove`);
+// repo-relative when the scaffold is inside the repository (the Build page's prompt says the same command)
+const fromRoot = rel(ROOT, dir);
+const mk = fromRoot.startsWith('..') || path.isAbsolute(fromRoot) ? dir : fromRoot;
+if (generated) console.log(`  python3 ${mk}/scripts/make.py check showcase prove   # edit scripts/build_scenario.py, then: make.py scenario check`);
 console.log('  Then read .claude/skills/scenario-builder/SKILL.md (agents) or ADVENTURE_BUILDER.md (people).');
 
 // a Python dict literal from JSON-able data (for the generator's metadata and setting)

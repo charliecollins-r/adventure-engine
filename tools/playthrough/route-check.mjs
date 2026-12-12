@@ -28,7 +28,8 @@
 //   note, wait nothing to check.
 // Before every action step no dialogue may be open (a player can't act past one), as in play.cjs.
 // Passwords: at the step a password's reveal_when first holds, its state must have the route's counters (every flag a
-// set_flag `add` changes: the day on Blackmarsh's status chip); a code that starts on another day fails the check.
+// set_flag `add` changes: the day on Blackmarsh's status chip); a code that starts on another day fails the check. A
+// code that starts with fewer points than the route has there is a warning (more points, other items: a note).
 // Exits 1 at the first step that can't be taken (printing the room, what is shown, the dialogue's choices) or when
 // the route ends anywhere but a win; 0 with a one-line summary otherwise.
 //
@@ -122,8 +123,9 @@ function answers(objId, verb, item) {
 }
 
 // A password must start where the route is when its code is shown: the counters a status line counts (a flag any
-// set_flag `add` changes, Blackmarsh's day) checked at the step its reveal_when first holds (round 13 found three
-// Blackmarsh codes starting on the wrong day). Checked for passwords whose code the route reaches.
+// set_flag `add` changes, Blackmarsh's day), the score (without bonus points) and the items in hand, checked at the
+// step its reveal_when first holds (round 13 found three Blackmarsh codes starting on the wrong day; round 17 one
+// starting with fewer points). Checked for passwords whose code the route reaches.
 const counters = new Set();
 (function walk(x) {
   if (Array.isArray(x)) x.forEach(walk);
@@ -132,8 +134,9 @@ const counters = new Set();
 const pwList = [].concat(scenario.setting?.passwords ?? []).filter((p) => Array.isArray(p.reveal_when) && p.reveal_when.length);
 const pwSeen = new Set(pwList.filter((p) => e.conditionsHold(p.reveal_when)).map((p) => p.id));
 const pwProblems = [];
+const pwNotes = [];
+const pwWarnings = [];
 function checkPasswords(n) {
-  if (!counters.size) return;
   for (const p of pwList) {
     if (pwSeen.has(p.id) || !e.conditionsHold(p.reveal_when)) continue;
     pwSeen.add(p.id);
@@ -144,6 +147,16 @@ function checkPasswords(n) {
       const here = String(e.flags[f] ?? ''), there = String(pe.flags[f] ?? '');
       if (here !== there) pwProblems.push(`password "${p.id}" starts with ${f} = ${there || '(unset)'}, but the route has ${f} = ${here || '(unset)'} at step ${n}, where its code is shown`);
     }
+    // the score (bonus points are kept apart: a route may find more or fewer secrets); the items in hand only as a
+    // note (a route-neutral password may hold another route's items)
+    const main = (x) => x.getScore();
+    // fewer points than the route: a player who types the code loses points he had earned (a warning until every
+    // showcase passes, then an error); more: the code holds points from steps this route skips (a note)
+    if (main(pe) < main(e)) pwWarnings.push(`password "${p.id}" starts with ${main(pe)} point(s), but the route has ${main(e)} at step ${n}, where its code is shown`);
+    else if (main(pe) > main(e)) pwNotes.push(`password "${p.id}" starts with ${main(pe)} point(s), more than the route's ${main(e)} at step ${n} (points from steps this route skips?)`);
+    const held = new Set(pe.getInventoryIds()), route = new Set(e.getInventoryIds());
+    const missing = [...route].filter((i) => !held.has(i)), extra = [...held].filter((i) => !route.has(i));
+    if (missing.length || extra.length) pwNotes.push(`password "${p.id}" holds other items than the route at step ${n}, where its code is shown:${missing.length ? ` missing ${missing.join(', ')}` : ''}${extra.length ? `${missing.length ? ';' : ''} extra ${extra.join(', ')}` : ''}`);
   }
 }
 
@@ -158,6 +171,8 @@ for (const step of route) {
     if (step.view && view() !== step.view) fail(n, step, `the route is in ${view()}, not ${step.view}`);
     if (step.when && !e.conditionsHold(step.when)) fail(n, step, `its conditions don't hold: ${JSON.stringify(step.when)}`);
     if (over()) fail(n, step, 'the game is already over');
+    for (const m of new Set(pwNotes)) console.log(`route-check: note: ${m}`);
+    for (const m of new Set(pwWarnings)) console.log(`route-check: warning: ${m}`);
     if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
     console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, reaches ${step.view ?? JSON.stringify(step.when)} (a part of the game), score ${e.getScore()}`);
     process.exit(0);
@@ -273,6 +288,8 @@ if (stateMode) {
   console.log(JSON.stringify(stateEffects()));
   process.exit(0);
 }
+for (const m of new Set(pwNotes)) console.log(`route-check: note: ${m}`);
+for (const m of new Set(pwWarnings)) console.log(`route-check: warning: ${m}`);
 if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
 const end = over();
 if (!end) {

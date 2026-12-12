@@ -79,5 +79,26 @@ class Roles(unittest.TestCase):
         self.assertIn("audio/door.mp3", r)               # the player's own (room_transition)
 
 
+
+class Loop(unittest.TestCase):
+    def test_cut_on_the_bar_and_a_smooth_seam(self):
+        import numpy as np
+        sr, bpm = 22050, 120
+        beat = sr * 60 // bpm
+        t = np.arange(beat * 20) / sr
+        # a 4-beat phrase (a chord that changes each beat), played five times, then a fade the loop must not keep
+        f = np.array([220, 277, 330, 262])[(np.arange(len(t)) // beat) % 4]
+        x = 0.3 * np.sin(2 * np.pi * np.cumsum(f) / sr)
+        x[beat * 17:] *= np.linspace(1, 0, len(x) - beat * 17)
+        cut = audio.loop_point(x, sr, bpm, 16)
+        self.assertLess(abs(cut - 16 * beat), beat // 4)        # on the bar, within a sixteenth
+        loop = audio.make_loop(x, sr, cut, 0.2)
+        self.assertEqual(len(loop), cut)
+        for _sec, near, around, step in audio.seam_steps(loop, sr):
+            self.assertLess(step, 0.2)                          # no click
+            self.assertGreater(near, around - 6)                # no gap
+        with self.assertRaises(ValueError):
+            audio.loop_point(x, sr, bpm, 40)                    # past the end
+
 if __name__ == "__main__":
     unittest.main()

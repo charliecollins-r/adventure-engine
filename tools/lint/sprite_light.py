@@ -31,7 +31,9 @@ def css_filter(rgb, spec):
     """Apply a CSS filter string (brightness, contrast, saturate, sepia, grayscale, hue-rotate, invert, opacity
     ignored) to an (N, 3) float array of 0..255 sRGB values, as the browser does."""
     x = rgb / 255.0
-    for name, arg in re.findall(r"([a-z-]+)\(([^)]*)\)", spec or ""):
+    for name, arg in filter_parts(spec):
+        if name in ("drop-shadow", "blur", "opacity", "url"):
+            continue   # no change to a pixel's colour (a shadow or blur around the figure, see-through)
         a = arg.strip()
         if name == "hue-rotate":
             v = float(re.sub(r"[a-z]+$", "", a) or 0) * (math.pi / 180 if a.endswith("deg") or not re.search(r"[a-z]", a) else 1)
@@ -67,6 +69,22 @@ def css_filter(rgb, spec):
     return np.clip(x, 0, 1) * 255
 
 
+def filter_parts(spec):
+    """(name, argument) for each function in a CSS filter string, nested parentheses kept whole:
+    "drop-shadow(0 0 3px rgba(0,0,0,.5)) brightness(0.8)" -> [("drop-shadow", "0 0 3px rgba(0,0,0,.5)"), ("brightness", "0.8")]."""
+    out, i, spec = [], 0, spec or ""
+    while True:
+        m = re.compile(r"([a-z-]+)\(").search(spec, i)
+        if not m:
+            return out
+        depth, j = 1, m.end()
+        while j < len(spec) and depth:
+            depth += {"(": 1, ")": -1}.get(spec[j], 0)
+            j += 1
+        out.append((m.group(1), spec[m.end():j - 1]))
+        i = j
+
+
 def cast(rgb):
     """The colour cast of a set of pixels: the mean of (R - B, G - (R + B) / 2), relative to their brightness."""
     m = rgb.mean(axis=0)
@@ -99,6 +117,41 @@ def judge(label, spr, bg, out, area, file=""):
     nb, ns = float(np.hypot(*cb)), float(np.hypot(*cs))
     if nb > 0.3 and ns > 0.25 and float(cb @ cs) / (nb * ns) < -0.5:
         out.append((label, file, "cast", f"{'warm' if cs[0] > 0 else 'cool'} in a {'warm' if cb[0] > 0 else 'cool'} room"))
+
+
+def boxed(oid, o, sp, root, bg, sx, sy, out):
+    """A sprite that is mostly an opaque rectangle cut from the painting behind it (a state swap made by copying the
+    room and changing one part): the room's sprite_filter dims or tints the whole box, not just the changed part, and
+    it shows as a lighter or darker rectangle. Flagged when over 60% of frame 0 is opaque and its opaque edge pixels
+    match the painting under them within 12 levels of 255 on average."""
+    fp = os.path.join(root, sp["file"])
+    pos = o.get("position") or {}
+    if not os.path.exists(fp) or "x" not in pos:
+        return
+    try:
+        sheet = load(fp, alpha=True)
+    except Exception:
+        return
+    fw, fh = int(sp.get("frame_width") or sheet.shape[1]), int(sp.get("frame_height") or sheet.shape[0])
+    fr = sheet[:fh, :fw]
+    if fw < 8 or fh < 8:
+        return
+    opaque = fr[:, :, 3] > 200
+    if opaque.mean() <= 0.6:
+        return
+    sc = float(sp.get("scale") or 1)
+    x0, y0 = pos["x"] - fw * sc / 2, pos["y"] - fh * sc
+    ring = np.zeros_like(opaque)
+    ring[:2, :] = ring[-2:, :] = ring[:, :2] = ring[:, -2:] = True
+    ys, xs = np.nonzero(ring & opaque)
+    if len(xs) < 20:
+        return
+    H, W = bg.shape[:2]
+    bx = np.clip(((x0 + (xs + 0.5) * sc) * sx).astype(int), 0, W - 1)
+    by = np.clip(((y0 + (ys + 0.5) * sc) * sy).astype(int), 0, H - 1)
+    diff = float(np.abs(fr[ys, xs, :3] - bg[by, bx]).mean())
+    if diff < 12:
+        out.append((oid, sp["file"], "box", f"{round(100 * opaque.mean())}% of its frame is opaque and its edges match the painting (within {diff:.0f} of 255): the room's sprite_filter shows it as a box; key it to the part that changes"))
 
 
 def main(argv):
@@ -136,6 +189,8 @@ def main(argv):
         for oid in v.get("objects", []):
             o = objs.get(oid)
             sp = (o or {}).get("sprite")
+            if sp and sp.get("file") and (sp.get("filter") or vf or "none") != "none":
+                boxed(oid, o, sp, root, bg, sx, sy, out)
             if not sp or not sp.get("file") or sp.get("glow") or (sp.get("filter") or vf or "") == "none" or sp.get("filter") == "none":
                 continue
             fp = os.path.join(root, sp["file"])
@@ -175,7 +230,7 @@ def main(argv):
         print(json.dumps(findings))
     else:
         for f in findings:
-            print(f"{f['view']}: {f['sprite']} ({f['file']}): {'brighter' if f['kind'] == 'bright' else 'opposite colour cast'}: {f['detail']}")
+            print(f"{f['view']}: {f['sprite']} ({f['file']}): {dict(bright='brighter', cast='opposite colour cast', box='a box cut from the painting').get(f['kind'])}: {f['detail']}")
         print(f"{len(findings)} sprite(s) not lit like their room")
 
 

@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, existsSync, readFileSync } from 'node:fs';
+import { mkdtempSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,4 +42,9 @@ test('new-scenario --template showcase: only the hover loop fails the showcase c
   assert.match(report, /^0 error\(s\)/m, report.slice(-2000));
   const fails = [...report.matchAll(/checklist: \d+ item\(s\) fail: (.*)/g)].map((m) => m[1]);
   assert.deepEqual(fails, ['A hover loop for the card'], `${log.slice(-4000)}\n${report.slice(-1500)}`);
+  // every script it wrote compiles (a JS template's "\n" once became a real newline inside a Python string)
+  const scripts = join(out, 'scaf-show', 'scripts');
+  const pys = readdirSync(scripts).filter((f) => f.endsWith('.py')).map((f) => join(scripts, f));
+  const c = spawnSync('python3', ['-m', 'py_compile', ...pys], { encoding: 'utf8' });
+  assert.equal(c.status, 0, c.stderr);
 });

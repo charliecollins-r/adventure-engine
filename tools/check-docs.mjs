@@ -175,7 +175,7 @@ export function repoDrift({ pkg, texts } = {}) {
 
 /** The Build page's agent prompt sends an agent to sections of the agent guide by name; each name it uses must still be
  *  a heading there (a renamed section would send every new agent looking for nothing). */
-export const PROMPT_SECTIONS = ['Ground Rules', 'Fast path', 'The Showcase Recipe', 'Work in Parallel: Sub-agents Make It Fast', 'The Art List', 'The Review Panel'];
+export const PROMPT_SECTIONS = ['Ground Rules', 'Fast path', 'Build order for a showcase', 'The Showcase Recipe', 'Writing the Words', 'Work in Parallel: Sub-agents Make It Fast', 'The Art List', 'The Review Panel'];
 export function promptSectionsDrift({ loader, skill } = {}) {
   loader ??= readFileSync(join(ROOT, 'client/src/components/ScenarioLoader.tsx'), 'utf8');
   skill ??= readFileSync(join(ROOT, '.claude/skills/scenario-builder/SKILL.md'), 'utf8');
@@ -186,17 +186,109 @@ export function promptSectionsDrift({ loader, skill } = {}) {
     .map((name) => `ScenarioLoader.tsx AGENT_PROMPT names the agent guide's "${name}", but SKILL.md has no heading by that name`);
 }
 
+/** A scenario's FEATURES.md maps each thing a player sees to where it is in scenario.json and the module that builds
+ *  it ("Built by", relative to scenarios/<id>/scripts/, the scenario, tools/advkit or the repository). Every view or
+ *  object id the second column names in backticks must appear in one of the .py files the fourth column names, or in
+ *  the scenario's generator (`metadata.generated_by`), by its id or its picture's file name (round 12 of The Harvest
+ *  found nine rows pointing at the wrong module). Rows naming no .py file are skipped, and so are ids no script in
+ *  scripts/ holds whole (built from parts by code: text can't check them). A named module that doesn't exist fails. */
+export function featuresDrift({ root = ROOT } = {}) {
+  const out = [];
+  const dir = join(root, 'scenarios');
+  if (!existsSync(dir)) return out;
+  for (const id of readdirSync(dir)) {
+    const f = join(dir, id, 'FEATURES.md'), sj = join(dir, id, 'scenario.json'), scripts = join(dir, id, 'scripts');
+    if (!existsSync(f) || !existsSync(sj)) continue;
+    let s;
+    try { s = JSON.parse(readFileSync(sj, 'utf8')); } catch { continue; }
+    const ids = new Set([...(s.views || []).map((v) => v.id), ...(s.objects || []).map((o) => o.id)]);
+    // an art module builds the picture, not the id: its file's name (stem) counts as the id
+    const stems = new Map([...(s.views || []).map((v) => [v.id, v.background_file]), ...(s.objects || []).map((o) => [o.id, o.sprite?.file])]
+      .map(([k, file]) => [k, file ? file.split('/').pop().replace(/\.[a-z0-9]+$/i, '') : null]));
+    const cache = new Map();
+    const read = (rel) => {   // relative to scripts/, the scenario folder, tools/advkit or the repository
+      if (!cache.has(rel)) {
+        const p = [join(scripts, rel), join(dir, id, rel), join(root, 'tools/advkit', rel), join(root, rel)].find((q) => existsSync(q));
+        cache.set(rel, p ? readFileSync(p, 'utf8') : null);
+      }
+      return cache.get(rel);
+    };
+    const all = () => {
+      if (!cache.has('*')) {
+        const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.py') ? [readFileSync(join(d, e.name), 'utf8')] : []);
+        cache.set('*', existsSync(scripts) ? walk(scripts).join('\n') : '');
+      }
+      return cache.get('*');
+    };
+    const lines = readFileSync(f, 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      if (!line.startsWith('|')) return;
+      const cols = line.split('|').slice(1, -1);
+      if (cols.length < 4) return;
+      const mods = [...cols[3].matchAll(/`([\w./-]+\.py)`/g)].map((m) => m[1]);
+      if (!mods.length) return;
+      const missingMods = mods.filter((m) => read(m) === null);
+      for (const m of missingMods) out.push(`scenarios/${id}/FEATURES.md:${i + 1}: "Built by" names \`${m}\`, which is not in scripts/, the scenario, tools/advkit or the repository`);
+      // the generator (metadata.generated_by) defines every id; a row that names only the art module counts it too
+      const gen = s.metadata?.generated_by;
+      const texts = [...mods.map(read), ...(gen && !mods.includes(gen) ? [read(gen.replace(/^scripts\//, ''))] : [])].filter((t) => t !== null && t !== undefined);
+      if (!texts.length) return;
+      const named = [...cols[1].matchAll(/`([^`]+)`/g)].flatMap((m) => m[1].split(/[\s,]+/)).map((w) => w.replace(/[^\w-]/g, '')).filter((w) => ids.has(w));
+      for (const w of new Set(named)) {
+        const re = new RegExp(`(^|[^\\w])${w.replace(/-/g, '\\-')}([^\\w]|$)`);
+        const stem = stems.get(w), reStem = stem && new RegExp(`(^|[^\\w])${stem.replace(/[-.]/g, '\\$&')}([^\\w]|$)`);
+        if (texts.some((t) => re.test(t) || (reStem && reStem.test(t)))) continue;
+        if (!re.test(all())) continue;   // built from parts: no module holds the id
+        out.push(`scenarios/${id}/FEATURES.md:${i + 1}: \`${w}\` is not in ${mods.map((m) => `\`${m}\``).join(', ')} (the "Built by" column); another script defines it`);
+      }
+    });
+  }
+  return out;
+}
+
+/** No studio, game series or console named in public copy (owner, Dec 2026: the README dropped "Sierra"): the README
+ *  and every scenario's card words (`metadata`, which the Play grid and About show). Returns {errors, notes}: README
+ *  hits fail; card words are notes for now (each scenario's agent owns its generator), to become errors once clean. */
+export const NAMES = /\b(Sierra(?: On-Line)?|LucasArts|King'?s Quest|KQ ?[1-8]\b|SNES|Nintendo|Sega|Super NES|Commodore|Amiga)\b/i;
+export function publicNames({ root = ROOT } = {}) {
+  const errors = [], notes = [];
+  const readme = join(root, 'README.md');
+  if (existsSync(readme)) readFileSync(readme, 'utf8').split('\n').forEach((line, i) => {
+    const m = line.match(NAMES);
+    if (m) errors.push(`README.md:${i + 1}: names "${m[1]}" in public copy (say the style instead: "early-90s painted adventure", "a classic adventure death")`);
+  });
+  const dir = join(root, 'scenarios');
+  if (existsSync(dir)) for (const id of readdirSync(dir)) {
+    const f = join(dir, id, 'scenario.json');
+    if (!existsSync(f)) continue;
+    let md;
+    try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { continue; }
+    const walk = (x, path) => {
+      if (typeof x === 'string') { const m = x.match(NAMES); if (m) notes.push(`scenarios/${id}: metadata.${path} names "${m[1]}" ("${x.slice(Math.max(0, m.index - 30), m.index + 40)}")`); }
+      else if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${path}[${i}]`));
+      else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'lint') walk(v, path ? `${path}.${k}` : k);
+    };
+    walk(md, '');
+  }
+  return { errors, notes };
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift();
+  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift(), feats = featuresDrift(), names = publicNames();
   for (const h of hits) console.log(h);
   for (const d of drift) console.log(d);
   for (const d of nums) console.log(d);
   for (const d of repo) console.log(d);
   for (const d of secs) console.log(d);
+  for (const d of feats) console.log(d);
+  for (const d of names.errors) console.log(d);
+  for (const d of names.notes) console.log(`note: ${d}`);
   console.log(hits.length ? `\n${hits.length} retired fact(s) in the docs` : 'docs: no retired facts');
   console.log(drift.length ? `${drift.length} place(s) where the schema docs and types.ts disagree` : 'schema docs: in step with types.ts');
   console.log(nums.length ? `${nums.length} place(s) where the Build page's numbers could drift` : "Build page numbers: counted from the capability map, in step with types.ts");
   console.log(repo.length ? `${repo.length} place(s) that name another repository` : 'repository: one name everywhere (client/package.json)');
   console.log(secs.length ? `${secs.length} agent-guide section(s) the Build page's prompt names are gone` : "agent prompt: every guide section it names exists");
-  process.exit(hits.length || drift.length || nums.length || repo.length || secs.length ? 1 : 0);
+  console.log(feats.length ? `${feats.length} FEATURES.md row(s) name a module that doesn't build the id` : 'FEATURES.md: every "Built by" module holds the ids its row names');
+  console.log(names.errors.length ? `${names.errors.length} studio or console name(s) in public copy` : `public copy: no studio or console names${names.notes.length ? ` in the README (${names.notes.length} in card words, notes above)` : ''}`);
+  process.exit(hits.length || drift.length || nums.length || repo.length || secs.length || feats.length || names.errors.length ? 1 : 0);
 }

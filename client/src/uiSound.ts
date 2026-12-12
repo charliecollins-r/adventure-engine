@@ -6,7 +6,8 @@
  * and mastered like the game's effects, so they play at the effect gain (0.5).
  *
  * - Nothing plays before the first click or key (browsers would refuse it anyway, and a menu shouldn't start talking).
- * - Hover ticks are rate-limited, so sweeping the mouse across the cards doesn't machine-gun.
+ * - Hover ticks are rate-limited, so sweeping the mouse across the cards doesn't machine-gun; a click's harp run
+ *   fades out the one before it (FADE_MS), so quick clicks never stack into a wash.
  * - They pass the audio gate the way the title music does (data-menu-audio, audioBus.ts): a game that just closed
  *   has shut the gate, and the menu still answers.
  * - Only the menu calls these, and the password screen (PasswordScreen.tsx), which a game opens from its ☰ menu. `setUiSoundMuted` silences them (nothing in the app mutes the menu yet).
@@ -90,11 +91,29 @@ export function playUiSound(sound: UiSound): void {
   const k = next.get(name) ?? 0;
   next.set(name, (k + 1) % list.length);
   const a = list[k];
+  // runs never stack: the harp run still sounding from the last click fades out (FADE_MS) as this one starts
+  if (name !== 'hover') for (const b of list) if (b !== a && !b.paused) fadeOut(b);
   try {
     a.currentTime = 0;
     a.volume = volumeOf(name);
     void a.play()?.catch(() => {});
   } catch { /* no audio here */ }
+}
+
+/** How long an earlier harp run takes to fade when a new one starts, in ms. */
+export const FADE_MS = 80;
+
+/** Fade one playing sound out over FADE_MS, then stop it (its volume is set again when it next plays). */
+export function fadeOut(a: HTMLAudioElement, ms: number = FADE_MS): void {
+  const from = a.volume, start = performance.now();
+  const step = () => {
+    const t = Math.min(1, (performance.now() - start) / ms);
+    try { a.volume = from * (1 - t); } catch { /* ignore */ }
+    if (t < 1 && !a.paused) requestAnimationFrame(step);
+    else { try { a.pause(); } catch { /* ignore */ } }
+  };
+  if (typeof requestAnimationFrame === 'undefined') { try { a.pause(); } catch { /* ignore */ } return; }
+  requestAnimationFrame(step);
 }
 
 /** The hover tick, at most once every HOVER_GAP_MS. `now` is for tests. */

@@ -100,6 +100,12 @@ jobs:
       - name: Tilly and the Attic Door check --strict (loudness, floor, no drift)
         run: python scenarios/tilly-and-the-attic-door/scripts/make.py check --strict
 
+      # The Harvest's first floor and opening: no hand edits (the generators'
+      # --check), every floor proved, the showcase bar on the first floor
+      # under --strict, the voice report, the proof's status and the package.
+      - name: The Harvest check (first floor strict, floors, no drift)
+        run: python scenarios/the-harvest/scripts/make.py check
+
       - name: Build
         working-directory: client
         run: npm run build

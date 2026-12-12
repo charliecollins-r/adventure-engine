@@ -25,6 +25,10 @@ export function check(s, ctx = {}) {
   const out = [];
   for (const fs of byPicture.values()) {
     const who = [...new Set(fs.map((f) => f.sprite))];
+    if (fs[0].kind === 'box') {
+      out.push(`sprite cut as a box: ${list(who, 3)} (${fs[0].file}) in ${list(fs.map((f) => f.view), 5)}: ${fs[0].detail} (transparent outside the change, as advkit.edits cuts it)`);
+      continue;
+    }
     const what = fs[0].kind === 'bright' ? 'is brighter than the painting behind it' : 'has the opposite colour cast to the room';
     out.push(`sprite not lit like its room: ${list(who, 3)} (${fs[0].file}) ${what} in ${fs.length} view(s): ${list(fs.map((f) => f.view), 5)} ` +
       `(${fs[0].view}: ${fs[0].detail}). Give the view a sprite_filter (SCENARIO_SCHEMA → Views), or the sprite a filter ("none" if it gives off its own light)`);
