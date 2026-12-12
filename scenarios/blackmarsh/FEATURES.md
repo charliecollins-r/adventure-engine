@@ -49,7 +49,7 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | The request form (its menu comes back after each thing written, "Nothing more." ends it) and the chow hall's three evening trips | object `request_form`; flag `chow_left` | Effects → `show_dialogue`, `sequence` | `form_menu()`, `order_choice()`, `after_said()` |
 | Ruiz the bookie, the radio, Dunleavy's marker | objects `ruiz`, `tank`; items `cleaned_radio`, `fixed_radio` | Combinations | `ruiz_choices()`, `ruiz_takes_radio()` |
 | Tank: a near miss first, then a fair death | object `tank` (flag `tank_warned`) | Effects → `game_over` | chow hall section |
-| The bribe, the drone drop | `bribe()`; object `drone_flyin` | Effects | `parts/shared.py` |
+| The bribe, the drone drop | `bribe()`; object `drone_flyin` | Effects | `bribe()` in `parts/shared.py`; the drop in `parts/yard.py`, the drone sprite in `parts/art.py` |
 | Birdie's drone crosses far over the pines on the first yard visit (the drop, foreshadowed) | object `yard_drone`; the yard's `on_enter` (`move_object`, flag `drone_glimpsed`) | Effects → `move_object` | the yard view's `on_enter` (`DRONE_GLIMPSE`) |
 | The dummy, the wrapped blade, the vent grille, the night saw | combinations `dummy_head`, `wrapped_blade`; objects `vent_grille`, `dummy_in_bunk` | Combinations, Objects | `kroll_torch()` in `parts/shared.py`, the dummy in `parts/cell.py` |
 | Kroll's torch between the saws: its pool of light walks across the floor and up the bunk to the dummy's hair, then slides away | `kroll_torch()` (between the two saw stages); object `torch_spot` | Effects → `sequence`, `move_object` (`fade_out`, `hide_at_end`) | `kroll_torch()`, `TORCH_IN`/`TORCH_OUT`; the sprite from `build_idle_life.py` `torch_spot()` |
