@@ -50,7 +50,7 @@ def scenario():
     run([sys.executable, f'{REL}/scripts/build_scenario.py', JSON], ROOT)
 
 # Validator warnings that are known and accepted, by class and count, each with its reason, live in the generator:
-# metadata.lint.accept (build_scenario.py; tools/lint/accept.mjs says how a warning gets its class). `check --strict`
+# metadata.lint.accept (scripts/parts/sound.py; tools/lint/accept.mjs says how a warning gets its class). `check --strict`
 # runs the validator with --strict, which fails on a warning of any other class, on a class whose count rose, and on a
 # stale entry (no warning of that class any more: remove it). A count that fell is a note: lower it.
 
@@ -152,7 +152,7 @@ def check_strict():
         tjson = os.path.join(tmp, 'scenario.json')
         run([sys.executable, f'{REL}/scripts/build_scenario.py', tjson], ROOT)
         if _differs('scenario.json', read(os.path.join(SCN, 'scenario.json')), read(tjson)):
-            drift.append('scenario.json (edit build_scenario.py, then `make.py scenario`)')
+            drift.append('scenario.json (edit scripts/parts/, then `make.py scenario`)')
         tgraph = os.path.join(tmp, 'puzzle-graph.md')
         run(['node', 'tools/puzzle-graph.mjs', tjson, '--out', tgraph], ROOT)
         graph = read(tgraph).replace(tjson, JSON)          # the graph's header names the JSON it was made from
@@ -167,7 +167,7 @@ def check_strict():
         if _differs('walkthrough.md' + ('' if log else ' (steps only: no PLAY_LOG)'), committed, walk):
             drift.append('walkthrough.md (`make.py play`, or PLAY_LOG=<log.md> make.py check)')
     drift += _design_counts()
-    drift += [f'validator --strict (fix it, or accept its class in build_scenario.py metadata.lint.accept with a reason): {p}' for p in dict.fromkeys(problems)]
+    drift += [f'validator --strict (fix it, or accept its class in scripts/parts/sound.py metadata.lint.accept with a reason): {p}' for p in dict.fromkeys(problems)]
     proof_status(strict=True)
     if drift:
         print('\nDrift: the committed files are not what the scripts make:\n  ' + '\n  '.join(drift))
@@ -234,7 +234,7 @@ def play(out=None):
 def cover():
     # the card's hover loop (metadata.cover_video): each panel of covers/cover_collage.webp filmed live in the running
     # game, looped, as covers/cover_live.webm and .mp4 (tools/cover-video.mjs; the dev server must be running, like play)
-    # (build_cover.py --spec names the panels and the files; metadata.cover_video in build_scenario.py lists them)
+    # (build_cover.py --spec names the panels and the files; metadata.cover_video in scripts/parts/setting.py lists them)
     run(['node', 'tools/cover-video.mjs', REL], ROOT)
 
 def runbook():

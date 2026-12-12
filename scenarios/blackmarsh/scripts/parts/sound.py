@@ -1,0 +1,246 @@
+"""Sound and the finishing passes: room beds and music, the sounds table and cues, floors from floors.json, the speakers and
+portraits, the people's own item answers, voices attached by text and talk sequences, the lint acceptances and the card's counted numbers.
+
+Part of Blackmarsh's generator (scripts/build_scenario.py runs the parts in order). Edit here, never scenario.json."""
+from .setting import *  # noqa: F401,F403  (everything the parts before this one define)
+
+# ═════════════════════════════════════════════════════════════════════════
+# 6. SOUND (scripts/make_audio.py makes every file; tools/chiptune.py renders the music from audio/songs/)
+# ═════════════════════════════════════════════════════════════════════════
+ROOM_SOUND = {   # view: (room bed, music)
+    "cell": ("ambient_cell", "music_cell"), "cell_night": ("ambient_cell_night", "music_night"),
+    "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_showers"),
+    "chow_hall": ("ambient_chow", "music_chow"), "chase_dark": ("ambient_chase", "music_escape"),
+    "chase": ("ambient_chase", "music_escape"), "marsh": ("ambient_marsh", "music_dawn"),
+}
+FLOOR_STEPS = {"showers": "tile", "chase": "brick", "chase_dark": "brick"}   # everywhere else: sandals on concrete
+def steps(kind):
+    return {"sounds": [f"audio/steps/{kind}_{n}.mp3" for n in range(1, 5)], "volume": 0.5}
+FLOORS = json.load(open(os.path.join(HERE, "floors.json")))   # build_floors.py: floors from the painted masks
+for vid, wa in FLOORS.items():
+    if vid in V:
+        V[vid]["walk_area"]["floor"] = wa["floor"]
+        if wa.get("blocked"):
+            V[vid]["walk_area"]["blocked"] = wa["blocked"]
+assert all(v["walk_area"]["floor"] for v in V.values() if "walk_area" in v), "a room has no floor in floors.json"
+scenario["character"]["footsteps"] = steps("sandal")
+for v in views:
+    bed, music = ROOM_SOUND[v["id"]]
+    v["ambient_audio"] = f"audio/{bed}.mp3"
+    v["music"] = f"audio/{music}.mp3"
+    if v["id"] in FLOOR_STEPS:
+        v["walk_area"]["footsteps"] = steps(FLOOR_STEPS[v["id"]])
+scenario["setting"]["music"] = "audio/music_cell.mp3"
+scenario["setting"]["music_volume"] = 0.35
+# silence where the room's own sound should carry it (round 17): Kroll's 2 a.m. round (his keys, boots and torch on
+# the bed track), and the dark pipe chase until the penlight is on (just pipes and drips)
+scenario["setting"]["music_variants"] = [
+    {"when": [INV("cell_night"), KROLL_NEAR], "music": None},
+    {"when": [INV("chase_dark")], "music": None},
+]
+scenario["setting"]["sounds"] = {
+    "item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "score": "audio/score.mp3", "death": "audio/death.mp3", "win": "audio/win_jingle.mp3",
+    **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "cough_pipe", "saw_rasp", "drone_buzz",
+                                      "camera_servo", "padlock_snap", "kroll_round", "door_clunk", "valve_roar",
+                                      "radio_sax", "cuffs", "lighter", "paper_tear", "fence_rattle", "tray_clank", "siren_distant",
+                                      "door_bang", "mirror_rattle", "cart_squeak", "steam_hiss")}}
+
+# Effects are sfx= tags on the lines that make them. These sounds belong to a thing appearing instead:
+# breakfast clanks through the slot whenever the tray comes back; the padlock snaps as the gate swings open.
+cues = Cues()
+cues.add(shows("tray"), "slot_clank")
+cues.add(shows("gate_open"), "padlock_snap")
+cues.apply(scenario)            # raises if a cue matched nothing; turns every sfx= tag into a play_sound
+
+# The pixel picture: 480 x 270 game pixels, drawn with hard pixels at any window size (SCENARIO_SCHEMA → Pixel Art)
+scenario["setting"]["pixel_art"] = {"width": 480, "height": 270}
+# Hovering the cell door (or any way out) when it opens names where it leads; every new item flashes on the Items tab
+scenario["setting"]["exit_hints"] = True
+scenario["setting"]["item_tab_pulse"] = "every"
+
+# Talking heads (build_people.py): whoever speaks is framed beside their words (Sierra style). Each line names its
+# speaker (message.speaker: from the voice cues for a recorded line, stamp_speakers below; in the source for the rest)
+# and the engine frames it with that speaker's portrait (setting.speakers; Kroll's night face after dark).
+scenario["setting"]["speakers"] = {
+    "Shoes": {"portrait": {"image": "portraits/shoes.png", "name": "Shoes"}},
+    "Dunleavy": {"portrait": {"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"}},
+    "Kroll": {"portrait": {"image": "portraits/kroll.png", "name": "Sgt. Kroll"},
+              "variants": [{"when": [NIGHT], "portrait": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}}]},
+    "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
+    "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
+}
+# his own lines: said to the camera rather than with his back to us (the engine turns him; his mouth never moves)
+scenario["character"]["talk_facing"] = "camera"
+
+# Recorded lines: audio/voice/voices.json (exact line text -> clip, written by scripts/install_voice.py from
+# scripts/voice_cues.json) puts `voice` on every message with that text. A reworded line simply goes unvoiced.
+import json as _json
+# advkit.voice.attach: messages, dialogue prompts (show_dialogue.voice), random_message lines (voices), hints and their
+# nudges, end cards; then the combinations' own lines.
+voicekit.attach(scenario, VOICES, keys=(("text", "voice"), ("nudge", "nudge_voice"), ("reason", "voice")))
+for _c in scenario["combinations"]:
+    if _c.get("message") in VOICES and "voice" not in _c:
+        _c["voice"] = VOICES[_c["message"]]
+# who speaks each recorded line, from the voice it was recorded in (scripts/voice_cues.json): Gus narrating is unnamed
+with open(os.path.join(HERE, "voice_cues.json")) as _f:
+    voicekit.stamp_speakers(scenario, _json.load(_f), names={"gus": None, "preacher": "Preacher", "preacher_yard": "Preacher",
+                                                         "shoes": "Shoes", "dunleavy": "Dunleavy", "kroll": "Kroll",
+                                                         "ruiz": "Ruiz", "tank": "Tank", "co": "CO", "narrator": None})
+# One clip plays at a time (a new voice stops the last), so where one click says several voiced lines, they become one
+# `sequence` (SCENARIO_SCHEMA → sequence): advkit.voice.chain_all, a pass over the whole file once every line has its
+# voice. The first line runs in the first beat, and each later voiced line (with the sounds and unvoiced lines right
+# after it) in a beat that waits for the line before it to finish (`after_voice`), so a re-recorded take re-times
+# itself. Talk stays skippable (no lock_input; staged moments set it themselves, the owner, Dec 2026). in_view: leaving
+# the room drops the words still to come; everything that changes the game (flags, items, states, a branch's deeds)
+# runs in the first beat, so nothing is lost. A pause_before() line gets a real silence before it, with a sound in it (a
+# cough); a pose held for the talk (kneeling at the pipe) ends after the last line. A deed may not change what a later
+# line's branch reads: such a talk is written as two talks, one per branch, in its source.
+GAP = 0.5   # breath between one speaker and the next
+# One hero at a time: every pose names its sprite as the hiding one_hero_pose (one_hero_pose() and hero_pose() above); nothing may slip back
+assert not bare_poses(scenario, "gus_"), f"a pose shown after a bare start_hiding: {bare_poses(scenario, 'gus_')}"
+_OPENING = scenario["phases"][0]["on_enter"]
+scenario["phases"][0]["on_enter"] = []   # the opening is staged by hand below
+voicekit.chain_all(scenario, gap=GAP)
+assert not voicekit.unmarked(scenario), f"pause_before() on a line that isn't voiced: {voicekit.unmarked(scenario)}"
+# OPENING: he lies on the bunk staring at the light (the lying pose; start_hiding's object and at) through the first
+# two lines, gets up off it and walks to the middle as the third starts, and ten seconds after it a cough comes
+# through the wall, on its own. One sequence, each beat waiting for the line before it (no clip lengths in here).
+# (only if he's still lying there: a click to walk gets him up sooner, and then this does nothing)
+# getting up goes through the bunk poses (BED_UP), he stands a moment where he sat, then walks off
+# he turns to us at the end of the walk: the third line has started by then, and his talking frames face the camera
+GETUP = get_up([{"type": "traverse", "path": [[BED_SPOT["x"], BED_SPOT["y"]], [430, 662], [510, 660]], "seconds": 1.5,
+                 "sprite_set": "walk", "facing": "right", "then": [{"type": "set_character", "facing": "down"}]}])
+_cough = M(INTRO_COUGH)
+if INTRO_COUGH in VOICES: _cough["voice"] = VOICES[INTRO_COUGH]
+_lights, _danny, *_day = _OPENING
+assert _lights["text"] == INTRO_LIGHTS and _danny["text"] == INTRO_DANNY and _day[0]["text"] == INTRO_DAY
+# all three opening lines lock input, from the first moment of the wake (the picture fades up under the first line),
+# so an early click can't put a room description ahead of the opening (the panel's round 8)
+for _m in (_lights, _day[0]): _m["lock_input"] = True
+scenario["phases"][0]["on_enter"] = [SEQ(
+    BEAT_(LIE),
+    BEAT_(_lights, wait=WAKE_HOLD),                  # as the wake starts to fade the room up, after the music's beat alone
+    # (Danny's line is no longer here: it is said to Preacher, "What are you in for?", where his answer pays it off;
+    # the round 16 panel heard it twice in ten minutes)
+    BEAT_(GETUP, after_voice=True, wait=GAP),        # up off the bunk as the third line comes
+    BEAT_(_day, wait=0.4),
+    BEAT_(IF([INV("cell")], [_cough]), after_voice=True, wait=10))]
+scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson,"
+                                    " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate,"
+                                    " Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, the death cards by"
+                                    " Robert - Measured Thriller Narrator (Eleven v4, ElevenLabs paid plan).")
+
+# Every conditional hint has a vague first press (H's nudge=, at the hint itself): checked here, nothing patched
+for v in views:
+    for h in v["hints"]:
+        assert not h.get("when") or h.get("nudge"), f"{v['id']}: hint without a vague first press: {h['text'][:60]}"
+
+
+def _scores(node, out):
+    if isinstance(node, dict):
+        if node.get("type") == "add_score":
+            out[node["id"]] = node["points"]
+        for v in node.values():
+            _scores(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _scores(v, out)
+    return out
+_total = sum(_scores(scenario, {}).values())
+assert scenario["setting"]["max_score"] == _total, f"max_score {scenario['setting']['max_score']} != the points on offer, {_total}"
+# People answer what's held up to them in their own voice (object fallbacks: an item nobody wrote a line for)
+_KROLL = {"use_item": ["Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\""],
+          "hand": ["I keep my hands where Kroll can see them. It's the only thing he likes about me."]}
+_DUNLEAVY = {"use_item": ["Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""],
+             "hand": ["Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""]}
+_SHOES = {"use_item": ["Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\""]}
+_PREACHER = {"use_item": ["\"I've had thirty-one years to want things. That ain't one of them.\""]}
+_TANK = {"use_item": ["Tank chews, swallows, and lets it go by without comment."]}
+_RUIZ = {"use_item": ["Ruiz glances at what I'm holding and goes back to his notebook. \"That is not music, D-14.\""]}
+_CO = {"use_item": ["The CO taps his wand on his palm. \"Whatever that is, it goes back to your cell with you.\""]}
+PEOPLE_FALLBACKS = {
+    **{o: _KROLL for o in ("kroll_body", "kroll_face", "kroll_day_face", "shower_kroll")},
+    **{o: _DUNLEAVY for o in ("dunleavy_body", "dunleavy_face", "dunleavy_waiting", "dunleavy_waiting_body", "dunleavy_smoke", "shower_dunleavy")},
+    **{o: _SHOES for o in ("shoes_face", "shoes_body", "chow_shoes")},
+    "preacher_yard": _PREACHER,
+    # the pipe is Preacher's phone, but the bowl is a bowl: Gus's own line, whatever the water's doing
+    "toilet": {"use_item": ["Drop that down the bowl? This plumbing keeps everything. Including grudges."]},
+    **{o: _TANK for o in ("tank", "tank_stand", "tank_legs")},
+    **{o: _RUIZ for o in ("ruiz", "ruiz_legs")},
+    "chow_guard": _CO,
+    # Preacher's work and his wall
+    "chess_set": {"use_item": ["On Preacher's board? He'd call it cheating. He'd be right."]},
+    "left_wall": {"use_item": ["I tap the wall with it. Preacher taps back. Neither of us knows what it means."]},
+}
+for _o in objects:
+    if _o["id"] in PEOPLE_FALLBACKS and "fallbacks" not in _o:
+        _o["fallbacks"] = kit.fallback_pools(copy.deepcopy(PEOPLE_FALLBACKS[_o["id"]]), where=_o["id"])
+assert {o["id"] for o in objects} >= set(PEOPLE_FALLBACKS), set(PEOPLE_FALLBACKS) - {o["id"] for o in objects}
+
+# the hero speaks without a frame by design (the player is looking at him)
+scenario["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
+scenario["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed
+scenario["metadata"]["lint"]["hero_talk"] = "owner: no mouth movement, Gus faces camera (Dec 8 2026)"
+# stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
+# he cut behind the bowl (it is in the wall behind him, not under his feet)
+# lying, kneeling and sawing poses are shorter than the standing hero by design, each frame cropped to the figure
+scenario["metadata"]["lint"]["pose_fit"] = {
+    "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
+    "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
+    "gus_saw": "kneeling at the grille with the blade: shorter by design",
+    "gus_kneel_talk": "kneeling at the bowl: shorter by design",
+    "gus_kneel_bail": "kneeling at the bowl: shorter by design",
+}
+# Validator warnings known and accepted, by class and count, each with its reason (tools/lint/accept.mjs): `make.py
+# check --strict` fails on any other class, on a count that rose, and on an entry no warning matches any more
+scenario["metadata"]["lint"]["accept"] = {
+    "portraits": {"count": 1, "why": "owner ask: Tank's portrait"},
+    "item-coverage": {"count": 10, "why": "every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"},
+    "locale": {"count": 5, "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"},
+}
+# one spelling: American, the setting's (tools/lint/locale.mjs)
+scenario["metadata"]["lint"]["locale"] = "en-US"
+# phrases quoted on purpose: the two verses and the kite's words, read again where the player counts them
+# and four sentences said word for word in two voiced lines each: their words can't change without losing the take, so
+# they wait for the next voice batch (the owner's voice ask on the dashboard), then come off this list
+scenario["metadata"]["lint"]["repetition"] = {"allow": ["And God said, Let there be light", "Our soul is escaped as a bird", "when the watcher looks away",
+                                                        "A black square into the crawlspace", "across the hair from the drain", "It needs something to bind it",
+                                                        "Pipes ticking, the tier breathing, keys somewhere far off"]}
+# lines that say a thing reacts where nothing is drawn (tools/lint/reactions.mjs), right as they are
+scenario["metadata"]["lint"]["reactions"] = {
+    "treeline": "the butter foil 'winks at the sun' in Gus's own hand: the item glinting, not the pines reacting",
+    "yard_camera": "the same foil line; the camera's own whir plays camera_servo",
+    "shower_fan": "the fan hums all the time: its blades turn on screen and its hum is in the showers' room bed",
+}
+scenario["metadata"]["lint"]["stand_spot"] = {
+    "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
+    "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
+    "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should",
+}
+# the card's voiced lines, counted from the scenario itself (advkit.voice's lines, as `voice.py --report` reads them):
+# the distinct lines with a take, so the card can't go stale when lines are voiced or reworded (it said 579 from
+# voices.json, which counts takes, not lines in the game)
+_voiced = {_n.get(_t) for _t, _k, _n in voicekit._lines(scenario, []) if _n.get(_k)}
+# and the voiced places a line is said, as `voice.py --report`'s "lines voiced" counts them (the same words said at
+# two objects count twice there). The card gives both, so a reader who runs the report gets the same numbers. (The
+# report's per-room "unique" sum is neither: cell and cell_night share their objects, so it counts those twice.)
+_voiced_all = sum(1 for _t, _k, _n in voicekit._lines(scenario, []) if _n.get(_k))
+# ways to die = the distinct death cards (a lose card's title), points = setting.max_score: counted, never typed
+_deaths = set()
+def _find_deaths(node):
+    if isinstance(node, dict):
+        if node.get("type") == "game_over" and node.get("result") == "lose":
+            _deaths.add(node.get("title") or node.get("reason"))
+        for _v in node.values():
+            _find_deaths(_v)
+    elif isinstance(node, list):
+        for _v in node:
+            _find_deaths(_v)
+_find_deaths(scenario)
+# the headline is `voice.py --report`'s own game-wide count (coverage_total: each line once, though cell and
+# cell_night share objects), so a reader who runs the report lands on the card's numbers exactly
+_cov_voiced, _cov_total = voicekit.coverage_total(scenario)
+_all_lines = sum(1 for _t, _k, _n in voicekit._lines(scenario, []))
+_counted = {"VOICED": f"{_cov_voiced:,}", "VOICED_LABEL": f"of {_cov_total:,} different lines voiced ({_voiced_all:,} of {_all_lines:,} counting repeats)", "DEATHS": str(len(_deaths)), "MAX_SCORE": str(scenario["setting"]["max_score"])}
+for _st in scenario["metadata"]["made_stats"]:
+    _st["n"], _st["label"] = _counted.get(_st["n"], _st["n"]), _counted.get(_st["label"], _st["label"])

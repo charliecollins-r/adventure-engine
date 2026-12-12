@@ -3,7 +3,8 @@
 Everything in this scenario is made by these scripts from the raw material in `backgrounds/raw/`, `backgrounds/edits/`,
 `sprites/raw/` and `audio/source/` (the owner's Gemini pictures and the CC0 recordings, kept exactly as they arrived).
 Re-run them after any change; they always produce the same files. To find which function writes a given moment, see [`FEATURES.md`](../FEATURES.md). `scenario.json` is generated too: **edit
-`build_scenario.py`, never the JSON.**
+the generator (`build_scenario.py` runs the parts in `parts/`, one file per room plus the shared moments, items,
+art wiring, setting and sound), never the JSON.**
 
 ## One command
 
@@ -14,7 +15,7 @@ python3 scenarios/blackmarsh/scripts/make.py check --strict   # before committin
 ```
 
 `check --strict` writes nothing. It runs the validator (and fails on any warning not accepted by class and count in
-`metadata.lint.accept`, which `build_scenario.py` writes with each one's reason), rebuilds `scenario.json`, `puzzle-graph.md` and
+`metadata.lint.accept`, which `parts/sound.py` writes with each one's reason), rebuilds `scenario.json`, `puzzle-graph.md` and
 `walkthrough.md` into a temp dir, and compares them with the committed files. On drift it prints a short diff of each
 file and exits 1. The fix is to change the script and rebuild (`make.py scenario check`, or `make.py play` for the
 walkthrough), never to hand-edit the generated file. Without a play log the walkthrough is compared step by step
@@ -46,8 +47,8 @@ Playwright with Chromium.
 | (runbook) | `make.py runbook` | `scripts/runbooks/*.json` | `scripts/runbooks/<name>.md` through `tools/advkit/runbook.py` (finished steps drop out) |
 | audio | `make_audio.py` | `audio/source/`, `audio/songs/*.json` | room beds (the marsh ending's included), effects, music and the win jingle (`audio/win_jingle.mp3` from `audio/songs/win_jingle.json`) (no bunk creaks: the owner cut them, Dec 5 2026) (recipes in `tools/sfx.py`, music by `tools/chiptune.py`) |
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS within ±0.5 LU via `advkit.voice.level`, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
-| scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` (its talks become sequences that wait for each voice with `advkit.voice.chain_all`; every Gus pose names its sprite as the hiding pose with advkit's `pose(one_hero=True)`/`hero_pose()`, checked by `bare_poses()`) |
-| scenario | `passwords.py` (imported by `build_scenario.py`) | the `setting.dev_skip` milestones | `setting.passwords`: one code per proven milestone (TIN CUP, PIPE TALK, LIGHTS OUT, COLD SOAP, YARD BIRD) |
+| scenario | `build_scenario.py` (runs `parts/_kit.py`, `shared.py`, the five rooms, `items.py`, `art.py`, `setting.py`, `sound.py` in that order) | the frame sizes the art scripts print, `floors.json`, `audio/voice/voices.json` | `scenario.json` (its talks become sequences that wait for each voice with `advkit.voice.chain_all`; every Gus pose names its sprite as the hiding pose with advkit's `pose(one_hero=True)`/`hero_pose()`, checked by `bare_poses()`) |
+| scenario | `passwords.py` (imported by `parts/setting.py`) | the `setting.dev_skip` milestones | `setting.passwords`: one code per proven milestone (TIN CUP, PIPE TALK, LIGHTS OUT, COLD SOAP, YARD BIRD) |
 | check | `tools/validate-scenario.mjs` (plain, then `--showcase --no-media`), `tools/check-pixel-art.py`, `build_floors.py --check`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors: any error fails the step. The showcase bar (the Showcase Recipe checklist, item coverage, the voice and stand-spot lints) runs as `--showcase`; its pixel-art pass runs on its own as a warning, because `backgrounds/ending_marsh.webp` is still on its own coarser grid (an owner re-prompt). The warnings accepted today are listed by class and count, each with its reason, in `metadata.lint.accept` (written by `build_scenario.py`): Tank's portrait (owner) and five voiced lines that spell 'aluminium', 'jewellery' and 'maths' the British way (the owner's next voice batch). `check --strict` runs the validator with `--strict`: it fails on a warning of any other class, on a class whose count rose, and on a stale entry that matches no warning (remove it); a count that fell is a note to lower it. The floors still match their masks; `puzzle-graph.md` (the main chain as a Mermaid chart); the proof's status in one line (`softlock-search.mjs --cache-status`: each segment proven, with its date, or stale and what changed; no search). Under `--strict` a stale segment is a warning, not a failure (`make.py prove` re-proves only the stale ones) |
 | prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, every one exhaustive, 0 soft-locked (see `design.md` → Proof) |
 | pack | `tools/pack-scenario.mjs --compact-audio --voice-kbps 48 --budget 32.8 --fail-over-budget` (`VOICE_KBPS`, `PACK_BUDGET_MB` in `make.py`) | the scenario folder | `packages/blackmarsh.zip` (31.8 MB on Dec 10 2026: voices re-encoded mono 48 kbps, music 128 kbps, PNGs shrunk pixel-identically; the `dev_skip` shortcuts left out); fails over the budget, which is the measured size + 1 so the package can only shrink |
@@ -69,7 +70,7 @@ day, Dunleavy paid → the win), each from one shortcut to the state the next on
 win; each prints a row: states, soft-locked, exhaustive, shortest route. Shortcuts are route-neutral: drop day starts
 after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 11 2026, after the round 15 engine changes): every segment exhaustive, 0 soft-locked: the start → met Preacher 5.90 M states, → kite read 5.91 M, → plan sent 6.03 M (94-113 min each), → shower-day night 2.73 M, → drop day 219 k, → the win 84 k; 20.9 M states, about 3.4 hours with two at a time. The newest numbers are always in CLAUDE.md's Blackmarsh section (Proof) and `design.md` → Proof. `make.py prove` gives each segment a 6 GB heap and an 8 M cap, two at a time, and `--cache scripts/proof-cache.json` skips a segment whose logic (not its words, voices or art) is unchanged; the cap only catches a change that blows the search up. The search's exact reductions (folded first-time flags and first lines, inlined dialogues, retired variables) keep the day loop's free branches from multiplying.
 
-If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
+If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `parts/setting.py`
 (`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.
 
 ## The playthrough (what the review panel reads)
@@ -94,6 +95,7 @@ python3 scenarios/blackmarsh/scripts/playthrough/walkthrough.py /tmp/blackmarsh/
 
 ## Layout edits
 
-The visual editor's Floor tab can't save into this scenario (its JSON is generated): draw the floor in the editor, press
-**Copy JSON**, and put the points in the view's `walk_area` in `build_scenario.py`. (Save is refused for scenarios with a
-generator, because the next build would wipe the edit.)
+The visual editor's Floor tab can't save into this scenario (its JSON is generated): draw the floor in the editor, the floors come
+from the painted floor masks instead (`backgrounds/floor_masks/<view>.png` → `build_floors.py` → `floors.json`, read
+by `parts/sound.py`): change the mask and rebuild. (Save is refused for scenarios with a generator, because the next
+build would wipe the edit.)

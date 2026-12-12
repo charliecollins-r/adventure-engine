@@ -1,0 +1,157 @@
+"""The chow hall (step-down: three evening meals): Shoes at the counter, Tank, Ruiz, the CO and the metal detector.
+
+Part of Blackmarsh's generator (scripts/build_scenario.py runs the parts in order). Edit here, never scenario.json."""
+from .chase import *  # noqa: F401,F403  (everything the parts before this one define)
+
+# ── THE CHOW HALL (step-down: three evening meals) ──────────────────────
+KITCHEN_STEEL = ANY(HAS("steel_spoon"), HAS("pie_tin"))
+add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at the door.", 767, 145, 183, 250, [
+    I("look", M("A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.")),
+    # one warning, then the death
+    *same_as(I("hand", DLG("\"Done, Mulvaney?\"", [
+        CH("Done. Walk me back.", [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
+            [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
+            [DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.")])],
+            [M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), SF("tank_standing", "false"), ARRIVE("cell", AT_DOOR, **DOOR)])]),
+        CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
+    ])), "talk", "move"),
+    # the obvious tries on the CO at the arch (round 14 Veteran): his wand is for exactly these
+    I("use_item", M("Show the man with the wand the exact thing his wand is for? I keep my jumpsuit zipped and my face boring."), item="pie_tin"),
+    I("use_item", M("I keep the spoon flat against my wrist and walk the long way round the CO. Not today."), item="steel_spoon"),
+    I("use_item", M("Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one."), item="stamp_book"),
+], color=NAV, label="Detector (back)"))
+
+add(obj("serving_line", "Serving Line", "The steam table, and Shoes behind it.", 331, 298, 412, 204, [
+    I("look", M("The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.")),
+    I("hand", M("I take a tray. Chili mac. It's mostly mac. The chili is a rumor.", sfx="tray_clank")),
+    I("talk", RANDOM(
+        "\"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+        "\"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
+        "\"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\"")),
+    I("use_item", [M(SHOES_MAGIC, sfx="radio_sax", speaker="Shoes"),
+                   M(SHOES_STAMPS, speaker="Shoes"),
+                   REM("fixed_radio"), ADD("stamp_book"), SF("radio_returned"), SCORE("radio_fixed", 2), SCORE("stamps", 1)], item="fixed_radio"),
+    I("use_item", M("Shoes sees the shape under my jumpsuit and gets very interested in his steam tray. \"Didn't see that, D-14. Don't make me see it twice.\""), item="pie_tin"),
+    I("use_item", M("\"Put that back where it lives,\" Shoes says out of the side of his mouth, still scooping. \"They wand you, then they wand me.\""), item="steel_spoon"),
+    I("use_item", M("Shoes winces at his dead radio. \"Don't show me the body, D-14. Bring it back breathing.\""), item="broken_radio"),
+    I("use_item", M("Shoes turns the dial. Nothing. \"Nice and shiny, and still dead. One of them battery tabs is gone, man.\""), item="cleaned_radio"),
+]))
+
+add(obj("kitchen_door", "Kitchen Door", "A swinging door with a porthole.", 75, 169, 126, 300, [
+    I("look", M("The kitchen door, with a porthole window greasy enough to fry on. Through it: steam, knives on chains, and a cook singing opera.")),
+    I("hand", M("A CO by the wall clears his throat. I let go of the door like it's hot. It is, a bit.")),
+    I("move", M("Inmates on step-down don't go in the kitchen. That's the deal, and the CO's face says it twice.")),
+    I("talk", M("Through the porthole, the cook hits a high note. I applaud. He bows.")),
+]))
+
+add(obj("dish_cart", "Dish Cart", "A cart of stacked aluminum pie tins.", 209, 300, 122, 197, [
+    I("look", M("A cart of aluminium pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.")),
+    I("hand", [M("I slide a pie tin under my shirt. Cold, shiny, and very, very metal. The detector by the door is going to love this."),
+               M("Shiny's good. Shiny that can't get past a detector is just a pie tin."), ADD("pie_tin")], [NHAS("pie_tin")]),
+    I("hand", M("One's plenty. One might already be one too many.")),
+    I("talk", M("\"Lemon meringue, Thursdays?\" The cart doesn't answer. Carts never do.")),
+    I("use_item", [M("I slide the tin back onto the stack. The CO's still watching the clock. I think."), REM("pie_tin")], item="pie_tin"),
+]))
+
+add(obj("left_table", "Steel Table", "A steel table bolted to the floor.", 0, 511, 328, 201, [
+    I("look", M("A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery."), [NHAS("steel_spoon"), NF("spoon_gone")]),
+    I("look", M("A steel table, bolted down. Tank's table. Everything on it is Tank's, including, if he decides so, me.")),
+    I("hand", [M("I palm the spoon. Real steel. Preacher did his mortar with one of these. Getting it past that detector is another story."),
+               M("And the mortar's done anyway. What that grille wants is a hacksaw, not a spoon."),
+               ADD("steel_spoon"), SF("spoon_gone"), HIDE("spoon_on_table")], [NF("spoon_gone")]),
+    I("hand", M("I wipe the table. Old habits.")),
+    I("talk", M("I say grace. Tank stares. I add a line about Tank.")),
+    I("use_item", [M("I set the spoon back on the table, casual, like I was admiring the craftsmanship."), REM("steel_spoon"), SF("spoon_gone", "false"), SHOW("spoon_on_table")], item="steel_spoon"),
+]))
+
+add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 113, [
+    I("look", M("Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.")),
+    I("hand", M("I am not touching Tank. Nobody touches Tank.", sfx="tray_clank")),
+    I("use_item", M("Tank looks at it, looks at me, goes back to his cornbread.", sfx="tray_clank"), item="fixed_radio"),   # his spoon comes down on the tray: a warning
+    I("use_item", M("I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating."), item="pie_tin"),
+    I("use_item", M("Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear."), item="spork"),
+    I("use_item", M("Tank already has a spoon. By the size of him he's had several of everybody's."), item="steel_spoon"),
+    I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
+    I("talk", DLG("\"That your cornbread?\"", [
+        # a new meal each visit, so the kindness can be repeated and nothing remembers it (no bit in the proof)
+        CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
+                                             M("\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank")]),
+        # the near miss: Tank gets up (tank_stand, below) and stays on his feet, glaring, until Gus leaves the hall
+        CH("\"Get your own.\"", [SF("tank_standing"), M("\"...Kidding. Obviously.\"", speaker="Gus"),
+                                  M("\"Next time, new man.\"", speaker="Tank"),   # his answer waits for both of Gus's lines
+                                  SF("tank_warned")], [NF("tank_warned")]),
+        CH("\"Get your own.\"", [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")], [F("tank_warned")]),
+        CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
+    ])),
+], color=PERSON, sprite=sp("chow_tank", 81, 42, 13, 1.5), visible_when=[NF("tank_standing")]))
+# Tank on his feet after the near miss (build_props.py people_v2: the owner's second people sheet), in his seat's place:
+# the same table edge under him, the same answers while he stands; he sits again by the next meal
+add(obj("tank_stand", "Tank", "A very large man, standing.", 130, 510.7, 150, 216, copy.deepcopy(the("tank")["interactions"]),
+        color=PERSON, sprite=sp("chow_tank_stand", 75, 81), visible_when=[F("tank_standing")]))
+
+def ruiz_takes_radio():
+    return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
+            M("\"Dunleavy's marker. Paid in full. Tell him who paid it.\"", sfx="paper_tear", speaker="Ruiz"),
+            REM("fixed_radio"), ADD("ruiz_marker"), SF("marker_given")]
+
+def ruiz_radio_confirm():
+    """Giving Ruiz the radio costs Shoes his (and the stamps' points): asked first, by talk or by hand."""
+    return DLG("Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?", [
+        CH("Give Ruiz the radio.", ruiz_takes_radio()),
+        CH("Not yet. Shoes first, maybe.", [M("I keep the radio in my pocket. Ruiz doesn't even look up.")])])
+
+def ruiz_choices():
+    return [
+        CH("\"Any of the guards on your books?\"", [M("\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"", speaker="Ruiz"), SF("knows_debt"), SCORE("debt", 2)], [NF("knows_debt")]),
+        CH("\"What would it take to clear Dunleavy's marker?\"", [M("\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"", speaker="Ruiz"),
+                                                                 M("\"What Dunleavy does then is between him and his conscience. And you.\"", speaker="Ruiz")], [F("knows_debt"), NF("marker_given")]),
+        # the trade costs Shoes his radio (and the stamps' three points): Gus says so before it's done, so it's a choice
+        CH("\"Here. It plays.\"", [ruiz_radio_confirm()], [HAS("fixed_radio"), NF("marker_given")]),
+        CH("\"Heard anything about birds over the yard?\"", [M("\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"", speaker="Ruiz")]),
+        CH("\"Never mind.\"", [M("\"Mm.\"", speaker="Ruiz")]),
+    ]
+
+# in front of his table, side-on to him, clear of the CO at the detector (the floor nearest Ruiz put Gus over him)
+AT_RUIZ = (640, 660, "right")   # his figure spans x 583-697, left of the CO (705-823)
+add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
+    I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
+    I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),
+    I("talk", DLG("\"Our business is done, D-14. Enjoy your evening.\"", ruiz_choices()[3:]), [F("marker_given")]),
+    I("talk", DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())),
+    I("use_item", ruiz_radio_confirm(), [NF("marker_given")], item="fixed_radio"),
+    I("use_item", M("\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"", speaker="Ruiz"), item="stamp_book"),
+], color=PERSON, sprite=sp("chow_ruiz", 64, 58), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
+# Their shins and sandals under the tables (build_props.py seated_legs), so they read as sitting, not as busts on the
+# table top (owner, Dec 5 2026); shown with the man (visible_with), answering like him
+for _who, _x, _y in (("tank", 131, 640), ("ruiz", 891, 634.7)):
+    add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, 74, 67,
+            copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", 37, 25, pass_through=True),
+            visible_with=_who, **({"walk_to": AT_RUIZ} if _who == "ruiz" else {})))
+
+add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 97, [
+    I("look", M("A wall clock in a cage. Twenty minutes per meal. The minute hand moves like it's on step-down too.")),
+    I("hand", M("Caged. Like the rest of us. At least it's going somewhere.")),
+    I("talk", M("\"Slow down.\" It doesn't. Typical.")),
+]))
+
+V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
+    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "ruiz", "tank_legs", "ruiz_legs",
+     "chow_clock", "metal_detector"],
+    hints=[
+    H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),
+    H("Ruiz holds Dunleavy's debt. Ask him what would clear it.", [NF("marker_given"), NF("bribed"), F("knows_debt")], "Debts have owners. Somebody in this room keeps a book."),
+    H("Ruiz wants music. Shoes's radio plays, once it's fixed.", [HAS("fixed_radio"), NF("marker_given")], nudge="Ruiz's cell is too quiet. You have something that isn't."),
+    H("Anything metal sets off the detector at the door. Put it back where you found it before you leave.", [KITCHEN_STEEL], nudge="That detector at the door doesn't like kitchen steel."),
+])
+
+if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click; Gus (hiding since the pipe) is the gus_king
+    # sprite, wading where the first painting had him, arms down until the king goes up (build_marsh.py prints the fields)
+    add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", 721, 577, 102, 240, [], color=PERSON,
+            sprite=sp("gus_king", 51, 90, 4, 2.5, loop=False, pass_through=True, frame_when=[{"when": [NF("king_up")], "frame": 0}])))
+    add(obj("marsh_drone", "Drone", "The drone.", 614, 160, 84, 35, [], color=PERSON,
+            sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
+    V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",
+                  "character": {"x": 718, "y": 640, "facing": "up", "sprite_set": "idle"}, "objects": ["gus_king", "marsh_drone"], "hints": [],
+                  "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24},
+                  "sprite_filter": "brightness(0.72) saturate(0.8) sepia(0.25)"}   # first light: the sprites as dim and warm as the dawn
+views = [V[v] for v in ("cell", "cell_night", "yard", "showers", "chase_dark", "chow_hall", "chase") + (("marsh",) if MARSH else ())]

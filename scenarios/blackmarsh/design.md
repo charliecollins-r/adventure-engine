@@ -6,7 +6,7 @@ whole design; nothing here lives only somewhere else.
 
 | In this package | What it is |
 | --- | --- |
-| `scenario.json` | The game. Generated: edit `scripts/build_scenario.py`, never the JSON |
+| `scenario.json` | The game. Generated: edit `scripts/parts/` (run by `scripts/build_scenario.py`), never the JSON |
 | `walkthrough.md` | The whole escape, step by step and day by day (spoilers), generated from the playthrough route |
 | `puzzle-graph.md` | The main puzzle chain as a Mermaid chart: what each step needs, does and gives |
 | `FEATURES.md` | A learner's map: each thing you see or hear, its id in `scenario.json`, its schema section and the generator function that writes it |
@@ -138,7 +138,7 @@ Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini p
 averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
-Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `build_scenario.py`, 100-220 units, no
+Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
 from across the room walks Gus up to it first. Only the two windows zoom (the slit window and the door's wired glass:
 a close-up on every Look, Shoes at the glass in the morning excepted). Long looks (the door, the slit window, the

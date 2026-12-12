@@ -1,0 +1,171 @@
+"""The yard: Dunleavy at the gate, the camera on its pole, the mirror flash, the drone drop and fishing the sock off the roof.
+
+Part of Blackmarsh's generator (scripts/build_scenario.py runs the parts in order). Edit here, never scenario.json."""
+from .cell import *  # noqa: F401,F403  (everything the parts before this one define)
+
+# ── THE YARD ─────────────────────────────────────────────────────────────
+add(obj("yard_gate", "Cage Gate", "The cage's gate, and Dunleavy outside it.", 35, 155, 132, 515, [
+    I("look", M("The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point."), [F("bribed")]),
+    I("look", M("The gate, and Dunleavy beyond it, smoking, with one eye on me the way you'd watch a dog you've been told bites.")),
+    # every guarded way out works the same: knock (Hand), ask the guard (Talk) or walk up (Move), and the guard asks
+    *same_as(I("hand", DLG("\"Done, Mulvaney?\"", [
+        CH("Done. Take me back in.", [IF([F("sock_got")], [M("At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.", sfx="door_slam")],
+                                         [M("Dunleavy pats me down and walks me back to the Hole.", sfx="door_slam")]),
+                                      *TO_EVENING, ARRIVE("cell", AT_DOOR, **DOOR)]),
+        CH("Not yet.", [M("\"Clock's running.\"", speaker="Dunleavy")]),
+    ])), "talk", "move"),
+    *[I("use_item", M("Not out here, with the camera on us. Mornings, through the slot."), item=x) for x in ("stamp_book", "ruiz_marker")],
+    *copy.deepcopy(SAW_THE_CAGE),
+], color=NAV, label="Gate (back)"))
+
+# the near misses with the signal (the panel's round 11): what else is shiny, or bright, in his pockets out here
+FOIL_IN_THE_SUN = "A crumpled square of butter foil. It winks at the sun and the sun ignores it. I need something flat and polished."
+add(obj("yard_camera", "Camera", "A security camera on a pole.", 555, 117, 69, 342, [
+    I("look", M("Right now it's pointed straight at me. Whatever I do next, I don't do it now."), [WATCHING]),
+    I("look", [M("A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing something interesting."), SF("camera_seen")], [NF("camera_seen")]),
+    I("look", M("Toward me, hold, away to the wall. All day.")),
+    I("hand", M("It's outside the cage and up a pole. Which is the whole idea.")),
+    I("talk", M("\"Morning, camera.\" It whirs. That's either hello or a report.", sfx="camera_servo")),
+    I("use_item", M("Flash the camera? That's how you lose a yard. The pines are where the mirror talks."), item="steel_mirror"),
+    I("use_item", M(FOIL_IN_THE_SUN), item="butter_foil"),
+], color="rgba(220,90,90,0.40)"))
+
+add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 586, 126, [
+    I("use_item", M(FOIL_IN_THE_SUN), item="butter_foil"),
+    I("use_item", M("A penlight against the sun? Birdie answers daylight. I need a mirror."), item="penlight"),
+    I("look", M("Past the wall and the razor wire: a dark line of pines and the flat marsh. Somewhere in there, if Preacher's right, Birdie is waiting."), [F("order_sent")]),
+    I("look", M("Past the wall and the razor wire: a dark line of pines and the flat marsh. Freedom, a quarter mile off, with a wall in the way.")),
+    I("hand", M("It's a quarter mile away and there's a wall in between. I can wave.")),
+    I("talk", M("I whistle. A heron takes off. That's not who I meant.")),
+    I("use_item", M("Not with Dunleavy watching me like a dog he's been told bites. He's got to be looking somewhere else."), [NF("bribed")], item="steel_mirror"),
+    I("use_item", M("Flash at who? Out past the wire, they don't know to look. Not yet. I need to get word out first."), [NF("order_sent")], item="steel_mirror"),
+    I("use_item", M("Preacher's answer is still a strip of numbers in my pocket. Read it first, then start flashing things at trees."), [NF("reply_read")], item="steel_mirror"),
+    I("use_item", M("Birdie's done his part. No sense lighting up the yard twice."), [F("sock_got")], item="steel_mirror"),
+    I("use_item", M("I've signaled. Now the sock's up there on the roof, waiting."), [F("drone_dropped")], item="steel_mirror"),
+    I("use_item", M("Something flashed back from the pines. Now I wait."), [F("signal_sent"), NF("drone_dropped")], item="steel_mirror"),
+    # one warning, then the death: never flash with the camera watching
+    I("use_item", [M("I raise the mirror, and the camera's lens swings round onto me. I drop my hand and scratch my ear like a man with nothing to hide. Wait for it to look at the wall."), SF("cam_warned"),
+                    zoom_on((606, 175), 1.6, 0.8), DELAY(2.5, [zoom_on((480, 360), 1, 1.2)])],
+      [WATCHING, NF("cam_warned")], item="steel_mirror"),
+    I("use_item", DIE("Lights, Camera, Lockdown", "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."), [WATCHING], item="steel_mirror"),
+    # the signal: the drone flies in from the trees, drops the sock on the roof and leaves
+    I("use_item", one_hero_pose("gus_mirror", 3) + [
+        M("The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back."),
+        zoom_on((520, 245), 1.7, 1.4),
+        SF("signal_sent"), SCORE("signal", 3),
+        DELAY(2, [M("A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.", sfx="drone_buzz"),
+                  SHOW("drone_flyin"), SF("drone_dropped"), zoom_on((480, 160), 1.45, 1.2)]),
+        DELAY(6.2, [HIDE("drone_flyin"), SHOW("sock_on_roof")]),
+        DELAY(7.4, [zoom_on((480, 360), 1, 1.4)])], item="steel_mirror"),
+], walk_to=AT_PINES))
+
+def hook_the_sock():
+    """The line runs from his raised hand up to the sock's knot while he works it (the thread baked into gus_hook.png
+    stops short of the roof; the panel's round 16), and the sock goes when the pose ends, as it drops into his hands."""
+    return [SHOW("hook_thread")] + one_hero_pose("gus_hook", 3, after=[HIDE("hook_thread"), HIDE("sock_on_roof")]) + [
+        M("I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg."),
+        ADD("hacksaw_blade"), ADD("penlight"), ADD("tunnel_map"), SF("sock_got"), SCORE("sock", 3)]
+
+# the fishing line from his hand to the knot: gus_hook.png's thread tip is game px (42, 2) of a 60 x 138 frame drawn
+# at scale 2 from (465, 600), so screen (489, 237); the knot sits at the sock's top. One game pixel wide, the thread's
+# own dark, no sag (it is pulled taut). Its second frame's hand is lower on the same line.
+_THREAD = obj("hook_thread", "Fishing Line", "My line, up through the mesh.", 486, 60, 6, 180, [], visible=False, color=PERSON)
+_THREAD["line"] = {"from": [489, 237], "to": [488, 66], "sag": 0, "width": 2, "color": [40, 34, 40], "outline": None}
+add(_THREAD)
+
+add(obj("cage_roof", "Mesh Roof", "Chain-link across the top of the cage.", 0, 0, 960, 85, [
+    I("look", M("Chain-link across the top of the cage, so nobody climbs out. Or so nothing drops in. Thanks, architects."), [NF("drone_dropped")]),
+    I("look", M("Chain-link and pigeons. Birdie's delivery is down my jumpsuit leg."), [F("sock_got")]),
+    I("look", M("A gray sock lies on the mesh, knotted at the top and bulging. Just out of reach.")),
+    I("hand", M("I jump. I miss. I'm forty.")),
+    I("talk", M("\"Down here.\" The roof does not oblige.")),
+    I("use_item", hook_the_sock(), [F("drone_dropped"), NF("sock_got")], item="hook_line"),
+    I("use_item", M("The line goes up through the mesh fine, but it just slides off the sock. It needs a hook."), [F("drone_dropped"), NF("sock_got")], item="fishing_line"),
+    I("use_item", M("I can't reach it with a spork. If I tied it to a line, though..."), [F("drone_dropped"), NF("sock_got")], item="bent_spork"),
+    *[I("use_item", M("Nothing up there but sky and pigeons."), item=x) for x in ("hook_line", "fishing_line")],
+    I("use_item", M("I angle it up through the mesh. Sky, pigeon, sky. It's the trees that need talking to."), item="steel_mirror"),
+    *copy.deepcopy(SAW_THE_CAGE),
+], color="rgba(200,200,200,0.25)", walk_to=UNDER_ROOF))
+
+add(obj("sock_on_roof", "Sock", "A knotted gray sock on the mesh roof.", 465, 77.3, 55, 70, [
+    I("look", M("A gray tube sock, knotted and bulging, lying on the mesh. Birdie's delivery.")),
+    I("hand", M("I jump. I miss. Forty-year-old knees file a complaint.")),
+    I("talk", M("\"Come to Papa.\" It does not.")),
+    I("use_item", hook_the_sock(), [NF("sock_got")], item="hook_line"),
+    I("use_item", M("The line goes up through the mesh fine, but it just slides off the sock. It needs a hook."), item="fishing_line"),
+    I("use_item", M("I can't reach it with a spork. If I tied it to a line, though..."), item="bent_spork"),
+], visible=False, color=ITEMC, walk_to=UNDER_ROOF, sprite=sp("sock_on_roof", 29, 27)))
+
+# far over the treeline, right to left, dipping behind the pines (bottom centre, 960x720); the marsh ending's drone sheet
+DRONE_GLIMPSE = [(560, 196), (330, 206), (240, 226)]
+add(obj("yard_drone", "Drone", "Something small and black, far over the pines.", 790, 200, 84, 35, [], visible=False, color=PERSON,
+        sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
+
+def yard_preacher_dlg(prompt):
+    return DLG(prompt, speaker="Preacher", choices=[
+        CH("Tell me about the camera.", [M("\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\"")]),
+        CH("Where's Birdie?", [M("\"In there. Patient boy. Gets it from his uncle.\"")], [F("order_sent")]),
+        CH("How do I get Dunleavy to look away?", [M("\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\"")], [F("kite_read"), NF("bribed")]),
+        CH("Nice day.", [M("\"Every day's a nice day you're still breathing, son.\"", speaker="Preacher")]),
+    ])
+add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 881, 586.7, 150, 400, [
+    I("look", M("Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."), [F("met_preacher")]),
+    I("look", M("An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.")),
+    I("hand", M("I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.", sfx="fence_rattle")),
+    I("talk", M("\"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\"", speaker="Preacher"), [NF("met_preacher")]),
+    I("talk", [SF("yard_met"), yard_preacher_dlg("\"So that's the face that goes with the voice.\"")], [NF("yard_met")]),
+    I("talk", yard_preacher_dlg("\"Son.\"")),
+    I("use_item", M("\"Not at me, son. At the trees. And not while that thing's looking.\"", speaker="Preacher"), item="steel_mirror"),
+    I("use_item", M("\"That's my own hand. You've got the Good Book. Count.\"", speaker="Preacher"), [F("met_preacher")], item="kite"),
+    I("use_item", M("\"Where does any book start, Mulvaney? Count from there.\"", speaker="Preacher"), [F("met_preacher")], item="reply_kite"),
+    I("use_item", M("\"Not yet. Hold it up when you're out.\"", speaker="Preacher"), [F("met_preacher")], item="white_king"),
+    I("use_item", M("\"Pretty. That's Shoes's, ain't it?\"", speaker="Preacher"), [F("met_preacher")], item="fixed_radio"),
+    # the drop's contents: he ordered them, so he answers them (round 17)
+    *[I("use_item", M("\"Not in front of that camera. Down your leg, and keep it there.\"", speaker="Preacher"), item=x) for x in ("hacksaw_blade", "penlight", "wrapped_blade")],
+    I("use_item", M("\"Birdie drew that from the county records. Left. Always left.\"", speaker="Preacher"), item="tunnel_map"),
+    I("use_item", M("\"Those are for a scared man. I'm past scared.\"", speaker="Preacher"), item="stamp_book"),
+], color=PERSON, sprite=sp("preacher", 41, 108, 13, 1.5)))
+
+add(obj("yard_drain", "Drain Grate", "A small iron drain in the cage floor.", 440, 606, 87, 52, [
+    I("look", M("A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone.")),
+    I("hand", M("Welded shut. And full of cigarette butts.")),
+    I("talk", M("\"Anybody down there?\" A rat's echo says no.")),
+]))
+
+add(obj("dandelion", "Dandelion", "A dandelion in a crack.", 255, 480, 62, 85, [
+    I("look", M("A dandelion, growing out of a crack in the concrete. Doing time like the rest of us, and blooming anyway.")),
+    I("hand", M("I leave it be. It's the only other thing up here that grew where it wasn't supposed to.")),
+    I("talk", M("\"Keep going, kid.\"", speaker="Gus")),
+], color="rgba(240,220,60,0.45)"))
+
+add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, [
+    I("look", M("A basketball, flat as a pancake. There's no hoop. There's never been a hoop. Somebody's idea of a joke, or of rehabilitation.")),
+    I("hand", M("I dribble it. It goes \"fwump\" and stays on the floor.")),
+    I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
+], color="rgba(220,120,60,0.40)"))
+
+V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
+    ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",
+     "dandelion", "basketball", "sock_on_roof", "hook_thread", "gus_mirror", "gus_hook", "drone_flyin", "yard_drone"],
+    on_enter=[IF([F("bribed"), F("order_sent"), NF("sock_got")], [SOUND("padlock_snap"), DELAY(0.6, [SOUND("lighter")]), DELAY(1.6, [M("\"Twenty minutes. I smoke slow.\"", speaker="Dunleavy")])],
+                 [M("Dunleavy locks the gate behind me and leans on the fence outside, watching.")]),
+              # the first visit, about 20 s in: Birdie's drone crosses far over the treeline (foreshadowing the drop)
+              # (a plain delay, not a chained one: it only ever shows and moves the drone, and only if he's still out here;
+              # the flag is read nowhere else, so the proof folds it: a first-time line)
+              IF([NF("drone_glimpsed")], [SF("drone_glimpsed"), DELAY(20, [IF([INV("yard")], [
+                  SHOW("yard_drone"), MOVE_OBJ("yard_drone", DRONE_GLIMPSE, 6.5, facing="left", hide_at_end=True, fade_out=0.8),
+                  M("A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.", sfx="drone_buzz"),
+                  M("\"Hear that? Patient boy.\"", speaker="Preacher")])])])],
+    hints=[
+    H("Fresh air. Preacher's in the next cage; talk to him. And watch that camera."),
+    H("No one outside knows to look for you yet. Get word to Preacher first.", [NF("order_sent")], nudge="Your signal has no one to see it yet."),
+    H("Dunleavy has to look away. In the showers you'll learn what he needs.", [F("order_sent"), NF("bribed"), NF("knows_debt")], "Dunleavy's money trouble is no secret in the showers. The tiles carry every word."),
+    H("Dunleavy owes three hundred. On a yard-day morning he comes to your door window himself: pay him with Shoes's stamps, or Ruiz's marker.", [F("order_sent"), NF("bribed"), F("knows_debt")], nudge="You know his price. Mornings, he's at your door."),
+    H("You need a mirror for the signal. There's a loose one in the showers.", [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped"), NF("mirror_taken")], nudge="The pines are waiting for a flash. You need something shiny."),
+    H("Your mirror's behind the toilet in your cell. Bring it next yard day.", [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped"), F("mirror_stashed")], nudge="Your signal lamp is back in the cell, hidden."),
+    H("Preacher's reply is still in numbers. Read it at the Bible first.", [F("order_sent"), NF("reply_read")], nudge="That strip of numbers is still unread."),
+    H("Watch the camera. When it turns to the wall (listen for its motor), use the mirror on the treeline.", [F("bribed"), HAS("steel_mirror"), NF("drone_dropped")],
+      "A man with a mirror only flashes while somebody's looking the other way. Including machines."),
+    H("The sock's on the roof. Tie the bent spork to the fishing line for a hook, then use it on the sock.", [F("drone_dropped"), NF("sock_got")],
+      "It's out of reach. Your line goes under doors; could it go up through mesh, with something to grab?"),
+])

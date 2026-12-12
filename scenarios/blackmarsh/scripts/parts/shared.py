@@ -1,0 +1,296 @@
+"""Moments several rooms share: the morning wake, the bunk (in and out of it, pose by pose), lights out, Gus at the door
+window, the bribe, Kroll's torch, the walk-outs, and view() (every room's view is made with it).
+
+Part of Blackmarsh's generator (scripts/build_scenario.py runs the parts in order). Edit here, never scenario.json."""
+from ._kit import *  # noqa: F401,F403  (everything the parts before this one define)
+
+# ═════════════════════════════════════════════════════════════════════════
+# 1. SHARED MOMENTS
+# ═════════════════════════════════════════════════════════════════════════
+# ── the day loop: morning (yard or showers), evening (chow, once step-down is approved), night ──
+SHAKEDOWN_DEATH = DIE("Shakedown", "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.")
+def _morning_lines(shakedown):
+    """The morning's lines, one flat talk. `shakedown`: the morning after the mirror goes missing from the showers,
+    Kroll tosses the cell (warned at lights out); its score and flag go first, with the step-down approval (a deed
+    in a later line once waited for the lines before it, and a player out of the door by then went to the chow
+    hall's door unapproved)."""
+    return [
+        SF("slip_day", "old"), IF([F("chow_privilege", "pending")], [SF("chow_privilege", "true"), SF("slip_day", "new")]),
+        *([SF("shakedown_done"), SCORE("shakedown", 1)] if shakedown else []),
+        # at most three boxes a morning (the panel's round 8): the count only on a morning with no other news, and on
+        # the shakedown morning Kroll's tossing is the news (the status line says what day it is)
+        *([] if shakedown else [IF([F("slip_day", "old")], [M("Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.")])]),
+        *([] if shakedown else [IF([F("sched", "showers")],
+           [SEQ(kit.BEAT(M("\"Showers today, D-Block. That's not a question.\"", speaker="Kroll")), kit.BEAT(M("He'll come for me when I knock."), after_voice=True, wait=0.5))],
+           [IF(PAY_DUE[2:], DUNLEAVY_ARRIVES, [M("Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.")])])]),
+        IF([F("slip_day", "new")], [M("A slip comes in with breakfast, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOR REQUIRED. Approved in one night. Nobody reads the rule book.")]),
+        *([M("Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."),
+           M("\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\""), M("He never looks behind the bowl. Never has.")]
+          if shakedown else []),
+    ]
+_MORNING_LINES = [IF([F("mirror_taken"), NF("shakedown_done")], _morning_lines(True), _morning_lines(False))]
+# Lying in the bunk: the lying pose in his place, hidden from the count, standing beside the bunk so a click to walk
+# gets him up from there (start_hiding's object and at: the pose goes away by itself when he gets up)
+INTRO_LIGHTS = "They say after a week you stop hearing the lights hum. I've been in here three hours."
+INTRO_DANNY = "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose."
+INTRO_DAY = "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot."
+INTRO_COUGH = "Somebody on the other side of my left wall is coughing, slow and patient."
+FACE_US = {"type": "set_character", "facing": "down"}   # turn to the camera where he stands
+# ── The bunk: getting in and out of it, one declared sequence (the owner: "not enough frames") ──
+# He sits on the bunk's edge with his feet here, and stands up here: the bunk's walk_to, every bunk pose's `at` (so a
+# click to walk gets him up from where he sat), facing us, his back to the bunk.
+BED_SPOT = {"x": 350, "y": 660, "facing": "down"}
+# The in-between poses are the owner's Gemini edits, cut out by build_bed_poses.py, which lists them in
+# sprites/bed_poses.json (a pose not listed is skipped). The set is closed (Dec 7 2026, the owner: "no more images
+# from me"): the sit-up with his legs still on the bunk was dropped, elbow → legs over the edge is one step.
+BED_POSES = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
+# (pose, seconds it is held, sound as it starts). Getting up, in order; lying down plays the same poses backwards
+# with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end). Silent by the
+# owner's call (Dec 5 2026: the stand-in creaks "didn't sound right"); only the room's bed plays under it.
+BED_UP = [("gus_bunk_elbow", 0.5, None),           # up on one elbow
+          ("gus_bunk_swing", 0.45, None),          # legs swing off the edge
+          ("gus_sit_edge", 1.4, None),             # sits on the edge a moment: tired, in a cell, nowhere to be
+          ("gus_bunk_push", 0.4, None),            # leans forward and pushes up off the mattress
+          ("gus_bunk_lift", 0.25, None),           # weight onto his feet, hips lifting
+          ("gus_bunk_rise", 0.3, None)]            # nearly up
+BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_lift", 0.25, None), ("gus_bunk_push", 0.35, None),
+            ("gus_sit_edge", 1.2, None),            # the weight going down onto a two-inch mattress on steel
+            ("gus_bunk_swing", 0.4, None), ("gus_bunk_elbow", 0.45, None)]
+STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)
+def _bed_steps(steps):
+    """The declared steps whose pose exists (gus_sit_edge always does; the others are listed in bed_poses.json)."""
+    return [(pose_id, secs, sound) for pose_id, secs, sound in steps if pose_id == "gus_sit_edge" or pose_id in BED_POSES]
+def bunk_moves(steps, pose_id=None, then=()):
+    """Through the bunk poses `steps` in his place, then `pose_id` (None: none, he stands), then `then`, only while he
+    is still in them (a click to walk gets him up and drops the rest): advkit's lie_down, a start_hiding with
+    `steps` and `then` (SCENARIO_SCHEMA → Getting into and out of a hiding pose), standing at BED_SPOT."""
+    return kit.lie_down(pose_id, _bed_steps(steps), then=then, at=BED_SPOT)
+# A click to walk while he lies there (or sits, mid-way up or down) gets him up first: each bunk pose declares the rest
+# of BED_UP from where it is as its exit_steps (SCENARIO_SCHEMA → Getting out of a hiding pose), the engine shows them
+# and then he walks to the click. Quicker than the scripted get-up (he was asked to go somewhere): at most
+# EXIT_STEP_MAX seconds a pose. New poses in sprites/bed_poses.json drop in by themselves.
+EXIT_STEP_MAX = 0.4
+def _exit_steps(after=None):
+    order = [pose_id for pose_id, _, _ in BED_UP]
+    rest = BED_UP[order.index(after) + 1:] if after in order else BED_UP
+    return [{"object": pose_id, "seconds": min(secs, EXIT_STEP_MAX), **({"sound": sound} if sound else {})}
+            for pose_id, secs, sound in _bed_steps(rest)]
+BED_EXIT = {"gus_lie_back": _exit_steps(), **{pose_id: _exit_steps(pose_id) for pose_id, _, _ in _bed_steps(BED_UP)}}
+BED_EXIT = {k: v for k, v in BED_EXIT.items() if v}
+LIE = {"type": "start_hiding", "object": "gus_lie_back", "at": BED_SPOT}
+def lie_in_bunk(then=()):
+    """Down onto the bunk through BED_DOWN, lying there (LIE's pose), then `then` once he is lying."""
+    return [bunk_moves(BED_DOWN, "gus_lie_back", then)]
+IN_BED = lie_in_bunk()
+def get_up(then=()):
+    """From lying to standing at BED_SPOT, facing us; `then` after STAND_HOLD (walking off). Only while he is still
+    lying there: a click to walk gets him up sooner, and then this does nothing."""
+    return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), *([DELAY(STAND_HOLD, list(then))] if then else [])])])]
+WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
+    IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
+    SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
+    SF("heard_sleep_tight"),   # Kroll's "Sleep tight" at the door is the first lights out's only (LIGHTS_OUT)
+    VIEW("cell"),
+    # caught with the mirror on him: the shakedown comes first, one line, and the death card follows straight on
+    IF([F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")],
+       [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."), SHAKEDOWN_DEATH],
+       _MORNING_LINES),
+)
+# When the morning is over the tray has gone back and the slip's news is old, whatever he did: the flags that only
+# matter in the morning are put back, so a day's leftovers never split the rest of it in two (the soft-lock proof
+# counts every combination of flags; this halves it more than once). ate_chow likewise only matters in the evening,
+# and at lights out the door is done for the day whether he went out or not (went_out).
+SLEEP_TIGHT = "\"Sleep tight, Mulvaney.\""   # Kroll's words: the first lights out, the torch on the dummy (one clip); Gus pictures them at the gate
+MORNING_OVER = [SS("tray", "eaten"), SF("slip_day", "old"), SF("shoes_paying", "false")]
+LIGHTS_OUT = [
+    *DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
+    VIEW("cell_night"), LIE,   # the room comes up with him already lying there
+    M("Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."),
+    # the first night, Kroll passes the door with the words he says at the end (the motif: the torch on the bunk, the gate)
+    # (the flag is set at the next wake, WAKE: a deed beside the line would run before the talk reads it)
+    IF([NF("heard_sleep_tight")], [M(SLEEP_TIGHT, sfx="kroll_round", speaker="Kroll")]),
+    IF([F("mirror_taken"), NF("shakedown_done")], [
+        M("Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.")]),
+]
+
+# A night slept through from the bunk: the evening is over as at lights out, but no night room, no lines; WAKE follows
+NIGHT_PASSES = [*DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false")]
+
+# Going to sleep: he lies down with his eyes open, shuts them a second later, the picture fades to black, the next
+# part of the day happens in the dark, and the picture comes back with him still lying there; his eyes open after.
+# (gus_lie_back's second frame is his eyes shut, picked by the eyes_shut flag: frame_when)
+BEAT_ = kit.BEAT   # a sequence beat (advkit); pause_before() below marks a live-dialogue pause on a line
+pause_before = voicekit.beat   # live dialogue: a real pause before this (voiced) line, with a sound in it (a cough down the pipe)
+FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
+def fall_asleep(then, lying=False, morning=False):
+    """Lie down (unless he is already lying there: `lying`), shut his eyes, fade, then `then`: timed from the moment
+    he is lying (lie_down's `then`), so the bunk poses' seconds can change freely. `morning`: once his eyes open he
+    gets up (the panel's round 17: lying flat, he took the pencil and the radio through a slot across the cell)."""
+    awake = [SF("eyes_shut", "false"), *(get_up() if morning else [])]
+    asleep = [DELAY(1.2, [SF("eyes_shut")]), DELAY(2.0, [FADE]), DELAY(3.6, [*then, LIE, DELAY(2.5, awake)])]
+    return [SF("eyes_shut", "false"), *(asleep if lying else lie_in_bunk(asleep))]
+TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
+DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
+def walk_out(then):
+    """He walks to the door from wherever he stands (traverse from_here: the floor's own path at his walk pace, no walk
+    at all if he's already there, and the walk frames stop the moment he arrives), then `then` (the room change).
+    Owner, Dec 5 2026: the walk-out "never stops if I'm already on the right side of the room"."""
+    walk = {"type": "traverse", "from_here": True, "path": [list(AT_DOOR[:2])], "sprite_set": "walk", "facing": AT_DOOR[2], "then": list(then)}
+    # lying in the bunk (he wakes there): he gets up first, frame by frame, then walks
+    return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), DELAY(STAND_HOLD, [copy.deepcopy(walk)])])], [walk])]
+TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, *walk_out([ARRIVE("yard", IN_YARD, **DOOR)])]
+
+def forced_shower():
+    """Shower day and he hasn't knocked: Kroll comes for him anyway, whatever he was doing (the owner's report: going
+    to the bunk just "sent me to the shower"). Staged so the player sees and hears why: the slot bangs, Kroll's face
+    fills the window and he calls it, the door clunks open and Gus walks to it from wherever he is (walk_out: no walk
+    if he's already there), and once he's there the picture fades while Kroll marches him off. Input stays locked from
+    the bang to the showers. It follows him (in_view false) because its last beat is the walk to the showers."""
+    arrive = SEQ(
+        BEAT_(M("Cuffs on, and Kroll walks me down the tier himself.", lock_input=True, position="top")),
+        BEAT_({"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.2, "hold": 0.8, "fade_back": 1.2}, after_voice=True, wait=0.2),
+        BEAT_(HIDE("tray"), *MORNING_OVER, ARRIVE("showers", IN_SHOWERS, **DOOR), wait=1.4),   # the showers come up out of the black
+        in_view=False)
+    return [SEQ(
+        BEAT_(SF("went_out", "true"),   # at once: a click in a gap between the lines can't call him twice
+              HIDE("shoes_face"), SHOW("kroll_day_face"), SOUND("slot_clank")),
+        BEAT_(M("\"Shower, Mulvaney. Hands through the slot.\"", lock_input=True, speaker="Kroll"), wait=0.8),
+        BEAT_(HIDE("kroll_day_face"), SOUND("door_clunk"), *walk_out([arrive]), after_voice=True, wait=0.4),
+        in_view=False)]
+
+# ── Gus at the door: guards' faces fill the window while they talk ──
+WINDOW_FACES = {"dunleavy_face": "Dunleavy", "kroll_face": "Kroll", "kroll_day_face": "Kroll", "shoes_face": "Shoes"}
+def at_window(face, prompt, choices):
+    """Shoes's face makes way for a guard's; every answer puts the guard's face away."""
+    for ch in choices:
+        ch["then"] = [HIDE(face)] + ch["then"]
+    return [HIDE("shoes_face"), SHOW(face), DLG(prompt, choices, speaker=WINDOW_FACES[face])]
+
+def kroll_at_window():
+    """Kroll's day face fills the window for a few seconds (shower days, when he works the door)."""
+    return [HIDE("shoes_face"), SHOW("kroll_day_face"), DELAY(4, [HIDE("kroll_day_face")])]
+
+def bribe(lines, paid_with):
+    """Gus at the slot, Dunleavy at the window for five seconds, then the deal."""
+    return (one_hero_pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"), DELAY(5, [HIDE("dunleavy_face")])]
+            + lines + [REM(paid_with), SF("bribed"), SCORE("bribe", 3)])
+
+SMOKE_SLOW = "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\""   # Dunleavy, once he's paid
+SHOES_MAGIC = "\"Listen to THAT. Mulvaney, you're a magician.\""
+SHOES_STAMPS = "\"Twenty stamps. Don't spend it all on soup.\""
+def said(ch, who="Gus", follow=False):
+    """A spoken choice (CH words=/say=): its opening line is his, said aloud (message.speaker). follow: the talk goes
+    on if he leaves the room (sequence in_view false: a state change in a later beat must never be lost)."""
+    ch["then"][0]["beats"][0]["effects"][0]["speaker"] = who
+    if follow:
+        ch["then"][0]["in_view"] = False
+    return ch
+
+def shoes_return():
+    """Shoes gets his radio back and pays in stamps: the deed at once, then his two lines as a sequence of their own
+    (each waits for the voice before it), and if the stamps make Dunleavy due this very morning (he knows the debt),
+    Shoes rolls on and Dunleavy takes the window (PAY_DUE; read without the stamps, so no line reads what the deed
+    changed)."""
+    due_after = [MORNING, YARD_DAY, NOT_OUT, NF("bribed"), ANY(HAS("ruiz_marker"), F("knows_debt"))]
+    return [REM("fixed_radio"), ADD("stamp_book"), SF("radio_returned"), SCORE("radio_fixed", 2), SCORE("stamps", 1),
+            SF("shoes_paying"),   # Shoes stays at the glass for his two lines (PAY_DUE waits for him)
+            SEQ(BEAT_(M(SHOES_MAGIC, sfx="radio_sax", speaker="Shoes")),
+                BEAT_(M(SHOES_STAMPS, sfx="slot_clank", speaker="Shoes"), after_voice=True),
+                BEAT_(SF("shoes_paying", "false"), IF(due_after, [M("Shoes rolls his cart on. Before the slot's even shut, Dunleavy steps up to the glass."),
+                                     M(DUNLEAVY_ASKS, speaker="Dunleavy")]), after_voice=True), in_view=False)]
+
+# ── the line under the door ──
+def send_order():
+    return [M("I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.", sfx="slot_clank"),
+            M("Five minutes later the line comes back with an answer: a strip of paper, all numbers. Preacher's reply. It starts 1:3:7."),
+            REM("order_kite"), ADD("reply_kite"), SF("order_sent")]
+
+# ── the spork folds double on any hard edge in the cell ──
+def bend_spork(line):
+    """The spork folded on a hard edge, said in that edge's own words (the round 12 skeptic: one sentence on every
+    object read machine-made; the bunk's line names the fold in full)."""
+    return I("use_item", [M(line), REM("spork"), ADD("bent_spork")], item="spork")
+
+# ── into the wall: the crawl, the empty-bunk warning, then the death ──
+def enter_chase():
+    return IF([F("chase_lit")], [VIEW("chase")], [VIEW("chase_dark")])
+
+def crawl_in():
+    return [M("I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."),
+            *one_hero_pose("gus_crawl", 2.2, [enter_chase()])]
+
+def count_off():
+    return DIE("Count Off", "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.")
+
+def crawl_warning(verb, when):
+    """One warning before the empty-bunk death: the second try is the death."""
+    return I(verb, [M("I start to crawl in, then stop. The two a.m. count shines a light on every bunk, and mine's empty."), SF("crawl_warned")],
+             when + [NF("crawl_warned")])
+
+def into_the_wall(verbs, when=()):
+    """Hand/Move into the open hole: crawl in if the dummy's in the bunk, else one warning, then the count finds the bunk empty."""
+    when = list(when)
+    out = []
+    for verb in verbs:
+        out += [I(verb, crawl_in(), when + [ST("bunk", "dummy")]), crawl_warning(verb, when), I(verb, count_off(), when)]
+    return out
+
+# ── the tunnel lights up ──
+# the recorded words (r_chase_hole_1), then the valve wheel in a line of its own: a reworded line loses its clip
+PENLIGHT_LINE = ("Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock,"
+                 " and beyond it a cold draft and, very faint, gray light. To the right, steam, and an orange glow.")
+VALVE_LINE = "Up on the left-hand pipe, a rusted valve wheel, stenciled BOILER RETURN."
+LIT = [SF("chase_lit"), SCORE("lit", 1)]
+def light_up(deeds=True):
+    return [M(PENLIGHT_LINE), M(VALVE_LINE), *(LIT if deeds else []), VIEW("chase")]
+
+def lit_after(line):
+    """A line said in the dark, then the light: the beam, the room lit and its words once the line is said (after_said: its
+    voice, or its reading time). The deeds go first (a later beat holds only words and staging): leaving by the hole
+    mid-line, he comes back to the lit tunnel."""
+    return SEQ(BEAT_(M(line), *LIT), after_said(line, *light_up(deeds=False), gap=0.3))
+
+def wet_fingers_warning(spork):
+    return I("use_item", [M("I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that."), SF("light_warned")],
+             [NF("light_warned")], item=spork)
+
+
+# Between the two saw stages, Kroll's torch always comes by once (the patrol keeps coming for anyone who dawdles):
+# with the dummy in the bunk it takes the light while Gus kneels in the dark beside the bowl (the picture matches the
+# words: the panel's round 8); without it, the line still warns him to cover the bunk. A beat of the saw's sequence,
+# after its lines, so the saw pose has ended before he moves.
+# The torch itself (the panel's round 10): its pool of light (build_idle_life.py torch_spot) comes in under the door
+# window, walks across the floor and up the bunk, and stops on the dummy's hair as the line says; when Kroll moves on
+# it slides back toward the door and fades. Bottom-centre points, 960x720.
+TORCH_IN = [(740, 690), (560, 668), (430, 640), (340, 540), (318, 423)]
+TORCH_OUT = [(318, 423), (430, 560), (600, 660)]
+def kroll_torch():
+    return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(
+        BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, 3.2),
+              {"type": "start_hiding", "object": "gus_kneel_talk", "at": {"x": 560, "y": 612, "facing": "right"}},
+              M("Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.", lock_input=True)),
+        BEAT_(M(SLEEP_TIGHT, sfx="kroll_round", lock_input=True, speaker="Kroll"),
+              after_voice=True, wait=0.5),
+        BEAT_(HIDE("kroll_face"), MOVE_OBJ("torch_spot", TORCH_OUT, 0.9, hide_at_end=True, fade_out=0.6),
+              M("I breathe for the first time in a minute. Flush. Saw."), after_voice=True, wait=0.5),
+        BEAT_(dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
+        [SOUND("kroll_round"), M("Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.")])])]
+
+# ═════════════════════════════════════════════════════════════════════════
+# 2. THE ROOMS
+# ═════════════════════════════════════════════════════════════════════════
+def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scale=None, on_enter=None):
+    walk = {"floor": floor}
+    if depth_scale:
+        walk["depth_scale"] = depth_scale
+    bg = bg or id
+    v = {"id": id, "walk_area": walk, "character": {"x": start[0], "y": start[1], "facing": facing, "sprite_set": "idle"},
+         "name": name, "background_key": bg, "background_file": f"backgrounds/{bg}.webp", "objects": objs}
+    if on_enter:
+        v["on_enter"] = on_enter
+    v["hints"] = hints
+    return v
+V = {}
+
+# Floors are open floor only (CLAUDE.md rule 16). They come from the painted floor masks (scripts/build_floors.py ->
+# scripts/floors.json, put on the views after they are built, below); a view is made with no floor of its own.

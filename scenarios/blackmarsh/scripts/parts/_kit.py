@@ -1,0 +1,120 @@
+"""The helpers every part uses: tools/advkit's (advkit.scenario), the thin Blackmarsh variants (one_hero_pose, CH, sp,
+inv_item, add/the), the day loop (DAY, MORNING, ...), the payment conditions and where Gus stands.
+
+Part of Blackmarsh's generator (scripts/build_scenario.py runs the parts in order). Edit here, never scenario.json."""
+import copy
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # scenarios/blackmarsh/scripts
+sys.path.insert(0, os.path.join(HERE, "../../../tools"))
+from advkit import scenario as kit
+from advkit import voice as voicekit  # noqa: E402
+from advkit.scenario import *  # noqa: F401,F403  (M, SF, I, DLG, CH, F, NF, ST, H, sprite, pose, Cues, ...)
+
+def have(path):
+    """An owner's picture that is wired in once its file exists (nothing shows before it lands)."""
+    return os.path.exists(os.path.join(HERE, "..", path))
+
+
+# ── thin local variants (named apart from advkit's own: one_hero_pose, inv_item, after_said, zoom_on, lie_in_bunk, answers_as) ──────────────────────────────────────────────────
+def one_hero_pose(obj_id, seconds, after=()):
+    """advkit's one_hero_pose(), one hero at a time (the panel's round 8: lying on the bunk, then talking into the bowl, showed
+    him twice): each pose names its sprite as the hiding pose, so the engine puts away the pose shown before it."""
+    return kit.pose(obj_id, seconds, after, one_hero=True)
+VOICES = json.load(open(os.path.join(HERE, "../audio/voice/voices.json")))   # exact line text -> clip (install_voice.py)
+_KIT_CH = CH
+def CH(label, then, when=None, say=None, words=None):
+    """advkit's CH(); a choice whose words Gus has recorded (audio/voice/ch_*.mp3, voices.json by exact text) opens
+    with him saying them aloud: the choice becomes a talk (advkit.voice.chain_all below: the deeds at once, each answer after the
+    line before it, its voice attached by text)."""
+    quoted = '"' + label.strip().strip('"\u201c\u201d') + '"'   # his spoken words, as recorded (in quotes)
+    if say is None and words is None and VOICES.get(quoted, "").startswith("audio/voice/ch_"):
+        then = [M(quoted, speaker="Gus"), *(then if isinstance(then, list) else [then])]
+    return _KIT_CH(label, then, when, say=say, words=words)
+
+def sp(name, w, h, cols=1, fps=0, scale=2.0, **kw):
+    """A one-row sprite sheet from sprites/<name>.png (Blackmarsh is 480x270 game pixels: sprites are drawn at 2.0, one
+    sprite pixel per game pixel; the ones cut from the 1920-wide paintings at 0.5)."""
+    return sprite(f"sprites/{name}.png", w, h, cols, 1, fps, scale, **kw)
+
+def inv_item(id, name, desc, icon, look, art=True, examine_first=()):
+    """advkit's inv_item(): built-in icon, and (art=True) the drawn icon items/<id>.png; examine_first= come before the Look."""
+    d = kit.item(id, name, desc, look, icon=icon)
+    d["examine"][0:0] = list(examine_first)
+    if art:
+        d["icon_file"] = f"items/{id}.png"
+    return d
+
+objects = []
+def the(oid):
+    return next(o for o in objects if o["id"] == oid)
+def add(o):
+    objects.append(o)
+    return o
+
+NAV = "rgba(100,150,255,0.30)"
+PERSON = "rgba(230,140,90,0.40)"
+ITEMC = "rgba(240,220,120,0.50)"
+
+# the day loop (advkit.scenario.DayLoop): the time and sched flags, the clock moves, the status chip's day plan.
+# The went_out and cover flags are put back each morning; the rest of the wake is WAKE's own (below).
+DAY = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"),
+              daily={"went_out": "false", "cover": "false"}, wake_order=("time", "daily", "rotate"),
+              day_labels={"yard": "Yard day", "showers": "Shower day"},
+              counter="day")   # the day number on the chip (owner, Dec 5 2026); only shown, never read: the proof never sees it
+MORNING, EVENING, NIGHT = (DAY.when(s)[0] for s in DAY.slots)
+YARD_DAY, SHOWER_DAY = (DAY.when(day=d)[0] for d in DAY.schedule)
+NOT_OUT = NF("went_out")
+def NOT(c):
+    """The opposite of one condition (flag, item, any/all), for visible_when pairs that must never both hold."""
+    t = c["type"]
+    if t in ("flag_is", "flag_not"):
+        return {**c, "type": "flag_not" if t == "flag_is" else "flag_is"}
+    if t in ("has_item", "not_has_item"):
+        return {**c, "type": "not_has_item" if t == "has_item" else "has_item"}
+    return {"type": "all_of" if t == "any_of" else "any_of", "conditions": [NOT(x) for x in c["conditions"]]}
+# Dunleavy is at the door window to be paid (owner, Dec 5 2026: "it needs to be very explicit that he's at the door,
+# instead of Shoes"): a yard-day morning before he goes out, not yet paid, with something to pay him with. His face
+# fills the glass instead of Shoes's (dunleavy_waiting, shoes_face: visible_when), and the door, the window, the slot
+# and the tray all take the payment.
+PAY_WITH = ANY(HAS("ruiz_marker"), ALL(HAS("stamp_book"), F("knows_debt")))
+PAY_DUE = [MORNING, YARD_DAY, NOT_OUT, NF("bribed"), PAY_WITH, NF("shoes_paying")]   # not while Shoes is still at the glass paying for his radio
+NOT_PAY_DUE = NOT(ALL(*PAY_DUE))
+DUNLEAVY_ASKS = "\"Mulvaney. You got something for me?\""   # his arrival line (silent: no take recorded yet)
+DUNLEAVY_ARRIVES = [M("No Shoes at the glass this morning. Dunleavy's face fills it, and he's looking right at me."),
+                    M(DUNLEAVY_ASKS, speaker="Dunleavy")]
+WATCHING = {"type": "cycle_is", "cycle": "camera_sweep", "phase": "watching"}
+KROLL_NEAR = {"type": "patrol_near", "patrol": "kroll_round"}
+LINES = ("fishing_line", "hook_line")
+SAWING = ANY(ST("vent_grille", "bolted"), ST("vent_grille", "half"))
+
+def after_said(prev, *effects, gap=0.4):
+    """A sequence beat after the line whose text is `prev`: after its voice once it has one (a rebuild picks the clip up
+    from voices.json), until then after its reading time (the engine's own estimate), so a beat never waits on a
+    silent line by after_voice (the validator counts only voiced lines as something to wait for)."""
+    if prev in VOICES:
+        return kit.BEAT(*effects, after_voice=True, wait=gap)
+    return kit.BEAT(*effects, wait=round(voicekit.reading_seconds(prev) + gap, 2))
+
+def zoom_on(focus, zoom, seconds=1.2):
+    """camera_zoom: push the room's camera in on a point (zoom 1 eases back out)."""
+    return {"type": "camera_zoom", "focus": list(focus), "zoom": zoom, "seconds": seconds}
+
+# Where Gus stands for things.
+AT_DOOR = (750, 645, "right")
+START = (620, 660)          # Gus's start spot in the cell: clear of the grille, so the grille reads first
+AT_GRILLE = (482, 600, "up")
+UNDER_ROOF = (465, 600, "up")
+AT_PINES = (372, 652, "up")  # the yard: his start spot and where he flashes the mirror, off the drain grate
+# Where he arrives when a walk-out brings him into a room: just inside the way he came in, clear of the people
+# (the panel's round 10: without an `at` he kept the cell door's x and landed on the CO in the chow hall). Check with
+# `node tools/preview-hotspots.mjs scenarios/blackmarsh/scenario.json <view> --stands`.
+IN_YARD = (240, 680, "right")       # inside the gate, right of Dunleavy outside it (his sprite spans x 46-171)
+IN_SHOWERS = (680, 700, "left")     # inside the bars, left of the two guards outside them (x 788 on)
+IN_CHOW = (620, 680, "left")        # in from the detector door, left of the CO (his sprite spans x 705-823)
+def ARRIVE(view_id, spot, **kw):
+    """set_view with an arrival spot (x, y, facing)."""
+    return VIEW(view_id, at={"x": spot[0], "y": spot[1], "facing": spot[2]}, **kw)
