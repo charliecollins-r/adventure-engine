@@ -1,4 +1,5 @@
 import { BuildMatrix, TOOLBOX } from './BuildMatrix';
+import { SeeItInAction } from './BuildClips';
 import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
 import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
@@ -97,6 +98,8 @@ const GENRES = [
 /** The Build page's tabs: one screen each, never scrolled. */
 const BUILD_TABS = [
   { id: 'ways', label: 'Two ways to build', color: '#c3a8d6', glyph: '❦', start: true },
+  // each building block filmed in the showcases (BuildClips.tsx; the owner, Dec 12 2026)
+  { id: 'see', label: 'See it in action', color: '#f0c95a', glyph: '▶' },
   { id: 'make', label: 'What you can make', color: '#d9c79c', glyph: '✦' },
   { id: 'guides', label: 'Guides and tools', color: '#b3c48e', glyph: '❀' },
 ];
@@ -1106,7 +1109,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               ))}
               <div data-build-numbers style={styles.headNumbers}>
                 {BUILD_NUMBERS.map((x, k) => (
-                  <div key={x.label} style={styles.headNumber}><div style={{ ...styles.headNumberN, color: NUMBER_COLORS[k], textShadow: `0 0 14px ${NUMBER_COLORS[k]}59` }}>{x.n}</div><div style={styles.numberL}>{narrow ? (x.short ?? x.label) : x.label}</div></div>
+                  <div key={x.label} style={styles.headNumber}><div style={{ ...styles.headNumberN, color: NUMBER_COLORS[k], textShadow: `0 0 14px ${NUMBER_COLORS[k]}59` }}>{x.n}</div><div style={styles.numberL}>{vw < 2400 ? (x.short ?? x.label) : x.label}</div></div>
                 ))}
               </div>
             </div>
@@ -1115,6 +1118,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 to fine print, above it a big screen leaves the panels taller rather than billboard type (round 7) */}
             <FitBox key={buildTab} max={narrow ? 1 : 1.45} min={narrow ? 1 : 0.93}>
               {buildTab === 'make' && <BuildMatrix />}
+              {buildTab === 'see' && <SeeItInAction />}
               {buildTab === 'ways' && (
                 <div data-build-routes style={buildCols}>
                   <div data-route="agent" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>

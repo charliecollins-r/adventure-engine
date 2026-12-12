@@ -1,0 +1,206 @@
+[
+  {
+    "key": "move_object",
+    "keys": [
+      "move_object"
+    ],
+    "title": "A cat runs off",
+    "what": "move_object sends a sprite along a path: pet the corridor cat and it bolts through the door.",
+    "scenario": "the-harvest",
+    "showcase": "The Harvest",
+    "room": "Containment Corridor",
+    "webm": "/menu/clips/move_object.webm",
+    "mp4": "/menu/clips/move_object.mp4",
+    "poster": "/menu/clips/move_object.webp"
+  },
+  {
+    "key": "open_widget",
+    "keys": [
+      "open_widget",
+      "widget_solved",
+      "puzzle_widgets"
+    ],
+    "title": "A colour lock",
+    "what": "open_widget opens a keypad over the room: Grandpa's round door wants four colours in order.",
+    "scenario": "tilly-and-the-attic-door",
+    "showcase": "Tilly and the Attic Door",
+    "room": "Grandpa's Attic",
+    "webm": "/menu/clips/open_widget.webm",
+    "mp4": "/menu/clips/open_widget.mp4",
+    "poster": "/menu/clips/open_widget.webp"
+  },
+  {
+    "key": "game_over",
+    "keys": [
+      "game_over",
+      "add_score",
+      "win_conditions"
+    ],
+    "title": "Walking out to the win",
+    "what": "traverse walks her out through the door, then game_over shows the win card with its epilogue.",
+    "scenario": "tilly-and-the-attic-door",
+    "showcase": "Tilly and the Attic Door",
+    "room": "Grandpa's Attic",
+    "webm": "/menu/clips/game_over.webm",
+    "mp4": "/menu/clips/game_over.mp4",
+    "poster": "/menu/clips/game_over.webp"
+  },
+  {
+    "key": "camera_zoom",
+    "keys": [
+      "camera_zoom",
+      "visual_cue"
+    ],
+    "title": "The camera leans in",
+    "what": "camera_zoom pushes the picture in on the override button; visual_cue pulses the room red as the alarm starts.",
+    "scenario": "the-harvest",
+    "showcase": "The Harvest",
+    "room": "Security Hub",
+    "webm": "/menu/clips/camera_zoom.webm",
+    "mp4": "/menu/clips/camera_zoom.mp4",
+    "poster": "/menu/clips/camera_zoom.webp"
+  },
+  {
+    "key": "pet",
+    "keys": [
+      "play_pose"
+    ],
+    "title": "A pose for one moment",
+    "what": "play_pose stands a pose in for the hero: she kneels by the cushion and scratches Biscuit's ear, then stands up again.",
+    "scenario": "tilly-and-the-attic-door",
+    "showcase": "Tilly and the Attic Door",
+    "room": "Grandpa's Attic",
+    "webm": "/menu/clips/pet.webm",
+    "mp4": "/menu/clips/pet.mp4",
+    "poster": "/menu/clips/pet.webp"
+  },
+  {
+    "key": "rope",
+    "keys": [
+      "traverse",
+      "line",
+      "along",
+      "passwords"
+    ],
+    "title": "Hand over hand",
+    "what": "traverse carries the hero along a path; with along he climbs an object.line, the grappling line over the pit. Across, the game hands him a password.",
+    "scenario": "the-harvest",
+    "showcase": "The Harvest",
+    "room": "Stasis Hold",
+    "webm": "/menu/clips/rope.webm",
+    "mp4": "/menu/clips/rope.mp4",
+    "poster": "/menu/clips/rope.webp"
+  },
+  {
+    "key": "play_pose",
+    "keys": [
+      "foreground",
+      "play_pose"
+    ],
+    "title": "A climb, drawn in front",
+    "what": "play_pose plays his climb up the drawer wall; view.foreground keeps the rail in front of him.",
+    "scenario": "the-harvest",
+    "showcase": "The Harvest",
+    "room": "Morgue",
+    "webm": "/menu/clips/play_pose.webm",
+    "mp4": "/menu/clips/play_pose.mp4",
+    "poster": "/menu/clips/play_pose.webp"
+  },
+  {
+    "key": "show_dialogue",
+    "keys": [
+      "show_dialogue",
+      "portrait",
+      "speakers"
+    ],
+    "title": "A conversation with choices",
+    "what": "show_dialogue opens the choices; each speaker's portrait comes from setting.speakers.",
+    "scenario": "blackmarsh",
+    "showcase": "Blackmarsh Supermax",
+    "room": "Cell D-14",
+    "webm": "/menu/clips/show_dialogue.webm",
+    "mp4": "/menu/clips/show_dialogue.mp4",
+    "poster": "/menu/clips/show_dialogue.webp"
+  },
+  {
+    "key": "start_hiding",
+    "keys": [
+      "start_hiding",
+      "stop_hiding",
+      "is_hiding",
+      "not_hiding"
+    ],
+    "title": "Lying low",
+    "what": "start_hiding plays him getting into the bunk; the game answers differently while he is hidden.",
+    "scenario": "blackmarsh",
+    "showcase": "Blackmarsh Supermax",
+    "room": "Cell D-14",
+    "webm": "/menu/clips/start_hiding.webm",
+    "mp4": "/menu/clips/start_hiding.mp4",
+    "poster": "/menu/clips/start_hiding.webp"
+  },
+  {
+    "key": "cctv",
+    "keys": [
+      "cctv",
+      "screen_feed",
+      "patrol_near",
+      "patrols"
+    ],
+    "title": "Live camera feeds",
+    "what": "view.cctv shows other rooms live, one camera at a time: flick through the feeds and learn the ship.",
+    "scenario": "the-harvest",
+    "showcase": "The Harvest",
+    "room": "Security Feeds",
+    "webm": "/menu/clips/cctv.webm",
+    "mp4": "/menu/clips/cctv.mp4",
+    "poster": "/menu/clips/cctv.webp"
+  },
+  {
+    "key": "glow",
+    "keys": [
+      "glow",
+      "set_animation"
+    ],
+    "title": "A glow that breathes",
+    "what": "sprite.glow lights an object from inside, pulsing: the override glyph on the lab terminal.",
+    "scenario": "the-harvest",
+    "showcase": "The Harvest",
+    "room": "Lab Terminal — Close-up",
+    "webm": "/menu/clips/glow.webm",
+    "mp4": "/menu/clips/glow.mp4",
+    "poster": "/menu/clips/glow.webp"
+  },
+  {
+    "key": "particles",
+    "keys": [
+      "particles",
+      "ambient_lighting"
+    ],
+    "title": "Dust in the lamplight",
+    "what": "view.particles drifts motes and twinkles over the painting, and ambient_lighting breathes the lamps.",
+    "scenario": "tilly-and-the-attic-door",
+    "showcase": "Tilly and the Attic Door",
+    "room": "Grandpa's Attic",
+    "webm": "/menu/clips/particles.webm",
+    "mp4": "/menu/clips/particles.mp4",
+    "poster": "/menu/clips/particles.webp"
+  },
+  {
+    "key": "message",
+    "keys": [
+      "message",
+      "talk_overlay",
+      "voice",
+      "spoken"
+    ],
+    "title": "Voiced, with moving lips",
+    "what": "message plays the line's recording; a talk_overlay moves her mouth while she speaks.",
+    "scenario": "tilly-and-the-attic-door",
+    "showcase": "Tilly and the Attic Door",
+    "room": "Grandpa's Attic",
+    "webm": "/menu/clips/message.webm",
+    "mp4": "/menu/clips/message.mp4",
+    "poster": "/menu/clips/message.webp"
+  }
+]

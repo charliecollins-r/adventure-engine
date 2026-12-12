@@ -182,9 +182,9 @@ async function desktop(browser) {
   check(/role=tab/.test(a.attrs) && /aria-selected=true/.test(a.attrs), 'the open Build tab has focus', a.attrs);
   check(!!(await page.$('[data-build-tab="ways"] [data-start-here]')), 'START HERE is on the tab that opens first');
   const nums = await page.$$eval('[data-build-numbers] > div', (els) => els.map((e) => e.textContent));
-  for (const tab of ['ways', 'make', 'guides']) {
+  for (const tab of ['ways', 'see', 'make', 'guides']) {
     await page.click(`[data-build-tab="${tab}"]`);
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(tab === 'see' ? 1500 : 600);
     check(await page.$eval(`[data-build-tab="${tab}"]`, (e) => e.getAttribute('aria-selected')) === 'true', `the "${tab}" tab opens`);
     await shot(page, `05_build_${tab}`);
     if (tab === 'make') {
@@ -195,6 +195,29 @@ async function desktop(browser) {
       check(/Like Tilly/.test(await page.$eval('[data-genre-example]', (e) => e.textContent).catch(() => '')), 'the map opens on a kind of game we ship, naming it (round 8)');
       const plannedLit = await page.$$eval('[data-chip="trigger_event"], [data-chip="killer_is"]', (els) => els.map((e) => getComputedStyle(e).borderStyle));
       check(plannedLit.every((b) => b === 'dashed'), 'planned chips are dashed in every state (round 8)', JSON.stringify(plannedLit));
+    }
+    if (tab === 'see') {
+      // the clips (tools/make-build-clips.mjs): every tile names its effect, game and room, and plays while on screen
+      const tiles = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => ({ key: e.getAttribute('data-clip-effect'), text: e.textContent })));
+      check(tiles.length >= 8, 'See it in action shows at least eight filmed building blocks', `${tiles.length}`);
+      check(tiles.every((t) => /·/.test(t.text) && t.text.includes(t.key)), 'every clip names its effect, its game and its room');
+      const playing = await page.$$eval('[data-clip-tile] video', (vs) => vs.filter((v) => !v.paused).length);
+      check(playing > 0, 'the clips on screen play (muted, looped)', `${playing} playing`);
+      const posters = await page.$$eval('[data-clip-tile] video', (vs) => vs.every((v) => !!v.getAttribute('poster')));
+      check(posters, 'every clip shows its poster before it plays');
+    }
+    if (tab === 'make') {
+      // a chip with a clip shows it on hover, naming the game and room (the owner, Dec 12 2026)
+      const chip = await page.$('[data-chip][data-has-clip]');
+      check(!!chip, 'at least one lit chip in the capability map has a filmed example');
+      if (chip) {
+        await chip.hover();
+        await page.waitForTimeout(500);
+        check(!!(await page.$('[data-tip] [data-tip-clip] video, [data-tip] [data-tip-clip] img')), 'hovering a chip with a clip shows the clip in its card');
+        await shot(page, '05_build_make_clip');
+        await page.mouse.move(2, 2);
+      }
+      check(!!(await page.$('[data-block-clip]')), 'the block panel plays the example block\'s clip');
     }
     if (tab === 'guides') {
       const tools = await page.$$eval('[data-build-guides] [data-tool]', (els) => els.map((e) => e.getAttribute('data-tool')));
@@ -292,7 +315,7 @@ async function phone(browser, w) {
   await page.waitForTimeout(700);
   await page.click('[data-door="build"]');
   await page.waitForTimeout(900);
-  for (const tab of ['ways', 'make', 'guides']) {
+  for (const tab of ['ways', 'see', 'make', 'guides']) {
     await page.click(`[data-build-tab="${tab}"]`);
     await page.waitForTimeout(500);
     check(await overflow(page) <= 0, `no sideways scroll on the Build "${tab}" tab`, `${await overflow(page)} px`);

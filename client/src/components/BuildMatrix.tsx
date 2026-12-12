@@ -1,4 +1,5 @@
-import { useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useRef, useState, type CSSProperties, type FocusEvent, type MouseEvent } from 'react';
+import { ClipVideo, clipFor, useClips, type Clip } from './BuildClips';
 
 /**
  * The Build page's capability map ("What you can make"): twenty kinds of game, the building blocks each one is made
@@ -145,7 +146,7 @@ export const TOOLBOX = {
 };
 const PATTERN_GROUPS: [string, number, number][] = [['Structure', 1, 5], ['Items and knowledge', 6, 10], ['Risk and reward', 11, 17], ['Solution design', 18, 24], ['Story and choice', 25, 27], ['Environment', 28, 30]];
 
-type Tip = { title: string; text: string; color: string; x: number; y: number; right: boolean };
+type Tip = { title: string; text: string; color: string; x: number; y: number; right: boolean; clip?: Clip };
 
 /** A genre's recipe as a little stacked bar: how many blocks it uses from each group, in the group colours. */
 function RecipeBar({ id, width = 64 }: { id: string; width?: number }) {
@@ -165,6 +166,9 @@ export function BuildMatrix() {
   // the effect and condition chips: only the lit ones (this kind of game, or the hovered block) until "Show all"
   const [showAll, setShowAll] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  // a chip or block with a filmed example shows it (tools/make-build-clips.mjs; the owner, Dec 12 2026: "discovery of
+  // new stuff more visual for a human")
+  const clips = useClips();
   const g = GENRES.find((x) => x.id === genre)!;
   const blocks = GROUPS.flatMap((gr) => gr.blocks);
   const inGenre = blocks.filter((b) => b.genres.includes(genre));
@@ -178,17 +182,19 @@ export function BuildMatrix() {
   const usedP = new Set(inGenre.flatMap((b) => b.patterns ?? [])).size;
 
   /** A popover under the hovered element, in the root's own (unscaled) coordinates: the page may be scaled to fit. */
-  const showTip = (el: HTMLElement, title: string, text: string, color: string) => {
+  const showTip = (el: HTMLElement, title: string, text: string, color: string, clip?: Clip) => {
     const root = rootRef.current; if (!root) return;
     const r = el.getBoundingClientRect(), rr = root.getBoundingClientRect();
     const k = rr.width / root.offsetWidth || 1;
     const x = (r.left - rr.left) / k, y = (r.bottom - rr.top) / k + 6;
     const right = x > root.offsetWidth * 0.62;
-    setTip({ title, text, color, x: right ? (r.right - rr.left) / k : x, y, right });
+    setTip({ title, text, color, x: right ? (r.right - rr.left) / k : x, y, right, clip });
   };
-  const tipProps = (title: string, text: string, color = '#d9b54a') => ({
-    onMouseEnter: (e: MouseEvent<HTMLElement>) => showTip(e.currentTarget, title, text, color),
+  const tipProps = (title: string, text: string, color = '#d9b54a', clip?: Clip) => ({
+    onMouseEnter: (e: MouseEvent<HTMLElement>) => showTip(e.currentTarget, title, text, color, clip),
     onMouseLeave: () => setTip(null),
+    // keyboard too: a chip with a clip is focusable, and shows the same card on focus
+    ...(clip ? { tabIndex: 0, 'data-has-clip': clip.key, onFocus: (e: FocusEvent<HTMLElement>) => showTip(e.currentTarget, title, text, color, clip), onBlur: () => setTip(null) } : null),
   });
   const chipStyle = (on: string | undefined, planned: boolean): CSSProperties => ({
     ...st.chip,
@@ -266,8 +272,24 @@ export function BuildMatrix() {
               return (
                 <>
                   <div style={{ ...st.detailKicker, color: gr.color }}>{hover ? `${gr.glyph} ${gr.title}` : `For example · hover any block for its JSON`}</div>
-                  <div style={st.detailTitle}>{b.name}</div>
-                  <div style={st.detailEg}>{b.eg}</div>
+                  {(() => {
+                    // the block's filmed example beside its words, small, so the map stays one screen
+                    const c = clipFor(clips, [...(b.effects ?? []), ...(b.json ?? []), ...(b.conditions ?? [])]);
+                    return (
+                      <div style={st.detailRow}>
+                        <div style={{ display: 'grid', gap: '4px', flex: 1, minWidth: 0 }}>
+                          <div style={st.detailTitle}>{b.name}</div>
+                          <div style={st.detailEg}>{b.eg}</div>
+                        </div>
+                        {c && (
+                          <div data-block-clip={c.key} style={st.blockClip}>
+                            <ClipVideo clip={c} play />
+                            <div style={st.clipWhere}>{c.showcase}, {c.room}</div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                   <div style={st.detailJson}>
                     {[...(b.effects ?? []), ...(b.conditions ?? []), ...(b.json ?? [])].map((k) => <code key={k} style={st.code}>{k}</code>)}
                     {(b.patterns ?? []).map((n) => <span key={n} style={{ ...st.patTag, background: gr.color }}>#{n} {PATTERNS[n - 1][1]}</span>)}
@@ -280,11 +302,11 @@ export function BuildMatrix() {
             <div style={st.box}>
               <div style={st.boxHead}><span style={st.boxN}>{TOOLBOX.effects.working}</span> working effects <span style={st.boxSub}>what happens{TOOLBOX.effects.listed > TOOLBOX.effects.working ? ` · ${TOOLBOX.effects.listed - TOOLBOX.effects.working} more planned` : ''}</span>
                 <button data-chips-all aria-pressed={showAll} style={st.showAll} onClick={() => setShowAll((v) => !v)}>{showAll ? 'Only the lit ones' : `Show all ${EFFECTS.length + CONDITIONS.length}`}</button></div>
-              <div style={st.chips}>{EFFECTS.filter(([e]) => showAll || litE.has(e)).map(([e, d]) => <code key={e} data-chip={e} {...tipProps(e, d, litE.get(e))} style={chipStyle(litE.get(e), PLANNED.has(e))}>{e}</code>)}</div>
+              <div style={st.chips}>{EFFECTS.filter(([e]) => showAll || litE.has(e)).map(([e, d]) => <code key={e} data-chip={e} {...tipProps(e, d, litE.get(e), clipFor(clips, [e]))} style={chipStyle(litE.get(e), PLANNED.has(e))}>{e}</code>)}</div>
             </div>
             <div style={st.box}>
               <div style={st.boxHead}><span style={st.boxN}>{TOOLBOX.conditions.working}</span> working conditions <span style={st.boxSub}>when it happens{TOOLBOX.conditions.listed > TOOLBOX.conditions.working ? ` · ${TOOLBOX.conditions.listed - TOOLBOX.conditions.working} more planned` : ''}</span></div>
-              <div style={st.chips}>{CONDITIONS.filter(([c]) => showAll || litC.has(c)).map(([c, d]) => <code key={c} data-chip={c} {...tipProps(c, d, litC.get(c))} style={chipStyle(litC.get(c), PLANNED.has(c))}>{c}</code>)}</div>
+              <div style={st.chips}>{CONDITIONS.filter(([c]) => showAll || litC.has(c)).map(([c, d]) => <code key={c} data-chip={c} {...tipProps(c, d, litC.get(c), clipFor(clips, [c]))} style={chipStyle(litC.get(c), PLANNED.has(c))}>{c}</code>)}</div>
             </div>
           </div>
           <div style={{ ...st.box, flex: 1 }}>
@@ -312,6 +334,7 @@ export function BuildMatrix() {
 
       {tip && (
         <div data-tip style={{ ...st.tip, borderColor: tip.color, top: tip.y, ...(tip.right ? { right: rootRef.current ? rootRef.current.offsetWidth - tip.x : 0 } : { left: tip.x }) }}>
+          {tip.clip && <div data-tip-clip={tip.clip.key} style={st.tipClip}><ClipVideo clip={tip.clip} play /><div style={st.clipWhere}>{tip.clip.title} · {tip.clip.showcase}, {tip.clip.room}</div></div>}
           <div style={{ ...st.tipTitle, color: tip.color }}>{tip.title}</div>
           <div>{tip.text}</div>
         </div>
@@ -387,5 +410,9 @@ const st: Record<string, CSSProperties> = {
   patN: { fontFamily: MONO, fontSize: '12px', color: '#c9a95a', minWidth: '20px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '5px', background: 'rgba(255,255,255,0.05)' },
   legend: { fontFamily: MONO, fontSize: '12.5px', color: '#9a8a68', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' },
   tip: { position: 'absolute', zIndex: 50, maxWidth: '300px', pointerEvents: 'none', background: 'rgba(16,12,6,0.97)', border: '1px solid', borderRadius: '10px', padding: '9px 12px', fontSize: '13.5px', lineHeight: 1.45, color: '#efe3c4', boxShadow: '0 10px 30px rgba(0,0,0,0.6)' },
+  tipClip: { width: '276px', display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '7px' },
+  blockClip: { display: 'flex', flexDirection: 'column', gap: '3px', width: '176px', flex: '0 0 176px' },
+  detailRow: { display: 'flex', gap: '12px', alignItems: 'flex-start' },
+  clipWhere: { fontFamily: MONO, fontSize: '11px', letterSpacing: '0.5px', color: '#9a8a68' },
   tipTitle: { fontFamily: MONO, fontSize: '12px', marginBottom: '3px' },
 };
