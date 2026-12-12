@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="The review panel's scores for each showcase, round by round">
+<style>
+  .bg { fill: #ffffff; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .t { font-size: 20px; font-weight: 600; fill: #191919; }
+  .t2 { font-size: 15px; font-weight: 600; fill: #191919; }
+  .s, .k, .cw { font-size: 13px; fill: #666666; }
+  .ax { font-size: 12px; fill: #666666; }
+  .v { font-size: 13px; font-weight: 600; fill: #191919; }
+  .cn { font-size: 14px; font-weight: 600; fill: #191919; }
+  .grid { stroke: #e6e6e6; stroke-width: 1; }
+  .band { fill: #257de0; fill-opacity: 0.16; stroke: none; }
+  .avg { fill: none; stroke: #257de0; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { fill: #257de0; stroke: #ffffff; stroke-width: 2; }
+  .bar { stroke: #f47230; stroke-width: 2; stroke-dasharray: 6 5; }
+  .chip { fill: #f4f4f4; stroke: #e2e2e2; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    .t, .t2, .v, .cn { fill: #efefef; }
+    .s, .k, .cw, .ax { fill: #9c9c9c; }
+    .grid { stroke: #333333; }
+    .band { fill: #338ced; fill-opacity: 0.22; }
+    .avg { stroke: #338ced; }
+    .dot { fill: #338ced; stroke: #191919; }
+    .bar { stroke: #e76624; }
+    .chip { fill: #242424; stroke: #383838; }
+  }
+</style>
+<rect class="bg" width="1200" height="560" rx="12"/>
+<text class="t" x="62" y="52">The Harvest</text>
+<line class="grid" x1="62" x2="380" y1="296.4" y2="296.4"/>
+<text class="ax" x="52" y="300.4" text-anchor="end">6</text>
+<line class="grid" x1="62" x2="380" y1="245.3" y2="245.3"/>
+<text class="ax" x="52" y="249.3" text-anchor="end">7</text>
+<line class="grid" x1="62" x2="380" y1="194.2" y2="194.2"/>
+<text class="ax" x="52" y="198.2" text-anchor="end">8</text>
+<line class="grid" x1="62" x2="380" y1="143.1" y2="143.1"/>
+<text class="ax" x="52" y="147.1" text-anchor="end">9</text>
+<line class="grid" x1="62" x2="380" y1="92.0" y2="92.0"/>
+<text class="ax" x="52" y="96.0" text-anchor="end">10</text>
+<polygon class="band" points="62.0,240.2 90.9,214.7 119.8,199.3 148.7,199.3 177.6,219.8 206.5,194.2 235.5,184.0 264.4,178.9 293.3,173.8 322.2,163.6 351.1,158.4 380.0,153.3 380.0,194.2 351.1,214.7 322.2,224.9 293.3,255.6 264.4,240.2 235.5,255.6 206.5,281.1 177.6,322.0 148.7,245.3 119.8,245.3 90.9,265.8 62.0,306.7"/>
+<line class="bar" x1="62" x2="380" y1="143.1" y2="143.1"/>
+<polyline class="avg" points="62.0,266.8 90.9,232.0 119.8,215.7 148.7,214.7 177.6,248.7 206.5,224.0 235.5,213.8 264.4,203.6 293.3,203.0 322.2,183.3 351.1,176.0 380.0,167.9"/>
+<circle class="dot" cx="380.0" cy="167.9" r="5"/>
+<text class="v" x="372.0" y="189.9" text-anchor="end">8.51</text>
+<circle class="dot" cx="62.0" cy="266.8" r="4"/>
+<text class="v" x="70.0" y="286.8">6.58</text>
+<text class="ax" x="62.0" y="340" text-anchor="middle">1</text>
+<text class="ax" x="177.6" y="340" text-anchor="middle">5</text>
+<text class="ax" x="322.2" y="340" text-anchor="middle">10</text>
+<text class="ax" x="380.0" y="340" text-anchor="middle">12</text>
+<text class="s" x="62" y="74">12 rounds · 460 findings raised · lowest now 8.0</text>
+<text class="t" x="450" y="52">Tilly and the Attic Door</text>
+<line class="grid" x1="450" x2="768" y1="296.4" y2="296.4"/>
+<text class="ax" x="440" y="300.4" text-anchor="end">6</text>
+<line class="grid" x1="450" x2="768" y1="245.3" y2="245.3"/>
+<text class="ax" x="440" y="249.3" text-anchor="end">7</text>
+<line class="grid" x1="450" x2="768" y1="194.2" y2="194.2"/>
+<text class="ax" x="440" y="198.2" text-anchor="end">8</text>
+<line class="grid" x1="450" x2="768" y1="143.1" y2="143.1"/>
+<text class="ax" x="440" y="147.1" text-anchor="end">9</text>
+<line class="grid" x1="450" x2="768" y1="92.0" y2="92.0"/>
+<text class="ax" x="440" y="96.0" text-anchor="end">10</text>
+<polygon class="band" points="450.0,230.0 469.9,219.8 489.8,189.1 509.6,173.8 529.5,168.7 549.4,189.1 569.2,173.8 589.1,163.6 609.0,194.2 628.9,178.9 648.8,178.9 668.6,173.8 688.5,184.0 708.4,158.4 728.2,148.2 748.1,148.2 768.0,143.1 768.0,178.9 748.1,189.1 728.2,194.2 708.4,219.8 688.5,265.8 668.6,194.2 648.8,255.6 628.9,265.8 609.0,296.4 589.1,235.1 569.2,296.4 549.4,219.8 529.5,184.0 509.6,199.3 489.8,214.7 469.9,230.0 450.0,291.3"/>
+<line class="bar" x1="450" x2="768" y1="143.1" y2="143.1"/>
+<polyline class="avg" points="450.0,268.8 469.9,224.9 489.8,199.3 509.6,187.1 529.5,177.9 549.4,207.5 569.2,218.9 589.1,198.5 609.0,223.2 628.9,210.4 648.8,205.3 668.6,183.1 688.5,208.1 708.4,183.3 728.2,163.6 748.1,169.4 768.0,163.6"/>
+<circle class="dot" cx="768.0" cy="163.6" r="5"/>
+<text class="v" x="760.0" y="185.6" text-anchor="end">8.60</text>
+<circle class="dot" cx="450.0" cy="268.8" r="4"/>
+<text class="v" x="458.0" y="288.8">6.54</text>
+<text class="ax" x="450.0" y="340" text-anchor="middle">1</text>
+<text class="ax" x="529.5" y="340" text-anchor="middle">5</text>
+<text class="ax" x="628.9" y="340" text-anchor="middle">10</text>
+<text class="ax" x="728.2" y="340" text-anchor="middle">15</text>
+<text class="ax" x="768.0" y="340" text-anchor="middle">17</text>
+<text class="s" x="450" y="74">17 rounds · 555 findings raised · lowest now 8.3</text>
+<text class="t" x="838" y="52">Blackmarsh Supermax</text>
+<line class="grid" x1="838" x2="1156" y1="296.4" y2="296.4"/>
+<text class="ax" x="828" y="300.4" text-anchor="end">6</text>
+<line class="grid" x1="838" x2="1156" y1="245.3" y2="245.3"/>
+<text class="ax" x="828" y="249.3" text-anchor="end">7</text>
+<line class="grid" x1="838" x2="1156" y1="194.2" y2="194.2"/>
+<text class="ax" x="828" y="198.2" text-anchor="end">8</text>
+<line class="grid" x1="838" x2="1156" y1="143.1" y2="143.1"/>
+<text class="ax" x="828" y="147.1" text-anchor="end">9</text>
+<line class="grid" x1="838" x2="1156" y1="92.0" y2="92.0"/>
+<text class="ax" x="828" y="96.0" text-anchor="end">10</text>
+<polygon class="band" points="838.0,224.9 857.9,214.7 877.8,214.7 897.6,204.4 917.5,194.2 937.4,194.2 957.2,194.2 977.1,189.1 997.0,184.0 1016.9,184.0 1036.8,173.8 1056.6,178.9 1076.5,173.8 1096.4,163.6 1116.2,158.4 1136.1,158.4 1156.0,158.4 1156.0,194.2 1136.1,224.9 1116.2,194.2 1096.4,204.4 1076.5,245.3 1056.6,265.8 1036.8,204.4 1016.9,224.9 997.0,214.7 977.1,255.6 957.2,245.3 937.4,250.4 917.5,265.8 897.6,322.0 877.8,240.2 857.9,255.6 838.0,281.1"/>
+<line class="bar" x1="838" x2="1156" y1="143.1" y2="143.1"/>
+<polyline class="avg" points="838.0,260.7 857.9,235.1 877.8,223.9 897.6,230.9 917.5,213.8 937.4,207.9 957.2,207.0 977.1,215.5 997.0,203.6 1016.9,205.3 1036.8,191.7 1056.6,208.1 1076.5,199.3 1096.4,179.6 1116.2,173.8 1136.1,183.3 1156.0,175.2"/>
+<circle class="dot" cx="1156.0" cy="175.2" r="5"/>
+<text class="v" x="1148.0" y="197.2" text-anchor="end">8.37</text>
+<circle class="dot" cx="838.0" cy="260.7" r="4"/>
+<text class="v" x="846.0" y="280.7">6.70</text>
+<text class="ax" x="838.0" y="340" text-anchor="middle">1</text>
+<text class="ax" x="917.5" y="340" text-anchor="middle">5</text>
+<text class="ax" x="1016.9" y="340" text-anchor="middle">10</text>
+<text class="ax" x="1116.2" y="340" text-anchor="middle">15</text>
+<text class="ax" x="1156.0" y="340" text-anchor="middle">17</text>
+<text class="s" x="838" y="74">17 rounds · 616 findings raised · lowest now 8.0</text>
+<text class="ax" x="62" y="356">round</text>
+<line class="avg" x1="62" x2="88" y1="382" y2="382"/><text class="k" x="96" y="386">average of the panel</text>
+<rect class="band" x="292" y="374" width="26" height="14" rx="2"/><text class="k" x="326" y="386">lowest to highest persona</text>
+<line class="bar" x1="562" x2="588" y1="382" y2="382"/><text class="k" x="596" y="386">the bar: every persona at 9 or more</text>
+<text class="t2" x="62" y="432">The panel: seven personas play each build in full and score it out of 10; the fixes go in between rounds</text>
+<rect class="chip" x="62.0" y="446" width="145.1" height="54" rx="8"/><text class="cn" x="74.0" y="468">Critic</text><text class="cw" x="74.0" y="488">story and writing</text>
+<rect class="chip" x="217.1" y="446" width="145.1" height="54" rx="8"/><text class="cn" x="229.1" y="468">Adventure veteran</text><text class="cw" x="229.1" y="488">fair puzzles</text>
+<rect class="chip" x="372.3" y="446" width="145.1" height="54" rx="8"/><text class="cn" x="384.3" y="468">Casual player</text><text class="cw" x="384.3" y="488">the first minutes</text>
+<rect class="chip" x="527.4" y="446" width="145.1" height="54" rx="8"/><text class="cn" x="539.4" y="468">Builder</text><text class="cw" x="539.4" y="488">could I build this?</text>
+<rect class="chip" x="682.6" y="446" width="145.1" height="54" rx="8"/><text class="cn" x="694.6" y="468">Art and sound</text><text class="cw" x="694.6" y="488">one look and sound</text>
+<rect class="chip" x="837.7" y="446" width="145.1" height="54" rx="8"/><text class="cn" x="849.7" y="468">AI agent</text><text class="cw" x="849.7" y="488">could an agent?</text>
+<rect class="chip" x="992.9" y="446" width="145.1" height="54" rx="8"/><text class="cn" x="1004.9" y="468">AI skeptic</text><text class="cw" x="1004.9" y="488">hunts for AI tells</text>
+</svg>

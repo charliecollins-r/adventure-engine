@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""README.md's review-panel picture: every round of the panel for each showcase, from reviews/.
+
+One small chart per game: the average score by round (the line), the spread from the lowest
+persona to the highest (the band), and the bar every persona has to reach (9, dashed). Under
+each chart, its rounds and findings; under all three, the seven panelists.
+
+    python3 tools/make-readme-panel.py        # writes docs/images/readme-panel.svg
+
+An SVG so it stays sharp and follows GitHub's light or dark theme. Rerun after a panel round.
+"""
+import glob
+import json
+import os
+from html import escape
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "docs", "images", "readme-panel.svg")
+
+GAMES = [("the-harvest", "The Harvest"), ("tilly-and-the-attic-door", "Tilly and the Attic Door"),
+         ("blackmarsh", "Blackmarsh Supermax")]
+PANELISTS = [  # (id, name, what they judge)
+    ("critic", "Critic", "story and writing"),
+    ("veteran", "Adventure veteran", "fair puzzles"),
+    ("casual", "Casual player", "the first minutes"),
+    ("builder", "Builder", "could I build this?"),
+    ("art_sound", "Art and sound", "one look and sound"),
+    ("agent", "AI agent", "could an agent?"),
+    ("skeptic", "AI skeptic", "hunts for AI tells"),
+]
+BAR = 9.0
+Y0, Y1 = 5.5, 10.0          # the score axis
+
+W, H = 1200, 560
+PW, PH = 318, 230           # one chart's plot area
+LEFT, TOP, GAP = 62, 92, 70
+
+
+def rounds(game):
+    out = []
+    for f in glob.glob(os.path.join(ROOT, "reviews", game, "round-*.json")):
+        d = json.load(open(f))
+        scores = [p["score"] for p in d["personas"]]
+        findings = sum(len(p.get("improvements") or []) for p in d["personas"])
+        out.append((d["round"], sum(scores) / len(scores), min(scores), max(scores), len(scores), findings))
+    return sorted(out)
+
+
+def chart(x0, game, title):
+    rs = rounds(game)
+    n = len(rs)
+    def X(r): return x0 + (r - 1) / max(1, n - 1) * PW
+    def Y(s): return TOP + (Y1 - s) / (Y1 - Y0) * PH
+    g = [f'<text class="t" x="{x0}" y="{TOP - 40}">{escape(title)}</text>']
+    for s in (6, 7, 8, 9, 10):  # recessive grid
+        g.append(f'<line class="grid" x1="{x0}" x2="{x0 + PW}" y1="{Y(s):.1f}" y2="{Y(s):.1f}"/>')
+        g.append(f'<text class="ax" x="{x0 - 10}" y="{Y(s) + 4:.1f}" text-anchor="end">{s}</text>')
+    band = [(X(r), Y(hi)) for r, _, _, hi, _, _ in rs] + [(X(r), Y(lo)) for r, _, lo, _, _, _ in reversed(rs)]
+    g.append('<polygon class="band" points="%s"/>' % " ".join(f"{x:.1f},{y:.1f}" for x, y in band))
+    g.append(f'<line class="bar" x1="{x0}" x2="{x0 + PW}" y1="{Y(BAR):.1f}" y2="{Y(BAR):.1f}"/>')
+    g.append('<polyline class="avg" points="%s"/>' % " ".join(f"{X(r):.1f},{Y(a):.1f}" for r, a, *_ in rs))
+    r, a, lo, hi, k, _ = rs[-1]
+    g.append(f'<circle class="dot" cx="{X(r):.1f}" cy="{Y(a):.1f}" r="5"/>')
+    g.append(f'<text class="v" x="{X(r) - 8:.1f}" y="{Y(a) + 22:.1f}" text-anchor="end">{a:.2f}</text>')
+    first = rs[0][1]
+    g.append(f'<circle class="dot" cx="{X(1):.1f}" cy="{Y(first):.1f}" r="4"/>')
+    g.append(f'<text class="v" x="{X(1) + 8:.1f}" y="{Y(first) + 20:.1f}">{first:.2f}</text>')
+    for t in sorted({1, n} | {x for x in range(5, n, 5)}):
+        g.append(f'<text class="ax" x="{X(t):.1f}" y="{TOP + PH + 18}" text-anchor="middle">{t}</text>')
+    total = sum(f for *_, f in rs)
+    g.append(f'<text class="s" x="{x0}" y="{TOP - 18}">{n} rounds · {total:,} findings raised · lowest now {lo:.1f}</text>')
+    return "\n".join(g)
+
+
+def main():
+    parts = []
+    for i, (game, title) in enumerate(GAMES):
+        parts.append(chart(LEFT + i * (PW + GAP), game, title))
+    ly = TOP + PH + 34
+    parts.append(f'<text class="ax" x="{LEFT}" y="{ly}">round</text>')
+    # the key
+    kx, ky = LEFT, ly + 30
+    parts.append(f'<line class="avg" x1="{kx}" x2="{kx + 26}" y1="{ky - 4}" y2="{ky - 4}"/>'
+                 f'<text class="k" x="{kx + 34}" y="{ky}">average of the panel</text>')
+    parts.append(f'<rect class="band" x="{kx + 230}" y="{ky - 12}" width="26" height="14" rx="2"/>'
+                 f'<text class="k" x="{kx + 264}" y="{ky}">lowest to highest persona</text>')
+    parts.append(f'<line class="bar" x1="{kx + 500}" x2="{kx + 526}" y1="{ky - 4}" y2="{ky - 4}"/>'
+                 f'<text class="k" x="{kx + 534}" y="{ky}">the bar: every persona at 9 or more</text>')
+    # the panelists
+    py = ky + 46
+    parts.append(f'<text class="t2" x="{LEFT}" y="{py}">The panel: seven personas play each build in full and score it out of 10; the fixes go in between rounds</text>')
+    cw = (W - 2 * LEFT + 10) / 7
+    for i, (_, name, what) in enumerate(PANELISTS):
+        x = LEFT + i * cw
+        parts.append(f'<rect class="chip" x="{x:.1f}" y="{py + 14}" width="{cw - 10:.1f}" height="54" rx="8"/>'
+                     f'<text class="cn" x="{x + 12:.1f}" y="{py + 36}">{escape(name)}</text>'
+                     f'<text class="cw" x="{x + 12:.1f}" y="{py + 56}">{escape(what)}</text>')
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="The review panel's scores for each showcase, round by round">
+<style>
+  .bg {{ fill: #ffffff; }}
+  text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }}
+  .t {{ font-size: 20px; font-weight: 600; fill: #191919; }}
+  .t2 {{ font-size: 15px; font-weight: 600; fill: #191919; }}
+  .s, .k, .cw {{ font-size: 13px; fill: #666666; }}
+  .ax {{ font-size: 12px; fill: #666666; }}
+  .v {{ font-size: 13px; font-weight: 600; fill: #191919; }}
+  .cn {{ font-size: 14px; font-weight: 600; fill: #191919; }}
+  .grid {{ stroke: #e6e6e6; stroke-width: 1; }}
+  .band {{ fill: #257de0; fill-opacity: 0.16; stroke: none; }}
+  .avg {{ fill: none; stroke: #257de0; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }}
+  .dot {{ fill: #257de0; stroke: #ffffff; stroke-width: 2; }}
+  .bar {{ stroke: #f47230; stroke-width: 2; stroke-dasharray: 6 5; }}
+  .chip {{ fill: #f4f4f4; stroke: #e2e2e2; }}
+  @media (prefers-color-scheme: dark) {{
+    .bg {{ fill: #191919; }}
+    .t, .t2, .v, .cn {{ fill: #efefef; }}
+    .s, .k, .cw, .ax {{ fill: #9c9c9c; }}
+    .grid {{ stroke: #333333; }}
+    .band {{ fill: #338ced; fill-opacity: 0.22; }}
+    .avg {{ stroke: #338ced; }}
+    .dot {{ fill: #338ced; stroke: #191919; }}
+    .bar {{ stroke: #e76624; }}
+    .chip {{ fill: #242424; stroke: #383838; }}
+  }}
+</style>
+<rect class="bg" width="{W}" height="{H}" rx="12"/>
+{chr(10).join(parts)}
+</svg>
+'''
+    open(OUT, "w").write(svg)
+    print("wrote", os.path.relpath(OUT, ROOT))
+
+
+if __name__ == "__main__":
+    main()

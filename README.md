@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml)
 
-A browser engine for Sierra-style point-and-click adventures, where the whole game is one JSON file.
+A browser engine for point-and-click adventures in the spirit of the early-90s classics, with stealth, timed danger and puzzle machinery borrowed from other genres. The whole game is one JSON file.
 
 <p align="center">
   <img src="docs/images/readme-hero.webp" width="860" alt="The three showcase adventures side by side: the pilot in The Harvest's Specimen Archive, Tilly in Grandpa's attic, Gus in the Blackmarsh chow hall" />
@@ -103,7 +103,11 @@ Three adventures ship with the engine. Each shows a different kind of game.
   <img src="docs/images/readme-play-blackmarsh.webp" width="32%" alt="Blackmarsh Supermax in play: Gus on his bunk in cell D-14, with a subtitle along the bottom" />
 </p>
 
-**Are they good?** Not yet good enough to show widely. Each game is reviewed in rounds by a panel of seven AI-played personas (a critic, an adventure veteran, a casual player, a builder, an art and sound director, an AI agent and an AI skeptic), who play it and score it. The bar is every persona at 9 out of 10 or more. None of the three is there; most scores sit around 8, and the skeptic's lowest. The scores and the reasons are saved as data in [`reviews/`](reviews/).
+**How they are reviewed.** Each build is played start to finish by a panel of seven AI-played personas, who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every persona scores it 9 or more. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart from them.
+
+<p align="center">
+  <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round: each game's average score rising from about 6.6 to between 8.4 and 8.6, with the spread from the lowest persona to the highest, under the bar of 9; and the seven panelists: critic, adventure veteran, casual player, builder, art and sound, AI agent, AI skeptic" />
+</p>
 
 Each scenario folder holds its design doc and the scripts that generate its `scenario.json`; `scripts/make.py` rebuilds, checks and proves it. The Harvest and Blackmarsh have a `FEATURES.md` that maps each moment to the schema section and script behind it, and Blackmarsh has a `walkthrough.md` generated from its winning route.
 
@@ -233,7 +237,7 @@ Each item is a schema feature a builder switches on in JSON. The schema has 43 e
 - **Story.** Branching dialogue with conditional choices, mid-game cutscenes, a playable prologue, an intro cinematic, beats that wait for each other's voices (`sequence`), events on conditions or on the game clock, scores, and end cards whose parts depend on what the player did.
 - **Puzzles.** Items, combinations, object states and flags; keypads with text, glyph or colour keys; a rhythm puzzle; hints that get more specific each time you ask; a one-click mode for young players.
 - **Danger.** Patrols on a game clock that you hear coming and hide from, pursuers behind the walls, meters such as breath, cycles such as a camera's sweep, deaths with **Undo**, and checkpoints.
-- **Passwords.** SNES-style codes for each milestone (`setting.passwords`).
+- **Passwords.** Console-style password codes for each milestone (`setting.passwords`).
 - **Pixel art.** `setting.pixel_art` keeps hard pixels at any window size.
 - **Packages.** One `.zip` that plays from the repository, a web server or a file dropped on the page.
 
@@ -257,7 +261,7 @@ All in [`tools/`](tools/README.md). The ones that matter most:
 - **Hotspot preview** (`preview-hotspots.mjs`): draws a room, or a new painting not yet installed, with every hotspot, sprite and floor on it; `--check` proves a floor.
 - **Playthrough harness** (`tools/playthrough/`): plays the winning route in a real browser with a screenshot per step, photographs every room in every state, checks footsteps against the walk frames.
 - **Puzzle graph**, **packager**, **pixel-art check**, **docs check**.
-- **Sound from code**: `chiptune.py` renders music written as JSON with AdLib-style FM voices; `sfx.py` makes stand-in effects and room sound.
+- **Sound from code**: `chiptune.py` renders music written as JSON with early sound-card FM voices; `sfx.py` makes stand-in effects and room sound.
 - **advkit** (`tools/advkit/`): a tested Python kit for scenario build scripts: JSON helpers, sprite keying and edits, pixel grids, floor masks, voices and loudness, card covers.
 
 <p align="center">
