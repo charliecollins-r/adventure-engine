@@ -1098,6 +1098,10 @@ export interface ObjectSprite {
   loop?: boolean;
   /** true: draw the sheet mirrored left-to-right (a figure drawn facing right then faces left). Default false. */
   flip?: boolean;
+  /** true: a figure standing on the floor: in a room with walk_area.depth_scale it is drawn smaller farther back,
+   *  like the hero. `scale` is its size at its authored `position`; anywhere else (a move_object run, a moved spot)
+   *  it is multiplied by the floor's depth there over the depth at that position. Default false (a fixed size). */
+  scale_with_depth?: boolean;
   /** Frames follow a cycle instead of frame_rate: the first row's frames are spread over the cycle's period. */
   sync_cycle?: string;
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */

@@ -344,12 +344,20 @@ export function GameView({
       }} />
     )) : null;
   // `at`: a move_object run's current point (ObjectRunner); it takes no clicks on the way
+  // sprite.scale_with_depth: sized like the hero by the floor's depth, relative to its authored spot
+  const authored = (id: string) => engine.getScenario().objects.find((o) => o.id === id)?.position;
+  const depthSprite = (obj: (typeof objects)[number], x: number, y: number) => {
+    const home = layered && obj.sprite?.scale_with_depth ? authored(obj.id) : undefined;
+    if (!home) return obj.sprite!;
+    const k = depthScaleAt(walkArea, y, x) / (depthScaleAt(walkArea, home.y, home.x) || 1);
+    return { ...obj.sprite!, scale: obj.sprite!.scale * k };
+  };
   const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
     <SpriteObject
       key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
       fadingOut={fadingOut}
       objectId={obj.id}
-      sprite={obj.sprite!}
+      sprite={depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y)}
       shadow={obj.shadow}
       scenarioId={scenarioId}
       x={at?.x ?? obj.position.x}

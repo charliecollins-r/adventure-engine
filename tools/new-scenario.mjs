@@ -128,6 +128,9 @@ const scenario = {
     play_time: '2–5 min',
     tags: ['escape'],
     version: '0.1',
+    // a fresh scaffold is not a finished game: the Play grid lists it last with the badge (delete both when it's ready)
+    status: 'under_construction',
+    status_note: 'Just started: one room, stand-in art.',
     lint: { locale },
     ...(generated ? { generated_by: 'scripts/build_scenario.py' } : {}),
   },
@@ -796,6 +799,7 @@ def showcase():
     # the showcase bar as warnings and the Showcase Recipe checklist (pass, fail, by eye); the cover video is filmed
     # last, with the dev server running (node tools/cover-video.mjs scenarios/<id>)
     run(['node', 'tools/validate-scenario.mjs', JSON, '--showcase'])
+    print('\nThe cover video row fails until you film it: node tools/cover-video.mjs scenarios/${id} with the dev server running.')
 
 def prove():
     # a win that types a keypad code proves nothing about its clue: the search prints a note; prove the clue's flag too
