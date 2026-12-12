@@ -620,7 +620,7 @@ combinations = [
      "then": [SCORE("rod", 3)]},
 ]
 
-PROUD = "Left to right, just like reading! Grandpa's going to be so proud."
+DING = "Red, yellow, blue, green... DING! The little round door swings open. I did it!"
 FIRST_RED = "The first balloon is red! Then I go right, one balloon at a time."
 
 def key(colour, hex_colour, note=None, label=None):
@@ -656,12 +656,10 @@ color_lock = {
     "on_solve": [
         SOUND("audio/door_creak.mp3"), SS("round_door", "unlocked"), SHOW("door_open"),
         SCORE("door", 4),
-        # the DING, then (once it is said, if she hasn't set off) how she did it; Grandpa's note waits for the ending
-        SEQ(BEAT(SAY("Red, yellow, blue, green... DING! The little round door swings open. I did it!", "door_solved"),
-                 DELAY(0.2, [SOUND("audio/sfx/door_chime.mp3")])),
-            BEAT(IF([NF("walking_out")], [SAY(PROUD)]), after_voice=True, wait=0.5),
-            # and Grandpa calls up from the kitchen (round 12), if she hasn't set off yet
-            AFTER(SAY(PROUD), IF([NF("walking_out")], [GRANDPA("That's my puzzle-solver! The cocoa's on the stove!")]))),
+        # the DING, then Grandpa calls up from the kitchen (round 12), if she hasn't set off yet; his note waits for
+        # the ending. Round 18 (the critic): her "so proud" beat between them is cut, five celebrations were too many
+        SEQ(BEAT(SAY(DING, "door_solved"), DELAY(0.2, [SOUND("audio/sfx/door_chime.mp3")])),
+            AFTER(SAY(DING), IF([NF("walking_out")], [GRANDPA("That's my puzzle-solver! The cocoa's on the stove!")]))),
     ],
     # A ladder of misses (round 11): the first gets a word from her; the second, once she has seen the drawing, names
     # the first balloon (FIRST_RED; the hints climb the same rungs: lock_missed, then lock_missed2); the third is

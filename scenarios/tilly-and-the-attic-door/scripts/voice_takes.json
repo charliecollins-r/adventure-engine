@@ -39,11 +39,6 @@
       "start": 1.2
     },
     {
-      "take": "audio/voice/source/door_proud.mp3",
-      "clip": "door_proud",
-      "text": "Left to right, just like reading! Grandpa's going to be so proud."
-    },
-    {
       "take": "audio/voice/source/idea_tie.mp3",
       "clip": "idea_tie",
       "text": "Ooh! What if I tie my magnet to my yo-yo?"

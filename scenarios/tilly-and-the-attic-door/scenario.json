@@ -35,8 +35,8 @@
         "label": "attic, one round door"
       },
       {
-        "n": "178",
-        "label": "lines voiced (of 183)"
+        "n": "177",
+        "label": "lines voiced (of 182)"
       },
       {
         "n": "2",
@@ -5020,31 +5020,7 @@
               ]
             },
             {
-              "wait": 0.5,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_not",
-                      "flag": "walking_out",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Left to right, just like reading! Grandpa's going to be so proud.",
-                      "voice": "audio/voice/door_proud.mp3"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "wait": 0.4,
-              "after_voice": true,
+              "wait": 7.1,
               "effects": [
                 {
                   "type": "conditional_effect",
