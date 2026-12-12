@@ -2,30 +2,30 @@
   "scenario": "tilly-and-the-attic-door",
   "title": "Tilly and the Attic Door",
   "date": "2026-12-12",
-  "commit": "7a1d739",
-  "round": 18,
+  "commit": "bc5c2df",
+  "round": 19,
   "status": "red",
   "bar": "green = all seven personas ready and every score 9 or more",
   "reviewers": "seven independent sub-agents, one per persona, each on fresh play, tour, script and audio material",
-  "why": "Red: round 18 re-review average 8.69 (round 17: 8.6; the Veteran's 9.0 carried from round 17, not re-reviewed). Critic 8.7, Veteran 9.0, Casual 8.9, Builder 8.9, Art and Sound 8.4, AI Agent 8.5, AI Skeptic 8.4; ready: Veteran. Fixed between: the win card ends on Grandpa's note, codes kept out of play, the echo, snore and giggle twinkles staged, motes, Biscuit in the pouf's shade, the \"so proud\" beat cut after the DING. Holding it under 9: the clue drawing's arched door (every persona), stand-in foley, the silent catch-all lines (the engine can voice them now; the recordings are the owner's), a lantern in the chest close-up, a few voiced lines to re-record; agent work left: the door's quick cut, Biscuit eyes-shut while petted, the glint's light, pose step effects, object-free catch-alls, declared clip cuts.",
+  "why": "Red: round 19 re-review average 8.76 (round 18: 8.69; the Veteran's 9.0 carried from round 17, not re-reviewed). Critic 8.8, Veteran 9.0, Casual 8.9, Builder 8.9, Art and Sound 8.5, AI Agent 8.7, AI Skeptic 8.5; ready: Veteran. Fixed between: the \"so proud\" beat cut, the door's quick cut under the DING, Biscuit eyes-shut while petted, the glint's light out at the CLINK, catch-alls that name nothing (ready to voice), pose deeds on the pose's frames, the echo after her line, the win note declared like every clip. Holding it under 9: the clue drawing's arched door (every persona), the lantern in the chest close-up, stand-in rain and foley, the silent item tip and catch-alls, voiced lines to re-record (Grandpa's \"puzzle-solver\", the button quips), the door's knob side and the win painting's missing chair.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.7,
-      "potential": 9.2,
+      "score": 8.8,
+      "potential": 9.3,
       "ready": false,
-      "verdict": "A warm, well-acted little room with a real voice and a good callback ending, and I'd show it to a parent today. A hostile stranger still gets two easy hits: the clue drawing shows an arched door while every line calls it 'our round door', and the last minute says 'puzzle-solver', 'proud' and 'cocoa' over and over.",
+      "verdict": "Better than last round. The pile-up after the DING is gone, so the open door, Grandpa's shout and the cocoa card now land in a clean line. I'd show it to a parent today. A hostile stranger still gets three easy hits. The clue drawing's arched door contradicts 'our round door'. Grandpa says 'puzzle-solver' and 'cocoa' in every line he has. The catch-alls about to be recorded include a non-joke ('Worth a try!') and a copy of Biscuit's voiced line.",
       "improvements": [
         {
-          "title": "The clue drawing contradicts the words (raise RUNBOOK 1 to first priority)",
-          "detail": "Tilly's voiced line says 'Grandpa drew our round door with four balloons floating over it'. The drawing in the chest close-up, on the item icon and on the keypad's reference shows a tall arched door with grass at its foot (play/shots/061a-keypad.png, tour/15-chest-closeup.png). This is the game's one clue picture. It sits on screen next to the lock, which a skeptic will screenshot, and the wall behind it shows a brass porthole. It is the cheapest proof for anyone looking to call the game careless AI output. RUNBOOK step 1 already covers it; I'm raising it to the top of the owner's list, above the climb and the half-open lid.",
-          "gain": 0.2,
+          "title": "The clue drawing contradicts the words: do RUNBOOK 1 first",
+          "detail": "Verified in play/shots/048.png and 061a-keypad.png: the drawing pinned in the lid, the Items icon and the keypad's reference all show a tall arched door with straight sides and grass at its foot. Tilly says 'Grandpa drew our round door with four balloons floating over it', and the attic's door (062.png) is a round porthole in a brass ring. This is the game's one clue picture, and the keypad repeats it at the climax. A skeptic would screenshot it in the first minute as proof that nobody checked. RUNBOOK step 1 has the right mask and prompt already. I'm raising its priority above every other open owner ask (the lantern, the swing frame, the foley), because it's the only one where the words and the picture disagree.",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Grandpa's drawing shows a tall arched door, but Tilly calls it 'our round door' and the real door is a round porthole.",
-          "where": "chest_closeup (balloon_drawing), items/grandpas_drawing.png, the keypad's reference picture",
-          "fix": "Repaint only the drawing's little door as a round crayon porthole inside a yellow-brown ring, by a masked Nano Banana edit. Merge only the masked area and re-cut the item and the keypad reference from it.",
-          "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the round attic door in the second picture: a perfect circle of brown wooden planks with a thick yellow-brown crayon ring around it and a little round knob on the right, sitting on a short scribble of green grass, with the four balloon strings ending at its top edge as they do now. Match the paper's colour and grain at the edges so the repaint is invisible. Flat crayon on paper, no shading beyond what the balloons have, no text, no numbers or labels.",
+          "summary": "Tilly calls Grandpa's drawing 'our round door', but the drawing shows a tall arched door.",
+          "where": "chest_closeup (backgrounds/chest_closeup.webp), the drawing item and the keypad reference (scripts/build_drawing_item.py)",
+          "fix": "Do RUNBOOK step 1 before any other picture ask. Repaint only the masked door as a round, brass-ringed door in crayon, merge only the masked area, and re-cut the item and the keypad picture.",
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
           "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
           "attach": [
             {
@@ -44,55 +44,65 @@
               "role": "attach"
             },
             {
-              "label": "Now: the arched door on the keypad's reference",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/061a-keypad.png",
+              "label": "Now: the drawing in the lid",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/048.png",
               "role": "now"
             },
             {
-              "label": "Now: the chest close-up",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/15-chest-closeup.png",
+              "label": "Now: the round door it should match",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/062.png",
               "role": "now"
             }
           ],
-          "result": "Drop it in the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), and re-cuts items/grandpas_drawing.png and the keypad reference."
+          "result": "Drop the edited picture into the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), runs scripts/build_drawing_item.py again and checks the lid and the keypad in the game."
         },
         {
-          "title": "Cut the redundant 'so proud' beat after the DING",
-          "detail": "After the lock opens the player hears 'Red, yellow, blue, green... DING! ... I did it!', then Tilly's 'Left to right, just like reading! Grandpa's going to be so proud.', then Grandpa's 'That's my puzzle-solver! The cocoa's on the stove!', then the card's 'Cocoa time!...' and, for most players, the note 'For my best puzzle-solver. The cocoa's warm. ...He knew I'd do it!'. That is five celebrations in a row. Pride and cocoa each come up three times, and 'puzzle-solver' twice in half a minute. The PROUD beat tells the child what she just did, and Grandpa's shout is the better version of the same thought. In scripts/build_scenario.py color_lock.on_solve, drop BEAT(IF([NF('walking_out')], [SAY(PROUD)]), ...) and hang Grandpa's line straight after the DING: AFTER(SAY('Red, yellow, blue, green... DING! The little round door swings open. I did it!'), IF([NF('walking_out')], [GRANDPA(...)])). Removing a voiced line needs no re-recording; the PROUD clip becomes unused (delete it, or keep it as the hint answer it already echoes). Re-run make.py check --strict and route-check.",
-          "gain": 0.15,
+          "title": "Fix the weak catch-alls before they are recorded",
+          "detail": "The 28 catch-alls in scripts/build_scenario.py (around line 920, setting.fallbacks) are still unvoiced, and RUNBOOK step 9 is about to freeze them in a recording. A child hears these more than any other lines, so rewrite the weak ones now, while it costs nothing. (1) talk: \"I ask it for the door's colors. Worth a try!\" sets up a joke and then stops, because nothing answers. Make it: \"I ask it for the door's colors. It keeps the secret.\" (2) move: \"I can't walk through that, silly! The way out is the round door.\" is word for word Biscuit's voiced move line (\"I can't walk through Biscuit, silly! The way out is the round door.\", line 390). It also repeats the second move catch-all, \"That's not a door. The door is the round one!\" Make it: \"Bonk! Not that way. Grandpa's round door goes down to the cocoa.\" (3) Biscuit is the joke in two catch-alls (\"Psst!\" Biscuit's ear twitches. Wrong listener. and \"Anybody there?\" Only Biscuit, and she's busy.), and both can play in the chest close-up, where Biscuit isn't on screen. Make the empty-talk one: \"\\\"Anybody there?\\\" Just me and the raindrops.\" Then rebuild scripts/runbook.json so step 9 records the new words.",
+          "gain": 0.12,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The win is told five times in a row, so the actual ending lands on a child who has already been praised three times.",
-          "where": "scripts/build_scenario.py, color_lock.on_solve (PROUD beat, line ~660)",
-          "fix": "Remove the PROUD beat from on_solve so the DING is followed directly by Grandpa's shout from downstairs; rebuild, validate, re-run route-check and the tour."
+          "summary": "Some of the most-heard lines are flat or copy another line: 'Worth a try!' goes nowhere, and a move catch-all repeats Biscuit's line word for word.",
+          "where": "scripts/build_scenario.py setting.fallbacks (talk, move, empty.talk); scripts/runbook.json step 9; RUNBOOK.md",
+          "fix": "Replace the three lines as quoted in the detail, rebuild scenario.json and RUNBOOK.md (make.py runbook), and run make.py check --strict so the repetition lint stays clean."
         },
         {
-          "title": "Grandpa's shout steals the note's words",
-          "detail": "Grandpa's live line 'That's my puzzle-solver! The cocoa's on the stove!' (grandpa_solved.mp3) gives away the note's payoff a few seconds before the card reads 'For my best puzzle-solver. The cocoa's warm.' The note should be the last word, and it arrives as an echo. His shout should be a reaction only he can have, from downstairs, with no cocoa and no 'puzzle-solver' in it. Draft: 'I heard that DING all the way down here! Come on down, Tilly!' This is a voiced line, so it's an owner re-record; swap the text in GRANDPA(...) in color_lock.on_solve when the take arrives.",
-          "gain": 0.15,
+          "title": "Grandpa says 'puzzle-solver' and 'cocoa' in every line he has",
+          "detail": "Grandpa has only a few lines, and three of them use the same words. The kettle line is \"Kettle's on! Take your time, puzzle-solver.\" The shout after the DING is \"That's my puzzle-solver! The cocoa's on the stove!\" His note, read a few seconds later on the card, is \"For my best puzzle-solver. The cocoa's warm.\" So the note, the game's emotional payoff, sounds like a repeat of something he just shouted. Re-record the shout (scripts/build_scenario.py line 680) so it reacts to the DING and leaves the note's words alone: \"Ha! I heard that DING all the way down here! Come on down, Tilly!\" Same voice, same distance treatment at install.",
+          "gain": 0.12,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Grandpa says 'puzzle-solver' and 'cocoa' just before his note on the win card says the same, so the note feels like a repeat.",
-          "where": "scripts/build_scenario.py color_lock.on_solve, audio/voice/grandpa_solved.mp3",
-          "fix": "Record one new Grandpa take with the draft line, install it as grandpa_solved_2 with tools/advkit/voice.py, and swap the line's text in the generator.",
-          "prompt": "Voice: Frank Sullivan - Warm & Authentic (Grandpa), Eleven v4, one take. Acting cue: an old man calling up a staircase from the kitchen, delighted and a little out of breath, laughing on the first words, warm, not shouting harshly. Line: \"[delighted, calling up the stairs] Ha! I heard that DING all the way down here! [warm] Come on down, Tilly!\"",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "summary": "Grandpa's shout after the door opens uses the same words as his note on the win card, so the note feels used up.",
+          "where": "attic, color_lock on_solve beat 2 (scripts/build_scenario.py line 680); audio/voice",
+          "fix": "Record the new shout. The agent replaces the GRANDPA() line at line 680 and installs the take with tools/advkit/voice.py. The old clip is then retired and dropped.",
+          "prompt": "ElevenLabs, Eleven v4. Voice: Grandpa: Frank Sullivan - Warm & Authentic (voice id bRlp5mUWs01wX4H4oW4X), a warm, slightly raspy grandfather calling up the attic stairs from the kitchen, proud and delighted. One generation, never retried; the cue in square brackets is direction, not spoken.\n\n[delighted, calling up the stairs, a laugh in it] Ha! I heard that DING all the way down here! Come on down, Tilly!",
+          "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Drop the take in the chat. The agent installs it with tools/advkit/voice.py (trim, -16 LUFS, the same distance treatment as his other lines), swaps the GRANDPA text in on_solve and retires grandpa_solved.mp3."
+          "result": "Drop the take into the chat. The agent installs it with tools/advkit/voice.py (trimmed, -16 LUFS, with the same distance effect as his other lines), changes the line in build_scenario.py and checks in the game that it plays right after the DING."
         },
         {
-          "title": "Two tired lines: Biscuit's nap and the magnet on the lock",
-          "detail": "Two voiced lines are weaker than the room around them. (1) Biscuit's look: 'She won hide-and-seek... then she took a nap.' The joke doesn't parse (who was seeking?), and it's the first look on a character most children click. Draft: 'Biscuit, curled up like a loaf of bread on her cushion. She's guarding the attic. With her eyes shut.' (2) The chest answers the magnet and the fishing rod with the same joke: 'Clack! The magnet sticks to the star lock... but the lock stays shut.' and 'The magnet sticks to the lock. Sticking isn't the same as opening.' Draft for the rod: 'I dangle the magnet into the keyhole. It's a fishing rod, not a key. The lock knows the difference.' Both are owner re-records.",
-          "gain": 0.1,
+          "title": "Biscuit does the same eyes-open, eyes-shut joke twice, and her first line doesn't make sense",
+          "detail": "The raisin aftermath (\"Biscuit opens her eyes, looks at me, and closes them again. Very slowly.\", line 291) and the yo-yo tease (\"Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat.\", line 381) are the same beat in nearly the same words, and a player on the normal route hears both. Her first Look, \"She won hide-and-seek... then she took a nap.\", doesn't hold together (who was seeking?), and it is the line that introduces the room's best character. Re-record the raisin beat as \"Biscuit wrinkles her nose at me. Even cats know about old raisins.\" (the peek can stay) and the Look as \"Biscuit, curled up like a loaf of bread on her cushion. She's guarding the warm spot.\"",
+          "gain": 0.08,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Biscuit's first look has a joke that doesn't make sense, and the chest tells the same magnet joke twice.",
-          "where": "scripts/build_scenario.py: biscuit_cat look (line ~358), toy_chest use_item magnet_on_string (line ~347)",
-          "fix": "Record the two new lines in Tilly's voice, install them under new clip names, and swap the texts in the generator.",
-          "prompt": "Voice: Aspyn (Tilly, a cheerful 7-year-old girl), Eleven v4, one take, the two lines separated by a two-second pause. Line 1: \"[fond, a little giggly] Biscuit, curled up like a loaf of bread on her cushion. [proud whisper] She's guarding the attic. [deadpan] With her eyes shut.\" Line 2: \"[concentrating] I dangle the magnet into the keyhole. [matter-of-fact] It's a fishing rod, not a key. [sighs] The lock knows the difference.\"",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "summary": "Two of Biscuit's lines tell the same eyes-open, eyes-shut joke, and her introduction ('She won hide-and-seek... then she took a nap') doesn't make sense.",
+          "where": "attic: biscuit_cat.look, floor_crack.hand beat 3 (scripts/build_scenario.py lines 291 and the biscuit look)",
+          "fix": "Record the two lines. The agent swaps the text in build_scenario.py and installs the takes (they attach by exact text).",
+          "prompt": "ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [fond, looking at her cat] Biscuit, curled up like a loaf of bread on her cushion. She's guarding the warm spot.\n2. [giggly, a little embarrassed] Biscuit wrinkles her nose at me. Even cats know about old raisins.",
+          "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Drop the take in the chat. The agent cuts it at the word timings into two clips, installs them with tools/advkit/voice.py, and swaps both texts in build_scenario.py."
+          "result": "Drop the two takes into the chat. The agent installs them with tools/advkit/voice.py, replaces the two lines in build_scenario.py, rebuilds, and checks in the game that the raisin beat still plays with Biscuit's peek."
+        },
+        {
+          "title": "The drawing pickup sounds clipped",
+          "detail": "After a Look, taking the drawing plays two clips cut from one take: \"I unpin Grandpa's drawing.\" and then, after it, \"I'll take it with me.\" (play/log 049, two subtitles). It is the moment the player gets the game's key clue, and it sounds like the middle of the sentence was cut, which it was. Its second half adds nothing, because the item lands in Items as she says the first. The agent can drop the TAKE_ALONG beat from the drawing_seen branch (scripts/build_scenario.py line 552) and set drawing_taken after the head line's voice instead, so she only says 'I unpin Grandpa's drawing.' and the BISCUIT code still shows at rest.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Taking the clue drawing gives two short, choppy lines where one would do.",
+          "where": "chest_closeup, balloon_drawing hand with drawing_seen (scripts/build_scenario.py line 552)",
+          "fix": "Remove the second BEAT(TAKE_ALONG) and fire SF('drawing_taken') after the head line's voice. Rebuild, then run route-check and the tour stop for the password banner."
         }
       ]
     },
@@ -196,75 +206,93 @@
     {
       "persona": "casual",
       "score": 8.9,
-      "potential": 9.3,
+      "potential": 9.4,
       "ready": false,
-      "verdict": "Yes to a friend with a 6-year-old, and nearly yes to a stranger: the code banner is gone, the told sounds now play, every clue and every hint is spoken, and a single click does the right thing. Two things still trip a child who can't read: the tip that explains Items is silent, and Grandpa's clue drawing shows an arched door while Tilly says 'our round door'.",
+      "verdict": "I'd hand it to a friend's 6-year-old tonight. A stranger with a pre-reader is a different matter: the one line that teaches 'pick an item, then click the room' is still silent text, and nothing out loud steers a child who wanders for the first minute. This round's changes are real (calm cat, quick door, nothing named in the catch-alls) but they're polish, not things a child would notice.",
       "improvements": [
         {
-          "title": "Voice the item tip (RUNBOOK step 6: still my first owner ask)",
-          "detail": "Shot 027: right after the yo-yo lands in Items, a silent italic line goes up over the lantern: 'Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.' It is the only place the game teaches its main mechanic (pick an item, then click the room), and both later puzzles depend on it (rod on the crack, key on the chest). Everything else in the room speaks, so a pre-reader gets used to listening and misses the one line that matters. The voiced hints cover it later ('I click my magnet in my Items, then my yo-yo'), but only if the child presses '?'. RUNBOOK step 6 already has this; I'm asking for it to move above every art step, because for this persona it is worth more than they are. Checked: setting.item_tip is still plain text, and the RUNBOOK says the shared request to play item_tip with a voice is filed. Make sure that support has landed before installing the take.",
+          "title": "Voice the item tip (RUNBOOK 8): raise it to the owner's first ask",
+          "detail": "Shot play/shots/027.png: right after the yo-yo lands in Items, a silent italic line sits over the lantern: 'Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.' It's the only place the game teaches its core mechanic, and the rod-on-crack and key-on-chest steps both depend on it. Everything around it is spoken, so a child who can't read hears a gap at the exact moment the rules change. A parent will read it aloud, but that's a crutch. The step is already open in RUNBOOK 8; I'm asking to move it to the top. It's one short take.",
           "gain": 0.2,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The one tip that explains how to use items is the only instruction a child who can't read never hears.",
-          "where": "attic, setting.item_tip (scripts/build_scenario.py); RUNBOOK.md step 6",
-          "fix": "The owner records one take. The agent installs it with tools/advkit/voice.py as audio/voice/item_tip.mp3 and sets setting.item_tip to {text, voice} in build_scenario.py (engine support permitting).",
+          "summary": "The only line that explains how to use items is the one line a non-reader can't hear.",
+          "where": "attic, setting.item_tip (scripts/build_scenario.py), RUNBOOK.md step 8",
+          "fix": "Record the one take from RUNBOOK 8. The agent installs it with tools/advkit/voice.py and sets setting.item_tip to {text, voice}, which the engine already supports.",
           "prompt": "ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take, the cue in square brackets read as direction, not spoken.\n\n[excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.",
           "prompt_label": "Prompt (ElevenLabs)",
           "attach": [
             {
-              "label": "Now: the silent tip over the room after the yo-yo",
+              "label": "Now: the silent item tip over the attic",
               "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/027.png",
               "role": "now"
             }
           ],
-          "result": "Drop the take into the chat. The agent saves it as audio/voice/source/item_tip/item_tip.mp3, adds it to scripts/voice_takes.json, runs make.py audio, scenario and check, and confirms it plays as the tip shows."
+          "result": "Save the take as audio/voice/source/item_tip/item_tip.mp3 and drop it in the chat. The agent installs it as clip item_tip, attaches it to setting.item_tip.voice and checks it plays once, when the yo-yo first lands in Items."
         },
         {
-          "title": "Grandpa's drawing: a round door (RUNBOOK step 1, keep it second)",
-          "detail": "Shots 048 and 061a: in the clue drawing (the chest lid and the keypad's reference) the little door is tall and arched with grass at its foot. The attic door is a brass porthole, and Tilly's voiced line says 'Grandpa drew our round door with four balloons floating over it'. A child holding the drawing up to the wall notices the shapes don't match, and the clue is the heart of the game. Already open as RUNBOOK step 1. I'm keeping it as the second owner priority.",
-          "gain": 0.1,
+          "title": "A spoken nudge toward the crack for a child who wanders at the start",
+          "detail": "After the three intro lines (ending 'He hid clues all over the attic. Okay, Tilly. Think!') nothing spoken points anywhere unless the child finds the ? button. A 6-year-old clicks the cat, the horse and the chair, enjoys it, and after a minute asks 'what do I do?'. The voiced clip already exists: hint_sparkle, 'Something is sparkling down in that crack in the floor... I should look!' (the nudge of the attic's second hint). Add an event in scripts/build_scenario.py next to 'kettle': id 'sparkle_nudge', after 40 s in view attic, when flag_not crack_seen and not_has_item magnet_on_string, one_shot, then a message with that text and voice audio/voice/hint_sparkle.mp3. Timed lines already wait for the current line to finish, so it won't cut her off. Re-run make.py check and prove. If the 40 s window can overlap the 60 s kettle line, keep them at least 15 s apart.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A child who doesn't find the crack in the first minute gets no spoken nudge toward it.",
+          "where": "scripts/build_scenario.py events (beside 'kettle'), audio/voice/hint_sparkle.mp3",
+          "fix": "Add a one-shot timed event, about 40 s in the attic while crack_seen is unset, that says the existing voiced hint_sparkle line. No new recording is needed.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Grandpa's drawing shows an arched door (RUNBOOK 1, keep it second)",
+          "detail": "Shots play/shots/048.png and 061a-keypad.png: the clue drawing (in the lid, and as the keypad's reference) has a tall arched door with grass at its foot, while the attic door is a brass porthole and Tilly's voiced line says 'Grandpa drew our round door with four balloons floating over it'. A child holding the drawing up to the wall will say 'that's not our door'. The clue is the heart of the game. The step is open in RUNBOOK 1 with its mask; I'm not changing the ask, only keeping it near the top.",
+          "gain": 0.08,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The clue drawing's door is arched, but Tilly calls it 'our round door' and the real one is round.",
-          "where": "chest_closeup (balloon_drawing), the keypad reference, items/grandpas_drawing.png",
-          "fix": "Run RUNBOOK step 1's Nano Banana edit as written. The agent merges only the masked area and re-cuts the item and the keypad reference with scripts/build_drawing_item.py.",
-          "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "summary": "The clue drawing's door is arched while Tilly says it's 'our round door'.",
+          "where": "closeups / chest_closeup painting, keypad reference, RUNBOOK.md step 1",
+          "fix": "Do RUNBOOK step 1 exactly as written: its attach list, mask and prompt are already there. The agent merges the masked area with advkit.edits and refreshes the keypad reference and item icon.",
+          "prompt": "Follow RUNBOOK.md step 1 'Grandpa's drawing: make its little door round, like the attic's'. Its complete prompt and pictures, in order, are in that step.",
+          "prompt_label": "Prompt (Gemini)",
           "attach": [
             {
-              "label": "The close-up with the drawing's little door masked in magenta",
-              "path": "backgrounds/edit_masks/chest_closeup_round_door_masked.png",
-              "role": "attach"
+              "label": "Now: the drawing in the chest lid",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/048.png",
+              "role": "now"
             },
             {
-              "label": "The attic painting (the real round door, for its shape)",
-              "path": "backgrounds/attic.webp",
-              "role": "attach"
-            },
-            {
-              "label": "The close-up painting as it is (for style)",
-              "path": "backgrounds/chest_closeup.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Now: the arched door in the keypad reference",
+              "label": "Now: the keypad's reference",
               "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/061a-keypad.png",
               "role": "now"
             }
           ],
-          "result": "Drop the edited picture into the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area (advkit.edits.merge, align=True, then match_sharpness), re-cuts the item and the keypad reference, and checks the lid and the keypad in the game."
+          "result": "Drop the edit in the chat. The agent merges only the masked door and checks the close-up, keypad and item icon."
         },
         {
-          "title": "Voice the two win-card captions (RUNBOOK step 7)",
-          "detail": "Shot tour/20-win.png: the card reads her voiced 'Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.' and then shows 'She gets her own chair, right next to mine.' in silence (or 'I check the cookies first. Chocolate chips, not raisins. Phew!' after the raisin). A child who has heard every line for ten minutes hears the ending stop halfway through the card. Two short takes. Already RUNBOOK step 7; it doesn't need raising, but it is the last silence on the main path.",
+          "title": "Talk catch-all describes a cat reaction nobody sees",
+          "detail": "setting.fallbacks.talk in scripts/build_scenario.py line ~920: '\"Psst!\" Biscuit's ear twitches. Wrong listener.' plays when the child talks to anything without its own talk line, wherever Biscuit is, and nothing on screen twitches. Children check these things ('her ear didn't move!'). The line is unvoiced, so it can change freely. Change it to '\"Psst!\" No answer. Wrong listener.' The 28 catch-all takes in RUNBOOK 9 aren't recorded yet, so fix it before they are.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A catch-all line says Biscuit's ear twitches when nothing on screen moves.",
+          "where": "scripts/build_scenario.py setting.fallbacks.talk; RUNBOOK.md step 9 (the catch-all take)",
+          "fix": "Replace the line with '\"Psst!\" No answer. Wrong listener.' and regenerate RUNBOOK.md (make.py runbook) so the catch-all take records the new words.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Record the catch-alls and the win-card captions (RUNBOOK 9, 10)",
+          "detail": "A child clicks empty floor, herself and wrong items more than an adult does: 'Hi, nothing!', 'I tickle myself. Hee hee!', 'Those two don't go together.' are all silent among fully voiced lines, so a pre-reader gets nothing. The win card's second sentence ('She gets her own chair, right next to mine.' in tour/20-win.png) goes silent mid-card. Both are already open in the RUNBOOK; I'm only noting that for this persona they come right after the item tip.",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The last sentence on the win card goes silent after ten minutes in which every line was spoken.",
-          "where": "round_door win (game_over epilogue parts); RUNBOOK.md step 7",
-          "fix": "The owner records the two takes. The agent installs them with voice.py and the generator attaches each to its epilogue part by exact text.",
-          "prompt": "ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [relieved giggle, mouth full of cookie] I check the cookies first. Chocolate chips, not raisins. Phew!\n2. [warm, proud of the cat] She gets her own chair, right next to mine.",
+          "summary": "Clicks on nothing, on Tilly, or with the wrong item, and the end card's last sentence, are silent for a child who can't read.",
+          "where": "RUNBOOK.md steps 9 and 10; setting.fallbacks; game_over.epilogue",
+          "fix": "Record the RUNBOOK 9 catch-all take (after the talk-line fix above) and the RUNBOOK 10 batch. The agent cuts and installs them.",
+          "prompt": "Follow RUNBOOK.md steps 9 'Her catch-all lines, in one take' and 10 'Her remaining silent lines, in one batch'. Their complete ElevenLabs prompts are in those steps.",
           "prompt_label": "Prompt (ElevenLabs)",
           "attach": [
             {
@@ -273,17 +301,7 @@
               "role": "now"
             }
           ],
-          "result": "Save the takes at audio/voice/source/r12/i_check_the_cookies.mp3 and audio/voice/source/r12/she_gets_her_own.mp3, add them to scripts/voice_takes.json, then run make.py audio, scenario and check."
-        },
-        {
-          "title": "Voice the catch-alls once the engine can",
-          "detail": "Every hotspot in the attic and the chest answers Look, Hand, Talk and each item with its own voiced line (item coverage 44/44), so a child rarely hits a fallback. What's left silent: the Move catch-alls (only reached through the right-click verb cycle), clicks on Tilly herself, empty-spot clicks, and failed item combinations in Items ('Hmm. My {item} doesn't do anything there.' style). A child who drags the key onto the drawing in Items gets text only. This needs the shared engine change (voiced fallbacks, already filed); then about six short takes in her voice, one per catch-all family, without the {item}/{object} slots.",
-          "gain": 0.05,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The few 'that doesn't work' answers a child can still hit are text only, in a game where everything else speaks.",
-          "where": "setting.fallbacks (scripts/build_scenario.py); the shared engine request for voiced fallbacks",
-          "fix": "When the engine takes a voice on a fallback, rewrite the combination and self catch-alls without {item}/{object} slots (they're unvoiced now, so the words can change), add them to the next voice batch in RUNBOOK.md, and attach the clips."
+          "result": "Drop the takes in the chat. The agent cuts them at the word timings and installs them with tools/advkit/voice.py."
         }
       ]
     },
@@ -292,18 +310,32 @@
       "score": 8.9,
       "potential": 9.3,
       "ready": false,
-      "verdict": "This is still the engine's cleanest showcase, and every pipeline fix from last round is real. make.py check --strict passes (scenario.json byte-identical to build_scenario.py, RUNBOOK.md in step with runbook.json, runbook coverage complete). The validator's --showcase pass gives 0 errors and 0 warnings with 20 checklist rows passing. route-check wins in 66 steps at 20 of 20. GOALS now proves the win with --fair-keypads instead of running the clue goal twice. AFTER is advkit's after_line. picture_facts is in ADVENTURE_BUILDER.md. I would not show it to a hostile builder yet, for three reasons. The game's one clue picture still contradicts its own words (shot 048: an arched door under 'our round door'), and the validator's picture_facts crop says so. The game is called fully voiced, yet the lines a child hears most are templated, silent catch-alls, because the engine's fallbacks can't carry a voice. And two hand-measured seams remain in the audio pipeline: the win note's seconds and a mark-by-ear table.",
+      "verdict": "This is still the engine's cleanest showcase, and every claim from round 18 holds. make.py check --strict passes byte for byte, RUNBOOK.md is in step with runbook.json, and the --showcase pass gives 0 errors, 0 warnings and 20 checklist rows passing. route-check wins in 66 steps at 20 of 20. pose_deed puts the deeds on frames. Biscuit stays eyes-shut while Tilly pets her. The glint light goes out at the CLINK. win_note is a declared cut, and item coverage is now 44 of 44. I would not yet show it to a hostile builder, for three reasons. The game's one clue picture still contradicts its words. The card's '177 lines voiced (of 182)' leaves out the 28 silent catch-alls, although the schema doc says voice.py counts them. And a few hand-measured seconds remain (marks.json, magnet_gone).",
       "improvements": [
         {
-          "title": "Raise priority again: the round door in Grandpa's clue drawing (owner, RUNBOOK step 1)",
-          "detail": "This is still open as RUNBOOK.md step 1, and I'm keeping it as the top ask. Shot 048 (play/shots/048.png) shows the drawing's little door with a tall arch and straight sides. Over it, Tilly says (voiced) 'Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!'. The same picture is items/grandpas_drawing.png and the keypad's reference. The validator writes a picture_facts crop that shows the mismatch on every --showcase run. For a builder, this is the Showcase Recipe's own 'painted facts match the script' row failing on the game's only clue, and it is the screenshot a hostile reviewer would post. The mask is ready (backgrounds/edit_masks/chest_closeup_round_door_masked.png), and so is the merge path (advkit.edits.merge, build_drawing_item.py).",
-          "gain": 0.2,
+          "title": "Make the voiced-line count honest: count the catch-alls (voice.py and the card)",
+          "detail": "docs/SCENARIO_SCHEMA.md (setting.fallbacks row, line 257) says: 'voice.py --report counts every catch-all line, voiced or not.' It doesn't. `python3 tools/advkit/voice.py --report scenarios/tilly-and-the-attic-door/scenario.json` prints '177 lines voiced, 5 not', and nothing in tools/advkit/voice.py reads setting.fallbacks, view.fallbacks, object.fallbacks or items[].fallback (grep 'fallback' finds nothing there). The card's made_stats, counted by coverage_total, therefore reads '177 lines voiced (of 182)'. The 28 silent catch-alls are exactly the lines a child hears most, and RUNBOOK step 9 is recording them. A hostile builder who clicks the wrong thing three times and then reads 'of 182' will call the number spin. The fix: teach _coverage_seen/coverage_total to walk every fallbacks pool (strings and {text, voice} entries; the empty, self and combine keys too; object, view and item pools), add a test in tools/advkit/tests, and rebuild. The card will then honestly read about '177 lines voiced (of 210)' until step 9 lands. Either that, or correct the schema sentence. The count is better.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The card says 177 of 182 lines are voiced, but 28 silent catch-all lines aren't counted at all.",
+          "where": "tools/advkit/voice.py (coverage_total, _coverage_seen), docs/SCENARIO_SCHEMA.md line 257, metadata.made_stats in scripts/build_scenario.py",
+          "fix": "Count every fallbacks pool line in voice.py's coverage, with a test. Rebuild the scenario so the card's total includes them, and keep the schema sentence true.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "Raise priority: the round door in Grandpa's clue drawing (owner, RUNBOOK step 1)",
+          "detail": "This is still open as RUNBOOK.md step 1, and I am raising it again as the top owner ask. In tour/15-chest-closeup.png the drawing's little door is an arch. The voiced line says 'our round door', the keypad's reference uses the same picture, and the validator's picture_facts crop shows the mismatch on every run. For a builder, this is the Showcase Recipe's 'painted facts match the script' row failing on the game's only clue. The step's prompt and mask are ready, and I won't repeat them here.",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": true,
           "summary": "Grandpa's drawing shows an arched door, while the attic's door and every line say it is round.",
-          "where": "backgrounds/chest_closeup.webp, then items/grandpas_drawing.png and closeups/grandpas_drawing.webp (the keypad reference)",
-          "fix": "The owner makes one Nano Banana edit of the masked close-up. The agent merges only the magenta area with advkit.edits, re-cuts the item and the big drawing with build_drawing_item.py, and checks the picture-facts crops, the lid and the keypad reference in the game.",
-          "prompt": "Edit the first picture. Repaint ONLY the solid magenta area; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
+          "where": "backgrounds/chest_closeup.webp → items/grandpas_drawing.png, closeups/grandpas_drawing.webp",
+          "fix": "The owner does RUNBOOK step 1 (one masked edit). The agent merges it with advkit.edits and re-cuts it with build_drawing_item.py.",
+          "prompt": "Follow RUNBOOK.md step 1 exactly as written (its prompt and its masked picture are inline there).",
           "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
           "attach": [
             {
@@ -312,74 +344,69 @@
               "role": "attach"
             },
             {
-              "label": "The attic painting (the real round door, for its shape)",
+              "label": "The attic painting (the real round door)",
               "path": "backgrounds/attic.webp",
               "role": "attach"
             },
             {
-              "label": "The close-up painting as it is (for style)",
-              "path": "backgrounds/chest_closeup.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Now: Tilly says 'round door' over the arched one",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/048.png",
+              "label": "Now: the arched door in the drawing",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/15-chest-closeup.png",
               "role": "now"
             }
           ],
-          "result": "Send the edited picture back to the agent. It merges only the door area into backgrounds/chest_closeup.webp and rebuilds the drawing item and the close-up with build_drawing_item.py."
+          "result": "Send the edited picture back to the agent. It merges only the door area and rebuilds the drawing item and close-up."
         },
         {
-          "title": "Voiced fallbacks in the engine, so a fully voiced game is fully voiced",
-          "detail": "setting.fallbacks in scenario.json holds templated pools such as 'I wiggle the {object}. Nothing happens.', '\"Hello, {object}!\" It doesn't say anything back.', 'My {item} and that? They don't go together.' and 'I can't walk through that, silly! The way out is the round door.'. A child hears them on most wrong clicks, and they are the only unvoiced lines she hears often. voice.py --report reports '177 lines voiced, 5 not' and doesn't count these pools at all, so the About panel's count reads as complete when it isn't. This is filed with the shared engine agent. I'm raising it because, for a builder, it's the gap between what the card claims and what plays. Fix: let a fallback pool entry be {text, voice} (the same shape as item_tip). For pools with {object}/{item}, allow an object-free variant per pool (Tilly's Move pool already is one) so a single take covers it. Have voice.py --report count fallback entries in their own row ('fallbacks: 0 of 20 voiced'). Then put the pools without placeholders into the next owner voice batch (RUNBOOK step 7).",
-          "gain": 0.1,
+          "title": "Pose data lives in a file called biscuit_trot.json, and the magnet's grab frame is typed in seconds",
+          "detail": "build_scenario.py reads all of Tilly's pose metadata through TROT = scripts/biscuit_trot.json, including REACH = TROT['reach_shelf'] with \"magnet_gone\": 2.0. It then turns those seconds back into a frame: round(REACH['magnet_gone'] * REACH['fps']). The deed belongs on a frame. build_walkout_poses.py should write 'magnet_frame': 2, or better the index of the sheet frame where the hand holds the magnet, taken from its own frame list, so a resliced sheet can't drift. A cold builder would also never guess that a file named after the cat holds the girl's poses. Rename it to scripts/poses.json, keeping a one-line alias if other tools read it, and update scripts/README.md.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A builder reading the generator can't find where Tilly's poses are defined, and the grab moment is a hand-typed time.",
+          "where": "scripts/biscuit_trot.json, scripts/build_walkout_poses.py, scripts/build_scenario.py (REACH, TAKE_MAGNET)",
+          "fix": "Write the grab as a frame index from build_walkout_poses.py and use it directly in pose_deed. Rename the JSON to something that says what it holds.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": ""
+        },
+        {
+          "title": "The last by-ear marks: CLINK, Purr, rocks",
+          "detail": "audio/voice/marks.json still holds three hand-measured seconds: floor_crack_4 CLINK 4.7, biscuit_cat_2 Purr 1.4 and rocking_horse_3 rocks 3.9. They come 'measured by ear from the installed take'. Marks from word timings are filed with the shared agent. Once advkit can read the takes' word timings (scripts/voice_takes.json already cuts at them), replace these three with a word reference, MARK(clip, 'CLINK'), resolved from the timings, so a re-master can't drift them. I am not re-raising the filing; I am counting it, because it is the last hand-timed seam in an otherwise data-driven package.",
+          "gain": 0.05,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The lines a child hears most, after a wrong click, are the only silent ones in a game billed as fully voiced.",
-          "where": "client/src/engine/types.ts (Fallbacks), ScenarioPlayer fallback lookup, tools/advkit/voice.py --report, scripts/build_scenario.py setting.fallbacks",
-          "fix": "Engine: accept {text, voice} entries in the fallback pools and play the clip. voice.py --report: count fallback entries separately. Generator: rewrite the placeholder lines in the Hand and Talk pools as object-free lines ('I wiggle it. Nothing happens.'), then add them to RUNBOOK step 7's batch.",
+          "summary": "Three sound cues are lined up to a voice by a person's ear, not by the recording's own word timings.",
+          "where": "audio/voice/marks.json, tools/advkit/voice.py marks()",
+          "fix": "Resolve the marks from the word timings in voice_takes.json, and delete the hand seconds.",
           "prompt": "",
           "prompt_label": "",
           "attach": [],
           "result": ""
         },
         {
-          "title": "Declare the win note's clip like every other clip (still hand-typed seconds)",
-          "detail": "scripts/master_audio.py still has NOTE_TAKE, NOTE_START, NOTE_END = 'audio/voice/source/b5/tilly_take_1.mp3', 8.94, 15.855, and it cuts win_note.mp3 only 'if not os.path.exists(NOTE)'. 'win_note' is not in audio/voice/voices.json (grep count 0). That means the validator's 'voice recorded for other words' check never sees NOTE_SAID ('\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!'), and neither do voice.py's reworded and unused checks. It is the one clip a builder can't regenerate from scripts/voice_takes.json. Fix: add win_note as a cut in voice_takes.json with its words, from the b5 take's word timings, and install it through advkit.voice like the other 176. Delete the NOTE_* block from master_audio.py. Check that voices.json now lists win_note and that make.py check --strict is still clean.",
-          "gain": 0.04,
+          "title": "One talk catch-all claims a reaction the picture doesn't show",
+          "detail": "setting.fallbacks.talk includes '\"Psst!\" Biscuit's ear twitches. Wrong listener.' A fallback plays no pose or sprite, so whatever the player talks to (the lamp, the shelf), the line says Biscuit's ear twitches while the loaf on the pouf stays still. That is the exact case the validator's 'reactions' lint was built to catch, but it doesn't read fallback pools. This line isn't voiced yet (it is RUNBOOK step 9, item 5), so change it now, before the take: '\"Psst!\" Nothing. Not even a creak.' Update item 5 in runbook.json to match. Optionally, extend the reactions lint to cover fallback pools.",
+          "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "One voice clip is cut by hand-typed seconds outside the takes file, so the voice checks can't see what it says.",
-          "where": "scenarios/tilly-and-the-attic-door/scripts/master_audio.py, scripts/voice_takes.json, audio/voice/voices.json",
-          "fix": "Move the cut into voice_takes.json, install it through advkit.voice, and delete NOTE_TAKE/NOTE_START/NOTE_END and the exists-guard.",
+          "summary": "Talking to some random thing says Biscuit's ear twitches, and nothing moves.",
+          "where": "scripts/build_scenario.py setting.fallbacks.talk; scripts/runbook.json step 9; tools/lint reactions",
+          "fix": "Rewrite the unvoiced line before it is recorded, and let the reactions lint read fallbacks.",
           "prompt": "",
           "prompt_label": "",
           "attach": [],
           "result": ""
         },
         {
-          "title": "Marks from word timings, not by ear; the 'echo' mark names a word it doesn't mark",
-          "detail": "audio/voice/marks.json says marks are 'measured by ear from the installed take'. Its new entry is \"floor_crack_3\": {\"echo\": 1.1}. In that clip the word 'echo' is the line's last word ('\"Hello down there!\" ...Hello down there, says the echo.'). 1.1 s is where the shout 'there!' ends: make_sfx.py's own comment cuts the shout at 0.62-1.08 s. MARK(clip, word) is documented as {word: seconds}, so a builder reading the table is misled, and a re-take silently mis-times both the echo sfx and the source slice in make_sfx.py, which repeats the 0.62/1.08 seconds by hand. The takes already carry word timings (the b5 cuts use them). Fix: let advkit.voice.marks() resolve {clip: {word: index}} against the installed takes' word timings, falling back to the seconds table. Rename the mark to the word it really marks ('there'), and have make_sfx.py read the same mark instead of its own 0.62/1.08.",
-          "gain": 0.03,
+          "title": "Move pose_deed into advkit",
+          "detail": "pose_deed() in build_scenario.py (lines 213-217) is the right pattern: a deed on a pose's frame instead of a delay beside it. The new deed-before-pose lint pushes every builder toward it. It is filed with the shared agent. Until advkit.scenario offers pose(..., deeds={frame: [effects]}), the next scenario will copy these five lines or fall back to a delay. Count it as part of the showcase's teaching value.",
+          "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "A sound cue is timed by a hand-measured number under a label that names the wrong word.",
-          "where": "audio/voice/marks.json, scripts/build_scenario.py line ~290, scripts/make_sfx.py (crack_echo), tools/advkit/voice.py marks()",
-          "fix": "Rename the mark to 'there', make make_sfx.py read it, and teach marks() to use the takes' word timings so a re-take re-times itself.",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": ""
-        },
-        {
-          "title": "Land or revert the in-flight Biscuit/door edits before the next panel",
-          "detail": "The working tree has uncommitted changes to scripts/build_scenario.py and scenario.json: play_pose('tilly_pet', ..., instead_of=['biscuit_loaf'], also=['biscuit_content']), a new biscuit_content prop that is the loaf's sheet with sequence minus frames 14-15, and door_open fade_in 1.2 -> 0.25. make.py check --strict passes on them, but the panel's screenshots and the claims describe HEAD, so the reviewed build isn't what's on disk. Commit them with a tour stop for the pet pose (tour/23-pose-pet.png re-shot) so the next round reviews one build.",
-          "gain": 0.03,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "What's on disk differs from what was reviewed.",
-          "where": "scenarios/tilly-and-the-attic-door/scripts/build_scenario.py, scenario.json (uncommitted)",
-          "fix": "Commit with fix(tilly) and re-run the tour stops 18 and 23, or revert.",
+          "summary": "The neat trick that makes the magnet leave the shelf at the right moment is local to this game.",
+          "where": "scripts/build_scenario.py pose_deed; tools/advkit/scenario.py",
+          "fix": "Add a deeds/at_frame option to advkit's play_pose helper, with a test. Use it here, and document it in the agent guide.",
           "prompt": "",
           "prompt_label": "",
           "attach": [],
@@ -389,20 +416,50 @@
     },
     {
       "persona": "art_sound",
-      "score": 8.4,
+      "score": 8.5,
       "potential": 9.1,
       "ready": false,
-      "verdict": "One handsome, consistent painted attic with well-grounded poses and a real score, but most of the sound is still synthesised (the rain under the whole game, the door's creak at the payoff, the cat's mrrp and snore), and the door's big moment is a 1.2 s crossfade that double-exposes the leaf over the button panel. A hostile listener hears the stand-ins in the first minute, so not yet.",
+      "verdict": "The round 18 fixes hold up. The door now cuts in solid on the DING (062a), Biscuit stays eyes-shut for the whole pet (tour/23-24), and the glint's light goes out with the key (tour/13). But the ear still hears oscillator stand-ins at every reward and under every second of play: rain hiss, the door creak, the clink, a synthesised cat's mrrp and snore, the kettle. The eye still catches a blurry patch where Pepper stood during the ride and a cross-eyed cat every ten seconds at rest. A hostile stranger finds the sound in a minute, so not yet.",
       "improvements": [
         {
-          "title": "Real rain bed first: it is under every second of the game (raising RUNBOOK step 4)",
-          "detail": "audio.md: audio/attic_rain.mp3 is 58 s, -25.1 LUFS, the room bed for the whole game. audio/CREDITS.md says it is 'Synthesised by scripts/make_ambience.py'. Band-passed noise reads as hiss, not rain, and with the music at 0.2 and the bed at 0.35 it is the one sound in every gap between her lines. I'm raising RUNBOOK step 4 above steps 2, 3 and 6: no other single file changes the ear's first impression as much. The prompt below is the RUNBOOK's prompt, unchanged.",
+          "title": "Real foley for the payoffs (not yet a RUNBOOK step): door creak, chest pop, clink, mrrp, snore, kettle",
+          "detail": "audio/CREDITS.md and scripts/make_sfx.py / make_ambience.py: door_creak.mp3 and chest_open.mp3 are synthesised (make_ambience.py). clink.mp3 is 'two partials of a small bar' (make_sfx.py line 50). mrrp.mp3 is 'a harmonic tone bending up, through a nasal band' (line 100). cat_snore.mp3 and kettle.mp3 are also synthesised. The RUNBOOK covers only the rain (6) and the purr (7). grep for creak, clink, mrrp, snore and kettle in RUNBOOK.md finds nothing, so last round's foley ask never became a step the owner can act on. These six play at the game's rewards (the CLINK, the chest pop, the door's DING + creak, Biscuit waking to follow her out), and fake cat sounds are the easiest of all for a listener to catch. Add them as one RUNBOOK step with one batched prompt.",
           "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "The creaks, clinks and cat noises at each reward are synthesised beeps and hiss, not real sounds.",
+          "where": "audio/door_creak.mp3, audio/chest_open.mp3, audio/sfx/clink.mp3, audio/sfx/mrrp.mp3, audio/sfx/cat_snore.mp3, audio/sfx/kettle.mp3 (scripts/make_sfx.py, scripts/make_ambience.py); RUNBOOK.md (new step)",
+          "fix": "The agent adds a RUNBOOK step with the prompt below. The owner generates the six as separate ElevenLabs Sound Effects generations from it, one per numbered sound. The agent trims each clip, masters it to the advkit TARGETS for effects (about -18 LUFS; kettle -22 as now) and installs it over the stand-in. It then marks each sound real in make_sfx.py and CREDITS.md and re-checks the frame_sounds and marks timing (door_chime + door_creak on the solve, mrrp on the peek's frame).",
+          "prompt": "Make six separate short sound effects for a cozy children's adventure set in a wooden attic on a rainy evening. Each is close, clean and dry, with no music, no voices, no room reverb beyond a small wooden room, and no other sounds. 1) A small round wooden door on old brass hinges swinging open: one soft, friendly, rising creak with a little wooden knock at the end, 1.3 seconds. 2) An old wooden toy chest lid popping open: a light latch click, then a hollow wooden thump as the lid falls back on its hinges, 0.7 seconds. 3) A tiny brass key snapping onto a horseshoe magnet: one bright, small metallic clink, 0.8 seconds. 4) A sleepy house cat waking up: one short, soft, rising 'mrrp' chirp, 0.5 seconds. 5) A cat asleep: two tiny, soft, wheezy snores, 2.5 seconds. 6) A kettle starting to whistle far away downstairs, muffled through a floor: a thin whistle that rises and stops, 3 seconds.",
+          "prompt_label": "Prompt (ElevenLabs Sound Effects)",
+          "attach": [
+            {
+              "label": "The attic painting (the door, chest and Biscuit's pouf these sounds belong to)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the door's payoff (DING + synthesised creak)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/062a-keypad.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the CLINK (synthesised clink)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/13-pose-fish-key-up.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the six clips into the chat as audio/source/door_creak_real.mp3, chest_open_real.mp3, clink_real.mp3, mrrp_real.mp3, cat_snore_real.mp3 and kettle_real.mp3. The agent trims, masters and installs them, runs python3 tools/advkit/audio.py --check scenario.json, and re-tours the solve, the fishing and the walk-out."
+        },
+        {
+          "title": "Real rain bed: raising RUNBOOK step 6 to the top of the owner's sound asks",
+          "detail": "audio.md: audio/attic_rain.mp3 runs 58 s at -25.1 LUFS and is the room bed for the whole game. It is band-passed noise from make_ambience.py. It is the one sound in every pause between lines, so it shapes a listener's first impression more than any other single file. The prompt in RUNBOOK step 6 is good as written. I'm only asking that it go before steps 1-5, which are pictures that each show for a few seconds.",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The rain heard all game is synthetic hiss, and an ear tuned for AI catches it at once.",
-          "where": "audio/attic_rain.mp3 (scripts/make_ambience.py); RUNBOOK.md step 4",
-          "fix": "Generate one real rain loop in ElevenLabs Sound Effects. The agent then crossfade-loops it to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, and updates CREDITS and metadata.credits.",
+          "summary": "The rain heard all game is synthetic hiss.",
+          "where": "audio/attic_rain.mp3 (scripts/make_ambience.py); RUNBOOK.md step 6",
+          "fix": "Move step 6 up to step 1 in scripts/runbook.json (agent), then the owner generates it. The agent crossfade-loops it to about 58 s, masters it to -20 LUFS, and installs it.",
           "prompt": "Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.",
           "prompt_label": "Prompt (ElevenLabs Sound Effects)",
           "attach": [
@@ -417,205 +474,120 @@
               "role": "now"
             }
           ],
-          "result": "Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops, masters and installs it, then runs python3 tools/advkit/audio.py --check scenario.json."
+          "result": "Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops, masters and installs it, then runs the loudness check."
         },
         {
-          "title": "The door's payoff ghosts in: replace the 1.2 s crossfade",
-          "detail": "scripts/build_scenario.py line 460: prop(\"door_open\", ..., spr=art(\"door_open\", 308, 225, fade_in=1.2)). On the solve, the open door fades in over the closed one for 1.2 s. play/shots/062a-keypad.png catches it halfway: a translucent oval leaf with the colour panel showing through it and the closed planks still visible inside the ring. This is a double exposure on the game's biggest moment, and the chest beside it was fixed for the same reason (line 468: 'no fade: no ghosting'). Agent part now: set fade_in to 0.25, so the cut lands on the 'DING' and the door_chime / door_creak pair covers it. Then build a 3-frame door_swing sheet the way chest_lift was built (closed → the owner's mid-swing edit below → door_open, 6 fps, loop false), shown on the solve and swapped for door_open on its last frame.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "When the code is right, the door doesn't swing: a see-through door fades in over the buttons for a second.",
-          "where": "attic, object door_open; scripts/build_scenario.py line 459-460 (fade_in=1.2) and the color_lock on_solve chain (line ~657 SHOW(\"door_open\"))",
-          "fix": "Change fade_in=1.2 to 0.25 (or drop it) now. When the owner's mid-swing frame arrives, add a door_swing prop like chest_lift (3 frames: closed, half-open, open; loop False) and show it before door_open in the on_solve chain.",
-          "attach": [
-            {
-              "label": "Now: the door halfway through its crossfade",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/062a-keypad.png",
-              "role": "now"
-            }
-          ],
-          "result": "Rebuild with make.py scenario, then take a tour shot 0.1 s after the solve: no translucent leaf should show."
-        },
-        {
-          "title": "Real foley for the payoffs: the door creak, chest pop, key clink and the cat",
-          "detail": "Apart from the rain and the purr (RUNBOOK 4-5), every effect a child hears at a reward is an oscillator stand-in: door_creak.mp3 and chest_open.mp3 (make_ambience.py), clink.mp3 ('two partials of a small bar'), mrrp.mp3 ('a harmonic tone bending up, through a nasal band'), cat_snore.mp3, kettle.mp3 and squeak.mp3 (make_sfx.py). The synthetic cat sounds are the weakest, because everyone knows what a cat sounds like. One owner ask covers the climax (the door). The same session should also produce, as separate generations: a small brass key clicking onto a magnet; an old wooden toy chest lid popping open; a sleepy cat's short rising 'mrrp'; a cat's tiny snore; a kettle whistling faintly from downstairs.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "The creaks, clinks and cat noises at each reward are synthesised beeps and hiss, not real sounds.",
-          "where": "audio/door_creak.mp3, audio/chest_open.mp3, audio/sfx/clink.mp3, audio/sfx/mrrp.mp3, audio/sfx/cat_snore.mp3, audio/sfx/kettle.mp3 (scripts/make_sfx.py, scripts/make_ambience.py)",
-          "fix": "Record the door first (the prompt below), then the others in the same session with the same style of prompt. The agent trims each, masters it to the effects target (-18 LUFS; the kettle and snore -22), keeps the file names, marks them real in make_sfx.py, make_ambience.py and CREDITS.md, and re-checks loudness.",
-          "prompt": "A small round wooden door in a cozy old attic unlatching with a soft brass click, then swinging open on old iron hinges with a short, warm, friendly creak that rises slightly at the end. Close, dry, indoors, no echo, no voices, no music. 1.5 seconds.",
-          "prompt_label": "Prompt (ElevenLabs Sound Effects)",
-          "attach": [
-            {
-              "label": "The attic painting (the round door with its brass rim)",
-              "path": "backgrounds/attic.webp",
-              "role": "attach"
-            },
-            {
-              "label": "The door as it opens in the game",
-              "path": "sprites/door_open.png",
-              "role": "attach"
-            },
-            {
-              "label": "Now: the open door",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/18-attic-door-open.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop the clip into the chat as audio/source/door_creak_real.mp3, and the others as audio/source/<name>_real.mp3. The agent installs them over the stand-ins and plays the solve to check that the creak lands on the door."
-        },
-        {
-          "title": "A mid-swing frame for the round door",
-          "detail": "The swing sheet in improvement 2 needs one picture: the round door half open (about 45 degrees, hinged on its right side), its edge toward us, the stairwell's warm light just showing in the gap. It is a Nano Banana edit of the attic with a magenta mask over the door ring and the space beside it. The agent merges only the masked area with advkit.edits.merge, keys it into a sprite at door_open's size (308x225, scale 0.6977) and builds door_swing.",
-          "gain": 0.12,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "The door has only shut and open pictures, so it can't be shown swinging.",
-          "where": "attic, round door; new sprites/door_swing.png (from backgrounds/edit_raw/)",
-          "fix": "The owner makes the edit. The agent masks, merges, keys and wires it as frame 2 of a 3-frame swing.",
-          "prompt": "Edit this painting. Repaint ONLY the magenta area; keep every other pixel identical. In the magenta area, the small round wooden attic door is half open, swung about 45 degrees toward us on hinges at its right edge. We see the door's thick plank edge and part of its back, and through the gap a warm golden glow from a twisting wooden staircase going down. Keep the brass ring with its rivets exactly as it is. Same gouache storybook style, line weight, lighting and palette as the rest of the painting. No people, no animals, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
-          "attach": [
-            {
-              "label": "The attic painting to edit",
-              "path": "backgrounds/attic.webp",
-              "role": "attach"
-            },
-            {
-              "label": "The door fully open, as it should end up",
-              "path": "sprites/door_open.png",
-              "role": "attach"
-            },
-            {
-              "label": "Now: the crossfade halfway",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/play/shots/062a-keypad.png",
-              "role": "now"
-            }
-          ],
-          "result": "Save the result as backgrounds/edit_raw/door_half_open.webp and tell the agent. It merges the masked area into a door_swing frame and shows it between shut and open."
-        },
-        {
-          "title": "Biscuit glares while she's purring",
-          "detail": "sprites/biscuit_loaf.png has 20 frames, and frames 14-15 are her 'slow half-blink'. At this size they read as narrowed green eyes, a flat cross stare. The loaf keeps looping during the pet pose (the hand interaction plays tilly_pet with no instead_of), so tour/24-pose-pet-laugh.png has Tilly laughing with her fingers at the ear while Biscuit glares at the camera, over the 'Purrrrrrr. She sounds like a tiny motorboat.' line. Fix in scripts/build_scenario.py line ~364: add a biscuit_content prop (the same sheet with sprite.sequence [0..13, 16..19], the same position, scale, filter and shadow, hidden). Give the pet's play_pose instead_of=[\"biscuit_loaf\"] and also=[\"biscuit_content\"], so her eyes stay shut and happy for the whole scratch.",
+          "title": "Biscuit's cross stare at rest: drop frames 14-15 from the idle loaf too",
+          "detail": "sprites/biscuit_loaf.png has 20 frames at 2 fps. Frames 14-15 are the half-open-eye frames, and the build_scenario.py comment at line 490 itself says they 'read as a cross stare at this size'. They were removed only from biscuit_content (the pet). The resting biscuit_loaf still plays them for a full second every ten seconds, and the tour caught it twice: tour/13 during the CLINK celebration and tour/26 during the magnet grab. A sour-faced cat glaring at Tilly's happiest moments is off-tone for the game. The peek (biscuit_peek) is already the proper 'she opens her eyes' moment, with its own mrrp.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "While Tilly scratches the purring cat, Biscuit sometimes stares at us with grumpy slit eyes.",
-          "where": "attic, objects biscuit_loaf / tilly_pet; scripts/build_scenario.py (the biscuit_cat hand interaction, ~line 361-364)",
-          "fix": "Add an eyes-shut variant of the loaf (sprite.sequence leaving out frames 14-15) and swap it in for the pet pose with instead_of/also.",
-          "attach": [
-            {
-              "label": "Now: the pet pose with the glare frame",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/24-pose-pet-laugh.png",
-              "role": "now"
-            }
-          ],
-          "result": "Re-run the tour's pet stops (23, 24): Biscuit's eyes should be shut in every frame."
+          "summary": "Every ten seconds the sleeping cat flashes a grumpy glare, often right as Tilly celebrates.",
+          "where": "scripts/build_scenario.py line 488-489, prop biscuit_loaf",
+          "fix": "Give biscuit_loaf the same sequence as biscuit_content: art(\"biscuit_loaf\", 318, 320, 20, 2, scale=TROT[\"loaf_scale\"], sequence=[i for i in range(20) if i not in (14, 15)]). Then biscuit_content can simply be dropped, or kept as is. Rebuild with make.py scenario, check the trot's first frame still matches the loaf (frame 0), and re-take tour/13 and tour/26.",
+          "result": "Rebuild and re-tour: no half-lidded frame should show at rest."
         },
         {
-          "title": "Fishing: the key's sparkle stays in the crack after the key comes up",
-          "detail": "In tour/13-pose-fish-key-up.png the key hangs on the magnet in her hand, but a faint four-point sparkle still glows at the bottom of the crack, where the key_glint was. It looks like a second key is left behind, at the exact moment the child should feel she got it. The glint sprite (key_glint, layer floor) or the crack's twinkle particle should hide at the pose's first frame, not after the line. In scripts/build_scenario.py, move HIDE(\"key_glint\") (and any crack particle's `when`) to the same beat that starts play_pose(\"tilly_fish\"), or to the pose's key-up step.",
-          "gain": 0.08,
+          "title": "The Pepper-gone patch is blurry and muddy around the ride",
+          "detail": "sprites/pepper_gone.png (347x295, drawn at 631,543.8 under tilly_ride) is a soft, upscaled repaint of the wall and floor behind the horse. It has visibly less edge detail than attic.webp, and its floor is darker and browner. In tour/06 and tour/07, a dirty brown-purple smear shows under and between the rockers, and a soft-edged rectangle shows around the horse against the crisp painted floorboards. The ride frames (tilly_ride, 467x415, about 1.5x upscaled at 1080p) are also softer than the painting, so during the ride the whole horse corner goes out of focus. The chest edits were fixed the same way with advkit.edits.match_sharpness.",
+          "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "When she pulls the key up, a sparkle stays down in the crack as if another key were still there.",
-          "where": "attic, key_glint and the floor_crack use_item[magnet_on_string] chain in scripts/build_scenario.py",
-          "fix": "Hide the glint (and gate any crack twinkle on not key_caught) when the key-up frame shows, not after the voiced line.",
-          "attach": [
-            {
-              "label": "Now: key in hand, sparkle still in the crack",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/13-pose-fish-key-up.png",
-              "role": "now"
-            }
-          ],
-          "result": "Re-take tour stop 13: the crack should be dark under the raised key."
+          "summary": "When Tilly rides Pepper, the floor around the rocking horse turns into a blurry brown smudge.",
+          "where": "sprites/pepper_gone.png (its build script, build_paint_edits.py or build_walkout_poses.py); attic, objects pepper_gone and tilly_ride",
+          "fix": "Run pepper_gone through advkit.edits.match_sharpness against backgrounds/attic.webp. Colour-match its floor and baseboard to the painting's pixels outside the horse's footprint (or keep the painting's own pixels wherever the ride sprite covers it, and repaint only the part that shows). Feather the alpha only on the strip the horse vacates. Apply the same match_sharpness to tilly_ride's horse. Re-take tour/06.",
+          "result": "Compare a crop of tour/06 around the rockers against tour/01: the floorboards should read the same."
+        },
+        {
+          "title": "Real door swing (RUNBOOK 4): keep it high; the cut is clean but abrupt",
+          "detail": "Verified: the open door is solid in play/shots/062a with no double exposure, so the cut works. It is still a jump cut on the game's biggest moment, and the leaf in door_open.png is a flat, front-on oval with no depth. RUNBOOK 4 already has the mask and prompt; I'm not re-raising it, only keeping it ahead of the lantern and lid edits.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The round door snaps open instead of swinging.",
+          "where": "attic, door_open; RUNBOOK.md step 4",
+          "fix": "When the owner's half-open frame arrives, build a door_swing sheet (closed, half, open; loop false), the way chest_lift was built, and show it on the solve before door_open.",
+          "result": "Tour a frame 0.2 s after the solve: the half-open leaf should show."
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 8.5,
+      "score": 8.7,
       "potential": 9.2,
       "ready": false,
-      "verdict": "Close: the validator is clean, route-check wins in 66 steps, the guide's stale Tilly facts are fixed and the widget-verb lint landed. Not 9 because the showcase an agent copies hasn't adopted the engine features built for it last night (voiced catch-alls, pose step effects), so it still teaches the patterns the guide forbids, and the scaffold still writes the generic {object} catch-alls Tilly had to rewrite.",
+      "verdict": "Nearly: the validator is clean (0 errors, 0 warnings with --showcase, 44 of 44 item pairs now that util.mjs walks pose steps), route-check wins in 66 steps, and the showcase finally uses voiceable catch-alls and pose-step deeds; not 9 because the exemplar still teaches two things its own guide forbids (literal sprite sizes with no sidecars, {object} catch-alls in the scaffold and the schema's own example), so an agent copying it repeats rounds of fixes.",
       "improvements": [
         {
-          "title": "Rewrite the catch-alls so they can be voiced (the engine supports it now)",
-          "detail": "The round's claim that 'the engine's fallbacks can't carry a voice yet' is stale: 126e7b3 (Dec 11 21:20, after 9be1fc1) lets any fallbacks line be {\"text\", \"voice\"}, and the validator warns when a voiced line fills in {object}/{item}. Tilly's setting.fallbacks (build_scenario.py ~line 893) is 28 lines, all silent. Eight of them can't ever be voiced because they template the name: hand 'I wiggle the {object}. Nothing happens.', 'I poke the {object}. Boop. Nothing.', 'Hmm. The {object} doesn't do anything when I touch it.'; talk '\"Hello, {object}!\" ...', 'I tell the {object} a secret...', 'The {object} is a very good listener...'; use_item 'Hmm. My {item} doesn't do anything there.', 'I try my {item}. Nope!...'. Agent part: rewrite those eight object-free (drafts: hand 'I give it a wiggle. Nothing happens.' / 'I poke it. Boop. Nothing.' / 'Hmm. It doesn't do anything when I touch it.'; talk '\"Hello!\" It doesn't say anything back.' / 'I tell it a secret. It keeps it.' / 'It's a very good listener. A very quiet one.'; use_item 'Hmm. That doesn't do anything there.' / 'Nope! That's not what it's for.'), add a RUNBOOK step for all 28 in one take, and wire them as {text, voice} through advkit.voice. These are the lines a child hears most; they are the last thing standing between 'every line voiced' and the truth, and Tilly is the scenario the guide holds up for voiced kids' games.",
-          "gain": 0.25,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "The lines a child hears most (poking or talking to anything without its own answer) are the only silent lines in a fully voiced game.",
-          "where": "scripts/build_scenario.py setting.fallbacks; RUNBOOK.md (new step); audio/voice/",
-          "fix": "Agent: rewrite the eight templated lines object-free, add the RUNBOOK step and the takes-file entry. Owner: record the one take below with Tilly's voice (Aspyn, Eleven v4, one generation); the agent cuts it at word timings with advkit.voice and attaches each clip as {text, voice}.",
-          "prompt": "Voice: Aspyn (Tilly, a bright, playful girl of seven). Model Eleven v4, one generation. Read each line as its own little answer, with a short pause between lines, playful and light, never shouting:\n[curious] I give it a wiggle. Nothing happens.\n[giggling] I poke it. Boop. Nothing.\n[puzzled] Hmm. It doesn't do anything when I touch it.\n[cheerful] \"Hello!\" ...It doesn't say anything back.\n[whispering, then normal] I tell it a secret. It keeps it.\n[amused] It's a very good listener. A very quiet one.\n[playfully scolding] I can't walk through that, silly! The way out is the round door.\n[matter-of-fact] That's not a door. The door is the round one!\n[puzzled] Hmm. That doesn't do anything there.\n[cheerful] Nope! That's not what it's for.\n[thinking] Those two don't go together.\n[shrugging] Nothing special there. Just attic. And some dust bunnies.\n[soft] Nothing there. Just the rain going pitter-patter.\n[sing-song] I look and look. Nope, nothing.\n[giggling] I wave at nothing. Hi, nothing!\n[soft] My hand finds only air.\n[plain] Nothing there to grab.\n[calling softly] \"Hello?\" The attic is quiet. Just the rain.\n[calling] \"Anybody there?\" Only Biscuit, and she's busy.\n[plain] There's nothing there to use it on.\n[giggling] I need to use it ON something!\n[proud] That's me! Tilly. I have very good pigtails.\n[happy] That's me. Freckles and all.\n[warm] I give myself a big hug.\n[laughing] I tickle myself. Hee hee!\n[cheerful] \"Hi, Tilly!\" Hi, me!\n[giggling] I tell myself a joke. I laugh. It was a good one.\n[plain] I don't need that on me. I need it on something!",
-          "prompt_label": "Prompt (ElevenLabs)",
-          "attach": [],
-          "result": "Drop the one mp3 in the chat; the agent cuts it at the word timings, masters to -16 LUFS and attaches each clip to its fallbacks line."
-        },
-        {
-          "title": "Make the exemplar use pose step effects instead of hand-timed DELAYs",
-          "detail": "SKILL.md line 237 now says deeds 'ride on the pose, never on a delay timed beside it' and that a step's effects run with at_frame; 126e7b3 built that because of Tilly's magnet. Tilly still does the forbidden thing: build_scenario.py line 212 TAKE_MAGNET = [play_pose(\"tilly_reach_shelf\", REACH_S), DELAY(REACH[\"magnet_gone\"], [HIDE(\"magnet_on_shelf\"), ADD(\"magnet\"), SCORE(\"magnet\", 2)])]; line 257 DELAY(3.9, [SOUND(rocker_nod)]); lines 343-344 the chest lid as a SHOW/HIDE flip-book on DELAY(0.8)/DELAY(0.85); line 561 DELAY(0.3, squeak). The guide even names 'Tilly's older moments' as the bad pattern. An agent told to copy the showcase copies these. Convert the magnet to play_pose(steps=[{\"object\": \"tilly_reach_shelf\", \"seconds\": REACH_S, \"at_frame\": <grab frame>, \"effects\": [HIDE, ADD, SCORE]}]) (the cut-short case now still runs the deed), the nod and squeak to step sounds or frame_sounds, and the lid to a two-step prop pose; then delete the 'Tilly's older moments' sentence from SKILL.md line 237. Back it with a check: widen tools/lint/delay-after-pose.mjs to warn on ANY delay_then sibling of a play_pose/traverse whose chain hides/shows/adds/scores (not just one of equal length), with metadata.lint.accept for real exceptions.",
-          "gain": 0.2,
+          "title": "Build Tilly's sprite blocks from sidecars, not literals",
+          "detail": "SKILL.md line 539 says 'The generator never holds a number an art script measured… Tilly's older sheets were literals (art(\"tilly_tug\", 340, 561, 18, ...))' and they still are: scripts/build_scenario.py lines 468-502 call art(file, w, h, columns, fps) with typed numbers (window_rain 140x140x8, chest_lift 310x197x3 at 6 fps, tilly_ride 467x415x12, biscuit_loaf 318x320x20…), and sprites/ holds 0 sidecar .json files, so the validator's 'sprite block disagrees with its sidecar' warning can never fire here. The showcase an agent is told to copy is the anti-pattern. Have each sheet-writing script (build_walkout_poses.py, build_lid_lining.py, the trot/reach builders) save with advkit.sprites.save_sheet(cells, out, frame_rate=, scale=, anchor=), replace art() with advkit.scenario.sheet('sprites/<name>.png') (at=True for positions), fold biscuit_trot.json's REACH/TROT numbers into the sidecars, and confirm scenario.json is byte-identical. Then reword SKILL.md line 539 to point at Tilly as the good example.",
+          "gain": 0.15,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The magnet, the horse's nod and the lid are timed by hand beside the animations, the pattern the agent guide tells builders never to copy.",
-          "where": "scripts/build_scenario.py lines 211-212, 257, 343-344, 561; tools/lint/delay-after-pose.mjs; .claude/skills/scenario-builder/SKILL.md line 237",
-          "fix": "Move each deed into the pose step's effects with at_frame, the sounds into step sound or sprite.frame_sounds; widen the delay-after-pose lint; drop the guide's caveat about Tilly once nothing matches. Re-run route-check, tour.cjs and make.py prove (the search now sees step effects)."
+          "summary": "Nothing a player sees; a builder copying Tilly's generator copies hand-typed sprite sizes the guide says never to type.",
+          "where": "scenarios/tilly-and-the-attic-door/scripts/build_scenario.py (art() calls, lines ~101 and 468-502), sprites/*.json, .claude/skills/scenario-builder/SKILL.md line 539",
+          "fix": "Write sidecars with advkit.sprites.save_sheet in the art scripts, build every sprite block with advkit.scenario.sheet(), check the JSON is unchanged, and update the guide's example."
         },
         {
-          "title": "Bring the showcase scaffold up to what Tilly learned",
-          "detail": "tools/new-scenario.mjs is unchanged on last round's points. Its fallbacks (line ~141-160) are the generic templates Tilly spent rounds removing: move 'The {object} isn't a way out.' (Tilly's round 17 fix was exactly not naming the thing), look 'Just the {object}. Nothing new.', and every list templated, so none can be voiced. Its design.md for --audience young (line 237) says 'Deaths: None yet. Every death needs a warning first, and Undo.', but the validator errors on any death in a young game: say 'None: a young game has no deaths (the validator errors on one).' when audience is young. The WIN card has no voice_parts/epilogue example and the setting has no sprite_grain, both showcase defaults now. Fix: object-free fallback lists in the hero's voice placeholders (one per list, marked TODO voice), the audience-aware deaths paragraph, a commented WIN(..., epilogue=[...], voice_parts=True) and 'sprite_grain' in the young/painted template; extend tools/test's scaffold test to assert no '{object}' in a showcase scaffold's fallbacks.",
+          "title": "Stop teaching {object} catch-alls in the schema example and the scaffold",
+          "detail": "Tilly spent rounds 17-18 removing {object} from its catch-alls so they can carry voices, but the two places a cold agent copies from still template them. docs/SCENARIO_SCHEMA.md line 257's example is literally Tilly's retired line: \"fallbacks\": {\"hand\": [\"I poke the {object}. Boop. Nothing.\"] …}. tools/new-scenario.mjs lines 142-146 write 'Just the {object}. Nothing new.', \"I fiddle with the {object}. Nothing happens.\", 'The {object} has nothing to say.', \"The {object} isn't a way out.\", \"That doesn't do anything to the {object}.\" (and the move line is exactly the 'naming the thing' tic Tilly's round 17 fixed). And SKILL.md line 1418 ('The catch-alls speak in the hero's voice too') never says that in a voiced game they must name nothing and be recorded as {text, voice}. Change the schema example to [\"I poke it. Boop. Nothing.\"], rewrite the scaffold's lists without {object} (e.g. hand \"I give it a wiggle. Nothing happens.\", move \"That's not a way out.\"), and add to SKILL.md 1418: 'In a voiced game write them without {object}/{item} (a take can't say a filled-in name) and record them as {\"text\", \"voice\"}; voice.py --report counts them.' The new-scenario.mjs young-audience design.md still says 'Deaths: None yet. Every death needs a warning first, and Undo.' (line 237) though the validator errors on any death in a young game: say so when --audience young. (Both were filed with the shared agent last round; still not in the tree.)",
           "gain": 0.12,
           "effort": "S",
           "needs_owner": false,
-          "summary": "A new game scaffolded as a showcase starts with the generic catch-alls and a design note Tilly's history already proved wrong.",
-          "where": "tools/new-scenario.mjs (fallbacks block ~line 141, design.md text ~line 237, WIN line); tools/test/ scaffold test",
-          "fix": "Change the template's fallbacks to object-free lines, make the deaths paragraph audience-aware, add voice_parts/epilogue and sprite_grain to the showcase template, and assert it in the scaffold test."
+          "summary": "The next agent's first catch-alls will name the thing mid-sentence and can never be voiced, the exact lines Tilly had to rewrite.",
+          "where": "docs/SCENARIO_SCHEMA.md line 257, tools/new-scenario.mjs lines 142-146 and 235-237, .claude/skills/scenario-builder/SKILL.md line 1418",
+          "fix": "Replace the templated example lines with name-free ones, say in the guide that voiced games voice their catch-alls, and make the young scaffold's Deaths section say a young game has none."
         },
         {
-          "title": "Turn the 'every line on the winning route is voiced' row into pass/fail",
-          "detail": "validator --showcase still prints '[look] Every line on the winning route is voiced (a voiced game)' with 'how: node tools/softlock-search.mjs ... --hint-trail'. Both inputs exist in code (softlock-search --emit-route, advkit.voice coverage) and SKILL.md round-10 line 281 claims 'The validator now warns' for audience young. Make tools/lint/showcase-checklist.mjs compute it: replay the emitted shortest win (or scripts/playthrough/route.json when present) through the engine, collect every said line, and pass only if each has a voice; list the silent ones on fail. For Tilly it should pass today; with voiced catch-alls it could also count fallbacks met on the route.",
+          "title": "Turn the voiced-route checklist row into pass/fail",
+          "detail": "validate-scenario --showcase still prints '[look] Every line on the winning route is voiced (a voiced game)' with a 'how:' pointing at softlock-search --hint-trail. route.json exists, route-check.mjs already replays it through the engine, and advkit voice coverage knows which lines have takes. Make tools/lint/showcase-checklist.mjs replay scripts/playthrough/route.json when present (else --emit-route's shortest win), collect every message said, and pass only if each has a voice, listing the silent ones on fail. Tilly should pass today (only captions, the item tip and catch-alls are silent and none are on the route except possibly the item tip, which then shows up honestly). Raised last round; filed with the shared agent; still a by-eye row.",
           "gain": 0.08,
           "effort": "M",
           "needs_owner": false,
-          "summary": "The checklist asks a human to eyeball a fact the tools can already prove.",
-          "where": "tools/lint/showcase-checklist.mjs; tools/test/lint.test.mjs",
-          "fix": "Compute the row from the route replay and voice coverage; add a test with a fixture that has one silent route line."
+          "summary": "The one promise a fully voiced kids' game makes (every line on the way out is spoken) is checked by eye, not by a tool.",
+          "where": "tools/lint/showcase-checklist.mjs, tools/playthrough/route-check.mjs",
+          "fix": "Replay the route in the checklist, list unvoiced said lines, make the row pass/fail."
         },
         {
-          "title": "Keep the round's claims in step with the engine",
-          "detail": "This round's brief (and the agent writing it) says the catch-alls stay silent because 'the engine's fallbacks can't carry a voice yet (filed with the shared engine agent)', and that 'a play_pose frame cue' is filed; both landed in 126e7b3 and sprite.scale_with_depth in 12ec2ba, with SCHEMA docs. A cold agent reading Tilly's design.md/scripts/README.md plus the panel claims would conclude these features don't exist. Add a line to scripts/README.md (or design.md's open-work section) listing which shared features Tilly has not yet adopted (voiced fallbacks, pose step effects) and why, and have make.py check --strict surface it: e.g. a showcase-checklist row 'catch-alls voiced (a voiced game)' that fails while setting.fallbacks has silent lines and metadata.lint.voice_pending doesn't name them.",
+          "title": "Catch-all that claims Biscuit reacts, and a lint that skips fallbacks",
+          "detail": "setting.fallbacks.talk (build_scenario.py ~line 921) has '\"Psst!\" Biscuit's ear twitches. Wrong listener.' It plays for a Talk on any thing without its own Talk, and nothing twitches: it is the told-reaction pattern the reactions lint exists to catch, but tools/lint/reactions.mjs line 64 puts 'fallbacks' in SKIP. Rewrite it unvoiced now (it is still silent): '\"Psst!\" Only the rain answers. Wrong listener.' and have reactions.mjs read setting/view/object fallbacks too (a fallback can't stage anything, so any reaction word there is a warning).",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The game's own notes say the engine can't do things it now does.",
-          "where": "scripts/README.md, design.md, tools/lint/showcase-checklist.mjs",
-          "fix": "Record which shared features are pending adoption and why; add the catch-alls-voiced checklist row accepted through metadata.lint.voice_pending until the take arrives."
+          "summary": "A catch-all says the cat's ear twitches while the cat on screen stays still.",
+          "where": "scripts/build_scenario.py setting.fallbacks.talk; tools/lint/reactions.mjs line 64",
+          "fix": "Reword the line so it claims nothing on screen, and drop 'fallbacks' from the reactions lint's SKIP list."
+        },
+        {
+          "title": "The chest lid's flip-book is still a hand-timed delay",
+          "detail": "The lid pop now rides on the tug pose's third frame (pose_deed, good), but inside it the 3-frame chest_lift sheet (6 fps, loop false: 0.5 s) is swapped for chest_open by DELAY(0.85, [SHOW('chest_open'), HIDE('chest_lift')]) (build_scenario.py line 353): a number chosen by eye beside a sheet whose length is known. Make it a play_pose with hide_player False and steps [pose_step('chest_lift', 0.5)] then [SHOW('chest_open')] (or derive the delay from the sheet's frames/fps), and switch the local pose_deed() to the advkit pose_step helper the shared agent is adding, so the exemplar shows the kit's API rather than a private one.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Nothing visible today; the lid swap drifts if the lift sheet is ever redrawn with a different frame count.",
+          "where": "scripts/build_scenario.py lines 213-217 (pose_deed) and 351-353 (chest lid)",
+          "fix": "Time the swap from the sheet (a pose step or then), and use advkit.scenario.pose_step once it lands."
         }
       ]
     },
     {
       "persona": "skeptic",
-      "score": 8.4,
-      "potential": 9.1,
+      "score": 8.5,
+      "potential": 9.2,
       "ready": false,
-      "verdict": "Warm, tidy and genuinely authored in places (Grandpa's lantern, the raisin, Pepper), but a hostile skeptic still gets two free screenshots (the clue drawing's arched door under 'Grandpa drew our round door', and a lantern hanging inside the toy chest) and the script's 'the thing doesn't answer' gag and three-beat punchlines read machine-made once you see them; not yet something I'd show a hater.",
+      "verdict": "The round-18 fixes are real and checked (the catch-alls name nothing, 'none found... still hiding in the attic', the content cat, the echo after her line, the shorter payoff), but a hostile stranger still gets three screenshots: the clue drawing's arched door, the lantern hanging inside the chest, and a new one, a round door that swings open on the same side as its knob. The voiced lines still land on the same two-word button quip again and again. Close, but I wouldn't show it to a hater yet.",
       "improvements": [
         {
-          "title": "Raise RUNBOOK 1 to first: the clue drawing's door is still arched",
-          "detail": "Verified in tour/15-chest-closeup.png and the keypad's reference picture (play shot 061a-keypad.png): Grandpa's drawing shows a tall arched wooden door on grass, while the attic door is a brass-ringed round porthole and the voiced lines say 'Grandpa drew our round door with four balloons floating over it' (balloon_drawing.look, grandpas_drawing.examine) and the item says 'Four crayon balloons over a little round door.' It is the single picture the whole puzzle hangs on, it appears twice (close-up and keypad), and words-vs-picture contradiction is the first thing an anti-AI reviewer screenshots ('the AI can't even keep its own door straight'). It is already RUNBOOK step 1; I am raising its priority above every other owner ask, because nothing else in the game is as mockable.",
-          "gain": 0.25,
+          "title": "Do RUNBOOK 1 and 2 first: the clue picture is still the screenshot a hater posts",
+          "detail": "I checked tour/15-chest-closeup.png and play shots 047-054. The drawing at the centre of the puzzle still shows a tall arched plank door on grass, while she says (voiced) 'Grandpa drew our round door with four balloons floating over it, all in a row.' and the item reads 'Four crayon balloons over a little round door.' A big brass lantern base also still hangs over the open chest, top centre, but in the attic the chest is in the left corner with nothing above it. Both are already owner asks (RUNBOOK 1 and 2, with masks). I am raising their priority above every other open step: they are the frame every player sees at the game's key moment, and words that don't match the picture are the clearest 'the AI didn't look' tell. Do them in one sitting, since both edit backgrounds/chest_closeup.webp.",
+          "gain": 0.3,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The drawing every line calls 'our round door' shows an arched door, on the game's main clue.",
-          "where": "chest_closeup (balloon_drawing), the keypad's reference picture, closeups/grandpas_drawing.webp",
-          "fix": "Run RUNBOOK step 1 first: a Nano Banana edit of the masked close-up, merged with advkit.edits.merge (align, match_sharpness), then scripts/build_drawing_item.py re-cuts the item and the keypad's reference.",
+          "summary": "The clue drawing shows an arched door the words call round, and a lantern hangs inside the toy chest.",
+          "where": "chest_closeup (backgrounds/chest_closeup.webp), the keypad's reference picture, the grandpas_drawing item",
+          "fix": "Run RUNBOOK step 1 (the round door in the drawing), then step 2 (no lantern), on the same close-up. The agent merges each masked area and re-cuts the drawing item and the keypad reference with scripts/build_drawing_item.py.",
           "prompt": "Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "prompt_label": "Prompt (Gemini, a Nano Banana edit; RUNBOOK step 1, then run step 2's prompt on the result)",
           "attach": [
             {
               "label": "The close-up with the drawing's little door masked in magenta",
@@ -633,121 +605,120 @@
               "role": "attach"
             },
             {
-              "label": "Now: the close-up, arched door under 'our round door'",
+              "label": "Now: the arched door and the lantern in the close-up",
               "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/15-chest-closeup.png",
               "role": "now"
             }
           ],
-          "result": "Drop the edited picture into the chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp, re-runs scripts/build_drawing_item.py and checks the lid and the keypad in the game."
+          "result": "Drop the edit into the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area (advkit.edits.merge, align=True, match_sharpness) and re-cuts the item and keypad reference. Then do RUNBOOK step 2 (lantern mask) on the merged close-up."
         },
         {
-          "title": "A lantern hangs inside the toy chest close-up",
-          "detail": "tour/15-chest-closeup.png and every chest_closeup play shot (047-054): a big brass lantern base glows at top centre of the close-up, hanging over the open chest. In the attic (tour/16-attic-chest-open.png) the chest sits in the left corner under the toy shelf; the only lantern hangs from the ridge in the middle of the room, nowhere near it. It reads as a classic generator tell: the model put 'warm lantern light' in literally. It also sits right above the clue drawing, so it's in every screenshot of the puzzle's key moment. Agent part first: make a magenta mask over the lantern (in backgrounds/chest_closeup.webp at 1408x768, roughly x 600-810, y 0-125; check with preview against the painting) saved as backgrounds/edit_masks/chest_closeup_lantern_masked.png; then the owner's edit; then merge with advkit.edits.merge + match_sharpness. Keep the warm light falling on the lid: the light can come from off-frame.",
-          "gain": 0.15,
+          "title": "The round door opens on the side its knob is on",
+          "detail": "New this round, and only visible since the 0.25 s cut makes the open state read as a still. In tour/16 (shut) the door's brass knob sits on the RIGHT edge of the disc. In tour/18 and tour/19 (open) the leaf hangs from the RIGHT edge of the ring (sprites/door_open.png). So the door is hinged on its own knob side, which no door is. The open leaf also has no latch or knob on its inner face. A sharp-eyed adult or a hostile reviewer spots this in the two side-by-side shots, and it is exactly the 'nobody checked' kind of tell. The cheapest coherent fix is to repaint only the closed door's knob onto its LEFT edge (the leaf then swings away from the knob on the right). RUNBOOK 4's half-open frame already assumes right-edge hinges, so it stays valid. Don't flip pixels in code (owner rule: re-prompt, don't repair).",
+          "gain": 0.2,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The close-up shows a lantern hanging over the toy chest that isn't there in the room.",
-          "where": "backgrounds/chest_closeup.webp (top centre)",
-          "fix": "Agent masks the lantern in magenta; owner runs one Nano Banana edit that paints the dark warm wood of the attic wall and slanted rafter in its place; agent merges only the masked area and checks the close-up in the game.",
-          "prompt": "Edit the first picture. Repaint ONLY the solid magenta area at the top centre; keep every other pixel exactly as it is (the blue starry lid, the pinned drawing, the teddy bear, the sailboat, the toys). In the magenta area continue the dark, warm reddish-brown attic wall and the shadowed wooden rafter boards that frame the top corners of the picture, painted in the same loose gouache brushstrokes and warm-brown ink outlines. There is NO lantern, no lamp, no hanging object and no light source in the picture: the warm golden light on the lid simply comes from above, off the top edge of the frame. Keep the soft glow on the top edge of the lid exactly as it is. No people, no living creatures. No text, no numbers or labels.",
+          "summary": "The door's knob is on the right, but the open door hangs from hinges on the right too.",
+          "where": "attic (backgrounds/attic.webp, the closed round door), sprites/door_open.png",
+          "fix": "The owner repaints the closed door so its round brass knob sits on the left edge of the wooden disc. The agent makes a mask of the disc inside the brass ring, merges only that area with advkit.edits.merge (align=True, match_sharpness), and re-shoots tour/16 and tour/18 side by side to check. Put this before RUNBOOK 4 so the half-open frame is painted against the corrected door.",
+          "prompt": "Edit the first picture. Change ONLY the small round wooden door inside the brass ring in the middle of the back wall; keep every other pixel exactly as it is (the brass ring and its rivets, the panel of eight coloured buttons, the wall, the toys, the lantern, the floor). Move the door's round brass knob from the right edge of the wooden disc to its LEFT edge, at the same height and size, and paint the planks where the knob was as plain vertical wooden planks, matching the others. The door is hinged on the right side of the ring, so the knob belongs on the left, as in the second picture, where the door hangs open from the ring's right edge. Same gouache storybook style, ink line weight, lantern light and palette. No people, no living creatures. No text, no numbers or labels.",
           "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
           "attach": [
             {
-              "label": "The close-up painting (the agent adds the lantern masked in magenta first)",
-              "path": "backgrounds/chest_closeup.webp",
-              "role": "attach"
-            },
-            {
-              "label": "The attic painting (where the chest really stands: under the shelf, no lantern above it)",
+              "label": "The attic painting (the door to fix)",
               "path": "backgrounds/attic.webp",
               "role": "attach"
             },
             {
-              "label": "Now: the lantern over the open chest",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/15-chest-closeup.png",
+              "label": "The door fully open, hinged on the ring's right edge",
+              "path": "sprites/door_open.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: shut (knob on the right)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/16-attic-chest-open.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: open (hinged on the right)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/18-attic-door-open.png",
               "role": "now"
             }
           ],
-          "result": "Drop the edited picture into the chat; the agent saves it to backgrounds/edit_raw/, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the chest_closeup tour stop."
+          "result": "Drop the edit into the chat. The agent saves it as backgrounds/edit_raw/attic_door_knob_left.webp, masks the disc inside the ring, merges only that area into backgrounds/attic.webp (advkit.edits.merge, align=True, match_sharpness), rebuilds the cover, and checks tour/16 against tour/18."
         },
         {
-          "title": "The 'it doesn't answer' gag and the three-beat punchline are the script's fingerprint",
-          "detail": "Reading every line, two patterns repeat until they read generated. (a) Talk to a thing, it stays silent, a quip: '\"Hi, little lamp.\" No answer. Lamps are shy.', '\"Hi, chair.\" It's too comfy to answer.', '\"Ahoy, captain!\" The captain is a sock. The sock says nothing.', '\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then.', '...It isn't going. Rain doesn't know that song.', plus the three talk fallbacks. (b) Short-short-short triplets: 'Pepper looks at the balloons. Pepper is a horse. Pepper can't read.', 'I fish again. I catch the raisin. I put the raisin back.', 'Magnet up, arm up, tiptoes up...', 'Up, down, up, down...', 'I am a genius. A small, cocoa-wanting genius.' Each is fine alone; together they are a rhythm a skeptic quotes. These are voiced, so rewrites are the owner's (on the dashboard as 'the six most written lines'; I'm naming the ones I'd cut first). Draft replacements, each with something only this attic has: wall_lamp.talk '\"Hi, little lamp.\" Grandpa polishes it every Sunday. It looks very proud of itself.'; armchair.talk '\"Hi, chair.\" It sighs a puff of peppermint when I lean on it.'; rocking_horse.use_item[grandpas_drawing] 'I show Pepper the balloons. She likes the red one. Horses always like the red one.'; floor_crack.use_item[magnet_on_string] 'I fish again. Just a raisin this time. Back you go, raisin.'",
-          "gain": 0.15,
+          "title": "Re-record the six worst button-quip lines",
+          "detail": "Reading all 143 lines, the voiced script's fingerprint is a short verdict tacked onto the end: 'Good job, soldiers.', 'Same thing.', 'Fussy horse.', 'She never blinks.', 'Busy cat.', 'Rude!', 'Probably.', 'Not hers, then.', 'Lamps are shy.', 'Better not.', 'Ten-hut!'. Add the three-beat bits and it reads machine-made once you see it. The catch-alls are fixed. These six are the worst of the voiced ones (current words, exact): (1) wall_lamp.talk '\"Hi, little lamp.\" No answer. Lamps are shy.' (2) armchair.talk '\"Hi, chair.\" It's too comfy to answer.' (3) toy_boat.talk '\"Ahoy, captain!\" The captain is a sock. The sock says nothing.' (4) rocking_horse.use_item[grandpas_drawing] 'Pepper looks at the balloons. Pepper is a horse. Pepper can't read.' (5) toy_shelf.look (no magnet) 'Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers.' (6) magnet_on_string.examine 'A magnet fishing rod. I am a genius. A small, cocoa-wanting genius.' The drafts below swap the gag for a specific, family-made detail, as the lantern's 'Grandpa's grandma's farm' line does. It's the script's best trick, so use it more.",
+          "gain": 0.2,
           "effort": "M",
           "needs_owner": true,
-          "summary": "Too many objects 'don't answer' and too many jokes land in the same three short beats, which reads machine-written.",
-          "where": "scripts/build_scenario.py: wall_lamp.talk, armchair.talk, rocking_horse.use_item[grandpas_drawing], floor_crack.use_item[magnet_on_string]",
-          "fix": "Agent puts the four new lines in build_scenario.py with new clip names once recorded (voice.py attaches by exact text; the old clips are removed after). Owner records the four takes in one ElevenLabs generation in Tilly's voice (Aspyn, Eleven v4), cut at the word timings like batch b5.",
-          "prompt": "Voice: Aspyn (Tilly), Eleven v4, one generation, a pause of about one second between lines. A bright, curious seven-year-old girl talking to herself in her grandpa's attic on a rainy afternoon, playful, not performing for anyone. [fond, a little whisper] \"Hi, little lamp.\" Grandpa polishes it every Sunday. It looks very proud of itself. [pause] [leaning in, sniffing, delighted] \"Hi, chair.\" It sighs a puff of peppermint when I lean on it. [pause] [matter-of-fact, then sure of herself] I show Pepper the balloons. She likes the red one. Horses always like the red one. [pause] [mock-stern, then giving up] I fish again. Just a raisin this time. Back you go, raisin.",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "summary": "Too many voiced lines end on the same two-word punchline, and that rhythm reads generated.",
+          "where": "scripts/build_scenario.py: wall_lamp.talk, armchair.talk, toy_boat.talk, rocking_horse.use_item[grandpas_drawing], toy_shelf.look, magnet_on_string.examine",
+          "fix": "The owner records the six new lines in Tilly's voice. The agent swaps the words in build_scenario.py, installs the takes with tools/advkit/voice.py (scripts/voice_takes.json), deletes the retired clips, and checks voice.py --report shows 0 lost voices.",
+          "prompt": "ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [softly, fond] \"Hi, little lamp.\" Grandpa polishes you every Sunday. I can see my nose in you!\n2. [giggly, patting it] \"Hi, chair.\" There's still a Grandpa-shaped dent in the cushion.\n3. [proud, a little salty-sailor] \"Ahoy, captain!\" Grandpa sailed this boat in the bathtub when he was my size.\n4. [explaining patiently] I show Pepper the balloons. She'd rather have a carrot.\n5. [amused, counting] Toy soldiers and a spinning top. The littlest soldier lost his hat. Grandpa says Biscuit took it.\n6. [proud of herself] A magnet fishing rod! Grandpa says the best tools are the ones you make yourself.",
+          "prompt_label": "Prompt (ElevenLabs)",
           "attach": [],
-          "result": "Send the take; the agent cuts it at the word timings into four clips (audio/voice/b6_*.mp3), installs them with tools/advkit/voice.py, updates the four lines in build_scenario.py and confirms voice.py --report shows 0 reworded, 0 unused."
+          "result": "Drop the six takes into the chat (or name the flow). The agent saves them under audio/voice/source/, adds them to scripts/voice_takes.json, rewrites the six lines in scripts/build_scenario.py to the exact new words, rebuilds, and runs voice.py --report."
         },
         {
-          "title": "The win card says 'none yet' after the game is over",
-          "detail": "tour/20-win.png: 'Secret giggles: none yet. There are six hiding up here.' The card is shown after she has gone downstairs, so 'yet' and 'up here' read like a template that doesn't know where it is. It's UI text (setting.bonus_none in scripts/build_scenario.py line ~934), unvoiced, free to change. Draft: 'Secret giggles: none found. Six are still hiding in the attic.'",
-          "gain": 0.05,
+          "title": "Win painting: Tilly sits on nothing",
+          "detail": "closeups/win_cocoa.webp (tour/20-win.png): Biscuit has 'her own chair, right next to mine', as the card says, but there's no seat or chair back under Tilly. Her yellow skirt and dangling legs float in front of the table's right leg. It's small on the card but it's the last picture of the game, and a seat under a bottom is exactly the contact the showcase checklist asks for. Keep everything else; it's one of the warmest pictures in the game.",
+          "gain": 0.1,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "The end card talks as if she's still in the attic.",
-          "where": "scripts/build_scenario.py, setting.bonus_none",
-          "fix": "Change the f-string to 'Secret giggles: none found. {N} are still hiding in the attic.' (capitalised number word), rebuild, check the win stop of the tour."
-        },
-        {
-          "title": "The talk catch-alls repeat the silent-object gag too",
-          "detail": "The three unvoiced talk fallbacks are all the same joke as the voiced talk lines: '\"Hello, {object}!\" It doesn't say anything back.', 'I tell the {object} a secret. It keeps it.', 'The {object} is a very good listener. A very quiet one.' These are agent-editable (setting.fallbacks.talk in scripts/build_scenario.py). Replace with different shapes: 'I whisper to the {object}. Biscuit's ear twitches. Wrong one.', 'I ask the {object} for the code. Worth a try!', '\"Psst, {object}.\" Grandpa says everything in this attic has a story. Not this one, I guess.'",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "When a thing has no reply of its own, she makes the same 'it doesn't answer' joke again.",
-          "where": "scripts/build_scenario.py, setting.fallbacks.talk",
-          "fix": "Swap the three talk fallbacks for the drafts (or others in that spirit), rebuild, run the validator's repetition lint."
-        },
-        {
-          "title": "The echo is now heard and also read out",
-          "detail": "floor_crack.talk: the voiced line is '\"Hello down there!\" ...Hello down there, says the echo.' and the new audio/sfx/crack_echo.mp3 plays the echo at 1.1 s into the clip. So the child hears the echo, then hears Tilly narrate the echo she just heard: the same doubling the read-foley lint catches elsewhere. Cheapest fix the agent can make without re-recording: move the echo sound to after her whole line (an after_voice beat) so it lands as an answer to her narration, a little joke instead of a duplicate. Better (owner, next voice batch): re-record as just '\"Hello down there!\"' and let the sound be the echo.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "She narrates the echo the player just heard.",
-          "where": "scripts/build_scenario.py, floor_crack.talk sequence",
-          "fix": "Change the crack_echo beat from at_voice 1.1 to after_voice so the echo answers her line; listen once in the game."
+          "needs_owner": true,
+          "summary": "In the final picture Tilly has no chair under her, though the cat beside her has one.",
+          "where": "closeups/win_cocoa.webp (the win card)",
+          "fix": "The owner repaints only the area under Tilly to add a wooden kitchen chair like Biscuit's. The agent merges only that area back with advkit.edits.merge (align=True, match_sharpness) and re-shoots the win card.",
+          "prompt": "Edit the attached picture. Change ONLY the area under and behind the little red-haired girl in the red cardigan: give her a small wooden kitchen chair, the same style and wood as the cat's chair beside her, with its seat under her yellow skirt and its back rail showing behind her, so she clearly sits on it with her legs dangling over the front edge. Keep every other pixel exactly as it is: the grandfather, the mug, the cookies, the cat on its own chair, the table, the window, the kitchen. Same coloured-pencil and watercolour storybook style and warm lamplight. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, a Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The win painting",
+              "path": "closeups/win_cocoa.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the win card",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/tilly/tour/20-win.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edit into the chat. The agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the area around Tilly into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots tour/20."
         },
         {
           "title": "Hand-made, keep it",
-          "detail": "What reads authored and should survive every fix: Grandpa following the game ('Every good puzzle has a treasure chest', 'Look up, Tilly, not down!', 'Read my balloons like a book'); the kettle a minute in; the raisin gag with the wah-wah and the cookies callback on the win card ('Chocolate chips, not raisins. Phew!'); 'It came from Grandpa's grandma's farm'; 'a whole Grandpa too high'; 'In the lamplight the yellow balloon almost disappears'; Mr. Buttons being Grandpa's own teddy; the snore under the teddy whisper; the win painting with the balloon drawings on the fridge; poses that touch what they touch (the fishing kneel at the crack's edge, the ride, the ear scratch); the magnet visible in her hands on the chest. The voice cast and loudness are even (voices -16 to -17 LUFS, effects -18 to -22).",
+          "detail": "What reads authored and has to survive every fix. Grandpa follows the game: 'Every good puzzle has a treasure chest, Tilly!', then 'Did you look inside my chest? Look up, Tilly, not down!', then 'Read my balloons like a book, Tilly. Left to right!'. His 'Did I hear something go clink up there? Getting warmer!' after the CLINK, and the kettle a minute in ('Kettle's on! Take your time, puzzle-solver.'). The raisin gag with the wah-wah, which pays off on the win card ('Chocolate chips, not raisins. Phew!'). 'It came from Grandpa's grandma's farm. It's seen a LOT of rainy days.' 'A whole Grandpa too high.' 'In the lamplight the yellow balloon almost disappears.' 'I push and push. The door just giggles... no, that was me.' Mr. Buttons the squeaky teddy. Pepper's yo-yo really hanging on her nose strap, and Biscuit's content loaf under the petting hand (tour/23-24: eyes shut the whole purr, as claimed). The win card's no-giggles line now reads right. The voice levels are even (every clip -16 to -17 LUFS, lengths match their words).",
           "gain": 0,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The specific, family-feeling details are what make it feel made by a person.",
-          "where": "scenario-wide",
-          "fix": "Keep these when rewriting; cut the generic jokes, not the specific ones."
+          "summary": "The family details, Grandpa following along and the raisin payoff are what make it feel hand-made.",
+          "where": "scripts/build_scenario.py (Grandpa's lines, the raisin, the lantern, the epilogue)",
+          "fix": "Keep these word for word. Rewrites should borrow their move (a specific family detail) rather than another quip."
         }
       ]
     }
   ],
   "next": [
-    "Owner: the round door in Grandpa's drawing (RUNBOOK step 1), first",
-    "Owner: real foley, the catch-all and item tip takes, the chest close-up's lantern",
-    "Agent: the door's quick cut, Biscuit content while petted, the glint's light out at the CLINK, pose step effects, object-free catch-alls, the win note's cut declared"
+    "Owner: the round door in Grandpa's drawing (RUNBOOK step 1), then the close-up without its lantern",
+    "Owner: real rain and foley, the item tip and catch-all takes",
+    "Agent: a spoken nudge toward the crack, catch-all rewrites before recording, the idle loaf without its stare, the drawing pickup in one line"
   ],
   "owner_asks": [
-    "The clue drawing contradicts the words (raise RUNBOOK 1 to first priority) (critic). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the round attic door in the second picture: a perfect circle of brown wooden planks with a thick yellow-brown crayon ring around it and a little round knob on the right, sitting on a short scribble of green grass, with the four balloon strings ending at its top edge as they do now. Match the paper's colour and grain at the edges so the repaint is invisible. Flat crayon on paper, no shading beyond what the balloons have, no text, no numbers or labels.\nThen: Drop it in the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), and re-cuts items/grandpas_drawing.png and the keypad reference.",
-    "Grandpa's shout steals the note's words (critic).\nPrompt (ElevenLabs, Eleven v4): Voice: Frank Sullivan - Warm & Authentic (Grandpa), Eleven v4, one take. Acting cue: an old man calling up a staircase from the kitchen, delighted and a little out of breath, laughing on the first words, warm, not shouting harshly. Line: \"[delighted, calling up the stairs] Ha! I heard that DING all the way down here! [warm] Come on down, Tilly!\"\nThen: Drop the take in the chat. The agent installs it with tools/advkit/voice.py (trim, -16 LUFS, the same distance treatment as his other lines), swaps the GRANDPA text in on_solve and retires grandpa_solved.mp3.",
-    "Two tired lines: Biscuit's nap and the magnet on the lock (critic).\nPrompt (ElevenLabs, Eleven v4): Voice: Aspyn (Tilly, a cheerful 7-year-old girl), Eleven v4, one take, the two lines separated by a two-second pause. Line 1: \"[fond, a little giggly] Biscuit, curled up like a loaf of bread on her cushion. [proud whisper] She's guarding the attic. [deadpan] With her eyes shut.\" Line 2: \"[concentrating] I dangle the magnet into the keyhole. [matter-of-fact] It's a fishing rod, not a key. [sighs] The lock knows the difference.\"\nThen: Drop the take in the chat. The agent cuts it at the word timings into two clips, installs them with tools/advkit/voice.py, and swaps both texts in build_scenario.py.",
+    "The clue drawing contradicts the words: do RUNBOOK 1 first (critic). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.\nThen: Drop the edited picture into the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), runs scripts/build_drawing_item.py again and checks the lid and the keypad in the game.",
+    "Grandpa says 'puzzle-solver' and 'cocoa' in every line he has (critic).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Grandpa: Frank Sullivan - Warm & Authentic (voice id bRlp5mUWs01wX4H4oW4X), a warm, slightly raspy grandfather calling up the attic stairs from the kitchen, proud and delighted. One generation, never retried; the cue in square brackets is direction, not spoken.\n\n[delighted, calling up the stairs, a laugh in it] Ha! I heard that DING all the way down here! Come on down, Tilly!\nThen: Drop the take into the chat. The agent installs it with tools/advkit/voice.py (trimmed, -16 LUFS, with the same distance effect as his other lines), changes the line in build_scenario.py and checks in the game that it plays right after the DING.",
+    "Biscuit does the same eyes-open, eyes-shut joke twice, and her first line doesn't make sense (critic).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [fond, looking at her cat] Biscuit, curled up like a loaf of bread on her cushion. She's guarding the warm spot.\n2. [giggly, a little embarrassed] Biscuit wrinkles her nose at me. Even cats know about old raisins.\nThen: Drop the two takes into the chat. The agent installs them with tools/advkit/voice.py, replaces the two lines in build_scenario.py, rebuilds, and checks in the game that the raisin beat still plays with Biscuit's peek.",
     "Voice the catch-alls and drop the {object} template from Move (veteran). Attach, in order: 1) The attic painting (the things Move answers with a catch-all) [backgrounds/attic.webp].\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [giggling, pointing across the room] That's not the way out, silly! The way out is the round door.\n2. [cheerful, shaking her head] Nope, not a door. The door is the round one!\n3. [proud, swinging her pigtails] That's me! Tilly. I have very good pigtails.\n4. [warm, squeezing herself] I give myself a big hug.\n5. [breaking into giggles] I tickle myself. Hee hee!\n6. [pleased with herself, a little laugh at the end] I tell myself a joke. I laugh. It was a good one.\n7. [peering at the floor, unimpressed] Nothing special there. Just attic. And some dust bunnies.\n8. [waving, playful] I wave at nothing. Hi, nothing!\n9. [matter-of-fact, hand closing on air] Nothing there to grab.\n10. [calling softly, then listening to the rain] \"Hello?\" The attic is quiet. Just the rain.\n11. [a little impatient, explaining to herself] I need to use it ON something!\nThen: Drop the eleven takes into the chat; the agent installs them with tools/advkit/voice.py, attaches each to its fallback line by exact text, and updates the About count.",
     "Raise RUNBOOK step 1 (the drawing's round door) to the top (veteran). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.\nThen: Drop the edited picture into the chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area (advkit.edits.merge, align=True, match_sharpness), re-cuts the item and big drawing, and checks the lid and keypad in the game.",
-    "Voice the item tip (RUNBOOK step 6: still my first owner ask) (casual).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take, the cue in square brackets read as direction, not spoken.\n\n[excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.\nThen: Drop the take into the chat. The agent saves it as audio/voice/source/item_tip/item_tip.mp3, adds it to scripts/voice_takes.json, runs make.py audio, scenario and check, and confirms it plays as the tip shows.",
-    "Grandpa's drawing: a round door (RUNBOOK step 1, keep it second) (casual). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.\nThen: Drop the edited picture into the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area (advkit.edits.merge, align=True, then match_sharpness), re-cuts the item and the keypad reference, and checks the lid and the keypad in the game.",
-    "Voice the two win-card captions (RUNBOOK step 7) (casual).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [relieved giggle, mouth full of cookie] I check the cookies first. Chocolate chips, not raisins. Phew!\n2. [warm, proud of the cat] She gets her own chair, right next to mine.\nThen: Save the takes at audio/voice/source/r12/i_check_the_cookies.mp3 and audio/voice/source/r12/she_gets_her_own.mp3, add them to scripts/voice_takes.json, then run make.py audio, scenario and check.",
-    "Raise priority again: the round door in Grandpa's clue drawing (owner, RUNBOOK step 1) (builder). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta area; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.\nThen: Send the edited picture back to the agent. It merges only the door area into backgrounds/chest_closeup.webp and rebuilds the drawing item and the close-up with build_drawing_item.py.",
-    "Real rain bed first: it is under every second of the game (raising RUNBOOK step 4) (art_sound). Attach, in order: 1) The attic painting (the rain-streaked round window this bed belongs to) [backgrounds/attic.webp].\nPrompt (ElevenLabs Sound Effects): Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.\nThen: Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops, masters and installs it, then runs python3 tools/advkit/audio.py --check scenario.json.",
-    "Real foley for the payoffs: the door creak, chest pop, key clink and the cat (art_sound). Attach, in order: 1) The attic painting (the round door with its brass rim) [backgrounds/attic.webp]; 2) The door as it opens in the game [sprites/door_open.png].\nPrompt (ElevenLabs Sound Effects): A small round wooden door in a cozy old attic unlatching with a soft brass click, then swinging open on old iron hinges with a short, warm, friendly creak that rises slightly at the end. Close, dry, indoors, no echo, no voices, no music. 1.5 seconds.\nThen: Drop the clip into the chat as audio/source/door_creak_real.mp3, and the others as audio/source/<name>_real.mp3. The agent installs them over the stand-ins and plays the solve to check that the creak lands on the door.",
-    "A mid-swing frame for the round door (art_sound). Attach, in order: 1) The attic painting to edit [backgrounds/attic.webp]; 2) The door fully open, as it should end up [sprites/door_open.png].\nPrompt (Gemini, Nano Banana edit): Edit this painting. Repaint ONLY the magenta area; keep every other pixel identical. In the magenta area, the small round wooden attic door is half open, swung about 45 degrees toward us on hinges at its right edge. We see the door's thick plank edge and part of its back, and through the gap a warm golden glow from a twisting wooden staircase going down. Keep the brass ring with its rivets exactly as it is. Same gouache storybook style, line weight, lighting and palette as the rest of the painting. No people, no animals, no text, no numbers or labels.\nThen: Save the result as backgrounds/edit_raw/door_half_open.webp and tell the agent. It merges the masked area into a door_swing frame and shows it between shut and open.",
-    "Rewrite the catch-alls so they can be voiced (the engine supports it now) (agent).\nPrompt (ElevenLabs): Voice: Aspyn (Tilly, a bright, playful girl of seven). Model Eleven v4, one generation. Read each line as its own little answer, with a short pause between lines, playful and light, never shouting:\n[curious] I give it a wiggle. Nothing happens.\n[giggling] I poke it. Boop. Nothing.\n[puzzled] Hmm. It doesn't do anything when I touch it.\n[cheerful] \"Hello!\" ...It doesn't say anything back.\n[whispering, then normal] I tell it a secret. It keeps it.\n[amused] It's a very good listener. A very quiet one.\n[playfully scolding] I can't walk through that, silly! The way out is the round door.\n[matter-of-fact] That's not a door. The door is the round one!\n[puzzled] Hmm. That doesn't do anything there.\n[cheerful] Nope! That's not what it's for.\n[thinking] Those two don't go together.\n[shrugging] Nothing special there. Just attic. And some dust bunnies.\n[soft] Nothing there. Just the rain going pitter-patter.\n[sing-song] I look and look. Nope, nothing.\n[giggling] I wave at nothing. Hi, nothing!\n[soft] My hand finds only air.\n[plain] Nothing there to grab.\n[calling softly] \"Hello?\" The attic is quiet. Just the rain.\n[calling] \"Anybody there?\" Only Biscuit, and she's busy.\n[plain] There's nothing there to use it on.\n[giggling] I need to use it ON something!\n[proud] That's me! Tilly. I have very good pigtails.\n[happy] That's me. Freckles and all.\n[warm] I give myself a big hug.\n[laughing] I tickle myself. Hee hee!\n[cheerful] \"Hi, Tilly!\" Hi, me!\n[giggling] I tell myself a joke. I laugh. It was a good one.\n[plain] I don't need that on me. I need it on something!\nThen: Drop the one mp3 in the chat; the agent cuts it at the word timings, masters to -16 LUFS and attaches each clip to its fallbacks line.",
-    "Raise RUNBOOK 1 to first: the clue drawing's door is still arched (skeptic). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.\nThen: Drop the edited picture into the chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp, re-runs scripts/build_drawing_item.py and checks the lid and the keypad in the game.",
-    "A lantern hangs inside the toy chest close-up (skeptic). Attach, in order: 1) The close-up painting (the agent adds the lantern masked in magenta first) [backgrounds/chest_closeup.webp]; 2) The attic painting (where the chest really stands: under the shelf, no lantern above it) [backgrounds/attic.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta area at the top centre; keep every other pixel exactly as it is (the blue starry lid, the pinned drawing, the teddy bear, the sailboat, the toys). In the magenta area continue the dark, warm reddish-brown attic wall and the shadowed wooden rafter boards that frame the top corners of the picture, painted in the same loose gouache brushstrokes and warm-brown ink outlines. There is NO lantern, no lamp, no hanging object and no light source in the picture: the warm golden light on the lid simply comes from above, off the top edge of the frame. Keep the soft glow on the top edge of the lid exactly as it is. No people, no living creatures. No text, no numbers or labels.\nThen: Drop the edited picture into the chat; the agent saves it to backgrounds/edit_raw/, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the chest_closeup tour stop.",
-    "The 'it doesn't answer' gag and the three-beat punchline are the script's fingerprint (skeptic).\nPrompt (ElevenLabs, Eleven v4): Voice: Aspyn (Tilly), Eleven v4, one generation, a pause of about one second between lines. A bright, curious seven-year-old girl talking to herself in her grandpa's attic on a rainy afternoon, playful, not performing for anyone. [fond, a little whisper] \"Hi, little lamp.\" Grandpa polishes it every Sunday. It looks very proud of itself. [pause] [leaning in, sniffing, delighted] \"Hi, chair.\" It sighs a puff of peppermint when I lean on it. [pause] [matter-of-fact, then sure of herself] I show Pepper the balloons. She likes the red one. Horses always like the red one. [pause] [mock-stern, then giving up] I fish again. Just a raisin this time. Back you go, raisin.\nThen: Send the take; the agent cuts it at the word timings into four clips (audio/voice/b6_*.mp3), installs them with tools/advkit/voice.py, updates the four lines in build_scenario.py and confirms voice.py --report shows 0 reworded, 0 unused."
+    "Voice the item tip (RUNBOOK 8): raise it to the owner's first ask (casual).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take, the cue in square brackets read as direction, not spoken.\n\n[excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.\nThen: Save the take as audio/voice/source/item_tip/item_tip.mp3 and drop it in the chat. The agent installs it as clip item_tip, attaches it to setting.item_tip.voice and checks it plays once, when the yo-yo first lands in Items.",
+    "Grandpa's drawing shows an arched door (RUNBOOK 1, keep it second) (casual).\nPrompt (Gemini): Follow RUNBOOK.md step 1 'Grandpa's drawing: make its little door round, like the attic's'. Its complete prompt and pictures, in order, are in that step.\nThen: Drop the edit in the chat. The agent merges only the masked door and checks the close-up, keypad and item icon.",
+    "Record the catch-alls and the win-card captions (RUNBOOK 9, 10) (casual).\nPrompt (ElevenLabs): Follow RUNBOOK.md steps 9 'Her catch-all lines, in one take' and 10 'Her remaining silent lines, in one batch'. Their complete ElevenLabs prompts are in those steps.\nThen: Drop the takes in the chat. The agent cuts them at the word timings and installs them with tools/advkit/voice.py.",
+    "Raise priority: the round door in Grandpa's clue drawing (owner, RUNBOOK step 1) (builder). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door) [backgrounds/attic.webp].\nPrompt (Gemini, a Nano Banana edit): Follow RUNBOOK.md step 1 exactly as written (its prompt and its masked picture are inline there).\nThen: Send the edited picture back to the agent. It merges only the door area and rebuilds the drawing item and close-up.",
+    "Real foley for the payoffs (not yet a RUNBOOK step): door creak, chest pop, clink, mrrp, snore, kettle (art_sound). Attach, in order: 1) The attic painting (the door, chest and Biscuit's pouf these sounds belong to) [backgrounds/attic.webp].\nPrompt (ElevenLabs Sound Effects): Make six separate short sound effects for a cozy children's adventure set in a wooden attic on a rainy evening. Each is close, clean and dry, with no music, no voices, no room reverb beyond a small wooden room, and no other sounds. 1) A small round wooden door on old brass hinges swinging open: one soft, friendly, rising creak with a little wooden knock at the end, 1.3 seconds. 2) An old wooden toy chest lid popping open: a light latch click, then a hollow wooden thump as the lid falls back on its hinges, 0.7 seconds. 3) A tiny brass key snapping onto a horseshoe magnet: one bright, small metallic clink, 0.8 seconds. 4) A sleepy house cat waking up: one short, soft, rising 'mrrp' chirp, 0.5 seconds. 5) A cat asleep: two tiny, soft, wheezy snores, 2.5 seconds. 6) A kettle starting to whistle far away downstairs, muffled through a floor: a thin whistle that rises and stops, 3 seconds.\nThen: Drop the six clips into the chat as audio/source/door_creak_real.mp3, chest_open_real.mp3, clink_real.mp3, mrrp_real.mp3, cat_snore_real.mp3 and kettle_real.mp3. The agent trims, masters and installs them, runs python3 tools/advkit/audio.py --check scenario.json, and re-tours the solve, the fishing and the walk-out.",
+    "Real rain bed: raising RUNBOOK step 6 to the top of the owner's sound asks (art_sound). Attach, in order: 1) The attic painting (the rain-streaked round window this bed belongs to) [backgrounds/attic.webp].\nPrompt (ElevenLabs Sound Effects): Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.\nThen: Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops, masters and installs it, then runs the loudness check.",
+    "Do RUNBOOK 1 and 2 first: the clue picture is still the screenshot a hater posts (skeptic). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit; RUNBOOK step 1, then run step 2's prompt on the result): Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.\nThen: Drop the edit into the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area (advkit.edits.merge, align=True, match_sharpness) and re-cuts the item and keypad reference. Then do RUNBOOK step 2 (lantern mask) on the merged close-up.",
+    "The round door opens on the side its knob is on (skeptic). Attach, in order: 1) The attic painting (the door to fix) [backgrounds/attic.webp]; 2) The door fully open, hinged on the ring's right edge [sprites/door_open.png].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Change ONLY the small round wooden door inside the brass ring in the middle of the back wall; keep every other pixel exactly as it is (the brass ring and its rivets, the panel of eight coloured buttons, the wall, the toys, the lantern, the floor). Move the door's round brass knob from the right edge of the wooden disc to its LEFT edge, at the same height and size, and paint the planks where the knob was as plain vertical wooden planks, matching the others. The door is hinged on the right side of the ring, so the knob belongs on the left, as in the second picture, where the door hangs open from the ring's right edge. Same gouache storybook style, ink line weight, lantern light and palette. No people, no living creatures. No text, no numbers or labels.\nThen: Drop the edit into the chat. The agent saves it as backgrounds/edit_raw/attic_door_knob_left.webp, masks the disc inside the ring, merges only that area into backgrounds/attic.webp (advkit.edits.merge, align=True, match_sharpness), rebuilds the cover, and checks tour/16 against tour/18.",
+    "Re-record the six worst button-quip lines (skeptic).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [softly, fond] \"Hi, little lamp.\" Grandpa polishes you every Sunday. I can see my nose in you!\n2. [giggly, patting it] \"Hi, chair.\" There's still a Grandpa-shaped dent in the cushion.\n3. [proud, a little salty-sailor] \"Ahoy, captain!\" Grandpa sailed this boat in the bathtub when he was my size.\n4. [explaining patiently] I show Pepper the balloons. She'd rather have a carrot.\n5. [amused, counting] Toy soldiers and a spinning top. The littlest soldier lost his hat. Grandpa says Biscuit took it.\n6. [proud of herself] A magnet fishing rod! Grandpa says the best tools are the ones you make yourself.\nThen: Drop the six takes into the chat (or name the flow). The agent saves them under audio/voice/source/, adds them to scripts/voice_takes.json, rewrites the six lines in scripts/build_scenario.py to the exact new words, rebuilds, and runs voice.py --report.",
+    "Win painting: Tilly sits on nothing (skeptic). Attach, in order: 1) The win painting [closeups/win_cocoa.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the attached picture. Change ONLY the area under and behind the little red-haired girl in the red cardigan: give her a small wooden kitchen chair, the same style and wood as the cat's chair beside her, with its seat under her yellow skirt and its back rail showing behind her, so she clearly sits on it with her legs dangling over the front edge. Keep every other pixel exactly as it is: the grandfather, the mug, the cookies, the cat on its own chair, the table, the window, the kitchen. Same coloured-pencil and watercolour storybook style and warm lamplight. No text, no numbers or labels.\nThen: Drop the edit into the chat. The agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the area around Tilly into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots tour/20."
   ]
 }
