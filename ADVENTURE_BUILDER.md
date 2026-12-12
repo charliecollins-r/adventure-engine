@@ -347,7 +347,7 @@ Create `scenarios/my-first-escape/scenario.json`:
 
 ## The Four Verbs
 
-Players interact with the world through four verbs, inspired by King's Quest V:
+Players interact with the world through four verbs, as in the classic painted adventures of the early 90s:
 
 | Verb | Cursor | What It Does | Default Fail Message |
 |------|--------|-------------|---------------------|
@@ -379,7 +379,7 @@ The engine tries `hand` first. If no interaction matches, it automatically retri
 
 ### Every Click Gets Feedback
 
-Even when an action does nothing, the player gets a King's Quest-style message. You don't need to write fail interactions — the engine provides generic feedback for every verb. But you *can* override the generic message by writing a specific interaction for that verb+state combination.
+Even when an action does nothing, the player gets a line back, as in the classic adventures. You don't need to write fail interactions — the engine provides generic feedback for every verb. But you *can* override the generic message by writing a specific interaction for that verb+state combination.
 
 ---
 
@@ -1071,7 +1071,7 @@ Design your navigation around hubs (rooms with multiple exits) and spokes (dead 
                               (dead end)
 ```
 
-### Mazes (King's Quest–Style)
+### Mazes (Classic Adventure Style)
 
 A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's vent maze is the reference implementation (`scenarios/the-harvest/vent-maze-design.md`):
 
@@ -1410,7 +1410,7 @@ Making the frames (prompts, keying, sizing) is covered in [Creating Sprite Sheet
 
 ### Walkable Areas (click-to-walk)
 
-Give a view a floor and the player can walk around it, King's Quest V style: **Move** on the floor walks there, **Hand** or an item walks over to the object and then acts, **Move** on a door walks to it and then goes through, and **Look**/**Talk** just turn him to face it. Views without a floor keep the character standing still, so walking is entirely optional and per view.
+Give a view a floor and the player can walk around it, classic adventure style: **Move** on the floor walks there, **Hand** or an item walks over to the object and then acts, **Move** on a door walks to it and then goes through, and **Look**/**Talk** just turn him to face it. Views without a floor keep the character standing still, so walking is entirely optional and per view.
 
 ```json
 "walk_area": {
@@ -1464,14 +1464,14 @@ Every line the player reads or hears is a `message` effect. A few fields shape h
 - **`style`**: `"radio"` (a transmission, with a radio filter on the voice), `"comms"` (the hero on his suit mic) or `"telepathic"` (a voice inside his head: violet text, a shimmering doubled voice). The Harvest uses all three.
 - **`lock_input: true`**: a line the player must hear. Clicks in the picture are ignored while it plays. Keep it for story beats.
 - **`journal: true`**: pins a key line (a plan, a code) in the player's journal (☰ → Journal, or J), so it can be read again after the subtitle fades. Every line is logged there anyway; `setting.journal: false` turns the journal off.
-- **`portrait`**: a framed talking head beside the subtitle, Sierra style. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Blackmarsh's guards and Preacher). `show_dialogue` takes it too. Easier: name the line's **`speaker`** and give each speaker their face once in `setting.speakers` (`{"Kroll": {"portrait": "portraits/kroll.png", "variants": [{"when": [night], "portrait": "portraits/kroll_night.png"}]}}`): every line of theirs is framed with it.
+- **`portrait`**: a framed talking head beside the subtitle, as the classics did it. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Blackmarsh's guards and Preacher). `show_dialogue` takes it too. Easier: name the line's **`speaker`** and give each speaker their face once in `setting.speakers` (`{"Kroll": {"portrait": "portraits/kroll.png", "variants": [{"when": [night], "portrait": "portraits/kroll_night.png"}]}}`): every line of theirs is framed with it.
 - **`position: "top"`**: the subtitle sits at the top of the picture, for a moment whose action is in the bottom third (Tilly kneeling at the crack).
 
 Settings for the subtitles, all in `setting`:
 
 | Field | Default | What it does |
 |---|---|---|
-| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a Sierra (King's Quest) talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
+| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a classic adventure talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
 | `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never |
@@ -1501,7 +1501,7 @@ A thing can have its own too: an object's `fallbacks` (verb lists only) win over
 }
 ```
 
-A line with `{item}` is used only when an item is in hand; a Look with nothing written still says the thing's `description`. Give every person in your game one: `validate-scenario.mjs --showcase` (its item coverage) warns on a person (a thing whose Talk opens a dialogue or speaks with someone else's `speaker`; `metadata.lint.people` adds more) who answers under half the items tried on him with anything but the generic line.
+Names are filled in as they read mid-sentence: lower case, but a possessive ("Dunleavy's marker") and an all-capitals word stay as written; give a name with a proper noun inside its own `name_in_line` (`"Letter to Danny"` → `"name_in_line": "letter to Danny"`), and write `{Item}` or `{Object}` for the name exactly as written. An item can carry its own catch-all for things it doesn't fit, `"fallback": ["The scalpel's too fine for the {object}."]`, said before the room's and the scenario's. A line with `{item}` is used only when an item is in hand; a Look with nothing written still says the thing's `description`. Give every person in your game one: `validate-scenario.mjs --showcase` (its item coverage) warns on a person (a thing whose Talk opens a dialogue or speaks with someone else's `speaker`; `metadata.lint.people` adds more) who answers under half the items tried on him with anything but the generic line.
 
 A catch-all line can be voiced: write `{"text": "Nope, that stays put.", "voice": "audio/voice/fb_hand_1.mp3"}` in place of the string. In a fully voiced game these are the clicks a player makes most, so record them too (with the words written out: a take can't say a filled-in `{object}`). `voice.py --report` counts them.
 
@@ -1553,7 +1553,7 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 ```
 
 - A win shows a bright card with the score, the ending's `image` framed at the top, and confetti (`celebrate: false` turns it off; `true` gives a joke death some).
-- A death shows the dark curtain, with `image` as its backdrop if you give one, its own `sound`, and **Undo last move**, **Restart** and **Main menu**. Write the `reason` as a Sierra punchline with a hint in it.
+- A death shows the dark curtain, with `image` as its backdrop if you give one, its own `sound`, and **Undo last move**, **Restart** and **Main menu**. Write the `reason` as a classic adventure punchline with a hint in it.
 - `setting.score_format` words the score line ("{score} of {max} stars!"); extras off the main path are `add_score` with `bonus: true`, shown as their own line (`setting.max_bonus`, `bonus_format`: "Secret giggles found: 2 of 6"; with none found `bonus_none`: "Secret giggles: none yet. There are six hiding up here.", or no line when unset), so a child who wins without them reads "20 of 20 stars!".
 
 ### Young Players and Pixel Art
@@ -2414,7 +2414,7 @@ For complete documentation of all 30 patterns with JSON examples, see [`docs/SCE
 
 ## Art Direction
 
-The Adventure Engine's visual style follows the **1990s Sierra On-Line King's Quest V / King's Quest VI** aesthetic.
+The Adventure Engine's visual style follows the **early-90s painted adventure** aesthetic (the prompt below names the games it means, which image models know best).
 
 ### Style Guidelines
 

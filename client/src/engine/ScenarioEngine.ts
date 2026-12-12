@@ -590,12 +590,15 @@ export class ScenarioEngine {
    * A Look on this object: null when it can run from where he stands (`from`, default his placement), or the floor
    * point where he comes within range on his way to the object's stand point (getApproach), facing it. The player
    * walks him there and runs the look on arrival; any click on the way replaces it, like every walk. A hero in
-   * hiding looks from his hiding place (walking would bring him out).
+   * hiding looks from his hiding place (walking would bring him out, and a patrol may be near). A Talk out of range
+   * gets him up first (the player shows the hiding pose's exit_steps, then the walk), unless the person answers that
+   * talk `in_place`: nobody talks to a face at the door from across the cell.
    */
   getLookApproach(objectId: string, from?: { x: number; y: number }, verb: 'look' | 'talk' = 'look'): StandPoint | null {
     const range = this.getLookRange(objectId, verb);
     const area = this.getWalkArea();
-    if (range === null || !area || this._isHiding) return null;
+    if (range === null || !area) return null;
+    if (this._isHiding && (verb === 'look' || this.actsInPlace(objectId, verb))) return null;
     const stand = this.getApproach(objectId);
     const here = from ?? this.getCharacterPlacement();
     if (!stand || !here) return null;
@@ -1152,8 +1155,9 @@ export class ScenarioEngine {
         this._messages = [obj.description];
         return { success: true, messages: [obj.description], noiseGenerated: 0 };
       }
-      const itemName = itemId ? this.scenario.items.find((i) => i.id === itemId)?.name : undefined;
-      const own = this.fallbackEntry(verb === 'use' ? 'use_item' : verb, undefined, obj.name, itemName, obj.fallbacks);
+      const item = itemId ? this.itemIndex.get(itemId) : undefined;
+      const own = this.fallbackEntry(verb === 'use' ? 'use_item' : verb, undefined, obj.name, item?.name, obj.fallbacks,
+        { objectInLine: obj.name_in_line, itemInLine: item?.name_in_line, itemFallback: item?.fallback });
       const msg = own?.text ?? this.narrate(this.defaultFailLine(verb, obj.name));
       this.showMessage(msg, own?.voice);
       return {
@@ -2150,10 +2154,11 @@ export class ScenarioEngine {
     if (!combo) {
       const own = this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks?.combine;
       const pool = own?.length ? own : this.scenario.setting.fallbacks?.combine;
-      const name = (id: string) => (this.scenario.items.find(i => i.id === id)?.name ?? id).toLowerCase();
+      const named = (id: string) => this.itemIndex.get(id)?.name ?? id;
+      const name = (id: string) => ScenarioEngine.inLine(named(id), this.itemIndex.get(id)?.name_in_line);
       const got = pool?.length ? ScenarioEngine.fallbackText(ScenarioEngine.pick(pool)) : null;
       const line = got?.text
-        ? got.text.replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB))
+        ? got.text.replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB)).replace(/\{A\}/g, named(itemA)).replace(/\{B\}/g, named(itemB))
         : "Those items can't be combined.";
       this.showMessage(line, got?.text ? got.voice : undefined);
       return { success: false, messages: [line], noiseGenerated: 0 };
@@ -3179,9 +3184,17 @@ export class ScenarioEngine {
   /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
    *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character.
    *  `objectFallbacks`: the clicked object's own `fallbacks` (verb pools), which win over the view's and the scenario's.
-   *  `{object}` and `{item}` are filled in at every level (lower case); an `{item}` line needs an item in hand. */
+   *  `{object}` and `{item}` are filled in at every level (mid-sentence case, `inLine`; `{Object}`/`{Item}` as named);
+   *  an `{item}` line needs an item in hand. */
   fallbackLine(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools): string | null {
     return this.fallbackEntry(verb, where, objectName, itemName, objectFallbacks)?.text ?? null;
+  }
+
+  /** How a name reads mid-sentence: its own `name_in_line`, else the name in lower case, keeping a possessive
+   *  ("Dunleavy's marker", "the Queen's egg") or an all-capitals word ("PVC pipe") as written. */
+  static inLine(name: string, own?: string): string {
+    if (own) return own;
+    return name.split(/(\s+)/).map((w) => (/['\u2019]s$/.test(w) || /^[A-Z0-9-]{2,}$/.test(w) ? w : w.toLowerCase())).join('');
   }
 
   /** A pool entry as words and an optional voice: a plain string, or `{text, voice}`. */
@@ -3191,10 +3204,13 @@ export class ScenarioEngine {
 
   /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
    *  with `showMessage(text, voice)`. */
-  fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools): { text: string; voice?: string } | null {
-    // Pool by pool: the object's own `fallbacks`, then the current view's, then the scenario's `setting.fallbacks`.
+  fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools,
+    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string } | null {
+    // Pool by pool: the object's own `fallbacks`, then the held item's own `fallback` (use_item on an object), then
+    // the current view's, then the scenario's `setting.fallbacks`.
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
       where ? undefined : objectFallbacks,
+      !where && verb === 'use_item' && extra.itemFallback?.length ? { use_item: extra.itemFallback } : undefined,
       this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks,
       this.scenario.setting.fallbacks,
     ];
@@ -3202,12 +3218,14 @@ export class ScenarioEngine {
     for (const fb of fbs) {
       const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(ScenarioEngine.fallbackText).filter((l) => l.text);
-      const usable = itemName ? p : p?.filter((l) => !l.text.includes('{item}'));
+      const usable = itemName ? p : p?.filter((l) => !/\{item\}/i.test(l.text));
       if (usable?.length) { pool = usable; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
     const got = ScenarioEngine.pick(pool);
-    const text = got.text.replace(/\{object\}/g, objectName.toLowerCase()).replace(/\{item\}/g, itemName.toLowerCase());
+    const text = got.text
+      .replace(/\{object\}/g, ScenarioEngine.inLine(objectName, extra.objectInLine)).replace(/\{Object\}/g, objectName)
+      .replace(/\{item\}/g, ScenarioEngine.inLine(itemName, extra.itemInLine)).replace(/\{Item\}/g, itemName);
     return got.voice ? { text, voice: got.voice } : { text };
   }
 

@@ -1246,6 +1246,9 @@ export interface ParticleEmitter {
 export interface ScenarioObject {
   id: string;
   name: string;
+  /** How the name reads mid-sentence in a templated line (`{object}`): "Preacher", "the door to C-Block". Default:
+   *  the name in lower case, keeping a possessive ("Dunleavy's") or an all-capitals word ("PVC") as written. */
+  name_in_line?: string;
   description: string;
   position: Position;
   size: Size;
@@ -1266,8 +1269,8 @@ export interface ScenarioObject {
   /** This object's own catch-all lines for a verb (or an item) it has no interaction for, in the voice of whoever
    *  answers: a guard who answers any item offered in his own words instead of the scenario-wide generic. Verb pools
    *  only (look, move, hand, talk, use_item; no `empty`/`self`/`combine`). Each pool wins over the view's and the
-   *  scenario's `fallbacks`. `{object}` = this object's name, `{item}` = the held item's name (both lower case; a line
-   *  with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
+   *  scenario's `fallbacks`. `{object}` = this object's name, `{item}` = the held item's name (mid-sentence case:
+   *  `name_in_line`; `{Object}`/`{Item}` as named; a line with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
    *  See SCENARIO_SCHEMA → Fallback lines. */
   fallbacks?: FallbackPools;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
@@ -1363,6 +1366,13 @@ export interface WearableOverlay {
 export interface Item {
   id: string;
   name: string;
+  /** How the name reads mid-sentence in a templated line (`{item}`, a combine's `{a}`/`{b}`): "the letter to Danny".
+   *  Default: the name in lower case, keeping a possessive ("Dunleavy's marker") or an all-capitals word as written. */
+  name_in_line?: string;
+  /** This item's own catch-all lines when it is used on a thing with no answer for it (and no object `fallbacks`
+   *  of its own for `use_item`): before the view's and the scenario's `use_item` pools. `{object}` = the thing. One
+   *  line per item ("The scalpel's too fine for {object}.") instead of one generic line for every item. */
+  fallback?: FallbackLine[];
   description: string;
   icon: string;
   icon_file?: string;
@@ -1390,7 +1400,8 @@ export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | '
 export interface Fallbacks extends FallbackPools {
   empty?: FallbackPools;
   self?: FallbackPools;
-  /** Two items that don't combine (no matching `combinations` entry): `{a}` and `{b}` = their names in lower case. */
+  /** Two items that don't combine (no matching `combinations` entry): `{a}` and `{b}` = their names mid-sentence
+   *  (`name_in_line`; `{A}`/`{B}` as named). */
   combine?: FallbackLine[];
 }
 
