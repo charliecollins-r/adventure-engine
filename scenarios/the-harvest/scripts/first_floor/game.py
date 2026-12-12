@@ -442,7 +442,10 @@ PASSWORDS = [
      "reveal_when": [{"type": "flag_is", "flag": "gap_crossed", "value": "true"}]},
     {"id": "override", "title": "The security locks are overridden", "code": "ZOTH 37", "effects": _state(5),
      "reveal_when": [{"type": "flag_is", "flag": "override_settled", "value": "true"}]},
-    {"id": "vents", "title": "Into the vents: the Ventilation Shaft", "code": "OSSK 59", "effects": _state(0),
+    # the maze shortcut's state, with the points the override's state already holds (the score is no part of the
+    # proof's state, so the maze zone that proves shortcut 0 proves this code too); round 13: it used to start on 0
+    {"id": "vents", "title": "Into the vents: the Ventilation Shaft", "code": "OSSK 59",
+     "effects": [e for e in _state(5) if e.get("type") == "add_score"] + _state(0),
      "reveal_when": [{"type": "view_is", "view": "act1_ventilation_shaft"}]},
     {"id": "gut", "title": "The Gut: the Warren ledge, no helmet", "code": "THRAX 68", "effects": _state(1),
      "reveal_when": [{"type": "checkpoint_is", "value": "gut"}]},
@@ -548,7 +551,6 @@ FLAGS = {
     "convergence_history_known": "false",
     "feeding_station_visited": "false",
     "morgue_visited": "false",
-    "airlock_visited": "false",
     "outrider_gone_known": "false",
     "security_hacked": "false",
     "corridor_visited": "false",
@@ -561,6 +563,7 @@ FLAGS = {
     "prisoner_bond": "none",
     "keth_talking": "false",
     "keth_facing": "false",
+    "glimpse_done": "false",
     "keth_missed": "false",
     "airlock_hinted": "false",
     "choir_nature_known": "false",
@@ -640,6 +643,7 @@ STAND_SPOT = {
     "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
     "morgue_carcass_hook": "the hook hangs three of his heights up the drawer wall, past the floor's end at the slab: he stands at the floor's nearest point and climbs the drawer fronts to it (play_pose steps, the owner's hook-climb sheet)",
     "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind",
+    "look:lab_startup_display": "the same alarm drone: his walk toward the display passes under it only after the override, when the lab is a place to leave",
 }
 
 # Poses that play away from the hero's stand spot on purpose (tools/lint/pose-fit.mjs). Written to metadata.lint.pose_fit.
@@ -733,7 +737,7 @@ def card_stats(s):
         {"n": str(s['setting'].get('max_score', 0)), "label": "points to earn"},
     ]
     # the About panel's words, in the same hand as the other two showcases' ("a person"), with the counted screens
-    note = (f"A horror adventure in the Sierra mould: {len(hand)} screens on and around the ship and a vent maze "
-            f"of {len(views) - len(hand)} more. A person chose the story, made and picked every "
+    note = (f"A point-and-click horror adventure: {len(hand)} screens on and around the ship, from a spacewalk to "
+            f"the vent in the corridor floor; the maze beyond it is still being built. A person chose the story, made and picked every "
             "picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.")
     return f"{len(hand)} + a vent maze", stats, note

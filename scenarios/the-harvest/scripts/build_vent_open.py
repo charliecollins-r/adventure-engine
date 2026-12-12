@@ -36,8 +36,10 @@ edit = edits.warp(edit, Hm, orig)
 # canvas: json x 340..545, y 495..585 (room on the left for the lifted grate); its centre stays at x 442.5
 X0, Y0, X1, Y1 = int(340 * fx), int(495 * fy), int(545 * fx), int(585 * fy)
 edit, amount = edits.match_sharpness(edit, orig, (X0, Y0, X1, Y1))
-changed = edits.changed_near(orig, edit, (X0, Y0, X1, Y1), threshold=60, open_px=3, close_px=11, grow_px=5)
-alpha = edits.weight(region, also=changed, grow_px=7, feather=2.0)
+# round 13: only what the edit really changed, a 1.5 px feather (a wider grow and feather laid a soft dark band of the
+# edit over the crisp floor along the patch's top edge)
+changed = edits.changed_near(orig, edit, (X0, Y0, X1, Y1), threshold=60, open_px=3, close_px=11, grow_px=2)
+alpha = edits.weight(region, also=changed, grow_px=2, feather=1.5)
 alpha[:Y0], alpha[Y1:], alpha[:, :X0], alpha[:, X1:] = 0, 0, 0, 0
 # round 12: the edit came back warmer than the painting, and alpha clipped at the canvas edge left a hard seam. Shift
 # the edit's colour to the painting's, measured on the canvas's unchanged pixels, then fade alpha out over the last
@@ -46,7 +48,7 @@ keep = np.zeros((H, W), bool); keep[Y0:Y1, X0:X1] = True
 keep &= alpha < 0.02
 shift = (orig[keep].astype(np.float32) - edit[keep].astype(np.float32)).mean(0)
 edit = np.clip(edit.astype(np.float32) + shift, 0, 255).astype(np.uint8)
-TAPER = 12
+TAPER = 6
 yy, xx = np.mgrid[0:H, 0:W]
 ramp = np.clip(np.minimum.reduce([xx - X0, X1 - 1 - xx, yy - Y0, Y1 - 1 - yy]) / TAPER, 0, 1)
 alpha = alpha * ramp

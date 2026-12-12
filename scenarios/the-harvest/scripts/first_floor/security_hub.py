@@ -64,7 +64,7 @@ act1_security_hub = {
     "ambient_lighting": SECURITY_HUB_LIGHTS,
     "ambient_audio": "audio/ambient_ship_drone.mp3",
     "walk_area": {**FLOOR("act1_security_hub"),   # traced from its floor mask (scripts/build_floor_masks.py)
-                  "depth_scale": {"far_y": 549, "far": 0.95, "near_y": 719, "near": 1.35}},   # he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside the furniture)
+                  "depth_scale": {"far_y": 549, "far": 0.95, "near_y": 719, "near": 1.55}},   # he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside the furniture)
     "lighting_variants": deck_lighting(SECURITY_HUB_LIGHTS),
 }
 
@@ -223,11 +223,12 @@ hub_screen_middle = obj("hub_screen_middle", "Middle Monitor",
         I("talk", M("I say hello to the thing in the cage. On the feed it goes on watching the door.")),
     ])
 
+_COVER = sidecar("hub_cover_open.json")   # scripts/build_hub_cover.py: where the cut-out sits on the painting
 hub_cover_open = {
     "id": "hub_cover_open",
     "name": "The override cover, open",
     "description": "The override's clear cover, flipped up.",
-    "position": {"x": 454.9, "y": 453.8},
+    "position": {"x": _COVER["x"], "y": _COVER["y"]},
     "size": {"width": 10, "height": 10},
     "visual": {"color": "transparent", "label": ""},
     "sprite": sprite_file("sprites/hub_cover_open.png", scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),

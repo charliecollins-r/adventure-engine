@@ -44,11 +44,11 @@ act1_processing_lab = {
     "hints": [
         H("The surgical instruments and the data screens in this lab are worth a closer Look.",
           nudge="A lab. Tools, screens, jars. Somebody's workshop.", nudge_voice=VO("pl_nudge_lab")),
-        H("A tool from the instrument rack would do me, and the sample jars on the shelf might be useful too.", when=[NHAS("surgical_probe")],
+        H("A tool from the instrument rack would do me.", when=[NHAS("surgical_probe")],
           nudge="Those instruments on the rack look sharp. Sharp is useful.", nudge_voice=VO("pl_nudge_sharp")),
         H("The wall screens lead to a terminal whose keypad wants four characters in the right order.", when=[HAS("surgical_probe"), NF("terminal_unlocked")],
           nudge="That terminal wants a code. I've seen alien writing on this deck somewhere.", nudge_voice=VO("pl_nudge_code")),
-        H("One sample jar on the lower shelf is empty and cracked open, good for carrying a liquid.", when=[NHAS("empty_sample_jar"), NF("stasis_fluid_collected"), HAS("surgical_probe")],
+        H("One sample jar on the lower shelf is empty and cracked open, good for carrying a liquid.", when=[NHAS("empty_sample_jar"), NF("stasis_fluid_collected"), HAS("surgical_probe"), F("keth_sleep_water_told")],
           nudge="One of those jars on the shelf isn't like the others.", nudge_voice=VO("pl_nudge_jar")),
         H("The straps held creatures far bigger than me, so they'd hold my weight, and the scalpel can cut one where my hands can't.", when=[
             HAS("surgical_probe"),
@@ -65,7 +65,7 @@ act1_processing_lab = {
     "ambient_lighting": PROCESSING_LAB_LIGHTS,
     "walk_area": {
         **FLOOR("act1_processing_lab"),   # traced from its floor mask (scripts/build_floor_masks.py)
-        "depth_scale": {"far_y": 367, "far": 0.3, "near_y": 544, "near": 1},
+        "depth_scale": {"far_y": 367, "far": 0.3, "near_y": 719, "near": 1.4},   # round 13: he grows to the front edge (a stretcher top at his hip)
     },
     "lighting_variants": deck_lighting(PROCESSING_LAB_LIGHTS),
     # dust turning in the cold light under the two big ceiling lamps (behind him; still under reduced motion)
@@ -285,7 +285,7 @@ lab_hunter_drone = obj("lab_hunter_drone", "Hunter Drone",
         I("look", M("A hunter drone hangs by the terminal, lens sweeping, humming the same three notes over and over like a song it is proud of. Waiting for whoever tripped the alarm. Touch nothing near it. Leave the lab and let it lose interest.", voice=VO("pl_drone_look"))),
         I("hand", [
             M("I reach for the drone. It is much faster than I am."),
-            DIE("Caught", "You reached for a hunter drone, and it reached back faster. It holds you to the floor and hums until its owner arrives. Next time, leave the lab and let it fold itself back into the ceiling.", sound="audio/deaths/caught_drone.mp3"),
+            DIE("Caught", "You reached for a hunter drone. It was faster, and it had been waiting all day for someone to try. Next time, get out of its room and let it fold back into the ceiling.", sound="audio/deaths/caught_drone.mp3"),
         ]),
         I("talk", M("Its lens snaps toward my voice. I stop talking.")),
     ])
@@ -310,7 +310,9 @@ lab_terminal_screen = obj("lab_terminal_screen", "Main Display",
             SF("terminal_data_read"),
             SCORE("terminal_data_read", 2),
         ], when=[F("terminal_unlocked"), NF("terminal_data_read")]),
-        I("look", M("Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. The red symbol at the foot of the screen keeps pulsing: the button in Security is waiting for me."), when=[F("terminal_data_read")]),
+        # he knows the button only once he has been in Security (curator_glimpsed: set on his first entry there)
+        I("look", M("Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. The red symbol at the foot of the screen keeps pulsing: the button in Security is waiting for me."), when=[F("terminal_data_read"), F("curator_glimpsed")]),
+        I("look", M("Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. The red symbol keeps pulsing. Whatever it armed is somewhere on this deck."), when=[F("terminal_data_read")]),
         I("hand", M("The screen ripples like warm, wet skin. Living tissue, not a monitor.")),
         I("talk", M("I say a word to the screen. The script along its edge rearranges itself, then settles.")),
     ])

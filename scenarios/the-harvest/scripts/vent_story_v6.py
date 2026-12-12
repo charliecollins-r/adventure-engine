@@ -221,7 +221,9 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
                                     # three beats, not one three-row subtitle (round 12): the eye, its words, the silence after
                                     {'type': 'sequence', 'in_view': True, 'beats': [
                                         {'effects': [msg('The grate above goes dark. A vast wet eye fills it.')]},
-                                        {'wait': 3.0, 'effects': [msg('A voice like a chord: "Let the walls have it."')]},
+                                        {'wait': 3.0, 'effects': [msg('A voice like a chord answers from the grate.')]},
+                                        # the Curator says its own words (round 13: not the narrator quoting it)
+                                        {'wait': 3.0, 'effects': [dict(msg('Let the walls have it.'), speaker='Curator')]},
                                         {'wait': 3.0, 'effects': [msg("The clicking upstairs stops. They've left me to the vents.")]}]}]})   # waits: the reading time of unvoiced beats
 
     # ── 2. the Outer Ducts: the lever, the Gas Chamber and its door ─────────────────────────────────

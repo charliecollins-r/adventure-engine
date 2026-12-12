@@ -100,7 +100,7 @@ corridor_pipes = {
     "initially_visible": True,
     "interactions": [
         I("look", M("Overhead conduits pulse with green fluid. The ship's veins, more or less.")),
-        I("hand", M("Warm, pulsing, and far too much like skin. I wipe my palm down my leg and don't touch it again.")),
+        I("hand", M("Warm, pulsing, and far too much like skin. I take my hand back and don't touch it again.")),
         I("move", M("I hug the pipes and heave. They pulse warmly back. I let go before this turns into a relationship.")),
         I("talk", M("Ear to the pipe: a wet, steady gurgle, about sixty to the minute. Close enough to a resting pulse.")),
     ],
@@ -252,7 +252,7 @@ nav_act1_containment_corridor_to_act1_processing_lab = obj("nav_act1_containment
         ]),
         I("hand", M("The membrane door yields with a wet suck.")),
         I("talk", M("An acid, organic smell drifts out of the doorway, like a school biology room in August.")),
-        I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
+        I("use_item", M("The lab door opened for me the first time without asking. It doesn't want a card now either."), item="containment_key_card"),
     ])
 
 nav_act1_containment_corridor_to_act1_feeding_station = obj("nav_act1_containment_corridor_to_act1_feeding_station", "Far End",
@@ -272,7 +272,7 @@ nav_act1_containment_corridor_to_act1_feeding_station = obj("nav_act1_containmen
         ]),
         I("hand", M("Warmer that way. The walls are slick with condensation, I hope.")),
         I("talk", M("A distant mechanical churning, like machinery built to keep something alive.")),
-        I("use_item", M("The doors here open for anyone. This card is for something with a slot."), item="containment_key_card"),
+        I("use_item", M("The far end isn't even a door. Nothing here to swipe it on."), item="containment_key_card"),
     ])
 
 nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_corridor_to_act1_security_hub", "Right Door",
@@ -280,7 +280,7 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
     720, 128, 109, 432, color="rgba(70, 130, 180, 0.25)",
     interactions=[
         I("move", [
-            M("The Security panels twitch. Something in there is tapping at them from the inside. I take my hand off the panel, slowly."),
+            M("The Security panels twitch. Something in there is tapping at them from the inside. I take my hand off the panel."),
             SF("door_warned_hub"),
             SOUND("patrol_far"),
         ], when=[F("alarm_hunters_out"), NF("door_warned_hub")]),
@@ -295,7 +295,7 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
         ]),
         I("hand", M("Faint grooves beside the door. Alien signage, maybe, worn smooth.")),
         I("talk", M("An electronic hum from the right. Screens are still running in there.")),
-        I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
+        I("use_item", M("This door's been opening for me all along. The card's for something fussier."), item="containment_key_card"),
     ])
 
 vent_cover = obj("vent_cover", "Ventilation Grate",
@@ -313,7 +313,7 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
         I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light."), when=[F("security_locks_overridden")]),
         I("talk", M("Air moves through the grate in slow gusts. In, out. The ship breathes through these vents.")),
         I("use_item", M("I work the tip into a bio-bolt. It's like trying to pick a knuckle. This lock is held from somewhere else."), when=[NF("security_locks_overridden")], item="surgical_probe"),
-        I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), when=[NF("security_locks_overridden")], item="containment_key_card"),
+        I("use_item", M("Flush steel, no slot. Whatever holds this grate holds it from somewhere else."), when=[NF("security_locks_overridden")], item="containment_key_card"),
         I("use_item", M("No edge to hook. The grate's flush with the floor, and locked besides."), when=[NF("security_locks_overridden")], item="grappling_line"),
     ])
 
@@ -329,7 +329,7 @@ vent_cover_open = obj("vent_cover_open", "Open Vent",
             VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"}),
             M("I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red."),
         ]),
-        I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light.")),
+        I("hand", M("The grate's off its bolts and the shaft is wide open. Red light all the way down.")),
         I("talk", M("The shaft keeps quiet. Plenty is answering up here.")),
     ])
 

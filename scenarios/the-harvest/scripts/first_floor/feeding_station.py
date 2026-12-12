@@ -45,7 +45,7 @@ act1_feeding_station = {
           nudge="That dispenser's still working. Breakfast, maybe. Maybe not for me."),
         H("The morgue through the left passage and the archive to the right may both hold things I need.", when=[HAS("nutrient_paste_tube"), NF("morgue_visited")],
           nudge="I haven't been through the left passage yet."),
-        H("I haven't found a way off this deck yet, so I search the morgue and the archive properly.", when=[HAS("nutrient_paste_tube"), F("morgue_visited"), NF("airlock_visited")],
+        H("I haven't found a way off this deck yet, so I search the morgue and the archive properly.", when=[HAS("nutrient_paste_tube"), F("morgue_visited"), NF("security_locks_overridden")],
           nudge="I've seen most of this end. Have I looked properly, though?"),
         H("The caged creature wants something from me, so I Talk to it again.", when=[F("prisoner_spoken"), NF("promised_freedom"), NF("prisoner_freed")],
           nudge="The Keth-Vari keeps watching me. I don't think it's finished talking."),
@@ -53,6 +53,8 @@ act1_feeding_station = {
           nudge="I made a promise. Whatever opens the locks on this deck opens that cage."),
         H("The cage is open, and the creature left scratches on its floor for me to Look at.", when=[F("prisoner_freed"), NF("vent_route_known"), ANY(F("promised_freedom"), F("prisoner_fed"))],
           nudge="The cage is empty. Not quite empty: something's scratched into the floor."),
+        H("The override opened the grate in the corridor floor. That's my way down.", when=[F("security_locks_overridden"), ANY(F("vent_route_known"), NF("prisoner_freed"))],
+          nudge="Every lock on the deck let go. The corridor floor included."),
         H("The drone is coming: out to the morgue or the archive until it passes.", when=[NEAR("hunter_patrol")]),
     ],
     "character": {"x": 161, "y": 637, "facing": "right", "sprite_set": "idle"},
@@ -137,7 +139,7 @@ def KETH_CHOIR():
 
 def CHOIR_HANDS():
     # the pilot squares "they are the ship" with the Choir hands, skulls and officers the floor shows (unvoiced)
-    return M("So the tall one, and whatever hands these locks were shaped for: fingers of the same thing.")
+    return M("So every lock shaped for those broad hands, every one of them I meet: fingers on one body. And I'm walking around inside it.")
 
 # Feeding it (the dialogue's choice and the paste used on it): the item goes at once, its thanks wait for his line.
 def FEED_PASTE():
@@ -238,7 +240,7 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
             )),
         ])], when=[F("prisoner_spoken"), NF("prisoner_freed")]),
         I("use_item", FEED_PASTE(), when=[HAS("nutrient_paste_tube"), NF("prisoner_fed")], item="nutrient_paste_tube"),
-        I("use_item", M("The shard sparks off the static and nearly takes my eyebrows with it."), item="pod_glass_shard"),
+        I("use_item", M("I hold up the shard. The Keth-Vari's three eyes follow it, then me. It's seen braver plans."), item="pod_glass_shard"),
         I("use_item", M("I poke the scalpel at the barrier. It spits sparks up my arm. The Keth-Vari watches me with something like pity."), item="surgical_probe"),
         # it answers the likely items in its own (telepathic) voice; the rest get its fallback below
         I("use_item", M("Someone's promise. Carry it home for them, small one.", style="telepathic"), item="wedding_ring"),

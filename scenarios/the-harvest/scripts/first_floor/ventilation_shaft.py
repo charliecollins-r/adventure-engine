@@ -87,7 +87,8 @@ vent_old_remains = obj("vent_old_remains", "Old Bones",
     "The scattered bones of someone who didn't make it through the shaft.",
     672, 629, 110, 90, color="#4a4a3a", label="Bones",
     shadow={"offset_x": 0, "offset_y": 2, "opacity": 0.7, "width": 60, "height": 10},
-    sprite=sprite_file("sprites/vent_old_remains.png", scale=0.16),
+    # graded like the hatch, a touch darker in the tube's shadow at its base (round 13: a cool grey pile read as a cut-out)
+    sprite=sprite_file("sprites/vent_old_remains.png", scale=0.16, filter="brightness(0.52) sepia(0.55) saturate(1.3) hue-rotate(-20deg)"),
     interactions=[
         I("look", M("Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here.", voice=VO("shaft_bones_okafor")), when=[HAS("wedding_ring")]),
         I("look", M("Old, dry bones, scraps of pod-stuff, and one finger worn down to the knuckle. I think that finger drew the map on these walls. It never got to use it.")),

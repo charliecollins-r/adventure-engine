@@ -138,8 +138,10 @@ def check():
     print('\n--- the first floor, strict (a warning not accepted below fails the check) ---', flush=True)
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', FIRST_FLOOR_EXCLUDE,
          '--no-media', '--strict', '--accept', json.dumps(FIRST_FLOOR_ACCEPT)], ROOT)
-    print('\n--- voice coverage ---', flush=True)
-    run([PY, 'tools/advkit/voice.py', '--report', JSON, '--views', 'act1', '--exclude', 'act1_v6', '--payoff'], ROOT)
+    # the first floor's coverage (the showcase's scope), with the payoff lines to record first; the card's count is the
+    # whole game's (game.py's card_stats: every act1 room but the generated maze)
+    print('\n--- voice coverage: the first floor ---', flush=True)
+    run([PY, 'tools/advkit/voice.py', '--report', JSON, '--views', 'act1', '--exclude', FIRST_FLOOR_EXCLUDE, '--payoff'], ROOT)
     print('\n--- the first floor\'s proof (make.py prove re-proves a STALE segment) ---', flush=True)
     prove_status()
     pack()
