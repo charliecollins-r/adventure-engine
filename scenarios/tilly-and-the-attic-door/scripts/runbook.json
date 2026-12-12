@@ -38,6 +38,37 @@
    "done_when": "backgrounds/edit_raw/chest_closeup_round_door.webp"
   },
   {
+   "id": "closeup_no_lantern",
+   "title": "The toy-chest close-up without the hanging lantern",
+   "tool": "Gemini, a Nano Banana edit",
+   "why": "A big brass lantern hangs over the open chest in the close-up, right above the clue drawing, but in the attic the chest stands in the left corner under the toy shelf and the only lantern hangs from the ridge in the middle of the room. It is in every screenshot of the puzzle's key moment and reads as a generator's literal 'warm lantern light' (round 18, the AI Skeptic).",
+   "attach": [
+    {
+     "label": "The close-up with the lantern masked in magenta",
+     "path": "backgrounds/edit_masks/chest_closeup_lantern_masked.png",
+     "mask": {
+      "base": "backgrounds/chest_closeup.webp",
+      "boxes": [
+       [
+        598,
+        0,
+        816,
+        124
+       ]
+      ],
+      "grow": 4
+     }
+    },
+    {
+     "label": "The attic painting (where the chest really stands: under the shelf, no lantern above it)",
+     "path": "backgrounds/attic.webp"
+    }
+   ],
+   "prompt": "Edit the first picture. Repaint ONLY the solid magenta area at the top centre; keep every other pixel exactly as it is (the blue starry lid, the pinned drawing, the teddy bear, the sailboat, the toys). In the magenta area continue the dark, warm reddish-brown attic wall and the shadowed wooden rafter boards that frame the top corners of the picture, painted in the same loose gouache brushstrokes and warm-brown ink outlines. There is NO lantern, no lamp, no hanging object and no light source in the picture: the warm golden light on the lid simply comes from above, off the top edge of the frame. Keep the soft glow on the top edge of the lid exactly as it is. No people, no living creatures. No text, no numbers or labels.",
+   "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_no_lantern.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the drawing item (scripts/build_drawing_item.py) and re-shoots the close-up in the game.",
+   "done_when": "backgrounds/edit_raw/chest_closeup_no_lantern.webp"
+  },
+  {
    "id": "chest_climb",
    "title": "Tilly climbs onto the toy chest before the shelf reach",
    "tool": "Gemini",
@@ -93,6 +124,25 @@
    "prompt": "Edit this painting. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the teddy bear, the sailboat, the lantern, the chest's rim, the stars outside the magenta). In the magenta area paint the inside of the toy chest's lid with nothing pinned to it: the same horizontal blue wooden planks, running sideways with the same plank seams continuing straight across from the planks on either side, the same visible gouache brushstrokes and the same soft warm lantern light from above, scattered with the same hand-painted five-pointed yellow stars at the same size and spacing as the stars around it, every star whole. No paper, no pins, no pin holes, no shadows of paper. Storybook gouache, 1990s Sierra King's Quest VI style, matching the painting exactly. No text, no numbers or labels.",
    "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_empty_lid.webp, merges only the masked area into sprites/lid_lining.png (advkit.sprites.merge_edit, align=True) and re-checks the seams in the game.",
    "done_when": "backgrounds/edit_raw/chest_closeup_empty_lid.webp"
+  },
+  {
+   "id": "door_half_open",
+   "title": "The round door half open, for a real swing",
+   "tool": "Gemini, a Nano Banana edit",
+   "why": "When the code is right the open door appears in a quick 0.25 s cut under the DING; one half-open frame between shut and open makes it swing, the game's biggest moment (round 18, Art and Sound).",
+   "attach": [
+    {
+     "label": "The attic with the door and the wall to its right masked in magenta",
+     "path": "backgrounds/edit_masks/attic_door_swing_masked.png"
+    },
+    {
+     "label": "The door fully open, as it ends up (hinged on the ring's right edge)",
+     "path": "sprites/door_open.png"
+    }
+   ],
+   "prompt": "Edit the first picture. Repaint ONLY the two magenta areas; keep every other pixel exactly as it is, the brass ring with its rivets included. The small round wooden attic door is half open, swung about 45 degrees toward us on hinges at the right edge of the brass ring, like the second picture but only halfway: inside the ring, the left part shows a warm golden glow from a twisting wooden staircase going down (as in the second picture), and the door's planks, now a narrower upright oval seen at an angle with its thick plank edge toward us, fill the right part of the ring and stick out a little over the wall to its right. Where the door doesn't cover it, the magenta area right of the ring is the same plain cream-pink plastered wall with the small panel of eight coloured round buttons exactly as it is in the first picture. Same gouache storybook style, ink line weight, lantern light and palette as the rest of the painting. No people, no living creatures. No text, no numbers or labels.",
+   "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_door_half_open.webp, merges only the masked areas (advkit.edits.merge, align=True, match_sharpness), cuts a door_swing sheet (shut, half open, open) and shows it on the solve before door_open.",
+   "done_when": "backgrounds/edit_raw/attic_door_half_open.webp"
   },
   {
    "id": "half_open_lid",
@@ -240,6 +290,157 @@
     }
    ],
    "result": "Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice."
+  },
+  {
+   "id": "catch_alls",
+   "kind": "voice",
+   "title": "Her catch-all lines, in one take",
+   "why": "Every thing in the attic answers with its own voiced line, but the catch-alls (a Hand or Talk on something with nothing special to say, a wrong item, a click on nothing or on Tilly herself) are the only silent lines a child hears often. They name nothing now, so the engine can voice each one ({text, voice} in setting.fallbacks) once it is recorded (round 18, the AI Agent and the Casual player).",
+   "voice": "Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl",
+   "model": "Eleven v4",
+   "lines": [
+    {
+     "clip": "fb_hand_1",
+     "cue": "playful, trying it",
+     "text": "I give it a wiggle. Nothing happens."
+    },
+    {
+     "clip": "fb_hand_2",
+     "cue": "playful, trying it",
+     "text": "I poke it. Boop. Nothing."
+    },
+    {
+     "clip": "fb_hand_3",
+     "cue": "playful, trying it",
+     "text": "Hmm. It doesn't do anything when I touch it."
+    },
+    {
+     "clip": "fb_talk_1",
+     "cue": "chatty, a little giggly",
+     "text": "I ask it for the door's colors. Worth a try!"
+    },
+    {
+     "clip": "fb_talk_2",
+     "cue": "chatty, a little giggly",
+     "text": "\"Psst!\" Biscuit's ear twitches. Wrong listener."
+    },
+    {
+     "clip": "fb_talk_3",
+     "cue": "chatty, a little giggly",
+     "text": "Grandpa says everything up here has a story. Not this one, I guess."
+    },
+    {
+     "clip": "fb_move_1",
+     "cue": "playfully scolding",
+     "text": "I can't walk through that, silly! The way out is the round door."
+    },
+    {
+     "clip": "fb_move_2",
+     "cue": "playfully scolding",
+     "text": "That's not a door. The door is the round one!"
+    },
+    {
+     "clip": "fb_use_item_1",
+     "cue": "puzzled, light",
+     "text": "Hmm. That doesn't do anything there."
+    },
+    {
+     "clip": "fb_use_item_2",
+     "cue": "puzzled, light",
+     "text": "Nope! That's not what it's for."
+    },
+    {
+     "clip": "fb_use_item_3",
+     "cue": "puzzled, light",
+     "text": "Those two don't go together."
+    },
+    {
+     "clip": "fb_empty_look_1",
+     "cue": "soft, looking around",
+     "text": "Nothing special there. Just attic. And some dust bunnies."
+    },
+    {
+     "clip": "fb_empty_look_2",
+     "cue": "soft, looking around",
+     "text": "Nothing there. Just the rain going pitter-patter."
+    },
+    {
+     "clip": "fb_empty_look_3",
+     "cue": "soft, looking around",
+     "text": "I look and look. Nope, nothing."
+    },
+    {
+     "clip": "fb_empty_hand_1",
+     "cue": "giggly",
+     "text": "I wave at nothing. Hi, nothing!"
+    },
+    {
+     "clip": "fb_empty_hand_2",
+     "cue": "giggly",
+     "text": "My hand finds only air."
+    },
+    {
+     "clip": "fb_empty_hand_3",
+     "cue": "giggly",
+     "text": "Nothing there to grab."
+    },
+    {
+     "clip": "fb_empty_talk_1",
+     "cue": "calling softly",
+     "text": "\"Hello?\" The attic is quiet. Just the rain."
+    },
+    {
+     "clip": "fb_empty_talk_2",
+     "cue": "calling softly",
+     "text": "\"Anybody there?\" Only Biscuit, and she's busy."
+    },
+    {
+     "clip": "fb_empty_use_item_1",
+     "cue": "matter-of-fact",
+     "text": "There's nothing there to use it on."
+    },
+    {
+     "clip": "fb_empty_use_item_2",
+     "cue": "matter-of-fact",
+     "text": "I need to use it ON something!"
+    },
+    {
+     "clip": "fb_self_look_1",
+     "cue": "proud, happy",
+     "text": "That's me! Tilly. I have very good pigtails."
+    },
+    {
+     "clip": "fb_self_look_2",
+     "cue": "proud, happy",
+     "text": "That's me. Freckles and all."
+    },
+    {
+     "clip": "fb_self_hand_1",
+     "cue": "giggling",
+     "text": "I give myself a big hug."
+    },
+    {
+     "clip": "fb_self_hand_2",
+     "cue": "giggling",
+     "text": "I tickle myself. Hee hee!"
+    },
+    {
+     "clip": "fb_self_talk_1",
+     "cue": "cheerful",
+     "text": "\"Hi, Tilly!\" Hi, me!"
+    },
+    {
+     "clip": "fb_self_talk_2",
+     "cue": "cheerful",
+     "text": "I tell myself a joke. I laugh. It was a good one."
+    },
+    {
+     "clip": "fb_self_use_item_1",
+     "cue": "matter-of-fact",
+     "text": "I don't need that on me. I need it on something!"
+    }
+   ],
+   "result": "Drop the take into this chat (or name the ElevenLabs flow); the agent cuts it at the take's word timings with tools/advkit/voice.py and writes each catch-all as {text, voice} in build_scenario.py's setting.fallbacks."
   },
   {
    "id": "silent_lines",

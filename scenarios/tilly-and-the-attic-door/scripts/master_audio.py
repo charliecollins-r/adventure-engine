@@ -3,20 +3,9 @@
                        audio/voice/source/ (installs trim and master from those; this only nudges the level).
   audio/steps/*.mp3    the six footsteps to about the same loudness (mean level -25.5 dB, within 1.5, so all six
                        sit within 2 dB of each other and no step jumps out).
-  audio/voice/win_note.mp3   Grandpa's note read in her voice, for the win card when the note is on it (he never
-                       turned the drawing over): cut from the b5 take that reads the back of the drawing (tilly_take_1,
-                       from "For my best..." to "...He knew I'd do it!": the silence after "There's writing on the
-                       back!" to the take's next cut). The card says its parts in turn (game_over.voice_parts): her win
-                       line (win_cocoa), then this; made once (an existing file is left alone).
 Run from the scenario folder: python3 scripts/master_audio.py (needs ffmpeg)."""
 import glob, os, re, subprocess, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
-from advkit import voice as voicekit   # noqa: E402
 
-NOTE_TAKE, NOTE_START, NOTE_END = 'audio/voice/source/b5/tilly_take_1.mp3', 8.94, 15.855   # the gap 8.81-9.07 s, the take's next cut
-NOTE = 'audio/voice/win_note.mp3'
-if not os.path.exists(NOTE):
-    voicekit.master(NOTE_TAKE, NOTE, start=NOTE_START, end=NOTE_END)
 
 def measure_lufs(f):
     out = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', f, '-af', 'ebur128=peak=true', '-f', 'null', '-'],

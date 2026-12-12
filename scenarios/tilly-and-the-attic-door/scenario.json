@@ -58,7 +58,7 @@
     "play_time": "5–15 min",
     "difficulty_rating": 2,
     "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
-    "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles.",
+    "made_prompt": "A one-room escape room made for a kid to solve. An early-90s point-and-click style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_scenario.py",
     "lint": {
       "locale": "en-US",
@@ -105,23 +105,23 @@
     "ambient_audio": "audio/attic_rain.mp3",
     "fallbacks": {
       "hand": [
-        "I wiggle the {object}. Nothing happens.",
-        "I poke the {object}. Boop. Nothing.",
-        "Hmm. The {object} doesn't do anything when I touch it."
+        "I give it a wiggle. Nothing happens.",
+        "I poke it. Boop. Nothing.",
+        "Hmm. It doesn't do anything when I touch it."
       ],
       "talk": [
-        "\"Hello, {object}!\" It doesn't say anything back.",
-        "I tell the {object} a secret. It keeps it.",
-        "The {object} is a very good listener. A very quiet one."
+        "I ask it for the door's colors. Worth a try!",
+        "\"Psst!\" Biscuit's ear twitches. Wrong listener.",
+        "Grandpa says everything up here has a story. Not this one, I guess."
       ],
       "move": [
         "I can't walk through that, silly! The way out is the round door.",
         "That's not a door. The door is the round one!"
       ],
       "use_item": [
-        "Hmm. My {item} doesn't do anything there.",
-        "I try my {item}. Nope! That's not what it's for.",
-        "My {item} and that? They don't go together."
+        "Hmm. That doesn't do anything there.",
+        "Nope! That's not what it's for.",
+        "Those two don't go together."
       ],
       "empty": {
         "look": [
@@ -165,7 +165,7 @@
     "score_format": "{score} of {max} stars!",
     "max_bonus": 6,
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
-    "bonus_none": "Secret giggles: none yet. There are six hiding up here.",
+    "bonus_none": "Secret giggles: none found. Six are still hiding in the attic.",
     "item_tab_pulse": "every",
     "item_tip": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.",
     "subtitle_scale": 1.2,
@@ -460,6 +460,7 @@
         "pepper_gone",
         "tilly_ride",
         "biscuit_loaf",
+        "biscuit_content",
         "tilly_sit",
         "tilly_tug",
         "tilly_fish",
@@ -858,9 +859,8 @@
         {
           "when": [
             {
-              "type": "object_state",
-              "object": "floor_crack",
-              "state": "empty"
+              "type": "object_hidden",
+              "object": "key_glint"
             }
           ],
           "lighting": {
@@ -1749,25 +1749,26 @@
             },
             {
               "type": "play_pose",
-              "object": "tilly_reach_shelf",
-              "seconds": 4.5
-            },
-            {
-              "type": "delay_then",
-              "seconds": 2.0,
-              "effects": [
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "magnet_on_shelf"
-                },
-                {
-                  "type": "add_item",
-                  "item": "magnet"
-                },
-                {
-                  "type": "add_score",
-                  "id": "magnet",
-                  "points": 2
+                  "object": "tilly_reach_shelf",
+                  "seconds": 4.5,
+                  "at_frame": 4,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "magnet_on_shelf"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "magnet"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "magnet",
+                      "points": 2
+                    }
+                  ]
                 }
               ]
             },
@@ -1854,25 +1855,26 @@
             },
             {
               "type": "play_pose",
-              "object": "tilly_reach_shelf",
-              "seconds": 4.5
-            },
-            {
-              "type": "delay_then",
-              "seconds": 2.0,
-              "effects": [
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "magnet_on_shelf"
-                },
-                {
-                  "type": "add_item",
-                  "item": "magnet"
-                },
-                {
-                  "type": "add_score",
-                  "id": "magnet",
-                  "points": 2
+                  "object": "tilly_reach_shelf",
+                  "seconds": 4.5,
+                  "at_frame": 4,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "magnet_on_shelf"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "magnet"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "magnet",
+                      "points": 2
+                    }
+                  ]
                 }
               ]
             },
@@ -2087,19 +2089,28 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.",
-              "voice": "audio/voice/rocking_horse_3.mp3"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 3.9,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/rocker_nod.mp3"
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.",
+                      "voice": "audio/voice/rocking_horse_3.mp3"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 3.9,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/rocker_nod.mp3"
+                    }
+                  ]
                 }
-              ]
+              ],
+              "in_view": true
             }
           ]
         },
@@ -2377,7 +2388,8 @@
                   ]
                 },
                 {
-                  "at_voice": 1.1,
+                  "wait": 0.3,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "play_sound",
@@ -2737,32 +2749,33 @@
                     },
                     {
                       "type": "play_pose",
-                      "object": "tilly_tug",
-                      "seconds": 1.0
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.8,
-                      "effects": [
+                      "steps": [
                         {
-                          "type": "play_sound",
-                          "sound": "audio/chest_open.mp3"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "chest_lift"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 0.85,
+                          "object": "tilly_tug",
+                          "seconds": 1.0,
+                          "at_frame": 2,
                           "effects": [
                             {
-                              "type": "show_object",
-                              "object": "chest_open"
+                              "type": "play_sound",
+                              "sound": "audio/chest_open.mp3"
                             },
                             {
-                              "type": "hide_object",
+                              "type": "show_object",
                               "object": "chest_lift"
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.85,
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "chest_open"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "chest_lift"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -2903,7 +2916,13 @@
                     {
                       "type": "play_pose",
                       "object": "tilly_pet",
-                      "seconds": 6.0
+                      "seconds": 6.0,
+                      "also": [
+                        "biscuit_content"
+                      ],
+                      "instead_of": [
+                        "biscuit_loaf"
+                      ]
                     },
                     {
                       "type": "conditional_effect",
@@ -4189,7 +4208,7 @@
         "frame_rate": 0,
         "scale": 0.6977,
         "pass_through": true,
-        "fade_in": 1.2
+        "fade_in": 0.25
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -4455,6 +4474,63 @@
       },
       "initial_state": "default",
       "initially_visible": true,
+      "shadow": {
+        "width": 70,
+        "height": 11,
+        "opacity": 0.7,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -3
+      }
+    },
+    {
+      "id": "biscuit_content",
+      "name": "Biscuit, purring with her eyes shut",
+      "description": "Biscuit, purring with her eyes shut.",
+      "position": {
+        "x": 850,
+        "y": 660
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_loaf.png",
+        "frame_width": 318,
+        "frame_height": 320,
+        "columns": 20,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.19,
+        "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          17,
+          18,
+          19
+        ],
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
       "shadow": {
         "width": 70,
         "height": 11,

@@ -693,8 +693,16 @@
       "clip": "b5_lock",
       "text": "Hmm... Grandpa's balloons, left to right. The first one is...",
       "start": 20.756
+    },
+    {
+      "take": "audio/voice/source/b5/tilly_take_1.mp3",
+      "clip": "win_note",
+      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+      "start": 8.94,
+      "end": 15.855
     }
   ],
+  "_note5": "Round 18 (the builder): win_note, Grandpa's note read in her voice for the win card, is declared here like every other cut (from the b5 take that reads the back of the drawing: the silence after \"There's writing on the back!\" to the take's next cut); master_audio.py used to cut it with hand-typed seconds.",
   "_note2": "Round 11: drawing_unpin_head, drawing_take_along and drawing_thanks are cut (start/end) from existing takes, no new recording: the short take of the drawing after a Look, and her thanks without the repeat about the lid.",
   "_note3": "Round 11 item answers (Dec 5 2026): shelf_key, light_key, light_yoyo, window_rod, armchair_rod, shelf_drawing and light_drawing, Aspyn, Eleven v4, one take each with a performance tag ([thoughtful], [matter-of-fact], [mischievous], [playful], [excited, then ...], [proud], [wondering]); ElevenLabs flow 4Kte05dtqETafiiaTNY7.",
   "_note4": "Batch b5 (Dec 10 2026): every line left silent, and the two Pepper lines re-recorded for the nose strap the yo-yo hangs on (rocking_horse_1n, rocking_horse_2n). Tilly: Aspyn (qrcHUXM58k6UZG4mHyR0); Grandpa: Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), warm and a little raspy, calling up the stairs (fx: the distance). Eleven v4, one generation each, never retried: Tilly's lines in nine takes of five to ten lines (audio/voice/source/b5/tilly_take_N.mp3), each with its cue in brackets (scripts/runbook.json's cues) and a [pause] between lines, cut apart at the takes' word timings snapped to the silence between lines (start/end); Grandpa's kettle line alone, his other five in one take. About 4,040 credits."
