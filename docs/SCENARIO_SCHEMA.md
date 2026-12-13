@@ -177,7 +177,7 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 
 ### Tags
 
-`metadata.tags` says, in a few words each, what makes this adventure different from the others: its theme, the engine features it shows off, its look. The adventure card shows the first four as small chips under the tagline (one line, the card keeps its size; the rest show in its **About** panel and in the chip row's tooltip), and they become its Steam Workshop tags ([docs/STEAM_WORKSHOP.md](STEAM_WORKSHOP.md)). Put the most telling ones first.
+`metadata.tags` says, in a few words each, what makes this adventure different from the others: its theme, the engine features it shows off, its look. The adventure card shows the first four as small chips under the tagline (one line, the card keeps its size; the rest show in its **About** panel and in the chip row's tooltip), and they become its Steam Workshop tags ([docs/STEAM.md](STEAM.md)). Put the most telling ones first.
 
 A tag is a plain string with an optional **family** prefix, which picks the chip's colour (the prefix itself is not shown on the chip):
 

@@ -93,7 +93,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── HOTSPOT_POSITIONING_GUIDE.md ← Image pixels → 960x720 hotspots
 │   ├── WALKABLE_AREAS.md         ← Click-to-walk design notes
 │   ├── SPATIAL_MOVEMENT_DESIGN.md ← Deferred spatial-movement design
-│   ├── STEAM_WORKSHOP.md         ← The Steam Workshop plan: package → Workshop item, tags, the publish gate, the desktop wrapper, milestones
+│   ├── STEAM.md                  ← The Steam plan: the Electron app, Workshop (package → item, tags, the publish gate), co-op for up to four cursors (host decides, followers replay), cloud saves, achievements, the store, milestones
 │   ├── HISTORY.md                ← The project's build log (everything that used to be "Current State")
 │   └── images/
 ├── tools/                        ← Node and Python tools (index: tools/README.md)
@@ -655,5 +655,5 @@ Latest results per milestone are in docs/HISTORY.md and the review files.
 1. The showcases to green on the review panel (see the dashboard): The Harvest's first-floor generator and engine-purity migration (`scenarios/the-harvest/ENGINE_PURITY_PLAN.md`), then its maze story and escape (one game, no acts), Blackmarsh's remaining art and voices, Tilly's last two pictures.
 2. Inline puzzle widgets (dial, combination lock, toggle panel, sequence).
 3. Killer AI state machine (or retire it from the schema in favour of patrols and pursuers).
-4. Steam release and Workshop publishing on top of the package format: the plan and its milestones are `docs/STEAM_WORKSHOP.md` (Electron + steamworks.js, subscribed folders on the Play grid with the same card, the validator and soft-lock proof as the publish gate, `metadata.tags` → Workshop tags).
+4. Steam release on top of the package format: the plan and its milestones are `docs/STEAM.md` (Electron + steamworks.js, subscribed Workshop folders on the Play grid with the same card, the validator and soft-lock proof as the publish gate, `metadata.tags` → Workshop tags, and online co-op for up to four cursors over Steam lobbies and peer-to-peer messages: the host's engine decides, the others follow its commands; no server of ours).
 5. A tooling server, likely Spring Boot (validation, editor API, save sync): planned, not started.

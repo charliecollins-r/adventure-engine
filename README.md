@@ -14,7 +14,7 @@ An adventure is a folder: a `scenario.json`, the room paintings, the sprite shee
 scenario.json  +  backgrounds/  +  sprites/  +  audio/   =   an adventure
 ```
 
-The plan is a Steam release with Steam Workshop: players subscribe to adventure packages, builders publish their own ([the plan](docs/STEAM_WORKSHOP.md); none of it is built yet).
+The plan is a Steam release: players subscribe to adventure packages on Steam Workshop, builders publish their own, and up to four friends play an adventure together online, a cursor each ([the plan](docs/STEAM.md); none of it is built yet).
 
 ## How this was made
 
@@ -222,7 +222,7 @@ Every guide below can also be read inside the app with `?docs=builder`, `schema`
 | [tools/README.md](tools/README.md) | Builders and agents | Every tool and its usual command |
 | [TECHNICAL_DEEP_DIVE.md](TECHNICAL_DEEP_DIVE.md) | Engine contributors | The engine's internals: `ScenarioEngine`, the components, rendering |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Engine contributors | A one-page map of the system |
-| [docs/STEAM_WORKSHOP.md](docs/STEAM_WORKSHOP.md) | Anyone | The Steam and Workshop plan |
+| [docs/STEAM.md](docs/STEAM.md) | Anyone | The Steam plan: the desktop app, Workshop, four-player co-op |
 | [CLAUDE.md](CLAUDE.md) | AI agents working on the engine | The project's rules, current state and hard-won gotchas |
 | [docs/HISTORY.md](docs/HISTORY.md) | Anyone curious | The build log, newest first |
 
@@ -324,7 +324,7 @@ reviews/                the review panel's scores, as data
 - [ ] The three showcases to 9 out of 10 with every reviewer; The Harvest built only from engine features ([ENGINE_PURITY_PLAN.md](scenarios/the-harvest/ENGINE_PURITY_PLAN.md)), its vent maze story and its escape finished (one game, no acts)
 - [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
 - [ ] The antagonist AI (`killer_is`), or retire it in favour of patrols and pursuers
-- [ ] A desktop build for Steam, and Workshop publishing and subscribing ([the plan](docs/STEAM_WORKSHOP.md))
+- [ ] A desktop build for Steam, Workshop publishing and subscribing, and online co-op for up to four ([the plan](docs/STEAM.md))
 - [ ] A tooling server (validation, editor API, save sync)
 
 ---

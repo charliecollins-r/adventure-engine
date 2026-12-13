@@ -9,7 +9,7 @@ export interface Metadata {
    *  rules; the player words a reached password's banner for the grown-up beside the child. */
   audience?: 'young' | 'all';
   /** Short tags that say what makes this adventure distinct, shown as small chips on its adventure card (the first
-   *  few; all of them in its About panel) and, later, as its Steam Workshop tags (docs/STEAM_WORKSHOP.md). A tag is a
+   *  few; all of them in its About panel) and, later, as its Steam Workshop tags (docs/STEAM.md). A tag is a
    *  few words, with an optional family prefix that picks the chip's colour: "theme: prison break", "feature: day loop",
    *  "style: VGA pixel art"; a plain tag ("cozy") is fine. At most 10, each 24 characters or fewer after the prefix (tools/lint/tags.mjs). */
   tags?: string[];
