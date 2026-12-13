@@ -34,7 +34,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
 ├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format
 ├── .gitmessage                   ← Commit message template (git config commit.template .gitmessage)
-├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, docs lint, the three validators, the route checks, the three showcases' make.py checks, build
+├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, the desktop Steam bridge tests, docs lint, the three validators, the route checks, the three showcases' make.py checks, build
 ├── client/                       ← React 19 + TypeScript + Vite 6: the engine and the player
 │   ├── src/
 │   │   ├── engine/               ← Pure TS, no rendering
@@ -81,7 +81,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   └── editor.html           ← Standalone visual editor (/editor.html: hotspots, sprites, shadows, Floor tab with save)
 │   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save and /__editor/new-scenario endpoints
 │   └── package.json
-├── desktop/                      ← The desktop app (docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json), with a strict CSP and every permission denied; steam.cjs + preload.cjs: Steam lobbies and P2P (steamworks.js 0.4.0, test app 480) as window.adventureSteam, members only; tests (xvfb-run -a npm run smoke: steam-unit, smoke, bridge); scripts/package-win.cjs builds dist-desktop/AdventureEngine-win32-x64.zip (Windows x64, from any OS)
+├── desktop/                      ← The desktop app (docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json), with a strict CSP and every permission denied; steam.cjs + preload.cjs: Steam lobbies and P2P (steamworks.js 0.4.0, test app 480) as window.adventureSteam, members only, a guest trusting only the host it joined, every Steam call bounded (20 s) and no IPC answer ever rejecting; tests: `npm test` (plain Node, fakes for Electron and steamworks.js: steam-unit, steam-lifecycle, steam-lobby, steam-p2p, preload-unit; shared steam-harness.cjs; CI runs it) and `xvfb-run -a npm run smoke` (those plus smoke and bridge in real Electron); scripts/package-win.cjs builds dist-desktop/AdventureEngine-win32-x64.zip (Windows x64, from any OS)
 ├── scenarios/
 │   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)

@@ -6,7 +6,8 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "smoke": "node test/steam-unit.cjs && node test/smoke.cjs && node test/bridge.cjs"
+    "test": "node test/steam-unit.cjs && node test/steam-lifecycle.cjs && node test/steam-lobby.cjs && node test/steam-p2p.cjs && node test/preload-unit.cjs",
+    "smoke": "npm test && node test/smoke.cjs && node test/bridge.cjs"
   },
   "devDependencies": {
     "electron": "34.5.8"

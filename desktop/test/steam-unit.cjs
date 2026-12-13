@@ -17,7 +17,7 @@ const handlers = {}; const listeners = {};
 const ipcMain = { handle: (c, f) => { handlers[c] = f; }, on: (c, f) => { listeners[c] = f; } };
 const sentToPage = [];
 const mainFrame = { url: 'app://game/index.html' };
-const webContents = { mainFrame, send: (...a) => sentToPage.push(a) };
+const webContents = { mainFrame, isDestroyed: () => false, send: (...a) => sentToPage.push(a) };
 const win = { isDestroyed: () => false, webContents };
 const goodEvent = { sender: webContents, senderFrame: mainFrame };
 

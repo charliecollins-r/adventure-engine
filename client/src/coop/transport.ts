@@ -67,10 +67,38 @@ export function steamBridge(): SteamBridge | null {
   return (globalThis as unknown as { adventureSteam?: SteamBridge }).adventureSteam ?? null;
 }
 
+/**
+ * Steam peer-to-peer through the bridge. The bridge (main process) decides who may talk to whom; this only passes
+ * text on. close() stops every listener it added and leaves the Steam lobby, once; after it, sends go nowhere and
+ * new listeners hear nothing. send() throws a TypeError for a bad id or an oversized message, as the bridge does
+ * (the sessions catch it).
+ */
 export class SteamTransport implements Transport {
   readonly selfId: string;
+  private offs = new Set<() => void>();
+  private closed = false;
   constructor(private bridge: SteamBridge, selfId: string) { this.selfId = selfId; }
-  send(to: string, data: string, reliable: boolean): void { this.bridge.send(to, data, reliable); }
-  onMessage(cb: (from: string, data: string) => void): () => void { return this.bridge.onMessage(cb); }
-  close(): void { void this.bridge.leaveLobby(); }
+  send(to: string, data: string, reliable: boolean): void {
+    if (this.closed) return;
+    this.bridge.send(to, data, reliable);
+  }
+  onMessage(cb: (from: string, data: string) => void): () => void {
+    if (this.closed) return () => {};
+    const off = this.bridge.onMessage((from, data) => { if (!this.closed) cb(from, data); });
+    let done = false;
+    const stop = () => {
+      if (done) return;
+      done = true;
+      this.offs.delete(stop);
+      try { off(); } catch { /* the bridge is gone */ }
+    };
+    this.offs.add(stop);
+    return stop;
+  }
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    for (const stop of [...this.offs]) stop();
+    try { void Promise.resolve(this.bridge.leaveLobby()).catch(() => {}); } catch { /* the bridge is gone */ }
+  }
 }

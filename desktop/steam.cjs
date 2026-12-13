@@ -9,8 +9,12 @@
  *  - The renderer is our own game, but it plays third-party adventures, so it is treated as untrusted input:
  *    every IPC call is checked for its sender (the main window's top frame on app://game/) and its arguments.
  *  - Peers are untrusted. A P2P session is accepted only from a member of the lobby we are in, and as a guest only
- *    from the lobby's owner (co-op is a star: guests talk to the host, never to each other). Packets from anyone
- *    else are read and dropped. Sends go only to the same people.
+ *    from the host we joined (co-op is a star: guests talk to the host, never to each other). Packets from anyone
+ *    else are read and dropped. Sends go only to the same people. If Steam hands the lobby's ownership to someone
+ *    else (the host left), a guest still trusts only the host it joined: nobody, once that host is gone.
+ *  - Nothing Steam or a peer does may throw into the main process: callbacks, the packet pump and every IPC handler
+ *    catch their errors, and every IPC call answers (a failure is { ok: false } or false, never a rejection, except
+ *    'refused' for a caller that isn't the game). Lobby calls that never answer time out, so the queue moves on.
  *  - joinLobby only joins a lobby Steam itself offered (an invite accepted in Steam, or +connect_lobby on the
  *    command line), never an arbitrary id from the page.
  */
@@ -36,6 +40,9 @@ const SCENARIO_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const HASH = /^[a-z0-9]{1,32}$/i; // client/src/coop/stateHash.ts scenarioHash: base 36
 const MAX_U64 = (1n << 64n) - 1n;
 const ORIGIN = 'app://game/';
+const LOBBY_TIMEOUT_MS = 20_000; // createLobby/joinLobby that never answer (Steam lost its connection) give up
+
+const errText = (e) => (e && typeof e.message === 'string' ? e.message : String(e));
 
 /** A decimal Steam id string, or null. */
 function steamId(v) {
@@ -59,7 +66,9 @@ function adventureArg(info, nullable) {
   if (!info || typeof info !== 'object' || Array.isArray(info)) return { bad: 'bad request' };
   const keys = Object.keys(info);
   if (keys.some((k) => k !== 'scenario' && k !== 'hash')) return { bad: 'bad request' };
-  const { scenario, hash } = info;
+  const own = (k) => (Object.prototype.hasOwnProperty.call(info, k) ? info[k] : undefined); // never inherited keys
+  const scenario = own('scenario');
+  const hash = own('hash');
   if (scenario === undefined && hash === undefined) return { adventure: null };
   if (typeof scenario !== 'string' || !SCENARIO_ID.test(scenario)) return { bad: 'bad adventure id' };
   if (typeof hash !== 'string' || !HASH.test(hash)) return { bad: 'bad adventure version' };
@@ -70,27 +79,30 @@ function adventureArg(info, nullable) {
 function connectLobbyArg(argv) {
   if (!Array.isArray(argv)) return null;
   for (let i = 0; i < argv.length; i++) {
-    const a = String(argv[i]);
+    const a = argv[i];
+    if (typeof a !== 'string') continue; // a command line is strings; anything else is not ours to read
     let v = null;
     if (a === '+connect_lobby') v = argv[i + 1];
     else if (a.startsWith('+connect_lobby=')) v = a.slice('+connect_lobby='.length);
-    if (v !== null && v !== undefined) {
-      const n = lobbyId(String(v));
+    if (typeof v === 'string') {
+      const n = lobbyId(v);
       if (n !== null) return n.toString();
     }
   }
   return null;
 }
 
-function createSteam({ getWindow, log = () => {} }) {
+function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }) {
   let client = null;
   let reason = 'Steam is turned off (ADVENTURE_STEAM=0)';
   let poll = null;
 
   let lobby = null; // steamworks.js Lobby
-  let isHost = false;
+  let isHost = false; // we made this lobby (set when it is made, never from who Steam says owns it now)
+  let hostId = null; // the host we trust: ourselves when hosting, the owner we joined as a guest (decimal string)
   let members = new Set(); // decimal strings, ourselves included
-  let owner = null; // decimal string
+  let owner = null; // decimal string: the owner Steam reports now
+  let listening = false;
   let lastRefresh = 0;
   const offered = new Set(); // lobby ids Steam offered us (invites, +connect_lobby)
   let pendingJoin = null; // an offered lobby not yet handed to the page
@@ -114,15 +126,18 @@ function createSteam({ getWindow, log = () => {} }) {
       return true;
     } catch (e) {
       client = null;
+      if (poll) { clearInterval(poll); poll = null; }
       reason = 'Steam is not running';
-      log(`Steam: unavailable (${e && e.message ? e.message : e})`);
+      log(`Steam: unavailable (${errText(e)})`);
       return false;
     }
   }
 
   function send(channel, ...args) {
-    const win = getWindow();
-    if (win && !win.isDestroyed()) win.webContents.send(channel, ...args);
+    try {
+      const win = getWindow();
+      if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) win.webContents.send(channel, ...args);
+    } catch (e) { log(`Steam: couldn't reach the page (${errText(e)})`); } // a window closing as we send
   }
 
   function refreshMembers(force) {
@@ -133,18 +148,17 @@ function createSteam({ getWindow, log = () => {} }) {
     try {
       members = new Set(lobby.getMembers().slice(0, MAX_PLAYERS * 2).map((m) => m.steamId64.toString()));
       owner = lobby.getOwner().steamId64.toString();
-      isHost = owner === selfId();
-    } catch (e) { log(`Steam: members unavailable (${e.message})`); }
+    } catch (e) { log(`Steam: members unavailable (${errText(e)})`); }
   }
 
   function emitMembers() { send('steam:members', [...members]); }
 
-  /** Whether `id` (decimal string) may talk to us and we to them: a lobby member, and the owner if we're a guest. */
+  /** Whether `id` (decimal string) may talk to us and we to them: a lobby member, and our host if we're a guest. */
   function allowed(id) {
-    if (!lobby || id === selfId()) return false;
+    if (!lobby || typeof id !== 'string' || id === selfId()) return false;
+    if (!isHost && id !== hostId) return false; // a guest's only peer is its host (no refresh for anyone else)
     if (!members.has(id)) refreshMembers(false);
-    if (!members.has(id)) return false;
-    return isHost || id === owner;
+    return members.has(id);
   }
 
   function offer(id) {
@@ -153,38 +167,48 @@ function createSteam({ getWindow, log = () => {} }) {
     else pendingJoin = id;
   }
 
+  /** A Steam callback that can't throw into steamworks.js's callback timer (an uncaught error in main). */
+  const guarded = (name, fn) => (v) => {
+    try { fn(v); } catch (e) { log(`Steam: ${name} failed (${errText(e)})`); }
+  };
+
   function register(SteamCallback) {
     const cb = client.callback;
-    cb.register(SteamCallback.GameLobbyJoinRequested, (v) => {
+    cb.register(SteamCallback.GameLobbyJoinRequested, guarded('join request', (v) => {
       const id = lobbyId(String(v && v.lobby_steam_id));
       if (id !== null) offer(id.toString());
-    });
-    cb.register(SteamCallback.P2PSessionRequest, (v) => {
+    }));
+    cb.register(SteamCallback.P2PSessionRequest, guarded('session request', (v) => {
       const remote = v && typeof v.remote === 'bigint' ? v.remote : null;
       if (remote === null) return;
-      refreshMembers(true);
+      if (lobby && (isHost || remote.toString() === hostId)) refreshMembers(true);
       if (allowed(remote.toString())) client.networking.acceptP2PSession(remote);
       else log(`Steam: refused a P2P session from a non-member`);
-    });
-    cb.register(SteamCallback.LobbyChatUpdate, (v) => {
+    }));
+    cb.register(SteamCallback.LobbyChatUpdate, guarded('lobby update', (v) => {
       if (!lobby || !v || v.lobby !== lobby.id) return;
       refreshMembers(true);
       emitMembers();
-    });
+    }));
   }
 
   /** Reads every waiting packet (bounded per tick); hands our members' messages to the page, drops the rest. */
   function pump() {
     if (!client) return;
+    try { drain(); } catch (e) { log(`Steam: packet pump failed (${errText(e)})`); } // never throws out of the timer
+  }
+
+  function drain() {
     let bytes = 0;
     for (let i = 0; i < MAX_PACKETS_PER_TICK && bytes < MAX_BYTES_PER_TICK; i++) {
       let size = 0;
       try { size = client.networking.isP2PPacketAvailable(); } catch { return; }
-      if (!size) return;
+      if (typeof size !== 'number' || !(size > 0)) return;
       let pkt;
-      try { pkt = client.networking.readP2PPacket(size); } catch (e) { log(`Steam: read failed (${e.message})`); return; }
+      try { pkt = client.networking.readP2PPacket(size); } catch (e) { log(`Steam: read failed (${errText(e)})`); return; }
       bytes += size;
-      const from = pkt && pkt.steamId ? pkt.steamId.steamId64.toString() : null;
+      const sender = pkt && pkt.steamId ? pkt.steamId.steamId64 : null;
+      const from = typeof sender === 'bigint' ? sender.toString() : null;
       const data = pkt && Buffer.isBuffer(pkt.data) ? pkt.data : null;
       if (!from || !data || !allowed(from)) continue;
       if (data.length < MAGIC.length || data.length > MAGIC.length + MAX_MESSAGE_BYTES) continue;
@@ -197,7 +221,25 @@ function createSteam({ getWindow, log = () => {} }) {
 
   function leave() {
     if (lobby) { try { lobby.leave(); } catch { /* already gone */ } }
-    lobby = null; isHost = false; owner = null; members = new Set();
+    lobby = null; isHost = false; hostId = null; owner = null; members = new Set();
+  }
+
+  /**
+   * A Steam lobby call that answers within `timeoutMs`, or fails. A lobby that arrives after we gave up is left at
+   * once, so a slow Steam can't put us in a lobby the page doesn't know about.
+   */
+  function bounded(promise) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const timer = setTimeout(() => { done = true; reject(new Error('Steam did not answer')); }, timeoutMs);
+      Promise.resolve(promise).then((l) => {
+        if (done) { try { if (l) l.leave(); } catch { /* gone */ } return; }
+        done = true; clearTimeout(timer); resolve(l);
+      }, (e) => {
+        if (done) return;
+        done = true; clearTimeout(timer); reject(e);
+      });
+    });
   }
 
   // ---- the calls the page makes (each already checked by the IPC layer below) ----
@@ -224,22 +266,30 @@ function createSteam({ getWindow, log = () => {} }) {
   async function hostLobby(adventure) {
     if (!client) return { ok: false, reason };
     if (lobby && isHost) {
-      try { writeAdventure(lobby, adventure); return { ok: true, lobby: lobby.id.toString() }; }
-      catch { return { ok: false, reason: "Couldn't update the Steam lobby" }; }
+      try {
+        if (writeAdventure(lobby, adventure) === false) throw new Error('lobby data not set');
+        return { ok: true, lobby: lobby.id.toString() };
+      } catch { return { ok: false, reason: "Couldn't update the Steam lobby" }; }
     }
     let l = null;
+    let me = null;
     try {
-      l = await client.matchmaking.createLobby(LobbyType.FriendsOnly, MAX_PLAYERS);
-      const data = { protocol: PROTOCOL, host: selfId() };
+      me = selfId();
+      l = await bounded(client.matchmaking.createLobby(LobbyType.FriendsOnly, MAX_PLAYERS));
+      if (!l || typeof l.id !== 'bigint') throw new Error('no lobby');
+      const data = { protocol: PROTOCOL, host: me };
       if (adventure) Object.assign(data, adventure);
       if (!l.mergeFullData(data)) throw new Error('lobby data not set');
-      l.setJoinable(true);
+      if (l.setJoinable(true) === false) throw new Error('lobby not joinable'); // friends' invites would fail
     } catch (e) {
       if (l) { try { l.leave(); } catch { /* gone */ } }
+      log(`Steam: couldn't make a lobby (${errText(e)})`);
       return { ok: false, reason: "Couldn't make a Steam lobby" };
     }
     leave(); // the guest's old lobby, now that the new one stands
     lobby = l;
+    isHost = true; // we made it: Steam names its maker the owner
+    hostId = me;
     refreshMembers(true);
     emitMembers();
     return { ok: true, lobby: l.id.toString() };
@@ -276,14 +326,19 @@ function createSteam({ getWindow, log = () => {} }) {
   async function joinLobby(id) {
     if (!client) return { ok: false, reason };
     if (lobby && lobby.id.toString() === id) {
-      refreshMembers(true);
-      const f = lobbyFacts(lobby, owner);
-      return f.ok ? f : { ok: false, reason: f.reason };
+      if (isHost) return { ok: false, reason: 'the lobby has no host' }; // our own lobby
+      try {
+        refreshMembers(true);
+        const f = lobbyFacts(lobby, owner);
+        if (f.ok && f.host !== hostId) return { ok: false, reason: "the lobby's host has left" };
+        return f.ok ? f : { ok: false, reason: f.reason };
+      } catch (e) { return { ok: false, reason: "the lobby couldn't be read" }; }
     }
     if (!offered.has(id)) return { ok: false, reason: 'That invitation is not from Steam' };
     let l = null;
     try {
-      l = await client.matchmaking.joinLobby(BigInt(id));
+      l = await bounded(client.matchmaking.joinLobby(BigInt(id)));
+      if (!l || typeof l.id !== 'bigint') throw new Error('no lobby');
       const lobbyOwner = l.getOwner().steamId64.toString();
       const count = l.getMembers().length;
       const f = lobbyFacts(l, lobbyOwner);
@@ -292,11 +347,13 @@ function createSteam({ getWindow, log = () => {} }) {
       offered.delete(id);
       leave(); // the old lobby, now that the new one checks out
       lobby = l;
+      hostId = f.host;
       refreshMembers(true);
       emitMembers();
       return f;
     } catch (e) {
       if (l) { try { l.leave(); } catch { /* gone */ } }
+      log(`Steam: couldn't join a lobby (${errText(e)})`);
       return { ok: false, reason: "the lobby couldn't be joined (it may have closed)" };
     }
   }
@@ -307,45 +364,52 @@ function createSteam({ getWindow, log = () => {} }) {
     if (payload.length > RELIABLE_MAX) return;
     // A cursor that fits goes unreliable (never queued behind other messages); anything bigger goes reliably.
     const type = !reliable && payload.length <= UNRELIABLE_MAX ? SendType.UnreliableNoDelay : SendType.Reliable;
-    try { client.networking.sendP2PPacket(BigInt(to), type, payload); } catch (e) { log(`Steam: send failed (${e.message})`); }
+    try {
+      if (client.networking.sendP2PPacket(BigInt(to), type, payload) === false) log('Steam: a send was not queued');
+    } catch (e) { log(`Steam: send failed (${errText(e)})`); }
   }
 
   // ---- IPC: the only way in from the page ----
 
   /** The call comes from the main window's top frame, showing the game. */
   function trusted(event) {
-    const win = getWindow();
-    const frame = event.senderFrame;
-    return !!(win && !win.isDestroyed() && event.sender === win.webContents && frame
-      && frame === event.sender.mainFrame && typeof frame.url === 'string' && frame.url.startsWith(ORIGIN));
+    try {
+      const win = getWindow();
+      const frame = event && event.senderFrame;
+      return !!(win && !win.isDestroyed() && event.sender === win.webContents && !event.sender.isDestroyed() && frame
+        && frame === event.sender.mainFrame && typeof frame.url === 'string' && frame.url.startsWith(ORIGIN));
+    } catch { return false; }
   }
 
-  function handle(channel, fn) {
-    ipcMain.handle(channel, (event, ...args) => {
+  /** An IPC call from the game: refused for anyone else; answers `fallback` instead of ever rejecting on a failure. */
+  function handle(channel, fallback, fn) {
+    ipcMain.handle(channel, async (event, ...args) => {
       if (!trusted(event)) throw new Error('refused');
-      return fn(...args);
+      try { return await fn(...args); } catch (e) { log(`Steam: ${channel} failed (${errText(e)})`); return fallback; }
     });
   }
 
   function listen() {
-    handle('steam:available', () => available());
-    handle('steam:host', (info) => {
+    if (listening) return; // ipcMain.handle throws on a second handler
+    listening = true;
+    handle('steam:available', { ok: false, reason: 'Steam is not responding' }, () => available());
+    handle('steam:host', { ok: false, reason: "Couldn't make a Steam lobby" }, (info) => {
       const a = adventureArg(info, false);
       return a.bad ? { ok: false, reason: a.bad } : serial(() => hostLobby(a.adventure));
     });
-    handle('steam:set-adventure', (info) => {
+    handle('steam:set-adventure', false, (info) => {
       const a = adventureArg(info, true);
       return a.bad ? false : serial(() => setLobbyAdventure(a.adventure));
     });
-    handle('steam:invite', () => invite());
-    handle('steam:join', (id) => {
+    handle('steam:invite', false, () => invite());
+    handle('steam:join', { ok: false, reason: "the lobby couldn't be joined" }, (id) => {
       const n = lobbyId(id);
       if (n === null) return { ok: false, reason: 'bad lobby id' };
       const lobbyStr = n.toString();
       return serial(() => joinLobby(lobbyStr));
     });
-    handle('steam:leave', () => serial(() => { leave(); }));
-    handle('steam:pending-join', () => {
+    handle('steam:leave', undefined, () => serial(() => { leave(); }));
+    handle('steam:pending-join', null, () => {
       joinSubscribed = true;
       const id = pendingJoin;
       pendingJoin = null;
@@ -355,7 +419,7 @@ function createSteam({ getWindow, log = () => {} }) {
       if (!trusted(event)) return;
       if (steamId(to) === null || typeof text !== 'string' || typeof reliable !== 'boolean') return;
       if (text.length > MAX_MESSAGE_BYTES || Buffer.byteLength(text, 'utf8') > MAX_MESSAGE_BYTES) return;
-      sendTo(to, text, reliable);
+      try { sendTo(to, text, reliable); } catch (e) { log(`Steam: send failed (${errText(e)})`); }
     });
   }
 
@@ -376,4 +440,8 @@ function createSteam({ getWindow, log = () => {} }) {
   return { init, listen, offer, pageReset, shutdown, get up() { return !!client; } };
 }
 
-module.exports = { createSteam, connectLobbyArg, adventureArg, lobbyId, steamId };
+module.exports = {
+  createSteam, connectLobbyArg, adventureArg, lobbyId, steamId,
+  // the limits, for the tests
+  MAX_PLAYERS, MAX_MESSAGE_BYTES, UNRELIABLE_MAX, MAX_PACKETS_PER_TICK, MAX_BYTES_PER_TICK, LOBBY_TIMEOUT_MS,
+};

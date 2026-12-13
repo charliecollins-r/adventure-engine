@@ -57,7 +57,7 @@ export type Msg =
   | { t: 'hash'; seq: number; h: string }
   | { t: 'needsync'; seq: number }
   | { t: 'players'; players: Player[] }
-  | { t: 'cursor'; x: number; y: number; verb: string; item?: string; obj?: string; slot?: number }
+  | { t: 'cursor'; x: number; y: number; verb: string; item?: string; obj?: string; key?: number; slot?: number }
   | { t: 'ping'; at: number }
   | { t: 'bye' };
 
@@ -144,8 +144,9 @@ export function parse(raw: string): Msg | null {
       if (!num(m.x, -100, 1100) || !num(m.y, -100, 900) || typeof m.verb !== 'string' || m.verb.length > 16) return null;
       if (m.item !== undefined && !str(m.item)) return null;
       if (m.obj !== undefined && !str(m.obj)) return null;
+      if (m.key !== undefined && !int(m.key, 0, 63)) return null;
       if (m.slot !== undefined && !int(m.slot, 0, MAX_PLAYERS - 1)) return null;
-      return { t: 'cursor', x: m.x, y: m.y, verb: m.verb, ...(m.item !== undefined ? { item: m.item as string } : {}), ...(m.obj !== undefined ? { obj: m.obj as string } : {}), ...(m.slot !== undefined ? { slot: m.slot as number } : {}) };
+      return { t: 'cursor', x: m.x, y: m.y, verb: m.verb, ...(m.item !== undefined ? { item: m.item as string } : {}), ...(m.obj !== undefined ? { obj: m.obj as string } : {}), ...(m.key !== undefined ? { key: m.key as number } : {}), ...(m.slot !== undefined ? { slot: m.slot as number } : {}) };
     case 'ping': return num(m.at, 0, Number.MAX_SAFE_INTEGER) ? { t: 'ping', at: m.at } : null;
     case 'bye': return { t: 'bye' };
     default: return null;

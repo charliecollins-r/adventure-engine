@@ -63,6 +63,15 @@ jobs:
         working-directory: client
         run: npm test
 
+      # The desktop app's Steam bridge (steam.cjs, preload.cjs) against a
+      # fake steamworks.js and a fake Electron: the tests answer
+      # require('electron') and require('steamworks.js') themselves, so
+      # no npm ci in desktop/ and nothing native loads. The Electron
+      # suites (npm run smoke) need a display and stay local.
+      - name: Desktop Steam bridge tests
+        working-directory: desktop
+        run: npm test
+
       - name: Tool tests (soft-lock search, validator and docs lints)
         run: node --test tools/test/*.test.mjs
 

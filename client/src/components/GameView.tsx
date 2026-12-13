@@ -37,7 +37,7 @@ interface GameViewProps {
   onClickPoint?: (point: { x: number; y: number }) => void;
   /** Where the pointer is over the picture, in the scenario's 960x720 space (co-op cursors). */
   /** co-op: where the pointer is, and the thing under it (its hotspot's object id), for the other players' screens */
-  onPointerWorld?: (point: { x: number; y: number }, obj?: string) => void;
+  onPointerWorld?: (point: { x: number; y: number }, obj?: string, key?: number) => void;
   /** Drawn over the picture in the same 960x720 space (co-op: the other players' cursors). */
   overlay?: React.ReactNode;
   /** While walking: position, facing and sprite set that override the engine's placement. */
@@ -309,10 +309,18 @@ export function GameView({
       const cb = pointerRef.current;
       if (!el || !cb) return;
       const r = el.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom || !r.width || !r.height) return;
-      const hit = document.elementsFromPoint(e.clientX, e.clientY).find((n) => el.contains(n) && n.closest('[data-object-id]'));
+      if (!r.width || !r.height) return;
+      const top = document.elementFromPoint(e.clientX, e.clientY);
+      // over a keypad key: which one (the others see it ringed in this player's colour)
+      const keyEl = top?.closest('[data-key-index]');
+      const key = keyEl ? Number(keyEl.getAttribute('data-key-index')) : undefined;
+      if (key === undefined && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) return;
+      // the thing under the pointer, only when nothing but the room (or the clear input lock over it) is on top:
+      // a panel over the room (a keypad, a close-up, a menu) is not a click on what is behind it
+      const onRoom = !!top && (el.contains(top) || !!top.closest('[data-input-locked]'));
+      const hit = onRoom ? document.elementsFromPoint(e.clientX, e.clientY).find((n) => el.contains(n) && n.closest('[data-object-id]')) : undefined;
       cb({ x: ((e.clientX - r.left) / r.width) * COORD_SPACE_W, y: ((e.clientY - r.top) / r.height) * COORD_SPACE_H },
-        hit?.closest('[data-object-id]')?.getAttribute('data-object-id') ?? undefined);
+        hit?.closest('[data-object-id]')?.getAttribute('data-object-id') ?? undefined, Number.isInteger(key) ? key : undefined);
     };
     window.addEventListener('pointermove', move, { passive: true });
     return () => window.removeEventListener('pointermove', move);

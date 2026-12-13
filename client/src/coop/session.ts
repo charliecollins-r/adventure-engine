@@ -34,7 +34,7 @@ export interface GameHooks {
 
 export interface SessionEvents {
   players?(players: Player[]): void;
-  cursor?(slot: number, x: number, y: number, verb: string, item?: string, obj?: string): void;
+  cursor?(slot: number, x: number, y: number, verb: string, item?: string, obj?: string, key?: number): void;
   status?(text: string, ok: boolean): void;
   /** The session is over for this player (refused, host gone, kicked off by a bad state). */
   ended?(reason: string): void;
@@ -142,12 +142,12 @@ export class CoopSession {
   }
 
   /** Where this player's pointer is (960x720), sent at most ~15 times a second. */
-  cursor(x: number, y: number, verb: string, item?: string, obj?: string): void {
+  cursor(x: number, y: number, verb: string, item?: string, obj?: string, key?: number): void {
     if (this.closed || !this.joined) return;
     const now = Date.now();
     if (now - this.lastCursorSent < 66) return;
     this.lastCursorSent = now;
-    const m: Msg = { t: 'cursor', x: Math.round(x), y: Math.round(y), verb, ...(item ? { item } : {}), ...(obj ? { obj } : {}), slot: this.mySlot };
+    const m: Msg = { t: 'cursor', x: Math.round(x), y: Math.round(y), verb, ...(item ? { item } : {}), ...(obj ? { obj } : {}), ...(key !== undefined ? { key } : {}), slot: this.mySlot };
     if (this.role === 'host') for (const p of this.peers.values()) this.sendTo(p.id, m, false);
     else this.sendTo(this.hostId!, m, false);
   }
@@ -252,7 +252,7 @@ export class CoopSession {
         if (!this.within(peer.cursorTimes, CURSOR_PER_SEC)) return;
         const out: Msg = { ...m, slot: peer.slot };
         for (const p of this.peers.values()) if (p.id !== from) this.sendTo(p.id, out, false);
-        this.events.cursor?.(peer.slot, m.x, m.y, m.verb, m.item, m.obj);
+        this.events.cursor?.(peer.slot, m.x, m.y, m.verb, m.item, m.obj, m.key);
         return;
       }
       case 'bye':
@@ -301,7 +301,7 @@ export class CoopSession {
         this.seq = m.seq; this.lastApplied = Date.now(); this.hostHash = null;
         return;
       case 'hash': this.hostHash = { seq: m.seq, h: m.h }; return;
-      case 'cursor': if (m.slot !== undefined && m.slot !== this.mySlot) this.events.cursor?.(m.slot, m.x, m.y, m.verb, m.item, m.obj); return;
+      case 'cursor': if (m.slot !== undefined && m.slot !== this.mySlot) this.events.cursor?.(m.slot, m.x, m.y, m.verb, m.item, m.obj, m.key); return;
       default: return;
     }
   }

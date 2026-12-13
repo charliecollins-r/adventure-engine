@@ -1,0 +1,294 @@
+/**
+ * preload.cjs against a fake contextBridge and ipcRenderer (no Electron): what it exposes, the argument checks on
+ * every function, that no promise it hands the game ever rejects, that events from main with bad shapes are dropped
+ * and a throwing listener doesn't stop the others, and that a pending invitation is asked for and handed over once.
+ * Then the whole path: the preload wired to steam.cjs (its fake Steam from steam-harness.cjs) through the fake IPC.
+ * Run: node test/preload-unit.cjs   (plain Node; exit 1 on a failure)
+ */
+const Module = require('node:module');
+const path = require('node:path');
+const h = require('./steam-harness.cjs');
+const { ME, HOST, GUEST2, lobbyBig } = h;
+const t = h.makeCheck('preload-unit');
+const { check } = t;
+
+const PRELOAD = path.join(__dirname, '..', 'preload.cjs');
+let fakeElectron = null;
+const load = Module._load;
+Module._load = function (req, ...rest) {
+  if (req === 'electron' && fakeElectron) return fakeElectron;
+  return load.call(this, req, ...rest);
+};
+
+/**
+ * A fresh preload with a fake IPC. `answer(channel, args)` answers invoke (a value, a promise, or throws);
+ * answers { api, invoked, sent, emit(channel, ...args), exposed }.
+ */
+function loadPreload(answer = () => undefined) {
+  const p = { invoked: [], sent: [], on: {}, exposed: {} };
+  fakeElectron = {
+    contextBridge: { exposeInMainWorld: (name, api) => { p.exposed[name] = api; } },
+    ipcRenderer: {
+      invoke: (channel, ...args) => {
+        p.invoked.push([channel, ...args]);
+        try { return Promise.resolve(answer(channel, args)); } catch (e) { return Promise.reject(e); }
+      },
+      send: (channel, ...args) => { p.sent.push([channel, ...args]); },
+      on: (channel, fn) => { (p.on[channel] = p.on[channel] || []).push(fn); },
+    },
+  };
+  const ipc = fakeElectron.ipcRenderer;
+  delete require.cache[require.resolve(PRELOAD)];
+  const errors = console.error;
+  console.error = () => {}; // the preload logs listener errors; quiet here
+  try { require(PRELOAD); } finally { fakeElectron = null; console.error = errors; }
+  p.api = p.exposed.adventureSteam;
+  p.ipc = ipc;
+  p.emit = (channel, ...args) => {
+    const quiet = console.error; console.error = () => {};
+    try { for (const fn of p.on[channel] || []) fn({ sender: 'main' }, ...args); } finally { console.error = quiet; }
+  };
+  return p;
+}
+
+const tick = () => new Promise((r) => setImmediate(r));
+const L = lobbyBig(42).toString();
+const H = HOST.toString();
+
+(async () => {
+  // ---- what is exposed ----
+  {
+    const p = loadPreload();
+    check(Object.keys(p.exposed).join() === 'adventureSteam', 'exactly one global is exposed: adventureSteam');
+    const keys = Object.keys(p.api).sort().join(',');
+    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure', `only the SteamBridge functions (${keys})`);
+    check(Object.values(p.api).every((f) => typeof f === 'function'), 'every member is a function (no ipcRenderer, no objects)');
+    check(JSON.stringify(Object.keys(p.on).sort()) === JSON.stringify(['steam:join-request', 'steam:members', 'steam:message']), 'it listens on exactly three event channels');
+    check(p.invoked.length === 0 && p.sent.length === 0, 'loading it calls nothing in main');
+  }
+
+  // ---- argument checks: nothing bad reaches main ----
+  {
+    const p = loadPreload(() => ({ ok: true, lobby: L }));
+    const hostBad = [null, 5, 'tilly', [], { scenario: '../x', hash: 'a' }, { scenario: 'tilly' }, { hash: 'abc' },
+      { scenario: 'tilly', hash: 'a'.repeat(33) }, { scenario: 'tilly', hash: 'ab-c' }, { scenario: '', hash: 'a' }, { scenario: 5, hash: 'a' },
+      { get scenario() { throw new Error('getter'); }, hash: 'a' }];
+    for (const a of hostBad) {
+      const r = await p.api.hostLobby(a);
+      check(r && r.ok === false && r.reason === 'bad request', `hostLobby(${(() => { try { return JSON.stringify(a); } catch { return 'a throwing getter'; } })()}) is refused in the preload`);
+    }
+    check(p.invoked.length === 0, 'no bad hostLobby reaches main');
+    await p.api.hostLobby(); await p.api.hostLobby({}); await p.api.hostLobby({ scenario: 'tilly', hash: 'abc', extra: 'dropped', __proto__: { x: 1 } });
+    check(JSON.stringify(p.invoked) === JSON.stringify([['steam:host', {}], ['steam:host', {}], ['steam:host', { scenario: 'tilly', hash: 'abc' }]]), `good hostLobby calls send only scenario and hash (${JSON.stringify(p.invoked)})`);
+    p.invoked.length = 0;
+    for (const a of [undefined, 5, 'x', [], { scenario: 'a' }, { scenario: 'a', hash: '!' }]) {
+      check(await p.api.setLobbyAdventure(a) === false, `setLobbyAdventure(${JSON.stringify(a)}) is false in the preload`);
+    }
+    check(p.invoked.length === 0, 'no bad setLobbyAdventure reaches main');
+    await p.api.setLobbyAdventure({}); await p.api.setLobbyAdventure(null);
+    check(JSON.stringify(p.invoked) === JSON.stringify([['steam:set-adventure', null], ['steam:set-adventure', null]]), 'setLobbyAdventure({}) and (null) both clear the adventure');
+    p.invoked.length = 0;
+    for (const a of [5, null, undefined, '', 'abc', `${L} `, '1'.repeat(21), [L], { toString: () => L }]) {
+      const r = await p.api.joinLobby(a);
+      check(r.ok === false && r.reason === 'bad lobby id', `joinLobby(${JSON.stringify(a)}) is refused in the preload`);
+    }
+    check(p.invoked.length === 0, 'no bad joinLobby reaches main');
+    const throws = (f) => { try { f(); return false; } catch (e) { return e instanceof TypeError; } };
+    const sendBad = [[5, 'x', true], ['abc', 'x', true], [H, 5, true], [H, null, true], [H, 'x', 'yes'], [H, 'x'], [H, 'x'.repeat(900_001), true], [H, 'é'.repeat(450_001), true]];
+    check(sendBad.every((a) => throws(() => p.api.send(...a))), 'send() throws a TypeError for a bad id, non-text, a non-boolean reliable or an oversized message');
+    check(p.sent.length === 0, 'no bad send reaches main');
+    p.api.send(H, 'é'.repeat(450_000), false);
+    check(p.sent.length === 1 && p.sent[0][0] === 'steam:send' && p.sent[0][3] === false, 'a send of exactly 900,000 UTF-8 bytes goes through');
+    for (const name of ['onMessage', 'onMembers', 'onJoinRequest']) {
+      check([undefined, null, 'f', {}, 5].every((v) => throws(() => p.api[name](v))), `${name} needs a function`);
+    }
+  }
+
+  // ---- no promise ever rejects; main's answers are reshaped to what SteamBridge promises ----
+  {
+    const refuse = () => { throw new Error('refused'); };
+    const p = loadPreload(refuse);
+    const all = await Promise.all([
+      h.settle(p.api.available()), h.settle(p.api.hostLobby({})), h.settle(p.api.setLobbyAdventure(null)),
+      h.settle(p.api.invite()), h.settle(p.api.joinLobby(L)), h.settle(p.api.leaveLobby()),
+    ]);
+    check(all.every((r) => r.ok), 'with main refusing every call, no promise rejects');
+    const [a, ho, se, inv, jo, le] = all.map((r) => r.value);
+    check(a.ok === false && typeof a.reason === 'string', `available() → { ok: false, reason } (${JSON.stringify(a)})`);
+    check(ho.ok === false && typeof ho.reason === 'string', 'hostLobby → { ok: false, reason }');
+    check(se === false && inv === false, 'setLobbyAdventure and invite → false');
+    check(jo.ok === false && typeof jo.reason === 'string', 'joinLobby → { ok: false, reason }');
+    check(le === undefined, 'leaveLobby → undefined');
+  }
+  {
+    // ipcRenderer.invoke itself throwing synchronously
+    const p = loadPreload();
+    p.ipc.invoke = () => { throw new Error('no ipc'); };
+    const all = await Promise.all([p.api.available(), p.api.hostLobby({}), p.api.setLobbyAdventure(null), p.api.invite(), p.api.joinLobby(L), p.api.leaveLobby()].map(h.settle));
+    check(all.every((r) => r.ok), 'invoke throwing synchronously: no call throws or rejects');
+    check(all[3].value === false && all[0].value.ok === false, 'invoke throwing synchronously: invite() is false, available() { ok: false }');
+    const got = [];
+    let threw = false;
+    try { p.api.onJoinRequest((l) => got.push(l)); } catch { threw = true; }
+    check(!threw, 'invoke throwing synchronously: onJoinRequest still subscribes');
+  }
+  {
+    const answers = {
+      'steam:available': { ok: true, id: 'not-an-id', name: 'X' },
+      'steam:host': { ok: true, lobby: L, evil: () => 1, extra: 'x' },
+      'steam:set-adventure': 'yes',
+      'steam:invite': 1,
+      'steam:join': { ok: true, host: 'nobody', scenario: 'tilly' },
+    };
+    const p = loadPreload((c) => answers[c]);
+    const a = await p.api.available();
+    check(a.ok === false, 'available() with a bad id from main is { ok: false }');
+    const ho = await p.api.hostLobby({});
+    check(JSON.stringify(ho) === JSON.stringify({ ok: true, lobby: L }), `hostLobby passes on only ok and lobby (${JSON.stringify(ho)})`);
+    check(await p.api.setLobbyAdventure(null) === false && await p.api.invite() === false, 'only true counts as true');
+    const jo = await p.api.joinLobby(L);
+    check(jo.ok === false, 'a join answer without a Steam id for its host is { ok: false }');
+  }
+  {
+    const p = loadPreload((c) => (c === 'steam:available' ? { ok: true, id: ME.toString(), name: 'n'.repeat(300), x: 1 } : c === 'steam:join' ? { ok: true, host: H, scenario: 'tilly', hash: 'abc', x: 1 } : undefined));
+    const a = await p.api.available();
+    check(a.ok === true && a.id === ME.toString() && a.name.length === 64 && !('x' in a), 'available() passes on ok, id and name (cut to 64)');
+    const jo = await p.api.joinLobby(L);
+    check(JSON.stringify(jo) === JSON.stringify({ ok: true, host: H, scenario: 'tilly', hash: 'abc' }), 'joinLobby passes on ok, host, scenario and hash only');
+    const p2 = loadPreload((c) => (c === 'steam:available' ? { ok: true, id: ME.toString(), name: '' } : undefined));
+    check((await p2.api.available()).name === 'Player', 'an empty name becomes "Player"');
+  }
+
+  // ---- events from main ----
+  {
+    const p = loadPreload();
+    const got = [];
+    const offA = p.api.onMessage(() => { throw new Error('a listener that throws'); });
+    p.api.onMessage((from, data) => got.push(`${from}:${data}`));
+    p.emit('steam:message', H, 'hello');
+    check(JSON.stringify(got) === JSON.stringify([`${H}:hello`]), "a listener that throws doesn't stop the next one");
+    for (const args of [[5, 'x'], ['abc', 'x'], [H, 5], [H, null], [H], [], [H, 'x'.repeat(900_001)], [H, 'é'.repeat(450_001)]]) p.emit('steam:message', ...args);
+    check(got.length === 1, 'messages with a bad sender or data from main are dropped');
+    offA();
+    const off = p.api.onMessage((f, d) => got.push(`second:${d}`));
+    off(); off();
+    p.emit('steam:message', H, 'again');
+    check(JSON.stringify(got) === JSON.stringify([`${H}:hello`, `${H}:again`]), 'unsubscribing stops a listener (twice is harmless)');
+    // a listener that unsubscribes another mid-dispatch: the dispatch runs on a copy
+    const order = [];
+    let offC = null;
+    p.api.onMessage(() => { order.push('b'); offC(); });
+    offC = p.api.onMessage(() => order.push('c'));
+    p.emit('steam:message', H, 'x');
+    check(order.join('') === 'bc', 'a listener removed during a dispatch still gets that message, not the next');
+
+    const members = [];
+    p.api.onMembers((m) => members.push(m));
+    p.emit('steam:members', [H, ME.toString()]);
+    for (const bad of [[], 'x', [5], [H, 'abc'], Array(9).fill(H), null, undefined, { 0: H, length: 1 }]) p.emit('steam:members', bad);
+    check(members.length === 2 && members[0].length === 2 && members[1].length === 0, 'members lists with bad shapes are dropped (an empty list is fine)');
+    const joins = [];
+    p.api.onJoinRequest((l) => joins.push(l));
+    for (const bad of [5, null, '', 'abc', [L]]) p.emit('steam:join-request', bad);
+    p.emit('steam:join-request', L);
+    check(JSON.stringify(joins) === JSON.stringify([L]), 'join requests with bad ids are dropped');
+  }
+
+  // ---- the pending invitation: asked for once, handed over once ----
+  {
+    let asks = 0;
+    const d = h.deferred();
+    const p = loadPreload((c) => { if (c === 'steam:pending-join') { asks++; return d.promise; } return undefined; });
+    const a = [], b = [];
+    const offA = p.api.onJoinRequest((l) => a.push(l));
+    offA(); // React's strict mode: subscribe, unsubscribe, subscribe again
+    p.api.onJoinRequest((l) => b.push(l));
+    p.api.onJoinRequest(() => {});
+    check(asks === 1, 'the pending invitation is asked for once, however many listeners');
+    d.resolve(L);
+    await tick();
+    check(a.length === 0 && JSON.stringify(b) === JSON.stringify([L]), 'it goes to whoever listens when it arrives (not a listener that left)');
+    p.api.onJoinRequest(() => {});
+    check(asks === 1, 'a later listener does not ask again');
+  }
+  {
+    const p = loadPreload((c) => (c === 'steam:pending-join' ? Promise.reject(new Error('refused')) : undefined));
+    const got = [];
+    p.api.onJoinRequest((l) => got.push(l));
+    await tick();
+    check(got.length === 0, 'a refused pending-join hands nothing over and does not throw');
+    const p2 = loadPreload((c) => (c === 'steam:pending-join' ? 'not a lobby' : undefined));
+    const got2 = [];
+    p2.api.onJoinRequest((l) => got2.push(l));
+    await tick();
+    check(got2.length === 0, 'a pending-join answer that is not an id is dropped');
+    const p3 = loadPreload((c) => (c === 'steam:pending-join' ? null : undefined));
+    const got3 = [];
+    p3.api.onJoinRequest((l) => got3.push(l));
+    await tick();
+    check(got3.length === 0, 'no pending invitation: nothing handed over');
+  }
+
+  // ---- the whole path: preload ↔ steam.cjs (fake Steam) ----
+  {
+    const w = h.world();
+    let p = null;
+    // main's events reach the preload's listeners; the page's calls reach main's handlers, as structured clones
+    const clone = (v) => (v === undefined ? undefined : structuredClone(v));
+    w.webContents.send = (channel, ...args) => p.emit(channel, ...args.map(clone));
+    p = loadPreload((channel, args) => w.handlers[channel](w.goodEvent, ...args.map(clone)).then(clone));
+    fakeElectron = null;
+    // ipcRenderer.send → main's listener
+    const pSend = p.api.send;
+    const sendThrough = () => { for (const s of p.sent.splice(0)) w.listeners[s[0]](w.goodEvent, ...s.slice(1).map(clone)); };
+
+    const a = await p.api.available();
+    check(a.ok && a.id === ME.toString(), 'through the bridge: available()');
+    check(await p.api.invite() === false, 'through the bridge: invite() with no lobby resolves false');
+    w.createSpec = { members: [ME], owner: ME, data: {} };
+    const made = await p.api.hostLobby();
+    check(made.ok && /^\d+$/.test(made.lobby), 'through the bridge: hostLobby()');
+    check(await p.api.invite() === true, 'through the bridge: invite() as host');
+    w.lobbies[0].spec.inviteThrows = true;
+    check(await p.api.invite() === false, 'through the bridge: invite() resolves false when the overlay fails');
+    w.mainFrame.url = 'https://evil.example/';
+    const refused = await h.settle(p.api.invite());
+    check(refused.ok && refused.value === false, 'through the bridge: a refused invite() resolves false (useLobby clears its seat)');
+    const avail = await p.api.available();
+    check(avail.ok === false, 'through the bridge: a refused available() is { ok: false }');
+    w.mainFrame.url = 'app://game/index.html';
+    check(await p.api.setLobbyAdventure({ scenario: 'tilly', hash: 'abc' }) === true && w.lobbies[0].spec.data.scenario === 'tilly', 'through the bridge: setLobbyAdventure()');
+
+    const members = [];
+    p.api.onMembers((m) => members.push(m));
+    w.lobbies[0].spec.members = [ME, GUEST2];
+    w.cb.chat({ lobby: w.lobbies[0].id });
+    check(members.length === 1 && members[0].includes(GUEST2.toString()), 'through the bridge: a member joining reaches the page');
+    const msgs = [];
+    p.api.onMessage((f, d) => msgs.push(`${f}:${d}`));
+    w.inbox.push(h.pkt(GUEST2, 'hi host'));
+    w.pump();
+    check(JSON.stringify(msgs) === JSON.stringify([`${GUEST2}:hi host`]), 'through the bridge: a member’s message reaches the page');
+    pSend(GUEST2.toString(), 'hi guest', true);
+    sendThrough();
+    check(w.sent.length === 1 && w.sent[0].buf.subarray(2).toString() === 'hi guest', 'through the bridge: a send reaches Steam');
+
+    // an invitation that arrived before the page listened
+    w.steam.pageReset();
+    const L2 = lobbyBig(77).toString();
+    w.remote[L2] = { members: [HOST, ME], owner: HOST, data: { protocol: '2', host: H } };
+    w.cb.join({ lobby_steam_id: BigInt(L2) });
+    const joins = [];
+    p.api.onJoinRequest((l) => joins.push(l));
+    await tick(); await tick();
+    check(JSON.stringify(joins) === JSON.stringify([L2]), 'through the bridge: an invitation held before the page listened is handed over once');
+    const j = await p.api.joinLobby(L2);
+    check(j.ok && j.host === H, 'through the bridge: the offered lobby is joined');
+    check(w.lobbies[0].left === 1, 'through the bridge: the old lobby is left after the join');
+    check(await p.api.joinLobby(lobbyBig(78).toString()).then((r) => r.ok) === false, 'through the bridge: a lobby Steam never offered is refused');
+    check(await p.api.leaveLobby() === undefined, 'through the bridge: leaveLobby() resolves undefined');
+    check(await p.api.invite() === false, 'through the bridge: no lobby after leaving');
+  }
+
+  t.done();
+})().catch((e) => { console.error(e); process.exit(1); });

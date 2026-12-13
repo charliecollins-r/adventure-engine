@@ -222,6 +222,10 @@ describe('protocol: the shared keypad and action cursors (version 3)', () => {
     expect(parse(JSON.stringify({ t: 'cursor', x: 1, y: 1, verb: 'look', obj: 7 }))).toBeNull();
     expect(parse(JSON.stringify({ t: 'cursor', x: 1, y: 1, verb: 'look', obj: 'x'.repeat(500) }))).toBeNull();
   });
+  it('a cursor may name the keypad key under it, by index', () => {
+    expect(parse(encode({ t: 'cursor', x: 1, y: 1, verb: 'hand', key: 5 } as Msg))).toMatchObject({ key: 5 });
+    for (const key of [-1, 64, 2.5, '1']) expect(parse(JSON.stringify({ t: 'cursor', x: 1, y: 1, verb: 'hand', key }))).toBeNull();
+  });
   it('is version 3, so an older build is refused rather than half-sharing the keypad', () => {
     expect(PROTOCOL_VERSION).toBe(3);
   });

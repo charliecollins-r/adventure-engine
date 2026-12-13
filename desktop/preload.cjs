@@ -3,6 +3,11 @@
  *
  * Runs sandboxed (it can require only 'electron'). It exposes a handful of functions, never ipcRenderer itself,
  * talks to the main process (steam.cjs) over named channels only, and checks every argument here and again there.
+ *
+ * Every promise it hands the game resolves with the shape SteamBridge promises and never rejects: a call main
+ * refused or that failed answers { ok: false, reason } or false (useLobby relies on invite() resolving false to clear
+ * its "choosing" seat). Events from main are checked before any listener sees them; a listener that throws doesn't
+ * stop the others.
  */
 const { contextBridge, ipcRenderer } = require('electron');
 
@@ -17,6 +22,10 @@ const encoder = new TextEncoder();
  * Answers { value } (a fresh object holding only those two keys, or null) or null when it's bad.
  */
 function adventure(info, nullable) {
+  try { return adventureOf(info, nullable); } catch { return null; } // a getter that throws: bad
+}
+
+function adventureOf(info, nullable) {
   if (info === null) return nullable ? { value: null } : null;
   if (!info || typeof info !== 'object' || Array.isArray(info)) return null;
   const { scenario, hash } = info;
@@ -27,6 +36,26 @@ function adventure(info, nullable) {
 
 const isId = (v) => typeof v === 'string' && STEAM_ID.test(v);
 const fits = (s) => typeof s === 'string' && s.length <= MAX_MESSAGE_BYTES && encoder.encode(s).length <= MAX_MESSAGE_BYTES;
+const text = (v, fallback) => (typeof v === 'string' && v ? v.slice(0, 200) : fallback);
+
+/** main's answer to a lobby call (host or join), with only the fields SteamBridge names, or { ok: false, reason }. */
+function lobbyAnswer(r, keys, fallback) {
+  if (!r || typeof r !== 'object' || r.ok !== true) return { ok: false, reason: text(r && r.reason, fallback) };
+  const out = { ok: true };
+  for (const k of keys) if (typeof r[k] === 'string') out[k] = r[k];
+  return out;
+}
+
+/** main's answer to available(): { ok: true, id, name } with a Steam id, else { ok: false, reason }. */
+function availableAnswer(r) {
+  if (r && typeof r === 'object' && r.ok === true && isId(r.id)) return { ok: true, id: r.id, name: text(r.name, 'Player').slice(0, 64) };
+  return { ok: false, reason: text(r && r.reason, 'Steam is not available') };
+}
+
+/** ipcRenderer.invoke that never rejects: a refusal or failure answers `onError`. */
+const ask = (channel, onError, ...args) => {
+  try { return ipcRenderer.invoke(channel, ...args).catch(() => onError); } catch { return Promise.resolve(onError); }
+};
 
 /** Listeners for one event channel, behind a single ipcRenderer listener that checks what main sent. */
 function channel(name, check) {
@@ -50,19 +79,28 @@ const onMembers = channel('steam:members', (m) => Array.isArray(m) && m.length <
 const subscribeJoin = channel('steam:join-request', (lobby) => isId(lobby));
 let askedPending = false;
 
+const NO_STEAM = "Couldn't reach Steam";
+
 contextBridge.exposeInMainWorld('adventureSteam', {
-  available: () => ipcRenderer.invoke('steam:available'),
+  available: () => ask('steam:available', null).then(availableAnswer),
   hostLobby: (info) => {
     const a = adventure(info === undefined ? {} : info, false);
-    return a ? ipcRenderer.invoke('steam:host', a.value) : Promise.resolve({ ok: false, reason: 'bad request' });
+    if (!a) return Promise.resolve({ ok: false, reason: 'bad request' });
+    return ask('steam:host', null, a.value).then((r) => lobbyAnswer(r, ['lobby'], NO_STEAM));
   },
   setLobbyAdventure: (info) => {
     const a = adventure(info, true);
-    return a ? ipcRenderer.invoke('steam:set-adventure', a.value) : Promise.resolve(false);
+    return a ? ask('steam:set-adventure', false, a.value).then((r) => r === true) : Promise.resolve(false);
   },
-  invite: () => ipcRenderer.invoke('steam:invite'),
-  joinLobby: (lobby) => (isId(lobby) ? ipcRenderer.invoke('steam:join', lobby) : Promise.resolve({ ok: false, reason: 'bad lobby id' })),
-  leaveLobby: () => ipcRenderer.invoke('steam:leave').then(() => undefined),
+  invite: () => ask('steam:invite', false).then((r) => r === true),
+  joinLobby: (lobby) => {
+    if (!isId(lobby)) return Promise.resolve({ ok: false, reason: 'bad lobby id' });
+    return ask('steam:join', null, lobby).then((r) => {
+      const a = lobbyAnswer(r, ['host', 'scenario', 'hash'], NO_STEAM);
+      return a.ok && !isId(a.host) ? { ok: false, reason: 'the lobby has no host' } : a;
+    });
+  },
+  leaveLobby: () => ask('steam:leave', undefined).then(() => undefined),
   send: (to, data, reliable) => {
     if (!isId(to) || typeof reliable !== 'boolean' || !fits(data)) throw new TypeError('bad message');
     ipcRenderer.send('steam:send', to, data, reliable);
@@ -75,7 +113,7 @@ contextBridge.exposeInMainWorld('adventureSteam', {
     if (!askedPending) {
       askedPending = true;
       // Given to whoever listens when it arrives (a callback that unsubscribed meanwhile doesn't get it).
-      ipcRenderer.invoke('steam:pending-join').then((lobby) => subscribeJoin.dispatch(lobby), () => {});
+      ask('steam:pending-join', null).then((lobby) => subscribeJoin.dispatch(lobby));
     }
     return off;
   },

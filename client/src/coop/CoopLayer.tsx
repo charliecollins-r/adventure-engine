@@ -13,7 +13,7 @@ export interface Thing { name: string; smart: 'hand' | 'move' | 'look' }
 
 const VERB_WORD: Record<string, string> = { look: 'Look', move: 'Walk', hand: 'Hand', talk: 'Talk', auto: '' };
 
-export interface RemoteCursor { slot: number; x: number; y: number; verb: string; item?: string; obj?: string; at: number }
+export interface RemoteCursor { slot: number; x: number; y: number; verb: string; item?: string; obj?: string; key?: number; at: number }
 
 /** What a player is about to do with the thing under their cursor, in words ("Look at the toy chest"). */
 export function cursorAction(c: Pick<RemoteCursor, 'verb' | 'item' | 'obj'>, itemName: (id: string) => string,

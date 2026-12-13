@@ -240,6 +240,10 @@ while it is on, and a friend who joins during a game is taken straight into it.
   while still a member of the old Steam lobby (its guests hear "The host closed the lobby" at once, not after 15 s),
   then the friend's lobby is joined, and the bridge leaves the old Steam lobby only after the new one is joined and
   checked. A failed join leaves the player alone on the Play page with the reason.
+- **Puzzles together.** A keypad is shared: every key press is a host-ordered command, so friends talking on voice
+  chat can punch a code in together, one entry on every screen, each glyph ringed in its presser's colour; a friend's
+  pointer resting on a key rings that key in their colour with their name. Each player's cursor shows the others what
+  they are about to do: the verb's icon or the held item, and a tag ("Sam · Use magnet on floor crack").
 - **Nothing starts until everyone is here** (the owner's rule: the openings are the showcase). On Begin, each
   player's game loads and waits on a "Waiting for everyone" screen; the host's session starts the game only when
   every player from the lobby has joined it (`CoopSession` `expect`, the `start` message). Then the whole opening
@@ -289,7 +293,8 @@ Messages from other players are input, never instructions:
 
 - The host checks every request: a known kind, ids that exist in the adventure, a sender who is a lobby member with a
   seat; anything else is dropped and counted.
-- Guests accept commands only from the lobby's owner, in sequence.
+- Guests accept commands only from the host they joined, in sequence (the bridge itself talks only to that host: if
+  Steam hands the lobby's ownership to someone else when the host leaves, the guest trusts nobody, not the new owner).
 - Every message has a size limit and a protocol version; a different `protocol` or `engine` refuses to join with a
   clear message.
 - Nothing received is ever run as code or used as a file path.
@@ -326,6 +331,53 @@ JSON in a `Buffer`; reliable unless marked.
    four, and screenshots four cursors, credits and pings.
 3. **Over Steam**: Spacewar (app 480, Valve's public test app) for lobbies and peer-to-peer before we have our own app
    id; then our app. Two machines, two Steam accounts: the owner and a friend.
+
+### Steam reliability checklist
+
+**Covered by tests** (`cd desktop && npm test`: plain Node, a fake steamworks.js and a fake Electron, nothing native;
+CI runs it on every push; `xvfb-run -a npm run smoke` adds the real Electron app with Steam off):
+
+| Area | What is proved | Where |
+|---|---|---|
+| Start-up | Steam off (`ADVENTURE_STEAM=0`), not running, the overlay hook or the player's name failing: `available()` is `{ ok: false, reason }`, no pump left running, every IPC call answers softly; shutdown clears the pump and leaves the lobby, twice is harmless | `test/steam-lifecycle.cjs` |
+| Who may call | Every channel (and `steam:send`) refuses another web contents, a subframe, a frame on any URL but `app://game/`, no frame, a destroyed window or web contents; a refused call never reaches Steam | `test/steam-lifecycle.cjs` |
+| Hosting | createLobby rejecting, throwing, hanging (times out; a lobby that arrives late is left at once), lobby data or joinable refused (the half-made lobby is left), hosting again keeps one lobby, a guest who hosts leaves the old lobby only after the new one stands | `test/steam-lobby.cjs` |
+| Joining | Only lobbies Steam offered; refused for protocol, host data, owner = self, five members, bad adventure id or hash, Steam throwing or hanging; the old lobby kept on every failure and left only after a success | `test/steam-lobby.cjs` |
+| Order | Host, join and leave sent together run in order; a leave during a pending join wins; a failed or hung call doesn't block the queue | `test/steam-lobby.cjs` |
+| Invites | `invite()` is false with no lobby, as a guest, when the overlay throws, and when main refuses (through the preload too: it never rejects) | `test/steam-lifecycle.cjs`, `test/preload-unit.cjs` |
+| Hand-over | An invitation before the page listens is held and handed over once; after a reload held again; duplicates passed on; junk ids ignored; `+connect_lobby` parsing (20+ cases) | `test/steam-lobby.cjs` |
+| Peers | Sessions and packets only from members (a guest: only the host it joined, also after Steam hands ownership to someone else); not from self or strangers; magic, UTF-8 (overlong, surrogates, cut off), empty, at and over the size limit; at most 256 packets and 8 MB a tick; members re-read at most every 250 ms; nothing after leave | `test/steam-p2p.cjs` |
+| Sends | Bad ids, non-text, non-boolean `reliable`, over 900,000 bytes counted in UTF-8; unreliable up to 1200 bytes with the prefix, reliable above or when asked; never to a non-member; Steam throwing is caught | `test/steam-p2p.cjs` |
+| The preload | Exactly the SteamBridge functions; arguments checked before IPC; answers reshaped to the interface; events with bad shapes dropped; a throwing listener doesn't stop the others; the pending invitation asked for once; the whole path preload ↔ steam.cjs | `test/preload-unit.cjs` |
+| The game's side | `SteamTransport` sends and listens through the bridge; `close()` removes its listeners, leaves once, goes quiet, never rejects; a lobby meets over it | `client/src/coop/transport.test.ts` |
+
+**Only two real Steam accounts can prove** (the owner's test, before each release that touches co-op). Two
+machines, each signed in to its own Steam account, the two accounts friends, the Steam overlay on (Steam → Settings
+→ In Game), the desktop app built from the same commit on both (`desktop/scripts/package-win.cjs`, or
+`cd desktop && npm start`):
+
+1. **Start**: open the app on both. Expect the Play page to offer Invite (the console prints "Steam: signed in as
+   …"). With Steam quit, the app still starts and Invite says Steam isn't available.
+2. **Invite**: on A, Play an adventure → Invite. Expect Steam's invite window over the game; pick B. On B, expect a
+   Steam invitation; accept it. Expect B in A's seats within a few seconds, and A's seat for B to stop spinning.
+3. **Invite with the app closed**: quit the app on B, invite again from A, accept on B. Expect Steam to start the
+   app and B to land in A's lobby (the `+connect_lobby` launch).
+4. **Invite while running elsewhere**: B alone in a game (solo). Accept a new invite from A. Expect the "Join their
+   lobby / Stay here" card; Join ends B's game and seats B in A's lobby.
+5. **Play**: A picks Tilly, Begin. Expect both to wait on "Waiting for everyone", then the opening on both at once;
+   B's cursor visible on A's screen and the other way round; B's clicks act in A's game.
+6. **Leave and rejoin**: B leaves the game (☰). Expect B on the lobby page with Rejoin; Rejoin lands B where A is.
+7. **The host leaves**: A leaves the lobby. Expect B told the host closed the lobby within a few seconds, alone on
+   the Play page; nothing from A reaches B afterwards.
+8. **A dropped connection**: during a game pull B's network cable (or turn Wi-Fi off) for 30 s. Expect A to see B
+   dropped after about 15 s and the game to go on; B, once back, to be able to accept a new invite.
+9. **Overlay off**: turn the Steam overlay off on A, press Invite. Expect "Steam's invite window didn't open" and
+   the seat to clear (no spinner left behind).
+10. **Different versions**: run an older build on B (protocol `1`). Expect B to be refused with "your friend has a
+    different version of the game", and A's lobby unaffected.
+
+Report anything that differs with the step number and both machines' console output (`npm start` prints the
+`Steam:` lines).
 
 ## Part 4: Saves, presence and achievements
 

@@ -31,6 +31,8 @@ export interface SharedKeypad {
   onPress(i: number): void;
   onClear(): void;
   colour(slot: number): string;
+  /** the other players' pointers resting on a key (by index) */
+  pointers?: { i: number; colour: string; name: string }[];
 }
 
 const normalize = (k: string | KeypadKey): KeypadKey => (typeof k === 'string' ? { value: k, label: k } : k);
@@ -156,6 +158,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
             title={k.label ?? k.value}
             aria-label={k.label ?? k.value}
             data-key={k.value}
+            data-key-index={i}
             data-key-lit={lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? lit.seq : undefined}
             style={{ ...styles.key, ...(wood ? woodStyles.key : {}), ...(hovered === i ? (wood ? woodStyles.keyHover : styles.keyHover) : {}),
               ...(lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? { animation: `ae-key-twin-${lit!.seq % 2} 0.7s ease-out` } : {}) }}
@@ -164,6 +167,12 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
             onClick={() => press(k, i)}
           >
             {renderGlyph(k, 56)}
+            {shared?.pointers?.filter((p) => p.i === i).map((p, n) => (
+              <span key={p.name} data-key-pointer={p.name} aria-hidden style={{ position: 'absolute', inset: -4 - n * 4, borderRadius: 12, border: `3px solid ${p.colour}`, pointerEvents: 'none' }}>
+                {n === 0 && <span style={{ position: 'absolute', left: '50%', bottom: -10, transform: 'translate(-50%, 100%)', whiteSpace: 'nowrap', font: '600 11px/1.2 system-ui, sans-serif',
+                  color: '#1a1208', background: p.colour, borderRadius: 4, padding: '1px 5px', zIndex: 2 }}>{p.name}</span>}
+              </span>
+            ))}
           </button>
         ))}
       </div>
@@ -241,7 +250,7 @@ const styles: Record<string, CSSProperties> = {
   feedback: { color: '#e07a5f', fontFamily: 'Georgia, serif', fontSize: '19px', minHeight: '26px', margin: '8px 0 6px', textAlign: 'center', maxWidth: '360px', textShadow: '0 1px 2px rgba(0,0,0,0.5)' },
   grid: { display: 'grid', gap: '10px', margin: '4px 0 14px' },
   key: {
-    width: '76px', height: '76px', borderRadius: '12px', cursor: 'pointer', padding: 0,
+    width: '76px', height: '76px', borderRadius: '12px', cursor: 'pointer', padding: 0, position: 'relative',
     background: 'radial-gradient(circle at 40% 30%, #4a4e4c 0%, #2c302f 70%, #1e2120 100%)',
     border: '1px solid #151817', boxShadow: '0 3px 0 #0b0d0c, inset 0 1px 0 rgba(255,255,255,0.08)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8ff0d6',

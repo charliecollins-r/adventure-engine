@@ -2533,7 +2533,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       hash: () => stateHash(engineRef.current.snapshot()),
     }, {
       players: (ps) => { setCoopPlayers(ps); setCoopSlot(session ? session.slot : coop.role === 'host' ? 0 : -1); },
-      cursor: (slot, x, y, verb, item, obj) => setCoopCursors((c) => ({ ...c, [slot]: { slot, x, y, verb, item, obj, at: Date.now() } })),
+      cursor: (slot, x, y, verb, item, obj, key) => setCoopCursors((c) => ({ ...c, [slot]: { slot, x, y, verb, item, obj, key, at: Date.now() } })),
       status: (text, ok) => {
         setCoopStatus({ text, ok });
         window.clearTimeout(statusTimer);
@@ -2588,7 +2588,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
   const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
   const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
-  const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj) : undefined;
+  const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string, key?: number) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj, key) : undefined;
   // tools/playthrough/coop.cjs drives a co-op game through these, as a player's clicks would go (to the session)
   if (coopOn) Object.assign(window as unknown as Record<string, unknown>, {
     __coop: {
@@ -2763,6 +2763,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
             onPress: (i) => send({ k: 'wkey', i }),
             onClear: () => send({ k: 'wclear' }),
             colour: (slot) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length],
+            // the other players' pointers on a key, ringed in their colour with their name
+            pointers: Object.values(coopCursors).filter((c) => c.key !== undefined && Date.now() - c.at < 4000)
+              .map((c) => ({ i: c.key!, colour: PLAYER_COLOURS[c.slot % PLAYER_COLOURS.length], name: coopPlayers.find((p) => p.slot === c.slot)?.name ?? `Player ${c.slot + 1}` })),
           } : undefined}
         />
       )}
