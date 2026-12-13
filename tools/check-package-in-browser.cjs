@@ -107,9 +107,12 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
   for (const x of blobBgs.filter((x) => x.w === 0)) fail(`sprite did not decode: ${x.src}`);
   // name the package's sounds by matching sizes against the zip's files
   const entries = unzipSync(new Uint8Array(fs.readFileSync(zip)));
+  // the package's root is where scenario.json sits: the top of the zip, or inside one top folder (packageLoader.ts)
+  const [scenarioPath, scenarioBytes] = Object.entries(entries).find(([n]) => /^([^/]+\/)?scenario\.json$/.test(n));
+  const root = scenarioPath.slice(0, -'scenario.json'.length);
   const bySize = {};
-  for (const [n, d] of Object.entries(entries)) (bySize[d.length] ||= []).push(n.replace(/^[^/]+\//, ''));
-  const scenario = JSON.parse(Buffer.from(Object.entries(entries).find(([n]) => /(^|\/)scenario\.json$/.test(n))[1]).toString('utf8'));
+  for (const [n, d] of Object.entries(entries)) if (n.startsWith(root)) (bySize[d.length] ||= []).push(n.slice(root.length));
+  const scenario = JSON.parse(Buffer.from(scenarioBytes).toString('utf8'));
   const sounds = seen.played.filter((s) => s.src);
   for (const s of sounds) if (s.size !== undefined) s.name = (bySize[s.size] || ['?']).join(' | ');
   // a playable prologue (setting.prologue) starts in its own view and holds the start view's sound back until it ends
