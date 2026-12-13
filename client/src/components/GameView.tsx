@@ -36,7 +36,8 @@ interface GameViewProps {
   /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
   onClickPoint?: (point: { x: number; y: number }) => void;
   /** Where the pointer is over the picture, in the scenario's 960x720 space (co-op cursors). */
-  onPointerWorld?: (point: { x: number; y: number }) => void;
+  /** co-op: where the pointer is, and the thing under it (its hotspot's object id), for the other players' screens */
+  onPointerWorld?: (point: { x: number; y: number }, obj?: string) => void;
   /** Drawn over the picture in the same 960x720 space (co-op: the other players' cursors). */
   overlay?: React.ReactNode;
   /** While walking: position, facing and sprite set that override the engine's placement. */
@@ -295,6 +296,28 @@ export function GameView({
     ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
     : activeVerb === 'auto' ? '' : activeVerb.charAt(0).toUpperCase() + activeVerb.slice(1);
 
+  // co-op: the pointer is followed on the whole page, so the other players still see this cursor while an overlay
+  // covers the room (a line that locks input, a close-up, the HUD), with the thing under it found through the overlay
+  const viewRef = useRef<HTMLDivElement>(null);
+  const pointerRef = useRef(onPointerWorld);
+  pointerRef.current = onPointerWorld;
+  const following = !!onPointerWorld;
+  useEffect(() => {
+    if (!following) return;
+    const move = (e: PointerEvent) => {
+      const el = viewRef.current;
+      const cb = pointerRef.current;
+      if (!el || !cb) return;
+      const r = el.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom || !r.width || !r.height) return;
+      const hit = document.elementsFromPoint(e.clientX, e.clientY).find((n) => el.contains(n) && n.closest('[data-object-id]'));
+      cb({ x: ((e.clientX - r.left) / r.width) * COORD_SPACE_W, y: ((e.clientY - r.top) / r.height) * COORD_SPACE_H },
+        hit?.closest('[data-object-id]')?.getAttribute('data-object-id') ?? undefined);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => window.removeEventListener('pointermove', move);
+  }, [following]);
+
   const toWorld = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     return {
@@ -433,6 +456,7 @@ export function GameView({
   return (
     <PixelGrid.Provider value={pixelGridOf(engine.getScenario().setting.pixel_art)}>
     <div
+      ref={viewRef}
       data-game-view
       style={{
         ...styles.viewport,
@@ -441,7 +465,6 @@ export function GameView({
       }}
       onClick={handleViewportClick}
       onClickCapture={(e) => onClickPoint?.(toWorld(e))}
-      onMouseMove={onPointerWorld ? (e) => onPointerWorld(toWorld(e)) : undefined}
       onContextMenu={handleContextMenu}
     >
       {grain && <SpriteGrainDefs grain={grain} />}

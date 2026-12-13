@@ -1274,6 +1274,19 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
   `introdone`/`cutend` commands (host-only, `HOST_ONLY` in `protocol.ts`), a paged intro turns by `intronext`. A
   welcome with `started: true` is a late join: that player skips the opening and takes the host's state. While the
   opening plays the game isn't at rest (`openingBusyRef`), so no state check interrupts it. `PROTOCOL_VERSION` 2.
+- **Shared keypad.** In co-op every key press is a command (`wkey` with the key's index; `wclear` for Clear), so the
+  host orders presses from every player and every screen applies them in that order: one entry, each glyph ringed in
+  its presser's colour (`KeypadWidget` `shared`). The entry lives in `ScenarioPlayer` (`padRef`, UI state, not engine
+  state); the last key submits on every screen at the same command (`coopKeypadPress` → `handleWidgetSubmit`), and a
+  wrong entry clears at once everywhere, only its red flash being timed. `PROTOCOL_VERSION` 3.
+- **Cursors that show the action.** A cursor message carries the verb, the held item and the object under the pointer
+  (`obj`, from the hotspot's `data-object-id`). `RemoteCursors` draws the cursor that player sees (the verb's
+  pixel-art icon or the held item's picture, ringed in their colour) and a tag in words (`cursorAction`: "Sam · Look
+  at toy chest", "Use magnet on floor crack"), naming only things visible on this screen.
+- **The invited seat.** Steam's invite window reports nothing back (no close, no choice), so `coop/inviteSeat.ts`
+  spins the seat only while the window is likely open: until the player's first click or key back in the page (after
+  800 ms), at most 60 s; then a still "Invited · waiting" seat with ✕ for up to 3 minutes. A refused window clears it
+  and says so.
 - **Testing.** Vitest suites per module; `tools/playthrough/coop.cjs <id> [--lag ms] [--guests N]` plays a route
   across tabs and compares hashes after every step; `tools/playthrough/lobby.cjs <id>` plays the lobby flow and
   the invites (`__lobby.inviteTo(room, name)`: alone, mid-game, hosting friends, in another lobby).

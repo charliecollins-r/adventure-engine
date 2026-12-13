@@ -8,7 +8,7 @@
  * bounded, and drops anything else. The host also checks each command against the game (coop/validate.ts).
  */
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;   // 3: the keypad is shared (wkey carries the key, wclear)
 export const MAX_PLAYERS = 4;
 /** No message is bigger than this (a whole-game snapshot is the biggest; the showcases' are well under 200 KB). */
 export const MAX_MESSAGE_BYTES = 900_000;
@@ -26,7 +26,8 @@ export type Cmd =
   | { k: 'combine'; a: string; b: string }
   | { k: 'examine'; item: string }
   | { k: 'choose'; i: number }
-  | { k: 'wkey' }
+  | { k: 'wkey'; i?: number }   // a keypad key (its index in config.keys): everyone's keypad shows it, in the host's order
+  | { k: 'wclear' }
   | { k: 'wsubmit'; entry: string[] }
   | { k: 'wclose' }
   | { k: 'rhythm'; solved: boolean }
@@ -56,7 +57,7 @@ export type Msg =
   | { t: 'hash'; seq: number; h: string }
   | { t: 'needsync'; seq: number }
   | { t: 'players'; players: Player[] }
-  | { t: 'cursor'; x: number; y: number; verb: string; item?: string; slot?: number }
+  | { t: 'cursor'; x: number; y: number; verb: string; item?: string; obj?: string; slot?: number }
   | { t: 'ping'; at: number }
   | { t: 'bye' };
 
@@ -87,7 +88,8 @@ export function parseCmd(c: unknown): Cmd | null {
         ? { k: 'wsubmit', entry: [...c.entry] as string[] } : null;
     case 'rhythm': return typeof c.solved === 'boolean' ? { k: 'rhythm', solved: c.solved } : null;
     case 'action': return str(c.id) ? { k: 'action', id: c.id } : null;
-    case 'wkey': case 'wclose': case 'back': case 'skip': case 'closeup': case 'intronext': case 'introdone': case 'cutend': return { k: c.k };
+    case 'wkey': return c.i === undefined ? { k: 'wkey' } : int(c.i, 0, 63) ? { k: 'wkey', i: c.i as number } : null;
+    case 'wclear': case 'wclose': case 'back': case 'skip': case 'closeup': case 'intronext': case 'introdone': case 'cutend': return { k: c.k };
     default: return null;
   }
 }
@@ -141,8 +143,9 @@ export function parse(raw: string): Msg | null {
     case 'cursor':
       if (!num(m.x, -100, 1100) || !num(m.y, -100, 900) || typeof m.verb !== 'string' || m.verb.length > 16) return null;
       if (m.item !== undefined && !str(m.item)) return null;
+      if (m.obj !== undefined && !str(m.obj)) return null;
       if (m.slot !== undefined && !int(m.slot, 0, MAX_PLAYERS - 1)) return null;
-      return { t: 'cursor', x: m.x, y: m.y, verb: m.verb, ...(m.item !== undefined ? { item: m.item as string } : {}), ...(m.slot !== undefined ? { slot: m.slot as number } : {}) };
+      return { t: 'cursor', x: m.x, y: m.y, verb: m.verb, ...(m.item !== undefined ? { item: m.item as string } : {}), ...(m.obj !== undefined ? { obj: m.obj as string } : {}), ...(m.slot !== undefined ? { slot: m.slot as number } : {}) };
     case 'ping': return num(m.at, 0, Number.MAX_SAFE_INTEGER) ? { t: 'ping', at: m.at } : null;
     case 'bye': return { t: 'bye' };
     default: return null;

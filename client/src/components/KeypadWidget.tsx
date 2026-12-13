@@ -12,20 +12,50 @@ interface KeypadWidgetProps {
   playSound?: (sound: string) => void;
   /** config.reference's picture when its conditions hold (the player has the clue with them). */
   referenceImage?: string;
+  /**
+   * Co-op: one entry for everyone. Keys go to the host, which orders them (two players pressing at once both count, in
+   * the order they reached it) and every screen shows the same entry, each glyph ringed in its presser's colour. The
+   * submit runs on every screen as the last key lands (ScenarioPlayer's coopKeypadPress), so this widget only shows.
+   */
+  shared?: SharedKeypad;
+}
+
+export interface PadPress { i: number; slot: number }
+export interface SharedKeypad {
+  entry: PadPress[];
+  /** a wrong entry, shown red for a moment after the entry itself was cleared */
+  flash: PadPress[] | null;
+  feedback: string | null;
+  /** bumps on every press (the twin keys' glow) */
+  seq: number;
+  onPress(i: number): void;
+  onClear(): void;
+  colour(slot: number): string;
 }
 
 const normalize = (k: string | KeypadKey): KeypadKey => (typeof k === 'string' ? { value: k, label: k } : k);
+/** A keypad widget's keys, each as an object. */
+export const keypadKeys = (w: PuzzleWidget): KeypadKey[] => (w.config.keys ?? []).map(normalize);
+/** How many keys make an entry. */
+export function keypadLength(w: PuzzleWidget): number {
+  const sol = w.config.solution;
+  return w.config.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
+}
 
-export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound, referenceImage }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound, referenceImage, shared }: KeypadWidgetProps) {
   const cfg = widget.config;
-  const keys = (cfg.keys ?? []).map(normalize);
-  const sol = cfg.solution;
-  const length = cfg.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
-  const [entry, setEntry] = useState<string[]>([]);
-  const [pressed, setPressed] = useState<KeypadKey[]>([]);   // the keys themselves (two keys may share a value)
+  const keys = keypadKeys(widget);
+  const length = keypadLength(widget);
+  const [ownEntry, setEntry] = useState<string[]>([]);
+  const [ownPressed, setPressed] = useState<KeypadKey[]>([]);   // the keys themselves (two keys may share a value)
   const wood = cfg.look === 'wood';
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [flash, setFlash] = useState(false);
+  const [ownFeedback, setFeedback] = useState<string | null>(null);
+  const [ownFlash, setFlash] = useState(false);
+  const shown = shared ? (shared.flash ?? shared.entry) : null;
+  const entry = shown ? shown.map((p) => keys[p.i]?.value ?? '') : ownEntry;
+  const pressed = shown ? shown.map((p) => keys[p.i]) : ownPressed;
+  const feedback = shared ? shared.feedback : ownFeedback;
+  const flash = shared ? !!shared.flash : ownFlash;
   const [hovered, setHovered] = useState<number | null>(null);
   const [lit, setLit] = useState<{ value: string; seq: number } | null>(null);   // keys sharing the pressed key's value glow together
 
@@ -60,7 +90,16 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
   }, [referenceImage]);
   const side = !!referenceImage && wide;
 
-  const press = (k: KeypadKey) => {
+  // co-op: the last press (anyone's) lights its twin keys, as a press of your own does
+  const lastShared = shared?.entry[shared.entry.length - 1];
+  useEffect(() => {
+    if (!shared || !lastShared) return;
+    const k = keys[lastShared.i];
+    if (k) setLit((l) => ({ value: k.value, seq: (l?.seq ?? 0) + 1 }));
+  }, [shared?.seq]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const press = (k: KeypadKey, index: number) => {
+    if (shared) { if (shared.entry.length < length) shared.onPress(index); return; }
     if (entry.length >= length) return;
     onKeyPress();
     const keySound = k.sound ?? cfg.press_sound;
@@ -101,7 +140,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
     <>
       <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
         {Array.from({ length }).map((_, i) => (
-          <div key={i} style={{ ...styles.slot, ...(wood ? woodStyles.slot : {}) }}>{entry[i] !== undefined && renderGlyph(pressed[i] ?? byValue(entry[i]), 44)}</div>
+          <div key={i} data-slot-by={shown?.[i]?.slot} style={{ ...styles.slot, ...(wood ? woodStyles.slot : {}),
+            ...(shown?.[i] ? { boxShadow: `inset 0 0 0 3px ${shared!.colour(shown[i].slot)}` } : {}) }}>{entry[i] !== undefined && renderGlyph(pressed[i] ?? byValue(entry[i]), 44)}</div>
         ))}
       </div>
       <div style={styles.feedback}>{feedback ?? '\u00a0'}</div>
@@ -121,7 +161,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
               ...(lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? { animation: `ae-key-twin-${lit!.seq % 2} 0.7s ease-out` } : {}) }}
             onMouseEnter={() => setHovered(i)}
             onMouseLeave={() => setHovered(null)}
-            onClick={() => press(k)}
+            onClick={() => press(k, i)}
           >
             {renderGlyph(k, 56)}
           </button>
@@ -133,7 +173,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
   );
   const actions = (
       <div style={styles.actions}>
-        <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
+        <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { if (shared) { shared.onClear(); return; } setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
         <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
       </div>
   );

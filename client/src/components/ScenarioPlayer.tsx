@@ -22,7 +22,7 @@ import { currentMusic } from '../engine/music';
 import { PortraitFrame } from './PortraitFrame';
 import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
-import { KeypadWidget } from './KeypadWidget';
+import { KeypadWidget, keypadKeys, keypadLength, type PadPress } from './KeypadWidget';
 import { RhythmWidget } from './RhythmWidget';
 import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
@@ -38,6 +38,7 @@ import { EndScreen } from './EndScreen';
 import { CoopSession } from '../coop/session';
 import type { Transport } from '../coop/transport';
 import type { Cmd, Player, Verb } from '../coop/protocol';
+import { PLAYER_COLOURS } from '../coop/protocol';
 import { scenarioHash, stateHash } from '../coop/stateHash';
 import { snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, type RemoteCursor } from '../coop/CoopLayer';
@@ -2075,6 +2076,37 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     [engine, bump, playPendingSounds],
   );
   const handleWidgetClose = useCallback(() => { engine.closeWidget(); bump(); }, [engine, bump]);
+
+  // Co-op's shared keypad: one entry for every player, built from the host's ordered `wkey` commands, so every
+  // screen holds the same entry and submits it at the same command (it is UI state, not engine state: a wrong entry
+  // clears at once on every screen, and only its red flash is timed).
+  type Pad = { wid: string | null; entry: PadPress[]; flash: PadPress[] | null; feedback: string | null; seq: number };
+  const padRef = useRef<Pad>({ wid: null, entry: [], flash: null, feedback: null, seq: 0 });
+  const [pad, setPadState] = useState<Pad>(padRef.current);
+  const setPad = (p: Pad) => { padRef.current = p; setPadState(p); };
+  const coopKeypadPress = (i: number, slot: number) => {
+    const e = engineRef.current;
+    const w = e.getActiveWidget();
+    if (!w || w.widget_type !== 'keypad') return;
+    const keys = keypadKeys(w);
+    const k = keys[i];
+    if (!k) return;
+    const p = padRef.current.wid === w.id ? padRef.current : { wid: w.id, entry: [], flash: null, feedback: null, seq: padRef.current.seq };
+    const length = keypadLength(w);
+    if (p.entry.length >= length) return;
+    e.pressWidgetKey();
+    const snd = k.sound ?? w.config.press_sound;
+    if (snd) playSound(scenario.setting.sounds?.[snd] ?? snd);
+    const entry = [...p.entry, { i, slot }];
+    if (entry.length < length) { setPad({ ...p, entry, flash: null, feedback: null, seq: p.seq + 1 }); return; }
+    const r = handleWidgetSubmit(entry.map((x) => keys[x.i].value));
+    if (r.solved) { setPad({ ...p, entry, flash: null, feedback: null, seq: p.seq + 1 }); return; }
+    if (w.config.fail_sound) playSound(scenario.setting.sounds?.[w.config.fail_sound] ?? w.config.fail_sound);
+    const failed: Pad = { wid: w.id, entry: [], flash: entry, feedback: r.feedback ?? 'Nothing happens.', seq: p.seq + 1 };
+    setPad(failed);
+    window.setTimeout(() => { if (padRef.current.flash === failed.flash) setPad({ ...padRef.current, flash: null }); }, 450);
+  };
+  const coopKeypadClear = () => setPad({ ...padRef.current, entry: [], flash: null, feedback: null });
   const handleRhythmFinish = useCallback((solved: boolean) => {
     undoRef.current = engine.snapshot();
     engine.finishRhythm(solved);
@@ -2453,7 +2485,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       case 'back': handleNavigateBack(); return;
       case 'skip': handleDismiss(); return;
       case 'closeup': handleCloseupDismiss(); return;
-      case 'wkey': return;
+      case 'wkey': if (cmd.i !== undefined) coopKeypadPress(cmd.i, slot); return;
+      case 'wclear': coopKeypadClear(); return;
       // the opening, in step on every screen: the host's game decides when a cinematic has ended
       case 'introdone': if (showIntro) handleIntroComplete(); return;
       case 'cutend': if (engineRef.current.getCutscene()) handleCutsceneEnd(); return;
@@ -2500,7 +2533,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       hash: () => stateHash(engineRef.current.snapshot()),
     }, {
       players: (ps) => { setCoopPlayers(ps); setCoopSlot(session ? session.slot : coop.role === 'host' ? 0 : -1); },
-      cursor: (slot, x, y, verb, item) => setCoopCursors((c) => ({ ...c, [slot]: { slot, x, y, verb, item, at: Date.now() } })),
+      cursor: (slot, x, y, verb, item, obj) => setCoopCursors((c) => ({ ...c, [slot]: { slot, x, y, verb, item, obj, at: Date.now() } })),
       status: (text, ok) => {
         setCoopStatus({ text, ok });
         window.clearTimeout(statusTimer);
@@ -2555,7 +2588,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
   const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
   const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
-  const onPointerWorld = coopOn ? (p: { x: number; y: number }) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined) : undefined;
+  const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj) : undefined;
   // tools/playthrough/coop.cjs drives a co-op game through these, as a player's clicks would go (to the session)
   if (coopOn) Object.assign(window as unknown as Record<string, unknown>, {
     __coop: {
@@ -2575,7 +2608,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           score: e.getScore(), players: coopRef.current?.playerList.length ?? 0, slot: coopRef.current?.slot ?? -1,
           dialogue: e.getDialogue()?.choices.map((c) => c.label) ?? null, widget: e.getActiveWidget()?.id ?? null,
           started: !!coopRef.current?.isStarted, gate: coopGateRef.current, opening: openingBusyRef.current,
-          waitingFor: coopRef.current?.waitingFor.map((w) => w.name) ?? [] };
+          waitingFor: coopRef.current?.waitingFor.map((w) => w.name) ?? [],
+          pad: padRef.current.wid && padRef.current.wid === e.getActiveWidget()?.id ? padRef.current.entry : [] };
       },
     },
   });
@@ -2590,7 +2624,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   }, [gateWaiting, coopOn]);
   const coopOverlay = coopOn ? (
     <RemoteCursors cursors={Object.values(coopCursors)} players={coopPlayers}
-      itemName={(id) => scenario.items?.find((i) => i.id === id)?.name ?? id} />
+      itemName={(id) => { const it = scenario.items?.find((i) => i.id === id); return ScenarioEngine.inLine(it?.name ?? id, it?.name_in_line); }}
+      itemIcon={(id) => { const f = scenario.items?.find((i) => i.id === id)?.icon_file; return f ? resolveAsset(scenario.metadata.id, f) : null; }}
+      thing={(id) => { const o = engine.getVisibleObjects().find((v) => v.id === id); return o ? { name: ScenarioEngine.inLine(o.name ?? id, o.name_in_line), smart: engine.smartVerb(o.id) } : null; }} />
   ) : null;
 
   // The intro and cutscenes play inside the picture box, so the page keeps one layout from the title card to the game.
@@ -2722,6 +2758,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           onClose={onWidgetCloseUI}
           playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
           referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
+          shared={coopOn ? {
+            ...(pad.wid === activeWidget.id ? pad : { entry: [], flash: null, feedback: null, seq: pad.seq }),
+            onPress: (i) => send({ k: 'wkey', i }),
+            onClear: () => send({ k: 'wclear' }),
+            colour: (slot) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length],
+          } : undefined}
         />
       )}
 

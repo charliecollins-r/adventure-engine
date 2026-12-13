@@ -12,6 +12,10 @@ export interface LobbyView {
   seats: LobbySeat[];
   /** how many empty seats show "invited, waiting" (host only) */
   invited: number;
+  /** the invited seat: 'choosing' while Steam's invite window is open (spins), 'waiting' after (still, with ✕) */
+  inviting?: 'choosing' | 'waiting' | null;
+  /** ✕ on a waiting seat: stop waiting */
+  onCancelInvite?(): void;
   /** Steam is available here (the desktop app) */
   canInvite: boolean;
   /** guest: the host's name */

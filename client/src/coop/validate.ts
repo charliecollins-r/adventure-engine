@@ -21,7 +21,12 @@ export function validateCmd(engine: ScenarioEngine, cmd: Cmd): boolean {
     case 'combine': { const h = held(); return h.has(cmd.a) && h.has(cmd.b); }
     case 'examine': return held().has(cmd.item);
     case 'choose': { const d = engine.getDialogue(); return !!d && cmd.i < d.choices.length; }
-    case 'wkey': case 'wsubmit': case 'wclose': return !!engine.getActiveWidget();
+    case 'wkey': {
+      const w = engine.getActiveWidget();
+      if (!w) return false;
+      return cmd.i === undefined || (w.widget_type === 'keypad' && cmd.i < (w.config.keys?.length ?? 0));
+    }
+    case 'wsubmit': case 'wclose': case 'wclear': return !!engine.getActiveWidget();
     case 'rhythm': return engine.getActiveWidget()?.widget_type === 'rhythm';
     case 'action': return engine.getActions().some((a) => a.id === cmd.id);
     case 'back': return engine.snapshot().viewHistory.length > 0;

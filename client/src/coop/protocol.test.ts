@@ -206,3 +206,23 @@ describe('cleanName', () => {
     expect(cleanName('‮​\u0000')).toBe('Player');
   });
 });
+
+describe('protocol: the shared keypad and action cursors (version 3)', () => {
+  it('a key press carries its key index; Clear has no payload', () => {
+    expect(parseCmd({ k: 'wkey', i: 3 })).toEqual({ k: 'wkey', i: 3 });
+    expect(parseCmd({ k: 'wkey' })).toEqual({ k: 'wkey' });
+    expect(parseCmd({ k: 'wclear', x: 1 })).toEqual({ k: 'wclear' });
+  });
+  it('rejects a bad key index', () => {
+    for (const i of [-1, 64, 1.5, '2', null, NaN, Infinity]) expect(parseCmd({ k: 'wkey', i })).toBeNull();
+  });
+  it('a cursor may name the thing under it, as a short id', () => {
+    const m = parse(encode({ t: 'cursor', x: 10, y: 20, verb: 'look', obj: 'toy_chest' } as Msg));
+    expect(m).toMatchObject({ t: 'cursor', obj: 'toy_chest' });
+    expect(parse(JSON.stringify({ t: 'cursor', x: 1, y: 1, verb: 'look', obj: 7 }))).toBeNull();
+    expect(parse(JSON.stringify({ t: 'cursor', x: 1, y: 1, verb: 'look', obj: 'x'.repeat(500) }))).toBeNull();
+  });
+  it('is version 3, so an older build is refused rather than half-sharing the keypad', () => {
+    expect(PROTOCOL_VERSION).toBe(3);
+  });
+});

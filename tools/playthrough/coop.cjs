@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Plays a scenario's winning route as a co-op game: a host tab and a guest tab in one browser, joined over the
 // loopback transport (BroadcastChannel, ?coop=host|join&room=…). The route's steps alternate between the two
-// players, each going through the co-op session as a click would (window.__coop in ScenarioPlayer: a guest's click
+// players, each going through the co-op session as a click would; a keypad's keys go round all the players, and every
+// screen must show the same shared entry after each key; (window.__coop in ScenarioPlayer: a guest's click
 // is a request to the host, the host checks it and sends a numbered command, both games apply it). After every step
 // both games must come to rest on the same command number with the same state hash; at the end both must show the win.
 //
@@ -106,11 +107,20 @@ function pickChoice(labels, want) {
       if (i < 0) err = `choice "${step.label}" not offered (${JSON.stringify(labels)})`;
       else await who.p.evaluate((i) => window.__coop.choose(i), i);
     } else if (step.do === 'keypad') {
-      for (const k of step.keys) {
-        const btn = who.p.locator(`[data-key="${k}"]`).first();
-        if (!(await btn.count())) { err = `no keypad button "${k}" on ${who.name}'s screen`; break; }
+      // the keypad is shared: the keys go round the players (each presses one), and after every key every screen
+      // must show the same entry, in the order pressed, each key marked with who pressed it
+      const pressedBy = [];
+      for (const [j, k] of step.keys.entries()) {
+        const presser = pages[(actor - 1 + j) % pages.length];
+        const btn = presser.p.locator(`[data-key="${k}"]`).first();
+        if (!(await btn.count())) { err = `no keypad button "${k}" on ${presser.name}'s screen`; break; }
         await btn.click();
-        await who.p.waitForTimeout(250);
+        pressedBy.push((await state(presser.p)).slot);
+        if (j === step.keys.length - 1) break;   // the last key submits: the widget may close
+        const want = JSON.stringify(pressedBy);
+        const same = await Promise.all(pages.map(({ p }) => p.waitForFunction((w) => JSON.stringify((window.__coop.state().pad ?? []).map((x) => x.slot)) === w, want, { timeout: 5000, polling: 50 })
+          .then(() => true, () => false)));
+        if (same.includes(false)) { err = `after key ${j + 1} the keypads differ: ${JSON.stringify(await Promise.all(pages.map(({ p }) => state(p).then((s) => s.pad))))}`; break; }
       }
     } else if (step.do === 'closewidget') {
       const opened = await who.p.waitForFunction(() => !!window.__engine.getActiveWidget(), null, { timeout: step.within ?? 5000, polling: 100 })

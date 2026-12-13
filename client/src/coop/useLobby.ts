@@ -18,6 +18,7 @@ import type { Scenario } from '../engine/types';
 import type { CoopSetup } from '../components/ScenarioPlayer';
 import type { LobbyView } from '../components/lobbyView';
 import { LobbySession, ADVENTURE_ID, type LobbyGame, type LobbyState } from './lobby';
+import { inviteStep, type InviteEvent, type InviteSeat } from './inviteSeat';
 import { LoopbackTransport, SteamTransport, steamBridge, type Transport } from './transport';
 import { scenarioHash } from './stateHash';
 
@@ -76,7 +77,9 @@ export function useLobby(opts: {
 }) {
   const [live, setLive] = useState<Live | null>(null);
   const [st, setSt] = useState<LobbyState | null>(null);
-  const [invited, setInvited] = useState(0);
+  /** The "invited" seat (coop/inviteSeat.ts): spinning while Steam's invite window is open, then waiting. */
+  const [inviteSeat, setInviteSeat] = useState<InviteSeat | null>(null);
+  const step = useCallback((e: InviteEvent) => setInviteSeat((s) => inviteStep(s, e)), []);
   const [status, setStatus] = useState<LobbyView['status']>(null);
   const [starting, setStarting] = useState(false);
   const [steamName, setSteamName] = useState<string | null>(null);
@@ -101,7 +104,7 @@ export function useLobby(opts: {
       state: (s) => setSt(s),
       ended: (reason) => {
         setLive((l) => (l?.session === session ? null : l));
-        setSt(null); setInvited(0);
+        setSt(null); setInviteSeat(null);
         if (steam) void steamBridge()?.leaveLobby();
         say(reason, 'error');
         optsRef.current.onBack();
@@ -146,7 +149,7 @@ export function useLobby(opts: {
     if (old) {
       old.session.close();
       liveRef.current = null;
-      setLive(null); setSt(null); setInvited(0); setStarting(false);
+      setLive(null); setSt(null); setInviteSeat(null); setStarting(false);
       await new Promise((r) => setTimeout(r, GOODBYE_MS));   // the game unmounts and the goodbyes go out
     }
     const got = await connect();
@@ -221,8 +224,19 @@ export function useLobby(opts: {
 
   // once a friend has arrived, the "invited" seat has done its job
   const seated = st?.players.length ?? 1;
-  const seatedAtInvite = useRef(1);
-  useEffect(() => { if (seated > seatedAtInvite.current) setInvited(0); }, [seated]);
+  useEffect(() => { step({ t: 'seated', n: seated }); }, [seated, step]);
+  // while the seat spins, the player's first click or key back in the page means the invite window has closed
+  const phase = inviteSeat?.phase ?? null;
+  useEffect(() => {
+    if (!phase) return;
+    const back = () => step({ t: 'input', now: Date.now() });
+    const tick = window.setInterval(() => step({ t: 'tick', now: Date.now() }), 1000);
+    if (phase === 'choosing') { window.addEventListener('pointerdown', back, true); window.addEventListener('keydown', back, true); window.addEventListener('focus', back); }
+    return () => {
+      window.clearInterval(tick);
+      window.removeEventListener('pointerdown', back, true); window.removeEventListener('keydown', back, true); window.removeEventListener('focus', back);
+    };
+  }, [phase, step]);
 
   const invite = useCallback(async () => {
     const l = liveRef.current;
@@ -238,10 +252,10 @@ export function useLobby(opts: {
       if (!made.ok) { say(`Couldn't open a lobby${made.reason ? `: ${made.reason}` : '.'}`, 'error'); return; }
       cur = attach(new SteamTransport(bridge, me.id), 'host', me.name ?? 'Host', true);
     }
-    seatedAtInvite.current = cur.session.state.players.length;
-    setInvited(1);
-    void bridge.invite();
-  }, [attach, say]);
+    step({ t: 'opened', now: Date.now(), seated: cur.session.state.players.length });
+    const opened = await bridge.invite().catch(() => false);
+    if (!opened) { step({ t: 'failed' }); say("Steam's invite window didn't open. Is the Steam overlay turned on?", 'error'); }
+  }, [attach, say, step]);
 
   const begin = useCallback(async () => {
     const l = liveRef.current;
@@ -260,7 +274,7 @@ export function useLobby(opts: {
     l.session.close();
     if (l.steam) void steamBridge()?.leaveLobby();
     else { l.transport.close(); loopbackMade = null; }
-    setLive(null); setSt(null); setInvited(0); setStatus(null); setStarting(false);
+    setLive(null); setSt(null); setInviteSeat(null); setStatus(null); setStarting(false);
   }, []);
 
   /** The player leaves the lobby's game (☰ or the end card). The host ends it for everyone. */
@@ -295,7 +309,9 @@ export function useLobby(opts: {
     return {
       role: guest ? 'guest' : 'host',
       seats: st.players.map((p) => ({ slot: p.slot, name: p.name, you: p.slot === st.slot, host: p.slot === 0 })),
-      invited: guest ? 0 : invited,
+      invited: guest || !inviteSeat ? 0 : 1,
+      inviting: guest ? null : phase,
+      onCancelInvite: () => step({ t: 'cancel' }),
       canInvite: !guest,
       hostName: host?.name,
       pick: st.game ? st.game.scenario : st.pick,
@@ -315,7 +331,7 @@ export function useLobby(opts: {
       onLeave: leave,
       onRejoin: rejoin,
     };
-  }, [live, st, invited, canSteam, steamName, status, starting, invite, begin, leave, rejoin, opts.inGame]);
+  }, [live, st, inviteSeat, phase, step, canSteam, steamName, status, starting, invite, begin, leave, rejoin, opts.inGame]);
 
   // tabs mode only (?lobby=…): the lobby for tools/playthrough/lobby.cjs to read and drive
   useEffect(() => {

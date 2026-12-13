@@ -10,8 +10,8 @@ const DESKTOP_ONLY = 'Playing together needs the desktop app with Steam';
 
 /**
  * The lobby's seat bar: a glass pill with a seat for each of the four players. A filled seat is an avatar in the
- * player's colour with their initial, their name and a small role line; an invited seat spins in the next colour until
- * the friend arrives; an empty seat is a dashed gold "+ Invite" (Steam's invite window), or "Desktop app" where playing
+ * player's colour with their initial, their name and a small role line; an invited seat spins in the next colour while
+ * Steam's invite window is open, then waits still with a ✕ (coop/inviteSeat.ts) until the friend arrives; an empty seat is a dashed gold "+ Invite" (Steam's invite window), or "Desktop app" where playing
  * together isn't possible (a browser), so co-op is found without a dead end. Guests see only the filled seats.
  */
 export function LobbySeats({ lobby }: { lobby: LobbyView }) {
@@ -38,10 +38,15 @@ export function LobbySeats({ lobby }: { lobby: LobbyView }) {
       {Array.from({ length: open }, (_, i) => {
         const slot = nextSlots[i] ?? i;
         if (i < invited) {
+          const choosing = lobby.inviting !== 'waiting';
           return (
-            <div key={`w${i}`} data-seat-invited role="listitem" className="ae-seat ae-seat-wait" title="Invited: waiting for them to join">
-              <span className="ae-seat-av ae-seat-spin" style={{ ['--c' as string]: seatColour(slot) } as CSSProperties} aria-hidden="true" />
-              <span className="ae-seat-text">Invited<small>waiting…</small></span>
+            <div key={`w${i}`} data-seat-invited={choosing ? 'choosing' : 'waiting'} role="listitem" className="ae-seat ae-seat-wait"
+              title={choosing ? 'Choosing a friend in Steam' : 'Invited: waiting for them to join'}>
+              <span className={`ae-seat-av ${choosing ? 'ae-seat-spin' : 'ae-seat-still'}`} style={{ ['--c' as string]: seatColour(slot) } as CSSProperties} aria-hidden="true" />
+              <span className="ae-seat-text">{choosing ? 'Choosing…' : 'Invited'}<small>{choosing ? 'in Steam' : 'waiting'}</small></span>
+              {!choosing && lobby.onCancelInvite && (
+                <button type="button" data-seat-cancel className="ae-seat-x" onClick={() => lobby.onCancelInvite?.()} aria-label="Stop waiting" title="Stop waiting">✕</button>
+              )}
             </div>
           );
         }
@@ -74,6 +79,9 @@ button.ae-seat-empty:hover, button.ae-seat-empty:focus-visible { background: rgb
 .ae-seat-off { color: #a99d88; cursor: help; }
 .ae-seat-off .ae-seat-av { border-color: rgba(183,171,151,0.5); }
 @keyframes ae-spin { to { transform: rotate(1turn); } }
+.ae-seat-still { display: block; border-radius: 50%; width: 1.95em; height: 1.95em; border: 0.16em solid var(--c); opacity: 0.75; }
+.ae-seat-x { margin-left: 0.2em; width: 1.6em; height: 1.6em; border-radius: 50%; border: 0; background: rgba(255,255,255,0.08); color: #b7ab97; font: inherit; font-size: 0.8em; cursor: pointer; }
+.ae-seat-x:hover, .ae-seat-x:focus-visible { background: rgba(255,255,255,0.18); color: #fff; outline: none; }
 .ae-seat-spin { display: block; border-radius: 50%; width: 1.95em; height: 1.95em; background: conic-gradient(var(--c) 0 25%, transparent 0), rgba(255,255,255,0.08);
   -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); mask: radial-gradient(circle, transparent 52%, #000 54%); animation: ae-spin 1.4s linear infinite; }
 .ae-seat-wait { color: #e9dfcc; }

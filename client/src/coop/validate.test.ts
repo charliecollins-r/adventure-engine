@@ -92,6 +92,17 @@ describe('validateCmd against a real engine', () => {
     expect(ok(e, { k: 'rhythm', solved: true })).toBe(false);
   });
 
+  it('the shared keypad: a key must be one of the open keypad\'s keys; Clear only while it is open', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(ok(e, { k: 'wkey', i: 0 })).toBe(false);
+    expect(ok(e, { k: 'wclear' })).toBe(false);
+    e.interact('box', 'hand');
+    expect(ok(e, { k: 'wkey', i: 0 })).toBe(true);
+    expect(ok(e, { k: 'wkey', i: 1 })).toBe(true);
+    expect(ok(e, { k: 'wkey', i: 2 })).toBe(false);   // the lock has two keys
+    expect(ok(e, { k: 'wclear' })).toBe(true);
+  });
+
   it('allows an action button only while it is offered', () => {
     const e = new ScenarioEngine(scenario());
     expect(ok(e, { k: 'action', id: 'crawl' })).toBe(false);
