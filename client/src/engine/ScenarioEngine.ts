@@ -276,6 +276,26 @@ export class ScenarioEngine {
   private objectIndex: Map<string, ScenarioObject>;
   private itemIndex: Map<string, Item>;
 
+  /** The engine's dice (random_message, the fallback pools): Math.random until seeded. A co-op game seeds every
+   *  player's engine alike and hands the state over with a resync, so the same click picks the same line everywhere. */
+  private rngState: number | null = null;
+
+  private random(): number {
+    if (this.rngState === null) return Math.random();
+    // mulberry32
+    this.rngState = (this.rngState + 0x6d2b79f5) >>> 0;
+    let t = this.rngState;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  /** Seed the dice (a whole number), or null for Math.random again. */
+  setRandomState(state: number | null): void { this.rngState = state === null ? null : state >>> 0; }
+
+  /** Where the seeded dice are now (null: not seeded), to hand to another engine with setRandomState. */
+  getRandomState(): number | null { return this.rngState; }
+
   /** `begin: false` leaves the game unbegun (no first phase's on_enter): startFromPassword, which skips the opening. */
   constructor(scenario: Scenario, opts: { begin?: boolean } = {}) {
     this.scenario = scenario;
@@ -2156,7 +2176,7 @@ export class ScenarioEngine {
       const pool = own?.length ? own : this.scenario.setting.fallbacks?.combine;
       const named = (id: string) => this.itemIndex.get(id)?.name ?? id;
       const name = (id: string) => ScenarioEngine.inLine(named(id), this.itemIndex.get(id)?.name_in_line);
-      const got = pool?.length ? ScenarioEngine.fallbackText(ScenarioEngine.pick(pool)) : null;
+      const got = pool?.length ? ScenarioEngine.fallbackText(this.pick(pool)) : null;
       const line = got?.text
         ? got.text.replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB)).replace(/\{A\}/g, named(itemA)).replace(/\{B\}/g, named(itemB))
         : "Those items can't be combined.";
@@ -2290,6 +2310,19 @@ export class ScenarioEngine {
   pressWidgetKey(): void {
     const w = this.getActiveWidget();
     if (w?.noise_per_interaction) this._noiseLevel = Math.min(100, this._noiseLevel + w.noise_per_interaction);
+  }
+
+  /** What submitWidget(entry) would answer, without doing it (a co-op player's keypad shows its answer at once while
+   *  the host plays the real submit for everyone). */
+  previewWidgetSubmit(entry: string[]): { solved: boolean; feedback: string | null } {
+    const w = this.getActiveWidget();
+    if (!w || this._gameOver) return { solved: false, feedback: null };
+    const sol = w.config.solution;
+    const expected = typeof sol === 'string' ? sol.split('') : (sol ?? []).map(String);
+    if (entry.length === expected.length && entry.every((v, i) => v === expected[i])) return { solved: true, feedback: null };
+    const n = (this.widgetAttempts[w.id] ?? 0) + 1;
+    const texts = w.config.fail_text ?? [];
+    return { solved: false, feedback: texts.length ? texts[(n - 1) % texts.length] : null };
   }
 
   /**
@@ -2558,7 +2591,7 @@ export class ScenarioEngine {
           // one of `messages`, said exactly as a message is (its voice from `voices` at the same index, its speaker,
           // waiting its turn when a timer brings it)
           if (e.messages && e.messages.length > 0) {
-            const i = Math.floor(Math.random() * e.messages.length);
+            const i = Math.floor(this.random() * e.messages.length);
             const { messages: _m, voices: _v, ...rest } = e;
             const voice = e.voices?.[i];
             this.sayMessage({ ...rest, type: 'message', text: e.messages[i], ...(voice ? { voice } : {}) }, ending, messages);
@@ -3162,8 +3195,8 @@ export class ScenarioEngine {
     }
   }
 
-  private static pick<T>(pool: T[]): T {
-    return pool[Math.floor(Math.random() * pool.length)];
+  private pick<T>(pool: T[]): T {
+    return pool[Math.floor(this.random() * pool.length)];
   }
 
   /** An engine line in the scenario's voice: setting.narration "first_person" turns "You can't..." into "I can't...". */
@@ -3222,7 +3255,7 @@ export class ScenarioEngine {
       if (usable?.length) { pool = usable; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
-    const got = ScenarioEngine.pick(pool);
+    const got = this.pick(pool);
     const text = got.text
       .replace(/\{object\}/g, ScenarioEngine.inLine(objectName, extra.objectInLine)).replace(/\{Object\}/g, objectName)
       .replace(/\{item\}/g, ScenarioEngine.inLine(itemName, extra.itemInLine)).replace(/\{Item\}/g, itemName);
@@ -3236,14 +3269,14 @@ export class ScenarioEngine {
     const lower = name ? (/^(my|your|his|her|its|our|their|the|a|an) /i.test(name) ? name.toLowerCase() : `the ${name.toLowerCase()}`) : 'it';
     switch (verb) {
       case 'move':
-        return ScenarioEngine.pick([
+        return this.pick([
           `You can't go that way.`,
           `That doesn't lead anywhere.`,
           `There's no passage through ${lower}.`,
           `${objectName} isn't an exit.`,
         ]);
       case 'hand':
-        return ScenarioEngine.pick([
+        return this.pick([
           `You can't do anything useful with ${lower} right now.`,
           `${objectName} doesn't budge.`,
           `You reach for ${lower}, but nothing happens.`,
@@ -3251,13 +3284,13 @@ export class ScenarioEngine {
           `You prod ${lower}. Nothing useful comes of it.`,
         ]);
       case 'take':
-        return ScenarioEngine.pick([
+        return this.pick([
           `You can't take ${lower}.`,
           `${objectName} won't come loose.`,
           `You tug at ${lower}, but it's firmly in place.`,
         ]);
       case 'talk':
-        return ScenarioEngine.pick([
+        return this.pick([
           `Talking to ${lower} doesn't accomplish anything.`,
           `${objectName} has nothing to say.`,
           `You mutter at ${lower}. Unsurprisingly, no response.`,
@@ -3265,14 +3298,14 @@ export class ScenarioEngine {
         ]);
       case 'use':
       case 'use_item':
-        return ScenarioEngine.pick([
+        return this.pick([
           `That doesn't seem to work.`,
           `You try it on ${lower}, but nothing happens.`,
           `You try, but nothing happens.`,
           `Nothing useful comes of that.`,
         ]);
       default:
-        return ScenarioEngine.pick([
+        return this.pick([
           `Nothing happens.`,
           `That doesn't do anything.`,
           `Nothing useful comes of that.`,
