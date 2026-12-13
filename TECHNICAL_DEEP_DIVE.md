@@ -33,6 +33,7 @@
 - [Development Guide](#development-guide)
 - [Extending the Engine](#extending-the-engine)
 - [Events and Small Systems](#events-and-small-systems)
+- [Co-op and the Lobby](#co-op-and-the-lobby)
 - [Future Systems](#future-systems)
 
 ---
@@ -1238,6 +1239,32 @@ CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator o
 - **Verb chip**: GameView's verb label is a gold-on-dark chip keyed by the verb, so it pulses (`ae-verb-chip`) on every change.
 - **Music**: `engine/music.ts` `currentMusic(engine)` returns the first `setting.music_variants` entry whose `when` holds (the game's state over the room: The Harvest's alarm cue), else the view's `music`, else `setting.music` while `setting.music_when` holds (all conditions, via `engine.conditionsHold`), else nothing; ScenarioPlayer re-evaluates it on every engine change and fades between tracks. Tests: `music.test.ts`.
 - **Wake pose**: the `standup` sprite-set override is dropped on any room change (`dropWakePose()`), and the stand-up only plays in the wake room, so a jump to another view never shows him lying down.
+
+---
+
+## Co-op and the Lobby
+
+Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). The code is `client/src/coop/`.
+
+- **Host decides, guests follow.** A guest's click becomes a request (`req`) to the host. The host checks it
+  (`validate.ts`: a known kind, ids that exist in the adventure, nothing a guest may not do) and sends everyone a
+  numbered command (`cmd`); every game, the host's included, applies it through ScenarioPlayer's own click handlers,
+  so walking, voices and poses look the same everywhere. Commands are applied in order; a gap waits.
+- **Same dice everywhere.** `ScenarioEngine` draws every random choice from its own seeded generator (mulberry32,
+  `getRandomState`/`setRandomState`), so followers pick the same `random_message` line.
+- **Drift heals itself.** Each side hashes its state (`stateHash.ts`) at rest and the guest compares hashes with the
+  host's (`hash`); a mismatch asks for a snapshot (`needsync` → `sync`: the engine snapshot plus the dice state).
+- **Untrusted peers.** Every message is parsed and checked (`protocol.ts`: sizes, ids, names stripped of control
+  and direction characters); a guest takes commands only from its host; rates are capped; silence drops a player.
+- **Transports.** `LoopbackTransport` (BroadcastChannel, tabs of one browser, with simulated lag) and
+  `SteamTransport` (the desktop app's `window.adventureSteam`: Steam peer-to-peer messages, only between lobby
+  members).
+- **The lobby.** `LobbySession` (`lobby.ts`) runs on the same transport before and during games: seats, the host's
+  pick, the guests' suggestions and the game on (adventure id, content hash, game number). `useLobby.ts` turns that
+  into the Play page's lobby (`components/lobbyView.ts`) and starts a `CoopSession` for each game, after checking
+  the adventure's hash on the guest's own copy.
+- **Testing.** Vitest suites per module; `tools/playthrough/coop.cjs <id> [--lag ms] [--guests N]` plays a route
+  across tabs and compares hashes after every step; `tools/playthrough/lobby.cjs <id>` plays the lobby flow.
 
 ---
 

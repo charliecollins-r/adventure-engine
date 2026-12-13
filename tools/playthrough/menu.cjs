@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The menu and splash, checked in a real browser: splash → menu → each door → back, the Build tabs, the agent prompt
 // (copy and the full view), the guide reader (desktop and phone), the keyboard (focus stays on the page you can see),
-// the title theme, no console errors and no sideways scroll at phone width.
+// the title theme, the lobby (seats, the Workshop tile, ?lobbyDemo's host and guest), no console errors and no sideways
+// scroll at phone width.
 //
 //   node tools/playthrough/menu.cjs [out-dir] [--base url]     (dev server running; exits 1 on any failure)
 //
@@ -90,7 +91,7 @@ async function desktop(browser) {
   }));
   check(seq.typedAt !== null && seq.goAt !== null && seq.goAt >= seq.typedAt && !seq.bad.length,
     `the reveal is in order: title box (${seq.titleAt} ms), the line typed (${seq.typedAt} ms), then the prompt fades in (${seq.goAt} ms, full by ${seq.end} ms)`, seq.bad.slice(0, 3).join('; '));
-  check(seq.titleAt !== null && seq.titleAt <= 1000, 'the title box is up within a second', `${seq.titleAt} ms`);
+  check(seq.titleAt !== null && seq.titleAt <= 1000, 'the title is up within a second', `${seq.titleAt} ms`);
   await shot(page, '01_splash_done');
   const art = await page.$eval('[data-splash-art]', (e) => getComputedStyle(e).backgroundImage);
   check(/\/menu\/splash\.webp/.test(art), 'the splash shows its own 16:9 painting', art.slice(0, 80));
@@ -138,8 +139,18 @@ async function desktop(browser) {
   const cards = await page.$$('[data-adventure-card]');
   check(cards.length >= 3, `the adventure grid shows every adventure (${cards.length})`);
   check((await clippedTitles(page, '[data-adventure-card] h2')).length === 0, 'no card title is cut off', (await clippedTitles(page, '[data-adventure-card] h2')).join(', '));
-  const workshop = await page.$$eval('body *', (els) => els.filter((e) => e.children.length === 0 && /Steam Workshop/.test(e.textContent || '')).length);
-  check(workshop === 0, 'no Steam Workshop "coming soon" on the Play page (round 7)', `${workshop} mentions`);
+  // the Steam Workshop is the row's last tile (the owner's approved lobby mockups, Dec 2026; round 7 had no Workshop
+  // tile): it says it is coming, and its button answers with a notice, never a dead click
+  check(!!(await page.$('[data-adventure-grid] > [data-workshop-card]:last-child')), 'the Steam Workshop tile ends the row of cards');
+  await page.click('[data-workshop-browse]');
+  await page.waitForTimeout(300);
+  const toast = await page.$eval('[data-lobby-toast]', (e) => e.textContent).catch(() => '');
+  check(/coming soon/i.test(toast), 'Browse the Workshop says what is coming (no dead click)', toast);
+  await page.click('[data-lobby-toast] button').catch(() => {});
+  // the seat bar: you, and three empty seats that say co-op needs the desktop app (a browser has no Steam)
+  const seats = await page.$$eval('[data-lobby-seats] [role="listitem"], [data-lobby-seats] button', (els) => els.map((e) => e.getAttribute('data-seat-empty') ?? (e.hasAttribute('data-seat-you') ? 'you' : 'seat')));
+  check(seats.length === 4 && seats[0] === 'you' && seats.slice(1).every((x) => x === 'desktop'), 'the seat bar shows you and three "Desktop app" seats in a browser', seats.join(', '));
+  check(!!(await page.$('[data-community-more] [data-load-file]')), 'Load an adventure file is on the Play page');
   // every card's tag row: the chips that fit, then a visible "+N" for the rest (round 2: the count was clipped away)
   const tagRows = await page.$$eval('[data-card-tags]', (rows) => rows.map((r) => {
     const box = r.getBoundingClientRect(), more = r.querySelector('[data-card-tags-more]');
@@ -301,9 +312,9 @@ async function phone(browser, w) {
   await page.mouse.click(w / 2, 400); await page.waitForTimeout(150);
   await page.mouse.click(w / 2, 400); await page.waitForTimeout(1100);
   check(!(await page.$('[data-splash]')), 'two taps go past the splash');
-  const clipped = await clippedTitles(page, '[data-chip-title]');
-  check(clipped.length === 0, "the Play door's adventure names are whole (The Harvest's badges wrap under it)", clipped.join(', '));
-  const widths = await page.$$eval('[data-chip-title]', (els) => els.map((e) => `${e.textContent}: ${e.clientWidth}px`));
+  const clipped = await clippedTitles(page, '[data-door-name]');
+  check(clipped.length === 0, 'the doors\' names are whole', clipped.join(', '));
+  const widths = await page.$$eval('[data-door-name]', (els) => els.map((e) => `${e.textContent}: ${e.clientWidth}px`));
   check(await overflow(page) <= 0, 'no sideways scroll on the menu', `${await overflow(page)} px`);
   await shot(page, `p${w}_01_menu`);
   await page.click('[data-door="community"]');
@@ -324,6 +335,39 @@ async function phone(browser, w) {
   check(!errors.length, 'no console errors (phone)', errors.slice(0, 3).join(' | '));
   console.log(`        (names: ${widths.join(', ')})`);
   await ctx.close();
+}
+
+/** The lobby with friends (?lobbyDemo, the dev server's sample lobby: no Steam needed). */
+async function lobbyDemo(browser) {
+  console.log('\nThe lobby with friends (?lobbyDemo): host chooses and begins, a guest suggests and waits');
+  for (const [w, h] of [[1440, 900], [390, 844], [844, 390]]) {
+    const { ctx, page, errors } = await newPage(browser, w, h);
+    await page.goto(`${base}/?menu&framed&lobbyDemo=host`);
+    await page.click('[data-door="community"]');
+    await page.waitForSelector('[data-menu-page="community"]');
+    await page.waitForTimeout(700);
+    check(/Leave/.test(await page.$eval('[data-menu-back]', (e) => e.textContent)), `${w}: with a friend in, the way out says Leave`);
+    check(await page.$$eval('[data-lobby-seats] [data-seat]', (els) => els.length) === 2 && !!(await page.$('[data-seat-invited]')) && !!(await page.$('[data-seat-empty="invite"]')),
+      `${w}: the host's seats: two players, one invited, an Invite seat`);
+    check(!!(await page.$('[data-adventure-card][data-selected] [data-card-player-tag]')), `${w}: the chosen card is lifted and carries Sam's suggestion`);
+    await page.click('[data-adventure-card="blackmarsh"] [data-play-community]');
+    await page.waitForTimeout(300);
+    check(await page.$eval('[data-adventure-card="blackmarsh"]', (e) => e.hasAttribute('data-selected')), `${w}: Choose moves the pick`);
+    check(/Blackmarsh/.test(await page.$eval('[data-lobby-dock]', (e) => e.textContent)) && !!(await page.$('[data-lobby-begin]:not(:disabled)')), `${w}: the dock names the pick, with Begin for everyone`);
+    check(await overflow(page) <= 0, `${w}: no sideways scroll in the host's lobby`, `${await overflow(page)} px`);
+    await shot(page, `lobby_${w}_host`);
+    await page.goto(`${base}/?menu&framed&lobbyDemo=guest`);
+    await page.click('[data-door="community"]');
+    await page.waitForSelector('[data-menu-page="community"]');
+    await page.waitForTimeout(700);
+    check(/Charlie's lobby/.test(await page.$eval('[data-lobby-title]', (e) => e.textContent)), `${w}: a guest sees the host's lobby`);
+    check(/Waiting for Charlie/.test(await page.$eval('[data-lobby-dock]', (e) => e.textContent)), `${w}: a guest waits for the host to begin`);
+    check(!!(await page.$('[data-adventure-card][data-selected] [data-card-have]')), `${w}: the host's pick says "You have it"`);
+    check(await overflow(page) <= 0, `${w}: no sideways scroll in a guest's lobby`, `${await overflow(page)} px`);
+    await shot(page, `lobby_${w}_guest`);
+    check(!errors.length, `no console errors (lobby, ${w})`, errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
 }
 
 async function reducedMotion(browser) {
@@ -432,6 +476,7 @@ async function reader(browser) {
     await desktop(browser);
     await footExtras(browser);
     for (const w of [390, 360]) await phone(browser, w);
+    await lobbyDemo(browser);
     await reducedMotion(browser);
     await reader(browser);
     await backFromGame(browser);

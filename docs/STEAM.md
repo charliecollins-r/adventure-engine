@@ -146,8 +146,9 @@ the overlay (`needsToAcceptAgreement`).
 
 ### What it feels like
 
-Sam opens Tilly and picks **Play with friends**. The Steam overlay's invite dialog opens; Sam invites Jo and Alex.
-They click **Join game** in their friends lists (the app starts if it isn't running). Each sees the attic, three
+Sam opens the app and goes to **Play an adventure**: that page is a lobby, with Sam in the first seat. Sam clicks
+**Invite** and the Steam overlay's invite dialog opens; Sam invites Jo and Alex. They click **Join game** in their friends lists (the app starts if it isn't running) and take the next seats; Jo
+suggests Tilly, Sam chooses it and clicks **Begin**. Each sees the attic, three
 cursors in three colours with a name under each, and the hero standing in the middle. Jo right-clicks to Hand and
 clicks the toy chest; the hero walks there and the line plays on all three screens, with Jo's colour on a small tag
 beside it. Alex picks up the magnet from the shared item strip; it rides Alex's cursor only. Sam middle-clicks the
@@ -217,6 +218,23 @@ commands), and every screen runs the same presentation code it runs today.
 | Score, journal, passwords | Shared; a reached password is revealed to everyone. |
 | A death | One death screen for all; the host chooses Undo or Restart from checkpoint. |
 | Saves | The host's save slots. Each guest also keeps an autosave of the shared game (the latest snapshot), so they can carry on alone. |
+
+### The lobby (built, Dec 13 2026)
+
+Every player goes through one lobby: the Play an adventure page. Alone, a card's Play starts the game as it always
+did. Once friends are in the seats, the host chooses the adventure (guests suggest one), and **Begin** starts it for
+everyone. When the host leaves the game, everyone is back in the lobby; a guest who leaves the game can **Rejoin**
+while it is on, and a friend who joins during a game is taken straight into it.
+
+- `client/src/coop/lobby.ts` (`LobbySession`): seats, the host's pick, the guests' suggestions and the game on, over
+  the same transport as the game's session (messages `lhello`, `lstate`, `lrefuse`, `lping`, `lbye`, `lsuggest`; each
+  session ignores the other's). The host decides; a guest hears only its host. Four seats, 10 messages a second at
+  most, 15 s of silence drops a player, 20 s to join.
+- `client/src/coop/useLobby.ts`: the lobby behind the page. Invite makes a friends-only Steam lobby with no adventure
+  yet and opens Steam's invite window; an accepted invite joins the friend's lobby. Before a game loads, the adventure
+  id is checked and its content hash must match the host's, or the guest is told and nothing loads.
+- Browser tabs, for building and testing: `?lobby=host|join&room=<name>[&name=…][&lag=ms]`;
+  `node tools/playthrough/lobby.cjs <id>` plays the whole flow in two (then three) tabs.
 
 ### Lobbies and joining
 

@@ -1,0 +1,264 @@
+/**
+ * The lobby every player goes through (the owner's design, Dec 13 2026): the Play an adventure page is a lobby. Alone,
+ * a card's Play starts the game as before; friends invited into the seats make it a shared lobby, where the host
+ * chooses the adventure, guests suggest, and Begin starts it for everyone. When the host's game ends everyone is back
+ * in the lobby.
+ *
+ * Where the players come from:
+ *  - the desktop app with Steam: Invite makes a friends-only Steam lobby (no adventure yet) and opens Steam's invite
+ *    window; a friend who accepts arrives through bridge.onJoinRequest;
+ *  - browser tabs, for building and testing: ?lobby=host|join&room=<name>[&name=<player>][&lag=<ms>].
+ *
+ * The lobby's messages and the game's share one transport; the lobby session stays up during a game, so a friend can
+ * join late and is taken straight into it. What a host names as the game is checked here before anything loads: the
+ * adventure must be one this player has (its own copy), with the same version hash.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Scenario } from '../engine/types';
+import type { CoopSetup } from '../components/ScenarioPlayer';
+import type { LobbyView } from '../components/lobbyView';
+import { LobbySession, ADVENTURE_ID, type LobbyGame, type LobbyState } from './lobby';
+import { LoopbackTransport, SteamTransport, steamBridge, type Transport } from './transport';
+import { scenarioHash } from './stateHash';
+
+const ROOM = /^[a-z0-9-]{1,40}$/i;
+
+interface Live { session: LobbySession; transport: Transport; name: string; steam: boolean }
+
+/** A game the lobby wants started: the scenario (already checked) and the co-op setup to play it with. */
+export interface LobbyStart { scenario: Scenario; setup: CoopSetup; n: number }
+
+async function loadScenario(id: string): Promise<Scenario | null> {
+  if (!ADVENTURE_ID.test(id)) return null;
+  try {
+    const r = await fetch(`/scenarios/${id}/scenario.json`);
+    if (!r.ok) return null;
+    return (await r.json()) as Scenario;
+  } catch { return null; }
+}
+
+/** The tabs' lobby from the URL (?lobby=host|join&room=…), made once (React runs a first effect twice in development). */
+type Loopback = { transport: Transport; role: 'host' | 'guest'; name: string; hostId?: string } | null;
+let loopbackMade: Loopback | undefined;
+function loopbackLobby(): Loopback {
+  if (loopbackMade === undefined) loopbackMade = makeLoopback();
+  return loopbackMade;
+}
+function makeLoopback(): Loopback {
+  const p = new URLSearchParams(window.location.search);
+  const role = p.get('lobby'), room = p.get('room') ?? 'local';
+  if ((role !== 'host' && role !== 'join') || !ROOM.test(room)) return null;
+  const hostId = `lobby-host-${room}`;
+  const delayMs = Math.max(0, Math.min(2000, Number(p.get('lag') ?? 0) || 0));
+  const transport = new LoopbackTransport(`lobby-${room}`, { ...(role === 'host' ? { selfId: hostId } : {}), delayMs, jitterMs: delayMs / 2 });
+  const name = (p.get('name') ?? (role === 'host' ? 'Host' : 'Guest')).slice(0, 32);
+  return role === 'host' ? { transport, role: 'host', name } : { transport, role: 'guest', name, hostId };
+}
+
+export function useLobby(opts: {
+  /** Start a lobby game (the App sets the scenario and co-op setup). */
+  onStart(start: LobbyStart): void;
+  /** The lobby's game ended or this player left it: back to the lobby page. */
+  onBack(): void;
+  /** Whether a lobby game is on screen now. */
+  inGame: boolean;
+}) {
+  const [live, setLive] = useState<Live | null>(null);
+  const [st, setSt] = useState<LobbyState | null>(null);
+  const [invited, setInvited] = useState(0);
+  const [status, setStatus] = useState<LobbyView['status']>(null);
+  const [steamName, setSteamName] = useState<string | null>(null);
+  const [canSteam, setCanSteam] = useState(false);
+  /** Bumped to open the Play page (an invite landed, a game ended). */
+  const [openPlay, setOpenPlay] = useState(0);
+  const started = useRef(0);          // the last game number started here
+  const left = useRef(0);             // a game this guest walked out of (Rejoin offers it again)
+  const optsRef = useRef(opts);
+  optsRef.current = opts;
+  const liveRef = useRef<Live | null>(null);
+  liveRef.current = live;
+
+  const say = useCallback((text: string, tone: 'info' | 'error' = 'info') => setStatus({ text, tone }), []);
+
+  const attach = useCallback((transport: Transport, role: 'host' | 'guest', name: string, steam: boolean, hostId?: string) => {
+    liveRef.current?.session.close();
+    started.current = 0; left.current = 0;
+    const session = new LobbySession(transport, { role, name, hostId }, {
+      state: (s) => setSt(s),
+      ended: (reason) => {
+        setLive((l) => (l?.session === session ? null : l));
+        setSt(null); setInvited(0);
+        if (steam) void steamBridge()?.leaveLobby();
+        say(reason, 'error');
+        optsRef.current.onBack();
+      },
+    });
+    const l = { session, transport, name, steam };
+    setLive(l);
+    setSt(session.state);
+    setStatus(null);
+    setOpenPlay((n) => n + 1);
+    return l;
+  }, [say]);
+
+  // the tabs' lobby, and Steam's name and availability
+  useEffect(() => {
+    const lb = loopbackLobby();
+    if (lb) attach(lb.transport, lb.role, lb.name, false, lb.hostId);
+    const bridge = steamBridge();
+    if (bridge) void bridge.available().then((me) => { setCanSteam(!!me.ok); if (me.ok && me.name) setSteamName(me.name); });
+  }, [attach]);
+
+  // closing the window or tab says goodbye at once (otherwise the others notice after 15 s of silence)
+  useEffect(() => {
+    const bye = () => liveRef.current?.session.close();
+    window.addEventListener('pagehide', bye);
+    return () => window.removeEventListener('pagehide', bye);
+  }, []);
+
+  // a friend's invitation accepted in Steam: join their lobby
+  useEffect(() => {
+    const bridge = steamBridge();
+    if (!bridge) return;
+    return bridge.onJoinRequest((lobbyId) => {
+      void (async () => {
+        const [me, joined] = await Promise.all([bridge.available(), bridge.joinLobby(lobbyId)]);
+        if (!me.ok || !me.id || !joined.ok || !joined.host) { say(`Couldn't join your friend's lobby${joined.reason ? `: ${joined.reason}` : '.'}`, 'error'); return; }
+        attach(new SteamTransport(bridge, me.id), 'guest', me.name ?? 'Player', true, joined.host);
+      })();
+    });
+  }, [attach, say]);
+
+  // a game named by the host: check it and start it (late joiners included); the game gone: back to the lobby
+  const game: LobbyGame | null = st?.game ?? null;
+  useEffect(() => {
+    const l = liveRef.current;
+    if (!l || !st?.joined) return;
+    if (!game) {
+      const was = started.current;
+      started.current = 0; left.current = 0;
+      if (was && optsRef.current.inGame) optsRef.current.onBack();
+      return;
+    }
+    if (game.n === started.current || game.n === left.current) return;
+    started.current = game.n;
+    void (async () => {
+      const s = await loadScenario(game.scenario);
+      if (!s) { say("You don't have the adventure your friend chose.", 'error'); return; }
+      if (scenarioHash(s) !== game.hash) { say('You have a different version of the adventure your friend chose.', 'error'); return; }
+      if (liveRef.current !== l || started.current !== game.n) return;   // the lobby moved on while it loaded
+      setStatus(null);
+      const role = l.session.role;
+      optsRef.current.onStart({ scenario: s, n: game.n, setup: {
+        transport: l.transport, role, name: l.name, hostId: role === 'guest' ? l.session.host ?? undefined : undefined,
+        // a lobby game's session ending only ever means "back to the lobby"; the lobby itself stays
+        onEnd: (reason) => { if (reason !== 'closed' && reason !== 'exit' && role === 'guest') optsRef.current.onBack(); },
+      } });
+    })();
+  }, [game, st?.joined, say]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // once a friend has arrived, the "invited" seat has done its job
+  const seated = st?.players.length ?? 1;
+  const seatedAtInvite = useRef(1);
+  useEffect(() => { if (seated > seatedAtInvite.current) setInvited(0); }, [seated]);
+
+  const invite = useCallback(async () => {
+    const l = liveRef.current;
+    if (l && l.session.role === 'guest') return;
+    if (l && !l.steam) { say('Open another tab with ?lobby=join&room=… to join this lobby.'); return; }
+    const bridge = steamBridge();
+    if (!bridge) { say('Playing together needs the desktop app with Steam.'); return; }
+    const me = await bridge.available();
+    if (!me.ok || !me.id) { say(`Steam isn't available${me.reason ? `: ${me.reason}` : '.'}`, 'error'); return; }
+    let cur = l;
+    if (!cur) {
+      const made = await bridge.hostLobby();
+      if (!made.ok) { say(`Couldn't open a lobby${made.reason ? `: ${made.reason}` : '.'}`, 'error'); return; }
+      cur = attach(new SteamTransport(bridge, me.id), 'host', me.name ?? 'Host', true);
+    }
+    seatedAtInvite.current = cur.session.state.players.length;
+    setInvited(1);
+    void bridge.invite();
+  }, [attach, say]);
+
+  const begin = useCallback(async () => {
+    const l = liveRef.current;
+    const pick = l?.session.state.pick;
+    if (!l || l.session.role !== 'host' || !pick) return;
+    const s = await loadScenario(pick);
+    if (!s) { say("That adventure couldn't be loaded.", 'error'); return; }
+    const hash = scenarioHash(s);
+    l.session.startGame(pick, hash);
+    if (l.steam) void steamBridge()?.setLobbyAdventure({ scenario: pick, hash });
+  }, [say]);
+
+  const leave = useCallback(() => {
+    const l = liveRef.current;
+    if (!l) return;
+    l.session.close();
+    if (l.steam) void steamBridge()?.leaveLobby();
+    else { l.transport.close(); loopbackMade = null; }
+    setLive(null); setSt(null); setInvited(0); setStatus(null);
+  }, []);
+
+  /** The player leaves the lobby's game (☰ or the end card). The host ends it for everyone. */
+  const leaveGame = useCallback(() => {
+    const l = liveRef.current;
+    if (!l) return;
+    if (l.session.role === 'host') {
+      l.session.endGame();
+      if (l.steam) void steamBridge()?.setLobbyAdventure(null);
+    } else left.current = started.current;
+    started.current = 0;
+    setOpenPlay((n) => n + 1);
+  }, []);
+
+  const rejoin = useCallback(() => {
+    left.current = 0;
+    started.current = 0;
+    setSt((s) => (s ? { ...s } : s));   // re-run the game effect
+  }, []);
+
+  const view: LobbyView = useMemo(() => {
+    const me = live?.name ?? steamName ?? 'You';
+    if (!live || !st) {
+      return {
+        role: 'solo', seats: [{ slot: 0, name: me, you: true, host: true }], invited: 0, canInvite: canSteam,
+        pick: null, suggestions: [], gameOn: false, status,
+        onInvite: () => { void invite(); }, onChoose: () => {}, onSuggest: () => {}, onBegin: () => {}, onLeave: () => {}, onRejoin: () => {},
+      };
+    }
+    const host = st.players.find((p) => p.slot === 0);
+    const guest = live.session.role === 'guest';
+    return {
+      role: guest ? 'guest' : 'host',
+      seats: st.players.map((p) => ({ slot: p.slot, name: p.name, you: p.slot === st.slot, host: p.slot === 0 })),
+      invited: guest ? 0 : invited,
+      canInvite: !guest,
+      hostName: host?.name,
+      pick: st.game ? st.game.scenario : st.pick,
+      suggestions: st.suggestions,
+      mySuggestion: guest ? st.suggestions.find((x) => x.slot === st.slot)?.scenario ?? null : undefined,
+      gameOn: !!st.game && !opts.inGame,
+      status,
+      onInvite: () => { void invite(); },
+      onChoose: (id) => { if (!guest) live.session.choose(st.pick === id ? null : id); },
+      onSuggest: (id) => {
+        if (!guest) return;
+        const mine = st.suggestions.find((x) => x.slot === st.slot)?.scenario;
+        live.session.suggest(mine === id ? null : id);
+      },
+      onBegin: () => { void begin(); },
+      onLeave: leave,
+      onRejoin: rejoin,
+    };
+  }, [live, st, invited, canSteam, steamName, status, invite, begin, leave, rejoin, opts.inGame]);
+
+  // tabs mode only (?lobby=…): the lobby for tools/playthrough/lobby.cjs to read and drive
+  useEffect(() => {
+    if (!loopbackMade) return;
+    (window as unknown as { __lobby?: unknown }).__lobby = { view, state: st, inGame: opts.inGame };
+  }, [view, st, opts.inGame]);
+
+  return { view, openPlay, inLobby: !!live, leaveGame, isHost: live?.session.role === 'host', players: st?.players.length ?? 1 };
+}
