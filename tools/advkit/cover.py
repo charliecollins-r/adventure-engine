@@ -50,21 +50,33 @@ def hero(img, sheet, cols, rows, height, feet, row=0, col=0, nearest=False, shad
     return img
 
 
-def collage(panels, out, size=(1920, 1080), slant=110, bg=(10, 9, 7), quality=92):
-    """panels: [(RGB image already `size[1]` tall, the x in it that sits at the panel's centre)]. Cuts each onto
-    `size` on a slant, divides them with a dark-gold line, saves `out` (None: just returns the picture). One panel is
-    a plain crop centred on its x."""
-    W, H = size
-    canvas = Image.new('RGB', size, bg)
+def collage(panels, out, size=None, slant=None, bg=(10, 9, 7), quality=92, layout="row", nearest=False):
+    """Cut rooms onto one cover on a slant, divide them with a dark-gold line and save `out` (None: just return it).
+
+    layout "row" (the landscape cover, size 1920x1080): panels are [(RGB image `size[1]` tall, the x in it that sits
+    at the panel's centre)], side by side, cut on slanted vertical lines. One panel is a plain crop centred on its x.
+
+    layout "stack" (the portrait cover the Play page's upright cards show, size 1080x1728 by default): panels are
+    stacked top to bottom, cut on slanted horizontal lines, each a room scaled to the cover's width times its zoom.
+    A panel is (room, cx) or (room, cx, cy) or (room, cx, cy, zoom), in the room's own pixels: (cx, cy) sits at the
+    band's centre (cy defaults to the room's middle, zoom to 1: the whole width of the room; a room too short for its
+    band at that zoom is zoomed in until it fills it). nearest: pixel art
+    (scale nearest-neighbour; pick a width and zoom that keep its grid whole, e.g. 1440 for a 480-wide game drawn
+    1920 wide)."""
+    if layout == "stack":
+        return _stack(panels, out, size or (1080, 1728), 70 if slant is None else slant, bg, quality, nearest)
+    W, H = size or (1920, 1080)
+    slant = 110 if slant is None else slant
+    canvas = Image.new('RGB', (W, H), bg)
     n = len(panels)
     edges = [round(W * i / n) for i in range(n + 1)]
-    for i, (room, cx) in enumerate(panels):
+    for i, (room, cx) in enumerate(p[:2] for p in panels):
         mid = (edges[i] + edges[i + 1]) / 2
-        shifted = Image.new('RGB', size, bg)
+        shifted = Image.new('RGB', (W, H), bg)
         shifted.paste(room, (-int(round(cx - mid)), 0))
         lx0 = edges[i] + (slant / 2 if i else -slant); lx1 = edges[i] - (slant / 2 if i else slant)
         rx0 = edges[i + 1] + (slant / 2 if i < n - 1 else slant); rx1 = edges[i + 1] - (slant / 2 if i < n - 1 else -slant)
-        mask = Image.new('L', size, 0)
+        mask = Image.new('L', (W, H), 0)
         ImageDraw.Draw(mask).polygon([(lx0, 0), (rx0, 0), (rx1, H), (lx1, H)], fill=255)
         canvas.paste(shifted, (0, 0), mask)
     d = ImageDraw.Draw(canvas)
@@ -75,6 +87,59 @@ def collage(panels, out, size=(1920, 1080), slant=110, bg=(10, 9, 7), quality=92
     if out:
         canvas.save(out, quality=quality)
     return canvas
+
+
+def _stack(panels, out, size, slant, bg, quality, nearest):
+    W, H = size
+    canvas = Image.new('RGB', (W, H), bg)
+    n = len(panels)
+    edges = [round(H * i / n) for i in range(n + 1)]
+    # a divider runs from (0, y + slant/2) down-left to up-right (W, y - slant/2), as the row layout's lean
+    for i, p in enumerate(panels):
+        room, cx = p[0], p[1]
+        cy = p[2] if len(p) > 2 and p[2] is not None else room.height / 2
+        zoom = p[3] if len(p) > 3 and p[3] is not None else 1.0
+        mid = (edges[i] + edges[i + 1]) / 2
+        reach = min(H, edges[i + 1] + slant / 2) - max(0, edges[i] - slant / 2)   # the band's height, slant included
+        k = W * zoom / room.width
+        if room.height * k < reach - 0.5:                              # a short room would leave the band's corners bare
+            if nearest:
+                raise ValueError(f"panel {i}: the room is {room.height * k:.0f} px tall at this zoom, the band {reach:.0f}; "
+                                 "make the cover shorter (size) or zoom in by a whole step of its pixel grid")
+            k = reach / room.height
+        rw, rh = round(room.width * k), round(room.height * k)
+        scaled = room if (rw, rh) == room.size else room.resize((rw, rh), Image.NEAREST if nearest else Image.LANCZOS)
+        x = round(W / 2 - cx * k)
+        x = min(0, max(W - rw, x))                                     # never show past the room's sides
+        y = round(mid - cy * k)
+        top = max(0, edges[i] - slant / 2)                             # the band's reach on the cover, slant included
+        y = min(round(top), max(round(top + reach) - rh, y))           # nor past its top or bottom
+        shifted = Image.new('RGB', (W, H), bg)
+        shifted.paste(scaled, (x, y))
+        t0 = edges[i] + (slant / 2 if i else -slant); t1 = edges[i] - (slant / 2 if i else slant)
+        b0 = edges[i + 1] + (slant / 2 if i < n - 1 else slant); b1 = edges[i + 1] - (slant / 2 if i < n - 1 else -slant)
+        mask = Image.new('L', (W, H), 0)
+        ImageDraw.Draw(mask).polygon([(0, t0), (W, t1), (W, b1), (0, b0)], fill=255)
+        canvas.paste(shifted, (0, 0), mask)
+    d = ImageDraw.Draw(canvas)
+    for y in edges[1:-1]:
+        left, right = (0, y + slant / 2), (W, y - slant / 2)
+        d.line([left, right], fill=bg, width=14)
+        d.line([left, right], fill=GOLD, width=4)
+    if out:
+        canvas.save(out, quality=quality)
+    return canvas
+
+
+def _panel(img, p):
+    """The collage tuple for spec panel p: (room, centre) or, stacked, (room, centre, middle, zoom)."""
+    return (img, p["centre"], p.get("middle"), p.get("zoom"))
+
+
+def _collage_args(spec, pixel=False):
+    layout = spec.get("layout", "row")
+    return dict(layout=layout, size=tuple(spec["size"]) if spec.get("size") else None, slant=spec.get("slant"),
+                nearest=pixel and layout == "stack")
 
 
 # ── The room as the game draws it ─────────────────────────────────────────────────────────────────────────────────
@@ -423,11 +488,12 @@ def build_cover(spec, root=".", out=None):
     scen = os.path.join(root, spec.get("scenario", "scenario.json"))
     with open(scen, encoding="utf-8") as f:
         scenario = json.load(f)
-    panels = [(room_as_played(scenario, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p["centre"])
+    panels = [_panel(room_as_played(scenario, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p)
               for p in spec["panels"]]
     out = out or os.path.join(root, spec["still"])
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    return collage(panels, out, slant=spec.get("slant", 110), quality=spec.get("quality", 90))
+    pixel = bool((scenario.get("setting") or {}).get("pixel_art"))
+    return collage(panels, out, quality=spec.get("quality", 90), **_collage_args(spec, pixel))
 
 
 def loop_frames(frames, fps, fade):
@@ -448,8 +514,8 @@ def loop_frames(frames, fps, fade):
 
 def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=960, pixel=False, crf=(23, 33)):
     """The hover loop: frame_dirs[i] holds panel i's filmed frames (sorted PNG/JPEG, 1920x1080, from
-    tools/cover-video.mjs). Each frame is cut on the same slant as the still, looped seamlessly (loop_frames), scaled
-    to `width` and written as out_base.mp4 (H.264, muted, faststart) and out_base.webm (VP9). Needs ffmpeg."""
+    tools/cover-video.mjs). Each frame is cut on the same slant and layout as the still, looped seamlessly (loop_frames), scaled
+    to `width` (the still's shape) and written as out_base.mp4 (H.264, muted, faststart) and out_base.webm (VP9). Needs ffmpeg."""
     import glob
     import subprocess
     import tempfile
@@ -458,11 +524,12 @@ def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=960, pixel=
     with tempfile.TemporaryDirectory() as tmp:
         cut = []
         for i in range(count):
-            panels = [(Image.open(r[i]).convert("RGB"), p["centre"]) for r, p in zip(runs, spec["panels"])]
+            panels = [_panel(Image.open(r[i]).convert("RGB"), p) for r, p in zip(runs, spec["panels"])]
             path = os.path.join(tmp, f"c{i:05d}.png")
-            collage(panels, None, slant=spec.get("slant", 110)).save(path)
+            img = collage(panels, None, **_collage_args(spec, pixel))
+            img.save(path)
             cut.append(path)
-        h = round(width * 9 / 16 / 2) * 2
+        h = round(width * img.height / img.width / 2) * 2
         looped = os.path.join(tmp, "l%05d.png")
         for i, img in enumerate(loop_frames(cut, fps, fade)):
             img.resize((width, h), Image.BOX if pixel else Image.LANCZOS).save(looped % i)

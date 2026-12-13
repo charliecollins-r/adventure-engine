@@ -561,20 +561,23 @@ A game drawn as real low-resolution pixel art (Blackmarsh: a 1990 VGA look) has 
 
 ## Cover Pictures
 
-Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. Draw every room **as the player first sees it**, with its sprites on: a cover of bare paintings leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (a reviewer caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
+Every adventure's card shows one upright picture (`metadata.cover`; without it, the first room's painting): the Play page's cards are about 5:8 on a desktop and narrower on a phone (about 4:9), and the picture fills the card with `background-size: cover`, so a 16:9 picture shows only its middle. A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. Draw every room **as the player first sees it**, with its sprites on: a cover of bare paintings leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (a reviewer caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
 
 ```python
 from advkit.cover import cover_main
 SPEC = {"still": "covers/cover_collage.webp", "video": "covers/cover_live",
+        "layout": "stack",          # the rooms stacked top to bottom for the upright card (1080x1728)
+        "slant": 90,
         "panels": [{"view": "intro_spacewalk", "centre": 1192, "hero": False},
                    {"view": "act1_stasis_hold", "centre": 960, "hero": False},
-                   {"view": "act1_specimen_archive", "centre": 945,
+                   {"view": "act1_specimen_archive", "centre": 960,
                     "hero": {"at": [434, 576], "facing": "right", "scale": 0.9}}]}
 cover_main(SPEC)        # scripts/build_cover.py: writes the still; --spec prints the panels for tools/cover-video.mjs
 ```
 
 - `room_as_played(scenario, view, state=None, hero=None)` draws a view the way the game does: the painting filling the 960x540 picture (`object-fit: cover`), every sprite object visible in that state at its anchor (bottom centre), scale, frame (`frame_when` too) and layer order (walking views sort by feet; `floor` under, `front` over), its shadow, the sprite and room filters, and the room's ambient lighting. `hero=True` puts the hero on the view's start spot; a dict moves him (`at`, `facing`, `scale` for a spot a little behind the floor). `state` picks the moment: `{"dev_skip": n}`, `{"effects": [...]}`, or `flags`/`states`/`visible` overrides; the view's `on_enter` runs too. Pixel-art games are drawn nearest-neighbour on their pixel grid. The result is 1920x1080 (zoom 2).
-- `collage()` cuts each panel on a slant around the x you give (`centre`, in the 1920-wide room) and divides them with a thin gold line; one panel is a plain crop.
+- `collage()` cuts the panels on a slant and divides them with a thin gold line. `layout: "stack"` (use it for a card) stacks them top to bottom, each room scaled to the cover's width so nearly all of it shows; a panel's `centre` and `middle` (x and y in the 1920x1080 room) sit at its band's centre and `zoom` pushes in (a room too short for its band is zoomed until it fills it). The card's title and buttons sit over the bottom fifth, so put the room that matters most in the top or middle band. A pixel-art game picks a `size` whose width keeps its grid whole and whose height lets each room fill its band at zoom 1: Blackmarsh is `[1440, 2100]` (3x its 480-pixel grid); the tool refuses to blur one. The old `layout: "row"` (side by side, 1920x1080) is for landscape pictures such as README.md's first one; one panel is a plain crop.
+- `tools/cover-video.mjs` films the same panels live and cuts them in the same layout for the card's hover loop (`--width 640` for a stacked cover).
 - `hero()` and `fit_height()` remain for a figure that isn't the hero or a painting that isn't a view.
 - Look at the result: nothing pickup-like missing, nothing floating, the hero's feet on open floor.
 

@@ -154,6 +154,34 @@ class Loop(unittest.TestCase):
         self.assertEqual(tuple(np.asarray(img)[540, 960]), (255, 0, 0))
         self.assertEqual(tuple(np.asarray(img)[540, 10]), (0, 0, 0))
 
+    def test_collage_stack_for_upright_cards(self):
+        # three rooms stacked top to bottom, each scaled to the cover's width; a short room is zoomed to fill its band
+        rooms = []
+        for c in [(255, 0, 0), (0, 255, 0), (0, 0, 255)]:
+            r = Image.new("RGB", (1920, 1080), c)
+            r.paste((255, 255, 255), (950, 530, 970, 550))               # a white dot at the room's centre
+            rooms.append(r)
+        img = cover.collage([(rooms[0], 960), (rooms[1], 960, 540), (rooms[2], 960, None, 1.5)], None, layout="stack")
+        self.assertEqual(img.size, (1080, 1728))
+        a = np.asarray(img)
+        self.assertEqual(tuple(a[100, 540]), (255, 0, 0))
+        self.assertEqual(tuple(a[870, 100]), (0, 255, 0))
+        self.assertEqual(tuple(a[1600, 540]), (0, 0, 255))
+        self.assertEqual(tuple(a[864, 540]), (255, 255, 255))           # the middle room's centre at its band's centre
+        for y in (5, 1720):                                             # no bare corners anywhere
+            for x in (2, 1077):
+                self.assertNotEqual(tuple(a[y, x]), (10, 9, 7))
+        # a divider leans like the row layout's: lower on the left than on the right
+        gold = lambda x: [y for y in range(500, 700) if tuple(a[y, x]) == cover.GOLD]
+        self.assertGreater(min(gold(5)), min(gold(1070)))
+
+    def test_collage_stack_pixel_art_refuses_to_blur(self):
+        room = Image.new("RGB", (1920, 1080), (9, 9, 9))
+        with self.assertRaises(ValueError):                             # 1440 wide: the room 810 tall, its band taller
+            cover.collage([(room, 960)] * 3, None, layout="stack", size=(1440, 2304), nearest=True)
+        img = cover.collage([(room, 960)] * 3, None, layout="stack", size=(1440, 2100), nearest=True)
+        self.assertEqual(img.size, (1440, 2100))
+
 
 if __name__ == "__main__":
     unittest.main()
