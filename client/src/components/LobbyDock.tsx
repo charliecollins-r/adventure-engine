@@ -4,7 +4,7 @@ import type { LobbyView } from './lobbyView';
 /**
  * The glass dock under the cards once friends are in the lobby. The host: what is chosen and for how many, and one gold
  * "Begin for everyone". A guest: waiting for the host, and how many seats are taken; while a game is on (a guest who
- * left it), a gold "Rejoin the game".
+ * left it), a gold "Rejoin the game"; while the host's pick loads on this computer, that it is opening.
  */
 export function LobbyDock({ lobby, pickTitle }: { lobby: LobbyView; pickTitle?: string }) {
   const n = lobby.seats.length;
@@ -12,7 +12,11 @@ export function LobbyDock({ lobby, pickTitle }: { lobby: LobbyView; pickTitle?: 
   if (lobby.role === 'guest') {
     return (
       <div data-lobby-dock="guest" className="ae-glass ae-dock">
-        {lobby.gameOn ? (<>
+        {lobby.starting ? (<>
+          <span data-lobby-starting><b>{pickTitle ?? 'The game'}</b> <span className="ae-dim">· opening it on this computer…</span></span>
+          <span className="ae-dock-gap" />
+          <span className="ae-dock-count">{n} of {MAX_PLAYERS} seats</span>
+        </>) : lobby.gameOn ? (<>
           <span><b>{pickTitle ?? 'The game'}</b> <span className="ae-dim">· {host} is playing</span></span>
           <span className="ae-dock-gap" />
           <button type="button" data-lobby-rejoin className="ae-cta" onClick={() => lobby.onRejoin()}>Rejoin the game →</button>

@@ -95,6 +95,8 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
         const [h, g] = [await lob(host), await lob(guest)];
         return h && g && !h.inGame && !g.inGame && !h.game && !g.game && g.seats.length === 2;
       });
+      // both on the lobby page (the cards and seats), not the main menu's doors
+      for (const p of [host, guest]) await until('the lobby page', () => p.evaluate(() => !!document.querySelector('[data-menu-page="community"]')), 5000);
     });
     await step('begin again; the guest leaves the game and rejoins it', async () => {
       await guest.evaluate(() => { delete window.__coop; });

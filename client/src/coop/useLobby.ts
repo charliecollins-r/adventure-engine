@@ -67,6 +67,7 @@ export function useLobby(opts: {
   const [st, setSt] = useState<LobbyState | null>(null);
   const [invited, setInvited] = useState(0);
   const [status, setStatus] = useState<LobbyView['status']>(null);
+  const [starting, setStarting] = useState(false);
   const [steamName, setSteamName] = useState<string | null>(null);
   const [canSteam, setCanSteam] = useState(false);
   /** Bumped to open the Play page (an invite landed, a game ended). */
@@ -140,16 +141,19 @@ export function useLobby(opts: {
     if (!game) {
       const was = started.current;
       started.current = 0; left.current = 0;
-      if (was && optsRef.current.inGame) optsRef.current.onBack();
+      if (was && optsRef.current.inGame) { setOpenPlay((n) => n + 1); optsRef.current.onBack(); }   // back on the lobby page, not the menu
+      setStarting(false);
       return;
     }
     if (game.n === started.current || game.n === left.current) return;
     started.current = game.n;
+    setStarting(true);   // the adventure is loading: the dock says so instead of offering Rejoin
     void (async () => {
       const s = await loadScenario(game.scenario);
+      if (liveRef.current !== l || started.current !== game.n) return;   // the lobby moved on while it loaded
+      setStarting(false);
       if (!s) { say("You don't have the adventure your friend chose.", 'error'); return; }
       if (scenarioHash(s) !== game.hash) { say('You have a different version of the adventure your friend chose.', 'error'); return; }
-      if (liveRef.current !== l || started.current !== game.n) return;   // the lobby moved on while it loaded
       setStatus(null);
       const role = l.session.role;
       optsRef.current.onStart({ scenario: s, n: game.n, setup: {
@@ -157,7 +161,7 @@ export function useLobby(opts: {
         // the host waits for everyone in the lobby before the game, and its opening, starts (lobby ids are transport ids)
         expect: role === 'host' ? (l.session.state.players ?? []).filter((p) => p.id !== l.transport.selfId).map((p) => ({ id: p.id, name: p.name })) : undefined,
         // a lobby game's session ending only ever means "back to the lobby"; the lobby itself stays
-        onEnd: (reason) => { if (reason !== 'closed' && reason !== 'exit' && role === 'guest') optsRef.current.onBack(); },
+        onEnd: (reason) => { if (reason !== 'closed' && reason !== 'exit' && role === 'guest') { setOpenPlay((n) => n + 1); optsRef.current.onBack(); } },
       } });
     })();
   }, [game, st?.joined, say]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -203,7 +207,7 @@ export function useLobby(opts: {
     l.session.close();
     if (l.steam) void steamBridge()?.leaveLobby();
     else { l.transport.close(); loopbackMade = null; }
-    setLive(null); setSt(null); setInvited(0); setStatus(null);
+    setLive(null); setSt(null); setInvited(0); setStatus(null); setStarting(false);
   }, []);
 
   /** The player leaves the lobby's game (☰ or the end card). The host ends it for everyone. */
@@ -244,7 +248,8 @@ export function useLobby(opts: {
       pick: st.game ? st.game.scenario : st.pick,
       suggestions: st.suggestions,
       mySuggestion: guest ? st.suggestions.find((x) => x.slot === st.slot)?.scenario ?? null : undefined,
-      gameOn: !!st.game && !opts.inGame,
+      gameOn: !!st.game && !opts.inGame && !starting,
+      starting: !!st.game && !opts.inGame && starting,
       status,
       onInvite: () => { void invite(); },
       onChoose: (id) => { if (!guest) live.session.choose(st.pick === id ? null : id); },
@@ -257,7 +262,7 @@ export function useLobby(opts: {
       onLeave: leave,
       onRejoin: rejoin,
     };
-  }, [live, st, invited, canSteam, steamName, status, invite, begin, leave, rejoin, opts.inGame]);
+  }, [live, st, invited, canSteam, steamName, status, starting, invite, begin, leave, rejoin, opts.inGame]);
 
   // tabs mode only (?lobby=…): the lobby for tools/playthrough/lobby.cjs to read and drive
   useEffect(() => {

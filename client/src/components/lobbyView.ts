@@ -24,6 +24,8 @@ export interface LobbyView {
   mySuggestion?: string | null;
   /** a game is being played right now (a guest who left it: Rejoin) */
   gameOn: boolean;
+  /** a guest's computer is loading the adventure the host began (a moment; the game opens on its own) */
+  starting?: boolean;
   /** a line shown as a toast over the lobby (e.g. "Sam doesn't have this adventure") */
   status?: { text: string; tone: 'info' | 'error' } | null;
   onInvite(): void;
