@@ -72,6 +72,27 @@ describe('lobby', () => {
     host2.close();
   });
 
+  it('shares the host pick and the guests\' suggestions', () => {
+    const b = bus();
+    let g: LobbyState | null = null;
+    const host = new LobbySession(b.make('h'), { role: 'host', name: 'H' });
+    const guest = new LobbySession(b.make('g'), { role: 'guest', name: 'G', hostId: 'h' }, { state: (s) => { g = s; } });
+    guest.suggest('the-harvest');
+    expect(host.state.suggestions).toEqual([{ slot: 1, scenario: 'the-harvest' }]);
+    expect(g!.suggestions).toEqual([{ slot: 1, scenario: 'the-harvest' }]);
+    host.choose('tilly-and-the-attic-door');
+    expect(g!.pick).toBe('tilly-and-the-attic-door');
+    guest.suggest(null);
+    expect(host.state.suggestions).toEqual([]);
+    guest.suggest('../x');   // refused before it leaves
+    b.inject('g', 'h', JSON.stringify({ t: 'lsuggest', scenario: '../x' }));
+    expect(host.state.suggestions).toEqual([]);
+    guest.suggest('blackmarsh');
+    guest.close();           // a guest who leaves takes their suggestion along
+    expect(host.state.suggestions).toEqual([]);
+    host.close();
+  });
+
   it('parses only well-formed lobby messages', () => {
     expect(parseLobby('{"t":"lping"}')).toEqual({ t: 'lping' });
     expect(parseLobby('{"t":"cmd"}')).toBeNull();

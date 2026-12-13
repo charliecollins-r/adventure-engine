@@ -25,11 +25,18 @@ const HASH = /^[a-z0-9]{1,32}$/i;
 
 /** The game the lobby is playing: an adventure and its version; `n` counts games, so a new start is never mistaken for the last. */
 export interface LobbyGame { scenario: string; hash: string; n: number }
-export interface LobbyState { joined: boolean; slot: number; players: Player[]; game: LobbyGame | null }
+/** A guest's suggestion: which adventure the player in that slot would like. */
+export interface LobbySuggestion { slot: number; scenario: string }
+export interface LobbyState {
+  joined: boolean; slot: number; players: Player[]; game: LobbyGame | null;
+  /** The host's chosen adventure (before Begin), and the guests' suggestions. */
+  pick: string | null; suggestions: LobbySuggestion[];
+}
 
 type LMsg =
   | { t: 'lhello'; v: number; name: string }
-  | { t: 'lstate'; v: number; you: number; players: Player[]; game: LobbyGame | null }
+  | { t: 'lstate'; v: number; you: number; players: Player[]; game: LobbyGame | null; pick: string | null; suggestions: LobbySuggestion[] }
+  | { t: 'lsuggest'; scenario: string | null }
   | { t: 'lrefuse'; reason: string }
   | { t: 'lping' }
   | { t: 'lbye' };
@@ -61,8 +68,19 @@ export function parseLobby(raw: string): LMsg | null {
         if (!isObj(g) || typeof g.scenario !== 'string' || !ADVENTURE_ID.test(g.scenario) || typeof g.hash !== 'string' || !HASH.test(g.hash) || !int(g.n, 1, 2 ** 31)) return null;
         game = { scenario: g.scenario, hash: g.hash, n: g.n };
       }
-      return { t: 'lstate', v: m.v, you: m.you, players, game };
+      const pick = m.pick === null || m.pick === undefined ? null : typeof m.pick === 'string' && ADVENTURE_ID.test(m.pick) ? m.pick : undefined;
+      if (pick === undefined) return null;
+      const suggestions: LobbySuggestion[] = [];
+      if (m.suggestions !== undefined) {
+        if (!Array.isArray(m.suggestions) || m.suggestions.length > MAX_PLAYERS) return null;
+        for (const x of m.suggestions) {
+          if (!isObj(x) || !int(x.slot, 0, MAX_PLAYERS - 1) || typeof x.scenario !== 'string' || !ADVENTURE_ID.test(x.scenario)) return null;
+          suggestions.push({ slot: x.slot, scenario: x.scenario });
+        }
+      }
+      return { t: 'lstate', v: m.v, you: m.you, players, game, pick, suggestions };
     }
+    case 'lsuggest': return m.scenario === null || (typeof m.scenario === 'string' && ADVENTURE_ID.test(m.scenario)) ? { t: 'lsuggest', scenario: m.scenario as string | null } : null;
     case 'lrefuse': return typeof m.reason === 'string' ? { t: 'lrefuse', reason: m.reason.slice(0, 200) } : null;
     case 'lping': return { t: 'lping' };
     case 'lbye': return { t: 'lbye' };
@@ -97,8 +115,8 @@ export class LobbySession {
     this.hostId = opts.role === 'guest' ? opts.hostId ?? null : null;
     if (this.role === 'guest' && !this.hostId) throw new Error('a guest needs its host');
     this.st = this.role === 'host'
-      ? { joined: true, slot: 0, players: [{ id: transport.selfId, name: this.name, slot: 0 }], game: null }
-      : { joined: false, slot: -1, players: [], game: null };
+      ? { joined: true, slot: 0, players: [{ id: transport.selfId, name: this.name, slot: 0 }], game: null, pick: null, suggestions: [] }
+      : { joined: false, slot: -1, players: [], game: null, pick: null, suggestions: [] };
     this.stopListening = transport.onMessage((from, data) => this.receive(from, data));
     if (this.role === 'host') {
       this.timers.push(setInterval(() => this.hostTick(), PING_MS));
@@ -128,6 +146,20 @@ export class LobbySession {
     const game = { scenario, hash, n: this.gameCount };
     this.update({ game });
     return game;
+  }
+
+  /** Host: the adventure chosen in the lobby (before Begin), or none. */
+  choose(scenario: string | null): void {
+    if (this.role !== 'host' || this.closed) return;
+    if (scenario !== null && !ADVENTURE_ID.test(scenario)) throw new Error('bad adventure');
+    this.update({ pick: scenario });
+  }
+
+  /** Guest: suggest an adventure to the host (null: take it back). */
+  suggest(scenario: string | null): void {
+    if (this.role !== 'guest' || this.closed || !this.hostId) return;
+    if (scenario !== null && !ADVENTURE_ID.test(scenario)) return;
+    this.send(this.hostId, { t: 'lsuggest', scenario });
   }
 
   /** Host: the game is over; everyone back to the lobby. */
@@ -169,7 +201,7 @@ export class LobbySession {
   }
 
   private broadcast() {
-    for (const p of this.peers.values()) this.send(p.id, { t: 'lstate', v: LOBBY_VERSION, you: p.slot, players: this.st.players, game: this.st.game });
+    for (const p of this.peers.values()) this.send(p.id, { t: 'lstate', v: LOBBY_VERSION, you: p.slot, players: this.st.players, game: this.st.game, pick: this.st.pick, suggestions: this.st.suggestions });
   }
 
   private hostPlayers(): Player[] {
@@ -180,7 +212,10 @@ export class LobbySession {
     const now = Date.now();
     let dropped = false;
     for (const p of [...this.peers.values()]) if (now - p.lastHeard > SILENT_MS) { this.peers.delete(p.id); dropped = true; }
-    if (dropped) this.update({ players: this.hostPlayers() });
+    if (dropped) {
+      const slots = new Set([0, ...[...this.peers.values()].map((p) => p.slot)]);
+      this.update({ players: this.hostPlayers(), suggestions: this.st.suggestions.filter((x) => slots.has(x.slot)) });
+    }
     else this.broadcast();   // a heartbeat: guests know the host is still here
   }
 
@@ -201,7 +236,7 @@ export class LobbySession {
         if (m.v !== LOBBY_VERSION) { this.end('Your friend has a different version of the app.'); return; }
         if (!m.players.some((p) => p.id === this.transport.selfId && p.slot === m.you)) return;
         if (!m.players.some((p) => p.id === from && p.slot === 0)) return;
-        this.st = { joined: true, slot: m.you, players: m.players, game: m.game };
+        this.st = { joined: true, slot: m.you, players: m.players, game: m.game, pick: m.pick, suggestions: m.suggestions };
         this.events.state?.(this.st);
       } else if (m.t === 'lrefuse') this.end(m.reason);
       else if (m.t === 'lbye') this.end('The host closed the lobby.');
@@ -227,7 +262,10 @@ export class LobbySession {
       this.update({ players: this.hostPlayers() });
     } else if (m.t === 'lbye' && peer) {
       this.peers.delete(from);
-      this.update({ players: this.hostPlayers() });
+      this.update({ players: this.hostPlayers(), suggestions: this.st.suggestions.filter((x) => x.slot !== peer.slot) });
+    } else if (m.t === 'lsuggest' && peer) {
+      const rest = this.st.suggestions.filter((x) => x.slot !== peer.slot);
+      this.update({ suggestions: m.scenario ? [...rest, { slot: peer.slot, scenario: m.scenario }].sort((a, b) => a.slot - b.slot) : rest });
     }
     // lping: lastHeard is already updated; lstate and lrefuse from a guest mean nothing
   }
