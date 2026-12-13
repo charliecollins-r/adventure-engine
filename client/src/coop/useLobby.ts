@@ -37,6 +37,13 @@ async function loadScenario(id: string): Promise<Scenario | null> {
   } catch { return null; }
 }
 
+/** How long the old lobby's goodbyes get to go out before the new lobby is joined. */
+const GOODBYE_MS = 400;
+/** Joins a friend's lobby: its transport and host, or why not. */
+type Connect = () => Promise<{ transport: Transport; host: string; name: string; steam: boolean } | { error: string }>;
+/** An invitation waiting for a yes: what taking it would leave, and who is there now. */
+interface PendingInvite { key: string; leaving: 'game' | 'lobby' | 'their-lobby'; others: string[]; connect: Connect }
+
 /** The tabs' lobby from the URL (?lobby=host|join&room=…), made once (React runs a first effect twice in development). */
 type Loopback = { transport: Transport; role: 'host' | 'guest'; name: string; hostId?: string } | null;
 let loopbackMade: Loopback | undefined;
@@ -62,6 +69,10 @@ export function useLobby(opts: {
   onBack(): void;
   /** Whether a lobby game is on screen now. */
   inGame: boolean;
+  /** Whether any game is on screen now (a lobby game, or one played alone). */
+  anyGame?: boolean;
+  /** End the game on screen at once (an invitation accepted mid-game): the App leaves it as ☰'s exit does. */
+  endGame?(): void;
 }) {
   const [live, setLive] = useState<Live | null>(null);
   const [st, setSt] = useState<LobbyState | null>(null);
@@ -69,6 +80,8 @@ export function useLobby(opts: {
   const [status, setStatus] = useState<LobbyView['status']>(null);
   const [starting, setStarting] = useState(false);
   const [steamName, setSteamName] = useState<string | null>(null);
+  /** A friend's invitation waiting for a yes, because taking it would leave something (a game, a lobby with others). */
+  const [pending, setPending] = useState<PendingInvite | null>(null);
   const [canSteam, setCanSteam] = useState(false);
   /** Bumped to open the Play page (an invite landed, a game ended). */
   const [openPlay, setOpenPlay] = useState(0);
@@ -120,18 +133,58 @@ export function useLobby(opts: {
     return () => window.removeEventListener('pagehide', bye);
   }, []);
 
-  // a friend's invitation accepted in Steam: join their lobby
+  /**
+   * Leave whatever this player is in, cleanly, and take a seat in a friend's lobby. The game on screen ends first (its
+   * co-op session says goodbye as it closes), then this lobby's session says goodbye (guests hear "The host closed the
+   * lobby" at once instead of after 15 s of silence), and only then is the new lobby joined: a Steam lobby is left by
+   * the bridge once the new one has been joined and checked, so the goodbyes still reach the old lobby's members.
+   */
+  const joinFriend = useCallback(async (connect: Connect) => {
+    setPending(null);
+    if (optsRef.current.anyGame) optsRef.current.endGame?.();
+    const old = liveRef.current;
+    if (old) {
+      old.session.close();
+      liveRef.current = null;
+      setLive(null); setSt(null); setInvited(0); setStarting(false);
+      await new Promise((r) => setTimeout(r, GOODBYE_MS));   // the game unmounts and the goodbyes go out
+    }
+    const got = await connect();
+    if ('error' in got) {
+      if (old && !old.steam) { old.transport.close(); }
+      if (old?.steam) void steamBridge()?.leaveLobby();
+      say(`Couldn't join your friend's lobby${got.error ? `: ${got.error}` : '.'}`, 'error');
+      setOpenPlay((n) => n + 1);
+      return;
+    }
+    if (old && !old.steam) old.transport.close();
+    attach(got.transport, 'guest', got.name, got.steam, got.host);
+  }, [attach, say]);
+
+  /** An invitation arrives: straight in when nothing would be left behind, else a card asks first. */
+  const offerInvite = useCallback((connect: Connect, key: string) => {
+    const l = liveRef.current;
+    const leaving: PendingInvite['leaving'] = optsRef.current.anyGame ? 'game'
+      : l && l.session.role === 'host' && (l.session.state.players?.length ?? 1) > 1 ? 'lobby'
+      : l && l.session.role === 'guest' ? 'their-lobby'
+      : null;
+    if (!leaving) { void joinFriend(connect); return; }
+    const others = (l?.session.state.players ?? []).filter((p) => p.id !== l?.transport.selfId).map((p) => p.name);
+    setPending({ key, leaving, others, connect });
+  }, [joinFriend]);
+
+  // a friend's invitation accepted in Steam: their lobby (asking first if this player is busy)
   useEffect(() => {
     const bridge = steamBridge();
     if (!bridge) return;
     return bridge.onJoinRequest((lobbyId) => {
-      void (async () => {
+      offerInvite(async () => {
         const [me, joined] = await Promise.all([bridge.available(), bridge.joinLobby(lobbyId)]);
-        if (!me.ok || !me.id || !joined.ok || !joined.host) { say(`Couldn't join your friend's lobby${joined.reason ? `: ${joined.reason}` : '.'}`, 'error'); return; }
-        attach(new SteamTransport(bridge, me.id), 'guest', me.name ?? 'Player', true, joined.host);
-      })();
+        if (!me.ok || !me.id || !joined.ok || !joined.host) return { error: joined.reason ?? '' };
+        return { transport: new SteamTransport(bridge, me.id), host: joined.host, name: me.name ?? 'Player', steam: true };
+      }, `steam:${lobbyId}`);
     });
-  }, [attach, say]);
+  }, [offerInvite]);
 
   // a game named by the host: check it and start it (late joiners included); the game gone: back to the lobby
   const game: LobbyGame | null = st?.game ?? null;
@@ -267,8 +320,22 @@ export function useLobby(opts: {
   // tabs mode only (?lobby=…): the lobby for tools/playthrough/lobby.cjs to read and drive
   useEffect(() => {
     if (!loopbackMade) return;
-    (window as unknown as { __lobby?: unknown }).__lobby = { view, state: st, inGame: opts.inGame };
-  }, [view, st, opts.inGame]);
+    (window as unknown as { __lobby?: unknown }).__lobby = {
+      view, state: st, inGame: opts.inGame, invite: pending && { leaving: pending.leaving, others: pending.others },
+      // an invitation to another tab's lobby, as a friend's Steam invite arrives (tools/playthrough/lobby.cjs)
+      inviteTo: (room: string, name: string) => {
+        if (!ROOM.test(room)) return;
+        offerInvite(async () => {
+          const transport = new LoopbackTransport(`lobby-${room}`, {});
+          loopbackMade = { transport, role: 'guest', name, hostId: `lobby-host-${room}` };
+          return { transport, host: `lobby-host-${room}`, name, steam: false };
+        }, `tabs:${room}`);
+      },
+    };
+  }, [view, st, opts.inGame, pending, offerInvite]);
 
-  return { view, openPlay, inLobby: !!live, leaveGame, isHost: live?.session.role === 'host', players: st?.players.length ?? 1 };
+  const acceptInvite = useCallback(() => { const i = pending; if (i) void joinFriend(i.connect); }, [pending, joinFriend]);
+  const declineInvite = useCallback(() => setPending(null), []);
+  return { view, openPlay, inLobby: !!live, leaveGame, isHost: live?.session.role === 'host', players: st?.players.length ?? 1,
+    invite: pending && { leaving: pending.leaving, others: pending.others }, acceptInvite, declineInvite };
 }

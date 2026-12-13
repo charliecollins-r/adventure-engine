@@ -233,6 +233,13 @@ while it is on, and a friend who joins during a game is taken straight into it.
 - `client/src/coop/useLobby.ts`: the lobby behind the page. Invite makes a friends-only Steam lobby with no adventure
   yet and opens Steam's invite window; an accepted invite joins the friend's lobby. Before a game loads, the adventure
   id is checked and its content hash must match the host's, or the guest is told and nothing loads.
+- **An invite reaches a player wherever they are.** Alone on the Play page, they take the seat at once. Anything
+  else they would leave behind (a game, solo or co-op; their own lobby with friends in it; a seat in someone else's
+  lobby) brings up one card first (`coop/InviteCard.tsx`: "Join their lobby" or "Stay here", Esc stays). Join leaves
+  cleanly in order: the game ends (its co-op session says goodbye as it unmounts), the lobby session says goodbye
+  while still a member of the old Steam lobby (its guests hear "The host closed the lobby" at once, not after 15 s),
+  then the friend's lobby is joined, and the bridge leaves the old Steam lobby only after the new one is joined and
+  checked. A failed join leaves the player alone on the Play page with the reason.
 - **Nothing starts until everyone is here** (the owner's rule: the openings are the showcase). On Begin, each
   player's game loads and waits on a "Waiting for everyone" screen; the host's session starts the game only when
   every player from the lobby has joined it (`CoopSession` `expect`, the `start` message). Then the whole opening

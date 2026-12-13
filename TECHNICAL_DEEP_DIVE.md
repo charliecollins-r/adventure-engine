@@ -1262,7 +1262,9 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
 - **The lobby.** `LobbySession` (`lobby.ts`) runs on the same transport before and during games: seats, the host's
   pick, the guests' suggestions and the game on (adventure id, content hash, game number). `useLobby.ts` turns that
   into the Play page's lobby (`components/lobbyView.ts`) and starts a `CoopSession` for each game, after checking
-  the adventure's hash on the guest's own copy.
+  the adventure's hash on the guest's own copy. An accepted invite goes through `offerInvite`: with nothing to
+  leave it joins at once, else `InviteCard` asks; `joinFriend` ends the game (`endGame`, App's exit), closes the
+  lobby session (`lbye` while still a member), waits 400 ms for the goodbyes, then connects and seats the player.
 - **The start gate.** A co-op game's engine is created with `{begin: false}` and nothing of the adventure runs (not
   its opening, music or clock) until the session starts it: a host given `expect` (the lobby's players, by transport
   id) sends `start` once all of them have joined, or on `startNow()`; with no one to wait for it starts at once.
@@ -1273,7 +1275,8 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
   welcome with `started: true` is a late join: that player skips the opening and takes the host's state. While the
   opening plays the game isn't at rest (`openingBusyRef`), so no state check interrupts it. `PROTOCOL_VERSION` 2.
 - **Testing.** Vitest suites per module; `tools/playthrough/coop.cjs <id> [--lag ms] [--guests N]` plays a route
-  across tabs and compares hashes after every step; `tools/playthrough/lobby.cjs <id>` plays the lobby flow.
+  across tabs and compares hashes after every step; `tools/playthrough/lobby.cjs <id>` plays the lobby flow and
+  the invites (`__lobby.inviteTo(room, name)`: alone, mid-game, hosting friends, in another lobby).
 
 ---
 

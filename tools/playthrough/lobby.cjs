@@ -36,10 +36,10 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const room = `l${Date.now().toString(36)}`;
   const errors = [];
-  const open = async (q) => {
+  const open = async (q, r = room) => {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(`${q}: ${e.message}`));
-    await p.goto(`${base}/?noPatrols&framed&lobby=${q}&room=${room}`);
+    await p.goto(`${base}/?noPatrols&framed&lobby=${q}&room=${r}`);
     return p;
   };
   let ok = true;
@@ -113,6 +113,61 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
       await until('guest in lobby', async () => !(await lob(guest)).inGame);
       await call(guest, 'onLeave');
       await until('one seat', async () => (await lob(host)).seats.length === 1);
+    });
+
+    // invitations (a friend's Steam invite, played here by __lobby.inviteTo): whatever the player is in, they leave it
+    // cleanly and take a seat in the friend's lobby; a card asks first when something would be left behind
+    const room2 = `${room}b`, room3 = `${room}c`, room4 = `${room}d`;
+    const invite = (p, r, name) => p.evaluate(([r, n]) => window.__lobby.inviteTo(r, n), [r, name]);
+    const card = (p) => p.evaluate(() => !!document.querySelector('[data-invite-card]'));
+    const seatsIn = async (p, n) => { const l = await lob(p); return l && l.seats.length === n; };
+    const dee = await open('host&name=Dee', room2);
+    await until('Dee hosting', () => seatsIn(dee, 1));
+    await step('invited while alone on the lobby page: straight in, no question', async () => {
+      await invite(guest, room2, 'Bo');
+      await until('Bo in Dee\'s lobby', async () => await seatsIn(dee, 2) && (await lob(guest)).role === 'guest');
+      if (await card(guest)) throw new Error('a card asked when nothing was left behind');
+    });
+    await step('invited mid-game: a card asks; Stay keeps the game', async () => {
+      if (!(await lob(host)).inGame) throw new Error('the host should still be in its game');
+      await invite(host, room2, 'Ann');
+      await until('the card', () => card(host), 5000);
+      if ((await host.evaluate(() => window.__lobby.invite))?.leaving !== 'game') throw new Error('the card should say the game ends');
+      await host.click('[data-invite-stay]');
+      await until('card gone', async () => !(await card(host)), 5000);
+      if (!(await lob(host)).inGame || !(await seatsIn(dee, 2))) throw new Error('Stay should leave everything as it was');
+    });
+    await step('invited mid-game: Join ends the game and seats them on the friend\'s lobby page', async () => {
+      await invite(host, room2, 'Ann');
+      await until('the card', () => card(host), 5000);
+      await host.click('[data-invite-join]');
+      await until('Ann in Dee\'s lobby', async () => await seatsIn(dee, 3) && (await lob(host)).role === 'guest' && !(await lob(host)).inGame, 15000);
+      await until('on the lobby page', () => host.evaluate(() => !!document.querySelector('[data-menu-page="community"]') && !document.querySelector('[data-invite-card]')), 5000);
+    });
+    await step('invited while hosting friends: Join closes the lobby and the friend hears at once', async () => {
+      const eve = await open('host&name=Eve', room3);
+      const fay = await open('join&name=Fay', room3);
+      await until('Fay with Eve', () => seatsIn(eve, 2));
+      await invite(eve, room2, 'Eve');
+      await until('the card', () => card(eve), 5000);
+      if ((await eve.evaluate(() => window.__lobby.invite))?.leaving !== 'lobby') throw new Error('the card should say the lobby closes');
+      const t0 = Date.now();
+      await eve.click('[data-invite-join]');
+      await until('Fay told', async () => /closed the lobby/.test((await lob(fay))?.status?.text ?? ''), 5000);
+      if (Date.now() - t0 > 3000) throw new Error('Fay heard too late (the goodbye should be at once, not a 15 s timeout)');
+      await until('Eve in Dee\'s lobby', async () => await seatsIn(dee, 4) && (await lob(eve)).role === 'guest', 15000);
+      await fay.close();
+      await eve.close();
+      await until('Eve gone', () => seatsIn(dee, 3), 20000);
+    });
+    await step('invited while in another lobby: Join moves them, and the old host sees the seat free', async () => {
+      const gil = await open('host&name=Gil', room4);
+      await until('Gil hosting', () => seatsIn(gil, 1));
+      await invite(guest, room4, 'Bo');
+      await until('the card', () => card(guest), 5000);
+      if ((await guest.evaluate(() => window.__lobby.invite))?.leaving !== 'their-lobby') throw new Error('the card should say they leave this lobby');
+      await guest.click('[data-invite-join]');
+      await until('Bo with Gil', async () => await seatsIn(gil, 2) && await seatsIn(dee, 2), 15000);
     });
   } catch { /* reported */ }
   if (errors.length) { ok = false; console.log('page errors:\n  ' + errors.join('\n  ')); }

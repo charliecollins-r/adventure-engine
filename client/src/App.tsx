@@ -8,6 +8,7 @@ import { unloadPackage } from './engine/assetResolver';
 import type { CoopSetup } from './components/ScenarioPlayer';
 import { LoopbackTransport } from './coop/transport';
 import { useLobby } from './coop/useLobby';
+import { InviteCard } from './coop/InviteCard';
 
 // ?coop=host|join&room=<name>[&name=<player>]: co-op between tabs of this browser (LoopbackTransport), for building
 // and testing co-op without Steam (docs/STEAM.md → Part 3). The host tab's id is fixed by the room.
@@ -50,8 +51,11 @@ function App() {
   const lobbyGameRef = useRef(false);
   lobbyGameRef.current = lobbyGame;
   // The lobby every player is in on the Play page (useLobby): friends invited, an adventure chosen, begun together
+  const endGameRef = useRef<() => void>(() => {});
   const lobby = useLobby({
     inGame: lobbyGame,
+    anyGame: !!scenario,
+    endGame: () => endGameRef.current(),
     onStart: ({ scenario: s, setup }) => {
       unloadPackage();
       setPassword(undefined); setContinueSave(false);
@@ -76,22 +80,26 @@ function App() {
   // a package's files are blob: URLs; once its game has gone (unmounted), revoke them
   useEffect(() => { if (!scenario) unloadPackage(); }, [scenario]);
 
+  // a friend's invitation that would leave something behind (a game, a lobby with others): asked over any screen
+  const inviteCard = lobby.invite && <InviteCard invite={lobby.invite} onJoin={lobby.acceptInvite} onStay={lobby.declineInvite} />;
+
   if (docs !== null) return <DocsViewer docId={docs} />;
 
   if (scenario) {
     const exit = () => {
       if (lobbyGame) lobby.leaveGame(); else coop?.onEnd?.('exit');
-      setCoop(undefined); setLobbyGame(false); setFirstVisit(false); setScenario(null); setPassword(undefined); setContinueSave(false);
+      setCoop(undefined); setLobbyGame(false); lobbyGameRef.current = false; setFirstVisit(false); setScenario(null); setPassword(undefined); setContinueSave(false);
     };
-    return <ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}:${continueSave}:${coopKey}`} scenario={scenario} startPassword={password} startSave={continueSave}
-      coop={coop} exitLabel={lobbyGame ? 'Back to the lobby' : undefined} onExit={exit} />;
+    endGameRef.current = exit;
+    return <>{inviteCard}<ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}:${continueSave}:${coopKey}`} scenario={scenario} startPassword={password} startSave={continueSave}
+      coop={coop} exitLabel={lobbyGame ? 'Back to the lobby' : undefined} onExit={exit} /></>;
   }
 
-  return <ScenarioLoader lobby={lobby.view} openPlay={lobby.openPlay || undefined} onLoad={(s, opts) => {
+  return <>{inviteCard}<ScenarioLoader lobby={lobby.view} openPlay={lobby.openPlay || undefined} onLoad={(s, opts) => {
     setPassword(opts?.password ?? (firstVisit ? startParam() : undefined));
     setContinueSave(!!(opts as { continue?: boolean } | undefined)?.continue || (firstVisit && continueParam()));
     setScenario(s);
-  }} autoLaunch={firstVisit} />;
+  }} autoLaunch={firstVisit} /></>;
 }
 
 export default App;
