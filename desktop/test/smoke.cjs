@@ -24,11 +24,14 @@ function adventuresDir() {
   return dir;
 }
 
+// One profile folder for this run's launches: a restart must keep localStorage, and no other run may share it.
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'adventure-profile-'));
+
 async function launch(dir, query) {
   const app = await electron.launch({
     executablePath: require('electron'),
     args: [path.join(__dirname, '..'), '--no-sandbox'],
-    env: { ...process.env, ADVENTURE_DIR: dir, ADVENTURE_QUERY: query || '' },
+    env: { ...process.env, ADVENTURE_DIR: dir, ADVENTURE_QUERY: query || '', ADVENTURE_USER_DATA: userData },
   });
   const page = await app.firstWindow();
   const bad = [];
@@ -36,6 +39,8 @@ async function launch(dir, query) {
   page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('..%2F')) bad.push(`${r.status()} ${r.url()}`); });
   page.on('requestfailed', (r) => { const why = r.failure()?.errorText || ''; if (/ERR_ABORTED/.test(why)) aborted.add(r.url()); else bad.push(`failed ${r.url()} ${why}`); });
   page.on('pageerror', (e) => bad.push(`error ${e.message}`));
+  // the Content-Security-Policy (main.cjs) must not block anything the game loads
+  page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) bad.push(`csp ${m.text()}`); });
   // Media elements cancel their own requests (ERR_ABORTED), even for a file that isn't there: fetch each again.
   const settle = async () => {
     for (const url of aborted) {
@@ -64,6 +69,8 @@ async function launch(dir, query) {
     await page.waitForTimeout(2500);
     check(await page.evaluate(() => document.body.innerText.length > 0), 'the splash renders');
     await page.evaluate(() => { localStorage.setItem('desktop-smoke', 'kept'); });
+    // Wait for the write to reach disk (it is lazy), then quit the app cleanly rather than kill it.
+    await app.evaluate(({ session }) => session.defaultSession.flushStorageData());
     await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-splash.png') });
     const bad = await settle();
     check(bad.length === 0, `no failed requests on the menu${bad.length ? ': ' + bad.slice(0, 5).join('; ') : ''}`);
@@ -93,6 +100,7 @@ async function launch(dir, query) {
   }
 
   fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(userData, { recursive: true, force: true });
   console.log(failed ? `${failed} failed` : 'all good');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

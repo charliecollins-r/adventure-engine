@@ -12,8 +12,7 @@ Milestone 1 of [the Steam plan](../docs/STEAM.md): the browser game as an Electr
 | `app://game/scenarios/<id>/<path>` | the showcase `scenarios/<id>/`, else the local adventure folder `<id>/` |
 
 A local adventure is a folder holding a `scenario.json` (a package zip, unzipped). They live in `ADVENTURE_DIR`, else
-the app's user-data folder under `adventures/`. Paths that climb out of a folder are refused. Steam (Workshop folders,
-lobbies, co-op) comes in later milestones.
+the app's user-data folder under `adventures/`. Paths that climb out of a folder are refused. Steam Workshop folders come in a later milestone.
 
 ```bash
 cd client && npm run build
@@ -27,6 +26,64 @@ cd desktop && npm install && npm start
 cd desktop && xvfb-run -a npm run smoke
 ```
 
+`npm run smoke` runs three checks: `test/steam-unit.cjs` (steam.cjs against a fake Steam: who may open a session,
+whose packets reach the game, where sends go, which lobbies may be joined), `test/smoke.cjs` and `test/bridge.cjs`
+(the bridge with Steam off, bad arguments refused, the CSP, permissions and navigation locked down).
+
 The smoke test launches the real app and checks the menu, a showcase (Tilly) and a local adventure folder, with no
 failed requests and localStorage kept across a restart. Environment: `ADVENTURE_DIR`, `ADVENTURE_QUERY` (e.g.
-`play=tilly-and-the-attic-door`), `ADVENTURE_CLIENT_DIST`, `ADVENTURE_SHOWCASES`.
+`play=tilly-and-the-attic-door`), `ADVENTURE_CLIENT_DIST`, `ADVENTURE_SHOWCASES`, `ADVENTURE_USER_DATA` (another profile folder), `ADVENTURE_STEAM=0`
+(no Steam). A packaged app reads the client and showcases from its `resources/` folder.
+
+## Steam co-op
+
+`steam.cjs` starts Steam (steamworks.js 0.4.0, pinned) with app id 480, Valve's free test app Spacewar, until the game
+has its own. Each player needs the Steam client running and signed in, with Spacewar in their library (free:
+`steam://install/480`). If Steam can't start (not running, not installed, Linux CI, `ADVENTURE_STEAM=0`) the app runs
+as before and `window.adventureSteam.available()` answers `{ ok: false }`.
+
+- **Host**: makes a friends-only lobby (4 players) before any adventure is chosen (lobby data `protocol` `2` and
+  `host`), invites friends with Steam's invite window, then picks the adventure in the lobby screen. The choice goes
+  to the guests over P2P; `setLobbyAdventure` also writes its id and content hash into the lobby data for late joiners.
+  One lobby lasts across several games: only `leaveLobby()` (or quitting the app) leaves it, never a reload.
+- **Guest**: accepting the invite in Steam (overlay or friends list) joins the lobby; if the app wasn't running, Steam
+  starts it with `+connect_lobby <id>`, handed to the game once it listens (a second launch hands it to the running app).
+- **Messages**: Steam's peer-to-peer packets (reliable up to 1 MB; cursors unreliable when they fit in 1,200 bytes),
+  each game message at most 900,000 bytes, so no chunking. Steam relays when a direct connection fails.
+
+### Security model
+
+- **The page**: context isolation, the renderer sandbox, no Node; a Content-Security-Policy on every `app://game`
+  response (scripts only from `app://game`, no inline or remote scripts, no `eval`, no remote origins at all; blob: and
+  data: for pictures, sound, fonts, fetches and fflate's unzip worker; inline styles allowed); every permission denied;
+  no `<webview>`, new windows, downloads or navigation off `app://game` (https links open in the system browser).
+- **The bridge** (`preload.cjs`): exposes only the ten `SteamBridge` functions, never `ipcRenderer`, over named
+  channels; every argument is checked there and again in main (Steam and lobby ids as decimal strings, a lobby id
+  must be a Steam chat id, adventure ids and hashes by pattern, messages text of at most 900,000 UTF-8 bytes). Main
+  answers only the main window's top frame on `app://game/`.
+- **Peers are untrusted**: a P2P session is accepted only from a member of our lobby, and as a guest only from the
+  lobby's owner (co-op is a star). Packets from anyone else, without our two-byte prefix, or not valid UTF-8 are
+  dropped; sends go only to the same people. The game only joins a lobby Steam itself offered (an invite or
+  `+connect_lobby`), never an id the page made up. The game then checks every message itself (`client/src/coop/`).
+
+## Build for Windows
+
+One zip for Windows 11 x64, made on any OS (Linux included): no installer and no code signing yet, so Windows
+SmartScreen asks once ("More info", then "Run anyway").
+
+```bash
+node desktop/scripts/package-win.cjs                 # add --build-client to run the client build first
+```
+
+It writes `dist-desktop/AdventureEngine-win32-x64.zip` (about 220 MB; `dist-desktop/` is git-ignored). Unzip it and
+run `AdventureEngine.exe`. Inside, next to the exe: `steam_appid.txt` (480, Valve's test app), and under `resources/`:
+
+| Path | What |
+| --- | --- |
+| `app.asar` | the desktop modules and the production `node_modules`; steamworks.js's `.node` and `steam_api64.dll` sit unpacked in `app.asar.unpacked/` |
+| `client/` | `client/dist` without its copy of `scenarios/` |
+| `scenarios/` | `manifest.json` and each showcase it lists, packed by `tools/pack-scenario.mjs` (its `pack.json`; only the files the scenario uses, `dev_skip` left out) and unzipped |
+
+`--reuse-packages` takes `packages/<id>.zip` as they are instead of packing again. The packager is
+`@electron/packager` 18.3.6 through npx, at the Electron version in `package.json`. In the packaged app `resources/client`
+and `resources/scenarios` must be found through `process.resourcesPath` when `app.isPackaged` (`main.cjs`).

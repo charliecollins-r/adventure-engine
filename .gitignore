@@ -31,5 +31,8 @@ __pycache__/
 /packages/
 playthrough-out/
 
+# Desktop builds made by desktop/scripts/package-win.cjs
+/dist-desktop/
+
 # agent worktrees (temporary)
 .claude/worktrees/

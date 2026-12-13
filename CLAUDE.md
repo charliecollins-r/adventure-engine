@@ -67,7 +67,8 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── InventoryPanel.tsx, ItemIcon.tsx, AmbientCanvas.tsx, NoiseIndicator.tsx, FitBox.tsx
 │   │   │   ├── DocsViewer.tsx       ← In-app guide reader (?docs=builder|schema|art|hotspots|agent|tools, `#heading-slug` opens at a heading (GitHub's slugs); an "On this page" list; the menu's look over build.webp; a top bar under 760 px) (+ test)
 │   │   │   └── DevPanel.tsx         ← ?dev tools panel
-│   │   ├── App.tsx               ← ScenarioLoader → ScenarioPlayer (unloads a package when the game closes)
+│   │   ├── App.tsx               ← ScenarioLoader → ScenarioPlayer (unloads a package when the game closes); ?coop=host|join&room= plays together in browser tabs
+│   │   ├── coop/                 ← Co-op for up to four (host decides, followers replay): protocol (checked messages), session, validate, stateHash, transport (tabs or Steam), lobby, CoopLayer (cursors, players chip); tools/playthrough/coop.cjs plays a route across two tabs
 │   │   ├── packageLoader.ts      ← Opens a .zip adventure package (fflate) or a bare scenario.json (+ test)
 │   │   ├── saves.ts (+ test), spriteGrain.tsx (+ test) ← saved games (Save/Restore/Continue); setting.sprite_grain's paper-grain SVG filter
 │   │   ├── audioBus.ts, fullscreen.ts, itemCursor.ts, cursors.ts, pixelArt.ts
@@ -80,7 +81,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   └── editor.html           ← Standalone visual editor (/editor.html: hotspots, sprites, shadows, Floor tab with save)
 │   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save and /__editor/new-scenario endpoints
 │   └── package.json
-├── desktop/                      ← The desktop app (Steam milestone 1, docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json); test/smoke.cjs (xvfb-run -a npm run smoke)
+├── desktop/                      ← The desktop app (docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json), with a strict CSP and every permission denied; steam.cjs + preload.cjs: Steam lobbies and P2P (steamworks.js 0.4.0, test app 480) as window.adventureSteam, members only; tests (xvfb-run -a npm run smoke: steam-unit, smoke, bridge); scripts/package-win.cjs builds dist-desktop/AdventureEngine-win32-x64.zip (Windows x64, from any OS)
 ├── scenarios/
 │   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
