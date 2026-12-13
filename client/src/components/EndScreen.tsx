@@ -211,13 +211,15 @@ export interface EndScreenProps {
   /** null: no restart here (a co-op guest: the host restarts for everyone). */
   onRestart: (() => void) | null;
   onExit: () => void;
+  /** The exit button's words (default "Main menu"). */
+  exitLabel?: string;
 }
 
 export function EndScreen(props: EndScreenProps) {
   return props.result.won ? <WinScreen {...props} /> : <DeathScreen {...props} />;
 }
 
-function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit }: EndScreenProps) {
+function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit, exitLabel }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
   const fit = result.imageFit ?? 'cover';
   return (
@@ -244,7 +246,7 @@ function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit
         {bonusLine && <div data-end-bonus style={win.bonus}>{bonusLine}</div>}
         <div style={win.buttons}>
           {onRestart && <button style={win.primary} onClick={onRestart} autoFocus>Play again</button>}
-          <button style={win.secondary} onClick={onExit}>Main menu</button>
+          <button style={win.secondary} onClick={onExit}>{exitLabel ?? 'Main menu'}</button>
         </div>
       </div>
       {celebrate && <Confetti />}
@@ -252,7 +254,7 @@ function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit
   );
 }
 
-function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit }: EndScreenProps) {
+function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit, exitLabel }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());   // a joke death may opt in
   return (
     <div data-game-over="death" style={{ ...deathStyles.overlay, ...(result.image ? { background: '#000' } : {}) }}>
@@ -280,7 +282,7 @@ function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, sta
         )}
         {onRestore && <button style={deathStyles.button} onClick={onRestore} data-end-restore>Restore</button>}
         {onRestart && <button style={deathStyles.button} onClick={onRestart}>Restart</button>}
-        <button style={deathStyles.button} onClick={onExit}>Main menu</button>
+        <button style={deathStyles.button} onClick={onExit}>{exitLabel ?? 'Main menu'}</button>
       </div>
       {celebrate && <Confetti />}
     </div>

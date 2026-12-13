@@ -54,6 +54,8 @@ interface ScenarioPlayerProps {
   coop?: CoopSetup;
   /** Offered in ☰ when this game can start hosting mid-game (the desktop app with Steam): a session, or null. */
   startCoop?: () => Promise<CoopSetup | null>;
+  /** What ☰'s Exit and the end card's Main menu say ("Back to the lobby" in a lobby game). */
+  exitLabel?: string;
 }
 
 export interface CoopSetup {
@@ -352,7 +354,7 @@ function fadeAudio(a: HTMLAudioElement, to: number, ms: number, stop = false): v
   (a as unknown as { _fade?: number })._fade = id;
 }
 
-export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coop: coopAtStart, startCoop }: ScenarioPlayerProps) {
+export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coop: coopAtStart, startCoop, exitLabel }: ScenarioPlayerProps) {
   const startPw = useRef(startPassword ? startingPassword(scenario, startPassword) : null).current;
   // Continue (the card): the newest save, if this version of the adventure can still load it
   const startSv = useRef((() => {
@@ -2680,6 +2682,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           onRestore={!coopGuest && savesOn(scenario) && listSaves(scenario.metadata.id).length > 0 ? () => setSaveScreen('restore') : null}
           onRestart={coopGuest ? null : () => { handleRestart(); coopResync(); }}
           onExit={onExit}
+          exitLabel={exitLabel}
         />
       )}
 
@@ -2832,7 +2835,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
               (e.target as HTMLElement).style.borderColor = '#2a2018';
             }}
           >
-            Menu
+            {exitLabel ?? 'Menu'}
           </button>
         </div>
   );
