@@ -1,0 +1,144 @@
+/**
+ * Co-op messages (docs/STEAM.md → Part 3). One player's game is the host: it decides. Every other player sends the
+ * host what they clicked (`req`); the host checks it and sends every player the same numbered command (`cmd`), which
+ * each game then plays exactly as a click of its own. A state check (`hash`) catches a game that drifted; the host
+ * then sends its whole state (`sync`).
+ *
+ * Every message from another computer is untrusted: parse() accepts only the shapes below, with lengths and numbers
+ * bounded, and drops anything else. The host also checks each command against the game (coop/validate.ts).
+ */
+
+export const PROTOCOL_VERSION = 1;
+export const MAX_PLAYERS = 4;
+/** No message is bigger than this (a whole-game snapshot is the biggest; the showcases' are well under 200 KB). */
+export const MAX_MESSAGE_BYTES = 900_000;
+const MAX_ID = 128;
+const MAX_NAME = 32;
+const MAX_ENTRY = 32;
+
+export type Verb = 'look' | 'move' | 'hand' | 'talk' | 'use_item';
+const VERBS: readonly string[] = ['look', 'move', 'hand', 'talk', 'use_item'];
+
+/** One thing a player did, in game terms. Points are in the scenario's 960x720 space. */
+export type Cmd =
+  | { k: 'click'; obj: string; verb: Verb; item?: string; x?: number; y?: number }
+  | { k: 'walk'; x: number; y: number }
+  | { k: 'combine'; a: string; b: string }
+  | { k: 'examine'; item: string }
+  | { k: 'choose'; i: number }
+  | { k: 'wkey' }
+  | { k: 'wsubmit'; entry: string[] }
+  | { k: 'wclose' }
+  | { k: 'rhythm'; solved: boolean }
+  | { k: 'action'; id: string }
+  | { k: 'back' }
+  | { k: 'skip' }
+  | { k: 'closeup' };
+
+export interface Player { id: string; name: string; slot: number }
+
+export type Msg =
+  | { t: 'hello'; v: number; name: string; scenario: string; hash: string }
+  | { t: 'welcome'; v: number; you: number; players: Player[]; seq: number; snap: unknown; rng: number | null }
+  | { t: 'refuse'; reason: string }
+  | { t: 'req'; cmd: Cmd }
+  | { t: 'cmd'; seq: number; by: number; cmd: Cmd }
+  | { t: 'sync'; seq: number; snap: unknown; rng: number | null }
+  | { t: 'hash'; seq: number; h: string }
+  | { t: 'needsync'; seq: number }
+  | { t: 'players'; players: Player[] }
+  | { t: 'cursor'; x: number; y: number; verb: string; item?: string; slot?: number }
+  | { t: 'ping'; at: number }
+  | { t: 'bye' };
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const str = (v: unknown, max = MAX_ID): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
+const int = (v: unknown, lo: number, hi: number): v is number => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi;
+const num = (v: unknown, lo: number, hi: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+const pt = (x: unknown, y: unknown) => num(x, -100, 1100) && num(y, -100, 900);
+
+/** A command, checked for shape only (the host also checks it against the game). Unknown keys are dropped. */
+export function parseCmd(c: unknown): Cmd | null {
+  if (!isObj(c) || typeof c.k !== 'string') return null;
+  switch (c.k) {
+    case 'click': {
+      if (!str(c.obj) || typeof c.verb !== 'string' || !VERBS.includes(c.verb)) return null;
+      if (c.item !== undefined && !str(c.item)) return null;
+      if ((c.verb === 'use_item') !== (c.item !== undefined)) return null;
+      const hasPt = c.x !== undefined || c.y !== undefined;
+      if (hasPt && !pt(c.x, c.y)) return null;
+      return { k: 'click', obj: c.obj, verb: c.verb as Verb, ...(c.item !== undefined ? { item: c.item as string } : {}), ...(hasPt ? { x: c.x as number, y: c.y as number } : {}) };
+    }
+    case 'walk': return pt(c.x, c.y) ? { k: 'walk', x: c.x as number, y: c.y as number } : null;
+    case 'combine': return str(c.a) && str(c.b) && c.a !== c.b ? { k: 'combine', a: c.a, b: c.b } : null;
+    case 'examine': return str(c.item) ? { k: 'examine', item: c.item } : null;
+    case 'choose': return int(c.i, 0, 63) ? { k: 'choose', i: c.i } : null;
+    case 'wsubmit':
+      return Array.isArray(c.entry) && c.entry.length <= MAX_ENTRY && c.entry.every((e) => typeof e === 'string' && e.length <= 32)
+        ? { k: 'wsubmit', entry: [...c.entry] as string[] } : null;
+    case 'rhythm': return typeof c.solved === 'boolean' ? { k: 'rhythm', solved: c.solved } : null;
+    case 'action': return str(c.id) ? { k: 'action', id: c.id } : null;
+    case 'wkey': case 'wclose': case 'back': case 'skip': case 'closeup': return { k: c.k };
+    default: return null;
+  }
+}
+
+function parsePlayers(v: unknown): Player[] | null {
+  if (!Array.isArray(v) || v.length < 1 || v.length > MAX_PLAYERS) return null;
+  const out: Player[] = [];
+  for (const p of v) {
+    if (!isObj(p) || !str(p.id) || typeof p.name !== 'string' || !int(p.slot, 0, MAX_PLAYERS - 1)) return null;
+    out.push({ id: p.id, name: cleanName(p.name), slot: p.slot });
+  }
+  return out;
+}
+
+/** A display name with control characters removed and its length capped (React prints it as text, never HTML). */
+export function cleanName(s: string): string {
+  // eslint-disable-next-line no-control-regex
+  const t = s.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, '').trim().slice(0, MAX_NAME);
+  return t || 'Player';
+}
+
+/** One message from the wire, or null when it is anything but a well-formed message. */
+export function parse(raw: string): Msg | null {
+  if (typeof raw !== 'string' || raw.length > MAX_MESSAGE_BYTES) return null;
+  let m: unknown;
+  try { m = JSON.parse(raw); } catch { return null; }
+  if (!isObj(m) || typeof m.t !== 'string') return null;
+  switch (m.t) {
+    case 'hello':
+      return int(m.v, 0, 1000) && typeof m.name === 'string' && str(m.scenario) && str(m.hash, 64)
+        ? { t: 'hello', v: m.v, name: cleanName(m.name), scenario: m.scenario, hash: m.hash } : null;
+    case 'welcome': {
+      const players = parsePlayers(m.players);
+      return int(m.v, 0, 1000) && int(m.you, 0, MAX_PLAYERS - 1) && players && int(m.seq, 0, 2 ** 31) && isObj(m.snap) && (m.rng === null || int(m.rng, 0, 2 ** 32 - 1))
+        ? { t: 'welcome', v: m.v, you: m.you, players, seq: m.seq, snap: m.snap, rng: m.rng as number | null } : null;
+    }
+    case 'refuse': return typeof m.reason === 'string' ? { t: 'refuse', reason: m.reason.slice(0, 200) } : null;
+    case 'req': { const cmd = parseCmd(m.cmd); return cmd ? { t: 'req', cmd } : null; }
+    case 'cmd': {
+      const cmd = parseCmd(m.cmd);
+      return cmd && int(m.seq, 1, 2 ** 31) && int(m.by, 0, MAX_PLAYERS - 1) ? { t: 'cmd', seq: m.seq, by: m.by, cmd } : null;
+    }
+    case 'sync':
+      return int(m.seq, 0, 2 ** 31) && isObj(m.snap) && (m.rng === null || int(m.rng, 0, 2 ** 32 - 1))
+        ? { t: 'sync', seq: m.seq, snap: m.snap, rng: m.rng as number | null } : null;
+    case 'hash': return int(m.seq, 0, 2 ** 31) && str(m.h, 32) ? { t: 'hash', seq: m.seq, h: m.h } : null;
+    case 'needsync': return int(m.seq, 0, 2 ** 31) ? { t: 'needsync', seq: m.seq } : null;
+    case 'players': { const players = parsePlayers(m.players); return players ? { t: 'players', players } : null; }
+    case 'cursor':
+      if (!num(m.x, -100, 1100) || !num(m.y, -100, 900) || typeof m.verb !== 'string' || m.verb.length > 16) return null;
+      if (m.item !== undefined && !str(m.item)) return null;
+      if (m.slot !== undefined && !int(m.slot, 0, MAX_PLAYERS - 1)) return null;
+      return { t: 'cursor', x: m.x, y: m.y, verb: m.verb, ...(m.item !== undefined ? { item: m.item as string } : {}), ...(m.slot !== undefined ? { slot: m.slot as number } : {}) };
+    case 'ping': return num(m.at, 0, Number.MAX_SAFE_INTEGER) ? { t: 'ping', at: m.at } : null;
+    case 'bye': return { t: 'bye' };
+    default: return null;
+  }
+}
+
+export const encode = (m: Msg): string => JSON.stringify(m);
+
+/** The colours players are drawn in, by slot (the host is slot 0). */
+export const PLAYER_COLOURS = ['#ffd65a', '#6fd3ff', '#ff8fb8', '#9be37a'] as const;

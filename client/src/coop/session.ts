@@ -1,0 +1,301 @@
+/**
+ * A co-op session (docs/STEAM.md → Part 3): up to four players, one of them the host.
+ *
+ *  - The host's game decides. A guest's click goes to the host as a request; the host checks it against its own game
+ *    (`validate`) and gives every player, itself included, the same numbered command, which each game plays as a click
+ *    of its own (`apply`). Commands are played in number order; a guest that misses one asks for the whole state.
+ *  - Every couple of seconds at rest the host sends a fingerprint of its state; a guest whose game differs at the same
+ *    command number asks for the host's state and takes it (`restore`). So timing differences heal themselves.
+ *  - Cursors go to the host and back out to the others, unreliably, about fifteen times a second.
+ *
+ * Security: every message is parsed by protocol.parse (shapes and bounds), only peers in this session are heard (a
+ * guest hears only its host), requests are rate-limited, and the host checks each one against the game before anyone
+ * plays it. A guest's state comes only from its host, the friend whose invitation it accepted.
+ */
+import { MAX_PLAYERS, PROTOCOL_VERSION, encode, parse, type Cmd, type Msg, type Player } from './protocol';
+import type { Transport } from './transport';
+
+export interface GameHooks {
+  scenarioId: string;
+  scenarioHash: string;
+  /** Host only: may this player do this now (an object in the room, an item they hold, a choice that is offered)? */
+  validate(cmd: Cmd): boolean;
+  /** Play one command, from whichever player (slot) did it. */
+  apply(cmd: Cmd, slot: number): void;
+  snapshot(): { snap: unknown; rng: number | null };
+  /** Take the host's state; false when it doesn't fit this adventure (the guest then leaves). */
+  restore(snap: unknown, rng: number | null): boolean;
+  atRest(): boolean;
+  hash(): string;
+}
+
+export interface SessionEvents {
+  players?(players: Player[]): void;
+  cursor?(slot: number, x: number, y: number, verb: string, item?: string): void;
+  status?(text: string, ok: boolean): void;
+  /** The session is over for this player (refused, host gone, kicked off by a bad state). */
+  ended?(reason: string): void;
+}
+
+const PING_MS = 2000;
+const SILENT_MS = 15000;
+const HASH_MS = 1500;
+const CHECK_MS = 500;
+const REQ_PER_SEC = 20;
+const CURSOR_PER_SEC = 30;
+
+interface Peer { id: string; name: string; slot: number; heard: number; reqTimes: number[]; cursorTimes: number[]; lastSync: number }
+
+export class CoopSession {
+  readonly role: 'host' | 'guest';
+  private seq = 0;
+  private players: Player[] = [];
+  private peers = new Map<string, Peer>();            // host: the guests
+  private hostId: string | null;                      // guest: who it follows
+  private hostHeard = Date.now();
+  private mySlot = 0;
+  private joined = false;
+  private closed = false;
+  private timers: ReturnType<typeof setInterval>[] = [];
+  private stopListening: () => void;
+  private lastHashSent = { seq: -1, at: 0 };
+  private hostHash: { seq: number; h: string } | null = null;
+  private lastApplied = 0;
+  private lastNeedSync = 0;
+  private lastCursorSent = 0;
+
+  constructor(
+    private transport: Transport,
+    private game: GameHooks,
+    private events: SessionEvents,
+    opts: { role: 'host' | 'guest'; name: string; hostId?: string },
+  ) {
+    this.role = opts.role;
+    this.hostId = opts.role === 'guest' ? opts.hostId ?? null : null;
+    this.stopListening = transport.onMessage((from, data) => this.receive(from, data));
+    if (this.role === 'host') {
+      this.joined = true;
+      this.players = [{ id: transport.selfId, name: opts.name, slot: 0 }];
+      this.events.players?.(this.players);
+      this.timers.push(setInterval(() => this.hostTick(), Math.min(PING_MS, HASH_MS)));
+    } else {
+      if (!this.hostId) throw new Error('a guest needs its host');
+      const hello: Msg = { t: 'hello', v: PROTOCOL_VERSION, name: opts.name, scenario: game.scenarioId, hash: game.scenarioHash };
+      const started = Date.now();
+      const knock = () => {
+        if (this.joined || this.closed) return;
+        if (Date.now() - started > SILENT_MS) { this.end('The host did not answer.'); return; }
+        this.sendTo(this.hostId!, hello, true);
+      };
+      // status and timers before the first knock: a transport that answers at once may join or refuse (and shut
+      // the session down) inside it, and nothing may be started after that
+      this.events.status?.('Joining…', true);
+      this.timers.push(setInterval(knock, 1000));
+      this.timers.push(setInterval(() => this.guestTick(), CHECK_MS));
+      knock();
+    }
+  }
+
+  get slot(): number { return this.mySlot; }
+  get isJoined(): boolean { return this.joined; }
+  get playerList(): Player[] { return this.players; }
+  get commandNumber(): number { return this.seq; }
+
+  /** This player did something: the host plays it at once, a guest asks the host. */
+  request(cmd: Cmd): void {
+    if (this.closed || !this.joined) return;
+    if (this.role === 'host') {
+      if (this.game.validate(cmd)) this.commit(cmd, 0);
+    } else {
+      this.sendTo(this.hostId!, { t: 'req', cmd }, true);
+    }
+  }
+
+  /** Where this player's pointer is (960x720), sent at most ~15 times a second. */
+  cursor(x: number, y: number, verb: string, item?: string): void {
+    if (this.closed || !this.joined) return;
+    const now = Date.now();
+    if (now - this.lastCursorSent < 66) return;
+    this.lastCursorSent = now;
+    const m: Msg = { t: 'cursor', x: Math.round(x), y: Math.round(y), verb, ...(item ? { item } : {}), slot: this.mySlot };
+    if (this.role === 'host') for (const p of this.peers.values()) this.sendTo(p.id, m, false);
+    else this.sendTo(this.hostId!, m, false);
+  }
+
+  /** Host: every player takes the host's whole state now (after an undo, a restart, a restore). */
+  resyncAll(): void {
+    if (this.closed || this.role !== 'host') return;
+    for (const p of this.peers.values()) this.sendState(p, 'sync');
+  }
+
+  /** Leave (or, for the host, end) the session. */
+  close(): void {
+    if (this.closed) return;
+    const bye: Msg = { t: 'bye' };
+    if (this.role === 'host') for (const p of this.peers.values()) this.sendTo(p.id, bye, true);
+    else if (this.hostId) this.sendTo(this.hostId, bye, true);
+    this.shutdown();
+  }
+
+  // ── internals ──────────────────────────────────────────────────────────────
+
+  private shutdown() {
+    this.closed = true;
+    for (const t of this.timers) clearInterval(t);
+    this.timers = [];
+    this.stopListening();
+  }
+
+  private end(reason: string) {
+    if (this.closed) return;
+    this.shutdown();
+    this.events.status?.(reason, false);
+    this.events.ended?.(reason);
+  }
+
+  private sendTo(to: string, m: Msg, reliable: boolean) {
+    try { this.transport.send(to, encode(m), reliable); } catch { /* a dropped peer: the timeouts notice */ }
+  }
+
+  private commit(cmd: Cmd, slot: number) {
+    this.seq += 1;
+    const m: Msg = { t: 'cmd', seq: this.seq, by: slot, cmd };
+    for (const p of this.peers.values()) this.sendTo(p.id, m, true);
+    this.game.apply(cmd, slot);
+  }
+
+  private publishPlayers() {
+    this.players = [this.players[0], ...[...this.peers.values()].sort((a, b) => a.slot - b.slot).map((p) => ({ id: p.id, name: p.name, slot: p.slot }))];
+    for (const p of this.peers.values()) this.sendTo(p.id, { t: 'players', players: this.players }, true);
+    this.events.players?.(this.players);
+  }
+
+  private sendState(p: Peer, kind: 'welcome' | 'sync') {
+    const { snap, rng } = this.game.snapshot();
+    p.lastSync = Date.now();
+    if (kind === 'welcome') this.sendTo(p.id, { t: 'welcome', v: PROTOCOL_VERSION, you: p.slot, players: this.players, seq: this.seq, snap, rng }, true);
+    else this.sendTo(p.id, { t: 'sync', seq: this.seq, snap, rng }, true);
+  }
+
+  private within(times: number[], perSec: number): boolean {
+    const now = Date.now();
+    while (times.length && now - times[0] > 1000) times.shift();
+    if (times.length >= perSec) return false;
+    times.push(now);
+    return true;
+  }
+
+  private receive(from: string, data: string) {
+    if (this.closed || from === this.transport.selfId) return;
+    const m = parse(data);
+    if (!m) return;
+    if (this.role === 'host') this.hostReceive(from, m);
+    else if (from === this.hostId) this.guestReceive(m);
+  }
+
+  private hostReceive(from: string, m: Msg) {
+    const peer = this.peers.get(from);
+    if (!peer) {
+      if (m.t !== 'hello') return;
+      if (m.v !== PROTOCOL_VERSION) { this.sendTo(from, { t: 'refuse', reason: 'Different versions of Adventure Engine: both players need the latest.' }, true); return; }
+      if (m.scenario !== this.game.scenarioId || m.hash !== this.game.scenarioHash) { this.sendTo(from, { t: 'refuse', reason: 'You have a different version of this adventure.' }, true); return; }
+      const used = new Set([0, ...[...this.peers.values()].map((p) => p.slot)]);
+      const slot = [1, 2, 3].find((s) => !used.has(s) && s < MAX_PLAYERS);
+      if (slot === undefined) { this.sendTo(from, { t: 'refuse', reason: 'The game is full (four players).' }, true); return; }
+      const p: Peer = { id: from, name: m.name, slot, heard: Date.now(), reqTimes: [], cursorTimes: [], lastSync: 0 };
+      this.peers.set(from, p);
+      this.publishPlayers();
+      this.sendState(p, 'welcome');
+      this.events.status?.(`${m.name} joined.`, true);
+      return;
+    }
+    peer.heard = Date.now();
+    switch (m.t) {
+      case 'hello': if (Date.now() - peer.lastSync > 2000) this.sendState(peer, 'welcome'); return;   // a lost welcome
+      case 'req': if (this.within(peer.reqTimes, REQ_PER_SEC) && this.game.validate(m.cmd)) this.commit(m.cmd, peer.slot); return;
+      case 'needsync': if (Date.now() - peer.lastSync > 2000) this.sendState(peer, 'sync'); return;
+      case 'cursor': {
+        if (!this.within(peer.cursorTimes, CURSOR_PER_SEC)) return;
+        const out: Msg = { ...m, slot: peer.slot };
+        for (const p of this.peers.values()) if (p.id !== from) this.sendTo(p.id, out, false);
+        this.events.cursor?.(peer.slot, m.x, m.y, m.verb, m.item);
+        return;
+      }
+      case 'bye':
+        this.peers.delete(from);
+        this.publishPlayers();
+        this.events.status?.(`${peer.name} left.`, true);
+        return;
+      default: return;   // ping and anything a guest may not send
+    }
+  }
+
+  private guestReceive(m: Msg) {
+    this.hostHeard = Date.now();
+    switch (m.t) {
+      case 'welcome':
+        if (m.v !== PROTOCOL_VERSION) { this.end('Different versions of Adventure Engine.'); return; }
+        if (!this.game.restore(m.snap, m.rng)) { this.end("The host's game didn't fit this adventure."); return; }
+        this.seq = m.seq; this.mySlot = m.you; this.players = m.players; this.joined = true; this.lastApplied = Date.now();
+        this.events.players?.(this.players);
+        this.events.status?.('Joined.', true);
+        return;
+      case 'refuse': this.end(m.reason); return;
+      case 'bye': this.end('The host ended the game.'); return;
+      case 'players': if (this.joined) { this.players = m.players; this.events.players?.(m.players); } return;
+      default: break;
+    }
+    if (!this.joined) return;
+    switch (m.t) {
+      case 'cmd':
+        if (m.seq <= this.seq) return;
+        if (m.seq !== this.seq + 1) { this.askSync(); return; }
+        this.seq = m.seq;
+        this.lastApplied = Date.now();
+        this.game.apply(m.cmd, m.by);
+        return;
+      case 'sync':
+        if (m.seq < this.seq) return;
+        if (!this.game.restore(m.snap, m.rng)) { this.end("The host's game didn't fit this adventure."); return; }
+        this.seq = m.seq; this.lastApplied = Date.now(); this.hostHash = null;
+        return;
+      case 'hash': this.hostHash = { seq: m.seq, h: m.h }; return;
+      case 'cursor': if (m.slot !== undefined && m.slot !== this.mySlot) this.events.cursor?.(m.slot, m.x, m.y, m.verb, m.item); return;
+      default: return;
+    }
+  }
+
+  private askSync() {
+    const now = Date.now();
+    if (now - this.lastNeedSync < 3000) return;
+    this.lastNeedSync = now;
+    this.sendTo(this.hostId!, { t: 'needsync', seq: this.seq }, true);
+  }
+
+  private hostTick() {
+    const now = Date.now();
+    for (const p of [...this.peers.values()]) {
+      if (now - p.heard > SILENT_MS) {
+        this.peers.delete(p.id);
+        this.publishPlayers();
+        this.events.status?.(`${p.name} lost connection.`, false);
+      } else this.sendTo(p.id, { t: 'ping', at: now }, true);
+    }
+    if (this.peers.size && this.game.atRest() && (this.lastHashSent.seq !== this.seq || now - this.lastHashSent.at > 5000)) {
+      this.lastHashSent = { seq: this.seq, at: now };
+      const h = this.game.hash();
+      for (const p of this.peers.values()) this.sendTo(p.id, { t: 'hash', seq: this.seq, h }, true);
+    }
+  }
+
+  private guestTick() {
+    const now = Date.now();
+    if (this.joined) {
+      if (now - this.hostHeard > SILENT_MS) { this.end('Lost the connection to the host.'); return; }
+      // still alive: the host hears from us at least every couple of seconds
+      if (now - this.lastCursorSent > PING_MS) { this.lastCursorSent = now; this.sendTo(this.hostId!, { t: 'ping', at: now }, true); }
+      const hh = this.hostHash;
+      if (hh && hh.seq === this.seq && now - this.lastApplied > 1500 && this.game.atRest() && this.game.hash() !== hh.h) this.askSync();
+    }
+  }
+}

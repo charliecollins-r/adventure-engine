@@ -1,0 +1,632 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PROTOCOL_VERSION, encode, parse, type Cmd, type Msg, type Player } from './protocol';
+import { CoopSession, type GameHooks, type SessionEvents } from './session';
+import { scenarioHash } from './stateHash';
+import type { Transport } from './transport';
+
+// ── an in-memory network ────────────────────────────────────────────────────
+
+interface Wire { from: string; to: string; data: string; reliable: boolean }
+
+class Bus {
+  /** true: a send is delivered before send() returns; false: queued until flush(). */
+  sync = false;
+  queue: Wire[] = [];
+  log: Wire[] = [];
+  drop: ((w: Wire) => boolean) | null = null;
+  private ends = new Map<string, FakeTransport>();
+  end(id: string): FakeTransport { const t = new FakeTransport(this, id); this.ends.set(id, t); return t; }
+  post(w: Wire) {
+    this.log.push(w);
+    if (this.drop?.(w)) return;
+    if (this.sync) this.deliver(w); else this.queue.push(w);
+  }
+  deliver(w: Wire) { this.ends.get(w.to)?.hear(w.from, w.data); }
+  flush() {
+    for (let n = 0; this.queue.length; n++) {
+      if (n > 10000) throw new Error('message storm');
+      this.deliver(this.queue.shift()!);
+    }
+  }
+  /** Messages of type `t` (parsed), optionally only those to `to`. */
+  sent(t: Msg['t'], to?: string): Msg[] {
+    return this.log.filter((w) => !to || w.to === to).map((w) => parse(w.data)).filter((m): m is Msg => !!m && m.t === t);
+  }
+  /** A raw message from `from` to `to`, as an untrusted peer would send it. */
+  inject(from: string, to: string, m: Msg | Record<string, unknown>, reliable = true) {
+    this.post({ from, to, data: JSON.stringify(m), reliable });
+  }
+}
+
+class FakeTransport implements Transport {
+  private listeners = new Set<(from: string, data: string) => void>();
+  closed = false;
+  constructor(private bus: Bus, readonly selfId: string) {}
+  send(to: string, data: string, reliable: boolean) { this.bus.post({ from: this.selfId, to, data, reliable }); }
+  onMessage(cb: (from: string, data: string) => void) { this.listeners.add(cb); return () => { this.listeners.delete(cb); }; }
+  hear(from: string, data: string) { for (const l of [...this.listeners]) l(from, data); }
+  close() { this.closed = true; this.listeners.clear(); }
+  get listening() { return this.listeners.size; }
+}
+
+// ── a tiny game: its state is the list of commands it has played ─────────────
+
+const SCENARIO = 'test-adventure';
+const SCENARIO_HASH = scenarioHash({ id: SCENARIO, v: 1 });
+
+class FakeGame implements GameHooks {
+  scenarioId = SCENARIO;
+  scenarioHash = SCENARIO_HASH;
+  log: string[] = [];
+  applied: { cmd: Cmd; slot: number }[] = [];
+  validated: Cmd[] = [];
+  allow: (cmd: Cmd) => boolean = () => true;
+  rng: number | null = 42;
+  restores = 0;
+  restoreOk = true;
+  rest = true;
+  validate(cmd: Cmd) { this.validated.push(cmd); return this.allow(cmd); }
+  apply(cmd: Cmd, slot: number) { this.applied.push({ cmd, slot }); this.log.push(`${slot}:${JSON.stringify(cmd)}`); }
+  snapshot() { return { snap: { log: [...this.log] }, rng: this.rng }; }
+  restore(snap: unknown, rng: number | null) {
+    if (!this.restoreOk) return false;
+    this.log = [...(snap as { log: string[] }).log];
+    this.rng = rng;
+    this.restores++;
+    return true;
+  }
+  atRest() { return this.rest; }
+  hash() { return scenarioHash(this.log); }
+}
+
+class Recorder implements SessionEvents {
+  playerLists: Player[][] = [];
+  cursors: { slot: number; x: number; y: number; verb: string; item?: string }[] = [];
+  statuses: { text: string; ok: boolean }[] = [];
+  endedWith: string[] = [];
+  players(p: Player[]) { this.playerLists.push(p); }
+  cursor(slot: number, x: number, y: number, verb: string, item?: string) { this.cursors.push({ slot, x, y, verb, ...(item ? { item } : {}) }); }
+  status(text: string, ok: boolean) { this.statuses.push({ text, ok }); }
+  ended(reason: string) { this.endedWith.push(reason); }
+}
+
+interface End { id: string; t: FakeTransport; game: FakeGame; ev: Recorder; s: CoopSession }
+
+function hostOn(bus: Bus, id = 'H'): End {
+  const t = bus.end(id), game = new FakeGame(), ev = new Recorder();
+  return { id, t, game, ev, s: new CoopSession(t, game, ev, { role: 'host', name: 'Ann' }) };
+}
+function guestOn(bus: Bus, id: string, hostId = 'H', tweak?: (g: FakeGame) => void): End {
+  const t = bus.end(id), game = new FakeGame(), ev = new Recorder();
+  tweak?.(game);
+  return { id, t, game, ev, s: new CoopSession(t, game, ev, { role: 'guest', name: `Guest ${id}`, hostId }) };
+}
+
+/** Let time pass in small steps, delivering everything sent at each step. */
+function advance(bus: Bus, ms: number, step = 100) {
+  for (let t = 0; t < ms; t += step) { vi.advanceTimersByTime(step); bus.flush(); }
+}
+
+const CLICK: Cmd = { k: 'click', obj: 'door', verb: 'hand' };
+const LOOK: Cmd = { k: 'click', obj: 'lamp', verb: 'look' };
+
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-13T12:00:00Z')); });
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
+
+// ── tests ───────────────────────────────────────────────────────────────────
+
+describe('CoopSession: joining', () => {
+  it('a guest joins a host and takes its state, seed and command number', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    h.s.request(LOOK); h.s.request(CLICK);          // the host plays alone first
+    h.game.rng = 999;
+    const g = guestOn(bus, 'G1');
+    expect(g.s.isJoined).toBe(false);
+    bus.flush();
+    expect(g.s.isJoined).toBe(true);
+    expect(g.s.slot).toBe(1);
+    expect(g.s.commandNumber).toBe(2);
+    expect(g.game.log).toEqual(h.game.log);
+    expect(g.game.rng).toBe(999);
+    expect(g.game.applied).toEqual([]);              // it took the state, it didn't replay the clicks
+    expect(h.s.playerList.map((p) => [p.id, p.slot])).toEqual([['H', 0], ['G1', 1]]);
+    expect(g.s.playerList).toEqual(h.s.playerList);
+    expect(g.ev.playerLists.at(-1)).toEqual(h.s.playerList);
+    const welcome = bus.sent('welcome', 'G1');
+    expect(welcome).toHaveLength(1);
+    expect(welcome[0]).toMatchObject({ v: PROTOCOL_VERSION, you: 1, seq: 2 });
+  });
+
+  it('a guest does nothing before it has joined', () => {
+    const bus = new Bus();
+    hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    g.s.request(CLICK);
+    g.s.cursor(1, 2, 'look');
+    expect(bus.sent('req')).toHaveLength(0);
+    expect(bus.sent('cursor')).toHaveLength(0);
+  });
+
+  it('a guest knocks again until the host answers, and gives up after 15 s', () => {
+    const bus = new Bus();
+    bus.drop = () => true;                           // nobody hears anything
+    const g = guestOn(bus, 'G1');
+    advance(bus, 5000);
+    expect(bus.sent('hello').length).toBeGreaterThanOrEqual(5);
+    expect(g.ev.endedWith).toEqual([]);
+    advance(bus, 11000);
+    expect(g.ev.endedWith).toEqual(['The host did not answer.']);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('a lost welcome is sent again when the guest knocks again', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    let dropped = 0;
+    bus.drop = (w) => { const m = parse(w.data); if (m?.t === 'welcome' && !dropped) { dropped++; return true; } return false; };
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    expect(g.s.isJoined).toBe(false);
+    advance(bus, 3000);
+    expect(g.s.isJoined).toBe(true);
+    expect(h.s.playerList).toHaveLength(2);           // still one guest, not two
+  });
+
+  it('a guest constructed without a host throws', () => {
+    const bus = new Bus();
+    expect(() => new CoopSession(bus.end('G'), new FakeGame(), {}, { role: 'guest', name: 'x' })).toThrow();
+  });
+
+  it('the fifth player is refused (four at most), slots 1-3 go to the first three guests', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const gs = ['G1', 'G2', 'G3'].map((id) => guestOn(bus, id));
+    bus.flush();
+    expect(gs.map((g) => g.s.slot)).toEqual([1, 2, 3]);
+    const fifth = guestOn(bus, 'G4');
+    bus.flush();
+    expect(fifth.s.isJoined).toBe(false);
+    expect(fifth.ev.endedWith).toHaveLength(1);
+    expect(fifth.ev.endedWith[0]).toMatch(/full/);
+    expect(h.s.playerList).toHaveLength(4);
+    // a slot freed by a guest who leaves goes to the next one
+    gs[1].s.close();
+    bus.flush();
+    const late = guestOn(bus, 'G5');
+    bus.flush();
+    expect(late.s.slot).toBe(2);
+  });
+
+  it('a guest with a different adventure (hash or id) is refused', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g1 = guestOn(bus, 'G1', 'H', (g) => { g.scenarioHash = 'other'; });
+    const g2 = guestOn(bus, 'G2', 'H', (g) => { g.scenarioId = 'another-game'; });
+    bus.flush();
+    for (const g of [g1, g2]) {
+      expect(g.s.isJoined).toBe(false);
+      expect(g.ev.endedWith).toEqual(['You have a different version of this adventure.']);
+    }
+    expect(h.s.playerList).toHaveLength(1);
+    expect(bus.sent('welcome')).toHaveLength(0);
+  });
+
+  it('a hello with another protocol version is refused by the host', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    bus.inject('R', 'H', { t: 'hello', v: PROTOCOL_VERSION + 1, name: 'R', scenario: SCENARIO, hash: SCENARIO_HASH });
+    bus.flush();
+    expect(bus.sent('refuse', 'R')[0]).toMatchObject({ reason: expect.stringMatching(/versions/) });
+    expect(h.s.playerList).toHaveLength(1);
+  });
+
+  it('a guest leaves a host whose welcome has another protocol version', () => {
+    const bus = new Bus();
+    const g = guestOn(bus, 'G1');
+    bus.queue = [];                                 // nobody is listening as H; we answer by hand
+    bus.inject('H', 'G1', { t: 'welcome', v: PROTOCOL_VERSION + 1, you: 1, players: [{ id: 'H', name: 'H', slot: 0 }], seq: 0, snap: { log: [] }, rng: null });
+    bus.flush();
+    expect(g.s.isJoined).toBe(false);
+    expect(g.ev.endedWith[0]).toMatch(/versions/);
+    expect(g.game.restores).toBe(0);
+  });
+
+  it("a guest leaves when the host's state doesn't fit", () => {
+    const bus = new Bus();
+    hostOn(bus);
+    const g = guestOn(bus, 'G1', 'H', (gm) => { gm.restoreOk = false; });
+    bus.flush();
+    expect(g.s.isJoined).toBe(false);
+    expect(g.ev.endedWith).toEqual(["The host's game didn't fit this adventure."]);
+    expect(vi.getTimerCount()).toBe(1);             // only the host's tick is left
+  });
+
+  it('with a transport that delivers at once, a refused guest leaves no timers running', () => {
+    const bus = new Bus();
+    bus.sync = true;
+    const h = hostOn(bus);
+    const before = vi.getTimerCount();
+    const g = guestOn(bus, 'G1', 'H', (gm) => { gm.scenarioHash = 'other'; });
+    expect(g.ev.endedWith).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(before);
+    h.s.close();
+  });
+
+  it('with a transport that delivers at once, the last status a joined guest shows is "Joined."', () => {
+    const bus = new Bus();
+    bus.sync = true;
+    hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    expect(g.s.isJoined).toBe(true);
+    expect(g.ev.statuses.at(-1)).toEqual({ text: 'Joined.', ok: true });
+  });
+});
+
+describe('CoopSession: commands', () => {
+  function threeOf() {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g1 = guestOn(bus, 'G1');
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    return { bus, h, g1, g2 };
+  }
+
+  it('a guest request is checked by the host and played everywhere as one numbered command', () => {
+    const { bus, h, g1, g2 } = threeOf();
+    g1.s.request(CLICK);
+    bus.flush();
+    expect(h.game.validated).toEqual([CLICK]);
+    expect(g1.game.validated).toEqual([]);           // only the host checks
+    for (const e of [h, g1, g2]) {
+      expect(e.game.applied).toEqual([{ cmd: CLICK, slot: 1 }]);
+      expect(e.s.commandNumber).toBe(1);
+    }
+    expect(bus.sent('cmd').map((m) => (m as { seq: number }).seq)).toEqual([1, 1]);
+  });
+
+  it('the host plays its own click at once and sends it to every guest', () => {
+    const { bus, h, g1, g2 } = threeOf();
+    h.s.request(LOOK);
+    expect(h.game.applied).toEqual([{ cmd: LOOK, slot: 0 }]);
+    bus.flush();
+    expect(g1.game.applied).toEqual([{ cmd: LOOK, slot: 0 }]);
+    expect(g2.game.applied).toEqual([{ cmd: LOOK, slot: 0 }]);
+  });
+
+  it('commands play in the same order on every game', () => {
+    const { bus, h, g1, g2 } = threeOf();
+    g2.s.request(LOOK); h.s.request(CLICK); g1.s.request({ k: 'back' });
+    bus.flush();
+    expect(g1.game.log).toEqual(h.game.log);
+    expect(g2.game.log).toEqual(h.game.log);
+    expect(h.game.log).toHaveLength(3);
+  });
+
+  it('a request the host refuses is played nowhere', () => {
+    const { bus, h, g1, g2 } = threeOf();
+    h.game.allow = (c) => c.k !== 'click' || c.obj !== 'door';
+    g1.s.request(CLICK);
+    h.s.request(CLICK);
+    bus.flush();
+    expect(h.game.validated).toHaveLength(2);
+    for (const e of [h, g1, g2]) expect(e.game.applied).toEqual([]);
+    expect(bus.sent('cmd')).toHaveLength(0);
+    expect(h.s.commandNumber).toBe(0);
+  });
+
+  it('a guest ignores commands, states and hashes from anyone but its host', () => {
+    const { bus, g1, g2 } = threeOf();
+    const before = g1.game.restores;
+    for (const from of ['G2', 'X']) {
+      bus.inject(from, 'G1', { t: 'cmd', seq: 1, by: 0, cmd: CLICK });
+      bus.inject(from, 'G1', { t: 'sync', seq: 9, snap: { log: ['evil'] }, rng: 1 });
+      bus.inject(from, 'G1', { t: 'bye' });
+      bus.inject(from, 'G1', { t: 'refuse', reason: 'go away' });
+      bus.inject(from, 'G1', { t: 'players', players: [{ id: from, name: 'Evil', slot: 0 }] });
+    }
+    bus.flush();
+    expect(g1.game.applied).toEqual([]);
+    expect(g1.game.restores).toBe(before);
+    expect(g1.s.commandNumber).toBe(0);
+    expect(g1.ev.endedWith).toEqual([]);
+    expect(g1.s.playerList.map((p) => p.id)).toEqual(['H', 'G1', 'G2']);
+    expect(g2.game.applied).toEqual([]);
+  });
+
+  it('a guest drops malformed messages from its host', () => {
+    const { bus, g1 } = threeOf();
+    bus.post({ from: 'H', to: 'G1', data: '{"t":"cmd","seq":1,"by":0,"cmd":{"k":"rm -rf"}}', reliable: true });
+    bus.post({ from: 'H', to: 'G1', data: 'garbage', reliable: true });
+    bus.flush();
+    expect(g1.game.applied).toEqual([]);
+    expect(g1.s.isJoined).toBe(true);
+  });
+
+  it('the host ignores commands and states a guest sends it', () => {
+    const { bus, h } = threeOf();
+    bus.inject('G1', 'H', { t: 'cmd', seq: 1, by: 0, cmd: CLICK });
+    bus.inject('G1', 'H', { t: 'sync', seq: 5, snap: { log: ['evil'] }, rng: 1 });
+    bus.inject('G1', 'H', { t: 'welcome', v: 1, you: 0, players: [{ id: 'G1', name: 'x', slot: 0 }], seq: 0, snap: { log: [] }, rng: null });
+    bus.flush();
+    expect(h.game.applied).toEqual([]);
+    expect(h.game.restores).toBe(0);
+    expect(h.s.commandNumber).toBe(0);
+  });
+
+  it('a peer that has not joined cannot send requests or cursors', () => {
+    const { bus, h, g1 } = threeOf();
+    bus.inject('R', 'H', { t: 'req', cmd: CLICK });
+    bus.inject('R', 'H', { t: 'cursor', x: 1, y: 2, verb: 'look' });
+    bus.inject('R', 'H', { t: 'needsync', seq: 0 });
+    bus.flush();
+    expect(h.game.validated).toEqual([]);
+    expect(h.game.applied).toEqual([]);
+    expect(h.ev.cursors).toEqual([]);
+    expect(bus.sent('cursor', 'G1')).toHaveLength(0);
+    expect(bus.sent('sync', 'R')).toHaveLength(0);
+    expect(g1.game.applied).toEqual([]);
+  });
+
+  it('a duplicate or old command is not played twice', () => {
+    const { bus, h, g1 } = threeOf();
+    h.s.request(CLICK);
+    bus.flush();
+    bus.inject('H', 'G1', { t: 'cmd', seq: 1, by: 0, cmd: CLICK });
+    bus.flush();
+    expect(g1.game.applied).toHaveLength(1);
+  });
+
+  it('a guest that misses a command asks for the whole state and catches up', () => {
+    const { bus, h, g1, g2 } = threeOf();
+    advance(bus, 2100);                              // past the host's 2 s between states to one guest
+    let lost = false;
+    bus.drop = (w) => { if (!lost && w.to === 'G1' && parse(w.data)?.t === 'cmd') { lost = true; return true; } return false; };
+    h.s.request(CLICK);                              // seq 1: lost on its way to G1
+    h.s.request(LOOK);                               // seq 2: G1 sees a gap
+    bus.flush();
+    expect(g1.game.applied).toEqual([]);
+    expect(bus.sent('needsync', 'H')).toEqual([{ t: 'needsync', seq: 0 }]);
+    expect(g1.s.commandNumber).toBe(2);
+    expect(g1.game.log).toEqual(h.game.log);
+    expect(g2.game.log).toEqual(h.game.log);
+  });
+
+  it('rate-limits requests to 20 a second per player', () => {
+    const { bus, h } = threeOf();
+    for (let i = 0; i < 25; i++) bus.inject('G1', 'H', { t: 'req', cmd: { k: 'choose', i } });
+    bus.flush();
+    expect(h.game.applied).toHaveLength(20);
+    expect(h.game.validated).toHaveLength(20);       // the rest never reach the game
+    // another player has their own allowance
+    for (let i = 0; i < 5; i++) bus.inject('G2', 'H', { t: 'req', cmd: { k: 'choose', i } });
+    bus.flush();
+    expect(h.game.applied).toHaveLength(25);
+    vi.advanceTimersByTime(1001);
+    bus.inject('G1', 'H', { t: 'req', cmd: { k: 'skip' } });
+    bus.flush();
+    expect(h.game.applied).toHaveLength(26);
+  });
+});
+
+describe('CoopSession: cursors', () => {
+  it('a guest cursor reaches the host and the other guests, with its sender\'s own slot', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g1 = guestOn(bus, 'G1');
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    g1.s.cursor(100.4, 200.6, 'hand', 'key');
+    bus.flush();
+    expect(h.ev.cursors).toEqual([{ slot: 1, x: 100, y: 201, verb: 'hand', item: 'key' }]);
+    expect(g2.ev.cursors).toEqual([{ slot: 1, x: 100, y: 201, verb: 'hand', item: 'key' }]);
+    expect(g1.ev.cursors).toEqual([]);
+    expect(bus.log.filter((w) => parse(w.data)?.t === 'cursor').every((w) => !w.reliable)).toBe(true);
+    // a slot a guest claims is replaced by its real one
+    bus.inject('G2', 'H', { t: 'cursor', x: 5, y: 5, verb: 'look', slot: 0 }, false);
+    bus.flush();
+    expect(h.ev.cursors.at(-1)).toMatchObject({ slot: 2 });
+    expect(g1.ev.cursors.at(-1)).toMatchObject({ slot: 2 });
+  });
+
+  it('a player\'s own cursor is sent at most ~15 times a second', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    guestOn(bus, 'G1');
+    bus.flush();
+    for (let i = 0; i < 10; i++) h.s.cursor(i, i, 'look');
+    expect(bus.sent('cursor', 'G1')).toHaveLength(1);
+    vi.advanceTimersByTime(70);
+    h.s.cursor(1, 1, 'look');
+    expect(bus.sent('cursor', 'G1')).toHaveLength(2);
+  });
+
+  it('the host relays at most 30 cursors a second from one guest', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    guestOn(bus, 'G1');
+    guestOn(bus, 'G2');
+    bus.flush();
+    for (let i = 0; i < 40; i++) bus.inject('G1', 'H', { t: 'cursor', x: i, y: i, verb: 'look' }, false);
+    bus.flush();
+    expect(h.ev.cursors).toHaveLength(30);
+    expect(bus.sent('cursor', 'G2')).toHaveLength(30);
+  });
+});
+
+describe('CoopSession: drift healing', () => {
+  it('equal games send no state requests', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    guestOn(bus, 'G1');
+    bus.flush();
+    h.s.request(CLICK);
+    advance(bus, 8000);
+    expect(bus.sent('hash', 'G1').length).toBeGreaterThan(0);
+    expect(bus.sent('needsync')).toHaveLength(0);
+    expect(bus.sent('sync')).toHaveLength(0);
+  });
+
+  it('a guest whose game drifted asks for the host state and takes it', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    h.s.request(CLICK);
+    bus.flush();
+    g.game.log.push('a timing difference');          // the guest's game drifts
+    expect(g.game.hash()).not.toBe(h.game.hash());
+    const restores = g.game.restores;
+    advance(bus, 6000);
+    expect(bus.sent('hash', 'G1').length).toBeGreaterThan(0);
+    expect(bus.sent('needsync', 'H').length).toBeGreaterThanOrEqual(1);
+    expect(bus.sent('sync', 'G1').length).toBeGreaterThanOrEqual(1);
+    expect(g.game.restores).toBeGreaterThan(restores);
+    expect(g.game.hash()).toBe(h.game.hash());
+    // and once healed it stays quiet
+    const asked = bus.sent('needsync').length;
+    advance(bus, 8000);
+    expect(bus.sent('needsync').length).toBe(asked);
+  });
+
+  it('no state check while a game is busy (not at rest)', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    g.game.log.push('drift');
+    g.game.rest = false;
+    advance(bus, 6000);
+    expect(bus.sent('needsync')).toHaveLength(0);
+    h.game.rest = false;
+    g.game.rest = true;
+    const hashes = bus.sent('hash').length;
+    advance(bus, 6000);
+    expect(bus.sent('hash').length).toBe(hashes);    // the host sends no fingerprint while it is busy
+  });
+
+  it('the host answers state requests at most every 2 s per guest', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    guestOn(bus, 'G1');
+    bus.flush();
+    bus.inject('G1', 'H', { t: 'needsync', seq: 0 });
+    bus.flush();
+    expect(bus.sent('sync', 'G1')).toHaveLength(0);  // the welcome was just sent
+    vi.advanceTimersByTime(2100);
+    bus.inject('G1', 'H', { t: 'needsync', seq: 0 });
+    bus.inject('G1', 'H', { t: 'needsync', seq: 0 });
+    bus.flush();
+    expect(bus.sent('sync', 'G1')).toHaveLength(1);
+    expect(h.s.playerList).toHaveLength(2);
+  });
+
+  it('resyncAll sends every guest the host state', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g1 = guestOn(bus, 'G1');
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    h.game.log = ['after an undo'];
+    h.s.resyncAll();
+    bus.flush();
+    expect(g1.game.log).toEqual(['after an undo']);
+    expect(g2.game.log).toEqual(['after an undo']);
+  });
+
+  it('a guest ignores a state older than its command number', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    h.s.request(CLICK); h.s.request(LOOK);
+    bus.flush();
+    const restores = g.game.restores;
+    bus.inject('H', 'G1', { t: 'sync', seq: 1, snap: { log: [] }, rng: null });
+    bus.flush();
+    expect(g.game.restores).toBe(restores);
+    expect(g.game.log).toHaveLength(2);
+  });
+});
+
+describe('CoopSession: leaving', () => {
+  it('the host closing says bye to every guest and stops its timers', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g1 = guestOn(bus, 'G1');
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    h.s.close();
+    expect(bus.sent('bye').map(() => 1)).toHaveLength(2);
+    expect(h.t.listening).toBe(0);
+    bus.flush();
+    for (const g of [g1, g2]) {
+      expect(g.ev.endedWith).toEqual(['The host ended the game.']);
+      expect(g.t.listening).toBe(0);
+    }
+    expect(vi.getTimerCount()).toBe(0);
+    // closed sessions do nothing
+    h.s.request(CLICK); h.s.close();
+    expect(h.game.applied).toEqual([]);
+    expect(bus.sent('bye')).toHaveLength(2);
+  });
+
+  it('a guest closing says bye and the host lets it go', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g1 = guestOn(bus, 'G1');
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    g1.s.close();
+    expect(bus.sent('bye', 'H')).toHaveLength(1);
+    bus.flush();
+    expect(h.s.playerList.map((p) => p.id)).toEqual(['H', 'G2']);
+    expect(g2.s.playerList.map((p) => p.id)).toEqual(['H', 'G2']);
+    expect(h.ev.statuses.at(-1)?.text).toMatch(/left/);
+    // its requests are no longer heard
+    bus.inject('G1', 'H', { t: 'req', cmd: CLICK });
+    bus.flush();
+    expect(h.game.applied).toEqual([]);
+  });
+
+  it('the host drops a guest it has not heard from in 15 s', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    guestOn(bus, 'G1');
+    bus.flush();
+    bus.drop = (w) => w.from === 'G1';               // G1's messages stop arriving
+    advance(bus, 14000, 500);
+    expect(h.s.playerList).toHaveLength(2);
+    advance(bus, 4000, 500);
+    expect(h.s.playerList.map((p) => p.id)).toEqual(['H']);
+    expect(h.ev.statuses.some((s) => /lost connection/.test(s.text) && !s.ok)).toBe(true);
+  });
+
+  it('a guest leaves when its host has been silent for 15 s', () => {
+    const bus = new Bus();
+    hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    advance(bus, 5000, 500);
+    expect(g.ev.endedWith).toEqual([]);              // pings keep it alive
+    bus.drop = (w) => w.from === 'H';
+    advance(bus, 16000, 500);
+    expect(g.ev.endedWith).toEqual(['Lost the connection to the host.']);
+  });
+});
+
+describe('encode/parse round trip of what a session sends', () => {
+  it('every message a session sends parses', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    g.s.request(CLICK); h.s.cursor(3, 4, 'look'); g.game.log.push('x');
+    advance(bus, 6000);
+    h.s.close();
+    for (const w of bus.log) expect(parse(w.data), w.data).not.toBeNull();
+    expect(parse(encode({ t: 'bye' }))).toEqual({ t: 'bye' });
+  });
+});

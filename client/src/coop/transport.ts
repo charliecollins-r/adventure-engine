@@ -1,0 +1,76 @@
+/**
+ * How co-op messages travel. A session only needs to send text to a peer and hear text back:
+ *  - LoopbackTransport: browser tabs on one machine (BroadcastChannel). For building and testing co-op without Steam.
+ *  - SteamTransport: Steam peer-to-peer messages through the desktop app's bridge (window.adventureSteam, preload.cjs).
+ * Peers are named by an opaque id (a tab's random id, or a Steam id as a decimal string).
+ */
+
+export interface Transport {
+  readonly selfId: string;
+  /** Text to one peer. `reliable` false for cursors (may be dropped; never queued behind other messages). */
+  send(to: string, data: string, reliable: boolean): void;
+  /** Every message for this player: (who sent it, the text). Returns a function that stops listening. */
+  onMessage(cb: (from: string, data: string) => void): () => void;
+  close(): void;
+}
+
+/** Tabs of one browser: each tab a player. `room` keeps separate games apart. */
+export class LoopbackTransport implements Transport {
+  readonly selfId: string;
+  private ch: BroadcastChannel;
+  private listeners = new Set<(from: string, data: string) => void>();
+  /** Simulated network: delay and jitter in ms, and the share of unreliable messages dropped (tests). */
+  constructor(room: string, opts: { selfId?: string; delayMs?: number; jitterMs?: number; dropUnreliable?: number } = {}) {
+    this.selfId = opts.selfId ?? `tab-${Math.random().toString(36).slice(2, 10)}`;
+    this.ch = new BroadcastChannel(`adventure-coop:${room}`);
+    const { delayMs = 0, jitterMs = 0, dropUnreliable = 0 } = opts;
+    let lastDue = 0;
+    this.ch.onmessage = (ev: MessageEvent) => {
+      const m = ev.data as { from?: unknown; to?: unknown; data?: unknown; reliable?: unknown };
+      if (typeof m?.from !== 'string' || typeof m.data !== 'string' || m.to !== this.selfId) return;
+      if (!m.reliable && dropUnreliable > 0 && Math.random() < dropUnreliable) return;
+      const deliver = () => { for (const l of this.listeners) l(m.from as string, m.data as string); };
+      if (!delayMs && !jitterMs) { deliver(); return; }
+      // reliable messages keep their order, as a real reliable channel does
+      let due = Date.now() + delayMs + Math.random() * jitterMs;
+      if (m.reliable) { due = Math.max(due, lastDue); lastDue = due; }
+      setTimeout(deliver, Math.max(0, due - Date.now()));
+    };
+  }
+  send(to: string, data: string, reliable: boolean): void {
+    this.ch.postMessage({ from: this.selfId, to, data, reliable });
+  }
+  onMessage(cb: (from: string, data: string) => void): () => void {
+    this.listeners.add(cb);
+    return () => this.listeners.delete(cb);
+  }
+  close(): void { this.listeners.clear(); this.ch.close(); }
+}
+
+/** The desktop app's Steam bridge (desktop/preload.cjs). Absent in a browser. */
+export interface SteamBridge {
+  available(): Promise<{ ok: boolean; name?: string; id?: string; reason?: string }>;
+  /** A friends-only lobby for four; with no adventure yet (the pre-game lobby), or naming one. */
+  hostLobby(info?: { scenario?: string; hash?: string }): Promise<{ ok: boolean; lobby?: string; reason?: string }>;
+  /** Host only: the adventure the lobby is playing (null: none), so a late joiner knows. */
+  setLobbyAdventure(info: { scenario: string; hash: string } | null): Promise<boolean>;
+  invite(): Promise<boolean>;
+  joinLobby(lobby: string): Promise<{ ok: boolean; host?: string; scenario?: string; hash?: string; reason?: string }>;
+  leaveLobby(): Promise<void>;
+  send(to: string, data: string, reliable: boolean): void;
+  onMessage(cb: (from: string, data: string) => void): () => void;
+  onJoinRequest(cb: (lobby: string) => void): () => void;
+  onMembers(cb: (members: string[]) => void): () => void;
+}
+
+export function steamBridge(): SteamBridge | null {
+  return (globalThis as unknown as { adventureSteam?: SteamBridge }).adventureSteam ?? null;
+}
+
+export class SteamTransport implements Transport {
+  readonly selfId: string;
+  constructor(private bridge: SteamBridge, selfId: string) { this.selfId = selfId; }
+  send(to: string, data: string, reliable: boolean): void { this.bridge.send(to, data, reliable); }
+  onMessage(cb: (from: string, data: string) => void): () => void { return this.bridge.onMessage(cb); }
+  close(): void { void this.bridge.leaveLobby(); }
+}

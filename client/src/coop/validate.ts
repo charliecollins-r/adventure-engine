@@ -1,0 +1,49 @@
+/**
+ * The host's checks (docs/STEAM.md → Part 3, untrusted peers): a command from another player is played only if the
+ * same click could have been made on the host's screen right now. And a guest takes a state from its host only if it
+ * fits the adventure both have loaded. Nothing a peer sends ever runs as code: commands name things the scenario
+ * already has, and the state is plain data the engine reads.
+ */
+import type { ScenarioEngine, EngineSnapshot } from '../engine/ScenarioEngine';
+import type { Scenario } from '../engine/types';
+import type { Cmd } from './protocol';
+
+export function validateCmd(engine: ScenarioEngine, cmd: Cmd): boolean {
+  if (engine.isGameOver() && cmd.k !== 'skip') return false;
+  const held = () => new Set(engine.getInventoryIds());
+  switch (cmd.k) {
+    case 'click': {
+      if (!engine.getVisibleObjects().some((o) => o.id === cmd.obj)) return false;
+      if (cmd.verb === 'use_item') return !!cmd.item && held().has(cmd.item);
+      return true;
+    }
+    case 'walk': return !!engine.getWalkArea();
+    case 'combine': { const h = held(); return h.has(cmd.a) && h.has(cmd.b); }
+    case 'examine': return held().has(cmd.item);
+    case 'choose': { const d = engine.getDialogue(); return !!d && cmd.i < d.choices.length; }
+    case 'wkey': case 'wsubmit': case 'wclose': return !!engine.getActiveWidget();
+    case 'rhythm': return engine.getActiveWidget()?.widget_type === 'rhythm';
+    case 'action': return engine.getActions().some((a) => a.id === cmd.id);
+    case 'back': return engine.snapshot().viewHistory.length > 0;
+    case 'skip': case 'closeup': return true;
+    default: return false;
+  }
+}
+
+const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const strMap = (v: unknown) => isRec(v) && Object.values(v).every((x) => typeof x === 'string');
+
+/** Does this host state fit `scenario` (its room, items and the engine's own fields)? */
+export function snapshotFits(scenario: Scenario, snap: unknown): snap is EngineSnapshot {
+  if (!isRec(snap)) return false;
+  const views = new Set(scenario.views.map((v) => v.id));
+  const items = new Set((scenario.items ?? []).map((i) => i.id));
+  if (typeof snap.view !== 'string' || !views.has(snap.view)) return false;
+  if (!Array.isArray(snap.inventory) || !snap.inventory.every((i) => typeof i === 'string' && items.has(i))) return false;
+  if (!Array.isArray(snap.viewHistory) || !snap.viewHistory.every((v) => typeof v === 'string' && views.has(v))) return false;
+  if (!strMap(snap.flags) || !strMap(snap.objectStates)) return false;
+  if (!isRec(snap.objectVisibility) || !isRec(snap.objectAnimations)) return false;
+  if (typeof snap.score !== 'number' || !Number.isFinite(snap.score)) return false;
+  for (const k of ['eventsFired', 'eventsActive', 'scoredIds', 'equipped'] as const) if (!Array.isArray(snap[k])) return false;
+  return true;
+}

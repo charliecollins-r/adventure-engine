@@ -35,6 +35,12 @@ import { bonusLine } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
 import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
+import { CoopSession } from '../coop/session';
+import type { Transport } from '../coop/transport';
+import type { Cmd, Player, Verb } from '../coop/protocol';
+import { scenarioHash, stateHash } from '../coop/stateHash';
+import { snapshotFits, validateCmd } from '../coop/validate';
+import { CoopChip, RemoteCursors, type RemoteCursor } from '../coop/CoopLayer';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
 interface ScenarioPlayerProps {
@@ -44,6 +50,21 @@ interface ScenarioPlayerProps {
   startSave?: boolean;
   /** Start from this password (setting.passwords id): a fresh game in its state, past the opening. */
   startPassword?: string;
+  /** Play together (docs/STEAM.md → Part 3): this player hosts, or follows `hostId`'s game, from the start. */
+  coop?: CoopSetup;
+  /** Offered in ☰ when this game can start hosting mid-game (the desktop app with Steam): a session, or null. */
+  startCoop?: () => Promise<CoopSetup | null>;
+}
+
+export interface CoopSetup {
+  transport: Transport;
+  role: 'host' | 'guest';
+  name: string;
+  hostId?: string;
+  /** Host: open the invite (Steam's overlay); absent where there is nothing to open. */
+  onInvite?: () => void;
+  /** The session ended or the player left co-op. */
+  onEnd?: (reason: string) => void;
 }
 
 /** A fresh engine: the game's start, or a password's state (past the opening, see ScenarioEngine.startFromPassword). */
@@ -331,7 +352,7 @@ function fadeAudio(a: HTMLAudioElement, to: number, ms: number, stop = false): v
   (a as unknown as { _fade?: number })._fade = id;
 }
 
-export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: ScenarioPlayerProps) {
+export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coop: coopAtStart, startCoop }: ScenarioPlayerProps) {
   const startPw = useRef(startPassword ? startingPassword(scenario, startPassword) : null).current;
   // Continue (the card): the newest save, if this version of the adventure can still load it
   const startSv = useRef((() => {
@@ -350,7 +371,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     return {
       startView: params.get('view'),
       // a game started from a password (setting.passwords) is past the opening too: no intro, prologue or wake-up
-      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword || !!startSv,
+      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword || !!startSv || !!coopAtStart,
       debug: params.has('debug') || isDev,
       isDev,
       forceTutorial: params.has('tutorial'),
@@ -2344,6 +2365,169 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     bump();
   }, [engine, bump, skipTalk]);
 
+  // ── Co-op (docs/STEAM.md → Part 3) ──────────────────────────────────────
+  // Every click that changes the game goes to the session: the host plays it for everyone, a guest asks the host.
+  // Each game plays a command through the same handlers a local click uses, so walks, lines and poses look the same.
+  // Picking an item, cycling the verb, hints and the keypad's key presses stay on this player's own screen.
+  const [coop, setCoop] = useState<CoopSetup | undefined>(coopAtStart);
+  const coopRef = useRef<CoopSession | null>(null);
+  const [coopPlayers, setCoopPlayers] = useState<Player[]>([]);
+  const [coopStatus, setCoopStatus] = useState<{ text: string; ok: boolean }>({ text: '', ok: true });
+  const [coopCursors, setCoopCursors] = useState<Record<number, RemoteCursor>>({});
+  const [coopSlot, setCoopSlot] = useState(0);
+  const [coopOn, setCoopOn] = useState(!!coopAtStart);
+  const selectedRef = useRef<string | null>(null);
+  selectedRef.current = selectedItem;
+  const coopApply = useRef<(cmd: Cmd, slot: number) => void>(() => {});
+  const coopRestore = useRef<(snap: unknown, rng: number | null) => boolean>(() => false);
+  /** Another player's command must not drop the item this player has picked up (unless it's gone). */
+  const keepSelection = (fn: () => void, slot: number) => {
+    const mine = slot === (coopRef.current?.slot ?? 0);
+    const keep = selectedRef.current;
+    fn();
+    if (!mine && keep) setSelectedItem(engineRef.current.getInventoryIds().includes(keep) ? keep : null);
+  };
+  coopApply.current = (cmd, slot) => {
+    switch (cmd.k) {
+      case 'click': {
+        const f = engineRef.current.getObjectFocus(cmd.obj);
+        clickPointRef.current = cmd.x !== undefined && cmd.y !== undefined ? { x: cmd.x, y: cmd.y } : f ? { x: f.x, y: f.y } : null;
+        keepSelection(() => handleObjectClick(cmd.obj, { verb: cmd.verb === 'use_item' ? 'hand' : cmd.verb, item: cmd.item }), slot);
+        return;
+      }
+      case 'walk': cutTalk('walk'); startWalk({ x: cmd.x, y: cmd.y }, null); bump(); return;
+      case 'combine': keepSelection(() => { combineNow(cmd.a, cmd.b); }, slot); return;
+      case 'examine': handleItemExamine(cmd.item); return;
+      case 'choose': handleDialogueSelect(cmd.i); return;
+      case 'wsubmit': handleWidgetSubmit(cmd.entry); return;
+      case 'wclose': handleWidgetClose(); return;
+      case 'rhythm': handleRhythmFinish(cmd.solved); return;
+      case 'action': handleAction(cmd.id); return;
+      case 'back': handleNavigateBack(); return;
+      case 'skip': handleDismiss(); return;
+      case 'closeup': handleCloseupDismiss(); return;
+      case 'wkey': return;
+    }
+  };
+  coopRestore.current = (snap, rng) => {
+    if (!snapshotFits(scenario, snap)) return false;
+    try {
+      const e = restoredEngine(scenario, snap);
+      e.setRandomState(rng);
+      cancelAnimationFrame(rafRef.current);
+      walkRef.current = null;
+      setPose(null);
+      stopVoice();
+      engineRef.current.dispose();
+      engineRef.current = e;
+      prevViewRef.current = e.currentViewId;
+      undoRef.current = null;
+      setSelectedItem((sel) => (sel && e.getInventoryIds().includes(sel) ? sel : null));
+      bump();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  useEffect(() => {
+    if (!coop) return;
+    const hostEngine = engineRef.current;
+    if (coop.role === 'host') hostEngine.setRandomState((Math.random() * 2 ** 32) >>> 0);
+    let statusTimer = 0;
+    // the constructor may already call back (the host lists itself), before `session` is assigned
+    let session: CoopSession | null = null;
+    session = new CoopSession(coop.transport, {
+      scenarioId: scenario.metadata.id,
+      scenarioHash: scenarioHash(scenario),
+      validate: (cmd) => validateCmd(engineRef.current, cmd),
+      apply: (cmd, slot) => coopApply.current(cmd, slot),
+      snapshot: () => ({ snap: engineRef.current.snapshot(), rng: engineRef.current.getRandomState() }),
+      restore: (snap, rng) => coopRestore.current(snap, rng),
+      atRest: () => engineRef.current.isAtRest() && !walkRef.current,
+      hash: () => stateHash(engineRef.current.snapshot()),
+    }, {
+      players: (ps) => { setCoopPlayers(ps); setCoopSlot(session ? session.slot : coop.role === 'host' ? 0 : -1); },
+      cursor: (slot, x, y, verb, item) => setCoopCursors((c) => ({ ...c, [slot]: { slot, x, y, verb, item, at: Date.now() } })),
+      status: (text, ok) => {
+        setCoopStatus({ text, ok });
+        window.clearTimeout(statusTimer);
+        if (ok) statusTimer = window.setTimeout(() => setCoopStatus({ text: '', ok: true }), 5000);
+      },
+      ended: (reason) => { coopRef.current = null; setCoopOn(false); setCoopCursors({}); coop.onEnd?.(reason); setCoop(undefined); },
+    }, { role: coop.role, name: coop.name, hostId: coop.hostId });
+    const live = session;
+    coopRef.current = live;
+    setCoopSlot(live.slot);
+    setCoopOn(true);
+    return () => { window.clearTimeout(statusTimer); live.close(); coopRef.current = null; coop.onEnd?.('closed'); };
+  }, [coop]); // eslint-disable-line react-hooks/exhaustive-deps
+  const coopGuest = coopOn && coop?.role === 'guest';
+  /** The host after an undo, restart or restore: every player takes the new state. */
+  const coopResync = () => { if (coopRef.current?.role === 'host') window.setTimeout(() => coopRef.current?.resyncAll(), 0); };
+  const send = (cmd: Cmd) => coopRef.current?.request(cmd);
+  const VERB_SET: readonly string[] = ['look', 'move', 'hand', 'talk'];
+  const onObjectClickUI = coopOn ? (objectId: string) => {
+    if (walkRef.current?.locked) return;
+    const itemId = selectedItem ?? undefined;
+    const raw = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+    const verb = (itemId ? 'use_item' : VERB_SET.includes(raw) ? raw : 'look') as Verb;
+    const pt = clickPointRef.current;
+    if (itemId) setSelectedItem(null); else markVerbUsed(activeVerb);
+    send({ k: 'click', obj: objectId, verb, ...(itemId ? { item: itemId } : {}), ...(pt ? { x: Math.round(pt.x), y: Math.round(pt.y) } : {}) });
+  } : handleObjectClick;
+  const onEmptyClickUI = coopOn ? (point?: { x: number; y: number }) => {
+    if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
+      markVerbUsed(activeVerb);
+      send({ k: 'walk', x: Math.round(point.x), y: Math.round(point.y) });
+      return;
+    }
+    if (talkingNow()) { send({ k: 'skip' }); return; }
+    handleEmptyClick(point);   // nothing here: a line only this player sees
+  } : handleEmptyClick;
+  const onItemSelectUI = coopOn ? (itemId: string) => {
+    if (selectedItem && selectedItem !== itemId) { setSelectedItem(null); send({ k: 'combine', a: selectedItem, b: itemId }); return; }
+    handleItemSelect(itemId);
+  } : handleItemSelect;
+  const onItemExamineUI = coopOn ? (itemId: string) => send({ k: 'examine', item: itemId }) : handleItemExamine;
+  const onDialogueSelectUI = coopOn ? (i: number) => send({ k: 'choose', i }) : handleDialogueSelect;
+  const onWidgetSubmitUI = coopOn ? (entry: string[]) => {
+    const r = engine.previewWidgetSubmit(entry);
+    send({ k: 'wsubmit', entry });
+    return { solved: r.solved, feedback: r.feedback, messages: [] };
+  } : handleWidgetSubmit;
+  const onWidgetCloseUI = coopOn ? () => send({ k: 'wclose' }) : handleWidgetClose;
+  const onRhythmFinishUI = coopOn ? (solved: boolean) => send({ k: 'rhythm', solved }) : handleRhythmFinish;
+  const onActionUI = coopOn ? (id: string) => send({ k: 'action', id }) : handleAction;
+  const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
+  const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
+  const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
+  const onPointerWorld = coopOn ? (p: { x: number; y: number }) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined) : undefined;
+  // tools/playthrough/coop.cjs drives a co-op game through these, as a player's clicks would go (to the session)
+  if (coopOn) Object.assign(window as unknown as Record<string, unknown>, {
+    __coop: {
+      click: (obj: string, verb: Verb, item?: string) => {
+        const f = engineRef.current.getObjectFocus(obj);
+        send({ k: 'click', obj, verb, ...(item ? { item } : {}), ...(f ? { x: Math.round(f.x), y: Math.round(f.y) } : {}) });
+      },
+      combine: (a: string, b: string) => send({ k: 'combine', a, b }),
+      examine: (item: string) => send({ k: 'examine', item }),
+      back: () => send({ k: 'back' }),
+      choose: (i: number) => send({ k: 'choose', i }),
+      skip: () => send({ k: 'skip' }),
+      state: () => {
+        const e = engineRef.current;
+        return { hash: stateHash(e.snapshot()), seq: coopRef.current?.commandNumber ?? -1, joined: !!coopRef.current?.isJoined,
+          atRest: e.isAtRest() && !walkRef.current, over: e.getGameOverResult(), view: e.currentViewId, items: e.getInventoryIds(),
+          score: e.getScore(), players: coopRef.current?.playerList.length ?? 0, slot: coopRef.current?.slot ?? -1,
+          dialogue: e.getDialogue()?.choices.map((c) => c.label) ?? null, widget: e.getActiveWidget()?.id ?? null };
+      },
+    },
+  });
+  const coopOverlay = coopOn ? (
+    <RemoteCursors cursors={Object.values(coopCursors)} players={coopPlayers}
+      itemName={(id) => scenario.items?.find((i) => i.id === id)?.name ?? id} />
+  ) : null;
+
   // The intro and cutscenes play inside the picture box, so the page keeps one layout from the title card to the game.
   const cinematic = showIntro && scenario.setting.intro_scenes?.length ? (
     <IntroCinematic
@@ -2414,7 +2598,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         <SaveScreen mode={saveScreen} adventure={scenario.metadata.title} saves={listSaves(scenario.metadata.id)}
           fits={(e) => saveFits(scenario, e)} onClose={() => setSaveScreen(null)}
           onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(`Game saved · slot ${slot}`); } return ok; }}
-          onRestore={(e) => { setSaveScreen(null); restoreSave(e); }} />
+          onRestore={(e) => { setSaveScreen(null); restoreSave(e); coopResync(); }} />
       )}
       {codeScreenOpenRaw && (
         <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)} length={codeLength(passwordList(scenario))}
@@ -2434,7 +2618,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         <CloseupOverlay
           imageSrc={resolveAsset(scenario.metadata.id, closeupImage)}
           layerSrcs={engine.getCloseupLayers().map((l) => resolveAsset(scenario.metadata.id, l))}
-          onClose={handleCloseupDismiss}
+          onClose={onCloseupDismissUI}
           lineShowing={engine.getMessages().length > 0}
         />
       )}
@@ -2444,7 +2628,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         <DialogueOverlay
           prompt={dialogue.prompt}
           choices={dialogue.choices}
-          onSelect={handleDialogueSelect}
+          onSelect={onDialogueSelectUI}
           scale={fullscreen ? stageScale : 1}
           avoid={fullscreen ? heroOnScreen() : null}
           portrait={dialogue.portrait}
@@ -2460,8 +2644,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           widget={activeWidget}
           scenarioId={scenario.metadata.id}
           onKeyPress={handleWidgetKey}
-          onSubmit={handleWidgetSubmit}
-          onClose={handleWidgetClose}
+          onSubmit={onWidgetSubmitUI}
+          onClose={onWidgetCloseUI}
           playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
           referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
         />
@@ -2472,11 +2656,16 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           key={`${activeWidget.id}:${engine.getRhythmSetup()!.beatMs}`}
           setup={engine.getRhythmSetup()!}
           playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
-          onFinish={handleRhythmFinish}
+          onFinish={onRhythmFinishUI}
         />
       )}
 
       {/* Game over: the end screen (components/EndScreen.tsx) */}
+      {(coopOn || (coop && coopStatus.text)) && (
+        <CoopChip players={coopOn ? coopPlayers : []} mySlot={coopSlot} status={coopStatus.text} statusOk={coopStatus.ok}
+          role={coop?.role ?? 'host'} onInvite={coopOn ? coop?.onInvite : undefined}
+          onLeave={() => { coopRef.current?.close(); coopRef.current = null; setCoopOn(false); setCoopCursors({}); setCoopStatus({ text: '', ok: true }); coop?.onEnd?.('left'); setCoop(undefined); }} />
+      )}
       {gameOverResult && endCardUp && (
         <EndScreen
           result={gameOverResult}
@@ -2486,10 +2675,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           fullscreen={fullscreen}
           stageScale={stageScale}
           checkpointLabel={engine.getCheckpoint()?.label ?? null}
-          onCheckpoint={handleCheckpoint}
-          onUndo={scenario.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo ? handleUndo : null}
-          onRestore={savesOn(scenario) && listSaves(scenario.metadata.id).length > 0 ? () => setSaveScreen('restore') : null}
-          onRestart={handleRestart}
+          onCheckpoint={coopGuest ? undefined : () => { handleCheckpoint(); coopResync(); }}
+          onUndo={!coopGuest && scenario.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo ? () => { handleUndo(); coopResync(); } : null}
+          onRestore={!coopGuest && savesOn(scenario) && listSaves(scenario.metadata.id).length > 0 ? () => setSaveScreen('restore') : null}
+          onRestart={coopGuest ? null : () => { handleRestart(); coopResync(); }}
           onExit={onExit}
         />
       )}
@@ -2534,25 +2723,37 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           {!fullscreen && !engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
             <button key={a.id} data-action={a.id} title={a.title ?? a.label}
               style={{ ...styles.chromeButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
-              onClick={() => handleAction(a.id)}>
+              onClick={() => onActionUI(a.id)}>
               {a.label}
             </button>
           ))}
           {/* saved games (setting.saves, default on): Sierra's Save / Restore */}
-          {savesOn(scenario) && !cinematicUp && !prologueActive && !engine.isGameOver() && (
+          {savesOn(scenario) && !coopGuest && !cinematicUp && !prologueActive && !engine.isGameOver() && (
             <button data-save-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setSaveScreen('save'); }}>
               Save game
             </button>
           )}
-          {savesOn(scenario) && !cinematicUp && !prologueActive && listSaves(scenario.metadata.id).length > 0 && (
+          {savesOn(scenario) && !coopGuest && !cinematicUp && !prologueActive && listSaves(scenario.metadata.id).length > 0 && (
             <button data-restore-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setSaveScreen('restore'); }}>
               Restore game
             </button>
           )}
+          {/* co-op (docs/STEAM.md → Part 3): host this game for friends (the desktop app with Steam) */}
+          {startCoop && !coop && !cinematicUp && !prologueActive && !engine.isGameOver() && (
+            <button data-coop-start style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => {
+                setHudMenuOpen(false);
+                setCoopStatus({ text: 'Opening a game for friends…', ok: true });
+                void startCoop().then((c) => { if (c) setCoop(c); else setCoopStatus({ text: "Couldn't start co-op (is Steam running?).", ok: false }); },
+                  () => setCoopStatus({ text: "Couldn't start co-op (is Steam running?).", ok: false }));
+              }}>
+              Play together
+            </button>
+          )}
           {/* passwords (setting.passwords): the password screen, players' too */}
-          {hasPasswords && !cinematicUp && !prologueActive && (
+          {hasPasswords && !coopOn && !cinematicUp && !prologueActive && (
             <button data-code-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setCodeScreenOpen(true); }}>
               Enter a code
@@ -2670,12 +2871,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           selectedItem={selectedItem}
           debugMode={debugMode}
           walkthroughHighlights={walkthroughHighlights}
-          onObjectClick={handleObjectClick}
-          onEmptyClick={handleEmptyClick}
+          onObjectClick={onObjectClickUI}
+          onEmptyClick={onEmptyClickUI}
           onCycleVerb={handleCycleVerb}
-          onNavigateBack={handleNavigateBack}
+          onNavigateBack={onBackUI}
           onFrameSound={(s) => playSound(scenario.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
+          onPointerWorld={onPointerWorld}
+          overlay={coopOverlay}
           characterPose={pose}
           heroStandIn={standIn}
           fadeRooms={!seamlessCut}
@@ -2819,8 +3022,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
             items={inventory}
             selectedItem={selectedItem}
             scenarioId={scenario.metadata.id}
-            onItemSelect={handleItemSelect}
-            onItemExamine={handleItemExamine}
+            onItemSelect={onItemSelectUI}
+            onItemExamine={onItemExamineUI}
             showCombineTip={!combinedOnce && itemTip !== 'done'}
           />
   );
@@ -2873,7 +3076,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           <div data-subtitle-style={subStyle} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null),
             ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * (speaker ? 0.35 : 0.5))}px ${Math.round(fsLine * 0.8)}px ${Math.round(fsLine * 0.5)}px`,
               ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null),
-            ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
+            ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={onDismissUI}>
             {speaker && <div data-subtitle-speaker style={{ ...styles.fsBoxSpeaker, fontSize: `${Math.max(11, Math.round(fsLine * 0.68))}px`, marginBottom: Math.round(fsLine * 0.12) }}>{speaker}</div>}
             {shownLines.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
@@ -2924,7 +3127,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
             <div style={{ ...styles.fsTopLeft, marginTop: engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0 }}>{titleLeft}</div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', alignSelf: 'flex-start' }}>
               {!engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
-                <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => handleAction(a.id)}>{a.label}</button>
+                <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => onActionUI(a.id)}>{a.label}</button>
               ))}
               <button data-hud-menu aria-label="Menu" aria-expanded={hudMenuOpen} style={styles.fsButton} onClick={() => setHudMenuOpen((o) => !o)}>☰</button>
             </div>
@@ -2997,8 +3200,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
                 items={inventory}
                 selectedItem={selectedItem}
                 scenarioId={scenario.metadata.id}
-                onItemSelect={handleItemSelect}
-                onItemExamine={handleItemExamine}
+                onItemSelect={onItemSelectUI}
+                onItemExamine={onItemExamineUI}
                 showCombineTip={!combinedOnce && itemTip !== 'done'}
                 vertical
                 labelPx={hudPx}

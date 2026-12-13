@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest';
+import { MAX_MESSAGE_BYTES, PROTOCOL_VERSION, cleanName, encode, parse, parseCmd, type Msg } from './protocol';
+
+const P = (o: unknown) => parse(JSON.stringify(o));
+const players = [{ id: 'host', name: 'Ann', slot: 0 }, { id: 'g1', name: 'Bo', slot: 1 }];
+
+describe('protocol.parse: every valid message', () => {
+  const valid: Msg[] = [
+    { t: 'hello', v: PROTOCOL_VERSION, name: 'Ann', scenario: 'tilly', hash: 'abc123' },
+    { t: 'welcome', v: PROTOCOL_VERSION, you: 1, players, seq: 0, snap: { view: 'room' }, rng: 12345 },
+    { t: 'welcome', v: PROTOCOL_VERSION, you: 3, players, seq: 7, snap: {}, rng: null },
+    { t: 'refuse', reason: 'The game is full.' },
+    { t: 'req', cmd: { k: 'click', obj: 'door', verb: 'hand' } },
+    { t: 'cmd', seq: 1, by: 2, cmd: { k: 'walk', x: 100, y: 400 } },
+    { t: 'sync', seq: 4, snap: { view: 'room' }, rng: 0 },
+    { t: 'hash', seq: 4, h: 'zz9' },
+    { t: 'needsync', seq: 4 },
+    { t: 'players', players },
+    { t: 'cursor', x: 10.5, y: 20, verb: 'look' },
+    { t: 'cursor', x: 10, y: 20, verb: 'hand', item: 'key', slot: 2 },
+    { t: 'ping', at: 1700000000000 },
+    { t: 'bye' },
+  ];
+  for (const m of valid) {
+    it(`accepts ${m.t}${'cmd' in m ? ` (${m.cmd.k})` : ''}`, () => {
+      expect(parse(encode(m))).toEqual(m);
+    });
+  }
+
+  it('accepts every command kind', () => {
+    const cmds = [
+      { k: 'click', obj: 'door', verb: 'look' },
+      { k: 'click', obj: 'door', verb: 'use_item', item: 'key', x: 5, y: 6 },
+      { k: 'walk', x: 0, y: 0 },
+      { k: 'combine', a: 'a', b: 'b' },
+      { k: 'examine', item: 'key' },
+      { k: 'choose', i: 0 },
+      { k: 'wkey' },
+      { k: 'wsubmit', entry: ['1', '2', '3'] },
+      { k: 'wclose' },
+      { k: 'rhythm', solved: true },
+      { k: 'action', id: 'crawl' },
+      { k: 'back' },
+      { k: 'skip' },
+      { k: 'closeup' },
+    ];
+    for (const c of cmds) expect(parseCmd(c)).toEqual(c);
+  });
+
+  it('drops unknown keys from a command', () => {
+    expect(parseCmd({ k: 'back', evil: '<script>' })).toEqual({ k: 'back' });
+    expect(parseCmd({ k: 'walk', x: 1, y: 2, extra: 1 })).toEqual({ k: 'walk', x: 1, y: 2 });
+  });
+
+  it('cleans names inside hello and players', () => {
+    const h = P({ t: 'hello', v: 1, name: '‮Ann\u0007', scenario: 's', hash: 'h' });
+    expect(h).toMatchObject({ name: 'Ann' });
+    const p = P({ t: 'players', players: [{ id: 'x', name: '​​', slot: 0 }] });
+    expect(p).toEqual({ t: 'players', players: [{ id: 'x', name: 'Player', slot: 0 }] });
+  });
+});
+
+describe('protocol.parse: rejects', () => {
+  it('things that are not messages', () => {
+    for (const raw of ['', 'not json', 'null', '[]', '42', '"hello"', '{}', '{"t":5}', '{"t":"nope"}']) expect(parse(raw)).toBeNull();
+    expect(parse(undefined as unknown as string)).toBeNull();
+  });
+
+  it('missing fields', () => {
+    expect(P({ t: 'hello', v: 1, name: 'A', scenario: 's' })).toBeNull();
+    expect(P({ t: 'hello', v: 1, scenario: 's', hash: 'h' })).toBeNull();
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, rng: null })).toBeNull();          // no snap
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: {} })).toBeNull();          // rng undefined
+    expect(P({ t: 'cmd', seq: 1, cmd: { k: 'back' } })).toBeNull();                           // no by
+    expect(P({ t: 'req' })).toBeNull();
+    expect(P({ t: 'sync', seq: 1, rng: null })).toBeNull();
+    expect(P({ t: 'hash', seq: 1 })).toBeNull();
+    expect(P({ t: 'needsync' })).toBeNull();
+    expect(P({ t: 'refuse' })).toBeNull();
+    expect(P({ t: 'cursor', x: 1, y: 2 })).toBeNull();
+    expect(P({ t: 'ping' })).toBeNull();
+  });
+
+  it('wrong types', () => {
+    expect(P({ t: 'hello', v: '1', name: 'A', scenario: 's', hash: 'h' })).toBeNull();
+    expect(P({ t: 'hello', v: 1, name: 7, scenario: 's', hash: 'h' })).toBeNull();
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: [], rng: null })).toBeNull();      // snap an array
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: 'x', rng: null })).toBeNull();
+    expect(P({ t: 'welcome', v: 1, you: 1, players: 'all', seq: 0, snap: {}, rng: null })).toBeNull();
+    expect(P({ t: 'sync', seq: 1, snap: null, rng: null })).toBeNull();
+    expect(P({ t: 'cursor', x: '1', y: 2, verb: 'look' })).toBeNull();
+    expect(P({ t: 'cmd', seq: 1, by: 0, cmd: 'back' })).toBeNull();
+    expect(P({ t: 'rhythm' })).toBeNull();
+    expect(parseCmd({ k: 'rhythm', solved: 'yes' })).toBeNull();
+    expect(parseCmd({ k: 'wsubmit', entry: [1, 2] })).toBeNull();
+    expect(parseCmd({ k: 'wsubmit', entry: '12' })).toBeNull();
+    expect(parseCmd({ k: 'click', obj: 'door', verb: 'kick' })).toBeNull();
+    expect(parseCmd({ k: 'click', obj: 'door', verb: 'use_item' })).toBeNull();               // use_item needs an item
+    expect(parseCmd({ k: 'click', obj: 'door', verb: 'look', item: 'key' })).toBeNull();      // and only use_item has one
+    expect(parseCmd({ k: 'click', obj: 'door', verb: 'look', x: 5 })).toBeNull();             // a point needs both
+    expect(parseCmd({ k: 'combine', a: 'key', b: 'key' })).toBeNull();
+    expect(parseCmd(null)).toBeNull();
+    expect(parseCmd([])).toBeNull();
+    expect(parseCmd({ k: 7 })).toBeNull();
+  });
+
+  it('bad numbers: NaN, infinities, negatives, fractions, huge', () => {
+    // JSON cannot carry NaN or Infinity (they become null), so hand-written text tests them
+    expect(parse('{"t":"walk","x":NaN,"y":1}')).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'walk', x: NaN, y: 1 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'walk', x: Infinity, y: 1 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'walk', x: 1e9, y: 1 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'walk', x: -500, y: 1 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'walk', x: 1, y: 901 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'choose', i: -1 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'choose', i: 1.5 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'choose', i: 64 } })).toBeNull();
+    expect(P({ t: 'cmd', seq: 0, by: 0, cmd: { k: 'back' } })).toBeNull();                    // commands start at 1
+    expect(P({ t: 'cmd', seq: 2 ** 40, by: 0, cmd: { k: 'back' } })).toBeNull();
+    expect(P({ t: 'cmd', seq: 1, by: 4, cmd: { k: 'back' } })).toBeNull();                    // slots 0-3
+    expect(P({ t: 'cmd', seq: 1, by: -1, cmd: { k: 'back' } })).toBeNull();
+    expect(P({ t: 'welcome', v: 1, you: 4, players, seq: 0, snap: {}, rng: null })).toBeNull();
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: -1, snap: {}, rng: null })).toBeNull();
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: {}, rng: 2 ** 32 })).toBeNull();
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: {}, rng: -1 })).toBeNull();
+    expect(P({ t: 'sync', seq: 1, snap: {}, rng: 0.5 })).toBeNull();
+    expect(P({ t: 'hash', seq: -3, h: 'a' })).toBeNull();
+    expect(P({ t: 'needsync', seq: 1.25 })).toBeNull();
+    expect(P({ t: 'hello', v: 1001, name: 'A', scenario: 's', hash: 'h' })).toBeNull();
+    expect(P({ t: 'ping', at: -1 })).toBeNull();
+    expect(P({ t: 'ping', at: 2 ** 60 })).toBeNull();
+    expect(P({ t: 'cursor', x: 2000, y: 2, verb: 'look' })).toBeNull();
+    expect(P({ t: 'cursor', x: 1, y: 2, verb: 'look', slot: 4 })).toBeNull();
+    expect(P({ t: 'players', players: [{ id: 'a', name: 'A', slot: 7 }] })).toBeNull();
+  });
+
+  it('over-long and empty strings', () => {
+    const long = 'x'.repeat(129);
+    expect(P({ t: 'hello', v: 1, name: 'A', scenario: long, hash: 'h' })).toBeNull();
+    expect(P({ t: 'hello', v: 1, name: 'A', scenario: 's', hash: 'h'.repeat(65) })).toBeNull();
+    expect(P({ t: 'hello', v: 1, name: 'A', scenario: '', hash: 'h' })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'click', obj: long, verb: 'look' } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'click', obj: '', verb: 'look' } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'action', id: long } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'examine', item: long } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'wsubmit', entry: ['x'.repeat(33)] } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'wsubmit', entry: Array(33).fill('1') } })).toBeNull();
+    expect(P({ t: 'hash', seq: 1, h: 'h'.repeat(33) })).toBeNull();
+    expect(P({ t: 'cursor', x: 1, y: 2, verb: 'v'.repeat(17) })).toBeNull();
+    expect(P({ t: 'cursor', x: 1, y: 2, verb: 'look', item: long })).toBeNull();
+    expect(P({ t: 'players', players: [{ id: long, name: 'A', slot: 0 }] })).toBeNull();
+  });
+
+  it('caps a refusal reason and too many players', () => {
+    expect(P({ t: 'refuse', reason: 'r'.repeat(5000) })).toEqual({ t: 'refuse', reason: 'r'.repeat(200) });
+    const five = [0, 1, 2, 3, 3].map((slot, i) => ({ id: `p${i}`, name: 'A', slot }));
+    expect(P({ t: 'players', players: five })).toBeNull();
+    expect(P({ t: 'players', players: [] })).toBeNull();
+  });
+
+  it('a message bigger than the cap', () => {
+    const snap = { pad: 'x'.repeat(MAX_MESSAGE_BYTES) };
+    const raw = JSON.stringify({ t: 'sync', seq: 1, snap, rng: null });
+    expect(raw.length).toBeGreaterThan(MAX_MESSAGE_BYTES);
+    expect(parse(raw)).toBeNull();
+    const fits = JSON.stringify({ t: 'sync', seq: 1, snap: { pad: 'x'.repeat(MAX_MESSAGE_BYTES - 100) }, rng: null });
+    expect(fits.length).toBeLessThanOrEqual(MAX_MESSAGE_BYTES);
+    expect(parse(fits)).not.toBeNull();
+  });
+
+  it('unknown command kinds', () => {
+    for (const k of ['eval', 'teleport', 'set_flag', '__proto__', 'constructor', '']) {
+      expect(P({ t: 'req', cmd: { k } })).toBeNull();
+      expect(P({ t: 'cmd', seq: 1, by: 0, cmd: { k } })).toBeNull();
+    }
+  });
+});
+
+describe('cleanName', () => {
+  it('strips control characters', () => {
+    expect(cleanName('A\u0000n\u001fn\u007f\u0085\u009f')).toBe('Ann');
+    expect(cleanName('Ann\nBo\tC\r')).toBe('AnnBoC');
+  });
+  it('strips zero-width and bidi characters', () => {
+    expect(cleanName('​A‌‍n‎‏n')).toBe('Ann');
+    expect(cleanName('‪A‫‬n‭‮n')).toBe('Ann');
+    expect(cleanName('⁦A⁧⁨n⁩n')).toBe('Ann');
+    expect(cleanName('evil‮gnp.exe')).toBe('evilgnp.exe');
+  });
+  it('keeps ordinary letters, accents and emoji-free punctuation', () => {
+    expect(cleanName('Zoë O’Brien-Smith')).toBe('Zoë O’Brien-Smith');
+    expect(cleanName('  spaced  ')).toBe('spaced');
+  });
+  it('limits the length to 32', () => {
+    expect(cleanName('x'.repeat(100))).toHaveLength(32);
+  });
+  it('falls back to "Player" when nothing is left', () => {
+    expect(cleanName('')).toBe('Player');
+    expect(cleanName('   ')).toBe('Player');
+    expect(cleanName('‮​\u0000')).toBe('Player');
+  });
+});

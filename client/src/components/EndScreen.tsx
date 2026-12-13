@@ -208,7 +208,8 @@ export interface EndScreenProps {
   onUndo?: (() => void) | null;
   /** Death only: Restore a saved game (☰ Save game), when there is one. */
   onRestore?: (() => void) | null;
-  onRestart: () => void;
+  /** null: no restart here (a co-op guest: the host restarts for everyone). */
+  onRestart: (() => void) | null;
   onExit: () => void;
 }
 
@@ -242,7 +243,7 @@ function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit
         )}
         {bonusLine && <div data-end-bonus style={win.bonus}>{bonusLine}</div>}
         <div style={win.buttons}>
-          <button style={win.primary} onClick={onRestart} autoFocus>Play again</button>
+          {onRestart && <button style={win.primary} onClick={onRestart} autoFocus>Play again</button>}
           <button style={win.secondary} onClick={onExit}>Main menu</button>
         </div>
       </div>
@@ -278,7 +279,7 @@ function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, sta
           </button>
         )}
         {onRestore && <button style={deathStyles.button} onClick={onRestore} data-end-restore>Restore</button>}
-        <button style={deathStyles.button} onClick={onRestart}>Restart</button>
+        {onRestart && <button style={deathStyles.button} onClick={onRestart}>Restart</button>}
         <button style={deathStyles.button} onClick={onExit}>Main menu</button>
       </div>
       {celebrate && <Confetti />}

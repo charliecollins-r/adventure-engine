@@ -35,6 +35,10 @@ interface GameViewProps {
   onFrameSound?: (sound: string) => void;
   /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
   onClickPoint?: (point: { x: number; y: number }) => void;
+  /** Where the pointer is over the picture, in the scenario's 960x720 space (co-op cursors). */
+  onPointerWorld?: (point: { x: number; y: number }) => void;
+  /** Drawn over the picture in the same 960x720 space (co-op: the other players' cursors). */
+  overlay?: React.ReactNode;
   /** While walking: position, facing and sprite set that override the engine's placement. */
   characterPose?: Partial<CharacterPlacement> | null;
   /** Getting out of a hiding pose (object.exit_steps): the pose sprite object drawn in the hero's place right now. */
@@ -207,6 +211,8 @@ export function GameView({
   onNavigateBack,
   onFrameSound,
   onClickPoint,
+  onPointerWorld,
+  overlay,
   characterPose,
   heroStandIn = null,
   fadeRooms = true,
@@ -435,6 +441,7 @@ export function GameView({
       }}
       onClick={handleViewportClick}
       onClickCapture={(e) => onClickPoint?.(toWorld(e))}
+      onMouseMove={onPointerWorld ? (e) => onPointerWorld(toWorld(e)) : undefined}
       onContextMenu={handleContextMenu}
     >
       {grain && <SpriteGrainDefs grain={grain} />}
@@ -763,6 +770,7 @@ export function GameView({
           }}
         />
       )}
+      {overlay}
     </div>
     </PixelGrid.Provider>
   );

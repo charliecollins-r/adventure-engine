@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import { ScenarioEngine } from '../engine/ScenarioEngine';
+import type { Scenario } from '../engine/types';
+import type { Cmd } from './protocol';
+import { snapshotFits, validateCmd } from './validate';
+
+const obj = (id: string, interactions: unknown[], extra: Record<string, unknown> = {}) => ({
+  id, name: id, description: '', position: { x: 0, y: 0 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' },
+  initial_state: 'default', initially_visible: true, interactions, ...extra,
+});
+function scenario(): Scenario {
+  return {
+    schema_version: '1.0', metadata: { id: 'coop-validate', title: 'Validate' },
+    setting: { initial_view: 'room', actions: [{ id: 'crawl', label: 'Crawl', when: [{ type: 'flag_is', flag: 'in_vent' }], effects: [] }] },
+    character: { frame_width: 100, frame_height: 200, sprite_sets: { idle: { file: 'i.png', columns: 1, rows: 1 } } },
+    flags: {}, items: [{ id: 'key', name: 'Key', description: '' }, { id: 'rope', name: 'Rope', description: '' }, { id: 'hook', name: 'Hook', description: '' }],
+    views: [
+      { id: 'room', background_key: 'room', objects: ['door', 'safe', 'npc', 'box', 'gift', 'vent'], character: { x: 100, y: 600 }, walk_area: { floor: [[0, 500], [960, 500], [960, 720], [0, 720]] } },
+      { id: 'hall', background_key: 'hall', objects: ['lamp'] },
+    ],
+    puzzle_widgets: [{ id: 'lock', widget_type: 'keypad', config: { keys: ['1', '2'], solution: '12' }, on_solve: [] }],
+    objects: [
+      obj('door', [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'hall' }] }]),
+      obj('safe', [{ verb: 'look', when: [], then: [{ type: 'message', text: 'A safe.' }] }], { initially_visible: false }),
+      obj('npc', [{ verb: 'talk', when: [], then: [{ type: 'show_dialogue', prompt: 'Yes?', choices: [{ label: 'Hi.', then: [] }, { label: 'Bye.', then: [] }] }] }]),
+      obj('box', [{ verb: 'hand', when: [], then: [{ type: 'open_widget', widget: 'lock' }] }]),
+      obj('gift', [{ verb: 'hand', when: [], then: [{ type: 'add_item', item: 'key' }, { type: 'add_item', item: 'rope' }] }]),
+      obj('vent', [{ verb: 'move', when: [], then: [{ type: 'set_flag', flag: 'in_vent', value: 'true' }] }]),
+      obj('lamp', [{ verb: 'look', when: [], then: [{ type: 'game_over', result: 'lose', reason: 'Zap.' }] }]),
+    ],
+  } as unknown as Scenario;
+}
+const ok = (e: ScenarioEngine, c: Cmd) => validateCmd(e, c);
+
+describe('validateCmd against a real engine', () => {
+  it('accepts a click on a visible object in the room', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(ok(e, { k: 'click', obj: 'door', verb: 'move' })).toBe(true);
+    expect(ok(e, { k: 'click', obj: 'npc', verb: 'look', x: 5, y: 5 })).toBe(true);
+  });
+
+  it('refuses a hidden object, one in another room, and one that does not exist', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(ok(e, { k: 'click', obj: 'safe', verb: 'look' })).toBe(false);
+    expect(ok(e, { k: 'click', obj: 'lamp', verb: 'look' })).toBe(false);
+    expect(ok(e, { k: 'click', obj: 'nothing', verb: 'look' })).toBe(false);
+  });
+
+  it('refuses an item the host does not hold', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(ok(e, { k: 'click', obj: 'door', verb: 'use_item', item: 'key' })).toBe(false);
+    expect(ok(e, { k: 'examine', item: 'key' })).toBe(false);
+    expect(ok(e, { k: 'combine', a: 'key', b: 'rope' })).toBe(false);
+    e.interact('gift', 'hand');
+    expect(ok(e, { k: 'click', obj: 'door', verb: 'use_item', item: 'key' })).toBe(true);
+    expect(ok(e, { k: 'examine', item: 'key' })).toBe(true);
+    expect(ok(e, { k: 'combine', a: 'key', b: 'rope' })).toBe(true);
+    expect(ok(e, { k: 'combine', a: 'key', b: 'hook' })).toBe(false);
+    expect(ok(e, { k: 'click', obj: 'door', verb: 'use_item', item: 'hook' })).toBe(false);
+  });
+
+  it('refuses a dialogue choice when none is open or the index is out of range', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(ok(e, { k: 'choose', i: 0 })).toBe(false);
+    e.interact('npc', 'talk');
+    expect(ok(e, { k: 'choose', i: 0 })).toBe(true);
+    expect(ok(e, { k: 'choose', i: 1 })).toBe(true);
+    expect(ok(e, { k: 'choose', i: 2 })).toBe(false);
+    expect(ok(e, { k: 'choose', i: 63 })).toBe(false);
+  });
+
+  it('refuses back with no history, accepts it after a room change', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(ok(e, { k: 'back' })).toBe(false);
+    e.interact('door', 'move');
+    expect(e.getCurrentView().id).toBe('hall');
+    expect(ok(e, { k: 'back' })).toBe(true);
+  });
+
+  it('allows a walk only where there is a floor', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(ok(e, { k: 'walk', x: 100, y: 600 })).toBe(true);
+    e.interact('door', 'move');
+    expect(ok(e, { k: 'walk', x: 100, y: 600 })).toBe(false);
+  });
+
+  it('allows widget keys only while a widget is open, and rhythm only on a rhythm widget', () => {
+    const e = new ScenarioEngine(scenario());
+    for (const c of [{ k: 'wkey' }, { k: 'wsubmit', entry: ['1'] }, { k: 'wclose' }] as Cmd[]) expect(ok(e, c)).toBe(false);
+    e.interact('box', 'hand');
+    for (const c of [{ k: 'wkey' }, { k: 'wsubmit', entry: ['1'] }, { k: 'wclose' }] as Cmd[]) expect(ok(e, c)).toBe(true);
+    expect(ok(e, { k: 'rhythm', solved: true })).toBe(false);
+  });
+
+  it('allows an action button only while it is offered', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(ok(e, { k: 'action', id: 'crawl' })).toBe(false);
+    e.interact('vent', 'move');
+    expect(ok(e, { k: 'action', id: 'crawl' })).toBe(true);
+    expect(ok(e, { k: 'action', id: 'fly' })).toBe(false);
+  });
+
+  it('after the end only a skip is allowed', () => {
+    const e = new ScenarioEngine(scenario());
+    e.interact('door', 'move');
+    e.interact('lamp', 'look');
+    expect(e.isGameOver()).toBe(true);
+    expect(ok(e, { k: 'click', obj: 'lamp', verb: 'look' })).toBe(false);
+    expect(ok(e, { k: 'back' })).toBe(false);
+    expect(ok(e, { k: 'closeup' })).toBe(false);
+    expect(ok(e, { k: 'skip' })).toBe(true);
+  });
+});
+
+describe('snapshotFits', () => {
+  it("accepts a real engine's snapshot, also mid-game", () => {
+    const e = new ScenarioEngine(scenario());
+    expect(snapshotFits(scenario(), e.snapshot())).toBe(true);
+    e.interact('gift', 'hand'); e.interact('door', 'move');
+    expect(snapshotFits(scenario(), JSON.parse(JSON.stringify(e.snapshot())))).toBe(true);
+  });
+
+  it('rejects a snapshot naming an unknown room or item', () => {
+    const e = new ScenarioEngine(scenario());
+    const good = () => JSON.parse(JSON.stringify(e.snapshot()));
+    expect(snapshotFits(scenario(), { ...good(), view: 'dungeon' })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), viewHistory: ['room', 'dungeon'] })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), inventory: ['key', 'master_sword'] })).toBe(false);
+  });
+
+  it('rejects wrong shapes', () => {
+    const e = new ScenarioEngine(scenario());
+    const good = () => JSON.parse(JSON.stringify(e.snapshot()));
+    for (const bad of [null, 'x', [], 42]) expect(snapshotFits(scenario(), bad)).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), inventory: 'key' })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), inventory: [7] })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), flags: { lamp: 1 } })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), objectStates: [] })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), objectStates: { safe: { open: true } } })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), objectVisibility: null })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), score: 'lots' })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), score: Infinity })).toBe(false);
+    expect(snapshotFits(scenario(), { ...good(), eventsFired: 'all' })).toBe(false);
+    const { equipped: _e, ...noEquipped } = good();
+    expect(snapshotFits(scenario(), noEquipped)).toBe(false);
+  });
+});

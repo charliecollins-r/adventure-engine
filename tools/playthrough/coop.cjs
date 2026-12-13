@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+// Plays a scenario's winning route as a co-op game: a host tab and a guest tab in one browser, joined over the
+// loopback transport (BroadcastChannel, ?coop=host|join&room=…). The route's steps alternate between the two
+// players, each going through the co-op session as a click would (window.__coop in ScenarioPlayer: a guest's click
+// is a request to the host, the host checks it and sends a numbered command, both games apply it). After every step
+// both games must come to rest on the same command number with the same state hash; at the end both must show the win.
+//
+//   node tools/playthrough/coop.cjs <scenario-id> [route.json] [--lag ms] [--base http://localhost:5173] [--guests N]
+//
+// --lag: the loopback's one-way delay in ms, with jitter (default 0). --guests: 1-3 extra players (default 1); the
+// route's steps go round all of them. Needs the dev server (cd client && npm run dev) and Playwright with Chromium.
+// Exits 1 on a refused step, a drift that doesn't heal, or a route that doesn't end in a win on every screen.
+const path = require('path');
+const { chromium } = require('playwright');
+const { parseArgs, scenarioInfo, defaultFile } = require('./common.cjs');
+
+const USAGE = 'usage: node tools/playthrough/coop.cjs <scenario-id> [route.json] [--lag ms] [--guests N] [--base url]';
+const { pos, opts, base } = parseArgs(process.argv.slice(2), USAGE, { lag: 0, guests: 1 });
+const id = pos[0];
+scenarioInfo(id);
+const routeFile = pos[1] || defaultFile(id, 'route.json');
+const route = require(path.resolve(routeFile));
+const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'choose', 'keypad', 'closewidget']);
+
+function norm(t) { return String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function pickChoice(labels, want) {
+  const w = norm(want); const ls = labels.map(norm);
+  let i = ls.indexOf(w);
+  if (i < 0) i = ls.findIndex((l) => l.startsWith(w));
+  if (i < 0) { const hits = ls.map((l, k) => (l.includes(w) ? k : -1)).filter((k) => k >= 0); if (hits.length === 1) i = hits[0]; }
+  return i;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });   // one context: tabs share BroadcastChannel
+  const room = `t${Date.now().toString(36)}`;
+  const lag = opts.lag ? `&lag=${opts.lag}` : '';
+  const pages = [];
+  const errors = [];
+  const open = async (q, name) => {
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+    await p.goto(`${base}/?play=${encodeURIComponent(id)}&noPatrols&coop=${q}&room=${room}&name=${name}${lag}`);
+    await p.waitForFunction(() => window.__engine && window.__coop, null, { timeout: 20000 });
+    pages.push({ p, name });
+    return p;
+  };
+  await open('host', 'Host');
+  const nGuests = Math.max(1, Math.min(3, opts.guests));
+  for (let g = 1; g <= nGuests; g++) await open('join', `Guest${g}`);
+  for (const { p, name } of pages.slice(1)) {
+    await p.waitForFunction(() => window.__coop.state().joined, null, { timeout: 20000 })
+      .catch(() => { throw new Error(`${name} never joined the host`); });
+  }
+  await pages[0].p.waitForFunction((n) => window.__coop.state().players === n, nGuests + 1, { timeout: 10000 });
+  console.log(`joined: ${pages.map((x) => x.name).join(', ')} in room ${room}${opts.lag ? `, ${opts.lag} ms lag` : ''}`);
+
+  const state = (p) => p.evaluate(() => window.__coop.state());
+  /** Both (all) games at rest on the same command number and state hash; waits for drift to heal (needsync → sync). */
+  async function agree(label, maxMs = 45000) {
+    const t0 = Date.now();
+    let last = null;
+    let stable = null;
+    while (Date.now() - t0 < maxMs) {
+      const ss = await Promise.all(pages.map(({ p }) => state(p)));
+      last = ss;
+      // at rest (the session's own test: no line, pose, walk or chain; a far-off timer like a nudge doesn't count)
+      // on the same command with the same state, twice in a row 300 ms apart
+      if (ss.every((s) => (s.atRest || s.widget || s.dialogue || s.over) && s.seq === ss[0].seq && s.hash === ss[0].hash)) {
+        if (stable && stable === `${ss[0].seq}:${ss[0].hash}`) return ss[0];
+        stable = `${ss[0].seq}:${ss[0].hash}`;
+      } else stable = null;
+      await pages[0].p.waitForTimeout(300);
+    }
+    throw new Error(`${label}: the games never agreed: ${JSON.stringify(last.map((s, i) => ({ who: pages[i].name, seq: s.seq, hash: s.hash, view: s.view, atRest: s.atRest })))}`);
+  }
+
+  let actor = 0;
+  let failures = 0;
+  let n = 0;
+  await agree('start');
+  for (const step of route) {
+    if (!ACTS.has(step.do)) continue;   // notes, waits, start (co-op starts with the opening skipped)
+    n += 1;
+    const who = pages[actor % pages.length];
+    actor += 1;
+    const before = (await state(who.p)).seq;
+    let err = null;
+    if (step.do === 'interact') {
+      await who.p.evaluate((s) => window.__coop.click(s.obj, s.item ? 'use_item' : s.verb, s.item), step);
+    } else if (step.do === 'combine') {
+      await who.p.evaluate((s) => window.__coop.combine(s.a, s.b), step);
+    } else if (step.do === 'examine') {
+      await who.p.evaluate((s) => window.__coop.examine(s.item), step);
+    } else if (step.do === 'back') {
+      await who.p.evaluate(() => window.__coop.back());
+    } else if (step.do === 'choose') {
+      const labels = (await state(who.p)).dialogue;
+      const i = labels ? pickChoice(labels, step.label ?? step.id) : -1;
+      if (i < 0) err = `choice "${step.label}" not offered (${JSON.stringify(labels)})`;
+      else await who.p.evaluate((i) => window.__coop.choose(i), i);
+    } else if (step.do === 'keypad') {
+      for (const k of step.keys) {
+        const btn = who.p.locator(`[data-key="${k}"]`).first();
+        if (!(await btn.count())) { err = `no keypad button "${k}" on ${who.name}'s screen`; break; }
+        await btn.click();
+        await who.p.waitForTimeout(250);
+      }
+    } else if (step.do === 'closewidget') {
+      const opened = await who.p.waitForFunction(() => !!window.__engine.getActiveWidget(), null, { timeout: step.within ?? 5000, polling: 100 })
+        .then(() => true, () => false);
+      if (opened) {
+        const btn = who.p.locator('[data-keypad-close]').first();
+        if (await btn.count()) await btn.click(); else await who.p.keyboard.press('Escape');
+      }
+    }
+    if (!err && step.do !== 'keypad' && step.do !== 'closewidget') {
+      // the command must come back numbered (a refused request never does)
+      const ok = await who.p.waitForFunction((b) => window.__coop.state().seq > b, before, { timeout: 8000, polling: 50 })
+        .then(() => true, () => false);
+      if (!ok) err = 'the host never sent the command back (refused?)';
+    }
+    let agreed = null;
+    try { agreed = await agree(`step ${n}`, step.maxWait ?? 45000); } catch (e) { err = err || e.message; }
+    const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`
+      : step.do === 'combine' ? `combine ${step.a} + ${step.b}` : step.do === 'examine' ? `look at ${step.item}`
+      : step.do === 'choose' ? `choose "${step.label}"` : step.do === 'keypad' ? `keypad ${step.keys.join(' ')}` : step.do;
+    console.log(`${String(n).padStart(3)}. ${who.name.padEnd(7)} ${what}${agreed ? `  (#${agreed.seq}, ${agreed.view})` : ''}${err ? `\n     ERROR: ${err}` : ''}`);
+    if (err) { failures += 1; if (failures >= 3) break; }
+  }
+  const end = await Promise.all(pages.map(({ p }) => state(p)));
+  const won = end.every((s) => s.over && s.over.won === true);
+  const same = end.every((s) => s.hash === end[0].hash);
+  console.log(`\nend: ${end.map((s, i) => `${pages[i].name} ${s.over ? (s.over.won === false ? 'LOST' : 'won') : 'not over'} score ${s.score}`).join('; ')}; hashes ${same ? 'equal' : 'DIFFER'}`);
+  if (errors.length) console.log(`page errors:\n  ${errors.join('\n  ')}`);
+  await browser.close();
+  const bad = failures || !won || !same || errors.length;
+  console.log(bad ? 'FAILED' : 'all good');
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
