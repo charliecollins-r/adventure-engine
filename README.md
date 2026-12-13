@@ -14,7 +14,7 @@ An adventure is a folder: a `scenario.json`, the room paintings, the sprite shee
 scenario.json  +  backgrounds/  +  sprites/  +  audio/   =   an adventure
 ```
 
-The plan is a Steam release: players subscribe to adventure packages on Steam Workshop, builders publish their own, and up to four friends play an adventure together online, a cursor each ([the plan](docs/STEAM.md); none of it is built yet).
+The plan is a Steam release: players subscribe to adventure packages on Steam Workshop, builders publish their own, and up to four friends play an adventure together online, a cursor each ([the plan](docs/STEAM.md)). The first step is in: a desktop app (`desktop/`) that plays the showcases and any adventure folder dropped beside it; Steam itself is not wired in yet.
 
 ## How this was made
 

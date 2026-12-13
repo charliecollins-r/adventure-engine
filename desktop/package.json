@@ -1,0 +1,14 @@
+{
+  "name": "adventure-engine-desktop",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Adventure Engine as a desktop app (Electron): the client build, the showcases and local adventure folders. Steam comes in milestone 4 (docs/STEAM.md).",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "node test/smoke.cjs"
+  },
+  "devDependencies": {
+    "electron": "34.5.8"
+  }
+}

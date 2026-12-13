@@ -80,6 +80,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   └── editor.html           ← Standalone visual editor (/editor.html: hotspots, sprites, shadows, Floor tab with save)
 │   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save and /__editor/new-scenario endpoints
 │   └── package.json
+├── desktop/                      ← The desktop app (Steam milestone 1, docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json); test/smoke.cjs (xvfb-run -a npm run smoke)
 ├── scenarios/
 │   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
@@ -266,7 +267,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 - **Killer AI** (the `killer` block and `killer_is`): specified in SCENARIO_SCHEMA → Killer AI; patrols, pursuers and events cover the danger the live scenarios need.
 - **Inline puzzle widgets** (dial, combination lock, toggle panel, sequence): specified, not rendered.
 - **`trigger_event`**: no-op (condition events run on their own).
-- **Steam / Workshop integration**: the package format works end to end (`pack-scenario.mjs` → Load an adventure file); publishing does not exist yet.
+- **Steam / Workshop integration**: the package format works end to end (`pack-scenario.mjs` → Load an adventure file) and the desktop app plays the showcases and local adventure folders (`desktop/`); Steam itself (Workshop, lobbies, co-op) is not wired in yet.
 
 ---
 

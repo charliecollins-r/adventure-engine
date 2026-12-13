@@ -63,11 +63,13 @@ The main process does five things; the renderer is today's client:
 1. **Steam.** `init`, the overlay, callbacks pumped on a timer, a narrow bridge to the renderer.
 2. **Adventure folders.** The Workshop's subscribed items, a local `adventures/` folder (for builders and for testing
    without Steam), and the shipped showcases, listed as `{ source, id, version, folder }`.
-3. **Serving them.** A read-only custom protocol, `adventure://<source>/<id>/<path>`, mapped to each folder, with
-   paths normalised and refused if they climb out of it. The renderer calls `registerPackage()` (or `setAssetBase()`)
-   with those URLs, so `resolveAsset()` needs no change: a Workshop adventure plays exactly like a dropped zip does today
-   (proven Dec 13 2026: packed, hand-zipped flat and hand-zipped nested packages all play from the zip,
-   `tools/check-package-in-browser.cjs`).
+3. **Serving them.** The window loads the client build from a privileged `app://game` origin (built, milestone 1:
+   `desktop/main.cjs`). `app://game/scenarios/<id>/<path>` is answered from the adventure folder `<id>`, with paths
+   refused if they climb out of it, and `app://game/scenarios/manifest.json` is made on the spot from the showcases'
+   manifest plus every folder found. The page reads its adventures exactly as on the dev server, so neither
+   `resolveAsset()` nor the menu changes, and localStorage (saves, codes) persists on the fixed origin. A Workshop
+   folder joins the list the same way (milestone 4). Dropped zips still play through `registerPackage()` as today
+   (proven Dec 13 2026: packed, hand-zipped flat and hand-zipped nested packages, `tools/check-package-in-browser.cjs`).
 4. **Co-op transport.** Lobby and peer-to-peer calls, with messages passed to and from the renderer (Part 3).
 5. **Saves.** Steam Cloud files behind the same `saves.ts` functions (Part 4).
 
@@ -88,7 +90,7 @@ for the item tab), and the on-screen keyboard for password codes. Aim for "Verif
 
 | Workshop item field | Comes from |
 |---|---|
-| Content folder | The unzipped package, `scenario.json` at its root, plus `proof.json` from the publish gate. Steam stores folders, not our zip; the app reads the folder through `adventure://`. |
+| Content folder | The unzipped package, `scenario.json` at its root, plus `proof.json` from the publish gate. Steam stores folders, not our zip; the app serves the folder at `app://game/scenarios/<id>/`. |
 | Title | `metadata.title` |
 | Description | `metadata.description`, then `tagline`, `made_note`, `credits`, and a last line with the engine version it needs |
 | Preview image | `metadata.cover` (16:9), re-encoded to a JPEG under Steam's 1 MB preview limit |
@@ -321,7 +323,7 @@ choice.
 
 | # | Milestone | Proven by | Who |
 |---|---|---|---|
-| 1 | **Desktop shell.** Electron wraps the Vite build, `adventure://` serves the showcases and a local `adventures/` folder, saves behind the storage interface. | The browser suites pass against the app; a package folder dropped in `adventures/` plays. | Agent |
+| 1 | **Desktop shell.** Electron wraps the Vite build; `app://game` serves it, the showcases and a local `adventures/` folder (built Dec 13 2026: `desktop/`, `npm run smoke`). Saves stay in localStorage until Steam Cloud (milestone 9). | The browser suites pass against the app; a package folder dropped in `adventures/` plays. | Agent |
 | 2 | **Engine for co-op.** The `Commands` gate, follower mode, scheduler keys, seeded dice, state hash. | `coop-check.mjs` on all three showcases, in CI: every follower's hash matches after every command. Single play unchanged (all existing suites green). | Agent |
 | 3 | **Co-op on one machine.** Loopback transport, four cursors, own verb and item, credit, pings, the shared-play rules, joining mid-game, leaving. | The four-page Playwright suite, with delay and jitter. | Agent |
 | 4 | **Steamworks in the shell.** Init, overlay, presence; the Steam transport behind the same interface; lobby create, invite, join (both ways in). | On Spacewar: two accounts on two machines play Tilly together. | Agent builds; owner plays the test |
