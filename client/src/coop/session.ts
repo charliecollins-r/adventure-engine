@@ -7,12 +7,15 @@
  *  - Every couple of seconds at rest the host sends a fingerprint of its state; a guest whose game differs at the same
  *    command number asks for the host's state and takes it (`restore`). So timing differences heal themselves.
  *  - Cursors go to the host and back out to the others, unreliably, about fifteen times a second.
+ *  - Nothing starts until everyone is here: a host told whom to expect (the lobby's players) starts the game, and
+ *    with it the adventure's opening, only once every one of them has joined (or when the host chooses to go on
+ *    without someone). Nobody's commands count before that. A player who joins after the start skips the opening.
  *
  * Security: every message is parsed by protocol.parse (shapes and bounds), only peers in this session are heard (a
  * guest hears only its host), requests are rate-limited, and the host checks each one against the game before anyone
  * plays it. A guest's state comes only from its host, the friend whose invitation it accepted.
  */
-import { MAX_PLAYERS, PROTOCOL_VERSION, encode, parse, type Cmd, type Msg, type Player } from './protocol';
+import { HOST_ONLY, MAX_PLAYERS, PROTOCOL_VERSION, encode, parse, type Cmd, type Msg, type Player } from './protocol';
 import type { Transport } from './transport';
 
 export interface GameHooks {
@@ -35,7 +38,12 @@ export interface SessionEvents {
   status?(text: string, ok: boolean): void;
   /** The session is over for this player (refused, host gone, kicked off by a bad state). */
   ended?(reason: string): void;
+  /** The game starts now, for everyone; `late`: this player joined a game that had already started. */
+  started?(late: boolean): void;
 }
+
+/** A player the host waits for before starting (from the lobby). */
+export interface Expected { id: string; name: string }
 
 const PING_MS = 2000;
 const SILENT_MS = 15000;
@@ -63,12 +71,14 @@ export class CoopSession {
   private lastApplied = 0;
   private lastNeedSync = 0;
   private lastCursorSent = 0;
+  private started = false;
+  private expect: Expected[] = [];
 
   constructor(
     private transport: Transport,
     private game: GameHooks,
     private events: SessionEvents,
-    opts: { role: 'host' | 'guest'; name: string; hostId?: string },
+    opts: { role: 'host' | 'guest'; name: string; hostId?: string; expect?: Expected[] },
   ) {
     this.role = opts.role;
     this.hostId = opts.role === 'guest' ? opts.hostId ?? null : null;
@@ -77,7 +87,13 @@ export class CoopSession {
       this.joined = true;
       this.players = [{ id: transport.selfId, name: opts.name, slot: 0 }];
       this.events.players?.(this.players);
+      this.expect = (opts.expect ?? []).filter((e) => e.id !== transport.selfId).slice(0, MAX_PLAYERS - 1);
       this.timers.push(setInterval(() => this.hostTick(), Math.min(PING_MS, HASH_MS)));
+      // with no one to wait for, the game starts now (the event after the constructor, so the caller has its session)
+      if (!this.expect.length) {
+        this.started = true;
+        queueMicrotask(() => { if (!this.closed) this.events.started?.(false); });
+      }
     } else {
       if (!this.hostId) throw new Error('a guest needs its host');
       const hello: Msg = { t: 'hello', v: PROTOCOL_VERSION, name: opts.name, scenario: game.scenarioId, hash: game.scenarioHash };
@@ -100,10 +116,24 @@ export class CoopSession {
   get isJoined(): boolean { return this.joined; }
   get playerList(): Player[] { return this.players; }
   get commandNumber(): number { return this.seq; }
+  get isStarted(): boolean { return this.started; }
+  /** Host, before the start: the expected players who haven't joined yet. */
+  get waitingFor(): Expected[] {
+    if (this.role !== 'host' || this.started) return [];
+    return this.expect.filter((e) => !this.peers.has(e.id));
+  }
 
-  /** This player did something: the host plays it at once, a guest asks the host. */
+  /** Host: start the game for everyone who is here (at once when all expected players have joined). */
+  startNow(): void {
+    if (this.closed || this.role !== 'host' || this.started) return;
+    this.started = true;
+    for (const p of this.peers.values()) this.sendTo(p.id, { t: 'start' }, true);
+    this.events.started?.(false);
+  }
+
+  /** This player did something: the host plays it at once, a guest asks the host. Nothing counts before the start. */
   request(cmd: Cmd): void {
-    if (this.closed || !this.joined) return;
+    if (this.closed || !this.joined || !this.started) return;
     if (this.role === 'host') {
       if (this.game.validate(cmd)) this.commit(cmd, 0);
     } else {
@@ -173,7 +203,7 @@ export class CoopSession {
   private sendState(p: Peer, kind: 'welcome' | 'sync') {
     const { snap, rng } = this.game.snapshot();
     p.lastSync = Date.now();
-    if (kind === 'welcome') this.sendTo(p.id, { t: 'welcome', v: PROTOCOL_VERSION, you: p.slot, players: this.players, seq: this.seq, snap, rng }, true);
+    if (kind === 'welcome') this.sendTo(p.id, { t: 'welcome', v: PROTOCOL_VERSION, you: p.slot, players: this.players, seq: this.seq, snap, rng, started: this.started }, true);
     else this.sendTo(p.id, { t: 'sync', seq: this.seq, snap, rng }, true);
   }
 
@@ -207,12 +237,16 @@ export class CoopSession {
       this.publishPlayers();
       this.sendState(p, 'welcome');
       this.events.status?.(`${m.name} joined.`, true);
+      if (!this.started && this.expect.length && !this.waitingFor.length) this.startNow();
       return;
     }
     peer.heard = Date.now();
     switch (m.t) {
       case 'hello': if (Date.now() - peer.lastSync > 2000) this.sendState(peer, 'welcome'); return;   // a lost welcome
-      case 'req': if (this.within(peer.reqTimes, REQ_PER_SEC) && this.game.validate(m.cmd)) this.commit(m.cmd, peer.slot); return;
+      case 'req':
+        if (!this.started || HOST_ONLY.has(m.cmd.k)) return;
+        if (this.within(peer.reqTimes, REQ_PER_SEC) && this.game.validate(m.cmd)) this.commit(m.cmd, peer.slot);
+        return;
       case 'needsync': if (Date.now() - peer.lastSync > 2000) this.sendState(peer, 'sync'); return;
       case 'cursor': {
         if (!this.within(peer.cursorTimes, CURSOR_PER_SEC)) return;
@@ -235,10 +269,17 @@ export class CoopSession {
     switch (m.t) {
       case 'welcome':
         if (m.v !== PROTOCOL_VERSION) { this.end('Different versions of Adventure Engine.'); return; }
+        if (this.joined) return;   // a second welcome (the hello was resent): the first one stands
+        // a game already under way: the player hears it first (it skips the opening), then takes the host's state;
+        // before the start, the state is the game's untouched beginning and only the seed matters
+        if (m.started && !this.started) { this.started = true; this.events.started?.(true); }
         if (!this.game.restore(m.snap, m.rng)) { this.end("The host's game didn't fit this adventure."); return; }
         this.seq = m.seq; this.mySlot = m.you; this.players = m.players; this.joined = true; this.lastApplied = Date.now();
         this.events.players?.(this.players);
         this.events.status?.('Joined.', true);
+        return;
+      case 'start':
+        if (this.joined && !this.started) { this.started = true; this.events.started?.(false); }
         return;
       case 'refuse': this.end(m.reason); return;
       case 'bye': this.end('The host ended the game.'); return;

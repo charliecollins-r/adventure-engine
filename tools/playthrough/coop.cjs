@@ -55,6 +55,11 @@ function pickChoice(labels, want) {
   }
   await pages[0].p.waitForFunction((n) => window.__coop.state().players === n, nGuests + 1, { timeout: 10000 });
   console.log(`joined: ${pages.map((x) => x.name).join(', ')} in room ${room}${opts.lag ? `, ${opts.lag} ms lag` : ''}`);
+  // the host's game plays its whole opening first (co-op never skips it); the route starts once it's over everywhere
+  for (const { p, name } of pages) {
+    await p.waitForFunction(() => window.__coop.state().started && !window.__coop.state().opening, null, { timeout: 90000 })
+      .catch(() => { throw new Error(`${name}: the opening never finished`); });
+  }
 
   const state = (p) => p.evaluate(() => window.__coop.state());
   /** Both (all) games at rest on the same command number and state hash; waits for drift to heal (needsync → sync). */

@@ -41,6 +41,7 @@ import type { Cmd, Player, Verb } from '../coop/protocol';
 import { scenarioHash, stateHash } from '../coop/stateHash';
 import { snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, type RemoteCursor } from '../coop/CoopLayer';
+import { CoopWaiting } from '../coop/CoopWaiting';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
 interface ScenarioPlayerProps {
@@ -67,6 +68,8 @@ export interface CoopSetup {
   onInvite?: () => void;
   /** The session ended or the player left co-op. */
   onEnd?: (reason: string) => void;
+  /** Host: the players to wait for (the lobby's, by transport id) before the game and its opening start. */
+  expect?: { id: string; name: string }[];
 }
 
 /** A fresh engine: the game's start, or a password's state (past the opening, see ScenarioEngine.startFromPassword). */
@@ -363,7 +366,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     return e && saveFits(scenario, e) ? e : null;
   })()).current;
   const engineRef = useRef<ScenarioEngine>(null as unknown as ScenarioEngine);
-  if (!engineRef.current) engineRef.current = startSv ? restoredEngine(scenario, startSv.snap) : freshEngine(scenario, startPw);
+  // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
+  if (!engineRef.current) engineRef.current = startSv ? restoredEngine(scenario, startSv.snap)
+    : coopAtStart && !startPw ? new ScenarioEngine(scenario, { begin: false }) : freshEngine(scenario, startPw);
+  /** Co-op's start gate: 'waiting' until every player is here; 'open' when the game starts with them all (the whole
+   *  opening plays on every screen), 'late' for a player who joined a game already under way (no opening). */
+  const [coopGate, setCoopGate] = useState<'off' | 'waiting' | 'open' | 'late'>(() => (coopAtStart ? 'waiting' : 'off'));
+  const coopGateRef = useRef(coopGate);
+  const gateWaiting = coopGate === 'waiting';
   const [, setVersion] = useState(0);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -373,7 +383,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     return {
       startView: params.get('view'),
       // a game started from a password (setting.passwords) is past the opening too: no intro, prologue or wake-up
-      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword || !!startSv || !!coopAtStart,
+      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword || !!startSv,
       debug: params.has('debug') || isDev,
       isDev,
       forceTutorial: params.has('tutorial'),
@@ -547,7 +557,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     return () => window.removeEventListener('resize', fit);
   }, [fullscreen]);
   const [eyeOpen, setEyeOpen] = useState(false);
-  const [skipEyeTransition] = useState(() => dev.skipIntro);
+  const [skipEyeTransition, setSkipEyeTransition] = useState(() => dev.skipIntro);
   // A paged intro staged over the start room with the player standing in it ends on the room itself: no fade from black.
   const [stagedIntro] = useState(() => !!(scenario.setting.intro_text?.length && !scenario.setting.intro_scenes?.length && !scenario.setting.prologue
     && scenario.setting.intro_backdrop !== false && scenario.setting.intro_figure !== false
@@ -727,7 +737,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   }, [scenario]);
 
   // Without a prologue to play (none, or skipped by ?skipIntro/?view/?dev), the game proper begins now.
-  useEffect(() => { if (!prologueActive) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // In co-op it waits for the start gate (openCoopGate).
+  useEffect(() => { if (!prologueActive && !coopGateRef.current.startsWith('w')) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (dev.startView) {
@@ -738,7 +749,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
   const wakeViewRef = useRef<string | null>(null);   // the room he wakes in (the stand-up plays only there)
   useEffect(() => {
-    if (!showIntro && wakeArmed && !eyeOpen && timingReady) {
+    if (!showIntro && wakeArmed && !eyeOpen && timingReady && !gateWaiting) {
       if (standupSet) {
         wakeViewRef.current = engine.getCurrentView().id;
         engine.setCharacterOverride({ sprite_set: 'standup', frame: 0 });
@@ -746,7 +757,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       }
       setEyeOpen(true);
     }
-  }, [showIntro, wakeArmed, eyeOpen, engine, bump, scenario, standupSet, timingReady]);
+  }, [showIntro, wakeArmed, eyeOpen, engine, bump, scenario, standupSet, timingReady, gateWaiting]);
 
   useEffect(() => {
     if (!eyeOpen || standingUp || !standupSet) return;
@@ -779,6 +790,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     return () => clearTimeout(t);
   }, [eyeOpen, wake]);
   const wakeBlack = wakeArmed && !skipEyeTransition && !stagedIntro && !wakeHoldDone;
+  /** The wake-up's fade from black has finished (co-op: the opening isn't over, so no state check, until it has). */
+  const [wakeFaded, setWakeFaded] = useState(false);
+  useEffect(() => { if (!eyeOpen) setWakeFaded(false); }, [eyeOpen]);
+  const onWakeFaded = useCallback(() => setWakeFaded(true), []);
   (window as unknown as Record<string, unknown>).__wakeBlack = wakeBlack;
 
   // Full screen: lines are subtitles. Nothing to click away; each fades once there has been time to read it.
@@ -795,7 +810,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   /** Nothing from the rooms plays under a cinematic, nor from the start view in the moment before a prologue takes over. */
   /** view.enter_camera.quiet_seconds: the opening shot plays in silence until this clears. */
   const [cameraQuiet, setCameraQuiet] = useState(() => prologueActive && !!scenario.views.find((v) => v.id === prologue?.view)?.enter_camera?.quiet_seconds);
-  const roomAudioHeld = cinematicUp || (prologueActive && !prologueEntered) || cameraQuiet;
+  const roomAudioHeld = cinematicUp || (prologueActive && !prologueEntered) || cameraQuiet || gateWaiting;
   // Room sound comes and goes with fades, never a hard cut: a long fade in when it returns after a cinematic or the
   // quiet before the game (the wake-up after the intro), a short one between rooms.
   // A browser that blocks sound until the player interacts (a game opened from a link) refuses the room's first
@@ -1216,7 +1231,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   // The clock runs only while the player is in control: not during the intro or the wake-up, and it
   // stops for dialogue, puzzle widgets, close-up overlays, death screens and a hidden tab.
   useEffect(() => { if (dev.noPatrols) engine.patrolsEnabled = false; }, [engine, dev.noPatrols]);
-  const clockOn = !cinematicUp && !prologueActive && (!standupSet || standingUp);
+  const clockOn = !cinematicUp && !prologueActive && (!standupSet || standingUp) && !gateWaiting;
   useEffect(() => {
     if (!clockOn) return;
     let last = performance.now();
@@ -1310,11 +1325,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
   useEffect(() => {
     if (nudgeMode) {
-      if (showIntro || wakeBlack || (standupSet && !standingUp) || nudgeReady) return;
+      if (gateWaiting || showIntro || wakeBlack || (standupSet && !standingUp) || nudgeReady) return;
       const t = setTimeout(() => setNudgeReady(true), 2500);
       return () => clearTimeout(t);
     }
-    if (showIntro || wakeBlack || !tutorialSteps.length) return;
+    if (gateWaiting || showIntro || wakeBlack || !tutorialSteps.length) return;
     // wait until the player is on their feet (the wake-up narration has had its moment)
     if (standupSet && !standingUp) return;
     if ((dev.isDev || dev.skipIntro) && !dev.forceTutorial) return;
@@ -1326,7 +1341,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     const t = setTimeout(() => setTutIndex((i) => (i === null ? first : i)), standupSet && !prologueActive ? standupAnimMs + 1200 : 1500);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showIntro, standingUp, wakeBlack]);
+  }, [showIntro, standingUp, wakeBlack, gateWaiting]);
   useEffect(() => { if (inventoryOpen) tutorialEvent('items_opened'); }, [inventoryOpen, tutIndex, tutorialEvent]);
 
   // A loud action is heard: play setting.sounds.noise when the noise level jumps by 3 or more.
@@ -2110,7 +2125,28 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     bump();
   }, [engine, prologue, prologueActive, playPendingSounds, bump]);
   // No opening cinematic: the prologue starts at once (its first view can have its own enter_camera move).
-  useEffect(() => { if (prologueActive && !showIntro) handleIntroComplete(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (prologueActive && !showIntro && !coopGateRef.current.startsWith('w')) handleIntroComplete(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Co-op: the session started the game. On time, the opening plays here as it does alone (what the mount effects
+   *  above held back); late, this player is past it and takes the host's state (the session restores it next). */
+  const openCoopGate = (late: boolean) => {
+    if (coopGateRef.current !== 'waiting') return;
+    coopGateRef.current = late ? 'late' : 'open';
+    setCoopGate(coopGateRef.current);
+    if (late) {
+      setShowIntro(false);
+      setPrologueActive(false);
+      setPrologueEntered(true);
+      setCameraQuiet(false);
+      setWakeArmed(false);
+      setSkipEyeTransition(true);
+      setStandingUp(true);
+      return;
+    }
+    if (!prologueActive) engine.beginGame();
+    else if (!showIntro) handleIntroComplete();
+    playPendingSounds();
+    bump();
+  };
   /** Skip the prologue (from the intro's skip button or the title-bar button): straight to the real start and the wake-up. */
   const skipPrologue = useCallback(() => {
     setShowIntro(false);
@@ -2389,6 +2425,15 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     fn();
     if (!mine && keep) setSelectedItem(engineRef.current.getInventoryIds().includes(keep) ? keep : null);
   };
+  const [introPage, setIntroPage] = useState(0);
+  const openGateRef = useRef(openCoopGate);
+  openGateRef.current = openCoopGate;
+  /** The opening is still playing (or hasn't started): the game isn't at rest, so no state check runs mid-cinematic. */
+  const openingBusyRef = useRef(false);
+  openingBusyRef.current = gateWaiting || showIntro || !!engine.getCutscene() || prologueFade
+    || (wakeArmed && !skipEyeTransition && !stagedIntro && (!eyeOpen || !wakeFaded || (!!standupSet && !standingUp)));
+  /** The session went away while waiting (the host left): the game starts here alone rather than stay on the wait. */
+  useEffect(() => { if (!coopOn && coopGateRef.current === 'waiting') openCoopGate(false); }, [coopOn]); // eslint-disable-line react-hooks/exhaustive-deps
   coopApply.current = (cmd, slot) => {
     switch (cmd.k) {
       case 'click': {
@@ -2409,10 +2454,16 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       case 'skip': handleDismiss(); return;
       case 'closeup': handleCloseupDismiss(); return;
       case 'wkey': return;
+      // the opening, in step on every screen: the host's game decides when a cinematic has ended
+      case 'introdone': if (showIntro) handleIntroComplete(); return;
+      case 'cutend': if (engineRef.current.getCutscene()) handleCutsceneEnd(); return;
+      case 'intronext': setIntroPage((n) => n + 1); return;
     }
   };
   coopRestore.current = (snap, rng) => {
     if (!snapshotFits(scenario, snap)) return false;
+    // before the start, the host's game is the adventure's untouched beginning, as this one is: only the seed is new
+    if (coopGateRef.current === 'waiting') { engineRef.current.setRandomState(rng); return true; }
     try {
       const e = restoredEngine(scenario, snap);
       e.setRandomState(rng);
@@ -2445,7 +2496,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       apply: (cmd, slot) => coopApply.current(cmd, slot),
       snapshot: () => ({ snap: engineRef.current.snapshot(), rng: engineRef.current.getRandomState() }),
       restore: (snap, rng) => coopRestore.current(snap, rng),
-      atRest: () => engineRef.current.isAtRest() && !walkRef.current,
+      atRest: () => engineRef.current.isAtRest() && !walkRef.current && !openingBusyRef.current,
       hash: () => stateHash(engineRef.current.snapshot()),
     }, {
       players: (ps) => { setCoopPlayers(ps); setCoopSlot(session ? session.slot : coop.role === 'host' ? 0 : -1); },
@@ -2456,7 +2507,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
         if (ok) statusTimer = window.setTimeout(() => setCoopStatus({ text: '', ok: true }), 5000);
       },
       ended: (reason) => { coopRef.current = null; setCoopOn(false); setCoopCursors({}); coop.onEnd?.(reason); setCoop(undefined); },
-    }, { role: coop.role, name: coop.name, hostId: coop.hostId });
+      started: (late) => openGateRef.current(late),
+    }, { role: coop.role, name: coop.name, hostId: coop.hostId, expect: coop.expect });
     const live = session;
     coopRef.current = live;
     setCoopSlot(live.slot);
@@ -2521,25 +2573,37 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
         return { hash: stateHash(e.snapshot()), seq: coopRef.current?.commandNumber ?? -1, joined: !!coopRef.current?.isJoined,
           atRest: e.isAtRest() && !walkRef.current, over: e.getGameOverResult(), view: e.currentViewId, items: e.getInventoryIds(),
           score: e.getScore(), players: coopRef.current?.playerList.length ?? 0, slot: coopRef.current?.slot ?? -1,
-          dialogue: e.getDialogue()?.choices.map((c) => c.label) ?? null, widget: e.getActiveWidget()?.id ?? null };
+          dialogue: e.getDialogue()?.choices.map((c) => c.label) ?? null, widget: e.getActiveWidget()?.id ?? null,
+          started: !!coopRef.current?.isStarted, gate: coopGateRef.current, opening: openingBusyRef.current,
+          waitingFor: coopRef.current?.waitingFor.map((w) => w.name) ?? [] };
       },
     },
   });
+  // the host's list of who hasn't arrived, refreshed while it waits
+  const [coopWaitingFor, setCoopWaitingFor] = useState<string[]>([]);
+  useEffect(() => {
+    if (!gateWaiting || !coopOn) return;
+    const tick = () => setCoopWaitingFor(coopRef.current?.waitingFor.map((w) => w.name) ?? []);
+    tick();
+    const t = window.setInterval(tick, 500);
+    return () => window.clearInterval(t);
+  }, [gateWaiting, coopOn]);
   const coopOverlay = coopOn ? (
     <RemoteCursors cursors={Object.values(coopCursors)} players={coopPlayers}
       itemName={(id) => scenario.items?.find((i) => i.id === id)?.name ?? id} />
   ) : null;
 
   // The intro and cutscenes play inside the picture box, so the page keeps one layout from the title card to the game.
-  const cinematic = showIntro && scenario.setting.intro_scenes?.length ? (
+  const cinematic = gateWaiting ? null : showIntro && scenario.setting.intro_scenes?.length ? (
     <IntroCinematic
       key="intro"
       embedded
       scenes={scenario.setting.intro_scenes}
       scenarioId={scenario.metadata.id}
       title={scenario.setting.intro_title === false ? undefined : scenario.metadata.title}
-      onComplete={handleIntroComplete}
-      onSkip={skipPrologue}
+      onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'introdone' }); } : handleIntroComplete}
+      onSkip={coopOn ? undefined : skipPrologue}
+      locked={coopOn}
       engine={engine}
       cursor={VERB_CURSORS[activeVerb]}
       onCycleVerb={handleCycleVerb}
@@ -2550,8 +2614,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       embedded
       scenes={scenario.setting.cutscenes[cutscene.id]}
       scenarioId={scenario.metadata.id}
-      onComplete={handleCutsceneEnd}
+      onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'cutend' }); } : handleCutsceneEnd}
       skipLabel={cutscene.wake ? 'skip intro ›' : 'skip ›'}
+      locked={coopOn}
       engine={engine}
       cursor={VERB_CURSORS[activeVerb]}
       onCycleVerb={handleCycleVerb}
@@ -2562,12 +2627,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const introFigurePl = scenario.setting.intro_figure !== false && scenario.character ? introStartView?.character : undefined;
   const introBackdrop = scenario.setting.intro_backdrop === false ? null
     : scenario.setting.intro_backdrop ?? scenario.views.find((v) => v.id === scenario.setting.initial_view)?.background_file ?? null;
-  if (showIntro && !scenario.setting.intro_scenes?.length && scenario.setting.intro_text?.length) {
+  if (showIntro && !gateWaiting && !scenario.setting.intro_scenes?.length && scenario.setting.intro_text?.length) {
     return (
       <IntroSequence
         pages={scenario.setting.intro_text}
         title={scenario.metadata.title}
         onComplete={handleIntroComplete}
+        onAdvance={coopOn ? () => send({ k: 'intronext' }) : undefined}
+        advanceSignal={coopOn ? introPage : undefined}
         backdrop={introBackdrop ? resolveAsset(scenario.metadata.id, introBackdrop) : undefined}
         voices={scenario.setting.intro_voices}
         onVoice={playSound}
@@ -2590,6 +2657,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
   const overlays = (
     <>
+      {gateWaiting && coopOn && (
+        <CoopWaiting title={scenario.metadata.title} isHost={coop?.role === 'host'} here={coopPlayers.map((p) => p.name)}
+          waitingFor={coopWaitingFor} hostName={coopPlayers.find((p) => p.slot === 0)?.name}
+          onStartNow={() => coopRef.current?.startNow()} />
+      )}
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
@@ -3015,7 +3087,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
         {/* Eye-open animation scoped to viewport */}
         {prologueFade && <EyeOpenTransition active durationMs={(engine.getCurrentView().enter_camera?.fade_in ?? 0.9) * 1000} holdMs={(engine.getCurrentView().enter_camera?.hold ?? 0) * 1000} onComplete={endPrologueFade} />}
-        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
+        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} onComplete={onWakeFaded} />}
       </div>
 
     </>

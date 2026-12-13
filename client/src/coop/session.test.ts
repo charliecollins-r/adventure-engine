@@ -88,6 +88,8 @@ class Recorder implements SessionEvents {
   cursor(slot: number, x: number, y: number, verb: string, item?: string) { this.cursors.push({ slot, x, y, verb, ...(item ? { item } : {}) }); }
   status(text: string, ok: boolean) { this.statuses.push({ text, ok }); }
   ended(reason: string) { this.endedWith.push(reason); }
+  startedWith: boolean[] = [];
+  started(late: boolean) { this.startedWith.push(late); }
 }
 
 interface End { id: string; t: FakeTransport; game: FakeGame; ev: Recorder; s: CoopSession }
@@ -225,7 +227,7 @@ describe('CoopSession: joining', () => {
     const bus = new Bus();
     const g = guestOn(bus, 'G1');
     bus.queue = [];                                 // nobody is listening as H; we answer by hand
-    bus.inject('H', 'G1', { t: 'welcome', v: PROTOCOL_VERSION + 1, you: 1, players: [{ id: 'H', name: 'H', slot: 0 }], seq: 0, snap: { log: [] }, rng: null });
+    bus.inject('H', 'G1', { t: 'welcome', v: PROTOCOL_VERSION + 1, you: 1, players: [{ id: 'H', name: 'H', slot: 0 }], seq: 0, snap: { log: [] }, rng: null, started: true });
     bus.flush();
     expect(g.s.isJoined).toBe(false);
     expect(g.ev.endedWith[0]).toMatch(/versions/);
@@ -348,7 +350,7 @@ describe('CoopSession: commands', () => {
     const { bus, h } = threeOf();
     bus.inject('G1', 'H', { t: 'cmd', seq: 1, by: 0, cmd: CLICK });
     bus.inject('G1', 'H', { t: 'sync', seq: 5, snap: { log: ['evil'] }, rng: 1 });
-    bus.inject('G1', 'H', { t: 'welcome', v: 1, you: 0, players: [{ id: 'G1', name: 'x', slot: 0 }], seq: 0, snap: { log: [] }, rng: null });
+    bus.inject('G1', 'H', { t: 'welcome', v: 1, you: 0, players: [{ id: 'G1', name: 'x', slot: 0 }], seq: 0, snap: { log: [] }, rng: null, started: true });
     bus.flush();
     expect(h.game.applied).toEqual([]);
     expect(h.game.restores).toBe(0);
@@ -614,6 +616,95 @@ describe('CoopSession: leaving', () => {
     bus.drop = (w) => w.from === 'H';
     advance(bus, 16000, 500);
     expect(g.ev.endedWith).toEqual(['Lost the connection to the host.']);
+  });
+});
+
+describe('CoopSession: nothing starts until everyone is here', () => {
+  function waitingHost(bus: Bus, expect = [{ id: 'G1', name: 'Bo' }, { id: 'G2', name: 'Cy' }]): End {
+    const t = bus.end('H'), game = new FakeGame(), ev = new Recorder();
+    return { id: 'H', t, game, ev, s: new CoopSession(t, game, ev, { role: 'host', name: 'Ann', expect }) };
+  }
+
+  it('a host with no one to wait for starts at once', async () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    expect(h.s.isStarted).toBe(true);
+    await Promise.resolve();
+    expect(h.ev.startedWith).toEqual([false]);
+  });
+
+  it('the host starts once every expected player has joined, and tells them all', async () => {
+    const bus = new Bus();
+    const h = waitingHost(bus);
+    await Promise.resolve();
+    expect(h.s.isStarted).toBe(false);
+    expect(h.ev.startedWith).toEqual([]);
+    expect(h.s.waitingFor.map((e) => e.name)).toEqual(['Bo', 'Cy']);
+    h.s.request(CLICK);                                   // nobody plays before the start
+    expect(h.game.applied).toEqual([]);
+    const g1 = guestOn(bus, 'G1');
+    bus.flush();
+    expect(g1.s.isJoined).toBe(true);
+    expect(g1.s.isStarted).toBe(false);
+    expect(h.s.waitingFor.map((e) => e.name)).toEqual(['Cy']);
+    g1.s.request(LOOK);                                   // a guest's requests don't count yet either
+    bus.inject('G1', 'H', { t: 'req', cmd: LOOK });       // nor one sent by hand
+    bus.flush();
+    expect(h.game.applied).toEqual([]);
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    expect(h.s.isStarted).toBe(true);
+    expect(g1.s.isStarted && g2.s.isStarted).toBe(true);
+    expect(h.ev.startedWith).toEqual([false]);
+    expect(g1.ev.startedWith).toEqual([false]);           // on time: they play the opening
+    expect(g2.ev.startedWith).toEqual([false]);
+    expect(bus.sent('start', 'G1')).toHaveLength(1);
+    expect(bus.sent('start', 'G2')).toHaveLength(1);
+    g1.s.request(LOOK);
+    bus.flush();
+    expect(h.game.applied.map((a) => a.cmd)).toEqual([LOOK]);
+  });
+
+  it('the host can start without someone, and a player who comes later joins late', () => {
+    const bus = new Bus();
+    const h = waitingHost(bus);
+    const g1 = guestOn(bus, 'G1');
+    bus.flush();
+    h.s.startNow();
+    bus.flush();
+    expect(g1.ev.startedWith).toEqual([false]);
+    expect(h.s.waitingFor).toEqual([]);
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    expect(g2.s.isStarted).toBe(true);
+    expect(g2.ev.startedWith).toEqual([true]);            // late: skips the opening
+    expect(bus.sent('start', 'G2')).toHaveLength(0);
+  });
+
+  it('a guest cannot start the game, end the opening or a cutscene', () => {
+    const bus = new Bus();
+    const h = waitingHost(bus, [{ id: 'G1', name: 'Bo' }, { id: 'G2', name: 'Cy' }]);
+    const g1 = guestOn(bus, 'G1');
+    bus.flush();
+    bus.inject('G1', 'G1', { t: 'start' });               // only the host's start counts
+    bus.inject('X', 'G1', { t: 'start' });
+    bus.flush();
+    expect(g1.s.isStarted).toBe(false);
+    h.s.startNow();
+    bus.flush();
+    for (const cmd of [{ k: 'introdone' }, { k: 'cutend' }] as Cmd[]) bus.inject('G1', 'H', { t: 'req', cmd });
+    bus.inject('G1', 'H', { t: 'req', cmd: { k: 'intronext' } });
+    bus.flush();
+    expect(h.game.applied.map((a) => a.cmd.k)).toEqual(['intronext']);
+    h.s.request({ k: 'cutend' });                         // the host's own counts
+    bus.flush();
+    expect(g1.game.applied.map((a) => a.cmd.k)).toEqual(['intronext', 'cutend']);
+  });
+
+  it('the player the host waits for is never the host itself', () => {
+    const bus = new Bus();
+    const h = waitingHost(bus, [{ id: 'H', name: 'Ann' }]);
+    expect(h.s.isStarted).toBe(true);
   });
 });
 

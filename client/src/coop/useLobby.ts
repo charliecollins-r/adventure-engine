@@ -94,6 +94,9 @@ export function useLobby(opts: {
       },
     });
     const l = { session, transport, name, steam };
+    // at once, not on the next render: a second attach before then (React's dev double effect, a double click)
+    // must close this session, or it lives on beside the new one and both send the lobby's state, one of them stale
+    liveRef.current = l;
     setLive(l);
     setSt(session.state);
     setStatus(null);
@@ -151,6 +154,8 @@ export function useLobby(opts: {
       const role = l.session.role;
       optsRef.current.onStart({ scenario: s, n: game.n, setup: {
         transport: l.transport, role, name: l.name, hostId: role === 'guest' ? l.session.host ?? undefined : undefined,
+        // the host waits for everyone in the lobby before the game, and its opening, starts (lobby ids are transport ids)
+        expect: role === 'host' ? (l.session.state.players ?? []).filter((p) => p.id !== l.transport.selfId).map((p) => ({ id: p.id, name: p.name })) : undefined,
         // a lobby game's session ending only ever means "back to the lobby"; the lobby itself stays
         onEnd: (reason) => { if (reason !== 'closed' && reason !== 'exit' && role === 'guest') optsRef.current.onBack(); },
       } });

@@ -26,6 +26,7 @@ export function validateCmd(engine: ScenarioEngine, cmd: Cmd): boolean {
     case 'action': return engine.getActions().some((a) => a.id === cmd.id);
     case 'back': return engine.snapshot().viewHistory.length > 0;
     case 'skip': case 'closeup': return true;
+    case 'intronext': case 'introdone': case 'cutend': return true;   // the opening's beats (the session takes the last two from the host only)
     default: return false;
   }
 }

@@ -10,6 +10,10 @@ interface IntroSequenceProps {
   voices?: (string | null | undefined)[];
   onVoice?: (clip: string) => void;
   onStopVoice?: () => void;
+  /** Co-op: a click or key asks for the next page (the host turns it for everyone) instead of turning it; no skip. */
+  onAdvance?: () => void;
+  /** Co-op: each time this goes up, the next page (the host turned it). */
+  advanceSignal?: number;
   /** The player character, drawn sharp over the blurred backdrop on a 960x540 stage laid out like the game's
    *  picture; at the end the painting comes into focus and the game starts on the same frame. */
   figure?: ReactNode;
@@ -94,7 +98,7 @@ const KEYFRAMES = `
 
 let introStylesInjected = false;
 
-export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVoice, onStopVoice, figure }: IntroSequenceProps) {
+export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVoice, onStopVoice, onAdvance, advanceSignal, figure }: IntroSequenceProps) {
   const staged = !!(backdrop && figure);
   const [focused, setFocused] = useState(false);   // staged: the painting comes into focus before play
   const [fit, setFit] = useState(1);
@@ -158,23 +162,33 @@ export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVo
     finish(600);
   }, [finish, onStopVoice]);
 
+  const next = onAdvance ?? advance;
+  const advanceRef = useRef(advance);
+  advanceRef.current = advance;
+  const signalSeen = useRef(advanceSignal ?? 0);
+  useEffect(() => {
+    if (advanceSignal === undefined || advanceSignal <= signalSeen.current) return;
+    signalSeen.current = advanceSignal;
+    advanceRef.current();
+  }, [advanceSignal]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') skip();
-      else if (e.key === ' ' || e.key === 'Enter') advance();
+      if (e.key === 'Escape') { if (!onAdvance) skip(); }
+      else if (e.key === ' ' || e.key === 'Enter') next();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [advance, skip]);
+  }, [next, skip, onAdvance]);
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
       const target = e.target as HTMLElement;
       if (target.closest('[data-skip-intro]')) return;
       if (pageIndex === -1) return;
-      advance();
+      next();
     },
-    [pageIndex, advance],
+    [pageIndex, next],
   );
 
   const showTitle = pageIndex === -1;
@@ -202,7 +216,7 @@ export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVo
           {pageIndex >= 0 && !focused && (
             <div style={{ position: 'absolute', bottom: 14, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
               <div style={{ ...styles.prompt, color: '#e8d2a8' }}>click to continue</div>
-              <button data-skip-intro style={{ ...styles.skipLink, color: '#c9ab80' }} onClick={skip}>skip intro</button>
+              {!onAdvance && <button data-skip-intro style={{ ...styles.skipLink, color: '#c9ab80' }} onClick={skip}>skip intro</button>}
             </div>
           )}
         </div>
@@ -244,7 +258,7 @@ export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVo
       {pageIndex >= 0 && !exiting && (
         <div style={styles.bottomPrompts}>
           <div style={{ ...styles.prompt, ...(backdrop ? { color: '#e8d2a8' } : {}) }}>click to continue</div>
-          <button
+          {!onAdvance && <button
             data-skip-intro
             style={{ ...styles.skipLink, ...(backdrop ? { color: '#b89a70' } : {}) }}
             onClick={skip}
@@ -252,7 +266,7 @@ export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVo
             onMouseLeave={(e) => { (e.target as HTMLElement).style.color = backdrop ? '#b89a70' : '#3a2a1a'; }}
           >
             skip intro
-          </button>
+          </button>}
         </div>
       )}
     </div>

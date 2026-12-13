@@ -1263,6 +1263,15 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
   pick, the guests' suggestions and the game on (adventure id, content hash, game number). `useLobby.ts` turns that
   into the Play page's lobby (`components/lobbyView.ts`) and starts a `CoopSession` for each game, after checking
   the adventure's hash on the guest's own copy.
+- **The start gate.** A co-op game's engine is created with `{begin: false}` and nothing of the adventure runs (not
+  its opening, music or clock) until the session starts it: a host given `expect` (the lobby's players, by transport
+  id) sends `start` once all of them have joined, or on `startNow()`; with no one to wait for it starts at once.
+  Before the start the welcome carries the untouched beginning, so a guest takes only its dice. On the start every
+  game runs what its mount effects held back (`openCoopGate`: `beginGame()`, or into the prologue's view), so the
+  opening plays everywhere together; cinematics are `locked` (no skip, no click-to-advance) and end by the host's
+  `introdone`/`cutend` commands (host-only, `HOST_ONLY` in `protocol.ts`), a paged intro turns by `intronext`. A
+  welcome with `started: true` is a late join: that player skips the opening and takes the host's state. While the
+  opening plays the game isn't at rest (`openingBusyRef`), so no state check interrupts it. `PROTOCOL_VERSION` 2.
 - **Testing.** Vitest suites per module; `tools/playthrough/coop.cjs <id> [--lag ms] [--guests N]` plays a route
   across tabs and compares hashes after every step; `tools/playthrough/lobby.cjs <id>` plays the lobby flow.
 

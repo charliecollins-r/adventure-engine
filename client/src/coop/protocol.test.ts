@@ -7,8 +7,8 @@ const players = [{ id: 'host', name: 'Ann', slot: 0 }, { id: 'g1', name: 'Bo', s
 describe('protocol.parse: every valid message', () => {
   const valid: Msg[] = [
     { t: 'hello', v: PROTOCOL_VERSION, name: 'Ann', scenario: 'tilly', hash: 'abc123' },
-    { t: 'welcome', v: PROTOCOL_VERSION, you: 1, players, seq: 0, snap: { view: 'room' }, rng: 12345 },
-    { t: 'welcome', v: PROTOCOL_VERSION, you: 3, players, seq: 7, snap: {}, rng: null },
+    { t: 'welcome', v: PROTOCOL_VERSION, you: 1, players, seq: 0, snap: { view: 'room' }, rng: 12345, started: false },
+    { t: 'welcome', v: PROTOCOL_VERSION, you: 3, players, seq: 7, snap: {}, rng: null, started: true },
     { t: 'refuse', reason: 'The game is full.' },
     { t: 'req', cmd: { k: 'click', obj: 'door', verb: 'hand' } },
     { t: 'cmd', seq: 1, by: 2, cmd: { k: 'walk', x: 100, y: 400 } },
@@ -20,6 +20,7 @@ describe('protocol.parse: every valid message', () => {
     { t: 'cursor', x: 10, y: 20, verb: 'hand', item: 'key', slot: 2 },
     { t: 'ping', at: 1700000000000 },
     { t: 'bye' },
+    { t: 'start' },
   ];
   for (const m of valid) {
     it(`accepts ${m.t}${'cmd' in m ? ` (${m.cmd.k})` : ''}`, () => {
@@ -38,6 +39,9 @@ describe('protocol.parse: every valid message', () => {
       { k: 'wkey' },
       { k: 'wsubmit', entry: ['1', '2', '3'] },
       { k: 'wclose' },
+      { k: 'intronext' },
+      { k: 'introdone' },
+      { k: 'cutend' },
       { k: 'rhythm', solved: true },
       { k: 'action', id: 'crawl' },
       { k: 'back' },
@@ -70,6 +74,8 @@ describe('protocol.parse: rejects', () => {
     expect(P({ t: 'hello', v: 1, name: 'A', scenario: 's' })).toBeNull();
     expect(P({ t: 'hello', v: 1, scenario: 's', hash: 'h' })).toBeNull();
     expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, rng: null })).toBeNull();          // no snap
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: {}, rng: null })).toBeNull(); // no started
+    expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: {}, rng: null, started: 'yes' })).toBeNull();
     expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: {} })).toBeNull();          // rng undefined
     expect(P({ t: 'cmd', seq: 1, cmd: { k: 'back' } })).toBeNull();                           // no by
     expect(P({ t: 'req' })).toBeNull();

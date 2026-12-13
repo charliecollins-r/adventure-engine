@@ -24,6 +24,8 @@ interface Props {
   onSkip?: () => void;
   /** The skip button's label. Default "skip intro ›". */
   skipLabel?: string;
+  /** Co-op: it plays through on its own on every screen; no skip button, and clicks and keys don't move it on. */
+  locked?: boolean;
   /** Play inside the game's picture box (the page keeps its title bar and panels) instead of full screen. */
   embedded?: boolean;
   /** The game's current verb cursor, so the cursor is the same from the first frame to play. */
@@ -66,7 +68,7 @@ function ramp(t: Track, to: number, ms: number, stop = false) {
 
 type Phase = 'title' | 'scene' | 'out' | 'in' | 'done';
 
-export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, embedded, cursor, onCycleVerb, engine }: Props) {
+export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, locked, embedded, cursor, onCycleVerb, engine }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef(engine);
   engineRef.current = engine;
@@ -307,13 +309,14 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
   }, [phase, lineIndex, sceneIndex, scenes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (locked) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') skip();
       else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advance(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [advance, skip]);
+  }, [advance, skip, locked]);
 
   // The render loop.
   useEffect(() => {
@@ -366,7 +369,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
 
   return (
     <div data-intro-cinematic style={{ ...(embedded ? styles.overlayEmbedded : styles.overlay), ...(cursor ? { cursor } : {}) }}
-      onClick={(e) => { if (!(e.target as HTMLElement).closest('[data-skip-intro]')) advance(); }}
+      onClick={(e) => { if (!locked && !(e.target as HTMLElement).closest('[data-skip-intro]')) advance(); }}
       onContextMenu={(e) => { e.preventDefault(); onCycleVerb?.(); }}>
       <div style={embedded ? styles.stageEmbedded : styles.stage}>
         {phase === 'scene' && scene?.feed && engine && <CutsceneFeedEl engine={engine} feed={scene.feed} />}
@@ -387,7 +390,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
           </div>
         )}
       </div>
-      {phase !== 'done' && (
+      {phase !== 'done' && !locked && (
         <button data-skip-intro style={embedded ? { ...styles.skip, position: 'absolute', right: '10px', top: '44px', bottom: 'auto' } : styles.skip} onClick={skip}>{skipLabel ?? 'skip intro ›'}</button>
       )}
     </div>

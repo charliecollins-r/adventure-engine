@@ -8,7 +8,7 @@
  * bounded, and drops anything else. The host also checks each command against the game (coop/validate.ts).
  */
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 export const MAX_PLAYERS = 4;
 /** No message is bigger than this (a whole-game snapshot is the biggest; the showcases' are well under 200 KB). */
 export const MAX_MESSAGE_BYTES = 900_000;
@@ -33,13 +33,22 @@ export type Cmd =
   | { k: 'action'; id: string }
   | { k: 'back' }
   | { k: 'skip' }
-  | { k: 'closeup' };
+  | { k: 'closeup' }
+  // the opening (an intro, a cutscene): every game shows it, and the host's says when each part has ended
+  | { k: 'intronext' }
+  | { k: 'introdone' }
+  | { k: 'cutend' };
+
+/** Commands only the host's own game may give: a guest asking for one is ignored. */
+export const HOST_ONLY: ReadonlySet<Cmd['k']> = new Set(['introdone', 'cutend']);
 
 export interface Player { id: string; name: string; slot: number }
 
 export type Msg =
   | { t: 'hello'; v: number; name: string; scenario: string; hash: string }
-  | { t: 'welcome'; v: number; you: number; players: Player[]; seq: number; snap: unknown; rng: number | null }
+  | { t: 'welcome'; v: number; you: number; players: Player[]; seq: number; snap: unknown; rng: number | null; started: boolean }
+  // the host: everyone is here, the game (and its opening) starts now
+  | { t: 'start' }
   | { t: 'refuse'; reason: string }
   | { t: 'req'; cmd: Cmd }
   | { t: 'cmd'; seq: number; by: number; cmd: Cmd }
@@ -78,7 +87,7 @@ export function parseCmd(c: unknown): Cmd | null {
         ? { k: 'wsubmit', entry: [...c.entry] as string[] } : null;
     case 'rhythm': return typeof c.solved === 'boolean' ? { k: 'rhythm', solved: c.solved } : null;
     case 'action': return str(c.id) ? { k: 'action', id: c.id } : null;
-    case 'wkey': case 'wclose': case 'back': case 'skip': case 'closeup': return { k: c.k };
+    case 'wkey': case 'wclose': case 'back': case 'skip': case 'closeup': case 'intronext': case 'introdone': case 'cutend': return { k: c.k };
     default: return null;
   }
 }
@@ -113,8 +122,10 @@ export function parse(raw: string): Msg | null {
     case 'welcome': {
       const players = parsePlayers(m.players);
       return int(m.v, 0, 1000) && int(m.you, 0, MAX_PLAYERS - 1) && players && int(m.seq, 0, 2 ** 31) && isObj(m.snap) && (m.rng === null || int(m.rng, 0, 2 ** 32 - 1))
-        ? { t: 'welcome', v: m.v, you: m.you, players, seq: m.seq, snap: m.snap, rng: m.rng as number | null } : null;
+        && typeof m.started === 'boolean'
+        ? { t: 'welcome', v: m.v, you: m.you, players, seq: m.seq, snap: m.snap, rng: m.rng as number | null, started: m.started } : null;
     }
+    case 'start': return { t: 'start' };
     case 'refuse': return typeof m.reason === 'string' ? { t: 'refuse', reason: m.reason.slice(0, 200) } : null;
     case 'req': { const cmd = parseCmd(m.cmd); return cmd ? { t: 'req', cmd } : null; }
     case 'cmd': {

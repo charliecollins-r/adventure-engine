@@ -71,12 +71,21 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
         return a && b && a.joined && b.joined && a.players === 2 && b.players === 2;
       }, 30000);
     });
+    await step('nothing was skipped: both started together and both play the whole opening', async () => {
+      const [a, b] = [await coop(host), await coop(guest)];
+      if (a.gate !== 'open' || b.gate !== 'open') throw new Error(`gates ${a.gate} / ${b.gate}: someone joined late or skipped the opening`);
+      if (!a.started || !b.started) throw new Error('not started on both');
+      // the wake-up's black hold shows on both screens, then the opening finishes on both
+      await until('the opening on both', async () => (await coop(host)).opening || (await host.evaluate(() => window.__wakeBlack)), 5000).catch(() => {});
+      await until('the opening ends on both', async () => !(await coop(host)).opening && !(await coop(guest)).opening, 60000);
+    });
     await step('a friend who joins during the game is taken straight into it', async () => {
       const late = await open('join&name=Cy');
       await until('three in game', async () => {
         const [a, c] = [await coop(host), await coop(late)];
         return a && c && c.joined && a.players === 3 && c.players === 3 && a.hash === c.hash;
       }, 30000);
+      if ((await coop(late)).gate !== 'late') throw new Error('the late friend should skip the opening');
       await late.close();
       await until('back to two', async () => (await coop(host))?.players === 2 && (await lob(host)).seats.length === 2, 30000);
     });

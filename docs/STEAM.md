@@ -233,6 +233,13 @@ while it is on, and a friend who joins during a game is taken straight into it.
 - `client/src/coop/useLobby.ts`: the lobby behind the page. Invite makes a friends-only Steam lobby with no adventure
   yet and opens Steam's invite window; an accepted invite joins the friend's lobby. Before a game loads, the adventure
   id is checked and its content hash must match the host's, or the guest is told and nothing loads.
+- **Nothing starts until everyone is here** (the owner's rule: the openings are the showcase). On Begin, each
+  player's game loads and waits on a "Waiting for everyone" screen; the host's session starts the game only when
+  every player from the lobby has joined it (`CoopSession` `expect`, the `start` message). Then the whole opening
+  plays on every screen at once: the wake-up, a playable prologue, every cutscene, a paged intro. There is no skip in
+  co-op; the host's game says when a cinematic has ended (`introdone`, `cutend`, which only the host may send) and a
+  paged intro turns for everyone (`intronext`). After 20 s the host may **Start without them**. A player who joins
+  once the game has started skips the opening and lands where the host is.
 - Browser tabs, for building and testing: `?lobby=host|join&room=<name>[&name=…][&lag=ms]`;
   `node tools/playthrough/lobby.cjs <id>` plays the whole flow in two (then three) tabs.
 
