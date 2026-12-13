@@ -18,6 +18,8 @@ const MAX_LOBBY_BYTES = 8_000;
 const HELLO_MS = 1000;
 const PING_MS = 2000;
 const SILENT_MS = 15_000;
+/** A seat whose player missed this many ms of pings (two and a half) is given to a newcomer when the lobby is full. */
+const STALE_SEAT_MS = PING_MS * 2.5;
 const JOIN_TIMEOUT_MS = 20_000;
 const MAX_PER_SECOND = 10;
 export const ADVENTURE_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
@@ -255,6 +257,16 @@ export class LobbySession {
     if (m.t === 'lhello') {
       if (m.v !== LOBBY_VERSION) { this.send(from, { t: 'lrefuse', reason: 'Your friend has a different version of the app.' }); return; }
       if (peer) { this.broadcast(); return; }   // a repeated hello: tell it the lobby again
+      // a full lobby first frees any seat that has missed a few pings (a tab or app closed without a goodbye, a
+      // crash): a player coming straight back takes their seat again instead of being told the lobby is full
+      if (this.peers.size >= MAX_PLAYERS - 1) {
+        const gone = [...this.peers.values()].filter((p) => now - p.lastHeard > STALE_SEAT_MS);
+        for (const g of gone) this.peers.delete(g.id);
+        if (gone.length) {
+          const left = new Set(gone.map((g) => g.slot));
+          this.st = { ...this.st, suggestions: this.st.suggestions.filter((x) => !left.has(x.slot)) };
+        }
+      }
       const used = new Set([0, ...[...this.peers.values()].map((p) => p.slot)]);
       const slot = [1, 2, 3].find((s) => !used.has(s));
       if (slot === undefined) { this.send(from, { t: 'lrefuse', reason: 'The lobby is full (four players).' }); return; }

@@ -65,7 +65,8 @@ export const RemoteCursors = memo(function RemoteCursors({ cursors, players, ite
               <img src={verbIcon} alt="" width={34} height={34} style={{ position: 'absolute', left: -hx, top: -hy, display: 'block',
                 filter: `drop-shadow(0 0 1.5px ${colour}) drop-shadow(0 0 1.5px ${colour}) drop-shadow(0 1px 2px rgba(0,0,0,0.8))` }} />
             )}
-            <div style={{ position: 'absolute', left: (c.item ? 44 : 34) - hx, top: (c.item ? 26 : 22) - hy, whiteSpace: 'nowrap', font: '600 12px/1.2 system-ui, sans-serif',
+            {/* the tag reads to the right of the cursor, or to its left in the right third so it never runs off the screen */}
+            <div data-cursor-tag style={{ position: 'absolute', ...(c.x > 620 ? { right: hx + 6 } : { left: (c.item ? 44 : 34) - hx }), top: (c.item ? 26 : 22) - hy, whiteSpace: 'nowrap', font: '600 12px/1.2 system-ui, sans-serif',
               color: '#1a1208', background: colour, borderRadius: 4, padding: '1px 6px', boxShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>
               {name}{doing ? ` · ${doing}` : ''}
             </div>

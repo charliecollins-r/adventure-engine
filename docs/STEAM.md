@@ -142,6 +142,22 @@ the overlay (`needsToAcceptAgreement`).
 - The engine version a package needs is in its description and `proof.json`; the app refuses a package that needs a
   newer engine and says to update.
 
+### Idea for later: play analytics for builders (owner, Dec 13 2026; not planned yet)
+
+Workshop builders need to see how players move through their adventure so they can improve it: where people get
+stuck, which puzzle they give up on, where they quit, which hints they open, how long each room takes, which deaths
+come up most. The engine already records most of this as it plays (the journal, milestones and passwords reached,
+hints shown, deaths, score), so a later version could:
+
+- send an anonymous, opt-in summary of each play (milestones reached, time between them, hints opened, deaths, where
+  the player stopped), tied to the adventure's id and version and never to the player;
+- show the builder a funnel per milestone and a "stuck here" list per room on the Build page or a Workshop panel;
+- compare it with the route the soft-lock search proves (`--hint-trail`), so a builder sees where real players leave it.
+
+Open: where the numbers live (Steam gives Workshop authors no per-item play data; this needs a small service of our
+own, against "no server of ours"), consent and privacy (opt-in, aggregate only, nothing personal), and whether it's
+worth it before the Workshop has many items. It only reads what the engine already does; the play loop stays as is.
+
 ## Part 3: Co-op, up to four cursors
 
 ### What it feels like
@@ -428,6 +444,15 @@ Milestones 1-3 need nothing from Steam and can start now; 4 needs only Spacewar.
 - Two Steam accounts on two machines for the co-op tests (the owner and a friend).
 - The store page's art and words (the agent drafts; the owner chooses) and the AI disclosure.
 - The first Workshop upload under the owner's account.
+
+## Idea for later: matchmaking and a supporter flair (owner, Dec 13 2026; not planned yet)
+
+A way the free engine and showcases could earn something without paywalling play: public matchmaking with strangers,
+by Workshop adventure ("find three people to play The Lighthouse with"), and a small cosmetic flair on a supporter's
+cursor (a glow, a trail, a badge on the name tag) for anyone who bought a supporter pack or other DLC. Cosmetic only:
+it never changes what a player can do, and every adventure stays free. Steam supports both (lobby search by key, DLC
+ownership checks); public lobbies need moderation (see Open questions). When it's time, the owner wants a brainstorm
+first.
 
 ## Open questions
 

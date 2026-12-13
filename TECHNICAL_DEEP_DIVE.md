@@ -1278,15 +1278,40 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
   host orders presses from every player and every screen applies them in that order: one entry, each glyph ringed in
   its presser's colour (`KeypadWidget` `shared`). The entry lives in `ScenarioPlayer` (`padRef`, UI state, not engine
   state); the last key submits on every screen at the same command (`coopKeypadPress` → `handleWidgetSubmit`), and a
-  wrong entry clears at once everywhere, only its red flash being timed. `PROTOCOL_VERSION` 3.
+  wrong entry clears at once everywhere, only its red flash being timed; the host drops a key pressed during that
+  flash (four players pressing at once used to spill the extra keys into the next try). `PROTOCOL_VERSION` 3. Step away closes the
+  keypad for everyone (the room waits behind an open widget, as for one player) but keeps the entry: whoever reopens
+  it carries on from the same keys. Key clicks play on every screen at full volume, as if one player pressed them all
+  (the owner's call: the group plays as one player at the controls).
+- **What a joining player sees.** `snapshot()` leaves out what is only on screen (an open widget, dialogue or close-up)
+  so Undo never reopens one; co-op sends it beside the state instead. The host's `welcome` and `sync` carry `open`
+  (`ScenarioEngine.openState()`: a widget's id, a dialogue's prompt, a close-up's picture) and `pad` (the shared
+  keypad's entry). The joining game opens only what its own adventure has (`restoreOpen()` finds the
+  `show_dialogue`/`show_closeup` effect by prompt or picture and uses this file's choices and layers; never effects
+  from the wire). Before this a player who joined mid-puzzle saw no lock, and their next key meant nothing.
+- **Whose action a line answers.** A command's slot and the lines it produced (`lineBy` in `ScenarioPlayer`) give
+  the line a small name chip in that player's colour (`data-line-by`) on the other screens; skips, Clear and the
+  opening's steps leave the chip where it is.
 - **Cursors that show the action.** A cursor message carries the verb, the held item and the object under the pointer
   (`obj`, from the hotspot's `data-object-id`). `RemoteCursors` draws the cursor that player sees (the verb's
   pixel-art icon or the held item's picture, ringed in their colour) and a tag in words (`cursorAction`: "Sam · Look
-  at toy chest", "Use magnet on floor crack"), naming only things visible on this screen.
+  at toy chest", "Use magnet on floor crack"), naming only things visible on this screen. In the right third of the
+  picture the tag reads to the left of the cursor, so it never runs off the screen.
 - **The invited seat.** Steam's invite window reports nothing back (no close, no choice), so `coop/inviteSeat.ts`
   spins the seat only while the window is likely open: until the player's first click or key back in the page (after
   800 ms), at most 60 s; then a still "Invited · waiting" seat with ✕ for up to 3 minutes. A refused window clears it
   and says so.
+- **Seats freed for a player coming back.** A tab or app closed without a goodbye (a crash, a pulled cable) keeps its
+  lobby seat until 15 s of silence; a full lobby first frees any seat that has missed 5 s of pings
+  (`STALE_SEAT_MS`), so the same player opening a new tab takes their place instead of being told it is full.
+- **A second welcome.** A guest takes the seat from every welcome, not only the first: a session remounted (React's
+  development double mount, a reconnect) sends hello, bye, hello, and when another player's hello lands in between
+  the host seats it again elsewhere. Its state is taken only when the welcome is ahead of the game (`seq`). Before
+  this two screens could both say "· you" for the same player.
+- **When the host goes.** A lobby that ends under a player (the host closed it or their tab, or went silent) opens
+  the Play page with the reason in its toast, not the bare menu, so a player dropped from a game sees why.
+- **The line beside a widget** is as wide as the room left of the panel as drawn (measured; a keypad with its
+  reference beside the keys is wider), so it never runs over the panel.
 - **Testing.** Vitest suites per module; `tools/playthrough/coop.cjs <id> [--lag ms] [--guests N]` plays a route
   across tabs and compares hashes after every step; `tools/playthrough/lobby.cjs <id>` plays the lobby flow and
   the invites (`__lobby.inviteTo(room, name)`: alone, mid-game, hosting friends, in another lobby).

@@ -3110,6 +3110,57 @@ export class ScenarioEngine {
     });
   }
 
+  /**
+   * What is open on screen now and not in snapshot(): a puzzle widget, a dialogue, a close-up. Co-op sends it with the
+   * game's state, so a player who joins or resyncs while one is open sees the same thing (and the next key or choice
+   * means the same on every screen). Plain ids and texts only: openState() never carries effects.
+   */
+  openState(): { widget: string | null; dialogue: string | null; closeup: string | null } {
+    return { widget: this._activeWidgetId, dialogue: this._dialoguePrompt, closeup: this._closeupImage };
+  }
+
+  /**
+   * Open what another game's openState() names, after restore(). It comes from another computer, so each is only taken
+   * when the adventure itself has it: a widget by its id, a dialogue and a close-up by a show_dialogue or show_closeup
+   * effect somewhere in this scenario with that prompt or picture (their choices and layers are this file's own).
+   */
+  restoreOpen(o: unknown): void {
+    if (!o || typeof o !== 'object') return;
+    const { widget, dialogue, closeup } = o as Record<string, unknown>;
+    if (typeof widget === 'string' && this.scenario.puzzle_widgets?.some((w) => w.id === widget)) this._activeWidgetId = widget;
+    if (typeof dialogue === 'string' || typeof closeup === 'string') {
+      const found = this.findEffects((e) => (e.type === 'show_dialogue' && e.prompt === dialogue && !!e.choices) || (e.type === 'show_closeup' && e.image === closeup));
+      const d = found.find((e) => e.type === 'show_dialogue');
+      if (typeof dialogue === 'string' && d) {
+        this._dialoguePrompt = d.prompt!;
+        this._dialogueChoices = d.choices!;
+        this._dialoguePortrait = d.portrait ? (typeof d.portrait === 'string' ? { image: d.portrait } : d.portrait) : this.speakerPortrait(d.speaker);
+        this._dialogueVoice = null;   // joined mid-prompt: the prompt shows without its voice starting over
+      }
+      const c = found.find((e) => e.type === 'show_closeup');
+      if (typeof closeup === 'string' && c) {
+        this._closeupImage = c.image!;
+        this._closeupLayers = (c.layers ?? []).filter((l) => this.evaluateConditions(l.when)).map((l) => l.image);
+      }
+    }
+  }
+
+  /** Every effect anywhere in the scenario (nested ones too) that `match` accepts. */
+  private findEffects(match: (e: Effect) => boolean): Effect[] {
+    const out: Effect[] = [];
+    const seen = new Set<unknown>();
+    const walk = (v: unknown) => {
+      if (!v || typeof v !== 'object' || seen.has(v)) return;
+      seen.add(v);
+      if (Array.isArray(v)) { for (const x of v) walk(x); return; }
+      const r = v as Record<string, unknown>;
+      if (typeof r.type === 'string' && match(r as unknown as Effect)) out.push(r as unknown as Effect);
+      for (const k in r) walk(r[k]);
+    };
+    walk(this.scenario);
+    return out;
+  }
+
   /** Put the game back exactly as it was when `snapshot()` was taken. With `patrolGrace` (seconds; the player's Undo),
    *  any patrol due to come into the player's room sooner than that has its timetable pushed back, so an Undo after a
    *  catch never drops him straight back into the same sweep: he gets the whole warning and time to act. */

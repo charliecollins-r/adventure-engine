@@ -175,6 +175,22 @@ describe('CoopSession: joining', () => {
     expect(h.s.playerList).toHaveLength(2);           // still one guest, not two
   });
 
+  it('a guest seated again (its bye and new hello crossed another join) takes the seat the host gave it last', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const first = guestOn(bus, 'G1');
+    first.s.close();                                  // a remount: hello, bye …
+    guestOn(bus, 'G2');                               // … another player knocks in between …
+    const game = new FakeGame(), ev = new Recorder();
+    const again = new CoopSession(first.t, game, ev, { role: 'guest', name: 'Guest G1', hostId: 'H' });   // … and hello again
+    bus.flush();
+    const hostSays = h.s.playerList.find((p) => p.id === 'G1')!.slot;
+    expect(again.isJoined).toBe(true);
+    expect(again.slot).toBe(hostSays);
+    expect(again.playerList).toEqual(h.s.playerList);
+    expect(new Set(h.s.playerList.map((p) => p.slot)).size).toBe(3);
+  });
+
   it('a guest constructed without a host throws', () => {
     const bus = new Bus();
     expect(() => new CoopSession(bus.end('G'), new FakeGame(), {}, { role: 'guest', name: 'x' })).toThrow();

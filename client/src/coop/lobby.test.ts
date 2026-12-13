@@ -55,6 +55,32 @@ describe('lobby', () => {
     guests.forEach((s) => s.close()); g.close(); host.close();
   });
 
+  it('a full lobby gives a silent seat to a player coming back, but never a live one', () => {
+    const b = bus();
+    const host = new LobbySession(b.make('h'), { role: 'host', name: 'H' });
+    const live = [1, 2].map((i) => new LobbySession(b.make(`g${i}`), { role: 'guest', name: `G${i}`, hostId: 'h' }));
+    b.inject('gone', 'h', JSON.stringify({ t: 'lhello', v: 1, name: 'Dev' }));   // a tab that then closes without a goodbye
+    expect(host.state.players).toHaveLength(4);
+    vi.advanceTimersByTime(2_000);
+    // still fresh: a newcomer is refused
+    let ended = '';
+    new LobbySession(b.make('early'), { role: 'guest', name: 'Dev', hostId: 'h' }, { ended: (r) => { ended = r; } });
+    expect(ended).toMatch(/full/);
+    vi.advanceTimersByTime(4_000);
+    // the closed tab has missed its pings: Dev's new tab takes the seat; the two live guests keep theirs
+    let joined = false;
+    const back = new LobbySession(b.make('back'), { role: 'guest', name: 'Dev', hostId: 'h' }, { state: (st) => { joined = st.joined; } });
+    expect(joined).toBe(true);
+    expect(host.state.players.map((p) => p.id).sort()).toEqual(['back', 'g1', 'g2', 'h']);
+    // and with every seat live, a fifth is still refused however long they have all been there
+    vi.advanceTimersByTime(10_000);
+    let ended2 = '';
+    new LobbySession(b.make('fifth'), { role: 'guest', name: 'E', hostId: 'h' }, { ended: (r) => { ended2 = r; } });
+    expect(ended2).toMatch(/full/);
+    expect(host.state.players).toHaveLength(4);
+    live.forEach((g) => g.close()); back.close(); host.close();
+  });
+
   it('drops a silent guest, and a guest leaves a silent host', () => {
     const b = bus();
     const host = new LobbySession(b.make('h'), { role: 'host', name: 'H' });

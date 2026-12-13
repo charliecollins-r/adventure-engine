@@ -15,7 +15,7 @@
  * guest hears only its host), requests are rate-limited, and the host checks each one against the game before anyone
  * plays it. A guest's state comes only from its host, the friend whose invitation it accepted.
  */
-import { HOST_ONLY, MAX_PLAYERS, PROTOCOL_VERSION, encode, parse, type Cmd, type Msg, type Player } from './protocol';
+import { HOST_ONLY, MAX_PLAYERS, PROTOCOL_VERSION, encode, parse, type Cmd, type Msg, type OpenState, type PadState, type Player } from './protocol';
 import type { Transport } from './transport';
 
 export interface GameHooks {
@@ -25,9 +25,9 @@ export interface GameHooks {
   validate(cmd: Cmd): boolean;
   /** Play one command, from whichever player (slot) did it. */
   apply(cmd: Cmd, slot: number): void;
-  snapshot(): { snap: unknown; rng: number | null };
+  snapshot(): { snap: unknown; rng: number | null; pad?: PadState; open?: OpenState };
   /** Take the host's state; false when it doesn't fit this adventure (the guest then leaves). */
-  restore(snap: unknown, rng: number | null): boolean;
+  restore(snap: unknown, rng: number | null, pad?: PadState, open?: OpenState): boolean;
   atRest(): boolean;
   hash(): string;
 }
@@ -201,10 +201,11 @@ export class CoopSession {
   }
 
   private sendState(p: Peer, kind: 'welcome' | 'sync') {
-    const { snap, rng } = this.game.snapshot();
+    const { snap, rng, pad, open } = this.game.snapshot();
     p.lastSync = Date.now();
-    if (kind === 'welcome') this.sendTo(p.id, { t: 'welcome', v: PROTOCOL_VERSION, you: p.slot, players: this.players, seq: this.seq, snap, rng, started: this.started }, true);
-    else this.sendTo(p.id, { t: 'sync', seq: this.seq, snap, rng }, true);
+    const extra = { ...(pad ? { pad } : {}), ...(open ? { open } : {}) };
+    if (kind === 'welcome') this.sendTo(p.id, { t: 'welcome', v: PROTOCOL_VERSION, you: p.slot, players: this.players, seq: this.seq, snap, rng, started: this.started, ...extra }, true);
+    else this.sendTo(p.id, { t: 'sync', seq: this.seq, snap, rng, ...extra }, true);
   }
 
   private within(times: number[], perSec: number): boolean {
@@ -269,11 +270,22 @@ export class CoopSession {
     switch (m.t) {
       case 'welcome':
         if (m.v !== PROTOCOL_VERSION) { this.end('Different versions of Adventure Engine.'); return; }
-        if (this.joined) return;   // a second welcome (the hello was resent): the first one stands
+        if (this.joined) {
+          // a second welcome: the hello was resent, or the host seated this player again (a bye and a hello crossed, as
+          // a remount does). Its seat is the host's word now, whatever the first welcome said; its state is taken only
+          // if it is ahead of this game (the commands since the first welcome are already applied)
+          this.mySlot = m.you; this.players = m.players;
+          if (m.seq > this.seq) {
+            if (!this.game.restore(m.snap, m.rng, m.pad, m.open)) { this.end("The host's game didn't fit this adventure."); return; }
+            this.seq = m.seq;
+          }
+          this.events.players?.(this.players);
+          return;
+        }
         // a game already under way: the player hears it first (it skips the opening), then takes the host's state;
         // before the start, the state is the game's untouched beginning and only the seed matters
         if (m.started && !this.started) { this.started = true; this.events.started?.(true); }
-        if (!this.game.restore(m.snap, m.rng)) { this.end("The host's game didn't fit this adventure."); return; }
+        if (!this.game.restore(m.snap, m.rng, m.pad, m.open)) { this.end("The host's game didn't fit this adventure."); return; }
         this.seq = m.seq; this.mySlot = m.you; this.players = m.players; this.joined = true; this.lastApplied = Date.now();
         this.events.players?.(this.players);
         this.events.status?.('Joined.', true);
@@ -297,7 +309,7 @@ export class CoopSession {
         return;
       case 'sync':
         if (m.seq < this.seq) return;
-        if (!this.game.restore(m.snap, m.rng)) { this.end("The host's game didn't fit this adventure."); return; }
+        if (!this.game.restore(m.snap, m.rng, m.pad, m.open)) { this.end("The host's game didn't fit this adventure."); return; }
         this.seq = m.seq; this.lastApplied = Date.now(); this.hostHash = null;
         return;
       case 'hash': this.hostHash = { seq: m.seq, h: m.h }; return;

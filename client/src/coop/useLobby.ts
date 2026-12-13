@@ -107,6 +107,9 @@ export function useLobby(opts: {
         setSt(null); setInviteSeat(null);
         if (steam) void steamBridge()?.leaveLobby();
         say(reason, 'error');
+        // onto the Play page, where the reason shows: the menu has no place for it, and a player dropped there from a
+        // game (the host closed their tab) saw no word of why
+        setOpenPlay((n) => n + 1);
         optsRef.current.onBack();
       },
     });

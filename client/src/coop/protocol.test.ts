@@ -230,3 +230,41 @@ describe('protocol: the shared keypad and action cursors (version 3)', () => {
     expect(PROTOCOL_VERSION).toBe(3);
   });
 });
+
+describe('protocol.parse: the shared keypad entry sent with the state', () => {
+  const pad = { wid: 'door_lock', entry: [{ i: 0, slot: 0 }, { i: 3, slot: 2 }] };
+  it('carries it on welcome and sync', () => {
+    const w = P({ t: 'welcome', v: 3, you: 1, players: [{ id: 'h', name: 'H', slot: 0 }], seq: 2, snap: {}, rng: null, started: true, pad });
+    expect(w).toMatchObject({ t: 'welcome', pad });
+    expect(P({ t: 'sync', seq: 2, snap: {}, rng: null, pad })).toMatchObject({ t: 'sync', pad });
+  });
+  it('leaves it out when absent', () => {
+    expect(P({ t: 'sync', seq: 2, snap: {}, rng: null })).not.toHaveProperty('pad');
+  });
+  it('drops unknown keys inside an entry', () => {
+    const m = P({ t: 'sync', seq: 2, snap: {}, rng: null, pad: { wid: 'x', entry: [{ i: 1, slot: 1, evil: '<b>' }], more: 1 } });
+    expect(m).toMatchObject({ pad: { wid: 'x', entry: [{ i: 1, slot: 1 }] } });
+    expect(JSON.stringify(m)).not.toContain('evil');
+  });
+  it('rejects a bad entry: key or slot out of range, fractions, too long, no widget id', () => {
+    const bad = [
+      { wid: 'x', entry: [{ i: 64, slot: 0 }] }, { wid: 'x', entry: [{ i: 0, slot: 4 }] }, { wid: 'x', entry: [{ i: 0.5, slot: 0 }] },
+      { wid: 'x', entry: Array.from({ length: 33 }, () => ({ i: 0, slot: 0 })) }, { entry: [] }, { wid: '', entry: [] },
+      { wid: 'x', entry: 'abc' }, 'pad', null,
+    ];
+    for (const b of bad) expect(P({ t: 'sync', seq: 2, snap: {}, rng: null, pad: b })).toBeNull();
+  });
+});
+
+describe('protocol.parse: what is open on the host screen, sent with the state', () => {
+  it('carries widget, dialogue and close-up names and drops the rest', () => {
+    const m = P({ t: 'sync', seq: 1, snap: {}, rng: null, open: { widget: 'lock', dialogue: 'Hoo?', closeup: 'c.webp', effects: [{ type: 'game_over' }] } });
+    expect(m).toMatchObject({ open: { widget: 'lock', dialogue: 'Hoo?', closeup: 'c.webp' } });
+    expect(JSON.stringify(m)).not.toContain('game_over');
+  });
+  it('rejects wrong types and huge texts', () => {
+    for (const open of [{ widget: 3 }, { dialogue: 'x'.repeat(2001) }, { closeup: '' }, 'lock', [1]]) {
+      expect(P({ t: 'sync', seq: 1, snap: {}, rng: null, open })).toBeNull();
+    }
+  });
+});

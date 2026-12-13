@@ -37,7 +37,7 @@ import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } f
 import { EndScreen } from './EndScreen';
 import { CoopSession } from '../coop/session';
 import type { Transport } from '../coop/transport';
-import type { Cmd, Player, Verb } from '../coop/protocol';
+import type { Cmd, OpenState, PadState, Player, Verb } from '../coop/protocol';
 import { PLAYER_COLOURS } from '../coop/protocol';
 import { scenarioHash, stateHash } from '../coop/stateHash';
 import { snapshotFits, validateCmd } from '../coop/validate';
@@ -2423,6 +2423,24 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const closeupImage = engine.getCloseupImage();
   const dialogue = engine.getDialogue();
   const activeWidget = engine.getActiveWidget();
+  // the line beside an open widget fits the room left of its panel as drawn (a keypad with its reference beside the
+  // keys is wider than a plain one), so it never runs over the panel's edge
+  const [besideW, setBesideW] = useState<number | null>(null);
+  const widgetUp = activeWidget?.id ?? null;
+  useLayoutEffect(() => {
+    if (!widgetUp) { setBesideW(null); return; }
+    const measure = () => {
+      const panel = document.querySelector('[data-keypad-look]');
+      const stage = (document.querySelector('[data-lines]') as HTMLElement | null)?.offsetParent;
+      if (!panel || !stage) return;
+      const p = panel.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      setBesideW(Math.max(160, Math.round(p.left - s.left - s.width * 0.02 - 16)));
+    };
+    measure();
+    const raf = requestAnimationFrame(measure);   // the panel scales to fit after its first layout
+    window.addEventListener('resize', measure);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measure); };
+  }, [widgetUp, messages.length]);
   overlayOpenRef.current = !!(closeupImage || dialogue || activeWidget || cinematicUp);
   // a conversation, puzzle, cinematic, the journal or the menu keeps its own keys (a close-up doesn't: talk first)
   overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen || codeScreenOpen);
@@ -2449,7 +2467,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const selectedRef = useRef<string | null>(null);
   selectedRef.current = selectedItem;
   const coopApply = useRef<(cmd: Cmd, slot: number) => void>(() => {});
-  const coopRestore = useRef<(snap: unknown, rng: number | null) => boolean>(() => false);
+  const coopRestore = useRef<(snap: unknown, rng: number | null, pad?: PadState, open?: OpenState) => boolean>(() => false);
   /** Another player's command must not drop the item this player has picked up (unless it's gone). */
   const keepSelection = (fn: () => void, slot: number) => {
     const mine = slot === (coopRef.current?.slot ?? 0);
@@ -2466,7 +2484,16 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     || (wakeArmed && !skipEyeTransition && !stagedIntro && (!eyeOpen || !wakeFaded || (!!standupSet && !standingUp)));
   /** The session went away while waiting (the host left): the game starts here alone rather than stay on the wait. */
   useEffect(() => { if (!coopOn && coopGateRef.current === 'waiting') openCoopGate(false); }, [coopOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  // whose action the lines on screen answer: another player's gets a small name chip in their colour on the line
+  const [lineBy, setLineBy] = useState<{ slot: number; msgs: string[] } | null>(null);
   coopApply.current = (cmd, slot) => {
+    applyCoopCmd(cmd, slot);
+    // a skipped line, a cleared keypad or the opening's steps answer nothing: the chip stays on what is still said
+    if (cmd.k === 'skip' || cmd.k === 'wclear' || cmd.k === 'introdone' || cmd.k === 'cutend' || cmd.k === 'intronext') return;
+    const msgs = engineRef.current.getMessages();
+    setLineBy(msgs.length > 0 ? { slot, msgs: [...msgs] } : null);
+  };
+  const applyCoopCmd = (cmd: Cmd, slot: number) => {
     switch (cmd.k) {
       case 'click': {
         const f = engineRef.current.getObjectFocus(cmd.obj);
@@ -2493,13 +2520,21 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       case 'intronext': setIntroPage((n) => n + 1); return;
     }
   };
-  coopRestore.current = (snap, rng) => {
+  coopRestore.current = (snap, rng, padIn, openIn) => {
     if (!snapshotFits(scenario, snap)) return false;
+    // the shared keypad's entry so far comes with the state, so a player who joins mid-entry sees the same keys
+    const takePad = (e: ScenarioEngine) => {
+      const w = e.getActiveWidget();
+      const keys = w?.widget_type === 'keypad' ? keypadKeys(w) : [];
+      const entry = padIn && w && padIn.wid === w.id ? padIn.entry.filter((x) => x.i < keys.length).slice(0, keypadLength(w)) : [];
+      setPad({ wid: w?.id ?? null, entry, flash: null, feedback: null, seq: padRef.current.seq + 1 });
+    };
     // before the start, the host's game is the adventure's untouched beginning, as this one is: only the seed is new
     if (coopGateRef.current === 'waiting') { engineRef.current.setRandomState(rng); return true; }
     try {
       const e = restoredEngine(scenario, snap);
       e.setRandomState(rng);
+      if (openIn) e.restoreOpen(openIn);   // the lock, dialogue or close-up open on the host's screen
       cancelAnimationFrame(rafRef.current);
       walkRef.current = null;
       setPose(null);
@@ -2509,6 +2544,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       prevViewRef.current = e.currentViewId;
       undoRef.current = null;
       setSelectedItem((sel) => (sel && e.getInventoryIds().includes(sel) ? sel : null));
+      takePad(e);
       bump();
       return true;
     } catch {
@@ -2525,10 +2561,18 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     session = new CoopSession(coop.transport, {
       scenarioId: scenario.metadata.id,
       scenarioHash: scenarioHash(scenario),
-      validate: (cmd) => validateCmd(engineRef.current, cmd),
+      // a key pressed while a wrong code still flashes red would start the next try with a press nobody saw land:
+      // the host drops it (four players pressing at once spilled two keys into a fresh entry)
+      validate: (cmd) => validateCmd(engineRef.current, cmd) && !(cmd.k === 'wkey' && padRef.current.flash),
       apply: (cmd, slot) => coopApply.current(cmd, slot),
-      snapshot: () => ({ snap: engineRef.current.snapshot(), rng: engineRef.current.getRandomState() }),
-      restore: (snap, rng) => coopRestore.current(snap, rng),
+      snapshot: () => {
+        const e = engineRef.current, w = e.getActiveWidget(), p = padRef.current;
+        const pad = w && p.wid === w.id && p.entry.length > 0 ? { wid: w.id, entry: p.entry.map(({ i, slot }) => ({ i, slot })) } : undefined;
+        const o = e.openState();
+        const open = { ...(o.widget ? { widget: o.widget } : {}), ...(o.dialogue ? { dialogue: o.dialogue } : {}), ...(o.closeup ? { closeup: o.closeup } : {}) };
+        return { snap: e.snapshot(), rng: e.getRandomState(), ...(pad ? { pad } : {}), ...(Object.keys(open).length ? { open } : {}) };
+      },
+      restore: (snap, rng, pad, open) => coopRestore.current(snap, rng, pad, open),
       atRest: () => engineRef.current.isAtRest() && !walkRef.current && !openingBusyRef.current,
       hash: () => stateHash(engineRef.current.snapshot()),
     }, {
@@ -3197,6 +3241,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
             ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * (speaker ? 0.35 : 0.5))}px ${Math.round(fsLine * 0.8)}px ${Math.round(fsLine * 0.5)}px`,
               ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null),
             ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={onDismissUI}>
+            {coopOn && lineBy && lineBy.slot !== coopSlot && shownLines.some((m) => lineBy.msgs.includes(m)) && (() => {
+              const who = coopPlayers.find((p) => p.slot === lineBy.slot)?.name ?? `Player ${lineBy.slot + 1}`;
+              return <div data-line-by={who} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'Inter, system-ui, sans-serif', fontSize: `${Math.max(11, Math.round(fsLine * 0.55))}px`, color: '#f4ecd8', background: 'rgba(10,8,6,0.72)', borderRadius: 999, padding: '2px 10px 2px 7px', marginBottom: Math.round(fsLine * 0.15), textShadow: 'none' }}>
+                <span aria-hidden style={{ width: 9, height: 9, borderRadius: '50%', background: PLAYER_COLOURS[lineBy.slot % PLAYER_COLOURS.length] }} />{who}
+              </div>; })()}
             {speaker && <div data-subtitle-speaker style={{ ...styles.fsBoxSpeaker, fontSize: `${Math.max(11, Math.round(fsLine * 0.68))}px`, marginBottom: Math.round(fsLine * 0.12) }}>{speaker}</div>}
             {shownLines.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
@@ -3339,7 +3388,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
           {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
             <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
-              style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
+              style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside, ...(besideW !== null ? { width: besideW } : null) } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
                 // a show_closeup picture (z 500) never hides the line that comes with it
                 ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}
         </div>

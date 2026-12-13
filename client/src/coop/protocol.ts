@@ -16,6 +16,15 @@ const MAX_ID = 128;
 const MAX_NAME = 32;
 const MAX_ENTRY = 32;
 
+/** A shared keypad's entry so far (UI state, not the engine's): sent with the game's state, so a player who joins
+ * or resyncs mid-entry sees the same keys. Each press is its key's index and the slot of the player who pressed it. */
+export interface PadState { wid: string; entry: { i: number; slot: number }[] }
+
+/** What is open on the host's screen (a widget's id, a dialogue's prompt, a close-up's picture; ScenarioEngine.openState):
+ * the joining game opens it only if its own adventure has it (ScenarioEngine.restoreOpen). */
+export interface OpenState { widget?: string; dialogue?: string; closeup?: string }
+const MAX_OPEN_TEXT = 2000;
+
 export type Verb = 'look' | 'move' | 'hand' | 'talk' | 'use_item';
 const VERBS: readonly string[] = ['look', 'move', 'hand', 'talk', 'use_item'];
 
@@ -47,13 +56,13 @@ export interface Player { id: string; name: string; slot: number }
 
 export type Msg =
   | { t: 'hello'; v: number; name: string; scenario: string; hash: string }
-  | { t: 'welcome'; v: number; you: number; players: Player[]; seq: number; snap: unknown; rng: number | null; started: boolean }
+  | { t: 'welcome'; v: number; you: number; players: Player[]; seq: number; snap: unknown; rng: number | null; started: boolean; pad?: PadState; open?: OpenState }
   // the host: everyone is here, the game (and its opening) starts now
   | { t: 'start' }
   | { t: 'refuse'; reason: string }
   | { t: 'req'; cmd: Cmd }
   | { t: 'cmd'; seq: number; by: number; cmd: Cmd }
-  | { t: 'sync'; seq: number; snap: unknown; rng: number | null }
+  | { t: 'sync'; seq: number; snap: unknown; rng: number | null; pad?: PadState; open?: OpenState }
   | { t: 'hash'; seq: number; h: string }
   | { t: 'needsync'; seq: number }
   | { t: 'players'; players: Player[] }
@@ -94,6 +103,30 @@ export function parseCmd(c: unknown): Cmd | null {
   }
 }
 
+function parsePad(v: unknown): PadState | undefined | null {
+  if (v === undefined) return undefined;
+  if (!isObj(v) || !str(v.wid) || !Array.isArray(v.entry) || v.entry.length > MAX_ENTRY) return null;
+  const entry: PadState['entry'] = [];
+  for (const e of v.entry) {
+    if (!isObj(e) || !int(e.i, 0, 63) || !int(e.slot, 0, MAX_PLAYERS - 1)) return null;
+    entry.push({ i: e.i as number, slot: e.slot as number });
+  }
+  return { wid: v.wid as string, entry };
+}
+
+function parseOpen(v: unknown): OpenState | undefined | null {
+  if (v === undefined) return undefined;
+  if (!isObj(v)) return null;
+  const out: OpenState = {};
+  for (const k of ['widget', 'dialogue', 'closeup'] as const) {
+    const x = v[k];
+    if (x === undefined || x === null) continue;
+    if (typeof x !== 'string' || x.length === 0 || x.length > MAX_OPEN_TEXT) return null;
+    out[k] = x;
+  }
+  return out;
+}
+
 function parsePlayers(v: unknown): Player[] | null {
   if (!Array.isArray(v) || v.length < 1 || v.length > MAX_PLAYERS) return null;
   const out: Player[] = [];
@@ -123,9 +156,11 @@ export function parse(raw: string): Msg | null {
         ? { t: 'hello', v: m.v, name: cleanName(m.name), scenario: m.scenario, hash: m.hash } : null;
     case 'welcome': {
       const players = parsePlayers(m.players);
+      const pad = parsePad(m.pad), open = parseOpen(m.open);
+      if (pad === null || open === null) return null;
       return int(m.v, 0, 1000) && int(m.you, 0, MAX_PLAYERS - 1) && players && int(m.seq, 0, 2 ** 31) && isObj(m.snap) && (m.rng === null || int(m.rng, 0, 2 ** 32 - 1))
         && typeof m.started === 'boolean'
-        ? { t: 'welcome', v: m.v, you: m.you, players, seq: m.seq, snap: m.snap, rng: m.rng as number | null, started: m.started } : null;
+        ? { t: 'welcome', v: m.v, you: m.you, players, seq: m.seq, snap: m.snap, rng: m.rng as number | null, started: m.started, ...(pad ? { pad } : {}), ...(open ? { open } : {}) } : null;
     }
     case 'start': return { t: 'start' };
     case 'refuse': return typeof m.reason === 'string' ? { t: 'refuse', reason: m.reason.slice(0, 200) } : null;
@@ -134,9 +169,11 @@ export function parse(raw: string): Msg | null {
       const cmd = parseCmd(m.cmd);
       return cmd && int(m.seq, 1, 2 ** 31) && int(m.by, 0, MAX_PLAYERS - 1) ? { t: 'cmd', seq: m.seq, by: m.by, cmd } : null;
     }
-    case 'sync':
-      return int(m.seq, 0, 2 ** 31) && isObj(m.snap) && (m.rng === null || int(m.rng, 0, 2 ** 32 - 1))
-        ? { t: 'sync', seq: m.seq, snap: m.snap, rng: m.rng as number | null } : null;
+    case 'sync': {
+      const pad = parsePad(m.pad), open = parseOpen(m.open);
+      return pad !== null && open !== null && int(m.seq, 0, 2 ** 31) && isObj(m.snap) && (m.rng === null || int(m.rng, 0, 2 ** 32 - 1))
+        ? { t: 'sync', seq: m.seq, snap: m.snap, rng: m.rng as number | null, ...(pad ? { pad } : {}), ...(open ? { open } : {}) } : null;
+    }
     case 'hash': return int(m.seq, 0, 2 ** 31) && str(m.h, 32) ? { t: 'hash', seq: m.seq, h: m.h } : null;
     case 'needsync': return int(m.seq, 0, 2 ** 31) ? { t: 'needsync', seq: m.seq } : null;
     case 'players': { const players = parsePlayers(m.players); return players ? { t: 'players', players } : null; }
