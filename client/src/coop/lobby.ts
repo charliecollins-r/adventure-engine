@@ -6,14 +6,22 @@
  * refuses, and the other way round), so a friend can join the lobby while a game is on and be taken straight into it.
  *
  * Trust: as in the game session, the host decides. A guest listens only to its host; the host only answers lhello,
- * lping and lbye, from at most three other players, at a capped rate. What the host names as the game (an adventure
+ * lping, lbye, lsuggest and lchat, from at most three other players, at a capped rate. What the host names as the game (an adventure
  * id and its scenarioHash) is checked by the guest before anything loads (App.tsx): the id against a strict pattern,
  * the adventure against the guest's own copy.
+ *
+ * Chat (coop/chat.ts): a guest sends its text (lchat); the host stamps the sender's slot from the transport id (a
+ * claimed slot is never read), cleans and caps the text, rate-limits each player, and relays the line to everyone
+ * (lchatmsg), its own lines too. The last CHAT_KEEP lines are kept in memory, never saved.
+ *
+ * The mode (LobbyState.mode, chosen by the host before Begin): 'driver', one player at the controls while the others
+ * suggest, the wheel passed around (the default); or 'free', everyone's clicks play. The game's co-op session gets it.
  */
 import { cleanName, MAX_PLAYERS, type Player } from './protocol';
+import { ChatLimiter, cleanChat, CHAT_KEEP, MAX_CHAT_RAW, type ChatLine } from './chat';
 import type { Transport } from './transport';
 
-export const LOBBY_VERSION = 1;
+export const LOBBY_VERSION = 2;   // 2: the mode (lstate.mode) and chat (lchat, lchatmsg)
 const MAX_LOBBY_BYTES = 8_000;
 const HELLO_MS = 1000;
 const PING_MS = 2000;
@@ -29,16 +37,23 @@ const HASH = /^[a-z0-9]{1,32}$/i;
 export interface LobbyGame { scenario: string; hash: string; n: number }
 /** A guest's suggestion: which adventure the player in that slot would like. */
 export interface LobbySuggestion { slot: number; scenario: string }
+/** How the group plays: one driver at a time (the default), or everyone's clicks play. */
+export type LobbyMode = 'driver' | 'free';
+export const LOBBY_MODES: readonly LobbyMode[] = ['driver', 'free'];
 export interface LobbyState {
   joined: boolean; slot: number; players: Player[]; game: LobbyGame | null;
   /** The host's chosen adventure (before Begin), and the guests' suggestions. */
   pick: string | null; suggestions: LobbySuggestion[];
+  /** How the group plays the next game (the host's choice). */
+  mode: LobbyMode;
 }
 
 type LMsg =
   | { t: 'lhello'; v: number; name: string }
-  | { t: 'lstate'; v: number; you: number; players: Player[]; game: LobbyGame | null; pick: string | null; suggestions: LobbySuggestion[] }
+  | { t: 'lstate'; v: number; you: number; players: Player[]; game: LobbyGame | null; pick: string | null; suggestions: LobbySuggestion[]; mode: LobbyMode }
   | { t: 'lsuggest'; scenario: string | null }
+  | { t: 'lchat'; text: string }
+  | { t: 'lchatmsg'; slot: number; name?: string; text: string; at: number }
   | { t: 'lrefuse'; reason: string }
   | { t: 'lping' }
   | { t: 'lbye' };
@@ -80,9 +95,24 @@ export function parseLobby(raw: string): LMsg | null {
           suggestions.push({ slot: x.slot, scenario: x.scenario });
         }
       }
-      return { t: 'lstate', v: m.v, you: m.you, players, game, pick, suggestions };
+      // the mode: absent is the default ('driver'); anything but the two names refuses the whole message
+      const mode = m.mode === undefined ? 'driver' : (LOBBY_MODES as readonly unknown[]).includes(m.mode) ? m.mode as LobbyMode : null;
+      if (!mode) return null;
+      return { t: 'lstate', v: m.v, you: m.you, players, game, pick, suggestions, mode };
     }
     case 'lsuggest': return m.scenario === null || (typeof m.scenario === 'string' && ADVENTURE_ID.test(m.scenario)) ? { t: 'lsuggest', scenario: m.scenario as string | null } : null;
+    case 'lchat': {
+      if (typeof m.text !== 'string' || m.text.length > MAX_CHAT_RAW) return null;
+      const text = cleanChat(m.text);
+      return text ? { t: 'lchat', text } : null;
+    }
+    case 'lchatmsg': {
+      if (!int(m.slot, 0, MAX_PLAYERS - 1) || typeof m.text !== 'string' || m.text.length > MAX_CHAT_RAW || !int(m.at, 0, 2 ** 53)) return null;
+      if (m.name !== undefined && (typeof m.name !== 'string' || m.name.length > 200)) return null;
+      const text = cleanChat(m.text);
+      if (!text) return null;
+      return { t: 'lchatmsg', slot: m.slot, ...(typeof m.name === 'string' ? { name: cleanName(m.name) } : {}), text, at: m.at };
+    }
     case 'lrefuse': return typeof m.reason === 'string' ? { t: 'lrefuse', reason: m.reason.slice(0, 200) } : null;
     case 'lping': return { t: 'lping' };
     case 'lbye': return { t: 'lbye' };
@@ -97,6 +127,8 @@ export interface LobbyEvents {
   state?(s: LobbyState): void;
   /** The lobby is over for this player (the host left, refused us, or went silent). */
   ended?(reason: string): void;
+  /** A chat line arrived (the host's relay; on the host, as it relays). `all` is the kept history, oldest first. */
+  chat?(line: ChatLine, all: readonly ChatLine[]): void;
 }
 
 export class LobbySession {
@@ -110,6 +142,9 @@ export class LobbySession {
   private hostHeard = 0;
   private gameCount = 0;
   private st: LobbyState;
+  private lines: ChatLine[] = [];
+  private lineId = 0;
+  private limiter = new ChatLimiter();
 
   constructor(private transport: Transport, opts: { role: 'host' | 'guest'; name: string; hostId?: string }, private events: LobbyEvents = {}) {
     this.role = opts.role;
@@ -117,8 +152,8 @@ export class LobbySession {
     this.hostId = opts.role === 'guest' ? opts.hostId ?? null : null;
     if (this.role === 'guest' && !this.hostId) throw new Error('a guest needs its host');
     this.st = this.role === 'host'
-      ? { joined: true, slot: 0, players: [{ id: transport.selfId, name: this.name, slot: 0 }], game: null, pick: null, suggestions: [] }
-      : { joined: false, slot: -1, players: [], game: null, pick: null, suggestions: [] };
+      ? { joined: true, slot: 0, players: [{ id: transport.selfId, name: this.name, slot: 0 }], game: null, pick: null, suggestions: [], mode: 'driver' }
+      : { joined: false, slot: -1, players: [], game: null, pick: null, suggestions: [], mode: 'driver' };
     this.stopListening = transport.onMessage((from, data) => this.receive(from, data));
     if (this.role === 'host') {
       this.timers.push(setInterval(() => this.hostTick(), PING_MS));
@@ -139,6 +174,28 @@ export class LobbySession {
 
   get state(): LobbyState { return this.st; }
   get host(): string | null { return this.role === 'host' ? this.transport.selfId : this.hostId; }
+  /** The chat kept so far (the last CHAT_KEEP lines, oldest first). */
+  get chat(): readonly ChatLine[] { return this.lines; }
+
+  /** Host: how the group plays the next game. */
+  setMode(mode: LobbyMode): void {
+    if (this.role !== 'host' || this.closed || !LOBBY_MODES.includes(mode) || this.st.mode === mode) return;
+    this.update({ mode });
+  }
+
+  /**
+   * Say something in the lobby's chat. A guest sends it to the host, and sees it when the host relays it back; the
+   * host relays its own at once. False when there is nothing to say, the lobby is closed, or this player is over the
+   * rate limit (the host would drop it anyway).
+   */
+  sendChat(raw: string): boolean {
+    if (this.closed || !this.st.joined) return false;
+    const text = cleanChat(raw);
+    if (!text || !this.limiter.take(this.transport.selfId)) return false;
+    if (this.role === 'host') this.relay(0, this.name, text);
+    else this.send(this.hostId!, { t: 'lchat', text });
+    return true;
+  }
 
   /** Host: start an adventure for everyone (or switch to another). */
   startGame(scenario: string, hash: string): LobbyGame {
@@ -203,11 +260,24 @@ export class LobbySession {
   }
 
   private broadcast() {
-    for (const p of this.peers.values()) this.send(p.id, { t: 'lstate', v: LOBBY_VERSION, you: p.slot, players: this.st.players, game: this.st.game, pick: this.st.pick, suggestions: this.st.suggestions });
+    for (const p of this.peers.values()) this.send(p.id, { t: 'lstate', v: LOBBY_VERSION, you: p.slot, players: this.st.players, game: this.st.game, pick: this.st.pick, suggestions: this.st.suggestions, mode: this.st.mode });
   }
 
   private hostPlayers(): Player[] {
     return [{ id: this.transport.selfId, name: this.name, slot: 0 }, ...[...this.peers.values()].sort((a, b) => a.slot - b.slot).map((p) => ({ id: p.id, name: p.name, slot: p.slot }))];
+  }
+
+  /** Host: a chat line from `slot`, kept and sent to everyone. */
+  private relay(slot: number, name: string, text: string) {
+    const at = Date.now();
+    this.keep({ slot, name, text, at });
+    for (const p of this.peers.values()) this.send(p.id, { t: 'lchatmsg', slot, name, text, at });
+  }
+
+  private keep(l: { slot: number; name: string; text: string; at: number }) {
+    const line: ChatLine = { ...l, id: ++this.lineId, rx: Date.now() };
+    this.lines = [...this.lines, line].slice(-CHAT_KEEP);
+    this.events.chat?.(line, this.lines);
   }
 
   private hostTick() {
@@ -238,8 +308,13 @@ export class LobbySession {
         if (m.v !== LOBBY_VERSION) { this.end('Your friend has a different version of the app.'); return; }
         if (!m.players.some((p) => p.id === this.transport.selfId && p.slot === m.you)) return;
         if (!m.players.some((p) => p.id === from && p.slot === 0)) return;
-        this.st = { joined: true, slot: m.you, players: m.players, game: m.game, pick: m.pick, suggestions: m.suggestions };
+        this.st = { joined: true, slot: m.you, players: m.players, game: m.game, pick: m.pick, suggestions: m.suggestions, mode: m.mode };
         this.events.state?.(this.st);
+      } else if (m.t === 'lchatmsg') {
+        if (!this.st.joined) return;
+        // the name as the host sent it, else the seat's name now
+        const name = m.name ?? this.st.players.find((p) => p.slot === m.slot)?.name ?? `Player ${m.slot + 1}`;
+        this.keep({ slot: m.slot, name, text: m.text, at: m.at });
       } else if (m.t === 'lrefuse') this.end(m.reason);
       else if (m.t === 'lbye') this.end('The host closed the lobby.');
       return;
@@ -274,11 +349,16 @@ export class LobbySession {
       this.update({ players: this.hostPlayers() });
     } else if (m.t === 'lbye' && peer) {
       this.peers.delete(from);
+      this.limiter.forget(from);
       this.update({ players: this.hostPlayers(), suggestions: this.st.suggestions.filter((x) => x.slot !== peer.slot) });
     } else if (m.t === 'lsuggest' && peer) {
       const rest = this.st.suggestions.filter((x) => x.slot !== peer.slot);
       this.update({ suggestions: m.scenario ? [...rest, { slot: peer.slot, scenario: m.scenario }].sort((a, b) => a.slot - b.slot) : rest });
+    } else if (m.t === 'lchat' && peer) {
+      // the sender's seat is the one its transport id holds, never one it claims; over the limit, the line is dropped
+      if (!this.limiter.take(from, now)) return;
+      this.relay(peer.slot, peer.name, m.text);
     }
-    // lping: lastHeard is already updated; lstate and lrefuse from a guest mean nothing
+    // lping: lastHeard is already updated; lstate, lchatmsg and lrefuse from a guest mean nothing
   }
 }

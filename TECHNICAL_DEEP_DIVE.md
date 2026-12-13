@@ -1304,6 +1304,47 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
 - **Seats freed for a player coming back.** A tab or app closed without a goodbye (a crash, a pulled cable) keeps its
   lobby seat until 15 s of silence; a full lobby first frees any seat that has missed 5 s of pings
   (`STALE_SEAT_MS`), so the same player opening a new tab takes their place instead of being told it is full.
+- **Driver mode (the default) and free mode.** `PROTOCOL_VERSION` 4: the `welcome` carries `ctl {mode, driver}`
+  and the host sends `control` whenever it changes. In driver mode one player's commands play (the driver, slot 0 at
+  the start); the host turns another player's command into a `suggestion {id, by, cmd, x, y}` sent to everyone when it
+  is one a person could suggest (`SUGGESTABLE`: click, walk, combine, examine, choose, a keypad key, an action),
+  passes `validate`, and that player's last suggestion was at least 2 s ago (`SUGGEST_MS`); everything else from a
+  non-driver is dropped, except the opening's steps (`OPENING`). The suggestion's point is the click's own, else the
+  walk's, else the host's record of that player's last cursor. `SuggestionMarks` (CoopLayer) draws a pulsing ring in
+  the suggester's colour with "Sam suggests: Look at toy chest"; the driver's screen adds Do it (it plays the command
+  as the driver's own), ✕ dismisses, a newer suggestion from the same player replaces it, it fades after 8 s, and a
+  room change or the same command playing clears it. A suggested keypad key glows on the key (`shared.suggested`) and
+  a suggested dialogue choice carries a name tag (`DialogueOverlay suggested`). A non-driver's screen holds back a
+  second click inside the 2 s itself ("One suggestion every 2 seconds") and says who drives for a click that can't be
+  a suggestion. The wheel: `pass {to}` from the driver or the host (slot 0) to a seated slot; `askdrive` is relayed
+  to the driver as `asks {by}` (at most every 5 s per player), shown on the chip with Give; a driver who leaves or goes
+  silent gives the wheel back to the host; only the host switches the mode (switching to driver mode gives the host
+  the wheel). Whenever control changes every screen says it on the chip ("You're driving", "Charlie is driving: your
+  clicks are suggestions", "Everyone drives now"). Free mode: everyone's commands play, but the same intent from
+  another player within 1.5 s (`ECHO_MS`), or within 6 s while the game isn't at rest, is dropped as an echo (two
+  players grabbing the yo-yo at once take it once); walks and keypad keys never count as echoes. `coop.cjs --mode
+  driver|free` plays a route in either mode (driver: the host passes the wheel to whoever plays the next step or key).
+- **How the group plays (the mode picker).** The host's dock has a two-option toggle beside Begin: "One driver" (the
+  default: one player at the controls, the others suggest, the wheel passes around) or "Everyone drives" (free mode).
+  It is `LobbyState.mode`, sent in every `lstate` (absent reads as `'driver'`; any other value refuses the whole
+  message) and set with `LobbySession.setMode()` (host only); guests see the choice read only. `useLobby` hands it to
+  the game as `CoopSetup.mode`. `LOBBY_VERSION` is 2 (the mode and chat), so an older app is told it differs.
+- **Lobby chat.** A guest sends `lchat {text}`; the host relays `lchatmsg {slot, name, text, at}` to everyone, its own
+  lines too (`coop/chat.ts`). The host is the authority: the sender's slot comes from the transport id (a claimed slot
+  is never read), the text is cleaned (line breaks to spaces; control, bidi-override and zero-width characters out, the
+  same class as `cleanName`), capped at 200 characters (by code points; over 1,000 on the wire is refused), empty text
+  dropped, and each player held to 5 lines per 10 s (`ChatLimiter`; the excess is dropped, and a guest's own
+  `sendChat` refuses it first). A guest takes `lchatmsg` from its host only. The last 50 lines are kept in the session,
+  in memory only. On the Play page, once a friend is in, `LobbyChat.tsx` shows the recent lines (each name in its seat
+  colour) with an input and Send; every line is plain React text (never HTML or markdown, links not clickable).
+- **In-game chat.** Over a lobby game, App.tsx mounts `coop/ChatOverlay.tsx`, fed by the same session. A new line shows
+  bottom left above the co-op players chip for about 6 s and fades (shown and hidden without a fade under reduced
+  motion); it never takes a click. **T** opens it (not with a modifier, nor while another field has the focus): the
+  last 8 lines and an input; Enter sends and closes it, Esc or an empty Enter closes, and so does a click elsewhere. While the input
+  has the focus a capture listener on window stops every key before the game's (Space and Enter skip lines, J, F, Esc,
+  digits); it is registered before the ScenarioPlayer's own window listeners because App.tsx renders the overlay
+  first, in the same commit, and never re-adds it. With the chat closed, Enter still skips lines. A "T chat" hint
+  shows for the first 6 s of a lobby game.
 - **A second welcome.** A guest takes the seat from every welcome, not only the first: a session remounted (React's
   development double mount, a reconnect) sends hello, bye, hello, and when another player's hello lands in between
   the host seats it again elsewhere. Its state is taken only when the welcome is ahead of the game (`seq`). Before

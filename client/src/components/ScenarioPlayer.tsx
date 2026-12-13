@@ -35,13 +35,14 @@ import { bonusLine } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
 import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
-import { CoopSession } from '../coop/session';
+import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
-import type { Cmd, OpenState, PadState, Player, Verb } from '../coop/protocol';
+import type { Cmd, Control, Mode, OpenState, PadState, Player, Verb } from '../coop/protocol';
+import { OPENING, SUGGESTABLE } from '../coop/protocol';
 import { PLAYER_COLOURS } from '../coop/protocol';
 import { scenarioHash, stateHash } from '../coop/stateHash';
 import { snapshotFits, validateCmd } from '../coop/validate';
-import { CoopChip, RemoteCursors, type RemoteCursor } from '../coop/CoopLayer';
+import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
 import { CoopWaiting } from '../coop/CoopWaiting';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
@@ -71,6 +72,9 @@ export interface CoopSetup {
   onEnd?: (reason: string) => void;
   /** Host: the players to wait for (the lobby's, by transport id) before the game and its opening start. */
   expect?: { id: string; name: string }[];
+  /** Host: how the group plays. 'driver' (the default): one player drives, the others' clicks are suggestions the
+   * driver can take; the wheel is passed around. 'free': everyone's clicks play. */
+  mode?: 'driver' | 'free';
 }
 
 /** A fresh engine: the game's start, or a password's state (past the opening, see ScenarioEngine.startFromPassword). */
@@ -2464,6 +2468,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const [coopCursors, setCoopCursors] = useState<Record<number, RemoteCursor>>({});
   const [coopSlot, setCoopSlot] = useState(0);
   const [coopOn, setCoopOn] = useState(!!coopAtStart);
+  // driver mode: who drives, the suggestions on screen (one per player, gone after 8 s or once played) and who asks
+  const [coopCtl, setCoopCtl] = useState<Control | null>(null);
+  const [suggestions, setSuggestions] = useState<ShownSuggestion[]>([]);
+  const [askedBy, setAskedBy] = useState<number | null>(null);
+  const lastSuggestAt = useRef(0);
+  const suggestRef = useRef<(s: Suggestion) => void>(() => {});
+  const noteRef = useRef<(text: string) => void>(() => {});
   const selectedRef = useRef<string | null>(null);
   selectedRef.current = selectedItem;
   const coopApply = useRef<(cmd: Cmd, slot: number) => void>(() => {});
@@ -2488,6 +2499,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const [lineBy, setLineBy] = useState<{ slot: number; msgs: string[] } | null>(null);
   coopApply.current = (cmd, slot) => {
     applyCoopCmd(cmd, slot);
+    const same = JSON.stringify(cmd);
+    setSuggestions((ss) => (ss.some((x) => JSON.stringify(x.cmd) === same) ? ss.filter((x) => JSON.stringify(x.cmd) !== same) : ss));
     // a skipped line, a cleared keypad or the opening's steps answer nothing: the chip stays on what is still said
     if (cmd.k === 'skip' || cmd.k === 'wclear' || cmd.k === 'introdone' || cmd.k === 'cutend' || cmd.k === 'intronext') return;
     const msgs = engineRef.current.getMessages();
@@ -2583,9 +2596,19 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
         window.clearTimeout(statusTimer);
         if (ok) statusTimer = window.setTimeout(() => setCoopStatus({ text: '', ok: true }), 5000);
       },
-      ended: (reason) => { coopRef.current = null; setCoopOn(false); setCoopCursors({}); coop.onEnd?.(reason); setCoop(undefined); },
+      ended: (reason) => { coopRef.current = null; setCoopOn(false); setCoopCursors({}); setSuggestions([]); setCoopCtl(null); coop.onEnd?.(reason); setCoop(undefined); },
       started: (late) => openGateRef.current(late),
-    }, { role: coop.role, name: coop.name, hostId: coop.hostId, expect: coop.expect });
+      control: (c) => {
+        setCoopCtl(c); setAskedBy(null);
+        if (c.mode === 'free') setSuggestions([]);
+        // say who drives whenever it changes: a player always knows whether a click plays or suggests
+        const me = session ? session.slot : 0;
+        const who = session?.playerList.find((p) => p.slot === c.driver)?.name ?? 'The host';
+        noteRef.current(c.mode === 'free' ? 'Everyone drives now' : c.driver === me ? "You're driving" : `${who} is driving: your clicks are suggestions`);
+      },
+      suggestion: (sg) => suggestRef.current(sg),
+      asks: (by) => setAskedBy(by),
+    }, { role: coop.role, name: coop.name, hostId: coop.hostId, expect: coop.expect, mode: coop.mode ?? 'driver' });
     const live = session;
     coopRef.current = live;
     setCoopSlot(live.slot);
@@ -2595,7 +2618,27 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const coopGuest = coopOn && coop?.role === 'guest';
   /** The host after an undo, restart or restore: every player takes the new state. */
   const coopResync = () => { if (coopRef.current?.role === 'host') window.setTimeout(() => coopRef.current?.resyncAll(), 0); };
-  const send = (cmd: Cmd) => coopRef.current?.request(cmd);
+  const noteTimer = useRef(0);
+  const coopNote = (text: string) => {
+    setCoopStatus({ text, ok: true });
+    window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setCoopStatus((st) => (st.text === text ? { text: '', ok: true } : st)), 4500);
+  };
+  noteRef.current = coopNote;
+  /** Am I driving (or is everyone)? A player who isn't sends suggestions: one every 2 s, the rest of their clicks stay put. */
+  const iDrive = !coopCtl || coopCtl.mode === 'free' || coopCtl.driver === coopSlot;
+  const driverName = coopCtl ? (coopPlayers.find((p) => p.slot === coopCtl.driver)?.name ?? 'The driver') : '';
+  const send = (cmd: Cmd) => {
+    const s = coopRef.current;
+    if (!s) return;
+    if (!iDrive && s.isStarted && !OPENING.has(cmd.k)) {
+      if (!SUGGESTABLE.has(cmd.k)) { if (cmd.k !== 'skip') coopNote(`${driverName} is driving`); return; }
+      const now = Date.now();
+      if (now - lastSuggestAt.current < SUGGEST_MS) { coopNote('One suggestion every 2 seconds'); return; }
+      lastSuggestAt.current = now;
+    }
+    s.request(cmd);
+  };
   const VERB_SET: readonly string[] = ['look', 'move', 'hand', 'talk'];
   const onObjectClickUI = coopOn ? (objectId: string) => {
     if (walkRef.current?.locked) return;
@@ -2645,6 +2688,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       back: () => send({ k: 'back' }),
       choose: (i: number) => send({ k: 'choose', i }),
       skip: () => send({ k: 'skip' }),
+      walk: (x: number, y: number) => send({ k: 'walk', x, y }),
+      key: (i: number) => send({ k: 'wkey', i }),
+      pass: (slot: number) => coopRef.current?.passTo(slot),
+      ask: () => coopRef.current?.askToDrive(),
+      mode: (m: Mode) => coopRef.current?.setMode(m),
       state: () => {
         const e = engineRef.current;
         return { hash: stateHash(e.snapshot()), seq: coopRef.current?.commandNumber ?? -1, joined: !!coopRef.current?.isJoined,
@@ -2653,7 +2701,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           dialogue: e.getDialogue()?.choices.map((c) => c.label) ?? null, widget: e.getActiveWidget()?.id ?? null,
           started: !!coopRef.current?.isStarted, gate: coopGateRef.current, opening: openingBusyRef.current,
           waitingFor: coopRef.current?.waitingFor.map((w) => w.name) ?? [],
-          pad: padRef.current.wid && padRef.current.wid === e.getActiveWidget()?.id ? padRef.current.entry : [] };
+          pad: padRef.current.wid && padRef.current.wid === e.getActiveWidget()?.id ? padRef.current.entry : [],
+          control: coopRef.current?.control ?? null, suggestions: suggestions.map((x) => ({ by: x.by, k: x.cmd.k, text: x.text })),
+          asked: askedBy, status: coopStatus.text };
       },
     },
   });
@@ -2671,6 +2721,34 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       itemName={(id) => { const it = scenario.items?.find((i) => i.id === id); return ScenarioEngine.inLine(it?.name ?? id, it?.name_in_line); }}
       itemIcon={(id) => { const f = scenario.items?.find((i) => i.id === id)?.icon_file; return f ? resolveAsset(scenario.metadata.id, f) : null; }}
       thing={(id) => { const o = engine.getVisibleObjects().find((v) => v.id === id); return o ? { name: ScenarioEngine.inLine(o.name ?? id, o.name_in_line), smart: engine.smartVerb(o.id) } : null; }} />
+  ) : null;
+  const suggestHelp = {
+    itemName: (id: string) => { const it = scenario.items?.find((i) => i.id === id); return ScenarioEngine.inLine(it?.name ?? id, it?.name_in_line); },
+    thing: (id: string) => { const o = engineRef.current.getVisibleObjects().find((v) => v.id === id); return o ? { name: ScenarioEngine.inLine(o.name ?? id, o.name_in_line), smart: engineRef.current.smartVerb(o.id) } : null; },
+    choice: (i: number) => engineRef.current.getDialogue()?.choices[i]?.label ?? null,
+    key: (i: number) => { const w = engineRef.current.getActiveWidget(); const k = w?.widget_type === 'keypad' ? keypadKeys(w)[i] : undefined; return k ? (k.label ?? k.value) : null; },
+    action: (id: string) => engineRef.current.getActions().find((a) => a.id === id)?.label ?? null,
+  };
+  suggestRef.current = (sg) => {
+    const shown: ShownSuggestion = { ...sg, text: suggestionText(sg.cmd, suggestHelp) || 'Do this', at: Date.now() };
+    setSuggestions((ss) => [...ss.filter((x) => x.by !== sg.by), shown]);
+  };
+  // a suggestion fades after 8 s, and a new room clears them all
+  useEffect(() => {
+    if (suggestions.length === 0) return;
+    const t = window.setTimeout(() => setSuggestions((ss) => ss.filter((x) => Date.now() - x.at < 8000)), 500);
+    return () => window.clearTimeout(t);
+  }, [suggestions]);
+  useEffect(() => { setSuggestions([]); }, [engine.currentViewId]);
+  const suggestionColour = (slot: number) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length];
+  const suggestionName = (slot: number) => coopPlayers.find((p) => p.slot === slot)?.name ?? `Player ${slot + 1}`;
+  const marked = (k: 'wkey' | 'choose') => suggestions.filter((x) => x.cmd.k === k)
+    .map((x) => ({ i: (x.cmd as { i: number }).i, colour: suggestionColour(x.by), name: suggestionName(x.by) }));
+  const coopSuggestions = coopOn && suggestions.some((x) => x.cmd.k !== 'wkey' && x.cmd.k !== 'choose') ? (
+    <SuggestionMarks suggestions={suggestions.filter((x) => x.cmd.k !== 'wkey' && x.cmd.k !== 'choose')} players={coopPlayers}
+      canTake={iDrive && coopCtl?.mode === 'driver'}
+      onTake={(sg) => { setSuggestions((ss) => ss.filter((x) => x.id !== sg.id)); coopRef.current?.request(sg.cmd); }}
+      onDismiss={(id) => setSuggestions((ss) => ss.filter((x) => x.id !== id))} />
   ) : null;
 
   // The intro and cutscenes play inside the picture box, so the page keeps one layout from the title card to the game.
@@ -2788,6 +2866,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           portrait={dialogue.portrait}
           scenarioId={scenario.metadata.id}
           pixelArt={!!scenario.setting.pixel_art}
+          suggested={coopOn ? marked('choose') : undefined}
         />
       )}
 
@@ -2810,6 +2889,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
             // the other players' pointers on a key, ringed in their colour with their name
             pointers: Object.values(coopCursors).filter((c) => c.key !== undefined && Date.now() - c.at < 4000)
               .map((c) => ({ i: c.key!, colour: PLAYER_COLOURS[c.slot % PLAYER_COLOURS.length], name: coopPlayers.find((p) => p.slot === c.slot)?.name ?? `Player ${c.slot + 1}` })),
+            suggested: marked('wkey'),
           } : undefined}
         />
       )}
@@ -2827,7 +2907,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       {(coopOn || (coop && coopStatus.text)) && (
         <CoopChip players={coopOn ? coopPlayers : []} mySlot={coopSlot} status={coopStatus.text} statusOk={coopStatus.ok}
           role={coop?.role ?? 'host'} onInvite={coopOn ? coop?.onInvite : undefined}
-          onLeave={() => { coopRef.current?.close(); coopRef.current = null; setCoopOn(false); setCoopCursors({}); setCoopStatus({ text: '', ok: true }); coop?.onEnd?.('left'); setCoop(undefined); }} />
+          control={coopOn && coopCtl ? coopCtl : undefined}
+          onPass={(slot) => coopRef.current?.passTo(slot)}
+          onAsk={() => { coopRef.current?.askToDrive(); coopNote(`Asked ${driverName} for the wheel`); }}
+          onMode={coop?.role === 'host' ? (m: Mode) => coopRef.current?.setMode(m) : undefined}
+          asking={askedBy !== null && iDrive && coopCtl?.mode === 'driver' ? { slot: askedBy, name: suggestionName(askedBy) } : undefined}
+          onGive={(slot) => { setAskedBy(null); coopRef.current?.passTo(slot); }}
+          onDecline={() => setAskedBy(null)}
+          onLeave={() => { coopRef.current?.close(); coopRef.current = null; setCoopOn(false); setCoopCursors({}); setSuggestions([]); setCoopCtl(null); setCoopStatus({ text: '', ok: true }); coop?.onEnd?.('left'); setCoop(undefined); }} />
       )}
       {gameOverResult && endCardUp && (
         <EndScreen
@@ -3042,7 +3129,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           onFrameSound={(s) => playSound(scenario.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           onPointerWorld={onPointerWorld}
-          overlay={coopOverlay}
+          overlay={coopOverlay || coopSuggestions ? <>{coopOverlay}{coopSuggestions}</> : null}
           characterPose={pose}
           heroStandIn={standIn}
           fadeRooms={!seamlessCut}

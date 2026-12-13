@@ -33,6 +33,8 @@ export interface SharedKeypad {
   colour(slot: number): string;
   /** the other players' pointers resting on a key (by index) */
   pointers?: { i: number; colour: string; name: string }[];
+  /** driver mode: keys another player suggests (by index), shown as a pulsing glow in their colour */
+  suggested?: { i: number; colour: string; name: string }[];
 }
 
 const normalize = (k: string | KeypadKey): KeypadKey => (typeof k === 'string' ? { value: k, label: k } : k);
@@ -167,6 +169,13 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
             onClick={() => press(k, i)}
           >
             {renderGlyph(k, 56)}
+            {shared?.suggested?.filter((p) => p.i === i).slice(0, 1).map((p) => (
+              <span key={`s-${p.name}`} data-key-suggested={p.name} aria-hidden className="ae-key-suggest" style={{ position: 'absolute', inset: -2, borderRadius: 10,
+                boxShadow: `0 0 0 3px ${p.colour}, 0 0 18px ${p.colour}`, pointerEvents: 'none' }}>
+                <span style={{ position: 'absolute', left: '50%', top: -8, transform: 'translate(-50%, -100%)', whiteSpace: 'nowrap', font: '600 11px/1.2 system-ui, sans-serif',
+                  color: '#1a1208', background: p.colour, borderRadius: 4, padding: '1px 5px', zIndex: 2 }}>{p.name} suggests</span>
+              </span>
+            ))}
             {shared?.pointers?.filter((p) => p.i === i).map((p, n) => (
               <span key={p.name} data-key-pointer={p.name} aria-hidden style={{ position: 'absolute', inset: -4 - n * 4, borderRadius: 12, border: `3px solid ${p.colour}`, pointerEvents: 'none' }}>
                 {n === 0 && <span style={{ position: 'absolute', left: '50%', bottom: -10, transform: 'translate(-50%, 100%)', whiteSpace: 'nowrap', font: '600 11px/1.2 system-ui, sans-serif',
@@ -177,7 +186,9 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         ))}
       </div>
 
-      <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')}</style>
+      <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')
+        + ' @keyframes ae-key-suggest { 50% { opacity: 0.45; } } .ae-key-suggest { animation: ae-key-suggest 1.2s ease-in-out infinite; }'
+        + ' @media (prefers-reduced-motion: reduce) { .ae-key-suggest { animation: none; } }'}</style>
     </>
   );
   const actions = (

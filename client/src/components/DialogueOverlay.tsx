@@ -20,13 +20,15 @@ interface DialogueOverlayProps {
   portrait?: Portrait;
   scenarioId?: string;
   pixelArt?: boolean;
+  /** co-op driver mode: choices another player suggests (by index), marked in their colour with their name */
+  suggested?: { i: number; colour: string; name: string }[];
 }
 
 /**
  * A branching conversation: the prompt, then the choices. Mouse, number keys (1-9) or the arrow keys and
  * Enter choose. The highlighted choice is gold; the rest are a warm off-white.
  */
-export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, portrait, scenarioId, pixelArt }: DialogueOverlayProps) {
+export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, portrait, scenarioId, pixelArt, suggested }: DialogueOverlayProps) {
   const [active, setActive] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = useRef(false);
@@ -95,6 +97,12 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, p
               >
                 <span style={{ ...styles.choiceMarker, color: on ? '#f0c850' : '#8a7448' }}>&rsaquo;</span>
                 <span>{choice.label}</span>
+                {suggested?.filter((sg) => sg.i === i).slice(0, 1).map((sg) => (
+                  <span key={sg.name} data-choice-suggested={sg.name} style={{ marginLeft: 'auto', paddingLeft: '0.8em', whiteSpace: 'nowrap', fontSize: '0.72em',
+                    fontFamily: 'system-ui, sans-serif', fontWeight: 600, color: '#1a1208', background: sg.colour, borderRadius: 4, padding: '1px 6px', alignSelf: 'center' }}>
+                    {sg.name} suggests
+                  </span>
+                ))}
               </button>
             );
           })}

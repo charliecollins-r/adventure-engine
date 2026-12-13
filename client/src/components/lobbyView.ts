@@ -4,6 +4,8 @@
  * the host chooses and begins for everyone, and guests suggest and wait. Absent, the page behaves as role 'solo' with
  * no invite (the empty seats say "Desktop app").
  */
+import type { ChatLine } from '../coop/chat';
+import type { LobbyMode } from '../coop/lobby';
 export interface LobbySeat { slot: number; name: string; you: boolean; host: boolean }
 
 export interface LobbyView {
@@ -38,6 +40,14 @@ export interface LobbyView {
   onBegin(): void;
   onLeave(): void;
   onRejoin(): void;
+  /** how the group will play (the host chooses: one driver, or everyone drives); absent: the default, one driver */
+  mode?: LobbyMode;
+  /** host: choose the mode */
+  onMode?(mode: LobbyMode): void;
+  /** the lobby's chat, oldest first (shown with friends in) */
+  chat?: readonly ChatLine[];
+  /** say something in the chat; false when it wasn't sent (empty, or too many lines too fast) */
+  onChat?(text: string): boolean;
 }
 
 /** More than one person in the lobby (or a guest in someone's): the host chooses and begins for everyone. */

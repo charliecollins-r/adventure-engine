@@ -17,7 +17,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Scenario } from '../engine/types';
 import type { CoopSetup } from '../components/ScenarioPlayer';
 import type { LobbyView } from '../components/lobbyView';
-import { LobbySession, ADVENTURE_ID, type LobbyGame, type LobbyState } from './lobby';
+import { LobbySession, ADVENTURE_ID, type LobbyGame, type LobbyMode, type LobbyState } from './lobby';
+import type { ChatLine } from './chat';
 import { inviteStep, type InviteEvent, type InviteSeat } from './inviteSeat';
 import { LoopbackTransport, SteamTransport, steamBridge, type Transport } from './transport';
 import { scenarioHash } from './stateHash';
@@ -77,6 +78,10 @@ export function useLobby(opts: {
 }) {
   const [live, setLive] = useState<Live | null>(null);
   const [st, setSt] = useState<LobbyState | null>(null);
+  /** The lobby's chat (the session keeps the last 50 lines; a new lobby starts empty). */
+  const [chat, setChat] = useState<readonly ChatLine[]>([]);
+  /** The mode the last game started here was given (tools/playthrough/lobby.cjs reads it). */
+  const lastMode = useRef<LobbyMode | null>(null);
   /** The "invited" seat (coop/inviteSeat.ts): spinning while Steam's invite window is open, then waiting. */
   const [inviteSeat, setInviteSeat] = useState<InviteSeat | null>(null);
   const step = useCallback((e: InviteEvent) => setInviteSeat((s) => inviteStep(s, e)), []);
@@ -102,9 +107,10 @@ export function useLobby(opts: {
     started.current = 0; left.current = 0;
     const session = new LobbySession(transport, { role, name, hostId }, {
       state: (s) => setSt(s),
+      chat: (_line, all) => setChat(all),
       ended: (reason) => {
         setLive((l) => (l?.session === session ? null : l));
-        setSt(null); setInviteSeat(null);
+        setSt(null); setChat([]); setInviteSeat(null);
         if (steam) void steamBridge()?.leaveLobby();
         say(reason, 'error');
         // onto the Play page, where the reason shows: the menu has no place for it, and a player dropped there from a
@@ -119,6 +125,7 @@ export function useLobby(opts: {
     liveRef.current = l;
     setLive(l);
     setSt(session.state);
+    setChat(session.chat);
     setStatus(null);
     setOpenPlay((n) => n + 1);
     return l;
@@ -152,7 +159,7 @@ export function useLobby(opts: {
     if (old) {
       old.session.close();
       liveRef.current = null;
-      setLive(null); setSt(null); setInviteSeat(null); setStarting(false);
+      setLive(null); setSt(null); setChat([]); setInviteSeat(null); setStarting(false);
       await new Promise((r) => setTimeout(r, GOODBYE_MS));   // the game unmounts and the goodbyes go out
     }
     const got = await connect();
@@ -215,8 +222,10 @@ export function useLobby(opts: {
       if (scenarioHash(s) !== game.hash) { say('You have a different version of the adventure your friend chose.', 'error'); return; }
       setStatus(null);
       const role = l.session.role;
+      const mode = l.session.state.mode;
+      lastMode.current = mode;
       optsRef.current.onStart({ scenario: s, n: game.n, setup: {
-        transport: l.transport, role, name: l.name, hostId: role === 'guest' ? l.session.host ?? undefined : undefined,
+        transport: l.transport, role, name: l.name, mode, hostId: role === 'guest' ? l.session.host ?? undefined : undefined,
         // the host waits for everyone in the lobby before the game, and its opening, starts (lobby ids are transport ids)
         expect: role === 'host' ? (l.session.state.players ?? []).filter((p) => p.id !== l.transport.selfId).map((p) => ({ id: p.id, name: p.name })) : undefined,
         // a lobby game's session ending only ever means "back to the lobby"; the lobby itself stays
@@ -277,7 +286,7 @@ export function useLobby(opts: {
     l.session.close();
     if (l.steam) void steamBridge()?.leaveLobby();
     else { l.transport.close(); loopbackMade = null; }
-    setLive(null); setSt(null); setInviteSeat(null); setStatus(null); setStarting(false);
+    setLive(null); setSt(null); setChat([]); setInviteSeat(null); setStatus(null); setStarting(false);
   }, []);
 
   /** The player leaves the lobby's game (☰ or the end card). The host ends it for everyone. */
@@ -333,14 +342,19 @@ export function useLobby(opts: {
       onBegin: () => { void begin(); },
       onLeave: leave,
       onRejoin: rejoin,
+      mode: st.mode,
+      onMode: (m) => { if (!guest) live.session.setMode(m); },
+      chat,
+      onChat: (text) => live.session.sendChat(text),
     };
-  }, [live, st, inviteSeat, phase, step, canSteam, steamName, status, starting, invite, begin, leave, rejoin, opts.inGame]);
+  }, [chat, live, st, inviteSeat, phase, step, canSteam, steamName, status, starting, invite, begin, leave, rejoin, opts.inGame]);
 
   // tabs mode only (?lobby=…): the lobby for tools/playthrough/lobby.cjs to read and drive
   useEffect(() => {
     if (!loopbackMade) return;
     (window as unknown as { __lobby?: unknown }).__lobby = {
-      view, state: st, inGame: opts.inGame, invite: pending && { leaving: pending.leaving, others: pending.others },
+      view, state: st, inGame: opts.inGame, get lastMode() { return lastMode.current; }, chat: chat.map((l) => ({ slot: l.slot, name: l.name, text: l.text })),
+      invite: pending && { leaving: pending.leaving, others: pending.others },
       // an invitation to another tab's lobby, as a friend's Steam invite arrives (tools/playthrough/lobby.cjs)
       inviteTo: (room: string, name: string) => {
         if (!ROOM.test(room)) return;
@@ -351,10 +365,11 @@ export function useLobby(opts: {
         }, `tabs:${room}`);
       },
     };
-  }, [view, st, opts.inGame, pending, offerInvite]);
+  }, [view, st, chat, opts.inGame, pending, offerInvite]);
 
   const acceptInvite = useCallback(() => { const i = pending; if (i) void joinFriend(i.connect); }, [pending, joinFriend]);
   const declineInvite = useCallback(() => setPending(null), []);
-  return { view, openPlay, inLobby: !!live, leaveGame, isHost: live?.session.role === 'host', players: st?.players.length ?? 1,
+  const sendChat = useCallback((text: string) => liveRef.current?.session.sendChat(text) ?? false, []);
+  return { view, openPlay, inLobby: !!live, chat, sendChat, mySlot: st?.slot ?? 0, leaveGame, isHost: live?.session.role === 'host', players: st?.players.length ?? 1,
     invite: pending && { leaving: pending.leaving, others: pending.others }, acceptInvite, declineInvite };
 }

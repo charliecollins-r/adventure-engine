@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PROTOCOL_VERSION, encode, parse, type Cmd, type Msg, type Player } from './protocol';
-import { CoopSession, type GameHooks, type SessionEvents } from './session';
+import { PROTOCOL_VERSION, encode, parse, type Cmd, type Control, type Mode, type Msg, type Player } from './protocol';
+import { CoopSession, ECHO_MS, SUGGEST_MS, type GameHooks, type SessionEvents, type Suggestion } from './session';
 import { scenarioHash } from './stateHash';
 import type { Transport } from './transport';
 
@@ -90,13 +90,20 @@ class Recorder implements SessionEvents {
   ended(reason: string) { this.endedWith.push(reason); }
   startedWith: boolean[] = [];
   started(late: boolean) { this.startedWith.push(late); }
+  controls: Control[] = [];
+  control(c: Control) { this.controls.push(c); }
+  suggestions: Suggestion[] = [];
+  suggestion(sg: Suggestion) { this.suggestions.push(sg); }
+  askedBy: number[] = [];
+  asks(slot: number) { this.askedBy.push(slot); }
 }
 
 interface End { id: string; t: FakeTransport; game: FakeGame; ev: Recorder; s: CoopSession }
 
-function hostOn(bus: Bus, id = 'H'): End {
+/** The tests before driver mode test everyone's clicks playing: free mode, unless a test asks for the driver. */
+function hostOn(bus: Bus, id = 'H', mode: Mode = 'free'): End {
   const t = bus.end(id), game = new FakeGame(), ev = new Recorder();
-  return { id, t, game, ev, s: new CoopSession(t, game, ev, { role: 'host', name: 'Ann' }) };
+  return { id, t, game, ev, s: new CoopSession(t, game, ev, { role: 'host', name: 'Ann', mode }) };
 }
 function guestOn(bus: Bus, id: string, hostId = 'H', tweak?: (g: FakeGame) => void): End {
   const t = bus.end(id), game = new FakeGame(), ev = new Recorder();
@@ -243,7 +250,7 @@ describe('CoopSession: joining', () => {
     const bus = new Bus();
     const g = guestOn(bus, 'G1');
     bus.queue = [];                                 // nobody is listening as H; we answer by hand
-    bus.inject('H', 'G1', { t: 'welcome', v: PROTOCOL_VERSION + 1, you: 1, players: [{ id: 'H', name: 'H', slot: 0 }], seq: 0, snap: { log: [] }, rng: null, started: true });
+    bus.inject('H', 'G1', { t: 'welcome', v: PROTOCOL_VERSION + 1, you: 1, players: [{ id: 'H', name: 'H', slot: 0 }], seq: 0, snap: { log: [] }, rng: null, started: true, ctl: { mode: 'driver', driver: 0 } });
     bus.flush();
     expect(g.s.isJoined).toBe(false);
     expect(g.ev.endedWith[0]).toMatch(/versions/);
@@ -366,7 +373,7 @@ describe('CoopSession: commands', () => {
     const { bus, h } = threeOf();
     bus.inject('G1', 'H', { t: 'cmd', seq: 1, by: 0, cmd: CLICK });
     bus.inject('G1', 'H', { t: 'sync', seq: 5, snap: { log: ['evil'] }, rng: 1 });
-    bus.inject('G1', 'H', { t: 'welcome', v: 1, you: 0, players: [{ id: 'G1', name: 'x', slot: 0 }], seq: 0, snap: { log: [] }, rng: null, started: true });
+    bus.inject('G1', 'H', { t: 'welcome', v: 1, you: 0, players: [{ id: 'G1', name: 'x', slot: 0 }], seq: 0, snap: { log: [] }, rng: null, started: true, ctl: { mode: 'driver', driver: 0 } });
     bus.flush();
     expect(h.game.applied).toEqual([]);
     expect(h.game.restores).toBe(0);
@@ -638,7 +645,7 @@ describe('CoopSession: leaving', () => {
 describe('CoopSession: nothing starts until everyone is here', () => {
   function waitingHost(bus: Bus, expect = [{ id: 'G1', name: 'Bo' }, { id: 'G2', name: 'Cy' }]): End {
     const t = bus.end('H'), game = new FakeGame(), ev = new Recorder();
-    return { id: 'H', t, game, ev, s: new CoopSession(t, game, ev, { role: 'host', name: 'Ann', expect }) };
+    return { id: 'H', t, game, ev, s: new CoopSession(t, game, ev, { role: 'host', name: 'Ann', expect, mode: 'free' }) };
   }
 
   it('a host with no one to wait for starts at once', async () => {
@@ -735,5 +742,230 @@ describe('encode/parse round trip of what a session sends', () => {
     h.s.close();
     for (const w of bus.log) expect(parse(w.data), w.data).not.toBeNull();
     expect(parse(encode({ t: 'bye' }))).toEqual({ t: 'bye' });
+  });
+});
+
+describe('CoopSession: driver mode (the default)', () => {
+  const twoGuests = () => {
+    const bus = new Bus();
+    const h = hostOn(bus, 'H', 'driver');
+    const g1 = guestOn(bus, 'G1'), g2 = guestOn(bus, 'G2');
+    bus.flush();
+    return { bus, h, g1, g2 };
+  };
+
+  it('is the default, the host drives, and every player is told so on joining', () => {
+    const bus = new Bus();
+    const t = bus.end('H'), game = new FakeGame(), ev = new Recorder();
+    const h = new CoopSession(t, game, ev, { role: 'host', name: 'Ann' });
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    expect(h.control).toEqual({ mode: 'driver', driver: 0 });
+    expect(g.s.control).toEqual({ mode: 'driver', driver: 0 });
+    expect(g.ev.controls.at(-1)).toEqual({ mode: 'driver', driver: 0 });
+    expect(h.canDrive).toBe(true);
+    expect(g.s.canDrive).toBe(false);
+  });
+
+  it("a guest's click becomes a suggestion everyone sees, and nobody plays it", () => {
+    const { bus, h, g1, g2 } = twoGuests();
+    g1.s.cursor(300, 200, 'hand', undefined, 'horse');
+    bus.flush();
+    g1.s.request(CLICK);
+    bus.flush();
+    expect(h.game.applied).toEqual([]);
+    expect(g1.game.applied).toEqual([]);
+    expect(h.s.commandNumber).toBe(0);
+    for (const e of [h, g1, g2]) expect(e.ev.suggestions).toEqual([{ id: 1, by: 1, cmd: CLICK, x: 300, y: 200 }]);
+  });
+
+  it('a click with its own point is suggested there; a walk at the spot walked to', () => {
+    const { bus, h, g1 } = twoGuests();
+    g1.s.request({ k: 'click', obj: 'door', verb: 'look', x: 111, y: 222 });
+    bus.flush();
+    advance(bus, SUGGEST_MS);
+    g1.s.request({ k: 'walk', x: 500, y: 600 });
+    bus.flush();
+    expect(h.ev.suggestions.map((x) => [x.x, x.y])).toEqual([[111, 222], [500, 600]]);
+  });
+
+  it('one suggestion every 2 s per player: the rest are dropped, other players are not held back', () => {
+    const { bus, h, g1, g2 } = twoGuests();
+    for (let i = 0; i < 10; i++) g1.s.request(LOOK);
+    g2.s.request(CLICK);
+    bus.flush();
+    expect(h.ev.suggestions.map((x) => x.by)).toEqual([1, 2]);
+    advance(bus, SUGGEST_MS - 200);
+    g1.s.request(LOOK); bus.flush();
+    expect(h.ev.suggestions).toHaveLength(2);
+    advance(bus, 300);
+    g1.s.request(LOOK); bus.flush();
+    expect(h.ev.suggestions).toHaveLength(3);
+  });
+
+  it('a suggestion that does not fit the game, or is not a suggestion (skip, Clear, close), goes nowhere', () => {
+    const { bus, h, g1 } = twoGuests();
+    h.game.allow = (c) => !(c.k === 'click' && c.obj === 'ghost');
+    g1.s.request({ k: 'click', obj: 'ghost', verb: 'look' }); bus.flush();
+    for (const c of [{ k: 'skip' }, { k: 'wclear' }, { k: 'wclose' }, { k: 'back' }, { k: 'closeup' }, { k: 'wsubmit', entry: [] }] as Cmd[]) {
+      advance(bus, SUGGEST_MS); g1.s.request(c); bus.flush();
+    }
+    expect(h.ev.suggestions).toEqual([]);
+    expect(h.game.applied).toEqual([]);
+  });
+
+  it("the driver's clicks play; the opening's steps play from anyone", () => {
+    const { bus, h, g1, g2 } = twoGuests();
+    h.s.request(CLICK); bus.flush();
+    g1.s.request({ k: 'intronext' }); bus.flush();
+    for (const e of [h, g1, g2]) expect(e.game.applied.map((a) => [a.cmd.k, a.slot])).toEqual([['click', 0], ['intronext', 1]]);
+  });
+
+  it('the driver passes the wheel; then only the new driver plays, and the host suggests', () => {
+    const { bus, h, g1, g2 } = twoGuests();
+    h.s.passTo(2); bus.flush();
+    for (const e of [h, g1, g2]) expect(e.s.control).toEqual({ mode: 'driver', driver: 2 });
+    expect(g2.s.canDrive).toBe(true);
+    g2.s.request(CLICK); bus.flush();
+    g1.s.request(LOOK); bus.flush();
+    h.s.request(LOOK); bus.flush();
+    expect(h.game.applied.map((a) => a.slot)).toEqual([2]);
+    expect(g1.game.applied.map((a) => a.slot)).toEqual([2]);
+    expect(h.ev.suggestions.map((x) => x.by)).toEqual([1, 0]);
+    // the driver passes it on; a player who isn't driving can't take it
+    g1.s.passTo(1); bus.flush();
+    expect(h.s.control.driver).toBe(2);
+    g2.s.passTo(1); bus.flush();
+    expect(g1.s.control.driver).toBe(1);
+    // the host can always move it (take it back from a player who has gone quiet)
+    h.s.passTo(0); bus.flush();
+    expect(g2.s.control.driver).toBe(0);
+  });
+
+  it('the wheel only goes to a seated player', () => {
+    const { bus, h, g1 } = twoGuests();
+    h.s.passTo(3); bus.flush();
+    expect(g1.s.control.driver).toBe(0);
+  });
+
+  it('asking to drive reaches the driver alone, at most every 5 s', () => {
+    const { bus, h, g1, g2 } = twoGuests();
+    h.s.passTo(2); bus.flush();
+    g1.s.askToDrive(); g1.s.askToDrive(); bus.flush();
+    expect(g2.ev.askedBy).toEqual([1]);
+    expect(h.ev.askedBy).toEqual([]);
+    advance(bus, 5100);
+    g1.s.askToDrive(); bus.flush();
+    expect(g2.ev.askedBy).toEqual([1, 1]);
+    g2.s.askToDrive(); bus.flush();   // the driver doesn't ask itself
+    expect(g2.ev.askedBy).toEqual([1, 1]);
+  });
+
+  it('a driver who leaves gives the wheel back to the host', () => {
+    const { bus, h, g1, g2 } = twoGuests();
+    h.s.passTo(1); bus.flush();
+    g1.s.close(); bus.flush();
+    expect(h.s.control.driver).toBe(0);
+    expect(g2.s.control.driver).toBe(0);
+  });
+
+  it('a driver who goes silent gives the wheel back too', () => {
+    const { bus, h, g2 } = twoGuests();
+    h.s.passTo(1); bus.flush();
+    bus.drop = (w) => w.from === 'G1';
+    advance(bus, 17000);
+    expect(h.s.control.driver).toBe(0);
+    expect(g2.s.control.driver).toBe(0);
+  });
+
+  it('the host switches to free mode and back; everyone follows, and back in driver mode the host drives', () => {
+    const { bus, h, g1, g2 } = twoGuests();
+    h.s.passTo(1); bus.flush();
+    h.s.setMode('free'); bus.flush();
+    expect(g2.s.control).toEqual({ mode: 'free', driver: 0 });
+    expect(g2.s.canDrive).toBe(true);
+    g2.s.request(CLICK); bus.flush();
+    expect(h.game.applied.map((a) => a.slot)).toEqual([2]);
+    h.s.setMode('driver'); bus.flush();
+    expect(g1.s.control).toEqual({ mode: 'driver', driver: 0 });
+  });
+
+  it('a guest cannot change the mode, and a junk mode is ignored', () => {
+    const { bus, h, g1 } = twoGuests();
+    g1.s.setMode('free'); bus.flush();
+    expect(h.s.control.mode).toBe('driver');
+    h.s.setMode('chaos' as Mode); bus.flush();
+    expect(g1.s.control.mode).toBe('driver');
+  });
+
+  it('a player who joins late is told who drives', () => {
+    const { bus, h } = twoGuests();
+    h.s.passTo(2); bus.flush();
+    const g3 = guestOn(bus, 'G3'); bus.flush();
+    expect(g3.s.control).toEqual({ mode: 'driver', driver: 2 });
+  });
+
+  it("a forged pass or suggestion from a guest is not believed (only the host's word counts)", () => {
+    const { bus, h, g1, g2 } = twoGuests();
+    bus.inject('G1', 'G2', { t: 'control', mode: 'driver', driver: 1 });
+    bus.inject('G1', 'G2', { t: 'suggestion', id: 9, by: 0, cmd: CLICK, x: 1, y: 1 });
+    bus.flush();
+    expect(g2.s.control.driver).toBe(0);
+    expect(g2.ev.suggestions).toEqual([]);
+    expect(h.s.control.driver).toBe(0);
+    void g1;
+  });
+});
+
+describe('CoopSession: free mode drops the same click from another player', () => {
+  const four = () => {
+    const bus = new Bus();
+    const h = hostOn(bus, 'H', 'free');
+    const gs = ['G1', 'G2', 'G3'].map((id) => guestOn(bus, id));
+    bus.flush();
+    return { bus, h, gs };
+  };
+
+  it('four players click the horse at once: it plays once', () => {
+    const { bus, h, gs } = four();
+    h.s.request(CLICK);
+    for (const g of gs) g.s.request(CLICK);
+    bus.flush();
+    expect(h.game.applied).toHaveLength(1);
+  });
+
+  it('after the echo window, the same click plays again (a deliberate second try)', () => {
+    const { bus, h, gs } = four();
+    gs[0].s.request(CLICK); bus.flush();
+    advance(bus, ECHO_MS + 100);
+    gs[1].s.request(CLICK); bus.flush();
+    expect(h.game.applied).toHaveLength(2);
+  });
+
+  it('while its answer still plays, a late echo is dropped too (up to 6 s)', () => {
+    const { bus, h, gs } = four();
+    h.game.rest = false;
+    gs[0].s.request(CLICK); bus.flush();
+    advance(bus, 3000);
+    gs[1].s.request(CLICK); bus.flush();
+    expect(h.game.applied).toHaveLength(1);
+    advance(bus, 3200);
+    gs[2].s.request(CLICK); bus.flush();
+    expect(h.game.applied).toHaveLength(2);
+  });
+
+  it('the same player clicking twice, and different clicks, all play', () => {
+    const { bus, h, gs } = four();
+    gs[0].s.request(CLICK); gs[0].s.request(CLICK); gs[1].s.request(LOOK); bus.flush();
+    expect(h.game.applied).toHaveLength(3);
+  });
+
+  it('combining the same two items in either order is the same intent; keypad keys and walks never are', () => {
+    const { bus, h, gs } = four();
+    gs[0].s.request({ k: 'combine', a: 'x', b: 'y' }); gs[1].s.request({ k: 'combine', a: 'y', b: 'x' });
+    gs[0].s.request({ k: 'wkey', i: 1 }); gs[1].s.request({ k: 'wkey', i: 1 });
+    gs[0].s.request({ k: 'walk', x: 1, y: 1 }); gs[1].s.request({ k: 'walk', x: 1, y: 1 });
+    bus.flush();
+    expect(h.game.applied.map((a) => a.cmd.k)).toEqual(['combine', 'wkey', 'wkey', 'walk', 'walk']);
   });
 });

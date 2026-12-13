@@ -6,17 +6,24 @@
 // is a request to the host, the host checks it and sends a numbered command, both games apply it). After every step
 // both games must come to rest on the same command number with the same state hash; at the end both must show the win.
 //
-//   node tools/playthrough/coop.cjs <scenario-id> [route.json] [--lag ms] [--base http://localhost:5173] [--guests N]
+//   node tools/playthrough/coop.cjs <scenario-id> [route.json] [--lag ms] [--base http://localhost:5173] [--guests N] [--mode driver|free]
 //
 // --lag: the loopback's one-way delay in ms, with jitter (default 0). --guests: 1-3 extra players (default 1); the
-// route's steps go round all of them. Needs the dev server (cd client && npm run dev) and Playwright with Chromium.
+// route's steps go round all of them. --mode driver (the default): one player drives, so the host passes the wheel to
+// whoever plays the next step (or key) first and every screen must show it; --mode free: the host lets everyone drive. Needs the dev server (cd client && npm run dev) and Playwright with Chromium.
 // Exits 1 on a refused step, a drift that doesn't heal, or a route that doesn't end in a win on every screen.
 const path = require('path');
 const { chromium } = require('playwright');
 const { parseArgs, scenarioInfo, defaultFile } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/coop.cjs <scenario-id> [route.json] [--lag ms] [--guests N] [--base url]';
-const { pos, opts, base } = parseArgs(process.argv.slice(2), USAGE, { lag: 0, guests: 1 });
+const USAGE = 'usage: node tools/playthrough/coop.cjs <scenario-id> [route.json] [--lag ms] [--guests N] [--mode driver|free] [--base url]';
+// --mode takes a word (parseArgs reads numbers only), so it is taken out first
+const argv = process.argv.slice(2);
+const mi = argv.indexOf('--mode');
+const mode = mi >= 0 ? argv.splice(mi, 2)[1] : 'driver';
+const { pos, opts, base } = parseArgs(argv, USAGE, { lag: 0, guests: 1 });
+opts.mode = mode;
+if (opts.mode !== 'driver' && opts.mode !== 'free') { console.error(USAGE); process.exit(2); }
 const id = pos[0];
 scenarioInfo(id);
 const routeFile = pos[1] || defaultFile(id, 'route.json');
@@ -63,6 +70,21 @@ function pickChoice(labels, want) {
   }
 
   const state = (p) => p.evaluate(() => window.__coop.state());
+  /** Driver mode: the host hands the wheel to this player, and every screen must show who drives. */
+  async function wheelTo(player) {
+    if (opts.mode !== 'driver') return;
+    const slot = (await state(player.p)).slot;
+    if ((await state(pages[0].p)).control?.driver === slot) return;
+    await pages[0].p.evaluate((s) => window.__coop.pass(s), slot);
+    const ok = await Promise.all(pages.map(({ p }) => p.waitForFunction((s) => window.__coop.state().control?.driver === s, slot, { timeout: 5000, polling: 50 })
+      .then(() => true, () => false)));
+    if (ok.includes(false)) throw new Error(`the wheel never reached ${player.name} on every screen`);
+  }
+  if (opts.mode === 'free') {
+    await pages[0].p.evaluate(() => window.__coop.mode('free'));
+    await Promise.all(pages.map(({ p }) => p.waitForFunction(() => window.__coop.state().control?.mode === 'free', null, { timeout: 5000 })));
+  }
+  console.log(`mode: ${opts.mode}`);
   /** Both (all) games at rest on the same command number and state hash; waits for drift to heal (needsync → sync). */
   async function agree(label, maxMs = 45000) {
     const t0 = Date.now();
@@ -91,8 +113,9 @@ function pickChoice(labels, want) {
     n += 1;
     const who = pages[actor % pages.length];
     actor += 1;
-    const before = (await state(who.p)).seq;
     let err = null;
+    try { if (step.do !== 'keypad') await wheelTo(who); } catch (e) { err = e.message; }
+    const before = (await state(who.p)).seq;
     if (step.do === 'interact') {
       await who.p.evaluate((s) => window.__coop.click(s.obj, s.item ? 'use_item' : s.verb, s.item), step);
     } else if (step.do === 'combine') {
@@ -112,6 +135,7 @@ function pickChoice(labels, want) {
       const pressedBy = [];
       for (const [j, k] of step.keys.entries()) {
         const presser = pages[(actor - 1 + j) % pages.length];
+        try { await wheelTo(presser); } catch (e) { err = e.message; break; }
         const btn = presser.p.locator(`[data-key="${k}"]`).first();
         if (!(await btn.count())) { err = `no keypad button "${k}" on ${presser.name}'s screen`; break; }
         await btn.click();

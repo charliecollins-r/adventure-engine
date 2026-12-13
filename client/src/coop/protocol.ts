@@ -8,7 +8,7 @@
  * bounded, and drops anything else. The host also checks each command against the game (coop/validate.ts).
  */
 
-export const PROTOCOL_VERSION = 3;   // 3: the keypad is shared (wkey carries the key, wclear)
+export const PROTOCOL_VERSION = 4;   // 3: the keypad is shared (wkey carries the key, wclear); 4: driver mode
 export const MAX_PLAYERS = 4;
 /** No message is bigger than this (a whole-game snapshot is the biggest; the showcases' are well under 200 KB). */
 export const MAX_MESSAGE_BYTES = 900_000;
@@ -54,9 +54,21 @@ export const HOST_ONLY: ReadonlySet<Cmd['k']> = new Set(['introdone', 'cutend'])
 
 export interface Player { id: string; name: string; slot: number }
 
+/** How the group plays: 'driver', one player at the controls and the others suggesting (the default), or 'free',
+ * everyone's clicks play. */
+export type Mode = 'driver' | 'free';
+/** Who drives, and how: sent in the welcome and whenever it changes. */
+export interface Control { mode: Mode; driver: number }
+
+/** Commands a player who isn't driving may suggest (the driver takes one by doing it). The rest (skipping a line,
+ * Clear, closing a panel, going back) are the driver's alone. */
+export const SUGGESTABLE: ReadonlySet<Cmd['k']> = new Set(['click', 'walk', 'combine', 'examine', 'choose', 'wkey', 'action']);
+/** The opening's steps: anyone's game may give them in either mode (the host's alone where HOST_ONLY says so). */
+export const OPENING: ReadonlySet<Cmd['k']> = new Set(['intronext', 'introdone', 'cutend']);
+
 export type Msg =
   | { t: 'hello'; v: number; name: string; scenario: string; hash: string }
-  | { t: 'welcome'; v: number; you: number; players: Player[]; seq: number; snap: unknown; rng: number | null; started: boolean; pad?: PadState; open?: OpenState }
+  | { t: 'welcome'; v: number; you: number; players: Player[]; seq: number; snap: unknown; rng: number | null; started: boolean; ctl: Control; pad?: PadState; open?: OpenState }
   // the host: everyone is here, the game (and its opening) starts now
   | { t: 'start' }
   | { t: 'refuse'; reason: string }
@@ -68,6 +80,13 @@ export type Msg =
   | { t: 'players'; players: Player[] }
   | { t: 'cursor'; x: number; y: number; verb: string; item?: string; obj?: string; key?: number; slot?: number }
   | { t: 'ping'; at: number }
+  // driver mode: the host says who drives; a suggestion (a non-driver's click, played by no one) goes to everyone;
+  // the driver (or the host) passes the wheel; a player asks the driver for it
+  | { t: 'control'; mode: Mode; driver: number }
+  | { t: 'suggestion'; id: number; by: number; cmd: Cmd; x: number; y: number }
+  | { t: 'pass'; to: number }
+  | { t: 'askdrive' }
+  | { t: 'asks'; by: number }
   | { t: 'bye' };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -127,6 +146,11 @@ function parseOpen(v: unknown): OpenState | undefined | null {
   return out;
 }
 
+function parseControl(v: unknown): Control | null {
+  if (!isObj(v) || (v.mode !== 'driver' && v.mode !== 'free') || !int(v.driver, 0, MAX_PLAYERS - 1)) return null;
+  return { mode: v.mode, driver: v.driver };
+}
+
 function parsePlayers(v: unknown): Player[] | null {
   if (!Array.isArray(v) || v.length < 1 || v.length > MAX_PLAYERS) return null;
   const out: Player[] = [];
@@ -156,11 +180,11 @@ export function parse(raw: string): Msg | null {
         ? { t: 'hello', v: m.v, name: cleanName(m.name), scenario: m.scenario, hash: m.hash } : null;
     case 'welcome': {
       const players = parsePlayers(m.players);
-      const pad = parsePad(m.pad), open = parseOpen(m.open);
-      if (pad === null || open === null) return null;
+      const pad = parsePad(m.pad), open = parseOpen(m.open), ctl = parseControl(m.ctl);
+      if (pad === null || open === null || !ctl) return null;
       return int(m.v, 0, 1000) && int(m.you, 0, MAX_PLAYERS - 1) && players && int(m.seq, 0, 2 ** 31) && isObj(m.snap) && (m.rng === null || int(m.rng, 0, 2 ** 32 - 1))
         && typeof m.started === 'boolean'
-        ? { t: 'welcome', v: m.v, you: m.you, players, seq: m.seq, snap: m.snap, rng: m.rng as number | null, started: m.started, ...(pad ? { pad } : {}), ...(open ? { open } : {}) } : null;
+        ? { t: 'welcome', v: m.v, you: m.you, players, seq: m.seq, snap: m.snap, rng: m.rng as number | null, started: m.started, ctl, ...(pad ? { pad } : {}), ...(open ? { open } : {}) } : null;
     }
     case 'start': return { t: 'start' };
     case 'refuse': return typeof m.reason === 'string' ? { t: 'refuse', reason: m.reason.slice(0, 200) } : null;
@@ -186,6 +210,15 @@ export function parse(raw: string): Msg | null {
       return { t: 'cursor', x: m.x, y: m.y, verb: m.verb, ...(m.item !== undefined ? { item: m.item as string } : {}), ...(m.obj !== undefined ? { obj: m.obj as string } : {}), ...(m.key !== undefined ? { key: m.key as number } : {}), ...(m.slot !== undefined ? { slot: m.slot as number } : {}) };
     case 'ping': return num(m.at, 0, Number.MAX_SAFE_INTEGER) ? { t: 'ping', at: m.at } : null;
     case 'bye': return { t: 'bye' };
+    case 'control': { const c = parseControl(m); return c ? { t: 'control', ...c } : null; }
+    case 'suggestion': {
+      const cmd = parseCmd(m.cmd);
+      return cmd && SUGGESTABLE.has(cmd.k) && int(m.id, 1, 2 ** 31) && int(m.by, 0, MAX_PLAYERS - 1) && num(m.x, -100, 1100) && num(m.y, -100, 900)
+        ? { t: 'suggestion', id: m.id, by: m.by, cmd, x: m.x, y: m.y } : null;
+    }
+    case 'pass': return int(m.to, 0, MAX_PLAYERS - 1) ? { t: 'pass', to: m.to } : null;
+    case 'askdrive': return { t: 'askdrive' };
+    case 'asks': return int(m.by, 0, MAX_PLAYERS - 1) ? { t: 'asks', by: m.by } : null;
     default: return null;
   }
 }

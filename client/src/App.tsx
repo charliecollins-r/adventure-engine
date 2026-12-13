@@ -9,6 +9,7 @@ import type { CoopSetup } from './components/ScenarioPlayer';
 import { LoopbackTransport } from './coop/transport';
 import { useLobby } from './coop/useLobby';
 import { InviteCard } from './coop/InviteCard';
+import { ChatOverlay } from './coop/ChatOverlay';
 
 // ?coop=host|join&room=<name>[&name=<player>]: co-op between tabs of this browser (LoopbackTransport), for building
 // and testing co-op without Steam (docs/STEAM.md → Part 3). The host tab's id is fixed by the room.
@@ -91,7 +92,10 @@ function App() {
       setCoop(undefined); setLobbyGame(false); lobbyGameRef.current = false; setFirstVisit(false); setScenario(null); setPassword(undefined); setContinueSave(false);
     };
     endGameRef.current = exit;
-    return <>{inviteCard}<ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}:${continueSave}:${coopKey}`} scenario={scenario} startPassword={password} startSave={continueSave}
+    // a lobby game: the lobby's chat over it (T to talk). Rendered before the player, in the same commit, so its key
+    // listener comes first and keys typed into the chat never reach the game (coop/ChatOverlay.tsx)
+    const chat = lobbyGame ? <ChatOverlay key={`chat:${coopKey}`} lines={lobby.chat} onSend={lobby.sendChat} /> : null;
+    return <>{inviteCard}{chat}<ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}:${continueSave}:${coopKey}`} scenario={scenario} startPassword={password} startSave={continueSave}
       coop={coop} exitLabel={lobbyGame ? 'Back to the lobby' : undefined} onExit={exit} /></>;
   }
 

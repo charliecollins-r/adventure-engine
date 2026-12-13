@@ -7,8 +7,8 @@ const players = [{ id: 'host', name: 'Ann', slot: 0 }, { id: 'g1', name: 'Bo', s
 describe('protocol.parse: every valid message', () => {
   const valid: Msg[] = [
     { t: 'hello', v: PROTOCOL_VERSION, name: 'Ann', scenario: 'tilly', hash: 'abc123' },
-    { t: 'welcome', v: PROTOCOL_VERSION, you: 1, players, seq: 0, snap: { view: 'room' }, rng: 12345, started: false },
-    { t: 'welcome', v: PROTOCOL_VERSION, you: 3, players, seq: 7, snap: {}, rng: null, started: true },
+    { t: 'welcome', v: PROTOCOL_VERSION, you: 1, players, seq: 0, snap: { view: 'room' }, rng: 12345, started: false, ctl: { mode: 'driver', driver: 0 } },
+    { t: 'welcome', v: PROTOCOL_VERSION, you: 3, players, seq: 7, snap: {}, rng: null, started: true, ctl: { mode: 'free', driver: 2 } },
     { t: 'refuse', reason: 'The game is full.' },
     { t: 'req', cmd: { k: 'click', obj: 'door', verb: 'hand' } },
     { t: 'cmd', seq: 1, by: 2, cmd: { k: 'walk', x: 100, y: 400 } },
@@ -21,6 +21,13 @@ describe('protocol.parse: every valid message', () => {
     { t: 'ping', at: 1700000000000 },
     { t: 'bye' },
     { t: 'start' },
+    { t: 'control', mode: 'driver', driver: 1 },
+    { t: 'control', mode: 'free', driver: 0 },
+    { t: 'suggestion', id: 3, by: 2, cmd: { k: 'click', obj: 'horse', verb: 'hand' }, x: 400, y: 300 },
+    { t: 'suggestion', id: 4, by: 1, cmd: { k: 'wkey', i: 2 }, x: 10, y: 20 },
+    { t: 'pass', to: 3 },
+    { t: 'askdrive' },
+    { t: 'asks', by: 1 },
   ];
   for (const m of valid) {
     it(`accepts ${m.t}${'cmd' in m ? ` (${m.cmd.k})` : ''}`, () => {
@@ -226,15 +233,15 @@ describe('protocol: the shared keypad and action cursors (version 3)', () => {
     expect(parse(encode({ t: 'cursor', x: 1, y: 1, verb: 'hand', key: 5 } as Msg))).toMatchObject({ key: 5 });
     for (const key of [-1, 64, 2.5, '1']) expect(parse(JSON.stringify({ t: 'cursor', x: 1, y: 1, verb: 'hand', key }))).toBeNull();
   });
-  it('is version 3, so an older build is refused rather than half-sharing the keypad', () => {
-    expect(PROTOCOL_VERSION).toBe(3);
+  it('is version 4 (driver mode), so an older build is refused rather than playing by other rules', () => {
+    expect(PROTOCOL_VERSION).toBe(4);
   });
 });
 
 describe('protocol.parse: the shared keypad entry sent with the state', () => {
   const pad = { wid: 'door_lock', entry: [{ i: 0, slot: 0 }, { i: 3, slot: 2 }] };
   it('carries it on welcome and sync', () => {
-    const w = P({ t: 'welcome', v: 3, you: 1, players: [{ id: 'h', name: 'H', slot: 0 }], seq: 2, snap: {}, rng: null, started: true, pad });
+    const w = P({ t: 'welcome', v: 3, you: 1, players: [{ id: 'h', name: 'H', slot: 0 }], seq: 2, snap: {}, rng: null, started: true, ctl: { mode: 'driver', driver: 0 }, pad });
     expect(w).toMatchObject({ t: 'welcome', pad });
     expect(P({ t: 'sync', seq: 2, snap: {}, rng: null, pad })).toMatchObject({ t: 'sync', pad });
   });
@@ -266,5 +273,23 @@ describe('protocol.parse: what is open on the host screen, sent with the state',
     for (const open of [{ widget: 3 }, { dialogue: 'x'.repeat(2001) }, { closeup: '' }, 'lock', [1]]) {
       expect(P({ t: 'sync', seq: 1, snap: {}, rng: null, open })).toBeNull();
     }
+  });
+});
+
+describe('protocol.parse: driver mode messages are strict', () => {
+  const bad: unknown[] = [
+    { t: 'control', mode: 'chaos', driver: 0 },
+    { t: 'control', mode: 'driver', driver: 4 },
+    { t: 'control', mode: 'driver' },
+    { t: 'suggestion', id: 1, by: 1, cmd: { k: 'skip' }, x: 1, y: 1 },          // not a suggestable command
+    { t: 'suggestion', id: 0, by: 1, cmd: { k: 'walk', x: 1, y: 1 }, x: 1, y: 1 },
+    { t: 'suggestion', id: 1, by: 9, cmd: { k: 'walk', x: 1, y: 1 }, x: 1, y: 1 },
+    { t: 'suggestion', id: 1, by: 1, cmd: { k: 'walk', x: 1, y: 1 }, x: 5000, y: 1 },
+    { t: 'suggestion', id: 1, by: 1, cmd: { k: 'click', obj: 'x', verb: 'eat' }, x: 1, y: 1 },
+    { t: 'pass', to: -1 }, { t: 'pass', to: 'Sam' }, { t: 'asks' }, { t: 'asks', by: 7 },
+  ];
+  for (const m of bad) it(`rejects ${JSON.stringify(m)}`, () => expect(P(m)).toBeNull());
+  it('a welcome without who drives is rejected', () => {
+    expect(P({ t: 'welcome', v: PROTOCOL_VERSION, you: 1, players, seq: 0, snap: {}, rng: null, started: false })).toBeNull();
   });
 });

@@ -9,6 +9,9 @@ import { lobbyTogether } from './lobbyView';
 import { MENU_CSS, UI } from './menuStyle';
 import { LobbySeats, LOBBY_SEATS_CSS, seatColour, initialOf } from './LobbySeats';
 import { LobbyDock, LOBBY_DOCK_CSS } from './LobbyDock';
+import { LobbyChat, LOBBY_CHAT_CSS } from './LobbyChat';
+import { cleanChat, type ChatLine } from '../coop/chat';
+import type { LobbyMode } from '../coop/lobby';
 import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON } from './WorkshopCard';
 import { hasSave } from '../saves';
 import type { Scenario } from '../engine/types';
@@ -437,6 +440,8 @@ function useDemoLobby(): LobbyView | null {
   const [pick, setPick] = useState<string | null>('tilly-and-the-attic-door');
   const [mine, setMine] = useState<string | null>('tilly-and-the-attic-door');
   const [status, setStatus] = useState<string | null>(null);
+  const [playMode, setPlayMode] = useState<LobbyMode>('driver');
+  const [chat, setChat] = useState<ChatLine[]>(() => [{ id: 1, slot: 1, name: 'Sam', text: 'Tilly? I hear there is a cat.', at: 0, rx: 0 }]);
   const timer = useRef<number | undefined>(undefined);
   const say = (t: string) => { setStatus(t); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setStatus(null), 4000); };
   if (mode !== 'host' && mode !== 'guest' && mode !== 'rejoin') return null;
@@ -454,6 +459,13 @@ function useDemoLobby(): LobbyView | null {
     onBegin: () => say('Demo: everyone would start the chosen adventure now.'),
     onLeave: () => say('Demo: you would leave the lobby.'),
     onRejoin: () => say('Demo: you would rejoin the game.'),
+    mode: playMode, onMode: setPlayMode, chat,
+    onChat: (text) => {
+      const t = cleanChat(text);
+      if (!t) return false;
+      setChat((c) => [...c, { id: c.length + 1, slot: host ? 0 : 1, name: host ? 'Charlie' : 'Sam', text: t, at: Date.now(), rx: Date.now() }].slice(-50));
+      return true;
+    },
   };
 }
 
@@ -1043,7 +1055,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
   const bg = (art: { file: string; fallback: string }) => `url(${art.file}), ${art.fallback}`;
   return (
     <div style={styles.screen} data-title-screen {...uiHandlers}>
-      <style>{MENU_CSS + MENU_SHELL_CSS + ADVENTURE_CARD_CSS + LOBBY_SEATS_CSS + LOBBY_DOCK_CSS + WORKSHOP_CSS}</style>
+      <style>{MENU_CSS + MENU_SHELL_CSS + ADVENTURE_CARD_CSS + LOBBY_SEATS_CSS + LOBBY_DOCK_CSS + LOBBY_CHAT_CSS + WORKSHOP_CSS}</style>
       <style>{SPLASH_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
@@ -1113,7 +1125,12 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
               <WorkshopCard short={together} onBrowse={() => showToast(WORKSHOP_SOON)} />
             </div>
             <div className="ae-lobby-bottom">
-              {together ? <LobbyDock lobby={lobby} pickTitle={metas.find((m) => m.id === lobby.pick)?.title} /> : (
+              {together ? (
+                <div className="ae-lobby-together">
+                  <LobbyDock lobby={lobby} pickTitle={metas.find((m) => m.id === lobby.pick)?.title} />
+                  <LobbyChat lobby={lobby} />
+                </div>
+              ) : (
                 <div data-community-more>
                   <button data-load-file className="ae-glass ae-load" onClick={() => fileRef.current?.click()}>
                     <span className="ae-load-icon" aria-hidden="true">+</span>

@@ -48,8 +48,8 @@ its `client.d.ts`). What each part of this plan needs from it:
 2. **The older networking API.** Fine for four players sending small JSON messages. If it ever isn't (it is
    deprecated, though still working), the transport is one module behind an interface; a small native addon or a fork
    of steamworks.js could wrap `ISteamNetworkingMessages` instead.
-3. **No lobby chat messages.** Not needed: players talk on Discord or Steam voice, and the game's own pings point at
-   things.
+3. **No Steam lobby chat messages.** Not needed: the lobby's own text chat goes over the same peer-to-peer messages
+   as everything else (below), and players talk on Discord or Steam's own voice chat.
 
 ## Part 1: The desktop app
 
@@ -267,6 +267,16 @@ while it is on, and a friend who joins during a game is taken straight into it.
   co-op; the host's game says when a cinematic has ended (`introdone`, `cutend`, which only the host may send) and a
   paged intro turns for everyone (`intronext`). After 20 s the host may **Start without them**. A player who joins
   once the game has started skips the opening and lands where the host is.
+- **One driver, or everyone drives** (owner, Dec 13 2026). The host picks before Begin, and can switch during the
+  game from the players chip. **One driver** is the default: one player's clicks play; anyone else's click becomes a
+  suggestion, a pulsing ring in their colour at that spot with "Sam suggests: Look at toy chest", which the driver
+  plays with **Do it** (one suggestion per player every 2 s; it fades after 8 s). The driver passes the wheel from the
+  chip, a player asks for it (**Ask to drive** → **Give** on the driver's chip), the host can always take it back, and
+  a driver who leaves gives it back to the host. **Everyone drives** lets every click play, and drops the same click
+  from two players at once (two players grabbing the yo-yo take it once). TECHNICAL_DEEP_DIVE → Driver mode.
+- **Text chat.** The lobby has a chat panel once a friend is in; over a lobby game, **T** opens it, Enter sends, and a
+  new line shows bottom left for a few seconds and fades. Plain text only, 200 characters, 5 lines per 10 s per player,
+  kept in memory only. Voice is Steam's own (the Steam overlay's Friends chat or a group call) or Discord: see below.
 - Browser tabs, for building and testing: `?lobby=host|join&room=<name>[&name=…][&lag=ms]`;
   `node tools/playthrough/lobby.cjs <id>` plays the whole flow in two (then three) tabs.
 
@@ -460,7 +470,13 @@ first.
 - **Host migration**: worth building after the first version?
 - **Local packages shared to a lobby**: how big a package before it's unreasonable over peer-to-peer (Blackmarsh is
   32 MB)?
-- **Voice chat in the app**: leave it to Discord and Steam's own voice chat (the plan), or add push-to-talk later?
+- **Voice chat in the app** (evaluated Dec 13 2026): use Steam's own voice (Friends chat or a group call, through the
+  overlay) and Discord for now, no code. steamworks.js 0.4.0 has no voice API and its overlay can't open a chat with a
+  given friend, so "in the app" means building it: microphone capture and Opus encoding in the page, sent over the
+  Steam peer-to-peer channel, plus push-to-talk with a key-binding setting and a microphone permission prompt (about
+  8-10 agent-days, medium risk: echo cancellation, the overlay in Electron, testing on two machines). WebRTC is out (it
+  needs a relay server and shows each player's IP address to the others). Cheapest step if wanted: a lobby line "Talk
+  over Steam voice" with a button that opens the Friends overlay (half a day).
 - **Public lobbies**: never, or with a report button and Steam's own moderation tools?
 
 ## Risks

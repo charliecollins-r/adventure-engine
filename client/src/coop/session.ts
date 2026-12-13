@@ -15,7 +15,7 @@
  * guest hears only its host), requests are rate-limited, and the host checks each one against the game before anyone
  * plays it. A guest's state comes only from its host, the friend whose invitation it accepted.
  */
-import { HOST_ONLY, MAX_PLAYERS, PROTOCOL_VERSION, encode, parse, type Cmd, type Msg, type OpenState, type PadState, type Player } from './protocol';
+import { HOST_ONLY, MAX_PLAYERS, OPENING, PROTOCOL_VERSION, SUGGESTABLE, encode, parse, type Cmd, type Control, type Mode, type Msg, type OpenState, type PadState, type Player } from './protocol';
 import type { Transport } from './transport';
 
 export interface GameHooks {
@@ -40,7 +40,15 @@ export interface SessionEvents {
   ended?(reason: string): void;
   /** The game starts now, for everyone; `late`: this player joined a game that had already started. */
   started?(late: boolean): void;
+  /** Who drives, and the mode (on joining and whenever either changes). */
+  control?(c: Control): void;
+  /** Driver mode: a player who isn't driving suggested something (at x, y in 960x720). Nobody has played it. */
+  suggestion?(s: Suggestion): void;
+  /** The driver: another player asks for the wheel. */
+  asks?(slot: number): void;
 }
+
+export interface Suggestion { id: number; by: number; cmd: Cmd; x: number; y: number }
 
 /** A player the host waits for before starting (from the lobby). */
 export interface Expected { id: string; name: string }
@@ -51,8 +59,28 @@ const HASH_MS = 1500;
 const CHECK_MS = 500;
 const REQ_PER_SEC = 20;
 const CURSOR_PER_SEC = 30;
+/** A suggestion at most every 2 s per player (the host drops the rest), an ask for the wheel every 5 s. */
+export const SUGGEST_MS = 2000;
+const ASK_MS = 5000;
+/** Free mode: the same click from another player this soon after the one played (or while its answer still plays,
+ * up to ECHO_BUSY_MS) is the same intent, dropped: four players clicking the horse take the yo-yo once and don't
+ * then ride it three times. */
+export const ECHO_MS = 1500;
+const ECHO_BUSY_MS = 6000;
 
-interface Peer { id: string; name: string; slot: number; heard: number; reqTimes: number[]; cursorTimes: number[]; lastSync: number }
+/** What a command means, for spotting the same click from two players (null: never the same, like walks and keys). */
+function intent(c: Cmd): string | null {
+  switch (c.k) {
+    case 'click': return `click|${c.obj}|${c.verb}|${c.item ?? ''}`;
+    case 'combine': return `combine|${[c.a, c.b].sort().join('|')}`;
+    case 'examine': return `examine|${c.item}`;
+    case 'choose': return `choose|${c.i}`;
+    case 'action': return `action|${c.id}`;
+    default: return null;
+  }
+}
+
+interface Peer { id: string; name: string; slot: number; heard: number; reqTimes: number[]; cursorTimes: number[]; lastSync: number; lastSuggest: number; lastAsk: number }
 
 export class CoopSession {
   readonly role: 'host' | 'guest';
@@ -73,19 +101,27 @@ export class CoopSession {
   private lastCursorSent = 0;
   private started = false;
   private expect: Expected[] = [];
+  private mode: Mode = 'driver';
+  private driverSlot = 0;
+  private cursorAt = new Map<number, { x: number; y: number }>();   // host: each player's last pointer
+  private hostLastSuggest = 0;
+  private suggestionId = 0;
+  private lastCommit: { intent: string | null; by: number; at: number } = { intent: null, by: -1, at: 0 };
 
   constructor(
     private transport: Transport,
     private game: GameHooks,
     private events: SessionEvents,
-    opts: { role: 'host' | 'guest'; name: string; hostId?: string; expect?: Expected[] },
+    opts: { role: 'host' | 'guest'; name: string; hostId?: string; expect?: Expected[]; mode?: Mode },
   ) {
     this.role = opts.role;
     this.hostId = opts.role === 'guest' ? opts.hostId ?? null : null;
     this.stopListening = transport.onMessage((from, data) => this.receive(from, data));
     if (this.role === 'host') {
       this.joined = true;
+      this.mode = opts.mode === 'free' ? 'free' : 'driver';
       this.players = [{ id: transport.selfId, name: opts.name, slot: 0 }];
+      queueMicrotask(() => { if (!this.closed) this.events.control?.(this.control); });
       this.events.players?.(this.players);
       this.expect = (opts.expect ?? []).filter((e) => e.id !== transport.selfId).slice(0, MAX_PLAYERS - 1);
       this.timers.push(setInterval(() => this.hostTick(), Math.min(PING_MS, HASH_MS)));
@@ -117,6 +153,9 @@ export class CoopSession {
   get playerList(): Player[] { return this.players; }
   get commandNumber(): number { return this.seq; }
   get isStarted(): boolean { return this.started; }
+  get control(): Control { return { mode: this.mode, driver: this.driverSlot }; }
+  /** May this player's clicks play (free mode, or driving)? */
+  get canDrive(): boolean { return this.mode === 'free' || this.driverSlot === this.mySlot; }
   /** Host, before the start: the expected players who haven't joined yet. */
   get waitingFor(): Expected[] {
     if (this.role !== 'host' || this.started) return [];
@@ -135,7 +174,7 @@ export class CoopSession {
   request(cmd: Cmd): void {
     if (this.closed || !this.joined || !this.started) return;
     if (this.role === 'host') {
-      if (this.game.validate(cmd)) this.commit(cmd, 0);
+      this.hostRequest(cmd, 0, null);
     } else {
       this.sendTo(this.hostId!, { t: 'req', cmd }, true);
     }
@@ -148,8 +187,30 @@ export class CoopSession {
     if (now - this.lastCursorSent < 66) return;
     this.lastCursorSent = now;
     const m: Msg = { t: 'cursor', x: Math.round(x), y: Math.round(y), verb, ...(item ? { item } : {}), ...(obj ? { obj } : {}), ...(key !== undefined ? { key } : {}), slot: this.mySlot };
-    if (this.role === 'host') for (const p of this.peers.values()) this.sendTo(p.id, m, false);
+    if (this.role === 'host') { this.cursorAt.set(0, { x, y }); for (const p of this.peers.values()) this.sendTo(p.id, m, false); }
     else this.sendTo(this.hostId!, m, false);
+  }
+
+  /** Pass the wheel to the player in `slot` (the driver may; so may the host, always). */
+  passTo(slot: number): void {
+    if (this.closed || !this.joined) return;
+    if (this.role === 'host') this.hostPass(0, slot);
+    else this.sendTo(this.hostId!, { t: 'pass', to: slot }, true);
+  }
+
+  /** A player who isn't driving asks the driver for the wheel. */
+  askToDrive(): void {
+    if (this.closed || !this.joined || this.canDrive) return;
+    if (this.role === 'host') this.relayAsk(0);
+    else this.sendTo(this.hostId!, { t: 'askdrive' }, true);
+  }
+
+  /** Host: change how the group plays. Going to driver mode, the host drives. */
+  setMode(mode: Mode): void {
+    if (this.closed || this.role !== 'host' || (mode !== 'driver' && mode !== 'free') || mode === this.mode) return;
+    this.mode = mode;
+    this.driverSlot = 0;
+    this.publishControl();
   }
 
   /** Host: every player takes the host's whole state now (after an undo, a restart, a restore). */
@@ -187,7 +248,53 @@ export class CoopSession {
     try { this.transport.send(to, encode(m), reliable); } catch { /* a dropped peer: the timeouts notice */ }
   }
 
+  /** Host: a player's command. Driver mode: a player not driving suggests (if it may be suggested, fits the game and
+   * their last suggestion was 2 s ago) and the rest of their commands are dropped. Free mode: the same click as the one
+   * just played, from another player, is dropped. Everything else that fits the game plays. */
+  private hostRequest(cmd: Cmd, slot: number, peer: Peer | null) {
+    if (this.mode === 'driver' && slot !== this.driverSlot && !OPENING.has(cmd.k)) {
+      if (!SUGGESTABLE.has(cmd.k) || !this.game.validate(cmd)) return;
+      const now = Date.now();
+      const last = peer ? peer.lastSuggest : this.hostLastSuggest;
+      if (now - last < SUGGEST_MS) return;
+      if (peer) peer.lastSuggest = now; else this.hostLastSuggest = now;
+      const at = cmd.k === 'click' && cmd.x !== undefined && cmd.y !== undefined ? { x: cmd.x, y: cmd.y }
+        : cmd.k === 'walk' ? { x: cmd.x, y: cmd.y } : (this.cursorAt.get(slot) ?? { x: 480, y: 360 });
+      this.suggestionId += 1;
+      const sg: Suggestion = { id: this.suggestionId, by: slot, cmd, x: Math.round(at.x), y: Math.round(at.y) };
+      for (const p of this.peers.values()) this.sendTo(p.id, { t: 'suggestion', ...sg }, true);
+      this.events.suggestion?.(sg);
+      return;
+    }
+    if (this.mode === 'free') {
+      const key = intent(cmd), now = Date.now(), l = this.lastCommit;
+      if (key && l.intent === key && l.by !== slot && (now - l.at < ECHO_MS || (now - l.at < ECHO_BUSY_MS && !this.game.atRest()))) return;
+    }
+    if (this.game.validate(cmd)) this.commit(cmd, slot);
+  }
+
+  private hostPass(from: number, to: number) {
+    if (this.mode !== 'driver' || (from !== this.driverSlot && from !== 0) || to === this.driverSlot) return;
+    if (!this.players.some((p) => p.slot === to)) return;
+    this.driverSlot = to;
+    this.publishControl();
+  }
+
+  private relayAsk(by: number) {
+    if (this.mode !== 'driver' || by === this.driverSlot) return;
+    if (this.driverSlot === 0) { this.events.asks?.(by); return; }
+    const d = [...this.peers.values()].find((p) => p.slot === this.driverSlot);
+    if (d) this.sendTo(d.id, { t: 'asks', by }, true);
+  }
+
+  private publishControl() {
+    const m: Msg = { t: 'control', ...this.control };
+    for (const p of this.peers.values()) this.sendTo(p.id, m, true);
+    this.events.control?.(this.control);
+  }
+
   private commit(cmd: Cmd, slot: number) {
+    this.lastCommit = { intent: intent(cmd), by: slot, at: Date.now() };
     this.seq += 1;
     const m: Msg = { t: 'cmd', seq: this.seq, by: slot, cmd };
     for (const p of this.peers.values()) this.sendTo(p.id, m, true);
@@ -204,7 +311,7 @@ export class CoopSession {
     const { snap, rng, pad, open } = this.game.snapshot();
     p.lastSync = Date.now();
     const extra = { ...(pad ? { pad } : {}), ...(open ? { open } : {}) };
-    if (kind === 'welcome') this.sendTo(p.id, { t: 'welcome', v: PROTOCOL_VERSION, you: p.slot, players: this.players, seq: this.seq, snap, rng, started: this.started, ...extra }, true);
+    if (kind === 'welcome') this.sendTo(p.id, { t: 'welcome', v: PROTOCOL_VERSION, you: p.slot, players: this.players, seq: this.seq, snap, rng, started: this.started, ctl: this.control, ...extra }, true);
     else this.sendTo(p.id, { t: 'sync', seq: this.seq, snap, rng, ...extra }, true);
   }
 
@@ -233,7 +340,7 @@ export class CoopSession {
       const used = new Set([0, ...[...this.peers.values()].map((p) => p.slot)]);
       const slot = [1, 2, 3].find((s) => !used.has(s) && s < MAX_PLAYERS);
       if (slot === undefined) { this.sendTo(from, { t: 'refuse', reason: 'The game is full (four players).' }, true); return; }
-      const p: Peer = { id: from, name: m.name, slot, heard: Date.now(), reqTimes: [], cursorTimes: [], lastSync: 0 };
+      const p: Peer = { id: from, name: m.name, slot, heard: Date.now(), reqTimes: [], cursorTimes: [], lastSync: 0, lastSuggest: 0, lastAsk: 0 };
       this.peers.set(from, p);
       this.publishPlayers();
       this.sendState(p, 'welcome');
@@ -246,11 +353,20 @@ export class CoopSession {
       case 'hello': if (Date.now() - peer.lastSync > 2000) this.sendState(peer, 'welcome'); return;   // a lost welcome
       case 'req':
         if (!this.started || HOST_ONLY.has(m.cmd.k)) return;
-        if (this.within(peer.reqTimes, REQ_PER_SEC) && this.game.validate(m.cmd)) this.commit(m.cmd, peer.slot);
+        if (this.within(peer.reqTimes, REQ_PER_SEC)) this.hostRequest(m.cmd, peer.slot, peer);
         return;
+      case 'pass': this.hostPass(peer.slot, m.to); return;
+      case 'askdrive': {
+        const now = Date.now();
+        if (now - peer.lastAsk < ASK_MS) return;
+        peer.lastAsk = now;
+        this.relayAsk(peer.slot);
+        return;
+      }
       case 'needsync': if (Date.now() - peer.lastSync > 2000) this.sendState(peer, 'sync'); return;
       case 'cursor': {
         if (!this.within(peer.cursorTimes, CURSOR_PER_SEC)) return;
+        this.cursorAt.set(peer.slot, { x: m.x, y: m.y });
         const out: Msg = { ...m, slot: peer.slot };
         for (const p of this.peers.values()) if (p.id !== from) this.sendTo(p.id, out, false);
         this.events.cursor?.(peer.slot, m.x, m.y, m.verb, m.item, m.obj, m.key);
@@ -259,6 +375,7 @@ export class CoopSession {
       case 'bye':
         this.peers.delete(from);
         this.publishPlayers();
+        this.dropDriver(peer.slot);
         this.events.status?.(`${peer.name} left.`, true);
         return;
       default: return;   // ping and anything a guest may not send
@@ -274,7 +391,7 @@ export class CoopSession {
           // a second welcome: the hello was resent, or the host seated this player again (a bye and a hello crossed, as
           // a remount does). Its seat is the host's word now, whatever the first welcome said; its state is taken only
           // if it is ahead of this game (the commands since the first welcome are already applied)
-          this.mySlot = m.you; this.players = m.players;
+          this.mySlot = m.you; this.players = m.players; this.takeControl(m.ctl);
           if (m.seq > this.seq) {
             if (!this.game.restore(m.snap, m.rng, m.pad, m.open)) { this.end("The host's game didn't fit this adventure."); return; }
             this.seq = m.seq;
@@ -287,6 +404,7 @@ export class CoopSession {
         if (m.started && !this.started) { this.started = true; this.events.started?.(true); }
         if (!this.game.restore(m.snap, m.rng, m.pad, m.open)) { this.end("The host's game didn't fit this adventure."); return; }
         this.seq = m.seq; this.mySlot = m.you; this.players = m.players; this.joined = true; this.lastApplied = Date.now();
+        this.takeControl(m.ctl);
         this.events.players?.(this.players);
         this.events.status?.('Joined.', true);
         return;
@@ -313,9 +431,18 @@ export class CoopSession {
         this.seq = m.seq; this.lastApplied = Date.now(); this.hostHash = null;
         return;
       case 'hash': this.hostHash = { seq: m.seq, h: m.h }; return;
+      case 'control': this.takeControl(m); return;
+      case 'suggestion': this.events.suggestion?.({ id: m.id, by: m.by, cmd: m.cmd, x: m.x, y: m.y }); return;
+      case 'asks': if (this.canDrive) this.events.asks?.(m.by); return;
       case 'cursor': if (m.slot !== undefined && m.slot !== this.mySlot) this.events.cursor?.(m.slot, m.x, m.y, m.verb, m.item, m.obj, m.key); return;
       default: return;
     }
+  }
+
+  /** Host: the driver left; the wheel comes back to the host. */
+  private dropDriver(slot: number) {
+    this.cursorAt.delete(slot);
+    if (this.mode === 'driver' && this.driverSlot === slot) { this.driverSlot = 0; this.publishControl(); }
   }
 
   private askSync() {
@@ -331,6 +458,7 @@ export class CoopSession {
       if (now - p.heard > SILENT_MS) {
         this.peers.delete(p.id);
         this.publishPlayers();
+        this.dropDriver(p.slot);
         this.events.status?.(`${p.name} lost connection.`, false);
       } else this.sendTo(p.id, { t: 'ping', at: now }, true);
     }
@@ -339,6 +467,11 @@ export class CoopSession {
       const h = this.game.hash();
       for (const p of this.peers.values()) this.sendTo(p.id, { t: 'hash', seq: this.seq, h }, true);
     }
+  }
+
+  private takeControl(c: Control) {
+    this.mode = c.mode; this.driverSlot = c.driver;
+    this.events.control?.({ mode: c.mode, driver: c.driver });
   }
 
   private guestTick() {

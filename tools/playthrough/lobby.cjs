@@ -2,8 +2,10 @@
 // The co-op lobby in two browser tabs (?lobby=host|join&room=…, the loopback transport): the guest joins the host's
 // lobby, suggests an adventure, the host chooses it and begins; both tabs open the same game with a co-op session;
 // the host leaves the game and both are back in the lobby; the host begins again, the guest leaves the game and
-// rejoins it; finally the guest leaves the lobby and the host sees the seat empty. Reads window.__lobby (tabs mode
-// only) and window.__coop.
+// rejoins it; finally the guest leaves the lobby and the host sees the seat empty. On the way: the host's mode picker
+// (the guest sees the choice, the started game gets it), the lobby chat both ways, and the in-game chat (T, type,
+// Enter: the other tab sees it; no key typed into it reaches the game). Reads window.__lobby (tabs mode only) and
+// window.__coop.
 //
 //   node tools/playthrough/lobby.cjs <scenario-id> [--base http://localhost:5173]
 //
@@ -26,7 +28,8 @@ async function until(what, fn, ms = 20000) {
 const lob = (p) => p.evaluate(() => {
   const l = window.__lobby; if (!l) return null;
   return { role: l.view.role, seats: l.view.seats.map((s) => s.name), pick: l.view.pick, suggestions: l.view.suggestions,
-    gameOn: l.view.gameOn, inGame: l.inGame, status: l.view.status, game: l.state && l.state.game };
+    gameOn: l.view.gameOn, inGame: l.inGame, status: l.view.status, game: l.state && l.state.game,
+    mode: l.view.mode, lastMode: l.lastMode, chat: l.chat };
 });
 const call = (p, fn, arg) => p.evaluate(([f, a]) => window.__lobby.view[f](a), [fn, arg]);
 const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : null));
@@ -64,6 +67,23 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
     await step('the seat bars show both players', async () => {
       for (const p of [host, guest]) await until('two seats drawn', () => p.evaluate(() => document.querySelectorAll('[data-lobby-seats] [data-seat]:not([data-seat-empty])').length === 2));
     });
+    await step('the host picks "Everyone drives" and the guest sees it (read only)', async () => {
+      if ((await lob(host)).mode !== 'driver' || (await lob(guest)).mode !== 'driver') throw new Error('the mode should start as one driver');
+      if (await guest.$('[data-lobby-mode-option]')) throw new Error('a guest should not get the mode buttons');
+      await host.click('[data-lobby-mode-option="free"]');
+      await until('guest sees free', async () => (await lob(guest)).mode === 'free'
+        && await guest.evaluate(() => document.querySelector('[data-lobby-mode]')?.getAttribute('data-lobby-mode') === 'free'));
+    });
+    const sayIn = async (p, text) => { await p.fill('[data-lobby-chat-input]', text); await p.press('[data-lobby-chat-input]', 'Enter'); };
+    const chatShows = (p, sel, text) => p.evaluate(([s, t]) => [...document.querySelectorAll(s)].some((e) => e.textContent.includes(t)), [sel, text]);
+    await step('lobby chat: host to guest and guest to host, on both screens', async () => {
+      await sayIn(host, 'Hello from Ann');
+      for (const p of [host, guest]) await until('host line', () => chatShows(p, '[data-lobby-chat-line="0"]', 'Hello from Ann'), 5000);
+      await sayIn(guest, '<b>hi</b> from Bo');
+      for (const p of [host, guest]) await until('guest line', () => chatShows(p, '[data-lobby-chat-line="1"]', '<b>hi</b> from Bo'), 5000);
+      // plain text, never HTML
+      if (await host.evaluate(() => !!document.querySelector('[data-lobby-chat] b b, [data-lobby-chat-line] span b'))) throw new Error('chat text was rendered as HTML');
+    });
     await step('Begin (the button) opens the game in both tabs, joined', async () => {
       await host.click('[data-lobby-begin]');
       await until('both in game', async () => {
@@ -78,6 +98,35 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
       // the wake-up's black hold shows on both screens, then the opening finishes on both
       await until('the opening on both', async () => (await coop(host)).opening || (await host.evaluate(() => window.__wakeBlack)), 5000).catch(() => {});
       await until('the opening ends on both', async () => !(await coop(host)).opening && !(await coop(guest)).opening, 60000);
+    });
+    await step('the started game was given the lobby\'s mode', async () => {
+      for (const p of [host, guest]) if ((await lob(p)).lastMode !== 'free') throw new Error(`lastMode ${(await lob(p)).lastMode}`);
+    });
+    await step('in-game chat: T opens it, typing never reaches the game, Enter sends and closes it; the other tab sees it fade in', async () => {
+      // a later window listener counts any key that gets past the chat while it has the focus
+      await guest.evaluate(() => { window.__keyLeak = 0; window.addEventListener('keydown', (e) => { if (document.activeElement?.matches?.('[data-chat-input]')) window.__keyLeak++; }, true); });
+      const before = await coop(guest);
+      await guest.mouse.move(5, 5);
+      await guest.keyboard.press('t');
+      await until('the chat input', () => guest.evaluate(() => document.activeElement?.matches?.('[data-chat-input]')), 3000);
+      await guest.keyboard.type('jump in fast');   // J (journal), F (full screen) and Space (skip, reveal) among them
+      await guest.keyboard.press('Space');
+      const typed = await guest.evaluate(() => document.querySelector('[data-chat-input]').value);
+      if (typed !== 'jump in fast ') throw new Error(`the input holds ${JSON.stringify(typed)}`);
+      if (await guest.evaluate(() => window.__keyLeak)) throw new Error(`${await guest.evaluate(() => window.__keyLeak)} keys reached the game while typing`);
+      const mid = await coop(guest);
+      if (mid.seq !== before.seq || mid.hash !== before.hash) throw new Error('the game moved while typing');
+      await guest.keyboard.press('Enter');
+      await until('host sees the line', () => chatShows(host, '[data-chat-line="1"]', 'jump in fast'), 5000);
+      // a fresh line on a closed chat fades: it never takes clicks
+      if (!(await host.evaluate(() => { const l = document.querySelector('[data-chat-line="1"]'); return l && getComputedStyle(l.closest('[data-chat-overlay]')).pointerEvents === 'none'; }))) throw new Error('the fading line should not take clicks');
+      // a sent line closes the chat (back to the game); reopened, an empty Enter closes it too
+      await until('closed after sending', () => guest.evaluate(() => !document.querySelector('[data-chat-input]')), 3000);
+      await guest.keyboard.press('t');
+      await until('open again', () => guest.evaluate(() => !!document.querySelector('[data-chat-input]')), 3000);
+      await guest.keyboard.press('Enter');
+      await until('closed', () => guest.evaluate(() => !document.querySelector('[data-chat-input]')), 3000);
+      await until('the line fades away on the host', () => host.evaluate(() => !document.querySelector('[data-chat-line]')), 10000);
     });
     await step('a friend who joins during the game is taken straight into it', async () => {
       const late = await open('join&name=Cy');
@@ -100,7 +149,10 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
     });
     await step('begin again; the guest leaves the game and rejoins it', async () => {
       await guest.evaluate(() => { delete window.__coop; });
+      await host.click('[data-lobby-mode-option="driver"]');
+      await until('guest sees driver', async () => (await lob(guest)).mode === 'driver');
       await call(host, 'onBegin');
+      await until('driver mode given', async () => (await lob(host)).lastMode === 'driver', 10000);
       await until('guest in game', async () => (await lob(guest))?.inGame && await coop(guest), 30000);
       await guest.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Back to the lobby')?.click());
       await until('guest offered rejoin', async () => { const g = await lob(guest); return g && !g.inGame && g.gameOn; });
