@@ -57,7 +57,7 @@
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Rain: ElevenLabs Sound Effects, made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. An early-90s point-and-click style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_scenario.py",
     "lint": {

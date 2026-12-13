@@ -52,25 +52,7 @@ Edit the first picture. Repaint ONLY the solid magenta area at the top centre; k
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_no_lantern.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the drawing item (scripts/build_drawing_item.py) and re-shoots the close-up in the game.
 
-## 3. Real rain for the attic's room bed
-
-The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).
-
-**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
-
-1. The attic painting (the rain-streaked round window this bed belongs to) (`backgrounds/attic.webp`)
-
-   ![The attic painting (the rain-streaked round window this bed belongs to)](backgrounds/attic.webp)
-
-**Prompt (ElevenLabs Sound Effects (the connector)):**
-
-```text
-Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.
-```
-
-**Then:** Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.
-
-## 4. Real foley for the payoffs: door, chest, clink, mrrp, snore, kettle
+## 3. Real foley for the payoffs: door, chest, clink, mrrp, snore, kettle
 
 Every sound at a reward is a synthesised stand-in (scripts/make_ambience.py, make_sfx.py): the door's creak at the DING, the chest pop, the key's CLINK, Biscuit's mrrp as she follows Tilly out, her snore, Grandpa's kettle. Fake cat sounds are the easiest of all for a listener to catch (round 19, Art and Sound).
 
@@ -88,7 +70,7 @@ Make six separate short sound effects for a cozy children's adventure set in a w
 
 **Then:** Drop the six clips into the chat as audio/source/door_creak_real.mp3, chest_open_real.mp3, clink_real.mp3, mrrp_real.mp3, cat_snore_real.mp3 and kettle_real.mp3. The agent trims and masters each (advkit.audio TARGETS: effects about -18 LUFS), installs them over the stand-ins, updates audio/CREDITS.md, runs python3 tools/advkit/audio.py --check scenario.json, and re-tours the solve, the fishing and the walk-out.
 
-## 5. Tilly climbs onto the toy chest before the shelf reach
+## 4. Tilly climbs onto the toy chest before the shelf reach
 
 She appears on top of a chest as tall as her shoulders with no climb (round 16: Art and Sound, Casual).
 
@@ -114,7 +96,7 @@ Draw the girl from the third attached picture (the first girl on that model shee
 
 **Then:** Drop the sheet into the chat as sprites/raw/tilly_climb_chest_raw.webp. The agent keys it (process-chromakey-sprite, padding 0), sizes it to the true-size reference, places it at the chest under the shelf, chains it before the reach (and reversed after it), and checks the contact of hands, knees and shoes with the lid in a tour stop for each frame.
 
-## 6. The round door's knob on its left edge (it is hinged on the right)
+## 5. The round door's knob on its left edge (it is hinged on the right)
 
 Shut, the door's brass knob is on the right edge of the disc; open, the leaf hangs from the ring's right edge, so the door is hinged on its own knob side, which no door is. A hostile reviewer spots it in two side-by-side shots (round 19, the AI Skeptic). Do this before the half-open frame, so that frame is painted against the corrected door.
 
@@ -136,7 +118,7 @@ Edit the first picture. Repaint ONLY the solid magenta disc inside the brass rin
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_door_knob_left.webp, merges only the disc into the room (advkit.edits.merge, align=True, match_sharpness, in build_paint_edits.py), and re-shoots the door shut and open side by side.
 
-## 7. The round door half open, for a real swing
+## 6. The round door half open, for a real swing
 
 When the code is right the open door appears in a quick 0.25 s cut under the DING; one half-open frame between shut and open makes it swing, the game's biggest moment (round 18, Art and Sound).
 
@@ -158,7 +140,7 @@ Edit the first picture. Repaint ONLY the two magenta areas; keep every other pix
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_door_half_open.webp, merges only the masked areas (advkit.edits.merge, align=True, match_sharpness), cuts a door_swing sheet (shut, half open, open) and shows it on the solve before door_open.
 
-## 8. The win painting: a chair under Tilly
+## 7. The win painting: a chair under Tilly
 
 In the last picture of the game Biscuit has her own chair, as the card says, but nothing is under Tilly: her skirt and dangling legs float in front of the table (round 19, the AI Skeptic).
 
@@ -180,7 +162,7 @@ Edit the first picture. Repaint ONLY the solid magenta area under the little red
 
 **Then:** Drop the edit into this chat; the agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the masked area into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the win card.
 
-## 9. A half-open lid frame for the chest opening
+## 8. A half-open lid frame for the chest opening
 
 The chest pops from shut to fully open in one frame; a lid a third of the way up makes it lift.
 
@@ -202,7 +184,7 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
 
-## 10. A real purr for Biscuit
+## 9. A real purr for Biscuit
 
 Biscuit's purr when she's petted is an oscillator stand-in (scripts/make_sfx.py).
 
@@ -220,7 +202,7 @@ A contented domestic house cat purring softly and steadily while being scratched
 
 **Then:** Drop the clip into the chat as audio/source/purr_real.mp3. The agent trims and masters it into audio/sfx/purr.mp3, marks it real in make_sfx.py and audio/CREDITS.md, and plays the pet pose to check it lines up with her fingers on Biscuit's ear.
 
-## 11. Say the one-time item tip in her voice
+## 10. Say the one-time item tip in her voice
 
 The tip that shows when the first thing lands in Items is the one line a pre-reader can't hear.
 
@@ -246,7 +228,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 
 **Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice.
 
-## 12. Her catch-all lines, in one take
+## 11. Her catch-all lines, in one take
 
 Every thing in the attic answers with its own voiced line, but the catch-alls (a Hand or Talk on something with nothing special to say, a wrong item, a click on nothing or on Tilly herself) are the only silent lines a child hears often. They name nothing now, so the engine can voice each one ({text, voice} in setting.fallbacks) once it is recorded (round 18, the AI Agent and the Casual player).
 
@@ -434,7 +416,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 
 **Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent cuts it at the take's word timings with tools/advkit/voice.py and writes each catch-all as {text, voice} in build_scenario.py's setting.fallbacks.
 
-## 13. Her remaining silent lines, in one batch
+## 12. Her remaining silent lines, in one batch
 
 These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
 
