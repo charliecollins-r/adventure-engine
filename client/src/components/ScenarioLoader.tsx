@@ -75,7 +75,7 @@ interface ScenarioMeta extends AdventureInfo {
 }
 
 /** The line under the title: what this is, for the person deciding what to click. */
-const MENU_SUBTITLE = 'Point-and-click adventures, with modern conveniences.';
+const MENU_SUBTITLE = 'Point-and-click adventures by yourself or with your friends - plus some modern conveniences!';
 
 /** Golden motes that rise through a door while it is hovered: left %, size px, seconds, delay, sideways drift px. */
 const MOTES = Array.from({ length: 18 }, (_, i) => {
