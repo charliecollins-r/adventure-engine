@@ -1066,7 +1066,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old
   // game from starting one on the menu.
   // (Deferred a tick, so React's development double-mount, an unmount followed at once by a mount, cuts nothing.)
-  useEffect(() => {
+  // A layout effect, so the gate opens before any of this component's ordinary effects run: the room's ambience and
+  // music start in effects declared above this one, and their play() used to reach a gate the last game's exit had
+  // closed, so a second game in one session (New game, Continue, any replay) began without its rain and music.
+  useLayoutEffect(() => {
     clearTimeout(pendingExit);
     openGate();
     return () => { pendingExit = window.setTimeout(() => { engineRef.current.dispose(); closeGate(); stopAllAudio(); }, 0); };
