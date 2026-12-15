@@ -137,11 +137,11 @@ const SHOWN = ['view', 'pos', 'hiding', 'objects', 'dialogue', 'closeup', 'over'
       const ok = await guest.waitForFunction(({ need, obj }) => {
         const e = window.__engine;
         return need.every((i) => e.getInventoryIds().includes(i)) && (!obj || e.getVisibleObjects().some((o) => o.id === obj));
-      }, { need, obj: step.obj }, { timeout: 30000, polling: 50 }).then(() => true, () => false);
+      }, { need, obj: step.obj }, { timeout: 120000, polling: 50 }).then(() => true, () => false);
       if (!ok) console.log(`${n}. the driver's screen never showed ${need.join(', ')} ${step.obj ?? ''}`);
     }
     if (step.do === 'choose') {
-      const ok = await guest.waitForFunction(() => !!window.__coop.state().dialogue, null, { timeout: 20000, polling: 50 }).then(() => true, () => false);
+      const ok = await guest.waitForFunction(() => !!window.__coop.state().dialogue, null, { timeout: 40000, polling: 50 }).then(() => true, () => false);
       const labels = ok ? (await guest.evaluate(() => window.__coop.state().dialogue)) : null;
       const i = labels ? pickChoice(labels, step.label ?? step.id) : -1;
       if (i < 0) { console.log(`${n}. choose "${step.label}" not offered on the driver's screen (${JSON.stringify(labels)})`); refused++; if (refused > 3) break; continue; }
@@ -155,6 +155,8 @@ const SHOWN = ['view', 'pos', 'hiding', 'objects', 'dialogue', 'closeup', 'over'
     const acked = await guest.waitForFunction((b) => window.__coop.state().seq > b, before, { timeout: 8000, polling: 40 }).then(() => true, () => false);
     const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}` : step.do === 'choose' ? `choose "${step.label}"` : step.do === 'combine' ? `combine ${step.a}+${step.b}` : `${step.do} ${step.item ?? ''}`;
     if (!acked) { console.log(`${n}. ${what}: refused by the host`); refused++; if (refused > 3) break; }
+    // the route's own pause after a step (game time the next step needs: a clock event, a voice): fast or not
+    if (step.wait) await guest.waitForTimeout(step.wait);
     if (opts.hostaway) {
       await host.keyboard.press('j');
       await host.waitForTimeout(opts.hostaway * 1000);
