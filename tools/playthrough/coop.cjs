@@ -109,12 +109,27 @@ function pickChoice(labels, want) {
   let n = 0;
   await agree('start');
   for (const step of route) {
+    // a cycle's phase the next step needs (the yard camera looking away): the host's game keeps time, so its screen says
+    if (step.do === 'waitcycle') {
+      await pages[0].p.waitForFunction((s) => window.__engine.getCyclePhase(s.cycle) === s.phase, step, { timeout: step.within ?? 60000, polling: 50 }).catch(() => {});
+      continue;
+    }
     if (!ACTS.has(step.do)) continue;   // notes, waits, start (co-op starts with the opening skipped)
     n += 1;
     const who = pages[actor % pages.length];
     actor += 1;
     let err = null;
     try { if (step.do !== 'keypad') await wheelTo(who); } catch (e) { err = e.message; }
+    // a player only uses what their own screen shows: the items in hand, the thing in the room (a face that comes to
+    // the door window a few seconds after he wakes, an item a pose hands over as it ends)
+    const need = [step.item, step.a, step.b].filter(Boolean);
+    if (!err && ['interact', 'combine', 'examine'].includes(step.do) && (need.length || step.obj)) {
+      const shown = await who.p.waitForFunction(({ need, obj }) => {
+        const e = window.__engine;
+        return need.every((i) => e.getInventoryIds().includes(i)) && (!obj || e.getVisibleObjects().some((o) => o.id === obj));
+      }, { need, obj: step.obj }, { timeout: step.within ?? 30000, polling: 50 }).then(() => true, () => false);
+      if (!shown) err = `${who.name}'s screen never showed ${[...need, step.obj].filter(Boolean).join(', ')}`;
+    }
     const before = (await state(who.p)).seq;
     if (step.do === 'interact') {
       await who.p.evaluate((s) => window.__coop.click(s.obj, s.item ? 'use_item' : s.verb, s.item), step);
@@ -160,6 +175,8 @@ function pickChoice(labels, want) {
         .then(() => true, () => false);
       if (!ok) err = 'the host never sent the command back (refused?)';
     }
+    // the route's own pause after a step: game time the next step needs (a clock event, a walk to another room)
+    if (!err && step.wait) await who.p.waitForTimeout(step.wait);
     let agreed = null;
     try { agreed = await agree(`step ${n}`, step.maxWait ?? 45000); } catch (e) { err = err || e.message; }
     const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`

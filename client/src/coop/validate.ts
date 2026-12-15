@@ -7,6 +7,15 @@
 import type { ScenarioEngine, EngineSnapshot } from '../engine/ScenarioEngine';
 import type { Scenario } from '../engine/types';
 import type { Cmd } from './protocol';
+import { scenarioHash } from './stateHash';
+
+/** The question open now, as a short key: an answer names it, so an answer meant for one question is never taken as
+ *  the answer to the next (two players picking the first answer of two questions in a row, or a suggestion taken
+ *  after the conversation moved on). null when no question is open. */
+export function dialogueKey(engine: ScenarioEngine): string | null {
+  const d = engine.getDialogue();
+  return d ? scenarioHash({ p: d.prompt, c: d.choices.map((c) => c.label) }) : null;
+}
 
 export function validateCmd(engine: ScenarioEngine, cmd: Cmd): boolean {
   if (engine.isGameOver() && cmd.k !== 'skip') return false;
@@ -20,7 +29,7 @@ export function validateCmd(engine: ScenarioEngine, cmd: Cmd): boolean {
     case 'walk': return !!engine.getWalkArea();
     case 'combine': { const h = held(); return h.has(cmd.a) && h.has(cmd.b); }
     case 'examine': return held().has(cmd.item);
-    case 'choose': { const d = engine.getDialogue(); return !!d && cmd.i < d.choices.length; }
+    case 'choose': { const d = engine.getDialogue(); return !!d && cmd.i < d.choices.length && (cmd.q === undefined || cmd.q === dialogueKey(engine)); }
     case 'wkey': {
       const w = engine.getActiveWidget();
       if (!w) return false;

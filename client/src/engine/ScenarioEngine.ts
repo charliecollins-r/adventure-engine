@@ -164,7 +164,7 @@ export class ScenarioEngine {
   /** delay_then `chain: true`: bumped by every set_view and every new chained delay; a chained delay only runs if it still matches. */
   private chainEpoch = 0;
   /** sequence beats waiting for a voiced line to finish (`after_voice`): the clip, and what to run when it ends. */
-  private voiceWaiters: { voice: string; run: () => void; chain?: number }[] = [];
+  private voiceWaiters: { voice: string; run: () => void; chain?: number; now?: () => void }[] = [];
   /** sequence beats placed inside a voiced line (`at_voice`): re-timed from the moment its clip starts playing. */
   private voiceStarters: { voice: string; run: () => void }[] = [];
   /** Timed lines (a message fired by a timer, an event, a patrol...) waiting for the line being said to finish.
@@ -194,7 +194,18 @@ export class ScenarioEngine {
   private beatUnvoiced: string[] = [];
   /** `after_voice` beats waiting out an unvoiced line's reading time: a skip of that line (or a new action that cuts
    *  its chain's talk) brings them on at once, like a voiced wait. */
-  private readingWaiters: { chain: number; lines: string[]; run: () => void }[] = [];
+  private readingWaiters: { chain: number; lines: string[]; run: () => void; now?: () => void }[] = [];
+  // ── Co-op timing (coop/session.ts). In a shared game one game keeps time for everyone: the host's ('lead') runs
+  // its timed work (delays, sequence beats, traverse ends, a walk arriving) on its own clock and voices and reports
+  // each piece as it runs; every other game ('follow') holds its own timed work until the host's word for it comes
+  // (hostRan), so it runs at the same point between the same two commands on every screen. Each piece has an id
+  // made from where it was scheduled (the command, the clock step or the timed work that scheduled it, and its
+  // number there), so the ids agree on every machine without being sent. 'none': a game of one, as always.
+  private timing: 'none' | 'lead' | 'follow' = 'none';
+  private onTimed: ((id: string, v: number) => void) | null = null;
+  private gateScope = { id: 'x', n: 0 };
+  /** follow: timed work waiting for the host's word; `due`: its own timer or voice has come (it is late, not idle). */
+  private held = new Map<string, { kind: string; run: (v: number) => void; due: boolean }>();
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
@@ -363,8 +374,84 @@ export class ScenarioEngine {
     this.gameBegun = true;
     if (this._currentPhaseId && this.scenario.phases?.[0]?.on_enter) {
       this._messages = [];
-      this.applyEffects(this.scenario.phases[0].on_enter);
+      const on = this.scenario.phases[0].on_enter;
+      this.withGateScope('begin', () => this.applyEffects(on));
     }
+  }
+
+  /** Co-op timing (see `timing`): 'lead' reports each piece of timed work to `onRan` as it runs; 'follow' holds it
+   *  for hostRan. Leaving 'follow' runs what was held and already due here. */
+  setTiming(mode: 'none' | 'lead' | 'follow', onRan?: (id: string, v: number) => void): void {
+    const was = this.timing;
+    this.timing = mode;
+    this.onTimed = mode === 'lead' ? onRan ?? null : null;
+    if (was === 'follow' && mode !== 'follow') {
+      const due = [...this.held.values()].filter((h) => h.due);
+      this.held.clear();
+      for (const h of due) h.run(0);
+    }
+  }
+
+  getTiming(): 'none' | 'lead' | 'follow' { return this.timing; }
+
+  /** Run `fn` with timed work it schedules named from `name` (a command's number, say), the same on every machine. */
+  withGateScope<T>(name: string, fn: () => T): T {
+    const outer = this.gateScope;
+    this.gateScope = { id: name, n: 0 };
+    try { return fn(); } finally { this.gateScope = outer; }
+  }
+
+  /** follow: the host's game ran timed work `id` (`v`: which way it went). Runs it here now; false if there is none
+   *  by that id (it was cancelled, or this game took the host's state since). */
+  hostRan(id: string, v = 0): boolean {
+    const h = this.held.get(id);
+    if (!h) return false;
+    h.run(v);
+    return true;
+  }
+
+  /** Timed work in this game held (follow) for the host's word, and how many of those are already due here. */
+  getHeldWork(): { held: number; due: number } {
+    let due = 0;
+    for (const h of this.held.values()) if (h.due) due++;
+    return { held: this.held.size, due };
+  }
+
+  /**
+   * A piece of timed work under the co-op gate. `trigger`: its own timer or voice has come (in 'follow' that only
+   * marks it due, and it waits for hostRan); `now`: run it at once in every mode (a command that decides the same way
+   * on every machine, like cutTalk); `drop`: never run it. It runs once at most. In 'none' it simply runs.
+   */
+  private gate(kind: string, fn: (v: number) => void): { trigger: (v?: number) => void; now: (v?: number) => void; drop: () => void } {
+    if (this.timing === 'none') {
+      let ran = false;
+      const run = (v = 0) => { if (!ran) { ran = true; fn(v); } };
+      return { trigger: run, now: run, drop: () => { ran = true; } };
+    }
+    const id = gateId(`${this.gateScope.id}/${++this.gateScope.n}`);
+    let done = false;
+    const run = (v: number) => {
+      if (done) return;
+      done = true;
+      this.held.delete(id);
+      if (this.timing === 'lead') this.onTimed?.(id, v);
+      this.withGateScope(id, () => fn(v));
+    };
+    const h = { kind, run, due: false };
+    if (this.timing === 'follow') this.held.set(id, h);
+    return {
+      trigger: (v = 0) => { if (done) return; if (this.timing === 'follow' && this.held.has(id)) h.due = true; else run(v); },
+      now: (v = 0) => run(v),
+      drop: () => { done = true; this.held.delete(id); },
+    };
+  }
+
+  /** A piece of timed work the UI owns (a walk arriving, and the click it was for), under the co-op gate like the
+   *  engine's own: `trigger` when it happens here, `now` when every machine decides it at the same point (a walk of
+   *  no length), `cancel` when a later command makes it moot. */
+  deferred(kind: string, fn: () => void): { trigger: () => void; now: () => void; cancel: () => void } {
+    const g = this.gate(kind, () => fn());
+    return { trigger: () => g.trigger(0), now: () => g.now(0), cancel: () => g.drop() };
   }
 
   get currentViewId(): string {
@@ -694,6 +781,7 @@ export class ScenarioEngine {
   /** This game is over for good (Main menu, Restart): nothing timed fires any more, and nobody is told of changes. */
   dispose(): void {
     this.epoch++;
+    this.held.clear();
     this.clearLineQueue();
     this.changeListener = null;
   }
@@ -912,8 +1000,9 @@ export class ScenarioEngine {
     this.lineQueue = this.lineQueue.filter((q) => q.chain !== c);
     const due = this.voiceWaiters.filter((w) => w.chain === c);
     this.voiceWaiters = this.voiceWaiters.filter((w) => w.chain !== c);
-    for (const w of due) w.run();
-    for (const w of this.readingWaiters.filter((r) => r.chain === c)) w.run();
+    // a new action decides the same way on every machine: these carry on now everywhere (`now`, not the host's word)
+    for (const w of due) (w.now ?? w.run)();
+    for (const w of this.readingWaiters.filter((r) => r.chain === c)) (w.now ?? w.run)();
   }
 
   /** Run effects that a timer (not the player's click) fired: their lines wait for the line being said (deliverLine).
@@ -1543,6 +1632,12 @@ export class ScenarioEngine {
 
   /** Seconds of play so far. */
   getClock(): number { return this._clock; }
+  /** follow: the host's clock, which this game's clock is set to before it takes the host's next steps. A clock
+   *  step names the timed work it schedules from the clock (advanceClock), so the two must agree to the bit: a
+   *  guest whose clock had come apart by a hair named an event's delay differently and waited for it forever. */
+  followClock(t: number): void {
+    if (this.timing === 'follow' && Number.isFinite(t) && t >= 0) this._clock = t;
+  }
 
   isHiding(): boolean { return this._isHiding; }
 
@@ -1605,7 +1700,8 @@ export class ScenarioEngine {
   /** setTimeout that isBusy() knows about. */
   private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
     this.pendingWork++;
-    return setTimeout(() => { this.pendingWork--; fn(); }, ms);
+    const g = this.gate('later', () => { this.pendingWork--; fn(); });
+    return setTimeout(() => g.trigger(), ms);
   }
 
   /**
@@ -1630,6 +1726,7 @@ export class ScenarioEngine {
   isAtRest(): boolean {
     if (this.isTalking() || this.lineQueue.length > 0 || this.voiceWaiters.length > 0 || this.voiceStarters.length > 0) return false;
     if (this.chainWork.size > 0 || this._posing.size > 0) return false;
+    for (const h of this.held.values()) if (h.due) return false;   // follow: its time has come here, not the host's word yet
     if (this._pendingCutscene || this._traverse || this._walkIn || this._lineRider !== null || this.getObjectMoves().length > 0) return false;
     return !this._dialoguePrompt && !this._activeWidgetId && !this._gameOver;
   }
@@ -1657,7 +1754,8 @@ export class ScenarioEngine {
     this.voiceStopped(voice);
     const due = this.voiceWaiters.filter((w) => !voice || w.voice === voice);
     if (!due.length) return;
-    this.voiceWaiters = this.voiceWaiters.filter((w) => !due.includes(w));
+    // following the host: the waiting beats are its to run (each takes itself off the list when it does)
+    if (this.timing !== 'follow') this.voiceWaiters = this.voiceWaiters.filter((w) => !due.includes(w));
     for (const w of due) w.run();
   }
 
@@ -1685,7 +1783,10 @@ export class ScenarioEngine {
         let done = false, ended = false, timer: ReturnType<typeof setTimeout> | null = null;
         this.pendingWork++;
         this.addChainWork(chain, 1);
-        const go = () => {
+        // v 1: the clip ended first (a later after_voice beat need not wait); 0: the mark's time came
+        const g = this.gate('mark', (v) => { if (v === 1) ended = true; goNow(); });
+        const go = () => g.trigger(0);
+        const goNow = () => {
           if (done) return;
           done = true;
           this.pendingWork--;
@@ -1703,10 +1804,10 @@ export class ScenarioEngine {
         const startAt = this.voicePlaying && voice && this.voicePlaying.file === voice ? this.voicePlaying.at : Date.now();
         const arm = (from: number) => { if (timer) clearTimeout(timer); timer = setTimeout(go, Math.max(0, from + mark - Date.now())); };
         const restart = () => arm(Date.now());
-        const end = () => { ended = true; go(); };   // the clip ended first: a later after_voice beat need not wait
+        const end = () => g.trigger(1);   // the clip ended first: a later after_voice beat need not wait
         arm(startAt);
         if (voice) {
-          this.voiceWaiters.push({ voice, run: end, chain });
+          this.voiceWaiters.push({ voice, run: end, chain, now: () => g.now(1) });
           if (!(this.voicePlaying && this.voicePlaying.file === voice)) this.voiceStarters.push({ voice, run: restart });
         }
         return out;
@@ -1726,8 +1827,10 @@ export class ScenarioEngine {
           if (wait <= 0) { go(); return; }
           // a pause skipLine can cut short (the player asked for the next line)
           let fired = false;
+          const g = this.gate('wait', () => fireNow());
+          const fire = () => g.trigger();
           const entry = { chain, run: () => fire() };
-          const fire = () => {
+          const fireNow = () => {
             if (fired) return;
             fired = true;
             clearTimeout(t);
@@ -1746,16 +1849,24 @@ export class ScenarioEngine {
           let done = false;
           this.pendingWork++;
           this.addChainWork(chain, 1);
-          const once = () => { if (!done) { done = true; this.pendingWork--; this.addChainWork(chain, -1); afterWait(); } };
-          this.voiceWaiters.push({ voice: voice!, run: once, chain });
+          const g = this.gate('voice', () => {
+            if (done) return;
+            done = true;
+            this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once);
+            this.pendingWork--; this.addChainWork(chain, -1); afterWait();
+          });
+          const once = () => g.trigger();
+          this.voiceWaiters.push({ voice: voice!, run: once, chain, now: () => g.now() });
           const readSeconds = lineReadingSeconds(said);
-          setTimeout(() => { this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once); once(); }, readSeconds * 1000);
+          setTimeout(once, readSeconds * 1000);
         } else if (forReading) {
           // the previous beat's line has no voice: wait as long as it takes to read (skippable like a voiced wait)
           let done = false;
           const lines = said.split('\n');
-          const entry = { chain, lines, run: () => once() };
-          const once = () => {
+          const g = this.gate('read', () => onceNow());
+          const once = () => g.trigger();
+          const entry = { chain, lines, run: () => once(), now: () => g.now() };
+          const onceNow = () => {
             if (done) return;
             done = true;
             clearTimeout(t);
@@ -1983,6 +2094,11 @@ export class ScenarioEngine {
   advanceClock(seconds: number): boolean {
     if (this._gameOver || seconds <= 0) return false;   // the player's loop checks isClockHeld() before calling this
     this._clock += seconds;
+    // timed work a clock step schedules (an event's delay) is named from the clock, the same on every machine
+    return this.timing === 'none' ? this.clockStep(seconds) : this.withGateScope(`k${this._clock}`, () => this.clockStep(seconds));
+  }
+
+  private clockStep(seconds: number): boolean {
     let changed = this.advanceCycles();
     if (this.hasTimeEvents()) {
       const before = this._messages.length;
@@ -3363,4 +3479,17 @@ export class ScenarioEngine {
         ]);
     }
   }
+}
+
+/** A short, stable id for a piece of co-op timed work (cyrb53 of where it was scheduled, base 36). */
+function gateId(s: string): string {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }

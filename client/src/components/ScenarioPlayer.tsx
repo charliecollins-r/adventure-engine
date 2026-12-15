@@ -37,11 +37,11 @@ import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } f
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
-import type { Cmd, Control, Mode, OpenState, PadState, Player, Verb } from '../coop/protocol';
+import type { Cmd, Control, Mode, OpenState, PadState, Player, Stamp, Verb } from '../coop/protocol';
 import { OPENING, SUGGESTABLE } from '../coop/protocol';
 import { PLAYER_COLOURS } from '../coop/protocol';
 import { scenarioHash, stateHash } from '../coop/stateHash';
-import { snapshotFits, validateCmd } from '../coop/validate';
+import { dialogueKey, snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
 import { CoopWaiting } from '../coop/CoopWaiting';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
@@ -1244,11 +1244,17 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     if (!clockOn) return;
     let last = performance.now();
     let lastSecond = Math.floor(engine.getClock());
-    let frame = 0;
+    let frame = 0, timer = 0;
     const step = (now: number) => {
-      const dt = Math.min(0.25, (now - last) / 1000);
+      // Co-op: the host's game keeps the clock for everyone (its steps reach the others as `tick`s, in order with
+      // its commands), so a guest's game never moves its own clock, and the host's runs on while its window is hidden,
+      // its journal or code screen open: those are one player's, not the game's
+      const sess = coopRef.current;
+      const shared = !!sess && sess.isStarted;
+      if (shared && sess!.role === 'guest') { last = now; schedule(); return; }
+      const dt = Math.min(shared ? 1 : 0.25, Math.max(0, (now - last) / 1000));
       last = now;
-      const paused = document.hidden || journalOpenRef.current || codeScreenOpenRef.current || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      const paused = (!shared && (document.hidden || journalOpenRef.current || codeScreenOpenRef.current)) || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
       // setting.clock.hold_for_voice: the clock waits while he is saying something (or a line the player must hear holds the picture)
       if (scenario.setting.clock?.hold_for_voice) {
         const a = voiceRef.current;
@@ -1258,14 +1264,27 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       // the moment before the clock moves on is the one to go back to.
       if (!paused && !undoRef.current && !engine.isGameOver()) undoRef.current = engine.snapshot();
       if (!paused && !engine.isClockHeld()) {
-        if (engine.advanceClock(dt)) { playPendingSounds(); bump(); }
+        // in steps of at most a quarter second (a hidden window's timers come once a second), each sent before it runs
+        let changed = false;
+        for (let left = dt; left > 1e-6 && !engine.isGameOver();) {
+          const d = Math.min(0.25, left);
+          left -= d;
+          if (shared) sess!.clockStep(d);
+          if (engine.advanceClock(d)) changed = true;
+        }
+        if (changed) { playPendingSounds(); bump(); }
         else if (engine.getPatrolSightings().length || engine.hasCycleSprites() || Math.floor(engine.getClock()) !== lastSecond) bump();
         lastSecond = Math.floor(engine.getClock());
       }
-      frame = requestAnimationFrame(step);
+      schedule();
     };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    // a shared game's clock runs on timers too, which keep going (slowly) in a hidden window; animation frames stop
+    const schedule = () => {
+      if (coopRef.current) timer = window.setTimeout(() => step(performance.now()), 16);
+      else frame = requestAnimationFrame(step);
+    };
+    schedule();
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [clockOn, engine, bump, playPendingSounds, scenario]);
 
   // view.enter_camera: zoomed in on a point, easing out to the whole room (the first visit, unless every_time).
@@ -1445,15 +1464,31 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     speed?: number;
     /** Where his feet end up (a traverse drawn by the hands ends with him standing elsewhere). */
     endAt?: Pt & { facing?: Facing };
+    /** Co-op: the walk's end (his position and the click it was for) under the engine's timing gate, so it lands at
+     *  the host's moment on every screen; `done` once it has. */
+    gate?: { trigger: () => void; now: () => void; cancel: () => void } | null;
+    done?: boolean;
   }
   const [pose, setPose] = useState<Partial<CharacterPlacement> | null>(null);
+  const poseRef = useRef(pose);
+  poseRef.current = pose;
   const walkRef = useRef<WalkJob | null>(null);
+  // Co-op: the command being played and how the host's game saw it (where the hero stood, "next line"): every game
+  // plays a command from the host's view, never from its own animation's timing (coop/session.ts)
+  const coopStampRef = useRef<{ at?: { x: number; y: number; f?: Facing }; next?: boolean } | null>(null);
+  /** Where he is drawn right now (mid-walk too); while a co-op command plays, where the host's game had him. */
+  const drawnAt = (): Pt | null => {
+    const at = coopStampRef.current?.at;
+    if (at) return { x: at.x, y: at.y };
+    const p = poseRef.current;
+    return walkRef.current && p?.x !== undefined && p?.y !== undefined ? { x: p.x, y: p.y } : null;
+  };
   // for the playthrough harness's idle(): the player is still animating something (a walk, a traverse, a lock_input
   // line, a cinematic); with engine.isBusy() it says when the game has come to rest
   // Getting out of a hiding pose before a walk (object.exit_steps): the pose shown in his place right now, and the
   // walk the last click asked for, which starts when the steps end. Presentation only: the engine ended the hiding.
   const [standIn, setStandIn] = useState<ScenarioObject | null>(null);
-  const exitRef = useRef<{ target: Pt; pending: WalkJob['pending']; finalFacing?: Facing; timer: number } | null>(null);
+  const exitRef = useRef<{ job: WalkJob; timer: number } | null>(null);
   (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || !!exitRef.current || inputLockedRef.current || cinematicUp;
   const rafRef = useRef(0);
   const clickPointRef = useRef<{ x: number; y: number } | null>(null);
@@ -1501,8 +1536,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     cancelAnimationFrame(rafRef.current);
     const job = walkRef.current;
     walkRef.current = null;
-    if (job && pose && pose.x !== undefined && pose.y !== undefined && engine.getCurrentView().id === job.viewId) {
-      engine.setCharacterPosition({ x: pose.x, y: pose.y, facing: pose.facing });
+    job?.gate?.cancel();
+    // co-op: where the host's game had him (the engine's position is already set to it)
+    const at = coopStampRef.current?.at ? null : pose;
+    if (job && at && at.x !== undefined && at.y !== undefined && engine.getCurrentView().id === job.viewId) {
+      engine.setCharacterPosition({ x: at.x, y: at.y, facing: at.facing });
     }
     setPose(null);
   }, [engine, pose]);
@@ -1515,24 +1553,51 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       walkRef.current = null; setPose(null); bump();
       return;
     }
+    if (job.gate) {
+      // co-op: the arrival is the host's to time. Following it, he stands at the end until its word comes.
+      if (!job.done) {
+        job.gate.trigger();
+        if (!job.done && walkRef.current === job) {
+          // still ticking, so a room change or the end lets the walk go as it does on the host
+          const end = walkEndFacing(job), p = poseRef.current;
+          if (p?.x !== end.x || p?.y !== end.y || p?.frame !== undefined) setPose({ x: end.x, y: end.y, facing: end.facing });
+          rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+        }
+      }
+      return;
+    }
+    arriveRef.current(job);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, bump, scenario]);
+  /** Where a walk leaves him: its last point, facing its finalFacing or the way the last leg went. */
+  const walkEndFacing = (job: WalkJob): Pt & { facing: Facing } => {
     const end = job.path[job.path.length - 1];
     const prev = job.path.length > 1 ? job.path[job.path.length - 2] : end;
     const dx = end.x - prev.x;
     const idle = engine.getCharacterPlacement()?.sprite_set ?? '';
     const want = job.finalFacing ?? (job.path.length > 1 ? facingFromDelta(dx, end.y - prev.y) : engine.getCharacterPlacement()?.facing ?? 'right');
-    engine.setCharacterPosition({ x: end.x, y: end.y, facing: resolveFacing(want, directionsOf(idle), dx) });
-    walkRef.current = null;
+    return { x: end.x, y: end.y, facing: resolveFacing(want, directionsOf(idle), dx) };
+  };
+  /** A walk has ended: his position, then the click it was for. Once only; in co-op at the host's moment. */
+  const arriveRef = useRef<(job: WalkJob) => void>(() => {});
+  arriveRef.current = (job: WalkJob) => {
+    if (job.done) return;
+    job.done = true;
+    if (walkRef.current === job) { cancelAnimationFrame(rafRef.current); walkRef.current = null; }
+    if (exitRef.current?.job === job) { window.clearTimeout(exitRef.current.timer); exitRef.current = null; setStandIn(null); }
+    if (engine.getCurrentView().id !== job.viewId || engine.isGameOver()) { setPose(null); bump(); return; }
+    engine.setCharacterPosition(walkEndFacing(job));
     setPose(null);
     if (job.pending) runRef.current(job.pending.objectId, job.pending.verb, job.pending.itemId);
     else bump();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine, bump, scenario]);
+  };
 
   const tick = useCallback((now: number) => {
     const job = walkRef.current;
     if (!job) return;
     if (engine.getCurrentView().id !== job.viewId || engine.isGameOver()) {
       walkRef.current = null;
+      job.gate?.cancel();
       setPose(null);
       return;
     }
@@ -1584,61 +1649,87 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   /** Walk to `target` (snapped onto the floor), then run `pending` if given. Returns false if he can't walk here. */
   const startWalk = useCallback(
     (target: { x: number; y: number }, pending: WalkJob['pending'], finalFacing?: Facing): boolean => {
-      if (walkRef.current?.locked) return true;   // crossing a rope: ignore clicks until he's across
+      if (walkRef.current?.locked) {
+        // crossing a rope: ignore clicks until he's across. A co-op command came from a screen where he is across:
+        // he is here too (the engine put him at the end when it began)
+        if (!coopStampRef.current) return true;
+        finishWalk(walkRef.current);
+      }
       const area = walkableNow();
       if (!area) return false;
+      const superseding = !!exitRef.current;
+      const exit = !walkRef.current && !superseding && !prefersReducedMotion() ? engine.getHidingExit() : null;
+      if (!superseding) engine.stopHiding(); // walking brings him out of hiding (at once, in the engine; exit_steps are only shown)
+      const placed = engine.getCharacterPlacement()!;
+      const from = drawnAt() ?? { x: placed.x, y: placed.y };
+      const sets = scenario.character?.sprite_sets ?? {};
+      const walkSet = sets[placed.sprite_set]?.walk ?? (sets.walk ? 'walk' : placed.sprite_set);
+      const prev = walkRef.current;
+      const job: WalkJob = {
+        path: findPath(area, from, target), travelled: 0, last: performance.now(),
+        viewId: engine.getCurrentView().id, area, walkSet, pending, finalFacing,
+        stepAt: prev ? prev.stepAt : performance.now() + 60,
+        // a redirect keeps the walk cycle going instead of restarting it
+        walkTime: prev ? prev.walkTime : 0,
+        lastFrame: prev ? prev.lastFrame : -1,
+        shown: 0,
+      };
+      // co-op: the end of the walk is timed by the host's game (it is named by this command, the same everywhere)
+      if (engine.getTiming() !== 'none') job.gate = engine.deferred('walk', () => arriveRef.current(job));
       // getting out of a hiding pose: the walk waits for the steps and goes where the last click says
-      if (exitRef.current) { Object.assign(exitRef.current, { target, pending, finalFacing }); return true; }
-      const exit = !walkRef.current && !prefersReducedMotion() ? engine.getHidingExit() : null;
-      engine.stopHiding(); // walking brings him out of hiding (at once, in the engine; exit_steps are only shown)
+      if (exitRef.current) {
+        exitRef.current.job.gate?.cancel();
+        exitRef.current.job = job;
+        return true;
+      }
+      engine.dismissMessages();
+      if (!pending) tutorialEvent('walked');
       if (exit) {
-        const job = { target, pending, finalFacing, timer: 0 };
-        exitRef.current = job;
+        const holder = { job, timer: 0 };
+        exitRef.current = holder;
         const viewId = engine.getCurrentView().id, epoch = engine.getEpoch();
         const step = (i: number) => {
-          if (exitRef.current !== job) return;
+          if (exitRef.current !== holder) return;
           // something else took over (a new hiding, another room, a restart or undo, the end): no walk
           const over = engine.isHiding() || engine.isGameOver() || engine.getCurrentView().id !== viewId || engine.getEpoch() !== epoch;
           if (over || i >= exit.steps.length) {
             exitRef.current = null;
             setStandIn(null);
-            if (!over) startWalkRef.current(job.target, job.pending, job.finalFacing);
+            if (over) holder.job.gate?.cancel();
+            else beginWalkRef.current(holder.job);
             bump();
             return;
           }
           const st = exit.steps[i];
           setStandIn(st.object);
           if (st.sound) playSound(st.sound);
-          job.timer = window.setTimeout(() => step(i + 1), st.seconds * 1000);
+          holder.timer = window.setTimeout(() => step(i + 1), st.seconds * 1000);
         };
         step(0);
-        engine.dismissMessages();
-        if (!pending) tutorialEvent('walked');
         return true;
       }
-      const placed = engine.getCharacterPlacement()!;
-      const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : { x: placed.x, y: placed.y };
-      cancelAnimationFrame(rafRef.current);
-      const sets = scenario.character?.sprite_sets ?? {};
-      const walkSet = sets[placed.sprite_set]?.walk ?? (sets.walk ? 'walk' : placed.sprite_set);
-      const job: WalkJob = {
-        path: findPath(area, from, target), travelled: 0, last: performance.now(),
-        viewId: engine.getCurrentView().id, area, walkSet, pending, finalFacing,
-        stepAt: walkRef.current ? walkRef.current.stepAt : performance.now() + 60,
-        // a redirect keeps the walk cycle going instead of restarting it
-        walkTime: walkRef.current ? walkRef.current.walkTime : 0,
-        lastFrame: walkRef.current ? walkRef.current.lastFrame : -1,
-        shown: 0,
-      };
-      engine.dismissMessages();
-      if (!pending) tutorialEvent('walked');
-      walkRef.current = job;
-      if (pathLength(job.path) < 0.5) { finishWalk(job); return true; }
-      rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+      prev?.gate?.cancel();
+      beginWalkRef.current(job);
       return true;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [engine, scenario, pose, walkableNow, finishWalk, tutorialEvent, playSound, bump],
   );
+  /** Set a planned walk going (at once, or after the hiding pose's exit steps). */
+  const beginWalkRef = useRef<(job: WalkJob) => void>(() => {});
+  beginWalkRef.current = (job: WalkJob) => {
+    if (job.done) return;   // co-op: the host's game had him there already
+    cancelAnimationFrame(rafRef.current);
+    if (walkRef.current && walkRef.current !== job) walkRef.current.gate?.cancel();
+    job.last = performance.now();
+    walkRef.current = job;
+    if (pathLength(job.path) < 0.5) {
+      // no walk at all: every game decides that the same way, so it ends now everywhere
+      if (job.gate) job.gate.now(); else finishWalk(job);
+      return;
+    }
+    rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+  };
   const startWalkRef = useRef(startWalk);
   startWalkRef.current = startWalk;
   // leaving the game: no exit step fires after it
@@ -1655,6 +1746,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       return;
     }
     cancelAnimationFrame(rafRef.current);
+    walkRef.current?.gate?.cancel();
     const placed = engine.getCharacterPlacement();
     const sets = scenario.character?.sprite_sets ?? {};
     const idle = placed?.sprite_set ?? 'idle';
@@ -1674,6 +1766,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     const area = engine.getWalkArea();
     if (!area || route.path.length < 2) return;
     cancelAnimationFrame(rafRef.current);
+    walkRef.current?.gate?.cancel();
     const placed = engine.getCharacterPlacement();
     const sets = scenario.character?.sprite_sets ?? {};
     const idle = placed?.sprite_set ?? 'idle';
@@ -1714,21 +1807,36 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
   }, [engine, scenario]);
 
+  /** What a click on a thing means now: a `fallbacks.self` line if it lands on him, its action key, and whether it
+   *  is "next line" (the same click again while its lines are still being said) rather than a new action. */
+  const clickPlanRef = useRef<(objectId: string, verb: string, itemId?: string) => { own: ReturnType<ScenarioEngine['fallbackEntry']>; action: string; next: boolean }>(null!);
+  clickPlanRef.current = (objectId, verb, itemId) => {
+    // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
+    // (and that click is its own action, not the hotspot's: clickAction.ts)
+    const pt = clickPointRef.current;
+    const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
+    const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
+    const a = voiceRef.current;
+    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended));
+    return { own, action, next };
+  };
+
   const handleObjectClick = useCallback(
     // `as`: the verb (and item) to click with instead of the cursor's (play.cjs drives a route through here)
     (objectId: string, as?: { verb: string; item?: string }) => {
-      if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
+      const stamp = coopStampRef.current;
+      if (walkRef.current?.locked) {
+        if (!stamp) return;   // he's mid-crossing: hands full
+        finishWalk(walkRef.current);   // co-op: he is across on the screen this command came from
+      }
       const itemId = as ? as.item : selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : as ? as.verb : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
       const cursorVerb = as ? as.verb : activeVerb;
-      // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
-      // (and that click is its own action, not the hotspot's: clickAction.ts)
-      const pt = clickPointRef.current;
-      const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
+      const plan = clickPlanRef.current(objectId, verb, itemId);
+      const { own, action } = plan;
       // The same click again while its lines are still being said is "next line", never the whole thing again
-      const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
-      const a = voiceRef.current;
-      if (isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended))) {
+      // (co-op: as the host's game judged it, whatever this screen's voice is doing)
+      if (stamp?.next ?? plan.next) {
         skipTalk(true);
         return;
       }
@@ -1751,13 +1859,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       if (verb === 'look') {
         // A look range (SCENARIO_SCHEMA → Look range): too far to make it out, so he walks until he can, then looks.
         // Planned from where he is drawn now (mid-walk too); a click on the way replaces it like any walk.
-        const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : undefined;
+        const from = drawnAt() ?? undefined;
         const stop = engine.getLookApproach(objectId, from);
         if (stop) { startWalk(stop, { objectId, verb, itemId }, stop.facing); bump(); return; }
       }
       if (verb === 'talk') {
         // A talk range (SCENARIO_SCHEMA → Talk range): he walks up to a person before he speaks
-        const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : undefined;
+        const from = drawnAt() ?? undefined;
         const stop = engine.getTalkApproach(objectId, from);
         if (stop) { startWalk(stop, { objectId, verb, itemId }, stop.facing); bump(); return; }
       }
@@ -1783,7 +1891,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose, skipTalk, cutTalk, playPendingSounds],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, finishWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose, skipTalk, cutTalk, playPendingSounds],
   );
 
 
@@ -1923,6 +2031,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const handleUndo = useCallback(() => {
     if (!undoRef.current) return;
     cancelAnimationFrame(rafRef.current);
+    walkRef.current?.gate?.cancel();
     walkRef.current = null;
     setPose(null);
     engine.restore(undoRef.current, { patrolGrace: 15 });   // a patrol that caught him is pushed back: the whole warning again, and time to act
@@ -1945,6 +2054,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     if (musicRef.current) { musicRef.current.src = ''; musicRef.current = null; }
     setAudioRun((n) => n + 1);
     engineRef.current = freshEngine(scenario, password);
+    armTimingRef.current(engineRef.current);
     engineRef.current.beginGame();   // a restart starts in the ship, past any prologue (a password's game has begun already)
     setActiveVerb(simpleVerbs ? 'auto' : 'look');
     setSelectedItem(null);
@@ -1990,6 +2100,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     restartFrom(null);
     engineRef.current.dispose();
     engineRef.current = restoredEngine(scenario, entry.snap);
+    armTimingRef.current(engineRef.current);
     quietCodes.current = new Set(loadReachedCodes(scenario.metadata.id));
     setCodeToast(`Game restored · ${entry.room}`);
     bump();
@@ -2480,7 +2591,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const noteRef = useRef<(text: string) => void>(() => {});
   const selectedRef = useRef<string | null>(null);
   selectedRef.current = selectedItem;
-  const coopApply = useRef<(cmd: Cmd, slot: number) => void>(() => {});
+  const coopApply = useRef<(cmd: Cmd, slot: number, st?: Stamp) => void>(() => {});
   const coopRestore = useRef<(snap: unknown, rng: number | null, pad?: PadState, open?: OpenState) => boolean>(() => false);
   /** Another player's command must not drop the item this player has picked up (unless it's gone). */
   const keepSelection = (fn: () => void, slot: number) => {
@@ -2500,8 +2611,15 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   useEffect(() => { if (!coopOn && coopGateRef.current === 'waiting') openCoopGate(false); }, [coopOn]); // eslint-disable-line react-hooks/exhaustive-deps
   // whose action the lines on screen answer: another player's gets a small name chip in their colour on the line
   const [lineBy, setLineBy] = useState<{ slot: number; msgs: string[] } | null>(null);
-  coopApply.current = (cmd, slot) => {
-    applyCoopCmd(cmd, slot);
+  coopApply.current = (cmd, slot, st) => {
+    // every game plays the command from where the host's game had him, and as it judged the click
+    coopStampRef.current = st ?? {};
+    try {
+      coopSyncPos(st);
+      applyCoopCmd(cmd, slot);
+    } finally {
+      coopStampRef.current = null;
+    }
     const same = JSON.stringify(cmd);
     setSuggestions((ss) => (ss.some((x) => JSON.stringify(x.cmd) === same) ? ss.filter((x) => JSON.stringify(x.cmd) !== same) : ss));
     // a skipped line, a cleared keypad or the opening's steps answer nothing: the chip stays on what is still said
@@ -2509,6 +2627,46 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     const msgs = engineRef.current.getMessages();
     setLineBy(msgs.length > 0 ? { slot, msgs: [...msgs] } : null);
   };
+  /** Co-op: put the engine's hero where the host's game had him as it gave the command (mid-walk too, where only
+   *  the drawing knew). Every game then plans the command (a walk, a look's turn, a click on him) from the same spot. */
+  const coopSyncPos = (st?: Stamp) => {
+    const e = engineRef.current;
+    const at = st?.at;
+    if (!at || !walkableNow() || e.isHiding() || walkRef.current?.locked) return;
+    const cur = e.getCharacterPosition() ?? e.getCharacterPlacement();
+    if (cur && Math.abs(cur.x - at.x) < 0.01 && Math.abs(cur.y - at.y) < 0.01 && (!at.f || cur.facing === at.f)) return;
+    e.setCharacterPosition({ x: at.x, y: at.y, ...(at.f ? { facing: at.f } : cur?.facing ? { facing: cur.facing } : {}) });
+  };
+  /** Host: how its game sees a command as it gives it (coop/session.ts `stamp`): where he is drawn, and for a click on
+   *  a thing whether it is "next line". */
+  const coopStamp = (cmd: Cmd): Stamp | undefined => {
+    const e = engineRef.current;
+    const st: Stamp = {};
+    const placed = e.getCharacterPlacement();
+    const p = poseRef.current;
+    const drawn = walkRef.current && !walkRef.current.locked && p?.x !== undefined && p?.y !== undefined ? { x: p.x, y: p.y, facing: p.facing } : placed;
+    if (drawn && walkableNow() && !e.isHiding() && !walkRef.current?.locked) {
+      st.at = { x: Math.round(drawn.x * 100) / 100, y: Math.round(drawn.y * 100) / 100, ...(drawn.facing ? { f: drawn.facing } : {}) };
+    }
+    if (cmd.k === 'click') {
+      const f = e.getObjectFocus(cmd.obj);
+      clickPointRef.current = cmd.x !== undefined && cmd.y !== undefined ? { x: cmd.x, y: cmd.y } : f ? { x: f.x, y: f.y } : null;
+      coopSyncPos(st);
+      st.next = clickPlanRef.current(cmd.obj, cmd.item ? 'use_item' : cmd.verb, cmd.item).next;
+    }
+    return Object.keys(st).length ? st : undefined;
+  };
+  const coopStampRef2 = useRef(coopStamp);
+  coopStampRef2.current = coopStamp;
+  /** Point the engine's co-op timing at this session: the host's game leads, a guest's follows (or none, alone). */
+  const armTiming = (e: ScenarioEngine) => {
+    const sess = coopRef.current;
+    if (!sess) e.setTiming('none');
+    else if (sess.role === 'host') e.setTiming('lead', (id, v) => coopRef.current?.beat(id, v));
+    else e.setTiming('follow');
+  };
+  const armTimingRef = useRef(armTiming);
+  armTimingRef.current = armTiming;
   const applyCoopCmd = (cmd: Cmd, slot: number) => {
     switch (cmd.k) {
       case 'click': {
@@ -2557,6 +2715,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       stopVoice();
       engineRef.current.dispose();
       engineRef.current = e;
+      armTiming(e);
       prevViewRef.current = e.currentViewId;
       undoRef.current = null;
       setSelectedItem((sel) => (sel && e.getInventoryIds().includes(sel) ? sel : null));
@@ -2580,7 +2739,21 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       // a key pressed while a wrong code still flashes red would start the next try with a press nobody saw land:
       // the host drops it (four players pressing at once spilled two keys into a fresh entry)
       validate: (cmd) => validateCmd(engineRef.current, cmd) && !(cmd.k === 'wkey' && padRef.current.flash),
-      apply: (cmd, slot) => coopApply.current(cmd, slot),
+      // a command's timed work is named by its number, the same in every game (ScenarioEngine.withGateScope)
+      apply: (cmd, slot, seq, st) => engineRef.current.withGateScope(`c${seq}`, () => coopApply.current(cmd, slot, st)),
+      stamp: (cmd) => coopStampRef2.current(cmd),
+      beat: (id, v) => {
+        const ok = engineRef.current.hostRan(id, v);
+        if (ok) onEngineChangeRef.current();
+        return ok;
+      },
+      clock: (steps, from) => {
+        const e = engineRef.current;
+        if (from !== undefined) e.followClock(from);
+        for (const d of steps) { if (e.isGameOver()) break; e.advanceClock(d); }
+        onEngineChangeRef.current();
+      },
+      clockNow: () => engineRef.current.getClock(),
       snapshot: () => {
         const e = engineRef.current, w = e.getActiveWidget(), p = padRef.current;
         const pad = w && p.wid === w.id && p.entry.length > 0 ? { wid: w.id, entry: p.entry.map(({ i, slot }) => ({ i, slot })) } : undefined;
@@ -2599,7 +2772,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
         window.clearTimeout(statusTimer);
         if (ok) statusTimer = window.setTimeout(() => setCoopStatus({ text: '', ok: true }), 5000);
       },
-      ended: (reason) => { coopRef.current = null; setCoopOn(false); setCoopCursors({}); setSuggestions([]); setCoopCtl(null); coop.onEnd?.(reason); setCoop(undefined); },
+      ended: (reason) => { coopRef.current = null; engineRef.current.setTiming('none'); setCoopOn(false); setCoopCursors({}); setSuggestions([]); setCoopCtl(null); coop.onEnd?.(reason); setCoop(undefined); },
       started: (late) => openGateRef.current(late),
       control: (c) => {
         setCoopCtl(c); setAskedBy(null);
@@ -2614,9 +2787,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     }, { role: coop.role, name: coop.name, hostId: coop.hostId, expect: coop.expect, mode: coop.mode ?? 'driver' });
     const live = session;
     coopRef.current = live;
+    armTimingRef.current(engineRef.current);
     setCoopSlot(live.slot);
     setCoopOn(true);
-    return () => { window.clearTimeout(statusTimer); live.close(); coopRef.current = null; coop.onEnd?.('closed'); };
+    return () => { window.clearTimeout(statusTimer); live.close(); coopRef.current = null; engineRef.current.setTiming('none'); coop.onEnd?.('closed'); };
   }, [coop]); // eslint-disable-line react-hooks/exhaustive-deps
   const coopGuest = coopOn && coop?.role === 'guest';
   /** The host after an undo, restart or restore: every player takes the new state. */
@@ -2666,7 +2840,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     handleItemSelect(itemId);
   } : handleItemSelect;
   const onItemExamineUI = coopOn ? (itemId: string) => send({ k: 'examine', item: itemId }) : handleItemExamine;
-  const onDialogueSelectUI = coopOn ? (i: number) => send({ k: 'choose', i }) : handleDialogueSelect;
+  const choose = (i: number): Cmd => { const q = dialogueKey(engineRef.current); return { k: 'choose', i, ...(q ? { q } : {}) }; };
+  const onDialogueSelectUI = coopOn ? (i: number) => send(choose(i)) : handleDialogueSelect;
   const onWidgetSubmitUI = coopOn ? (entry: string[]) => {
     const r = engine.previewWidgetSubmit(entry);
     send({ k: 'wsubmit', entry });
@@ -2689,7 +2864,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       combine: (a: string, b: string) => send({ k: 'combine', a, b }),
       examine: (item: string) => send({ k: 'examine', item }),
       back: () => send({ k: 'back' }),
-      choose: (i: number) => send({ k: 'choose', i }),
+      choose: (i: number) => send(choose(i)),
       skip: () => send({ k: 'skip' }),
       walk: (x: number, y: number) => send({ k: 'walk', x, y }),
       key: (i: number) => send({ k: 'wkey', i }),
@@ -2917,7 +3092,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           asking={askedBy !== null && iDrive && coopCtl?.mode === 'driver' ? { slot: askedBy, name: suggestionName(askedBy) } : undefined}
           onGive={(slot) => { setAskedBy(null); coopRef.current?.passTo(slot); }}
           onDecline={() => setAskedBy(null)}
-          onLeave={() => { coopRef.current?.close(); coopRef.current = null; setCoopOn(false); setCoopCursors({}); setSuggestions([]); setCoopCtl(null); setCoopStatus({ text: '', ok: true }); coop?.onEnd?.('left'); setCoop(undefined); }} />
+          onLeave={() => { coopRef.current?.close(); coopRef.current = null; engineRef.current.setTiming('none'); setCoopOn(false); setCoopCursors({}); setSuggestions([]); setCoopCtl(null); setCoopStatus({ text: '', ok: true }); coop?.onEnd?.('left'); setCoop(undefined); }} />
       )}
       {gameOverResult && endCardUp && (
         <EndScreen

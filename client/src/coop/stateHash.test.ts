@@ -34,10 +34,16 @@ describe('stateHash', () => {
     expect(stateHash(snap())).toMatch(/^[0-9a-z]{1,32}$/);
   });
 
-  it('ignores where he stands, the clock, the journal, hints and noise', () => {
+  it('sees where he stands, to the unit, and which way he faces', () => {
     const base = stateHash(snap());
-    expect(stateHash(snap({ characterPos: { x: 400, y: 600 } }))).toBe(base);
-    expect(stateHash(snap({ characterPos: null, posHistory: [{ x: 1, y: 2 }] }))).toBe(base);
+    expect(stateHash(snap({ characterPos: { x: 400, y: 600 } }))).not.toBe(base);
+    expect(stateHash(snap({ characterPos: { x: 100.3, y: 499.8 } }))).toBe(base);
+    expect(stateHash(snap({ characterPos: { x: 100, y: 500, facing: 'left' } }))).not.toBe(base);
+  });
+
+  it('ignores his trail, the clock, the journal, hints and noise', () => {
+    const base = stateHash(snap());
+    expect(stateHash(snap({ posHistory: [{ x: 1, y: 2 }] }))).toBe(base);
     expect(stateHash(snap({ clock: 999 }))).toBe(base);
     expect(stateHash(snap({ patrolStarted: { p: 3 }, patrolShift: { p: 1 } }))).toBe(base);
     expect(stateHash(snap({ journal: [{ id: 1, text: 'hi', view: 'room', clock: 1 }], journalPinned: [], journalSeq: 4 }))).toBe(base);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ScenarioEngine } from '../engine/ScenarioEngine';
 import type { Scenario } from '../engine/types';
 import type { Cmd } from './protocol';
-import { snapshotFits, validateCmd } from './validate';
+import { snapshotFits, dialogueKey, validateCmd } from './validate';
 
 const obj = (id: string, interactions: unknown[], extra: Record<string, unknown> = {}) => ({
   id, name: id, description: '', position: { x: 0, y: 0 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' },
@@ -67,6 +67,16 @@ describe('validateCmd against a real engine', () => {
     expect(ok(e, { k: 'choose', i: 1 })).toBe(true);
     expect(ok(e, { k: 'choose', i: 2 })).toBe(false);
     expect(ok(e, { k: 'choose', i: 63 })).toBe(false);
+  });
+
+  it('refuses an answer meant for another question (a late one, or a suggestion taken after the talk moved on)', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(dialogueKey(e)).toBeNull();
+    e.interact('npc', 'talk');
+    const q = dialogueKey(e)!;
+    expect(q).toMatch(/^[0-9a-z]{1,16}$/);
+    expect(ok(e, { k: 'choose', i: 0, q })).toBe(true);
+    expect(ok(e, { k: 'choose', i: 0, q: 'otherquestion' })).toBe(false);
   });
 
   it('refuses back with no history, accepts it after a room change', () => {

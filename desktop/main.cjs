@@ -168,6 +168,9 @@ function createWindow() {
       webSecurity: true,
       allowRunningInsecureContent: false,
       spellcheck: false,
+      // a shared game's host keeps time for everyone (client/src/coop/session.ts): its clock, delays and voices must
+      // run on while its window is minimised or behind another, or every other player's game would stand still
+      backgroundThrottling: false,
       preload: path.join(__dirname, 'preload.cjs'),
     },
   });

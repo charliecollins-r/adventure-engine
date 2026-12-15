@@ -128,6 +128,8 @@ describe('protocol.parse: rejects', () => {
     expect(P({ t: 'req', cmd: { k: 'choose', i: -1 } })).toBeNull();
     expect(P({ t: 'req', cmd: { k: 'choose', i: 1.5 } })).toBeNull();
     expect(P({ t: 'req', cmd: { k: 'choose', i: 64 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'choose', i: 0, q: '3t0r6jzosn' } })).toEqual({ t: 'req', cmd: { k: 'choose', i: 0, q: '3t0r6jzosn' } });
+    for (const q of ['', 'UPPER', 'a'.repeat(17), 'a-b', 5, null]) expect(P({ t: 'req', cmd: { k: 'choose', i: 0, q } })).toBeNull();
     expect(P({ t: 'cmd', seq: 0, by: 0, cmd: { k: 'back' } })).toBeNull();                    // commands start at 1
     expect(P({ t: 'cmd', seq: 2 ** 40, by: 0, cmd: { k: 'back' } })).toBeNull();
     expect(P({ t: 'cmd', seq: 1, by: 4, cmd: { k: 'back' } })).toBeNull();                    // slots 0-3
@@ -233,8 +235,37 @@ describe('protocol: the shared keypad and action cursors (version 3)', () => {
     expect(parse(encode({ t: 'cursor', x: 1, y: 1, verb: 'hand', key: 5 } as Msg))).toMatchObject({ key: 5 });
     for (const key of [-1, 64, 2.5, '1']) expect(parse(JSON.stringify({ t: 'cursor', x: 1, y: 1, verb: 'hand', key }))).toBeNull();
   });
-  it('is version 4 (driver mode), so an older build is refused rather than playing by other rules', () => {
-    expect(PROTOCOL_VERSION).toBe(4);
+  it('is version 5 (the host keeps time), so an older build is refused rather than playing by other rules', () => {
+    expect(PROTOCOL_VERSION).toBe(5);
+  });
+});
+
+describe('protocol: the host keeps time (version 5)', () => {
+  it('a command may carry how the host saw it: where he stood and whether it was "next line"', () => {
+    const m = P({ t: 'cmd', seq: 3, by: 1, cmd: { k: 'walk', x: 1, y: 2 }, st: { at: { x: 401.25, y: 600, f: 'left' }, next: false } });
+    expect(m).toEqual({ t: 'cmd', seq: 3, by: 1, cmd: { k: 'walk', x: 1, y: 2 }, st: { at: { x: 401.25, y: 600, f: 'left' }, next: false } });
+    expect(P({ t: 'cmd', seq: 3, by: 1, cmd: { k: 'skip' }, st: {} })).toMatchObject({ st: {} });
+    expect(P({ t: 'cmd', seq: 3, by: 1, cmd: { k: 'skip' }, st: { junk: 1 } })).toEqual({ t: 'cmd', seq: 3, by: 1, cmd: { k: 'skip' }, st: {} });
+    for (const st of [5, 'x', [], { at: { x: 1 } }, { at: { x: 5000, y: 1 } }, { at: { x: 1, y: 1, f: 'sideways' } }, { at: { x: NaN, y: 1 } }, { next: 'yes' }]) {
+      expect(P({ t: 'cmd', seq: 3, by: 1, cmd: { k: 'skip' }, st })).toBeNull();
+    }
+  });
+  it('a beat names timed work by a short id and which way it went', () => {
+    expect(P({ t: 'beat', seq: 4, id: 'abc123xyz', v: 1 })).toEqual({ t: 'beat', seq: 4, id: 'abc123xyz', v: 1 });
+    for (const bad of [{ id: '' }, { id: 'A' }, { id: 'a'.repeat(17) }, { id: 'a/b' }, { id: 7 }, { v: 4 }, { v: -1 }, { v: 0.5 }, { seq: -1 }]) {
+      expect(P({ t: 'beat', seq: 4, id: 'abc', v: 0, ...bad })).toBeNull();
+    }
+  });
+  it('a tick carries the clock\'s steps, each a positive number no longer than a quarter second, 64 at most', () => {
+    expect(P({ t: 'tick', seq: 0, d: [0.016, 0.25] })).toEqual({ t: 'tick', seq: 0, d: [0.016, 0.25] });
+    for (const d of [[], [0], [-0.1], [0.26], ['0.1'], [null], new Array(65).fill(0.1), 'x', [1e308]]) {
+      expect(P({ t: 'tick', seq: 0, d })).toBeNull();
+    }
+  });
+
+  it("a tick may name the host's clock before its steps: a finite number from 0 to ten million seconds", () => {
+    expect(P({ t: 'tick', seq: 0, d: [0.1], c: 70.30000000000001 })).toEqual({ t: 'tick', seq: 0, d: [0.1], c: 70.30000000000001 });
+    for (const c of [-1, 1e8, Infinity, NaN, '70', null]) expect(P({ t: 'tick', seq: 0, d: [0.1], c })).toBeNull();
   });
 });
 

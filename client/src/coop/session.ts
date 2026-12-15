@@ -6,6 +6,9 @@
  *    of its own (`apply`). Commands are played in number order; a guest that misses one asks for the whole state.
  *  - Every couple of seconds at rest the host sends a fingerprint of its state; a guest whose game differs at the same
  *    command number asks for the host's state and takes it (`restore`). So timing differences heal themselves.
+ *  - The host's game keeps time for everyone. Its clock's steps (`tick`) and the timed work it runs (`beat`: a delay, a
+ *    sequence beat, a walk arriving) go out in order between the commands, and a guest's game runs them exactly
+ *    there, never on its own clock, so a patrol, a clock event or a beat lands at the same point in every game.
  *  - Cursors go to the host and back out to the others, unreliably, about fifteen times a second.
  *  - Nothing starts until everyone is here: a host told whom to expect (the lobby's players) starts the game, and
  *    with it the adventure's opening, only once every one of them has joined (or when the host chooses to go on
@@ -15,7 +18,7 @@
  * guest hears only its host), requests are rate-limited, and the host checks each one against the game before anyone
  * plays it. A guest's state comes only from its host, the friend whose invitation it accepted.
  */
-import { HOST_ONLY, MAX_PLAYERS, OPENING, PROTOCOL_VERSION, SUGGESTABLE, encode, parse, type Cmd, type Control, type Mode, type Msg, type OpenState, type PadState, type Player } from './protocol';
+import { HOST_ONLY, MAX_PLAYERS, MAX_TICK_STEP, MAX_TICK_STEPS, OPENING, PROTOCOL_VERSION, SUGGESTABLE, encode, parse, type Cmd, type Control, type Mode, type Msg, type OpenState, type PadState, type Player, type Stamp } from './protocol';
 import type { Transport } from './transport';
 
 export interface GameHooks {
@@ -23,8 +26,17 @@ export interface GameHooks {
   scenarioHash: string;
   /** Host only: may this player do this now (an object in the room, an item they hold, a choice that is offered)? */
   validate(cmd: Cmd): boolean;
-  /** Play one command, from whichever player (slot) did it. */
-  apply(cmd: Cmd, slot: number): void;
+  /** Host only: how its game sees this command as it is given (where the hero stands, a click that is "next line"). */
+  stamp?(cmd: Cmd): Stamp | undefined;
+  /** Play one command, from whichever player (slot) did it: command number `seq`, as the host's game saw it (`st`). */
+  apply(cmd: Cmd, slot: number, seq: number, st?: Stamp): void;
+  /** Guest only: run the timed work the host's game just ran (false: this game has nothing by that id). */
+  beat?(id: string, v: number): boolean;
+  /** Guest only: move the game clock on by the host's steps, one by one, from the host's clock `from` (the
+   *  guest's clock is set to it first: the host's game keeps time, so timed work is named the same on both). */
+  clock?(steps: number[], from?: number): void;
+  /** Host only: its game's clock now (sent with the steps, so a guest's clock is the host's to the bit). */
+  clockNow?(): number;
   snapshot(): { snap: unknown; rng: number | null; pad?: PadState; open?: OpenState };
   /** Take the host's state; false when it doesn't fit this adventure (the guest then leaves). */
   restore(snap: unknown, rng: number | null, pad?: PadState, open?: OpenState): boolean;
@@ -57,7 +69,13 @@ const PING_MS = 2000;
 const SILENT_MS = 15000;
 const HASH_MS = 1500;
 const CHECK_MS = 500;
+/** The host repeats its fingerprint this often while its game stays at rest on the same command. */
+const HASH_REPEAT_MS = 5000;
+/** Two of the host's fingerprints in a row, the same and close enough together: it stayed at rest in between. */
+const UNBROKEN_MS = HASH_REPEAT_MS + HASH_MS + CHECK_MS;
 const REQ_PER_SEC = 20;
+/** The host sends its clock's steps about ten times a second (and before anything else it sends). */
+const TICK_MS = 100;
 const CURSOR_PER_SEC = 30;
 /** A suggestion at most every 2 s per player (the host drops the rest), an ask for the wheel every 5 s. */
 export const SUGGEST_MS = 2000;
@@ -74,7 +92,7 @@ function intent(c: Cmd): string | null {
     case 'click': return `click|${c.obj}|${c.verb}|${c.item ?? ''}`;
     case 'combine': return `combine|${[c.a, c.b].sort().join('|')}`;
     case 'examine': return `examine|${c.item}`;
-    case 'choose': return `choose|${c.i}`;
+    case 'choose': return `choose|${c.q ?? ''}|${c.i}`;   // the same answer to the same question
     case 'action': return `action|${c.id}`;
     default: return null;
   }
@@ -95,7 +113,9 @@ export class CoopSession {
   private timers: ReturnType<typeof setInterval>[] = [];
   private stopListening: () => void;
   private lastHashSent = { seq: -1, at: 0 };
-  private hostHash: { seq: number; h: string } | null = null;
+  // the host's last fingerprint (it sends one every HASH_MS while its game is at rest): `since` the host has been at
+  // rest with it without a break, `at` when it last came
+  private hostHash: { seq: number; h: string; since: number; at: number } | null = null;
   private lastApplied = 0;
   private lastNeedSync = 0;
   private lastCursorSent = 0;
@@ -107,6 +127,9 @@ export class CoopSession {
   private hostLastSuggest = 0;
   private suggestionId = 0;
   private lastCommit: { intent: string | null; by: number; at: number } = { intent: null, by: -1, at: 0 };
+  private ticks: number[] = [];                       // host: clock steps not sent yet
+  private tickFrom: number | undefined;               // host: its clock before the first of them
+  private tickTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private transport: Transport,
@@ -219,6 +242,25 @@ export class CoopSession {
     for (const p of this.peers.values()) this.sendState(p, 'sync');
   }
 
+  /** Host: its game's clock moved on by `seconds` (a step of at most a quarter of a second, as advanceClock takes
+   *  them). Sent to the guests in order with everything else, about ten times a second. */
+  clockStep(seconds: number): void {
+    if (this.closed || this.role !== 'host' || !(seconds > 0)) return;
+    if (!this.peers.size) return;
+    if (!this.ticks.length) this.tickFrom = this.game.clockNow?.();
+    for (let left = seconds; left > 1e-9; left -= MAX_TICK_STEP) this.ticks.push(Math.min(left, MAX_TICK_STEP));
+    if (this.ticks.length >= MAX_TICK_STEPS / 2) this.flushTicks();
+    else if (!this.tickTimer) this.tickTimer = setTimeout(() => { this.tickTimer = null; this.flushTicks(); }, TICK_MS);
+  }
+
+  /** Host: its game ran timed work `id` (ScenarioEngine's gate), which way `v`: every guest's game runs it now too. */
+  beat(id: string, v = 0): void {
+    if (this.closed || this.role !== 'host' || !this.peers.size) return;
+    this.flushTicks();
+    const m: Msg = { t: 'beat', seq: this.seq, id, v };
+    for (const p of this.peers.values()) this.sendTo(p.id, m, true);
+  }
+
   /** Leave (or, for the host, end) the session. */
   close(): void {
     if (this.closed) return;
@@ -230,8 +272,22 @@ export class CoopSession {
 
   // ── internals ──────────────────────────────────────────────────────────────
 
+  private flushTicks() {
+    if (this.tickTimer) { clearTimeout(this.tickTimer); this.tickTimer = null; }
+    while (this.ticks.length) {
+      const from = this.tickFrom;
+      const d = this.ticks.splice(0, MAX_TICK_STEPS);
+      const m: Msg = { t: 'tick', seq: this.seq, d, ...(from !== undefined && Number.isFinite(from) ? { c: from } : {}) };
+      // a long batch is sent in parts: the next part starts where this one ends
+      this.tickFrom = from !== undefined ? d.reduce((t, x) => t + x, from) : undefined;
+      for (const p of this.peers.values()) this.sendTo(p.id, m, true);
+    }
+  }
+
   private shutdown() {
     this.closed = true;
+    if (this.tickTimer) { clearTimeout(this.tickTimer); this.tickTimer = null; }
+    this.ticks = [];
     for (const t of this.timers) clearInterval(t);
     this.timers = [];
     this.stopListening();
@@ -295,10 +351,12 @@ export class CoopSession {
 
   private commit(cmd: Cmd, slot: number) {
     this.lastCommit = { intent: intent(cmd), by: slot, at: Date.now() };
+    const st = this.game.stamp?.(cmd);
+    this.flushTicks();
     this.seq += 1;
-    const m: Msg = { t: 'cmd', seq: this.seq, by: slot, cmd };
+    const m: Msg = { t: 'cmd', seq: this.seq, by: slot, cmd, ...(st ? { st } : {}) };
     for (const p of this.peers.values()) this.sendTo(p.id, m, true);
-    this.game.apply(cmd, slot);
+    this.game.apply(cmd, slot, this.seq, st);
   }
 
   private publishPlayers() {
@@ -308,6 +366,7 @@ export class CoopSession {
   }
 
   private sendState(p: Peer, kind: 'welcome' | 'sync') {
+    this.flushTicks();   // the steps so far are in the state: none may arrive after it
     const { snap, rng, pad, open } = this.game.snapshot();
     p.lastSync = Date.now();
     const extra = { ...(pad ? { pad } : {}), ...(open ? { open } : {}) };
@@ -423,14 +482,29 @@ export class CoopSession {
         if (m.seq !== this.seq + 1) { this.askSync(); return; }
         this.seq = m.seq;
         this.lastApplied = Date.now();
-        this.game.apply(m.cmd, m.by);
+        this.game.apply(m.cmd, m.by, m.seq, m.st);
+        return;
+      case 'beat':
+        // the host's timed work, between the same two commands as on the host (an unknown id is work this game
+        // doesn't have: it took the host's state since, and the next state check settles any difference)
+        if (m.seq > this.seq) { this.askSync(); return; }
+        if (m.seq === this.seq) this.game.beat?.(m.id, m.v);
+        return;
+      case 'tick':
+        if (m.seq > this.seq) { this.askSync(); return; }
+        if (m.seq === this.seq) this.game.clock?.(m.d, m.c);
         return;
       case 'sync':
         if (m.seq < this.seq) return;
         if (!this.game.restore(m.snap, m.rng, m.pad, m.open)) { this.end("The host's game didn't fit this adventure."); return; }
         this.seq = m.seq; this.lastApplied = Date.now(); this.hostHash = null;
         return;
-      case 'hash': this.hostHash = { seq: m.seq, h: m.h }; return;
+      case 'hash': {
+        const was = this.hostHash, now = Date.now();
+        const unbroken = was && was.seq === m.seq && was.h === m.h && now - was.at < UNBROKEN_MS;
+        this.hostHash = { seq: m.seq, h: m.h, since: unbroken ? was.since : now, at: now };
+        return;
+      }
       case 'control': this.takeControl(m); return;
       case 'suggestion': this.events.suggestion?.({ id: m.id, by: m.by, cmd: m.cmd, x: m.x, y: m.y }); return;
       case 'asks': if (this.canDrive) this.events.asks?.(m.by); return;
@@ -462,7 +536,7 @@ export class CoopSession {
         this.events.status?.(`${p.name} lost connection.`, false);
       } else this.sendTo(p.id, { t: 'ping', at: now }, true);
     }
-    if (this.peers.size && this.game.atRest() && (this.lastHashSent.seq !== this.seq || now - this.lastHashSent.at > 5000)) {
+    if (this.peers.size && this.game.atRest() && (this.lastHashSent.seq !== this.seq || now - this.lastHashSent.at > HASH_REPEAT_MS)) {
       this.lastHashSent = { seq: this.seq, at: now };
       const h = this.game.hash();
       for (const p of this.peers.values()) this.sendTo(p.id, { t: 'hash', seq: this.seq, h }, true);
@@ -481,7 +555,10 @@ export class CoopSession {
       // still alive: the host hears from us at least every couple of seconds
       if (now - this.lastCursorSent > PING_MS) { this.lastCursorSent = now; this.sendTo(this.hostId!, { t: 'ping', at: now }, true); }
       const hh = this.hostHash;
-      if (hh && hh.seq === this.seq && now - this.lastApplied > 1500 && this.game.atRest() && this.game.hash() !== hh.h) this.askSync();
+      // a guest at rest that differs has drifted; one still busy that differs while the host has said twice in a row,
+      // just now, that it is at rest on this command is stuck (waiting for a beat it will never get), not slow
+      const stuck = !!hh && hh.at - hh.since >= HASH_REPEAT_MS && now - hh.at <= HASH_MS + CHECK_MS && this.lastApplied < hh.since;
+      if (hh && hh.seq === this.seq && now - this.lastApplied > 1500 && (this.game.atRest() || stuck) && this.game.hash() !== hh.h) this.askSync();
     }
   }
 }

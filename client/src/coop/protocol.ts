@@ -8,7 +8,8 @@
  * bounded, and drops anything else. The host also checks each command against the game (coop/validate.ts).
  */
 
-export const PROTOCOL_VERSION = 4;   // 3: the keypad is shared (wkey carries the key, wclear); 4: driver mode
+export const PROTOCOL_VERSION = 5;   // 3: the keypad is shared (wkey carries the key, wclear); 4: driver mode;
+// 5: the host's game keeps time for everyone (`beat`, `tick`, and the host's view of each command, `st`)
 export const MAX_PLAYERS = 4;
 /** No message is bigger than this (a whole-game snapshot is the biggest; the showcases' are well under 200 KB). */
 export const MAX_MESSAGE_BYTES = 900_000;
@@ -34,7 +35,7 @@ export type Cmd =
   | { k: 'walk'; x: number; y: number }
   | { k: 'combine'; a: string; b: string }
   | { k: 'examine'; item: string }
-  | { k: 'choose'; i: number }
+  | { k: 'choose'; i: number; q?: string }   // q: which question it answers (dialogueKey), so a stale answer is refused
   | { k: 'wkey'; i?: number }   // a keypad key (its index in config.keys): everyone's keypad shows it, in the host's order
   | { k: 'wclear' }
   | { k: 'wsubmit'; entry: string[] }
@@ -53,6 +54,18 @@ export type Cmd =
 export const HOST_ONLY: ReadonlySet<Cmd['k']> = new Set(['introdone', 'cutend']);
 
 export interface Player { id: string; name: string; slot: number }
+
+/** How the host's game saw a command as it played it, so every game plays it the same way: where the hero was
+ * standing (drawn mid-walk too) and whether the click was "next line" rather than a new action. */
+export interface Stamp { at?: { x: number; y: number; f?: Facing }; next?: boolean }
+export type Facing = 'down' | 'left' | 'right' | 'up';
+const FACINGS: readonly string[] = ['down', 'left', 'right', 'up'];
+/** The longest game clock a tick may name (a game played for a hundred days and more is not one). */
+export const MAX_CLOCK = 1e7;
+/** A clock tick carries at most this many steps (the host sends one about ten times a second). */
+export const MAX_TICK_STEPS = 64;
+/** The longest single clock step (ScenarioEngine.advanceClock never counts more than this as one look). */
+export const MAX_TICK_STEP = 0.25;
 
 /** How the group plays: 'driver', one player at the controls and the others suggesting (the default), or 'free',
  * everyone's clicks play. */
@@ -73,7 +86,11 @@ export type Msg =
   | { t: 'start' }
   | { t: 'refuse'; reason: string }
   | { t: 'req'; cmd: Cmd }
-  | { t: 'cmd'; seq: number; by: number; cmd: Cmd }
+  | { t: 'cmd'; seq: number; by: number; cmd: Cmd; st?: Stamp }
+  // the host's game keeps time: timed work it ran (a delay, a sequence beat, a walk arriving: its id in
+  // ScenarioEngine's gate, and which way it went) and the game clock's steps, each in order between the commands
+  | { t: 'beat'; seq: number; id: string; v: number }
+  | { t: 'tick'; seq: number; d: number[]; c?: number }
   | { t: 'sync'; seq: number; snap: unknown; rng: number | null; pad?: PadState; open?: OpenState }
   | { t: 'hash'; seq: number; h: string }
   | { t: 'needsync'; seq: number }
@@ -110,7 +127,9 @@ export function parseCmd(c: unknown): Cmd | null {
     case 'walk': return pt(c.x, c.y) ? { k: 'walk', x: c.x as number, y: c.y as number } : null;
     case 'combine': return str(c.a) && str(c.b) && c.a !== c.b ? { k: 'combine', a: c.a, b: c.b } : null;
     case 'examine': return str(c.item) ? { k: 'examine', item: c.item } : null;
-    case 'choose': return int(c.i, 0, 63) ? { k: 'choose', i: c.i } : null;
+    case 'choose':
+      if (c.q !== undefined && !(typeof c.q === 'string' && /^[0-9a-z]{1,16}$/.test(c.q))) return null;
+      return int(c.i, 0, 63) ? { k: 'choose', i: c.i, ...(typeof c.q === 'string' ? { q: c.q } : {}) } : null;
     case 'wsubmit':
       return Array.isArray(c.entry) && c.entry.length <= MAX_ENTRY && c.entry.every((e) => typeof e === 'string' && e.length <= 32)
         ? { k: 'wsubmit', entry: [...c.entry] as string[] } : null;
@@ -120,6 +139,22 @@ export function parseCmd(c: unknown): Cmd | null {
     case 'wclear': case 'wclose': case 'back': case 'skip': case 'closeup': case 'intronext': case 'introdone': case 'cutend': return { k: c.k };
     default: return null;
   }
+}
+
+function parseStamp(v: unknown): Stamp | undefined | null {
+  if (v === undefined) return undefined;
+  if (!isObj(v)) return null;
+  const out: Stamp = {};
+  if (v.at !== undefined) {
+    const a = v.at;
+    if (!isObj(a) || !pt(a.x, a.y) || (a.f !== undefined && (typeof a.f !== 'string' || !FACINGS.includes(a.f)))) return null;
+    out.at = { x: a.x as number, y: a.y as number, ...(a.f !== undefined ? { f: a.f as Facing } : {}) };
+  }
+  if (v.next !== undefined) {
+    if (typeof v.next !== 'boolean') return null;
+    out.next = v.next;
+  }
+  return out;
 }
 
 function parsePad(v: unknown): PadState | undefined | null {
@@ -190,9 +225,14 @@ export function parse(raw: string): Msg | null {
     case 'refuse': return typeof m.reason === 'string' ? { t: 'refuse', reason: m.reason.slice(0, 200) } : null;
     case 'req': { const cmd = parseCmd(m.cmd); return cmd ? { t: 'req', cmd } : null; }
     case 'cmd': {
-      const cmd = parseCmd(m.cmd);
-      return cmd && int(m.seq, 1, 2 ** 31) && int(m.by, 0, MAX_PLAYERS - 1) ? { t: 'cmd', seq: m.seq, by: m.by, cmd } : null;
+      const cmd = parseCmd(m.cmd), st = parseStamp(m.st);
+      return cmd && st !== null && int(m.seq, 1, 2 ** 31) && int(m.by, 0, MAX_PLAYERS - 1) ? { t: 'cmd', seq: m.seq, by: m.by, cmd, ...(st ? { st } : {}) } : null;
     }
+    case 'beat': return int(m.seq, 0, 2 ** 31) && typeof m.id === 'string' && /^[0-9a-z]{1,16}$/.test(m.id) && int(m.v, 0, 3) ? { t: 'beat', seq: m.seq, id: m.id, v: m.v } : null;
+    case 'tick':
+      return int(m.seq, 0, 2 ** 31) && Array.isArray(m.d) && m.d.length >= 1 && m.d.length <= MAX_TICK_STEPS && m.d.every((d) => num(d, 0, MAX_TICK_STEP) && d > 0)
+        && (m.c === undefined || num(m.c, 0, MAX_CLOCK))
+        ? { t: 'tick', seq: m.seq, d: [...m.d] as number[], ...(typeof m.c === 'number' ? { c: m.c } : {}) } : null;
     case 'sync': {
       const pad = parsePad(m.pad), open = parseOpen(m.open);
       return pad !== null && open !== null && int(m.seq, 0, 2 ** 31) && isObj(m.snap) && (m.rng === null || int(m.rng, 0, 2 ** 32 - 1))

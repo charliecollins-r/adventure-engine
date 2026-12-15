@@ -95,6 +95,11 @@ const HOT: Record<string, [number, number]> = { look: [16, 14], move: [14, 30], 
  * The other players' cursors, each the cursor that player sees: the verb's pixel-art icon (eye, walk, hand, talk),
  * or the item they are holding, ringed in their colour, with their name and what a click would do there.
  */
+/** The other players' cursors are drawn at half strength (the owner's call): clearly there, never mistaken for
+ *  this player's own pointer. Their outline and shadow keep them readable on a dark room and a light one.
+ *  Suggestion pins are not cursors: they stay solid. */
+export const REMOTE_CURSOR_OPACITY = 0.5;
+
 export const RemoteCursors = memo(function RemoteCursors({ cursors, players, itemName, itemIcon, thing }: {
   cursors: RemoteCursor[]; players: Player[]; itemName: (id: string) => string;
   itemIcon?: (id: string) => string | null; thing?: (id: string) => Thing | null;
@@ -113,7 +118,7 @@ export const RemoteCursors = memo(function RemoteCursors({ cursors, players, ite
         const [hx, hy] = c.item ? [22, 22] : (HOT[verb] ?? HOT.hand);
         return (
           <div key={c.slot} data-coop-cursor={c.slot} data-coop-verb={c.item ? 'item' : verb}
-            style={{ position: 'absolute', left: `${(c.x / 960) * 100}%`, top: `${(c.y / 720) * 100}%`, transition: 'left 80ms linear, top 80ms linear' }}>
+            style={{ position: 'absolute', left: `${(c.x / 960) * 100}%`, top: `${(c.y / 720) * 100}%`, opacity: REMOTE_CURSOR_OPACITY, transition: 'left 80ms linear, top 80ms linear' }}>
             {c.item ? (
               <div style={{ position: 'absolute', left: -hx, top: -hy, width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center',
                 background: 'rgba(10,8,5,0.55)', boxShadow: `0 0 0 3px ${colour}` }}>
