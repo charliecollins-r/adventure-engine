@@ -1009,6 +1009,7 @@ viewI.id(''); widgetI.id(0); solvedI.id('');
 
 const coneFlagIdx = new Map(coneFlags.map((n, i) => [n, i])), coneStateIdx = new Map(coneStates.map((n, i) => [n, i]));
 const fcodes = new Int32Array(coneFlags.length), scodes = new Int32Array(coneStates.length);
+let encVis = 0, encInv = 0;   // where the last encodeTo wrote the visibility and item bits (read by layerOfCodes)
 /** Write engine e's state into buf; returns the length. With `t` (the template e was made from), flags and object
  * states the move didn't write (not own properties of e's objects) keep the parent's codes without a lookup. */
 function encodeTo(e, buf, t) {
@@ -1028,8 +1029,10 @@ function encodeTo(e, buf, t) {
   for (let i = 0; i < coneFlags.length; i++) put(fcodes[i]);
   for (let i = 0; i < coneStates.length; i++) put(scodes[i]);
   for (let b = 0; b < VIS_BYTES; b++) buf[p + b] = 0;
+  encVis = p;
   for (let i = 0; i < coneVis.length; i++) if (e.objectVisibility[coneVis[i]] !== false) buf[p + (i >> 3)] |= 1 << (i & 7);
   p += VIS_BYTES;
+  encInv = p;
   for (let b = 0; b < INV_BYTES; b++) buf[p + b] = 0;
   for (const it of e.inventory) { const i = coneItemBit.get(it); if (i !== undefined) buf[p + (i >> 3)] |= 1 << (i & 7); }
   p += INV_BYTES;
@@ -1316,10 +1319,12 @@ function oneWayCandidates() {
   walk(scenario);
   for (const c of scenario.combinations || []) { note(itemDir, c.result, 1); if (c.consumes) for (const i of c.items) note(itemDir, i, 0); }
   const out = [];
-  for (const f of coneFlags) { const vs = flagVals.get(f); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'flag:' + f, done: (e) => e.flags[f] === v }); } }
-  for (const o of coneStates) { const vs = stateVals.get(o); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'state:' + o, done: (e) => e.objectStates[o] === v }); } }
-  for (const o of coneVis) { const d = visDir.get(o); if (d?.size === 1) { const show = d.has(1); out.push({ name: 'vis:' + o, done: (e) => (e.objectVisibility[o] !== false) === show }); } }
-  for (const it of coneItems) { const d = itemDir.get(it); if (d?.size === 1) { const gain = d.has(1); out.push({ name: 'item:' + it, done: (e) => e.inventory.includes(it) === gain }); } }
+  // `fast`: the same test read off the state's codes (see layerOfCodes in search()): k 0 a flag's code, 1 an object
+  // state's code, 2 a visibility bit, 3 an item bit; equal to `c` when done
+  for (const [i, f] of coneFlags.entries()) { const vs = flagVals.get(f); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'flag:' + f, done: (e) => e.flags[f] === v, fast: { k: 0, i, c: flagI[i].id(v) } }); } }
+  for (const [i, o] of coneStates.entries()) { const vs = stateVals.get(o); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'state:' + o, done: (e) => e.objectStates[o] === v, fast: { k: 1, i, c: stateI[i].id(v) } }); } }
+  for (const [i, o] of coneVis.entries()) { const d = visDir.get(o); if (d?.size === 1) { const show = d.has(1); out.push({ name: 'vis:' + o, done: (e) => (e.objectVisibility[o] !== false) === show, fast: { k: 2, i, c: show ? 1 : 0 } }); } }
+  for (const it of coneItems) { const d = itemDir.get(it); if (d?.size === 1) { const gain = d.has(1); out.push({ name: 'item:' + it, done: (e) => e.inventory.includes(it) === gain, fast: { k: 3, i: coneItemBit.get(it), c: gain ? 1 : 0 } }); } }
   // tests only: force a flag in as one-way (to check that a wrong guess is caught and dropped)
   const force = process.env.SOFTLOCK_TEST_FORCE_ONE_WAY;
   if (force) { const [f, v] = force.slice(5).split('='); out.unshift({ name: 'flag:' + f, done: (e) => e.flags[f] === v }); }
@@ -1538,6 +1543,23 @@ function search(oneWay) {
     return L;
   };
   const pBits = new Uint8Array(W);
+  // The same layer read off codes instead of the engine (exact: the codes are the state's own, made from the same
+  // engine; reading the engine went through the recorders' getters and was the search's hottest spot): `fc`, `sc` the
+  // flag and object-state codes, `bits(k, i)` a visibility (k 2) or item (k 3) bit. Used when every candidate has one.
+  const FAST = W > 0 && oneWay.every((w) => w.fast);
+  const layerOfCodes = (fc, sc, bits, into, was) => {
+    let L = 0;
+    for (let i = 0; i < W; i++) {
+      const { k, i: j, c } = oneWay[i].fast;
+      const d = (k === 0 ? fc[j] : k === 1 ? sc[j] : bits(k, j)) === c ? 1 : 0;
+      if (was && was[i] && !d) throw new NotOneWay(oneWay[i]);
+      if (into) into[i] = d;
+      L += d;
+    }
+    return L;
+  };
+  /** The layer of the state encodeTo just wrote into buf (with `was`: checks no done bit cleared). */
+  const layerOfBuf = (buf, was) => layerOfCodes(fcodes, scodes, (k, j) => k === 2 ? (buf[encVis + (j >> 3)] >> (j & 7)) & 1 : (buf[encInv + (j >> 3)] >> (j & 7)) & 1, null, was);
   // per state, global: how it was first reached (shortest), its distance, its edges
   const parent = new Vec(Int32Array), via = new Vec(Int32Array), dist = new Vec(Int32Array), mark = new Vec(Uint8Array);
   const estart = new Vec(Float64Array), elen = new Vec(Uint16Array), edges = new Vec(Int32Array, 1 << 16);
@@ -1623,8 +1645,9 @@ function search(oneWay) {
         mark.a[qi] |= EXPANDED; expandedCount++;
         if (expandedCount >= nextProgress) { nextProgress += progressEvery; process.stderr.write(`  … expanded ${expandedCount.toLocaleString()} of ${total.toLocaleString()} states (layer ${L}), ${(process.memoryUsage().rss / 2 ** 30).toFixed(2)} GB, ${((Date.now() - t0) / 1000).toFixed(0)} s\n`); }
         const [bytes, off] = st.bytes(local);
-        const vals = template(unpackBytes(bytes, off));
-        if (W) layerOf(materialize(vals), pBits);
+        const u = unpackBytes(bytes, off), vals = template(u);
+        if (FAST) { const inv = new Set(u.inv); layerOfCodes(u.fc, u.sc, (k, j) => k === 2 ? u.v[j] : inv.has(coneItemList[j]) ? 1 : 0, pBits, null); }
+        else if (W) layerOf(materialize(vals), pBits);
         succ.length = 0;
         // One move, and (inlined) the dialogue or keypad it opens: see "Dialogues and keypads" below
         // `X`: the record of the move this is (a branch of), under the partial-order reduction: what it read and wrote, the
@@ -1672,8 +1695,8 @@ function search(oneWay) {
             if (!open.has(k)) {
               // go on from the conversation as the search would from a kept state (its tracked variables), without keeping it
               const n = encodeTo(c, inlineBuf, tmpl);
+              if (FAST) layerOfBuf(inlineBuf, pBits); else if (W) layerOf(c, null, pBits);   // still checks no one-way variable went back
               const sub = template(unpackBytes(inlineBuf, 0));
-              if (W) layerOf(c, null, pBits);   // still checks no one-way variable went back
               open.add(k);
               const m = materialize(sub);
               REC = X ? X.rw : null;
@@ -1685,7 +1708,8 @@ function search(oneWay) {
             }
           }
           if (X && X.ok && changesAll(c, X.t0, guardsMoved)) X.ok = false;
-          const id = intern(c, encodeTo(c, scratch, tmpl), qi, label, d, term, W ? layerOf(c, null, pBits) : 0);
+          const n = encodeTo(c, scratch, tmpl);
+          const id = intern(c, n, qi, label, d, term, FAST ? layerOfBuf(scratch, pBits) : W ? layerOf(c, null, pBits) : 0);
           if (X) X.br.push(labelI.id(label), id === qi ? -1 : id);
           if (id !== qi) succ.push(id);
         };
@@ -2068,8 +2092,12 @@ async function runMilestones() {
   }
   order = order.map((t) => (t !== 'start' && isStartSkip(t) ? 'start' : t));
   const segs = [];
+  // a final goal of skip:N is milestone N: the segment is the same one a longer --order would search (same label, same
+  // cache entry), so a proof can run as two queues side by side (--order start,4,2 --goal skip:1, and --order 1,5,0)
+  const lastSkip = /^skip:(\d+)$/.exec(finalGoal);
+  if (lastSkip && !DEV_SKIPS[Number(lastSkip[1])]) { console.error(`--goal ${finalGoal}: no setting.dev_skip ${lastSkip[1]}`); process.exitCode = 1; return; }
   for (let k = 0; k < order.length; k++) {
-    const from = order[k], to = k + 1 < order.length ? order[k + 1] : null;
+    const from = order[k], to = k + 1 < order.length ? order[k + 1] : lastSkip ? Number(lastSkip[1]) : null;
     segs.push({ from, to, label: `${name(from)} → ${to === null ? finalGoal : name(to)}`, goal: to === null ? finalGoal : `skip:${to}` });
   }
   // pass the search options on; each child gets this process's node options (its heap size)

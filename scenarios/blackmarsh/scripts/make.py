@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild Blackmarsh from its raw pictures and sounds, check it, and prove it can be finished: one command.
 
-    python3 scenarios/blackmarsh/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about 3.5 hours, 6 GB a segment, two at a time)
+    python3 scenarios/blackmarsh/scripts/make.py all        # art, audio, scenario, check, prove (prove takes hours: two queues, 11 GB + 3.5 GB; see prove())
     python3 scenarios/blackmarsh/scripts/make.py art        # backgrounds, state sprites, Gus, people, props and icons
     python3 scenarios/blackmarsh/scripts/make.py audio      # room beds, effects and music
     python3 scenarios/blackmarsh/scripts/make.py scenario   # scenario.json from scripts/build_scenario.py
@@ -179,14 +179,21 @@ PROOF = ['--milestones', '--order', 'start,4,2,1,5,0', '--cache', f'{REL}/script
 
 # The whole game is too big for one search, so it is proven in milestones from the setting.dev_skip shortcuts.
 def prove():
-    # every setting.dev_skip segment in one run (softlock-search --milestones): one shortcut to the state of the next,
-    # the last to the win; one table, exit 1 on a soft-lock or an unreachable goal
-    # in play order (the start → met Preacher → kite read → plan sent → shower-day night → drop day → the win), two
-    # segments at a time; every segment is exhaustive (Dec 5 2026: the first three 5.67, 5.68 and 5.75 M states, about an
-    # hour each, peak 4.0-4.35 GB; then 2.53 M, 131 k, 56 k), so a 6 GB heap each and the 8 M cap only catches a change
-    # that blows the search up; about 3.5 hours in all. --cache skips a segment whose logic (not its words, voices or
-    # art) is unchanged since it was last proven (scripts/proof-cache.json; commit it with the scenario)
-    run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', JSON, *PROOF, '--max', '8000000', '--jobs', '2'], ROOT)
+    # every setting.dev_skip segment (softlock-search --milestones): one shortcut to the state of the next, the last to the
+    # win; exit 1 on a soft-lock or an unreachable goal. In play order: the start → met Preacher → kite read → plan sent →
+    # shower-day night → drop day → the win. Two queues side by side, each one segment at a time, so the memory fits a
+    # 15 GB machine: the three big early segments (Dec 15 2026, after the forced first chow: over 7.5 M states each, about
+    # 0.9 GB per million states) with an 11 GB heap and a 12 M cap, and the three small late ones (2.7 M, 0.2 M, 0.1 M
+    # on Dec 11) with 3.5 GB. Run it detached for a long proof (nohup ... &): the segments are hours each. --cache skips
+    # a segment whose logic (not its words, voices or art) is unchanged since it was last proven, and records each one
+    # the moment it passes (scripts/proof-cache.json; commit it with the scenario)
+    tool = ['tools/softlock-search.mjs', JSON, '--milestones', '--cache', f'{REL}/scripts/proof-cache.json']
+    big = subprocess.Popen(['node', '--max-old-space-size=11000', *tool, '--order', 'start,4,2', '--goal', 'skip:1',
+                            '--max', '12000000'], cwd=ROOT)
+    small = subprocess.Popen(['node', '--max-old-space-size=3500', *tool, '--order', '1,5,0', '--max', '4000000'], cwd=ROOT)
+    codes = [small.wait(), big.wait()]
+    if any(codes):
+        sys.exit(f'prove: a proof queue failed (exit {codes[1]} for the start to plan sent, {codes[0]} for plan sent to the win)')
 
 def proof_status(strict=False):
     """One line: which proof segments are still proven (their logic fingerprint matches scripts/proof-cache.json) and
