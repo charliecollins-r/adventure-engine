@@ -3,7 +3,7 @@
 > Build a complete, plug-and-play scenario package for the Adventure Engine.
 > This skill teaches you everything needed to create background images, sprite sheets, JSON scenario definitions, and all supporting assets from scratch.
 
-**Your first ten minutes:** read [Ground Rules](#ground-rules-read-these-first), the [Fast path](#fast-path-a-playable-one-room-adventure-in-minutes) and [The Showcase Recipe](#the-showcase-recipe-from-one-prompt-to-a-finished-charming-room); scaffold with `node tools/new-scenario.mjs <id> --title "…" --template showcase` and run `python3 scenarios/<id>/scripts/make.py check showcase` ([Build order for a showcase](#build-order-for-a-showcase-each-step-its-section-and-the-check-that-proves-it)); then [Writing the Words](#writing-the-words), [The Art List](#the-art-list-ask-for-everything-up-front) and [The Review Panel](#the-review-panel-seven-personas-three-rounds).
+**Your first ten minutes:** read [Ground Rules](#ground-rules-read-these-first), the [Fast path](#fast-path-a-playable-one-room-adventure-in-minutes) and [The Showcase Recipe](#the-showcase-recipe-from-one-prompt-to-a-finished-charming-room); scaffold with `node tools/new-scenario.mjs <id> --title "…" --template showcase` and run `python3 scenarios/<id>/scripts/make.py check showcase` ([Build order for a showcase](#build-order-for-a-showcase-each-step-its-section-and-the-check-that-proves-it)); then [Writing the Words](#writing-the-words), [The Art List](#the-art-list-ask-for-everything-up-front) and [The Review Panel](#the-review-panel-nine-personas-three-rounds).
 
 ---
 
@@ -37,13 +37,13 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded (`--payoff`: the unvoiced payoff lines to record first); validator: no voice cut off |
 | 9 | The card and the cover | The Showcase Recipe → The card | `validate-scenario --showcase` |
 | 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `route-check.mjs`, `play.cjs`, `tour.cjs` |
-| 11 | The seven-persona panel, three rounds | The Review Panel | 🟢: all ready, every persona 9+ |
+| 11 | The nine-persona panel, three rounds | The Review Panel | 🟢: all ready, every persona 9+ |
 
 More than one room, a day loop, people seen through slits, or a soft-lock search that runs for hours? Add The Big-Game Recipe (after The Showcase Recipe) to these steps.
 
 ### Ground Rules (read these first)
 
-1. **Schema first, no code.** Everything is JSON. If you think you need engine code, search `docs/SCENARIO_SCHEMA.md` first: it almost always exists.
+1. **Schema first, no code, never the engine.** Everything is JSON. If you think you need engine code, search `docs/SCENARIO_SCHEMA.md` first: it almost always exists. As a builder you never change the engine or the shared tools (`client/`, `desktop/`, `tools/`): everything you write lives in `scenarios/<id>/`, and a package carries only that folder, so an engine change would not travel with your game anyway (and the project takes no outside engine changes). When the schema truly can't do something, find another way with what it has, or write it under "Engine requests" in `design.md` (what you wanted, why, and what you did instead) and tell the human.
 2. **Item IDs are not object IDs.** `has_item`, `use_item`'s `item`, `remove_item` and `combinations` take the **item** ID (`brass_key`), never the world object you picked it up from (`key_on_hook`).
 3. **Consumption is explicit.** Items stay in the inventory until `remove_item` or `consumes: true` removes them.
 4. **No soft-locks.** Before any `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, one-shot dialogue choice or meter drain, check every later place that needs it. The soft-lock search (section 10) is the proof; run it after every puzzle change.
@@ -75,7 +75,7 @@ More than one room, a day loop, people seen through slits, or a soft-lock search
 | Keypads | Colour keys (`keys[].color`), the clue a picture to notice | Any |
 | Card | `difficulty_rating` 1 to 3 | Honest |
 
-**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the seven-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the nine-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
 
 **Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
 
@@ -97,9 +97,9 @@ Building with Adventure Engine should feel like magic: the human brings an idea,
 
 **Ask the human only for what only a human can give:** pictures and recordings from the tools they have access to, choices of taste (a voice, a tone, an ending), and their reaction. Never ask them to find a bug, check a layout, or test whether a puzzle works. If you are unsure, test it yourself. When something only a human can judge is still open (does the music feel right, is the joke funny), say so plainly, and say what you checked instead.
 
-### The Review Panel: Seven Personas, Three Rounds
+### The Review Panel: Nine Personas, Three Rounds
 
-Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of seven personas, fix what they find, and do it three times.** Only then report to the human.
+Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of nine personas, fix what they find, and do it three times.** Only then report to the human.
 
 **The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
 
@@ -112,6 +112,8 @@ Building should feel like a black box: a loose idea goes in, and a finished, del
 | **The Art and Sound Director** | Ships polished games. | One consistent look (the same pixel scale, palette and light everywhere), animation, sound in every room, loudness, anything that looks or sounds placeholder. Above all, **whether every sprite looks natural in the space it was given**: its size against the hero and the furniture, its perspective and facing, feet or bottom on the floor or seat, lit like the room, hidden behind what is in front of it, nothing floating, clipped or pasted on. Where the space needs more sprites to look right (a body for a face, a second pose, people in an empty room the lines describe), they list them as asks for the human, each with its complete picture prompt. |
 | **The AI Agent** | An AI coding agent that must build an adventure of this quality from one human prompt plus a few pictures and sounds, first try, reading only this repo's docs. | How easy the JSON (or generator) was to get right, and what would trip a fresh agent: docs that are missing, wrong, ambiguous or spread over several files; steps an agent can't verify alone; mistakes the validator and tools don't catch yet; hand-timed or hand-placed work that a helper could do. It proposes concrete changes at the doc, schema, engine, advkit or validator level (a default, a shorthand, a helper, a check, a worked example) that remove whole classes of mistakes, each citing the exact section or file. Its score answers: how close would an agent with a single prompt and the assets get to an 8-rated version of this scenario on the first try? Full brief: the review-dashboard skill, "The AI Agent persona". |
 | **The AI Skeptic** | A player and critic who distrusts AI-made games, knows this one was made with AI, and is looking for reasons to dismiss it (owner, Dec 10 2026: the showcases "will be judged harshly by anti-AI people"). | The tells: art that doesn't match itself (style drift between rooms or between sprites and paintings, Gemini artifacts, mangled hands, smeared details, mixed pixel grids or palettes, things that don't sit in their space); writing that reads generated (stock phrasing, "a testament to", tidy triplets, over-explained jokes, every line the same rhythm, purple prose, nothing specific); voices that sound like TTS (flat prosody, wrong emphasis, mispronounced names, one delivery for every emotion, loudness jumps); padding (lines that say nothing, rooms with nothing to do); sloppiness a human would have caught (typos, contradictions, a line that says something changed when the picture doesn't); no authored point of view. It also names what feels hand-made, to keep. Its score answers: would I, an AI skeptic, play this to the end and admit it's good? (10: yes, and I'd say so publicly; 5: I'd post it as an example of AI slop.) Each fix names the exact line, sprite, room or clip. Full brief: the review-dashboard skill, "The AI Skeptic persona". |
+| **The Game Designer** | A senior designer of narrative adventures who signs off the player's journey. | Setup and payoff (is every goal, item and action motivated before or as the player does it?), the engagement curve (something new every few minutes: a reveal, a room, a character, a laugh, a reward; no dead stretch over about three minutes), onboarding and the difficulty ramp, the core loop and whether it stays fresh, agency and feedback, and whether the ending pays off what the opening promised. |
+| **The Film Director** | Directs for the screen and reads every room as a shot. | Composition (framing, where the eye goes first, the hero's size and place in frame, depth), the setting established before the story needs it, staging and blocking (where people stand and face as they talk, things told in words that should be shown), rhythm and transitions between rooms, the voices' performances and timing, music and silence as score, and the emotional arc from the first shot to the last. |
 
 Add personas when a scenario needs them (a parent for a kids' game, a horror fan for a horror game), but never drop the Critic or the AI Skeptic.
 
@@ -126,7 +128,7 @@ Add personas when a scenario needs them (a parent for a kids' game, a horror fan
 Ask each persona for a score out of 10, its top five problems with exact locations and fixes, and a one-line verdict: "ready for a human" or "not yet".
 
 **The three rounds.**
-1. **Round 1:** the panel reviews. Merge the seven reports into one list, and drop duplicates. Fix everything you can (script, logic, sprites, sound, hints). Re-run the validator and the soft-lock search.
+1. **Round 1:** the panel reviews. Merge the nine reports into one list, and drop duplicates. Fix everything you can (script, logic, sprites, sound, hints). Re-run the validator and the soft-lock search.
 2. **Round 2:** regenerate the playthrough and the tour, and run the panel again with the new material. Tell them it is a second round, but not what changed: they find whether the fixes landed. Fix again.
 3. **Round 3:** the same. By now the scores should be up, and the panel should be arguing over taste, not finding bugs.
 
@@ -146,7 +148,7 @@ Give a green light only when every persona says "ready for a human" **and every 
 
 ### Work in Parallel: Sub-agents Make It Fast
 
-If your environment lets you start sub-agents, use them from the start, without waiting to be asked. A scenario has many independent jobs: the script, the art pipeline, the sound, engine features, docs, the review panel and the proofs. Done one after another they take a day; in parallel, an afternoon. You coordinate: you split the work, brief each agent, route findings, commit, and keep the human informed. Every so often, check whether something else has become unblocked and start it.
+If your environment lets you start sub-agents, use them from the start, without waiting to be asked. A scenario has many independent jobs: the script, the art pipeline, the sound, docs, the review panel and the proofs. Done one after another they take a day; in parallel, an afternoon. You coordinate: you split the work, brief each agent, route findings, commit, and keep the human informed. Every so often, check whether something else has become unblocked and start it.
 
 **What is safe to run in parallel.** The rule is **one owner per file**. Two agents writing the same file is how work gets lost.
 
@@ -155,17 +157,17 @@ If your environment lets you start sub-agents, use them from the start, without 
 | Content | The scenario's generator (`scripts/build_scenario.py`) and therefore `scenario.json`. One agent only. | Everything else |
 | Art | Sprite and background build scripts and their outputs. It edits `scenario.json` only through small load-patch-write scripts, or hands the values to the content agent. | Content, audio, engine, docs |
 | Audio | Sound recipes, songs, beds, voice clips, `audio/CREDITS.md` | Content, art, engine, docs |
-| Engine | One feature per agent, in `client/src/`: schema doc, types, engine, component, tests | Content, art, audio |
+| Engine (the engine's own maintainers only; a builder never edits `client/`, Ground Rule 1) | One feature per agent, in `client/src/`: schema doc, types, engine, component, tests | Content, art, audio |
 | Docs and tools | The guides, `tools/` | Everything, unless it touches the same doc |
 | Read-only | Reviews, audits, playthrough and tour capture, plans | Always safe |
 
-- **Read-only work is always safe**: run the seven review personas at once, and let an auditor or a material-capture agent run alongside the fixers.
+- **Read-only work is always safe**: run the nine review personas at once, and let an auditor or a material-capture agent run alongside the fixers.
 - **Shared files** that several lanes need, such as `ScenarioPlayer.tsx` or `CLAUDE.md`: brief each agent to check `git diff` first, re-read right before each edit, keep edits small and local, and stage only its own lines.
 - **Generated JSON**: only the generator writes it. If two agents must patch it, each loads, patches only its own keys, writes it straight back and validates. Neither ever writes from a copy it read earlier.
 - Never give two agents the same task. When a later finding belongs to a running agent, send it to that agent instead of starting another.
 
 **A pipeline, not batches.**
-1. Start the seven panel reviewers together. Each returns JSON: score, potential score, ready, verdict, and improvements with title, detail, gain, effort and whether the human is needed.
+1. Start the nine panel reviewers together. Each returns JSON: score, potential score, ready, verdict, and improvements with title, detail, gain, effort and whether the human is needed.
 2. As soon as two or three reviews agree on something, start a fix agent on it. Forward each later review to that fix agent as it lands.
 3. When the fixes land, a capture agent re-records the playthrough, the tour, the script dump and the audio facts for the next round. It also writes a list of each earlier finding as fixed, not fixed, or needs the human, checked against the running game.
 4. Meanwhile, start the jobs nobody is waiting on: a soft-lock proof, a tool the reviews asked for, a docs chapter, the human's runbook with its pictures inline.
