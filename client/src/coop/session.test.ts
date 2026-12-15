@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PROTOCOL_VERSION, encode, parse, type Cmd, type Control, type Mode, type Msg, type Player } from './protocol';
+import { PROTOCOL_VERSION, encode, parse, type Cmd, type Control, type Mode, type Msg, type Player, type Stamp } from './protocol';
 import { CoopSession, ECHO_MS, SUGGEST_MS, type GameHooks, type SessionEvents, type Suggestion } from './session';
 import { scenarioHash } from './stateHash';
 import type { Transport } from './transport';
@@ -66,7 +66,7 @@ class FakeGame implements GameHooks {
   restoreOk = true;
   rest = true;
   validate(cmd: Cmd) { this.validated.push(cmd); return this.allow(cmd); }
-  apply(cmd: Cmd, slot: number) { this.applied.push({ cmd, slot }); this.log.push(`${slot}:${JSON.stringify(cmd)}`); }
+  apply(cmd: Cmd, slot: number, _seq?: number, st?: Stamp) { this.applied.push({ cmd, slot }); this.stamps.push(st); this.log.push(`${slot}:${JSON.stringify(cmd)}`); }
   snapshot() { return { snap: { log: [...this.log] }, rng: this.rng }; }
   restore(snap: unknown, rng: number | null) {
     if (!this.restoreOk) return false;
@@ -77,6 +77,15 @@ class FakeGame implements GameHooks {
   }
   atRest() { return this.rest; }
   hash() { return scenarioHash(this.log); }
+  // the host keeps time: what this game was told, in order with its commands
+  stampWith: Stamp | undefined = undefined;
+  stamps: (Stamp | undefined)[] = [];
+  stamp() { return this.stampWith; }
+  beats: string[] = [];
+  beat(id: string, v: number) { this.beats.push(`${id}:${v}`); this.log.push(`beat ${id}:${v}`); return true; }
+  froms: (number | undefined)[] = [];
+  clock(steps: number[], from?: number) { this.froms.push(from); this.log.push(`tick ${steps.join(',')}`); }
+  clockNow?: () => number;
 }
 
 class Recorder implements SessionEvents {
@@ -531,6 +540,33 @@ describe('CoopSession: drift healing', () => {
     expect(bus.sent('hash').length).toBe(hashes);    // the host sends no fingerprint while it is busy
   });
 
+  it('a guest still busy long after the host came to rest on the same command is stuck: it takes the state', () => {
+    // the guest waits for a beat it will never get (its timed work was named differently): it never comes to
+    // rest, so the at-rest check alone would leave the two games apart for good
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    g.game.log.push('a held delay that never runs');
+    g.game.rest = false;
+    advance(bus, 5000);
+    expect(bus.sent('needsync')).toHaveLength(0);    // busy, not yet stuck
+    advance(bus, 4000);
+    expect(bus.sent('needsync', 'H')).toHaveLength(1);
+    expect(g.game.hash()).toBe(h.game.hash());
+  });
+
+  it('a guest busy with the host (a clock event both are playing out) is not stuck, however long it takes', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    advance(bus, 2000);                              // the host has said once that it is at rest
+    h.game.log.push('the yard call'); g.game.log.push('the yard call, a beat behind');
+    h.game.rest = false; g.game.rest = false;        // then both are busy with the same long moment
+    advance(bus, 30000);
+    expect(bus.sent('needsync')).toHaveLength(0);
+  });
+
   it('the host answers state requests at most every 2 s per guest', () => {
     const bus = new Bus();
     const h = hostOn(bus);
@@ -967,5 +1003,127 @@ describe('CoopSession: free mode drops the same click from another player', () =
     gs[0].s.request({ k: 'walk', x: 1, y: 1 }); gs[1].s.request({ k: 'walk', x: 1, y: 1 });
     bus.flush();
     expect(h.game.applied.map((a) => a.cmd.k)).toEqual(['combine', 'wkey', 'wkey', 'walk', 'walk']);
+  });
+});
+
+describe('CoopSession: the host keeps time', () => {
+  function pair() {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    return { bus, h, g };
+  }
+
+  it("the host's clock steps reach the guest about ten times a second, in order with its commands", () => {
+    const { bus, h, g } = pair();
+    h.s.clockStep(0.1); h.s.clockStep(0.1);
+    h.s.request(CLICK);                              // the steps so far go first
+    h.s.clockStep(0.05);
+    expect(g.game.log).toEqual([]);
+    bus.flush();
+    expect(g.game.log).toEqual(['tick 0.1,0.1', `0:${JSON.stringify(CLICK)}`]);
+    advance(bus, 200);
+    expect(g.game.log.at(-1)).toBe('tick 0.05');
+    expect(h.game.log).toEqual([`0:${JSON.stringify(CLICK)}`]);   // the host's own game moved its own clock
+  });
+
+  it('a long step is sent as quarter-second steps (as advanceClock counts them)', () => {
+    const { bus, h, g } = pair();
+    h.s.clockStep(0.6);
+    advance(bus, 200);
+    const steps = g.game.log.at(-1)!.slice(5).split(',').map(Number);
+    expect(steps).toHaveLength(3);
+    expect(steps.every((d) => d > 0 && d <= 0.25)).toBe(true);
+    expect(steps.reduce((a, b) => a + b, 0)).toBeCloseTo(0.6);
+  });
+
+  it("the host's timed work reaches the guest between the same commands, after any clock steps before it", () => {
+    const { bus, h, g } = pair();
+    h.s.request(CLICK);
+    h.s.clockStep(0.2);
+    h.s.beat('abc', 1);
+    h.s.request(LOOK);
+    bus.flush();
+    expect(g.game.log).toEqual([`0:${JSON.stringify(CLICK)}`, 'tick 0.2', 'beat abc:1', `0:${JSON.stringify(LOOK)}`]);
+  });
+
+  it('a command carries how the host saw it, and every game plays it with that', () => {
+    const { bus, h, g } = pair();
+    h.game.stampWith = { at: { x: 400, y: 600, f: 'left' }, next: true };
+    h.s.request(CLICK);
+    bus.flush();
+    expect(h.game.stamps).toEqual([{ at: { x: 400, y: 600, f: 'left' }, next: true }]);
+    expect(g.game.stamps).toEqual([{ at: { x: 400, y: 600, f: 'left' }, next: true }]);
+    expect(bus.sent('cmd', 'G1')[0]).toMatchObject({ st: { next: true } });
+  });
+
+  it('a guest asks for the state when a beat or tick is ahead of its commands, and ignores old ones', () => {
+    const { bus, g } = pair();
+    bus.inject('H', 'G1', { t: 'beat', seq: 0, id: 'old', v: 0 });
+    bus.inject('H', 'G1', { t: 'tick', seq: 0, d: [0.1] });
+    bus.flush();
+    expect(g.game.log).toEqual(['beat old:0', 'tick 0.1']);
+    bus.inject('H', 'G1', { t: 'beat', seq: 5, id: 'ahead', v: 0 });
+    bus.flush();
+    expect(g.game.beats).toEqual(['old:0']);
+    expect(bus.sent('needsync', 'H')).toHaveLength(1);
+  });
+
+  it('a guest never hears time from anyone but its host, and the host never takes it from a guest', () => {
+    const { bus, h, g } = pair();
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    bus.inject('G2', 'G1', { t: 'beat', seq: 0, id: 'evil', v: 0 });
+    bus.inject('G2', 'G1', { t: 'tick', seq: 0, d: [0.25] });
+    bus.inject('G1', 'H', { t: 'beat', seq: 0, id: 'evil', v: 0 });
+    bus.inject('G1', 'H', { t: 'tick', seq: 0, d: [0.25] });
+    bus.flush();
+    expect(g.game.log).toEqual([]);
+    expect(h.game.log).toEqual([]);
+    expect(g2.game.log).toEqual([]);
+  });
+
+  it("each tick names the host's clock before its steps, so the guest's clock is the host's to the bit", () => {
+    const { bus, h, g } = pair();
+    let clock = 70.1 + 0.2;                          // a sum with a rounding tail
+    h.game.clockNow = () => clock;
+    const step = (d: number) => { h.s.clockStep(d); clock += d; };
+    step(0.1); step(0.05);
+    advance(bus, 200);
+    step(0.2);
+    advance(bus, 200);
+    expect(g.game.froms).toEqual([70.1 + 0.2, 70.1 + 0.2 + 0.1 + 0.05]);
+    // a long batch goes in parts, each from where the last one ends
+    for (let i = 0; i < 70; i++) step(0.01);
+    advance(bus, 200);
+    const sent = bus.sent('tick', 'G1').map((m) => m as { d: number[]; c?: number });
+    for (let i = 1; i < sent.length; i++) expect(sent[i].c).toBe(sent[i - 1].d.reduce((t, x) => t + x, sent[i - 1].c!));
+    expect(sent.at(-1)!.d.reduce((t, x) => t + x, sent.at(-1)!.c!)).toBe(clock);
+  });
+
+  it('a state sent to a guest carries the clock steps so far: none are sent after it', () => {
+    const { bus, h } = pair();
+    h.s.clockStep(0.1);
+    h.s.resyncAll();
+    const kinds = bus.queue.map((w) => parse(w.data)?.t);
+    expect(kinds.indexOf('tick')).toBeLessThan(kinds.indexOf('sync'));
+    bus.flush();
+    advance(bus, 300);
+    expect(bus.sent('tick', 'G1')).toHaveLength(1);
+  });
+
+  it('a host alone sends nothing, and a closed session keeps no tick timer', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    h.s.clockStep(0.1); h.s.beat('x');
+    bus.flush();
+    expect(bus.log).toHaveLength(0);
+    h.s.close();
+    const p = pair();
+    p.h.s.clockStep(0.1);
+    p.h.s.close();
+    p.g.s.close();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
