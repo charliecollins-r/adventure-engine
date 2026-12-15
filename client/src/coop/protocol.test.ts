@@ -128,6 +128,8 @@ describe('protocol.parse: rejects', () => {
     expect(P({ t: 'req', cmd: { k: 'choose', i: -1 } })).toBeNull();
     expect(P({ t: 'req', cmd: { k: 'choose', i: 1.5 } })).toBeNull();
     expect(P({ t: 'req', cmd: { k: 'choose', i: 64 } })).toBeNull();
+    expect(P({ t: 'req', cmd: { k: 'choose', i: 0, q: '3t0r6jzosn' } })).toEqual({ t: 'req', cmd: { k: 'choose', i: 0, q: '3t0r6jzosn' } });
+    for (const q of ['', 'UPPER', 'a'.repeat(17), 'a-b', 5, null]) expect(P({ t: 'req', cmd: { k: 'choose', i: 0, q } })).toBeNull();
     expect(P({ t: 'cmd', seq: 0, by: 0, cmd: { k: 'back' } })).toBeNull();                    // commands start at 1
     expect(P({ t: 'cmd', seq: 2 ** 40, by: 0, cmd: { k: 'back' } })).toBeNull();
     expect(P({ t: 'cmd', seq: 1, by: 4, cmd: { k: 'back' } })).toBeNull();                    // slots 0-3

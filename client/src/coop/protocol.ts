@@ -35,7 +35,7 @@ export type Cmd =
   | { k: 'walk'; x: number; y: number }
   | { k: 'combine'; a: string; b: string }
   | { k: 'examine'; item: string }
-  | { k: 'choose'; i: number }
+  | { k: 'choose'; i: number; q?: string }   // q: which question it answers (dialogueKey), so a stale answer is refused
   | { k: 'wkey'; i?: number }   // a keypad key (its index in config.keys): everyone's keypad shows it, in the host's order
   | { k: 'wclear' }
   | { k: 'wsubmit'; entry: string[] }
@@ -127,7 +127,9 @@ export function parseCmd(c: unknown): Cmd | null {
     case 'walk': return pt(c.x, c.y) ? { k: 'walk', x: c.x as number, y: c.y as number } : null;
     case 'combine': return str(c.a) && str(c.b) && c.a !== c.b ? { k: 'combine', a: c.a, b: c.b } : null;
     case 'examine': return str(c.item) ? { k: 'examine', item: c.item } : null;
-    case 'choose': return int(c.i, 0, 63) ? { k: 'choose', i: c.i } : null;
+    case 'choose':
+      if (c.q !== undefined && !(typeof c.q === 'string' && /^[0-9a-z]{1,16}$/.test(c.q))) return null;
+      return int(c.i, 0, 63) ? { k: 'choose', i: c.i, ...(typeof c.q === 'string' ? { q: c.q } : {}) } : null;
     case 'wsubmit':
       return Array.isArray(c.entry) && c.entry.length <= MAX_ENTRY && c.entry.every((e) => typeof e === 'string' && e.length <= 32)
         ? { k: 'wsubmit', entry: [...c.entry] as string[] } : null;

@@ -41,7 +41,7 @@ import type { Cmd, Control, Mode, OpenState, PadState, Player, Stamp, Verb } fro
 import { OPENING, SUGGESTABLE } from '../coop/protocol';
 import { PLAYER_COLOURS } from '../coop/protocol';
 import { scenarioHash, stateHash } from '../coop/stateHash';
-import { snapshotFits, validateCmd } from '../coop/validate';
+import { dialogueKey, snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
 import { CoopWaiting } from '../coop/CoopWaiting';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
@@ -2840,7 +2840,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     handleItemSelect(itemId);
   } : handleItemSelect;
   const onItemExamineUI = coopOn ? (itemId: string) => send({ k: 'examine', item: itemId }) : handleItemExamine;
-  const onDialogueSelectUI = coopOn ? (i: number) => send({ k: 'choose', i }) : handleDialogueSelect;
+  const choose = (i: number): Cmd => { const q = dialogueKey(engineRef.current); return { k: 'choose', i, ...(q ? { q } : {}) }; };
+  const onDialogueSelectUI = coopOn ? (i: number) => send(choose(i)) : handleDialogueSelect;
   const onWidgetSubmitUI = coopOn ? (entry: string[]) => {
     const r = engine.previewWidgetSubmit(entry);
     send({ k: 'wsubmit', entry });
@@ -2863,7 +2864,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       combine: (a: string, b: string) => send({ k: 'combine', a, b }),
       examine: (item: string) => send({ k: 'examine', item }),
       back: () => send({ k: 'back' }),
-      choose: (i: number) => send({ k: 'choose', i }),
+      choose: (i: number) => send(choose(i)),
       skip: () => send({ k: 'skip' }),
       walk: (x: number, y: number) => send({ k: 'walk', x, y }),
       key: (i: number) => send({ k: 'wkey', i }),

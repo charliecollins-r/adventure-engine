@@ -990,6 +990,17 @@ describe('CoopSession: free mode drops the same click from another player', () =
     expect(h.game.applied).toHaveLength(2);
   });
 
+  it('two players answering two questions in a row with the same-numbered answer: both play', () => {
+    // one picks the first answer, the next question comes up, the other picks its first answer at once: that is not
+    // an echo (it used to be dropped as one, and the conversation stuck on the second question)
+    const { bus, h, gs } = four();
+    gs[0].s.request({ k: 'choose', i: 0, q: 'formside' }); bus.flush();
+    gs[1].s.request({ k: 'choose', i: 0, q: 'formwhat' }); bus.flush();
+    expect(h.game.applied.map((a) => a.cmd)).toEqual([{ k: 'choose', i: 0, q: 'formside' }, { k: 'choose', i: 0, q: 'formwhat' }]);
+    gs[2].s.request({ k: 'choose', i: 0, q: 'formwhat' }); bus.flush();   // the same answer to the same question
+    expect(h.game.applied).toHaveLength(2);
+  });
+
   it('the same player clicking twice, and different clicks, all play', () => {
     const { bus, h, gs } = four();
     gs[0].s.request(CLICK); gs[0].s.request(CLICK); gs[1].s.request(LOOK); bus.flush();

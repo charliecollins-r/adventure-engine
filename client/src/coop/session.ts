@@ -92,7 +92,7 @@ function intent(c: Cmd): string | null {
     case 'click': return `click|${c.obj}|${c.verb}|${c.item ?? ''}`;
     case 'combine': return `combine|${[c.a, c.b].sort().join('|')}`;
     case 'examine': return `examine|${c.item}`;
-    case 'choose': return `choose|${c.i}`;
+    case 'choose': return `choose|${c.q ?? ''}|${c.i}`;   // the same answer to the same question
     case 'action': return `action|${c.id}`;
     default: return null;
   }
