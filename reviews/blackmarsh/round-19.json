@@ -1,0 +1,316 @@
+{
+  "scenario": "blackmarsh",
+  "title": "Blackmarsh",
+  "date": "2026-12-15",
+  "commit": "8ded172",
+  "round": 19,
+  "status": "red",
+  "panel": "designer and director only (the nine-persona panel's first round for them)",
+  "bar": "every persona 9+ and ready",
+  "why": "The Game Designer (8.1) and the Film Director (7.6) joined the panel: A well-built escape with a real spine (Preacher's plan, the day loop, warned deaths, an epilogue earned by kindness), but today's chow-hall fix lands its setup after the payoff: on the main route Tank explains Ruiz on the evening after Gus has already bought Dunleavy with stamps, and on the night the escape is due. The climax is also mostly narrated, not played. Handsome pixel-art sets, a well-cast set of voices and a closing shot that earns its place. But the big scenes are told rather than staged: Preacher's goodbye is a menu over a man standing in the middle of the room, the near miss is a paragraph, the chow hall arrives as narration, the days cut with no punctuation and the world is never established before the cell. I wouldn't put my name on it yet.",
+  "personas": [
+    {
+      "persona": "designer",
+      "score": 8.1,
+      "potential": 9.2,
+      "ready": false,
+      "verdict": "A well-built escape with a real spine (Preacher's plan, the day loop, warned deaths, an epilogue earned by kindness), but today's chow-hall fix lands its setup after the payoff: on the main route Tank explains Ruiz on the evening after Gus has already bought Dunleavy with stamps, and on the night the escape is due. The climax is also mostly narrated, not played.",
+      "keep": [
+        "Preacher's \"What's the plan?\" as a living hint ladder: every stage of the plan has its own in-character answer (line, kite, order, debt, stamps or marker, mirror, sock, left). It's the best onboarding device in the game.",
+        "Setup and payoff in the motifs: \"Sleep tight, Mulvaney\" at the first lights out, on the dummy under the torch, and as \"Sleep tight yourself, Sergeant\" at the padlock. The drone crossing on Day 1 pays off in the Day 3 drop and the marsh. The grille Preacher softened (\"Somebody ought to use my hole, son\") is the way out.",
+        "The new dummy line at the reply read (\"Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head\") works. It comes right before the showers, so the hair and soap are wanted, not just hoarded.",
+        "Optional kindnesses that change the ending: calling him Abel, sending Danny's letter, passing Tank's thanks on and returning Shoes's radio each change the win card. That's real agency with no fail state.",
+        "Every death is warned first and undone with Undo (Tank's \"Next time, new man\", the first stroke on the padlock, the shakedown whisper down the tier). Danger stays fair and the player stays curious.",
+        "Tank's \"Your neighbor. The old man. Took care of me my first year.\" sets up the goodbye choice \"Tank, in the chow hall\". It's the best new beat today, and it should stay wherever the first chow ends up."
+      ],
+      "improvements": [
+        {
+          "title": "Move the first chow before the bribe: approve the step-down the same day",
+          "summary": "On every route the first chow can't come before the Day 3 evening, so Tank's explanation of Ruiz arrives after the stamps have already paid Dunleavy, and it stalls the escape night.",
+          "where": "scripts/parts/shared.py (_morning_lines: the slip on the next morning), scripts/parts/cell.py (forced_chow, chow_call), the Day 2 and Day 3 evenings",
+          "fix": "Shoes first appears on the Day 2 morning, the form is written then, and the slip arrives with the next breakfast. So the forced first chow always falls on the Day 3 evening, after the earliest bribe (the Day 3 yard morning) and on the night the chip already says \"Out through the wall, tonight\". In play (shots 122-124) Tank's \"A guard on Ruiz's pages does what Ruiz says\" and Gus's \"Worth knowing, in a place where guards hold every key\" are advice for a bribe that's already done.\n- Approve the request the same day. When Gus comes back from the morning's yard or showers, set chow_privilege true and show the slip on the floor in place of the next morning's line: \"A slip's on the floor when I get back, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved by lunch. Nobody reads the rule book.\"\n- The forced first chow then falls on the Day 2 evening: showers in the morning (\"...three hundred, Dunleavy? To RUIZ?\"), Tank in the evening (who Ruiz is, and what a page marked paid is worth), and Preacher's \"Three hundred to Ruiz, and Friday coming. A scared man takes stamps or music\" that night. The bribe on Day 3 is then an informed choice, and Day 3 runs bribe, drone, escape with no detour.\n- Re-run make.py prove: the change moves chow_privilege, so the milestone segments are stale.",
+          "detail": "Engagement chart from timing.md (harness minutes): 0:37-3:59 cell (Preacher, line, kite, code; dense), 3:59-4:40 yard (camera, Preacher, drone glimpse), 4:40-6:14 night 1 (lore only), 6:14-8:19 Day 2 morning (Shoes, order, radio, reply), 8:19-9:09 showers (debt, makings, mirror), 9:09-10:26 night 2 (head, hook, hide the mirror), 10:26-12:51 Day 3 (bribe, drop: the midpoint high), 12:51-13:22 forced chow, 13:22-16:01 the cut and the goodbye, 16:40-17:48 chase and marsh. The forced chow sits between the game's two biggest beats (the drop and the cut) and teaches nothing the stamps route can still use. Moving it to the Day 2 evening fills the thinnest stretch (night 2 is crafting only) and turns Tank's lines into setup.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Play the Kroll torch beat during the cut, don't narrate it",
+          "summary": "The climax's tensest moment (Kroll's torch on the dummy while the grille is half cut) happens inside one click. The player never has to do anything to survive it.",
+          "where": "Cell, night, vent_grille.use_item[wrapped_blade] (shots 143-144; tour r4-kroll-torch-between-saws)",
+          "fix": "Today the first saw click plays \"Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window... and stops. \\\"Sleep tight, Mulvaney.\\\"\" as narration.\n- Split it. After \"Two bolts. Two to go.\", start kroll_round's warning (\"Keys. Boots. Coming down the tier.\", warn_seconds 6 or more) and hand control back. The answer is a hiding spot by the bowl (start_hiding on a new \"dark_by_bowl\" spot, the crouch pose that already exists).\n- If Gus is still at the grille when the torch arrives, it's the existing Ring of Steel or Bed Check death, already warned. If he's hidden, play \"The torch hits the window and walks across the bunk... across the hair from the drain... and stops.\" then \"Sleep tight, Mulvaney.\", and the second cut unlocks.\n- This is the payoff of every lesson the cell taught: the count, the dummy, noise needs cover. The player should earn it with a click, not watch it.",
+          "detail": "Structure: the midpoint (the drone drop) is played. The climax is two saw clicks with the danger inside a text block, and the chase after it is three clicks in about a minute (map, valve, saw). The ending pays off emotionally, but the last 4 minutes give the player almost nothing to decide. One played beat at the peak fixes most of that. The engine has everything needed (patrols with warnings, grace, start_hiding, the crouch pose), so no new art.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Give the step-down request a reason before the player writes it",
+          "summary": "\"On the front: OTHER. Request step-down program. Evening chow.\" is offered on the form with no reason unless the player happened to ask Shoes for tier news, so most players will tick it because it's there.",
+          "where": "Cell, request_form + pencil_stub (shot 063-066); toilet.talk \"What's the plan?\" after the debt; shoes_face.talk \"Any news on the tier?\"",
+          "fix": "Shoes's pitch (\"Want out of here evenings? Fill out a request form, step-down program...\") only plays if the player picks \"Any news on the tier?\". The default route (and play log steps 057-066) never hears it, yet writes the request anyway.\n- Put the pitch on Shoes's first morning greeting, unconditionally, after \"What you need?\": \"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people.\" (the voiced clip exists; only its condition moves).\n- Have Preacher name the place once the debt is known and chow isn't approved (a new branch of \"What's the plan?\"): \"Three hundred to Ruiz. Ruiz holds court in the chow hall, step-down evenings. Put in for it on that form, son. A man learns a lot over cornbread.\"\n- After the showers' \"Three hundred dollars by Friday.\" add Gus: \"Ruiz. Kroll says it like a disease. I'd like to meet the disease.\"",
+          "detail": "Setup and payoff: the whole Ruiz branch hangs on one optional dialogue choice. Today a player can reach the escape without ever knowing why the chow hall exists, and the forced first chow only fires for players who already asked for it. Once the player has heard \"RUIZ\" in the showers, both new lines make the step-down a choice he's motivated to make.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Make the radio fork an informed choice",
+          "summary": "Shoes's radio or Ruiz's marker is the game's one real fork, but on the natural order the radio goes back to Shoes the morning it's fixed, before the player knows Ruiz wants music.",
+          "where": "Cell, Day 2 morning, shoes_face \"Here's your radio. Fixed.\" (shots 076-078); chow_hall ruiz \"Bring me music\"",
+          "fix": "Ruiz's want (\"Bring me music and I'll tear the page out\") is first heard at the chow hall. By then the route has given the radio back (step 078) and the stamps were spent that morning, so the fork is invisible.\n- Seed Ruiz's want early with a Shoes tier-news line on the morning the radio is still broken: \"Ruiz in the chow hall's been asking after anybody with a radio. Man can't sleep in a quiet cell.\"\n- When the radio is fixed (combine cleaned_radio + butter_foil), add one Gus line if he has heard either of Ruiz's lines: \"Shoes wants his music back. Somebody in the chow hall wants it more.\"\n- Keep the existing \"costs the stamps' three points\" warning before handing it to Ruiz. Now the player weighs a friend against a shortcut, which is the point of the branch.",
+          "detail": "Agency: a fork only counts if the player sees both roads before taking one. With the first chow moved to the Day 2 evening (the first card), the radio can still be in hand that evening for a player who fixed it after Shoes left, and these two lines make that a deliberate choice.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice today's new setup lines",
+          "summary": "In a game where 88% of lines are voiced, the new beats that carry the story's logic are silent, so they read as patches.",
+          "where": "chow_hall Tank (scripts/parts/chow_hall.py), cell forced_chow and SOCK_AWAY (scripts/parts/cell.py), the reply read (cell.py line ~375)",
+          "fix": "These lines are unvoiced (script.md has no [voiced] tag on them). Record them with the existing casts in one batch:\n- Tank: \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" / \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" / \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" / \"Manners first.\" / \"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"\n- Dunleavy: \"That's not a question, first night. Hands through the slot.\"\n- Gus: \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" / \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" / the sock-away line (rewritten in the card below) / \"Tray in hand, I look for a seat...\" and the chow walk.\n- Record them after the line changes in the other cards are settled, so nothing is recorded twice. One take per voice (Eleven v4, about 1,300 characters), on the owner's go for the credits.",
+          "detail": "Feedback: voice is how this game marks what matters. A silent Tank in the scene built to explain the plot tells the player it's optional flavour.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Put a pulse on the chase: Kroll's two o'clock count",
+          "summary": "The pipe chase is a quiet three-click epilogue (map, valve, saw) where nothing pushes back, right after the game's peak.",
+          "where": "chase / chase_dark (shots 155-162, 16:01-17:48)",
+          "fix": "The padlock line already says Kroll's count is coming (\"Right about now, Kroll's torch is walking across my bunk.\"). Make it audible as a soft clock:\n- When Gus enters the lit chase, start a timed event: at 60 s, \"Up the crawlspace, faint: keys. The two o'clock count's starting at the far end of the tier.\" At 120 s: \"Boots on D-tier. He's four cells away.\"\n- Nothing kills on that clock. It only raises the stakes of the one decision left (open the valve first, then saw), and the existing Echo Chamber warning stays the only danger.\n- The padlock's \"Right about now, Kroll's torch...\" then pays off a clock the player has been hearing.",
+          "detail": "The engagement curve: the last real tension is the torch over the dummy. A minute of clock in the chase keeps the last two puzzles from feeling like cleanup. It's cheap (two timed messages, voiced in the same batch as the card above).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "If the first chow still follows the bribe, let Ruiz know",
+          "summary": "On a stamps route the chow hall treats Gus as if the debt were still open: Ruiz offers to clear a marker that's already being paid.",
+          "where": "chow_hall ruiz.talk (shots 129-130)",
+          "fix": "If the first card isn't taken, or for any player who bribed with stamps before reaching the hall, branch Ruiz's greeting on bribed=true:\n\"D-14. Dunleavy paid me twenty stamps this morning and a story about a friend outside. Funny. You don't look like a man with friends outside.\"\nGus: \"I've got one next door.\"\nThat turns a dead scene into a threat on escape night, and it pays off the bribe line instead of ignoring it.",
+          "detail": "Today's \"What would it take to clear Dunleavy's marker?\" is still offered after the bribe, which tells the player the game didn't notice his choice. Feedback on agency matters most on the last day.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Tie the bribe's \"friend outside\" to Birdie",
+          "summary": "Gus's bribe promises \"A friend outside wires Ruiz the other two-eighty by Friday\", a friend the game never sets up or pays off.",
+          "where": "Cell, Day 3 morning, dunleavy_waiting / door_window use_item[stamp_book] (scripts/parts/cell.py line 84; shot 106)",
+          "fix": "Use the friend the game already has. Change Gus's line to: \"Twenty stamps, a down payment. Preacher's nephew wires Ruiz the other two-eighty by Friday.\" and Preacher's stamps-route plan line to end: \"...A paid man smokes slow. Birdie'll wire the rest. Boy owes his uncle.\"\nBoth are voiced, so each needs a new take (about 160 characters).",
+          "detail": "It's a small loose end, but it's the one moment where Gus lies to a guard, and grounding it in Birdie makes the plan one plan.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Gus shouldn't know about the metal detector before he's seen it",
+          "summary": "On the first walk to chow Gus hides the sock because \"That arch out there sings at steel\", but he has never been past his door.",
+          "where": "scripts/parts/cell.py SOCK_AWAY (shot 122)",
+          "fix": "Give the knowledge a source. Add to Shoes's step-down pitch: \"Mind, they wand you both ways. Since the spoons went walking, that arch sings at anything steel.\" and change SOCK_AWAY to: \"First the sock goes behind the bowl, blades and all. Shoes says the chow-hall arch sings at steel. I'll fish it out when I'm back.\"\nThe chow hall's metal_detector look (\"Since the spoons went missing...\") then confirms what the player was told.",
+          "detail": "A small setup/payoff inversion. Fixing it also sets up the Beep Beep death's warning earlier.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Fold the empty Day 1 evening into the walk back from the yard",
+          "summary": "After the first yard hour the cell's evening has nothing in it, so the player gets a one-click bunk menu with no reason to be there.",
+          "where": "Cell, Day 1 evening (steps 041-043, 4:40)",
+          "fix": "When there's no chow privilege and nothing pending, have the yard return land straight on the evening bunk beat with a line that hands over to night: \"Back in the box. The stripe of sun's on the bunk: chow time for men with privileges. For me, the pipe's the only company.\" Or start night 1 at once with Preacher's pipe already humming, so the Day 1 lore talks (\"What are you in for?\", \"Why help me?\") are what the player walks into.",
+          "detail": "There are no dead stretches over three minutes on the route, but this is the one action that is pure procedure, and it comes four minutes in, right while the player is still learning the loop.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ],
+      "round": 19,
+      "date": "2026-12-15"
+    },
+    {
+      "persona": "director",
+      "score": 7.6,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "Handsome pixel-art sets, a well-cast set of voices and a closing shot that earns its place. But the big scenes are told rather than staged: Preacher's goodbye is a menu over a man standing in the middle of the room, the near miss is a paragraph, the chow hall arrives as narration, the days cut with no punctuation and the world is never established before the cell. I wouldn't put my name on it yet.",
+      "keep": [
+        "The last shot (marsh, win-marsh / shot 162): Gus waist-deep in grey water with his back to us, arm up with the bread king, the outfall pipe to the left, the wall and the lit tower behind him and the drone over his hand. It's the right image, framed with the weight on the right, and it answers the four-inch slit window of the first room.",
+        "Preacher as a voice before a face: he's heard through the dry bowl on day 1, then seen in the yard with \"So that's the face that goes with the voice.\" That is a real reveal structure. Keep him off screen in the cell for good.",
+        "The night cell's lighting (cell_night, shot 143): a cold floodlight stripe falling across the floor onto the bunk, and the warm line of light under the door that tells you the tier is out there. It does the mood with no words.",
+        "The opening's restraint (intro t001-t006): 2.8 s of sound on black, then the cell fades up on Gus lying on the bunk to \"They say after a week you stop hearing the lights hum. I've been in here three hours.\" That's a confident first line on a still frame.",
+        "The kneel-at-the-bowl pose (pose-talk-at-bowl, cell-night-kroll-near-miss): a man with his ear to a toilet, which is the whole premise in one figure. It's the best piece of blocking in the game, so use it more (see below).",
+        "Dunleavy at the gate in the yard (yard-unbribed / shot 031): set apart behind his own mesh on the far left, smoking, so the 'look the other way' payoff on day 3 is staged by where he stands before anyone says it."
+      ],
+      "improvements": [
+        {
+          "title": "Stage Preacher's goodbye at the pipe, with silence",
+          "summary": "The emotional peak of the game, Preacher giving his name, plays as a choice menu over Gus standing in the middle of the cell facing us, nowhere near the pipe he's talking into.",
+          "where": "cell_night, Day 3 night: toilet.talk \"Grille's off, Preacher\" → \"Thank you, Preacher\" (tour r4-goodbye-preacher.png; play shots 146-149). Generator: scripts/parts/cell.py and shared.py (toilet talk).",
+          "fix": "- Every talk with Preacher through the bowl puts Gus into the kneel pose first (`start_hiding` `gus_kneel_talk` at the bowl, as kroll_torch() already does at x 560, y 612, facing right), and lets him up with `stop_hiding` after the last line. On day 1 the bail and talk already reach the bowl; at night he talks from wherever he stands.\n- In the farewell, put the beats in a `sequence` with air between them: \"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\" → a 1.5 s pause with only the room bed → a slow `flush` from the pipe → \"Go on.\" → a 1 s pause → \"Tell the river I said hello.\"\n- Drop the music to the bed for this scene (`music_variants` with an empty track while a `goodbye_said` flag is false and the grille is cut), so the silence is the score.\n- Keep the line above the choices (\"A lifetime on the other end of that pipe. I owe him more than a goodbye.\") as it is: it is right.",
+          "detail": "A director cuts this scene on reaction and silence. Right now the frame is a man standing four feet from the bowl with a dialogue box over the bunk and dummy. The kneel pose already exists (sprites/gus_kneel_talk.png) and is the most expressive figure in the game: his ear to the pipe, his back bent. The scene's three lines are voiced (c_toilet_14 etc.), so nothing is re-recorded: this is staging and timing only.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Cut in on the near miss",
+          "summary": "The climax (Kroll's torch finding the dummy while Gus hides by the bowl) reads from the wide shot as a paragraph: the torch pool is small, Kroll's face at the door window is a few pixels and the frame never changes.",
+          "where": "cell_night, Day 3 night, between the two saw stages: kroll_torch() in scripts/parts/shared.py (tour cell-night-kroll-near-miss.png, r4-kroll-torch-between-saws.png).",
+          "fix": "Re-cut the existing beats as three shots:\n- 1) Wide: keys (`kroll_round`), `visual_cue` `dim`, Gus drops into the kneel at the bowl; the line \"Keys. Boots. I flatten myself into the dark beside the bowl.\" (split it: the voiced take can stay whole if the split is too costly; then just add the cuts around it).\n- 2) Insert: `camera_zoom` onto the bunk (about 1.6x on x 318, y 430) while torch_spot walks TORCH_IN and stops on the dummy's hair. Hold 1 s on the stop with no line.\n- 3) Reverse: `show_closeup` `backgrounds/door_window_night.webp` with Kroll's night face (sprites/face_kroll_night.png) for \"Sleep tight, Mulvaney.\", then close it, zoom back out, and play \"I breathe for the first time in a minute. Flush. Saw.\"\n- Raise torch_spot to about 110 x 56 units, so it reads as a hand torch's throw and not a coin of light.",
+          "detail": "Everything this needs is already built (torch_spot, kroll_face, door_window_night, face_kroll_night, camera_zoom, show_closeup). What's missing is cutting: the beat is designed as a single wide take, so the player's eye has to find a small moving spot while reading a long subtitle. The insert on the bunk is where the suspense lives: hold on the torch as it stops on the hair, with no words.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "An establishing shot of Blackmarsh before the cell",
+          "summary": "We never see where we are. The game opens inside a cell, and the prison, the marsh and the outfall pipe Gus leaves by appear only in the last shot, so the ending has no first image to answer.",
+          "where": "The opening (intro t001-t010): `setting.intro_scenes` / the WAKE_HOLD black before the cell fades up. New picture: backgrounds/establishing_night.webp.",
+          "fix": "- Owner: paint the reverse of the ending, the same marsh at night from the same spot, with the outfall pipe in the foreground and the prison across the water (prompt below).\n- Agent: play it as a 6-7 s intro scene before the cell. Fade up from the black hold with the marsh bed and a slow push in (`camera_drift`) toward the prison's lit tower, with the title \"Blackmarsh Supermax\" low in frame. Cut to black for 0.5 s, then the cell fades up on Gus lying down as now, with \"They say after a week you stop hearing the lights hum.\"\n- The first and last images then rhyme: the pipe as the way out is set up before the player knows it matters.",
+          "detail": "The reverse-angle bookend is the cheapest strong structure a film has. The ending painting already exists (backgrounds/ending_marsh.webp, 1920x1080, on the game's 480x270 pixel grid at 4x). The establishing shot should be the same composition at night: the pipe at left, the reeds, the water, and the wall and tower on the right. Then the very last shot reads as 'he came out where the first shot showed us'.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Repaint the attached marsh picture as the same place at night, keeping EVERYTHING in the same place: the rusty outfall pipe in the left foreground with its trickle of water, the reeds and cattails, the flat grey water, and the prison wall with its razor wire and the single watchtower on the right. Change ONLY: 1) it is 2 a.m., a deep blue-black night with a few cold stars and no moon; 2) the watchtower's searchlight is on, a pale cone sweeping across the water toward the pipe; 3) a few small yellow windows are lit along the wall; 4) a thin mist lies on the water. Remove the man in the water and the drone completely: the water where the man stood is empty. Real 1990 VGA pixel art on a 480x270 grid shown at 4x, hard pixel edges, a limited palette, dithering only inside surfaces, no smooth gradients and no dithered bands across the sky or water; no people, no living creatures; no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, edit of the ending painting)",
+          "attach": [
+            {
+              "label": "The ending marsh (edit this)",
+              "path": "backgrounds/ending_marsh.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The night cell (the night palette to match)",
+              "path": "backgrounds/cell_night.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the picture into the chat. The agent checks it with check-pixel-art.py, installs it as backgrounds/establishing_night.webp and adds the intro scene with the drift, title and cut."
+        },
+        {
+          "title": "Block every conversation face to face",
+          "summary": "In talk scenes Gus stands wherever the click left him: his back to us at the sink while Shoes is at the door, in front of Preacher and hiding him in the yard, and 600 px short of Ruiz in the chow hall.",
+          "where": "cell shoes_face.talk (play shot 057); yard preacher_yard.talk (shot 034: Preacher pinned at the right edge under the item strip, half-blocked by Gus); chow_hall ruiz.talk (shot 129) and the Tank opening (shot 122/r4-tank-near-miss).",
+          "fix": "Give each speaker a stand spot (`walk_to` on the object, facing set) so the two figures share the frame in profile:\n- shoes_face: Gus at the door, about x 770, y 610, facing right, the face in the window beside his.\n- preacher_yard: Gus to Preacher's left at the cage wall, about x 800, y 590, facing right, never between Preacher and the camera; move Preacher's hotspot stand spot so the item strip doesn't cover him.\n- ruiz: Gus at the end of Ruiz's table, about x 790, y 640, facing right. Ruiz says \"Sit, if you have business\", so use `gus_sit_edge` there as a `play_pose` if it fits the stool, else stand him at the table's corner.\n- Tank's forced opening: walk him in from the left door to the stool across from Tank (a `traverse` with `walk_in`) before \"That your cornbread?\", rather than starting him in the middle of the room.\n- Check each spot with preview-hotspots.mjs --stands.",
+          "detail": "The talk_range of 60 gets him near a hotspot but not into a two-shot. Talk scenes are most of this game's screen time, and in almost every one the hero has his back to us or stands in the middle of the room. A director blocks the two-shot first and the dialogue box second.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Punctuate the days",
+          "summary": "Each day ends with a menu choice and a hard cut to the next morning, and the transitions all feel the same; the random sleep line even repeats (\"count the ceiling cracks. There are 212\" on night 1 and again on night 3).",
+          "where": "bunk.hand sleep choices in cell and cell_night (play shots 044, 054, 093, 103, 136); the status chip.",
+          "fix": "- On \"Sleep right through to morning\": `visual_cue` `fade_to_black` with `hold` 1.6 s, the slot clank and Shoes's cart squeak in the black, then a centred card in the subtitle band, \"Day 2. Shower day.\" / \"Day 3. Yard day.\", and fade up.\n- On \"Sleep, and wake up in the night\": the lights-out tick stays, then a 1 s hold on the dark cell before the first night line.\n- Make the sleep line a sequence over the nights, not random: the 212 cracks on night 1, Preacher's hymn on night 2, \"the maths on sixty days\" on night 3, so no line plays twice on one route.",
+          "detail": "Three days is the game's structure, and it's only shown in the corner chip. A film would mark each with a beat: black, a sound of the institution waking, a title. That costs nothing in art and gives the player the rhythm of the stay. The voiced takes for the six sleep lines exist (b4_bunk_r1-r6), so ordering them is free.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Make the chow hall's arrival a scene, not a paragraph",
+          "summary": "The only new room on day 3 arrives as a long voiced paragraph over a frame with Gus already standing in the middle, and the words don't match the picture: \"tray in hand\", \"exactly one free [seat] in the whole room\" with a dozen empty stools on screen.",
+          "where": "cell_door chow call → chow_hall.on_enter (play shots 122-124).",
+          "fix": "- Keep the voiced \"Cuffs through the slot, the long walk past the other cells...\" over black (`fade_to_black`, the door buzzers under it) so it plays as a transition.\n- Fade up with Gus walking in at the left door (`walk_in`) to Tank's table.\n- Rewrite the unvoiced on_enter line to what the room shows: \"I carry my tray to the only table with a man at it. He's the biggest man I've ever seen eat.\"\n- Let Tank's laugh (his open-mouth frame in shot 122) land after Gus's answer, not under the menu.",
+          "detail": "\"Tray in hand, I look for a seat. There's exactly one free in the whole room\" is the kind of line that makes a viewer look at the screen and see four empty tables. The room is a strong set (the clock, the serving line, the detector by the only exit); it just needs an entrance.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Walk him through the gate before the last line",
+          "summary": "At the gate Gus is drawn behind the opening bars and speckles out while \"Sleep tight yourself, Sergeant.\" plays, which reads as a rendering glitch at the moment of escape.",
+          "where": "chase, left_gate.use_item[wrapped_blade] → left_gate.move (play shot 161).",
+          "fix": "Order the beats: the gate swings open fully (gate_open, `play_animation`) → Gus walks through it into the arch (`traverse` along a path through the gate, `hide_at_end`), so he leaves the frame, not dissolves in place → hold 1 s on the empty open gate with the valve's roar → \"Sleep tight yourself, Sergeant.\" over the empty arch → cut to the marsh. Drop the speckle `fade_out` on him.",
+          "detail": "The exit is the last action the player takes; it should be a clean exit from frame, the oldest cut there is. Holding on the empty doorway for a second also gives the line room to land as a farewell.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Show the catch before each death card",
+          "summary": "All eleven deaths cut straight to a red title and a paragraph over a dimmed room, so the player reads about being caught but never sees it.",
+          "where": "Every game_over except the win (tour death-*.png: bed-check, steam-bath, extended-stay, ...).",
+          "fix": "Put one 0.8-1.2 s visual beat before each card, using what exists:\n- bed check / count off / echo chamber: torch_spot snaps onto Gus, `visual_cue` `flash`, the keys sound;\n- steam bath: `visual_cue` `red_pulse` and a burst of the chase's steam particles from the right arch;\n- food fight: `visual_cue` `shake`;\n- lights out: `visual_cue` `flicker` then black.\nThen the card.",
+          "detail": "Sierra-style deaths are text cards, which is fine, but a cut from action to card with no impact frame reads as the game stopping, not as something happening. One beat of picture before the words is the punchline's set-up.",
+          "gain": 0.06,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Clear the opening frame",
+          "summary": "For the first 30 s the tutorial pill sits on the ceiling light, the frame's key light, and the second line's subtitle jumps from the top of the screen (10 s) to the bottom (15 s) mid-line.",
+          "where": "The opening (intro t006s, t010s, t015s, t030s).",
+          "fix": "- Hold the verb coach until the opening's two lines have finished, and place it in the top-left corner, not top centre over the lamp.\n- Keep the subtitle band at the bottom for the whole opening (`subtitle_avoid` off for the opening view, or anchor it while Gus walks), so \"Day one of sixty in the Hole...\" doesn't jump while it's being read.\n- Let \"Day one of sixty in the Hole\" start as he sits up (the sit-edge frame at 10 s), so the stakes arrive with the first movement.",
+          "detail": "The first frame should be the painting and the man. Right now the first thing the eye lands on is a mouse icon over the light source.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "A recorded score: the main theme and the dawn",
+          "summary": "All seven music cues are chiptune stand-ins, so the escape and the dawn have no musical lift and the near miss and goodbye have no score to fall silent from.",
+          "where": "audio/music_cell.mp3 (default, cell), audio/music_dawn.mp3 (marsh), and the win jingle.",
+          "fix": "- Owner: record two pieces with the prompt below, a main theme and a dawn cue.\n- Agent: install the theme as the cell and night music, and a stripped-down version (bass and harmonica only) for cell_night. Play the dawn cue once, not looped, from the moment Gus surfaces in the marsh, so it peaks on the bread king, and let it run under the win card instead of the 6.8 s jingle.",
+          "detail": "Music is half the arc in a film. This game has a clear emotional shape (confinement, friendship through a wall, a sacrifice, dawn), and the stand-ins play the same mood all the way through. Two real pieces carry most of it. The theme can come back in the goodbye as silence, which is why the goodbye card above drops the music.",
+          "gain": 0.09,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Two pieces for a 1990s-style pixel-art prison-break adventure set in a swampy American supermax. 1) Main theme, 75 bpm, 70-90 s, a seamless loop: solo harmonica melody over an upright bass and brushed snare, a slow, patient blues with dry wit and no self-pity, a little gospel in the chord turns for the old preacher next door; quiet enough to sit under speech. 2) Dawn cue, 45-60 s, not a loop: the same melody, starting on the harmonica alone over a low string pad as the man climbs out of the outfall pipe into the marsh at first light, building gently over 30 s to a warm full statement with the strings and a soft kick drum, then settling into a long held final chord that fades out. No vocals, no lyrics.",
+          "prompt_label": "Prompt (music)",
+          "attach": [
+            {
+              "label": "Where the dawn cue plays: the marsh",
+              "path": "backgrounds/ending_marsh.webp",
+              "role": "now"
+            },
+            {
+              "label": "Where the theme plays: the cell",
+              "path": "backgrounds/cell_day.webp",
+              "role": "now"
+            }
+          ],
+          "result": "Drop both files into the chat. The agent masters them (advkit.audio), installs the theme for the cell views and the dawn cue for the marsh and the win card, and checks loudness under the voices."
+        },
+        {
+          "title": "Clean the dither bands out of the last shot",
+          "summary": "The marsh, the last image and the win card's picture, has hard horizontal bands of dither across the top of the sky and the bottom of the water, which read as a scan error in a game that is otherwise on a clean pixel grid.",
+          "where": "marsh / win card (play shot 162, tour win-marsh.png, win-end-card.png): backgrounds/ending_marsh.webp and the card copies.",
+          "fix": "- Owner: repaint the marsh on the rooms' pixel grid with the prompt below.\n- Agent: run check-pixel-art.py on the result, rebuild ending_marsh_card.webp and ending_marsh_card_king.webp from it (build_marsh.py), and re-place gus_king on the new water line.",
+          "detail": "This is already an open owner item, here for the director's reason: it's the frame the whole game ends on, held under four voiced lines and the card. The composition is right. Only the surface needs to be on the grid.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Repaint the attached dawn marsh picture keeping the composition exactly: the rusty outfall pipe in the left foreground with its trickle of water, the reeds and cattails, the still water with the prison's reflection, the prison wall with razor wire and the watchtower with its pale searchlight on the right, and the small black quadcopter drone in the sky above. Change ONLY the rendering: real 1990 VGA pixel art on a 480x270 grid shown at exactly 4x, every pixel a hard 4x4 block, a limited dawn palette of slate blue, peach and reed brown, smooth flat colour areas in the sky and water with dithering only in small transitions, and no horizontal dithered stripes or bands across the sky or the water. Remove the man in the water: the water where he stood is empty. No people, no living creatures; no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, edit)",
+          "attach": [
+            {
+              "label": "The marsh now (edit this)",
+              "path": "backgrounds/ending_marsh.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The yard (the pixel grid and edge style to match)",
+              "path": "backgrounds/yard.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the picture into the chat. The agent checks the grid with check-pixel-art.py, installs it, and rebuilds the two end-card pictures and Gus's placement."
+        }
+      ],
+      "round": 19,
+      "date": "2026-12-15"
+    }
+  ],
+  "next": [
+    "Move the first chow before the bribe: approve the step-down the same day (Game Designer, +0.3)",
+    "Play the Kroll torch beat during the cut, don't narrate it (Game Designer, +0.2)",
+    "Stage Preacher's goodbye at the pipe, with silence (Film Director, +0.2)"
+  ],
+  "owner_asks": [
+    "An establishing shot of Blackmarsh before the cell (Film Director). Attach, in order: 1) The ending marsh (edit this) [backgrounds/ending_marsh.webp]; 2) The night cell (the night palette to match) [backgrounds/cell_night.webp].\nPrompt (Gemini, edit of the ending painting): Repaint the attached marsh picture as the same place at night, keeping EVERYTHING in the same place: the rusty outfall pipe in the left foreground with its trickle of water, the reeds and cattails, the flat grey water, and the prison wall with its razor wire and the single watchtower on the right. Change ONLY: 1) it is 2 a.m., a deep blue-black night with a few cold stars and no moon; 2) the watchtower's searchlight is on, a pale cone sweeping across the water toward the pipe; 3) a few small yellow windows are lit along the wall; 4) a thin mist lies on the water. Remove the man in the water and the drone completely: the water where the man stood is empty. Real 1990 VGA pixel art on a 480x270 grid shown at 4x, hard pixel edges, a limited palette, dithering only inside surfaces, no smooth gradients and no dithered bands across the sky or water; no people, no living creatures; no text, no numbers or labels.\nThen: Drop the picture into the chat. The agent checks it with check-pixel-art.py, installs it as backgrounds/establishing_night.webp and adds the intro scene with the drift, title and cut.",
+    "A recorded score: the main theme and the dawn (Film Director). Prompt (music): Two pieces for a 1990s-style pixel-art prison-break adventure set in a swampy American supermax. 1) Main theme, 75 bpm, 70-90 s, a seamless loop: solo harmonica melody over an upright bass and brushed snare, a slow, patient blues with dry wit and no self-pity, a little gospel in the chord turns for the old preacher next door; quiet enough to sit under speech. 2) Dawn cue, 45-60 s, not a loop: the same melody, starting on the harmonica alone over a low string pad as the man climbs out of the outfall pipe into the marsh at first light, building gently over 30 s to a warm full statement with the strings and a soft kick drum, then settling into a long held final chord that fades out. No vocals, no lyrics.\nThen: Drop both files into the chat. The agent masters them (advkit.audio), installs the theme for the cell views and the dawn cue for the marsh and the win card, and checks loudness under the voices.",
+    "Clean the dither bands out of the last shot (Film Director). Attach, in order: 1) The marsh now (edit this) [backgrounds/ending_marsh.webp]; 2) The yard (the pixel grid and edge style to match) [backgrounds/yard.webp].\nPrompt (Gemini, edit): Repaint the attached dawn marsh picture keeping the composition exactly: the rusty outfall pipe in the left foreground with its trickle of water, the reeds and cattails, the still water with the prison's reflection, the prison wall with razor wire and the watchtower with its pale searchlight on the right, and the small black quadcopter drone in the sky above. Change ONLY the rendering: real 1990 VGA pixel art on a 480x270 grid shown at exactly 4x, every pixel a hard 4x4 block, a limited dawn palette of slate blue, peach and reed brown, smooth flat colour areas in the sky and water with dithering only in small transitions, and no horizontal dithered stripes or bands across the sky or the water. Remove the man in the water: the water where he stood is empty. No people, no living creatures; no text, no numbers or labels.\nThen: Drop the picture into the chat. The agent checks the grid with check-pixel-art.py, installs it, and rebuilds the two end-card pictures and Gus's placement."
+  ]
+}

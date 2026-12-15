@@ -1,13 +1,13 @@
 {
   "scenario": "tilly-and-the-attic-door",
   "title": "Tilly and the Attic Door",
-  "date": "2026-12-12",
-  "commit": "bc5c2df",
-  "round": 19,
+  "date": "2026-12-15",
+  "commit": "8ded172",
+  "round": 20,
   "status": "red",
   "bar": "green = all seven personas ready and every score 9 or more",
   "reviewers": "seven independent sub-agents, one per persona, each on fresh play, tour, script and audio material",
-  "why": "Red: round 19 re-review average 8.76 (round 18: 8.69; the Veteran's 9.0 carried from round 17, not re-reviewed). Critic 8.8, Veteran 9.0, Casual 8.9, Builder 8.9, Art and Sound 8.5, AI Agent 8.7, AI Skeptic 8.5; ready: Veteran. Fixed between: the \"so proud\" beat cut, the door's quick cut under the DING, Biscuit eyes-shut while petted, the glint's light out at the CLINK, catch-alls that name nothing (ready to voice), pose deeds on the pose's frames, the echo after her line, the win note declared like every clip. Holding it under 9: the clue drawing's arched door (every persona), the lantern in the chest close-up, stand-in rain and foley, the silent item tip and catch-alls, voiced lines to re-record (Grandpa's \"puzzle-solver\", the button quips), the door's knob side and the win painting's missing chair.",
+  "why": "The Game Designer (8.4) and the Film Director (7.9) joined the panel: A textbook-clean setup chain for a five-to-seven-year-old (long-string, metal-magnet, star-key-star-lock, balloons-buttons), with a joke on almost every click; but the difficulty ramp runs backwards, so the climax is the easiest step in the game (the lock shows the answer beside its own buttons), Grandpa is a voice until the end card, and the six secret giggles are invisible until the credits. I'd sign it off as a good small design, not yet a 9. A handsome, warm single set with a good central composition and a well-performed lead, but it plays as one locked-off wide shot: the opening is a presentation to camera, Grandpa is a subtitle until the last card, the climax door opens behind the girl's back, and the kitchen payoff is shown in a picture frame instead of on screen. I would not sign it at 9 yet.",
   "personas": [
     {
       "persona": "critic",
@@ -104,7 +104,9 @@
           "where": "chest_closeup, balloon_drawing hand with drawing_seen (scripts/build_scenario.py line 552)",
           "fix": "Remove the second BEAT(TAKE_ALONG) and fire SF('drawing_taken') after the head line's voice. Rebuild, then run route-check and the tour stop for the password banner."
         }
-      ]
+      ],
+      "round": 19,
+      "date": "2026-12-12"
     },
     {
       "persona": "veteran",
@@ -201,7 +203,9 @@
           "attach": [],
           "result": ""
         }
-      ]
+      ],
+      "round": 19,
+      "date": "2026-12-12"
     },
     {
       "persona": "casual",
@@ -303,7 +307,9 @@
           ],
           "result": "Drop the takes in the chat. The agent cuts them at the word timings and installs them with tools/advkit/voice.py."
         }
-      ]
+      ],
+      "round": 19,
+      "date": "2026-12-12"
     },
     {
       "persona": "builder",
@@ -412,7 +418,9 @@
           "attach": [],
           "result": ""
         }
-      ]
+      ],
+      "round": 19,
+      "date": "2026-12-12"
     },
     {
       "persona": "art_sound",
@@ -509,7 +517,9 @@
           "fix": "When the owner's half-open frame arrives, build a door_swing sheet (closed, half, open; loop false), the way chest_lift was built, and show it on the solve before door_open.",
           "result": "Tour a frame 0.2 s after the solve: the half-open leaf should show."
         }
-      ]
+      ],
+      "round": 19,
+      "date": "2026-12-12"
     },
     {
       "persona": "agent",
@@ -568,7 +578,9 @@
           "where": "scripts/build_scenario.py lines 213-217 (pose_deed) and 351-353 (chest lid)",
           "fix": "Time the swap from the sheet (a pose step or then), and use advkit.scenario.pose_step once it lands."
         }
-      ]
+      ],
+      "round": 19,
+      "date": "2026-12-12"
     },
     {
       "persona": "skeptic",
@@ -696,15 +708,410 @@
           "where": "scripts/build_scenario.py (Grandpa's lines, the raisin, the lantern, the epilogue)",
           "fix": "Keep these word for word. Rewrites should borrow their move (a specific family detail) rather than another quip."
         }
-      ]
+      ],
+      "round": 19,
+      "date": "2026-12-12"
+    },
+    {
+      "persona": "designer",
+      "score": 8.4,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "A textbook-clean setup chain for a five-to-seven-year-old (long-string, metal-magnet, star-key-star-lock, balloons-buttons), with a joke on almost every click; but the difficulty ramp runs backwards, so the climax is the easiest step in the game (the lock shows the answer beside its own buttons), Grandpa is a voice until the end card, and the six secret giggles are invisible until the credits. I'd sign it off as a good small design, not yet a 9.",
+      "keep": [
+        "The opening states the goal and the prize in three voiced lines over a frame that already shows every piece of the chain: the glint in the crack, the magnet on the shelf, the yo-yo on Pepper, the star lock on the chest, the button panel by the door (intro/t010s.png). Nothing the player needs is hidden off-screen.",
+        "Every link is told before it is needed, in the child's own logic: the crack look says \"It's metal. Too deep for my fingers\", Pepper's look says the yo-yo \"has a super long string\", the chest look names \"a little star\" on its lock before the key with a star turns up. Keep this order of lines exactly.",
+        "Wrong tries teach instead of refusing: magnet on the crack says \"If only it was on a long string...\", yo-yo on the crack says \"I need something that grabs metal\", the key on the door points to the chest. Both half-answers lead straight to the combination.",
+        "Grandpa reacts to progress from downstairs: \"Did I hear something go clink up there? Getting warmer!\" at the CLINK, and his talk-to-door line moves with the chain (treasure chest, then \"Look up, Tilly, not down!\", then \"Read my balloons like a book\").",
+        "The ending pays off the opening's exact promise (the first cocoa), with a callback to what this player did (the raisin line on the card only for a child who ate it) and a replay hook: \"Six are still hiding in the attic.\"",
+        "The lock never locks and its misses climb a ladder (a word, the first balloon, back up the chain): no wall for a five-year-old."
+      ],
+      "improvements": [
+        {
+          "title": "Make the lock the last real step, not a copy of a picture shown beside it",
+          "summary": "The climax is the easiest beat in the game: the lock shows Grandpa's drawing next to its buttons from the first try, so the child copies four dots that are already on screen.",
+          "where": "Attic, the colour lock (open_widget color_lock; scenario.json widget reference, built in scripts/build_scenario.py). Screenshot: play/shots/061a-keypad.png.",
+          "fix": "- Show the reference only after the first miss (or once the player has clicked the drawing in Items), not merely when the drawing is held: change the widget's reference `when` from `has_item grandpas_drawing` to `any_of [lock_missed=true, drawing_turned=true]`.\n- The first try is then from memory of the chest close-up (seen a minute before, and big again one click away in Items). A miss gets her already-voiced \"Hmm... Grandpa's balloons, left to right. The first one is...\" and the drawing slides in beside the keys, so no child is stuck.\n- Keep the ladder as it is; re-run the hint trail and route check (route.json's first press is already a miss, so the route still wins).",
+          "detail": "The ramp today: the hardest idea (tie magnet to yo-yo) is step 1; the key-to-chest step is a gimme the lines spell out; the final lock is a pure copy with the answer pinned beside the buttons. A good kids' design ends on the moment the child feels cleverest. Remembering four colours from a picture they found themselves, with a free second try that shows the picture, is the right size of climax for 5-7 and costs no new lines (every line involved is already voiced).",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Let the secret giggles be found during play, not only on the end card",
+          "summary": "Six bonus giggles exist, but nothing in play says a giggle was found: a quiet giggle sound at -22 LUFS, no star, no count, so the replay hook arrives only after the game is over.",
+          "where": "Attic: rocking_horse.hand (ride), armchair.hand, floor_crack.hand (raisin), biscuit_cat.hand (pet), toy_shelf.talk (soldiers), biscuit_cat.use_item[grandpas_drawing]; setting.max_bonus / bonus_format.",
+          "fix": "- On each bonus `add_score`, pop a small gold star with a sparkle over Tilly's head for about a second and play the giggle at effect level (-18 LUFS) on top of `audio/score.mp3`'s chime, so the child learns the pattern on the first one (the Pepper ride, which nearly every child finds).\n- Show \"Giggles 1 of 6\" in the ☰ menu or the journal so a grown-up can see there is more to find.\n- No new lines needed; if the engine has no bonus cue, add `setting.bonus_cue` (sprite + sound) to the schema rather than a scenario trick.",
+          "detail": "The giggles are the game's optional content and its only form of exploration reward, and they're good gags. Today a child gets 20 of 20 stars whatever they do, and the giggle count is a surprise at the end. Shown in play, the giggles turn the look-around stretch (play log steps 008-033, about two minutes of the five) into a hunt with a visible reward every 20-30 seconds.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Bring Grandpa into the first minute, so the clue trail is his game from the start",
+          "summary": "Grandpa is the puzzle's author, but a child who doesn't think to talk to the door first hears him only at the kettle (60 s in) or at the CLINK, so the key-in-a-floor-crack can read as luck rather than one of his clues.",
+          "where": "Attic, the opening sequence (setting.prologue/opening beats 1-3) and round_door.talk beat 2 (\"Every good puzzle has a treasure chest, Tilly!\").",
+          "fix": "- After her third opening line (\"He hid clues all over the attic. Okay, Tilly. Think!\"), play Grandpa's already-recorded \"Every good puzzle has a treasure chest, Tilly!\" once, as a `sequence` beat with `after_voice`, about 2 s after her line, from downstairs (same distance treatment as at the door).\n- Set the flag that the door-talk uses, so talking to the door later moves on to his next rung instead of repeating it.\n- No new takes: the clip exists.",
+          "detail": "This links the star chest to Grandpa's design before the player has found anything, and it gives the opening a second voice (a call and an answer) instead of a monologue. Then the chain reads as his trail: chest promised in minute one, key found, chest opened, his drawing inside.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Put Grandpa on screen at the climax: his face in the open door",
+          "summary": "The DING is followed by Grandpa's voice (\"That's my puzzle-solver! The cocoa's on the stove!\") over an empty doorway; we first see the man who set the whole puzzle on the end card.",
+          "where": "Attic after the lock solves (color_lock.on_solve beat 2); sprites/door_open.png.",
+          "fix": "- The owner makes one picture: Grandpa's head and shoulders peeking up the twisty stairs through the open round door, smiling, a mug in one hand.\n- The agent keys it, places it inside the door's rim (behind `door_rim_front.png`), fades it in on the on_solve beat 2 line and out as Tilly walks to the door, so she walks into his welcome.",
+          "prompt": "VGA-era pixel-art game sprite in the style of the attached girl character (same outline weight, same soft painterly shading, same palette warmth), to sit inside the attached attic painting. Grandpa, a kind old man with a white beard, round glasses and a green cardigan over a checked shirt, exactly as in the attached cocoa picture, seen from the chest up as he peeks up a spiral staircase through a small round doorway, smiling warmly, one hand raised in a little wave, a steaming mug of cocoa in the other hand. Lit from below and behind by warm lamplight from the stairs. Front view, facing the viewer. Head height about the same as the girl's head in the reference. Pure #0000FF background filling the whole frame, no blue anywhere in the figure, no cast shadow, no stairs or door drawn, just the figure. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The open door, where he will appear",
+              "path": "sprites/door_open.png",
+              "role": "attach"
+            },
+            {
+              "label": "Grandpa as he looks on the end card",
+              "path": "closeups/win_cocoa.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Tilly, for size and drawing style",
+              "path": "sprites/tilly_idle.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the picture into this chat; the agent keys it, scales his head to Tilly's, places it behind the door rim and times it to his on_solve line.",
+          "detail": "Runbook step: attach the four pictures in order, paste the prompt, generate once; if the figure has stairs or a door painted in, re-prompt with 'just the figure, nothing behind him'. The climax currently ends on a UI DING; a face in the doorway turns it into a reunion and makes the walk-out a walk toward someone.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "Make the drawing's door the round door the words promise",
+          "summary": "Tilly says \"Grandpa drew our round door\", but the crayon door in the drawing is an arch, so the one clue in the game doesn't quite picture the thing it unlocks.",
+          "where": "Inside the Toy Chest (backgrounds/chest_closeup.webp) and the item/keypad picture items/grandpas_drawing.png. Screenshot: play/shots/048.png.",
+          "fix": "- The owner repaints only the little crayon door in the drawing as a round door with a brass-coloured ring, using the existing magenta mask.\n- The agent merges the edit with advkit.edits and rebuilds items/grandpas_drawing.png and closeups/grandpas_drawing.webp from it (build_drawing_item.py), so the lock's reference matches.",
+          "prompt": "Edit the attached painting. Repaint ONLY the area covered in magenta in the second picture: inside Grandpa's crayon drawing on the paper, draw a small ROUND door (a perfect circle, like a porthole) in brown crayon with wooden planks and a yellow-orange crayon ring around it and a little round knob on the right, standing on the same green crayon grass, in the same childlike wax-crayon style and line weight as the balloons. Keep EVERYTHING else identical: the paper, the four balloons and their strings, the pins, the chest, the teddy and the boat. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The chest close-up",
+              "path": "backgrounds/chest_closeup.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Magenta mask over the drawn door",
+              "path": "backgrounds/edit_masks/chest_closeup_round_door_masked.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the edited picture into this chat; the agent merges only the masked area into the painting and rebuilds the drawing item and the keypad reference.",
+          "detail": "Setup and payoff: the clue must picture its own lock unmistakably (a child matches the round door, the four balloons, the four buttons). It's the only visual clue in the game. Already on the runbook as drawing_round_door; this round confirms it still blocks.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true
+        },
+        {
+          "title": "Give the middle a turn: the chest opening as a reveal, not a page",
+          "summary": "The midpoint (the chest opens) cuts straight to a still close-up with the drawing already in view; the lid's \"pops open\" is told in words, and the drawing's discovery is a Look like any other.",
+          "where": "toy_chest.use_item[little_key] → chest_closeup; sprites/chest_lift.png, sprites/lid_lining.png.",
+          "fix": "- Play the lid lifting in the attic first (chest_lift exists) on \"Click! The lid pops open.\", hold half a second, then go to the close-up.\n- In the close-up, have the drawing's balloons catch light first: a 1 s `visual_cue` glow or particle twinkle over the drawing's box on arrival (view.particles region), the score chime as the view opens.\n- No new lines.",
+          "detail": "The engagement curve (timing.md): look-around 1:29-2:56, items 3:08-4:52, key 5:07, chest 5:37, lock 6:13, win 6:33. The beats come faster as it goes on, which is right, but the midpoint is the only moment the room changes, and it lands as a page turn. A staged lid and a glint on the clue makes it the half-way 'wow' the structure needs.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Check the 47-second hold after the shelf Look",
+          "summary": "In the playthrough the game stayed busy for 47 s after \"Toy soldiers, a spinning top, and a red horseshoe magnet\" (step 030 → 031, 3:44 → 4:31); if input waits that long for a child, it's the game's one dead stretch.",
+          "where": "Attic, toy_shelf.look with the magnet; the kettle event (60 s) and sparkle_nudge (40 s) sequences.",
+          "fix": "- Reproduce: walk the route to step 030 and log what the engine reports as busy (the harness says 'timed work').\n- If a timer-held event (kettle, sparkle nudge) holds the busy state while the hero is idle, make it non-blocking so a click goes through at once; if it was the harness, note it in the playthrough so the timing reads true.",
+          "detail": "A five-year-old's clicks must never be swallowed. Everything else in timing.md moves in 2-13 s steps.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Stars that mean something: count the giggles into the end line",
+          "summary": "Every winner gets \"20 of 20 stars!\", so the big gold score is a constant, while the line that varies (giggles) is small italic text under it.",
+          "where": "End card (setting.score_format, bonus_format, bonus_none). Screenshot: tour/20-win.png.",
+          "fix": "- Keep the 20 stars, but make the giggles the varied reward: show six little giggle stars under the score, lit for each one found, empty for the rest (\"Six are still hiding in the attic.\" stays).\n- An empty one is a visible invitation to Play again.",
+          "detail": "A score every player maxes is a certificate, not a reward. The giggles are the real measure of how much a child played with the room; give them the visual weight.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ],
+      "round": 20,
+      "date": "2026-12-15"
+    },
+    {
+      "persona": "director",
+      "score": 7.9,
+      "potential": 9.2,
+      "ready": false,
+      "verdict": "A handsome, warm single set with a good central composition and a well-performed lead, but it plays as one locked-off wide shot: the opening is a presentation to camera, Grandpa is a subtitle until the last card, the climax door opens behind the girl's back, and the kitchen payoff is shown in a picture frame instead of on screen. I would not sign it at 9 yet.",
+      "improvements": [
+        {
+          "title": "Stage the opening as a scene, not a presentation to camera",
+          "summary": "For the first 20 seconds Tilly stands dead centre, hands behind her back, and recites three lines to us while nothing in the room moves; the door, the goal, is named but never looked at.",
+          "where": "Attic, the opening (phase attic on_enter): intro/t006s.png to t055s.png",
+          "fix": "Keep the three voiced lines exactly as recorded; re-block them in the opening's sequence beats:\n- Beat 1 (\"I'm Tilly, and this is Grandpa's attic...\"): as now, facing us, but start a slow camera_zoom in toward the door and panel over the 3.5 s wake fade so the first frame has a direction.\n- Beat 2 (\"Grandpa turned the attic door into a puzzle!...\"): fire a traverse with from_here to the door's walk_to spot (400, 532) as the line starts, so she walks to the door and ends facing it (set_character facing up) as she says 'puzzle', the eye riding with her to the brass ring and the eight buttons.\n- Beat 3 (\"He hid clues all over the attic. Okay, Tilly. Think!\"): set_character facing down on 'clues', and give the key glint in the crack one brighter twinkle (a one-shot particles flash or the sparkle sound already in audio/sfx/sparkle.mp3) on 'Think!' so the eye drops to the crack: the first puzzle is set up by the shot, not only by the hint ladder.",
+          "detail": "Composition of the master shot is genuinely good: the round door sits on the vertical centre line under the lantern, framed by the rafters like a proscenium, the warm wall behind it is the brightest plane, and the chest, horse and chair are spread left to right as foreground interest. But the opening never uses that staging. A director opens on the goal; here the goal is only spoken. The fix is all blocking and camera, no new words or recordings. The opening's lines hold clicks (lock_input) on the first two, so the walk cannot be interrupted.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "Now: the opening at 6 s",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/intro/t006s.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the opening at 55 s",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/intro/t055s.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Show the kitchen on screen before the card",
+          "summary": "The payoff of the whole story (Grandpa, the cocoa, Biscuit on her own chair) is a small framed picture inside the win card that fades in over the attic, with the rocking horse ghosting through it.",
+          "where": "Attic, round_door hand/move win chain; closeups/win_cocoa.webp; play/shots/065.png, tour/20-win.png",
+          "fix": "Add a setting.cutscenes entry 'cocoa' with one scene: closeups/win_cocoa.webp full screen, a slow push in (about 6 s), the win music already used under the card, and her voiced reason line (audio/voice/win_cocoa.mp3: \"Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.\") played over it. In the walk-out chain, after Biscuit's trot, run play_cutscene 'cocoa' and put the game_over in its then. The card then keeps the picture small as a souvenir, with the epilogue line and stars. Fade out of the attic to black for about 0.6 s before the kitchen so the change of place reads as a cut, not a dissolve through furniture.",
+          "detail": "The only new location of the game is the reward, and the audience should arrive there, not read about it. Grandpa's first appearance is in this painting: it deserves the full 16:9 frame and a held beat. Nothing new to record or paint; the painting is already full resolution.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "The cocoa painting",
+              "path": "closeups/win_cocoa.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the card fading in over the attic",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/play/shots/065.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Re-block the DING so we see the door open",
+          "summary": "At the climax Tilly stands in front of the door facing us, her body covering the opening, and the door changes from shut to open in a quarter-second cut while she says it 'swings open'.",
+          "where": "Attic, color_lock on_solve; play/shots/062.png",
+          "fix": "Before the door changes, move her out of the doorway: on solve, traverse her two steps right to stand beside the button panel (about x 470, y 540 in scenario units), facing up toward the door. Then: door_chime, a 0.5 s hold of silence with the music ducked, the door's open state (with the half-open frame below as a middle step when it exists), door_creak, and only then her line \"Red, yellow, blue, green... DING! The little round door swings open. I did it!\" with set_character facing down on 'I did it!'. Grandpa's \"That's my puzzle-solver!\" then plays while she still faces the stairs, so it comes up through the opening she is looking into.",
+          "detail": "This is the shot the whole game builds to and it is currently the weakest-staged moment: the reveal of the twisty stairs happens behind the hero, and the lit opening is half hidden by her figure (062). A one-step move to the side clears the frame, gives the eye a line from her face to the door, and lets the audience see the payoff before she names it. Pairs with the owner's half-open door edit and the music sting below.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "Now: the DING, door hidden behind her",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/play/shots/062.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Let Grandpa set the challenge in his own voice at the start",
+          "summary": "Grandpa is the reason for everything, but at the start he exists only in Tilly's report of him; his voice first arrives a minute in (the kettle) and his face only on the win card.",
+          "where": "Attic, the opening, beat 2 (intro_2: \"Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.\")",
+          "fix": "Keep intro_1 and intro_3. Replace beat 2 with an off-screen exchange through the round door (she has walked to it, see the opening row):\n- Grandpa (from below, speaker \"Grandpa\"): \"Tilly! I've turned the little round door into one of my puzzles. Open it, and the first cocoa is yours!\"\n- Tilly: \"Deal, Grandpa!\"\nThe stair_creak effect under his line places him downstairs. The voice he uses later (\"Did I hear something go clink up there? Getting warmer!\") then pays off a set-up relationship instead of introducing one.",
+          "detail": "Setting the stakes by showing the relationship is stronger than narrating it, and it plants the voice-from-the-stairs device the game relies on (the kettle call, 'Getting warmer', the clue answers, 'That's my puzzle-solver'). Two new takes: Grandpa in Frank Sullivan's voice, with the same touch of distance added at install as his other lines, and Tilly in Aspyn's. One generation each, Eleven v4, installed through scripts/voice_takes.json and make.py audio; build_scenario.py attaches them by exact text. Until recorded, keep the current intro_2.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Two takes, Eleven v4, one generation each, never retried.\n\nTake 1, voice \"Frank Sullivan - Warm & Authentic\" (Grandpa): [warm, a little raspy, calling up a narrow staircase from the kitchen, playful, proud of his puzzle] Tilly! I've turned the little round door into one of my puzzles. Open it, and the first cocoa is yours!\n\nTake 2, voice \"Aspyn\" (Tilly, about seven): [delighted, calling back down through the door, a quick confident grin in the voice] Deal, Grandpa!",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the opening's beat 2, told to camera",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/intro/t022s.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop both takes into this chat (or let the agent generate them on your go); the agent adds them to scripts/voice_takes.json, masters them with make.py audio, rewrites beat 2 in build_scenario.py and re-proves the route."
+        },
+        {
+          "title": "Give the climax and the key a musical cue",
+          "summary": "One 56-second attic loop plays under every beat for six minutes; the CLINK of the key and the DING of the door get only small effects, so the two biggest moments land no harder than spinning the top.",
+          "where": "Attic: setting.music (audio/music_attic.mp3, volume 0.2) under floor_crack use magnet_on_string (the CLINK) and color_lock on_solve (the DING)",
+          "fix": "Commission one short sting for the DING (and reuse a trimmed 1.5 s head of it on the CLINK). At the DING, duck the attic loop to silence (music_when on a flag set at solve), play the sting under the door's open frame, and let the existing win music \"The Secret Round Door\" start on the kitchen cutscene. Until it arrives, a chiptune stand-in from tools/chiptune.py (a rising four-note arpeggio on the four balloon colours) is better than nothing.",
+          "detail": "The score is pleasant but flat: it never changes with the story. A director scores turns, not rooms. The four-note motif matching the four balloons would tie the puzzle, the door and the music together.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "A short orchestral sting for a children's point-and-click adventure, the moment a little round attic door clicks open after a colour puzzle. Warm and magical, not loud: celesta and glockenspiel play a bright rising four-note figure (like four balloons floating up), answered by a soft pizzicato string flourish and a gentle harp glissando, ending on a sustained major chord with a light chime that rings out. Key to sit with a cosy attic theme in a gentle folk-orchestral style (felt piano, light woodwinds). Tempo about 100 BPM. Length 4 to 5 seconds, not a loop, a clean natural decay to silence. No vocals, no percussion hits, no sound effects.",
+          "prompt_label": "Prompt (music)",
+          "attach": [
+            {
+              "label": "Now: the DING with the attic loop still playing",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/play/shots/062.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the file into this chat; the agent masters it to the effects target with advkit.audio, saves it as audio/sting_door.mp3, cuts a 1.5 s head for the CLINK, and wires the duck in build_scenario.py."
+        },
+        {
+          "title": "Paint the door half open for the swing",
+          "summary": "The door has only shut and wide-open paintings, so 'the little round door swings open' is a cut, not a swing.",
+          "where": "Attic, round_door open state (sprites/door_open.png); the runbook's half-open door step",
+          "fix": "Show a half-open frame for about 0.4 s between shut and open (a play_pose step or sprite.sequence on the door), timed to door_creak, inside the re-blocked DING above.",
+          "detail": "Already on the runbook (the knob on the left, then half open). From a director's chair it is the single most valuable picture left: it turns the climax from an edit into an action.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Repaint ONLY the magenta area of this attic painting. Keep everything outside the magenta exactly as it is: same gouache brushwork, same line weight, same warm lantern light and lavender shadows. In the magenta area, paint the small round wooden attic door swung HALF open toward the viewer, hinged on its right edge, at about 45 degrees: we see the door's plank face foreshortened and its brass knob on the left side of the door, and through the gap on the left a narrow sliver of a warm lamplit twisty wooden staircase going down. The brass rim around the doorway stays exactly where it is. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The attic with the door masked",
+              "path": "backgrounds/edit_masks/attic_door_swing_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: shut to open in one cut",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/tour/18-attic-door-open.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edit into this chat; the agent merges only the masked area with advkit.edits (backgrounds/edit_raw/attic_door_half.webp), cuts it into a door_half sprite, and times it to door_creak."
+        },
+        {
+          "title": "Turn her to the door when she calls Grandpa",
+          "summary": "When she calls 'Grandpa! Is there a clue?' she stays where she was (by the chest), facing us, and his answer arrives from nowhere.",
+          "where": "Attic, round_door talk (locked); play/shots/058.png",
+          "fix": "Give round_door a talk_range (about 120) so Talk walks her to the door first, and add set_character facing up before her line \"Grandpa! Is there a clue?\", then set_character facing down when his answer (\"Read my balloons like a book, Tilly. Left to right!\" and the other two) has finished. Play a quiet stair_creak under his line so it comes from the stairs.",
+          "detail": "Eyelines tell the audience where an off-screen voice lives. Right now the subtitle tag 'Grandpa' is the only thing placing him. Same fix makes the kettle call (event kettle) read better if she turns her head toward the door on it.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "Now: calling Grandpa from the chest",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/play/shots/058.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Match the chest close-up to the attic",
+          "summary": "The close-up hangs a big lantern right over the chest (the attic's lantern is in the middle of the room) and gives the chest a flat lid where the attic shows a domed one, so the cut doesn't read as the same chest.",
+          "where": "chest_closeup (backgrounds/chest_closeup.webp); play/shots/047.png, tour/15-chest-closeup.png",
+          "fix": "Repaint the lantern out of the close-up (mask already made) and let the light fall from above as a warm glow only. The domed lid is a bigger repaint; if the owner prefers one picture, do the lantern first.",
+          "detail": "Continuity across a cut is what makes an insert feel like a camera move instead of a new place. The lantern is the obvious tell because it is the brightest object in frame and sits on the lid's top edge.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Repaint ONLY the magenta area of this close-up of an open toy chest. Keep everything outside the magenta exactly as it is: the blue star-painted lid, Grandpa's crayon balloon drawing, the teddy bear, the sailboat, the same gouache brushwork and warm light. In the magenta area there is NO lantern: paint the dim warm brown attic wall and the top edge of the open blue lid with its yellow stars, lit softly from above by an unseen warm lamp, a gentle honey-gold glow fading into shadow. No lantern, no lamp, no hanging object, no people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The close-up with the lantern masked",
+              "path": "backgrounds/edit_masks/chest_closeup_lantern_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The chest close-up",
+              "path": "backgrounds/chest_closeup.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the close-up",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/tour/15-chest-closeup.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edit into this chat; the agent merges only the masked area into backgrounds/chest_closeup.webp with advkit.edits and re-cuts the lid lining."
+        },
+        {
+          "title": "Show the magnet in her hand on the shelf",
+          "summary": "She appears standing on the chest (no climb) and grins with empty hands while saying 'I take the magnet. It tries to grab my hair clip!'",
+          "where": "Attic, toy_shelf hand (sprites/tilly_reach_shelf.png); tour/26-pose-reach-shelf-magnet.png",
+          "fix": "Re-prompt the reach pose so the red magnet is clearly in her raised hand, pulling toward her hair clip, then the agent swaps the second step of tilly_reach_shelf.",
+          "detail": "A told action with an empty prop is the kind of thing an audience notices. The hair-clip gag is the line's joke and the picture should play it.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "VGA-era hand-painted character sprite in the same style as the attached girl: Tilly, about seven, curly red-orange pigtails with yellow ribbons, red cardigan, yellow dress, red-and-white striped tights, brown shoes. Full body, standing on tiptoe, seen from the front, holding a bright red horseshoe magnet with silver tips up near her head in her right hand; one of her yellow hair ribbons' little metal clip is lifting toward the magnet, and she laughs in surprise. Same size, proportions and line weight as the attached reference where she stands at her true in-game size. One figure, centred, flat solid pure blue (#0000FF) background, no cast shadow, no floor, no other objects, no text, no numbers or labels. Absolutely no blue tones on the girl or the magnet.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "True-size reference: Tilly at the shelf",
+              "path": "sprites/raw/ref_shelf_reach.png",
+              "role": "attach"
+            },
+            {
+              "label": "Tilly's model sheet",
+              "path": "sprites/raw/tilly_idle_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the reach pose, empty hands",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/tour/26-pose-reach-shelf-magnet.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture into this chat; the agent keys it with advkit.keying and replaces the magnet step of tilly_reach_shelf in build_walkout_poses.py."
+        },
+        {
+          "title": "Clear the HUD off Biscuit's corner",
+          "summary": "Biscuit, the companion with half the gags, sleeps in the bottom-right corner directly under the 'Grandpa's Attic' room label and the ? button, orange on an orange pouf.",
+          "where": "Attic, every frame (room name and hint button over biscuit_loaf); e.g. intro/t055s.png",
+          "fix": "In a one-room game the room name has done its job after the opening: hide the room label once the opening's last line ends (or set the room_style to show it only on entry), and move the ? button's resting spot clear of the pouf or fade it to the same low opacity as the HUD at rest. Check biscuit_peek reads at 1280x720.",
+          "detail": "A small framing fix: the eye should be able to rest on the cat; the label is the brightest text in the lower third and competes with her.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "Now: Biscuit under the room label",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/tilly-and-the-attic-door/intro/t055s.png",
+              "role": "now"
+            }
+          ]
+        }
+      ],
+      "keep": [
+        "The master shot: the round door on the centre line under the lantern, framed by the rafters, with warm amber light against cool rain-blue from the round window; one strong, readable set.",
+        "The fishing pose with the tongue out, then the key coming up on the magnet as Biscuit opens one eye at the CLINK, and Grandpa's 'Getting warmer!' from below: the best-staged beat in the game.",
+        "Poses that sell actions (the lid tug, the ride on Pepper with the horse painted out, the climb into the chair with dangling feet, kneeling at the pouf): physical comedy shown, not told.",
+        "Aspyn's performance: a real seven-year-old rhythm, jokes that land on the beat ('I am a genius. A small, cocoa-wanting genius.').",
+        "The win painting's callbacks: rain on the kitchen window, the balloon drawings on the fridge, Biscuit on her own chair; Grandpa's warm, slightly distant voice up the stairs.",
+        "Rain, the kettle a minute in and the walk-out through the door with the rim drawn in front of her and Biscuit trotting after: a small world that feels inhabited."
+      ],
+      "round": 20,
+      "date": "2026-12-15"
     }
   ],
   "next": [
+    "Stage the opening as a scene, not a presentation to camera (Film Director, +0.25)",
+    "Make the lock the last real step, not a copy of a picture shown beside it (Game Designer, +0.2)",
+    "Show the kitchen on screen before the card (Film Director, +0.2)",
     "Owner: the round door in Grandpa's drawing (RUNBOOK step 1), then the close-up without its lantern",
     "Owner: real rain and foley, the item tip and catch-all takes",
     "Agent: a spoken nudge toward the crack, catch-all rewrites before recording, the idle loaf without its stare, the drawing pickup in one line"
   ],
   "owner_asks": [
+    "Let Grandpa set the challenge in his own voice at the start (Film Director). Prompt (ElevenLabs, Eleven v4): Two takes, Eleven v4, one generation each, never retried.\n\nTake 1, voice \"Frank Sullivan - Warm & Authentic\" (Grandpa): [warm, a little raspy, calling up a narrow staircase from the kitchen, playful, proud of his puzzle] Tilly! I've turned the little round door into one of my puzzles. Open it, and the first cocoa is yours!\n\nTake 2, voice \"Aspyn\" (Tilly, about seven): [delighted, calling back down through the door, a quick confident grin in the voice] Deal, Grandpa!\nThen: Drop both takes into this chat (or let the agent generate them on your go); the agent adds them to scripts/voice_takes.json, masters them with make.py audio, rewrites beat 2 in build_scenario.py and re-proves the route.",
+    "Put Grandpa on screen at the climax: his face in the open door (Game Designer). Attach, in order: 1) The open door, where he will appear [sprites/door_open.png]; 2) Grandpa as he looks on the end card [closeups/win_cocoa.webp]; 3) Tilly, for size and drawing style [sprites/tilly_idle.png]; 4) The attic painting [backgrounds/attic.webp].\nPrompt (Gemini): VGA-era pixel-art game sprite in the style of the attached girl character (same outline weight, same soft painterly shading, same palette warmth), to sit inside the attached attic painting. Grandpa, a kind old man with a white beard, round glasses and a green cardigan over a checked shirt, exactly as in the attached cocoa picture, seen from the chest up as he peeks up a spiral staircase through a small round doorway, smiling warmly, one hand raised in a little wave, a steaming mug of cocoa in the other hand. Lit from below and behind by warm lamplight from the stairs. Front view, facing the viewer. Head height about the same as the girl's head in the reference. Pure #0000FF background filling the whole frame, no blue anywhere in the figure, no cast shadow, no stairs or door drawn, just the figure. No text, no numbers or labels.\nThen: Drop the picture into this chat; the agent keys it, scales his head to Tilly's, places it behind the door rim and times it to his on_solve line.",
+    "Give the climax and the key a musical cue (Film Director). Prompt (music): A short orchestral sting for a children's point-and-click adventure, the moment a little round attic door clicks open after a colour puzzle. Warm and magical, not loud: celesta and glockenspiel play a bright rising four-note figure (like four balloons floating up), answered by a soft pizzicato string flourish and a gentle harp glissando, ending on a sustained major chord with a light chime that rings out. Key to sit with a cosy attic theme in a gentle folk-orchestral style (felt piano, light woodwinds). Tempo about 100 BPM. Length 4 to 5 seconds, not a loop, a clean natural decay to silence. No vocals, no percussion hits, no sound effects.\nThen: Drop the file into this chat; the agent masters it to the effects target with advkit.audio, saves it as audio/sting_door.mp3, cuts a 1.5 s head for the CLINK, and wires the duck in build_scenario.py.",
+    "Paint the door half open for the swing (Film Director). Attach, in order: 1) The attic with the door masked [backgrounds/edit_masks/attic_door_swing_masked.png]; 2) The attic painting [backgrounds/attic.webp].\nPrompt (Gemini, Nano Banana edit): Repaint ONLY the magenta area of this attic painting. Keep everything outside the magenta exactly as it is: same gouache brushwork, same line weight, same warm lantern light and lavender shadows. In the magenta area, paint the small round wooden attic door swung HALF open toward the viewer, hinged on its right edge, at about 45 degrees: we see the door's plank face foreshortened and its brass knob on the left side of the door, and through the gap on the left a narrow sliver of a warm lamplit twisty wooden staircase going down. The brass rim around the doorway stays exactly where it is. No people, no living creatures, no text, no numbers or labels.\nThen: Drop the edit into this chat; the agent merges only the masked area with advkit.edits (backgrounds/edit_raw/attic_door_half.webp), cuts it into a door_half sprite, and times it to door_creak.",
+    "Match the chest close-up to the attic (Film Director). Attach, in order: 1) The close-up with the lantern masked [backgrounds/edit_masks/chest_closeup_lantern_masked.png]; 2) The chest close-up [backgrounds/chest_closeup.webp].\nPrompt (Gemini, Nano Banana edit): Repaint ONLY the magenta area of this close-up of an open toy chest. Keep everything outside the magenta exactly as it is: the blue star-painted lid, Grandpa's crayon balloon drawing, the teddy bear, the sailboat, the same gouache brushwork and warm light. In the magenta area there is NO lantern: paint the dim warm brown attic wall and the top edge of the open blue lid with its yellow stars, lit softly from above by an unseen warm lamp, a gentle honey-gold glow fading into shadow. No lantern, no lamp, no hanging object, no people, no living creatures, no text, no numbers or labels.\nThen: Drop the edit into this chat; the agent merges only the masked area into backgrounds/chest_closeup.webp with advkit.edits and re-cuts the lid lining.",
+    "Show the magnet in her hand on the shelf (Film Director). Attach, in order: 1) True-size reference: Tilly at the shelf [sprites/raw/ref_shelf_reach.png]; 2) Tilly's model sheet [sprites/raw/tilly_idle_raw.webp].\nPrompt (Gemini): VGA-era hand-painted character sprite in the same style as the attached girl: Tilly, about seven, curly red-orange pigtails with yellow ribbons, red cardigan, yellow dress, red-and-white striped tights, brown shoes. Full body, standing on tiptoe, seen from the front, holding a bright red horseshoe magnet with silver tips up near her head in her right hand; one of her yellow hair ribbons' little metal clip is lifting toward the magnet, and she laughs in surprise. Same size, proportions and line weight as the attached reference where she stands at her true in-game size. One figure, centred, flat solid pure blue (#0000FF) background, no cast shadow, no floor, no other objects, no text, no numbers or labels. Absolutely no blue tones on the girl or the magnet.\nThen: Drop the picture into this chat; the agent keys it with advkit.keying and replaces the magnet step of tilly_reach_shelf in build_walkout_poses.py.",
+    "Make the drawing's door the round door the words promise (Game Designer). Attach, in order: 1) The chest close-up [backgrounds/chest_closeup.webp]; 2) Magenta mask over the drawn door [backgrounds/edit_masks/chest_closeup_round_door_masked.png].\nPrompt (Gemini, Nano Banana edit): Edit the attached painting. Repaint ONLY the area covered in magenta in the second picture: inside Grandpa's crayon drawing on the paper, draw a small ROUND door (a perfect circle, like a porthole) in brown crayon with wooden planks and a yellow-orange crayon ring around it and a little round knob on the right, standing on the same green crayon grass, in the same childlike wax-crayon style and line weight as the balloons. Keep EVERYTHING else identical: the paper, the four balloons and their strings, the pins, the chest, the teddy and the boat. No text, no numbers or labels.\nThen: Drop the edited picture into this chat; the agent merges only the masked area into the painting and rebuilds the drawing item and the keypad reference.",
     "The clue drawing contradicts the words: do RUNBOOK 1 first (critic). Attach, in order: 1) The close-up with the drawing's little door masked in magenta [backgrounds/edit_masks/chest_closeup_round_door_masked.png]; 2) The attic painting (the real round door, for its shape) [backgrounds/attic.webp]; 3) The close-up painting as it is (for style) [backgrounds/chest_closeup.webp].\nPrompt (Gemini, a Nano Banana edit): Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.\nThen: Drop the edited picture into the chat. The agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), runs scripts/build_drawing_item.py again and checks the lid and the keypad in the game.",
     "Grandpa says 'puzzle-solver' and 'cocoa' in every line he has (critic).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Grandpa: Frank Sullivan - Warm & Authentic (voice id bRlp5mUWs01wX4H4oW4X), a warm, slightly raspy grandfather calling up the attic stairs from the kitchen, proud and delighted. One generation, never retried; the cue in square brackets is direction, not spoken.\n\n[delighted, calling up the stairs, a laugh in it] Ha! I heard that DING all the way down here! Come on down, Tilly!\nThen: Drop the take into the chat. The agent installs it with tools/advkit/voice.py (trimmed, -16 LUFS, with the same distance effect as his other lines), changes the line in build_scenario.py and checks in the game that it plays right after the DING.",
     "Biscuit does the same eyes-open, eyes-shut joke twice, and her first line doesn't make sense (critic).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.\n\n1. [fond, looking at her cat] Biscuit, curled up like a loaf of bread on her cushion. She's guarding the warm spot.\n2. [giggly, a little embarrassed] Biscuit wrinkles her nose at me. Even cats know about old raisins.\nThen: Drop the two takes into the chat. The agent installs them with tools/advkit/voice.py, replaces the two lines in build_scenario.py, rebuilds, and checks in the game that the raisin beat still plays with Biscuit's peek.",

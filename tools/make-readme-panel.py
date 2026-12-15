@@ -3,7 +3,8 @@
 
 One small chart per game: the average score by round (the line), the spread from the lowest
 persona to the highest (the band), and the bar every persona has to reach (9, dashed). Under
-each chart, its rounds and findings; under all three, the seven panelists.
+each chart, its rounds and findings; under all three, the panelists. A round that reviews only some
+personas (a `"panel"` note, e.g. new personas joining) is drawn with every other persona's latest score carried in.
 
     python3 tools/make-readme-panel.py        # writes docs/images/readme-panel.svg
 
@@ -27,23 +28,28 @@ PANELISTS = [  # (id, name, what they judge)
     ("art_sound", "Art and sound", "one look and sound"),
     ("agent", "AI agent", "could an agent?"),
     ("skeptic", "AI skeptic", "hunts for AI tells"),
+    ("designer", "Game designer", "setup and payoff"),
+    ("director", "Film director", "staging and shots"),
 ]
 BAR = 9.0
 Y0, Y1 = 5.5, 10.0          # the score axis
 
-W, H = 1200, 560
+W, H = 1200, 592
 PW, PH = 318, 230           # one chart's plot area
 LEFT, TOP, GAP = 62, 92, 70
 
 
 def rounds(game):
-    out = []
-    for f in glob.glob(os.path.join(ROOT, "reviews", game, "round-*.json")):
-        d = json.load(open(f))
-        scores = [p["score"] for p in d["personas"]]
+    out, latest = [], {}
+    files = [json.load(open(f)) for f in glob.glob(os.path.join(ROOT, "reviews", game, "round-*.json"))]
+    for d in sorted(files, key=lambda d: d["round"]):
+        if not d.get("panel"):   # a full round: only its own personas count
+            latest = {}
+        latest.update({p["persona"]: p["score"] for p in d["personas"]})
+        scores = list(latest.values())
         findings = sum(len(p.get("improvements") or []) for p in d["personas"])
         out.append((d["round"], sum(scores) / len(scores), min(scores), max(scores), len(scores), findings))
-    return sorted(out)
+    return out
 
 
 def chart(x0, game, title):
@@ -88,13 +94,15 @@ def main():
                  f'<text class="k" x="{kx + 534}" y="{ky}">the bar: every persona at 9 or more</text>')
     # the panelists
     py = ky + 46
-    parts.append(f'<text class="t2" x="{LEFT}" y="{py}">The panel: seven personas play each build in full and score it out of 10; the fixes go in between rounds</text>')
-    cw = (W - 2 * LEFT + 10) / 7
+    parts.append(f'<text class="t2" x="{LEFT}" y="{py}">The panel: {len(PANELISTS)} personas play each build in full and score it out of 10; the fixes go in between rounds</text>')
+    per_row = 5             # two rows, so every name fits its chip
+    cw = (W - 2 * LEFT + 10) / per_row
     for i, (_, name, what) in enumerate(PANELISTS):
-        x = LEFT + i * cw
-        parts.append(f'<rect class="chip" x="{x:.1f}" y="{py + 14}" width="{cw - 10:.1f}" height="54" rx="8"/>'
-                     f'<text class="cn" x="{x + 12:.1f}" y="{py + 36}">{escape(name)}</text>'
-                     f'<text class="cw" x="{x + 12:.1f}" y="{py + 56}">{escape(what)}</text>')
+        x = LEFT + (i % per_row) * cw
+        y = py + (i // per_row) * 64
+        parts.append(f'<rect class="chip" x="{x:.1f}" y="{y + 14}" width="{cw - 10:.1f}" height="54" rx="8"/>'
+                     f'<text class="cn" x="{x + 12:.1f}" y="{y + 36}">{escape(name)}</text>'
+                     f'<text class="cw" x="{x + 12:.1f}" y="{y + 56}">{escape(what)}</text>')
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="The review panel's scores for each showcase, round by round">
 <style>
   .bg {{ fill: #ffffff; }}
