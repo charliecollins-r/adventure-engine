@@ -15,7 +15,7 @@ function scenario(): Scenario {
     character: { frame_width: 100, frame_height: 200, sprite_sets: { idle: { file: 'i.png', columns: 1, rows: 1 } } },
     flags: {}, items: [{ id: 'key', name: 'Key', description: '' }, { id: 'rope', name: 'Rope', description: '' }, { id: 'hook', name: 'Hook', description: '' }],
     views: [
-      { id: 'room', background_key: 'room', objects: ['door', 'safe', 'npc', 'box', 'gift', 'vent'], character: { x: 100, y: 600 }, walk_area: { floor: [[0, 500], [960, 500], [960, 720], [0, 720]] } },
+      { id: 'room', background_key: 'room', objects: ['door', 'safe', 'npc', 'box', 'gift', 'vent', 'photo'], character: { x: 100, y: 600 }, walk_area: { floor: [[0, 500], [960, 500], [960, 720], [0, 720]] } },
       { id: 'hall', background_key: 'hall', objects: ['lamp'] },
     ],
     puzzle_widgets: [{ id: 'lock', widget_type: 'keypad', config: { keys: ['1', '2'], solution: '12' }, on_solve: [] }],
@@ -27,6 +27,7 @@ function scenario(): Scenario {
       obj('gift', [{ verb: 'hand', when: [], then: [{ type: 'add_item', item: 'key' }, { type: 'add_item', item: 'rope' }] }]),
       obj('vent', [{ verb: 'move', when: [], then: [{ type: 'set_flag', flag: 'in_vent', value: 'true' }] }]),
       obj('lamp', [{ verb: 'look', when: [], then: [{ type: 'game_over', result: 'lose', reason: 'Zap.' }] }]),
+      obj('photo', [{ verb: 'look', when: [], then: [{ type: 'show_closeup', image: 'photo.png' }] }]),
     ],
   } as unknown as Scenario;
 }
@@ -46,6 +47,18 @@ describe('validateCmd against a real engine', () => {
     expect(validateCmd(e, { k: 'walk', x: 400, y: 600 }, dark)).toBe(false);
     expect(validateCmd(e, { k: 'skip' }, dark)).toBe(true);
     expect(validateCmd(e, { k: 'click', obj: 'door', verb: 'move' }, { dark: false })).toBe(true);
+  });
+
+  it('refuses clicks and walks in the room while a close-up covers it: a click there closes the close-up', () => {
+    // the co-op route clicked the yard's pines through the cell window's close-up, and the signal never went
+    const e = new ScenarioEngine(scenario());
+    e.interact('photo', 'look');
+    expect(e.getCloseupImage()).toBeTruthy();
+    expect(ok(e, { k: 'click', obj: 'door', verb: 'move' })).toBe(false);
+    expect(ok(e, { k: 'walk', x: 400, y: 600 })).toBe(false);
+    expect(ok(e, { k: 'closeup' })).toBe(true);
+    e.dismissCloseup();
+    expect(ok(e, { k: 'click', obj: 'door', verb: 'move' })).toBe(true);
   });
 
   it('refuses a hidden object, one in another room, and one that does not exist', () => {

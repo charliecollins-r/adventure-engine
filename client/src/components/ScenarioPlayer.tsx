@@ -2892,6 +2892,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       combine: (a: string, b: string) => send({ k: 'combine', a, b }),
       examine: (item: string) => send({ k: 'examine', item }),
       back: () => send({ k: 'back' }),
+      closeup: () => send({ k: 'closeup' }),
       choose: (i: number) => send(choose(i)),
       skip: () => send({ k: 'skip' }),
       walk: (x: number, y: number) => send({ k: 'walk', x, y }),

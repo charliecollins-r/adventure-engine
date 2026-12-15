@@ -20,7 +20,8 @@ export function dialogueKey(engine: ScenarioEngine): string | null {
 /** `dark`: the host's picture is faded to black (visual_cue fade_to_black), which takes no clicks on any screen. */
 export function validateCmd(engine: ScenarioEngine, cmd: Cmd, opts: { dark?: boolean } = {}): boolean {
   if (engine.isGameOver() && cmd.k !== 'skip') return false;
-  if (opts.dark && (cmd.k === 'click' || cmd.k === 'walk')) return false;
+  // nothing in the room can be clicked through the dark, or through a close-up (a click on one closes it)
+  if ((opts.dark || engine.getCloseupImage()) && (cmd.k === 'click' || cmd.k === 'walk')) return false;
   const held = () => new Set(engine.getInventoryIds());
   switch (cmd.k) {
     case 'click': {
