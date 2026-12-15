@@ -46,8 +46,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "639",
-        "label": "of 793 different lines voiced (1,431 of 1,632 counting repeats)"
+        "n": "644",
+        "label": "of 799 different lines voiced (1,471 of 1,680 counting repeats)"
       },
       {
         "n": "11",
@@ -41479,7 +41479,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I."
+                                                  "text": "Abel Tate won something. So did I.",
+                                                  "voice": "audio/voice/r_win_abel.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41500,7 +41501,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                  "voice": "audio/voice/r_win_danny.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41510,7 +41512,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                  "voice": "audio/voice/r_win_tank.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41520,7 +41523,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                  "voice": "audio/voice/r_win_sax.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41530,9 +41534,11 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                  "voice": "audio/voice/r_win_shoes.mp3"
                                                 }
                                               ],
+                                              "voice_parts": true,
                                               "image": "backgrounds/ending_marsh_card_king.webp"
                                             }
                                           ]
@@ -41603,7 +41609,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I."
+                                                  "text": "Abel Tate won something. So did I.",
+                                                  "voice": "audio/voice/r_win_abel.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41624,7 +41631,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                  "voice": "audio/voice/r_win_danny.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41634,7 +41642,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                  "voice": "audio/voice/r_win_tank.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41644,7 +41653,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                  "voice": "audio/voice/r_win_sax.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41654,9 +41664,11 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                  "voice": "audio/voice/r_win_shoes.mp3"
                                                 }
                                               ],
+                                              "voice_parts": true,
                                               "image": "backgrounds/ending_marsh_card_king.webp"
                                             }
                                           ]
@@ -41719,7 +41731,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I."
+                                                  "text": "Abel Tate won something. So did I.",
+                                                  "voice": "audio/voice/r_win_abel.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41740,7 +41753,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                  "voice": "audio/voice/r_win_danny.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41750,7 +41764,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                  "voice": "audio/voice/r_win_tank.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41760,7 +41775,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                  "voice": "audio/voice/r_win_sax.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41770,9 +41786,11 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                  "voice": "audio/voice/r_win_shoes.mp3"
                                                 }
                                               ],
+                                              "voice_parts": true,
                                               "image": "backgrounds/ending_marsh_card.webp"
                                             }
                                           ]
@@ -41823,7 +41841,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I."
+                                                  "text": "Abel Tate won something. So did I.",
+                                                  "voice": "audio/voice/r_win_abel.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41844,7 +41863,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                  "voice": "audio/voice/r_win_danny.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41854,7 +41874,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                  "voice": "audio/voice/r_win_tank.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41864,7 +41885,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                  "voice": "audio/voice/r_win_sax.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -41874,9 +41896,11 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                  "voice": "audio/voice/r_win_shoes.mp3"
                                                 }
                                               ],
+                                              "voice_parts": true,
                                               "image": "backgrounds/ending_marsh_card.webp"
                                             }
                                           ]
@@ -42047,7 +42071,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I."
+                                                  "text": "Abel Tate won something. So did I.",
+                                                  "voice": "audio/voice/r_win_abel.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42068,7 +42093,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                  "voice": "audio/voice/r_win_danny.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42078,7 +42104,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                  "voice": "audio/voice/r_win_tank.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42088,7 +42115,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                  "voice": "audio/voice/r_win_sax.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42098,9 +42126,11 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                  "voice": "audio/voice/r_win_shoes.mp3"
                                                 }
                                               ],
+                                              "voice_parts": true,
                                               "image": "backgrounds/ending_marsh_card_king.webp"
                                             }
                                           ]
@@ -42171,7 +42201,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I."
+                                                  "text": "Abel Tate won something. So did I.",
+                                                  "voice": "audio/voice/r_win_abel.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42192,7 +42223,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                  "voice": "audio/voice/r_win_danny.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42202,7 +42234,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                  "voice": "audio/voice/r_win_tank.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42212,7 +42245,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                  "voice": "audio/voice/r_win_sax.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42222,9 +42256,11 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                  "voice": "audio/voice/r_win_shoes.mp3"
                                                 }
                                               ],
+                                              "voice_parts": true,
                                               "image": "backgrounds/ending_marsh_card_king.webp"
                                             }
                                           ]
@@ -42287,7 +42323,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I."
+                                                  "text": "Abel Tate won something. So did I.",
+                                                  "voice": "audio/voice/r_win_abel.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42308,7 +42345,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                  "voice": "audio/voice/r_win_danny.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42318,7 +42356,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                  "voice": "audio/voice/r_win_tank.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42328,7 +42367,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                  "voice": "audio/voice/r_win_sax.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42338,9 +42378,11 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                  "voice": "audio/voice/r_win_shoes.mp3"
                                                 }
                                               ],
+                                              "voice_parts": true,
                                               "image": "backgrounds/ending_marsh_card.webp"
                                             }
                                           ]
@@ -42391,7 +42433,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I."
+                                                  "text": "Abel Tate won something. So did I.",
+                                                  "voice": "audio/voice/r_win_abel.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42412,7 +42455,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."
+                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                  "voice": "audio/voice/r_win_danny.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42422,7 +42466,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to."
+                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                  "voice": "audio/voice/r_win_tank.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42432,7 +42477,8 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                  "voice": "audio/voice/r_win_sax.mp3"
                                                 },
                                                 {
                                                   "when": [
@@ -42442,9 +42488,11 @@
                                                       "value": "true"
                                                     }
                                                   ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                  "voice": "audio/voice/r_win_shoes.mp3"
                                                 }
                                               ],
+                                              "voice_parts": true,
                                               "image": "backgrounds/ending_marsh_card.webp"
                                             }
                                           ]

@@ -16,20 +16,23 @@ WIN_LINE = ("I walked out of the Hole at Blackmarsh Supermax through a 1911 stea
             " for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.")
 # VOICES (exact line text -> clip) is loaded at the top: spoken choices need it
 WIN_HEAD, WIN_TAIL = WIN_LINE.split(" Preacher won")   # the spoken line names him Preacher; the card, as the player knew him
+WIN_ABEL = WIN_HEAD + " Abel Tate won" + WIN_TAIL   # the same line for a player who learned his name (its own take, r_win_abel)
 def win_card(king=False):
     """The ending's card is about people, not points (the panel's round 8): Preacher is Abel Tate to a player who
     thanked him by name, Danny's letter if it went, and Shoes's radio either way (the score badge keeps the points).
-    One game_over: the card's later parts are its epilogue, each where its condition holds. The voice is on the part
-    whose words it says (WIN_LINE reads the reason with "Preacher won …"; the engine plays the first shown part's
-    voice), so the Abel ending stays silent until the owner records its own take, never says the wrong name."""
-    return {**WIN("Free", WIN_HEAD, epilogue=[
-        {"when": [F("called_abel")], "text": "Abel Tate won" + WIN_TAIL},
-        {"when": [NF("called_abel")], "text": "Preacher won" + WIN_TAIL, **({"voice": VOICES[WIN_LINE]} if WIN_LINE in VOICES else {})},
-        {"when": [F("letter_sent")], "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE."},
-        {"when": [F("thanks_passed")], "text": "In the chow hall, Tank never heard from Abel. He didn't need to."},
-        {"when": [F("radio_returned")], "text": "On D-tier, a tinny saxophone played Shoes through the night shift."},
-        {"when": [NF("radio_returned")], "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."},
-    ], **({"image": "backgrounds/ending_marsh_card_king.webp"} if king and have("backgrounds/ending_marsh_card_king.webp") else
+    One game_over: the card's later parts are its epilogue, each where its condition holds. The whole card is said
+    (voice_parts: each shown part's take in turn; the owner, Dec 15 2026: an unvoiced ending was the big letdown).
+    The reason has no take of its own: the name part's take reads it with "Preacher won …" or "Abel Tate won …"
+    (WIN_LINE, WIN_ABEL), so each name has its own recording and the card never says the wrong one."""
+    vo = lambda text: {"voice": VOICES[text]} if text in VOICES else {}
+    parts = [([F("called_abel")], "Abel Tate won" + WIN_TAIL, WIN_ABEL),
+             ([NF("called_abel")], "Preacher won" + WIN_TAIL, WIN_LINE),
+             ([F("letter_sent")], "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.", None),
+             ([F("thanks_passed")], "In the chow hall, Tank never heard from Abel. He didn't need to.", None),
+             ([F("radio_returned")], "On D-tier, a tinny saxophone played Shoes through the night shift.", None),
+             ([NF("radio_returned")], "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.", None)]
+    return {**WIN("Free", WIN_HEAD, epilogue=[{"when": when, "text": text, **vo(said or text)} for when, text, said in parts],
+               voice_parts=True, **({"image": "backgrounds/ending_marsh_card_king.webp"} if king and have("backgrounds/ending_marsh_card_king.webp") else
           {"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
           {"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {}))}
 

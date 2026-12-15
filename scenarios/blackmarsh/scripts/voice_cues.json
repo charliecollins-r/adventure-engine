@@ -3549,6 +3549,61 @@
         }
       ]
     },
+    "r_win_abel": {
+      "text": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I.",
+      "file": "audio/voice/r_win_abel.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_win_abel",
+          "prompt": "[quiet, wondering, a tired smile in it] I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I."
+        }
+      ]
+    },
+    "r_win_danny": {
+      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+      "file": "audio/voice/r_win_danny.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_win_danny",
+          "prompt": "[quiet, a little rueful, dry] Danny wrote back the same week, to D-14, Blackmarsh. [a beat, almost amused] It came back stamped NO SUCH INMATE."
+        }
+      ]
+    },
+    "r_win_tank": {
+      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+      "file": "audio/voice/r_win_tank.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_win_tank",
+          "prompt": "[low, fond] In the chow hall, Tank never heard from Abel. He didn't need to."
+        }
+      ]
+    },
+    "r_win_sax": {
+      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+      "file": "audio/voice/r_win_sax.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_win_sax",
+          "prompt": "[warm, half a smile] On D-tier, a tinny saxophone played Shoes through the night shift."
+        }
+      ]
+    },
+    "r_win_shoes": {
+      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+      "file": "audio/voice/r_win_shoes.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_win_shoes",
+          "prompt": "[quiet, a little guilty] Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+        }
+      ]
+    },
     "r_chase_penlight_of_course": {
       "text": "Of course. The penlight.",
       "file": "audio/voice/r_chase_penlight_of_course.mp3",
