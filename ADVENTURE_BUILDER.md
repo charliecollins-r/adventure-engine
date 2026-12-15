@@ -63,7 +63,7 @@ scenarios/my-scenario/
     └── rusty_key.png      #   326x273 transparent PNG
 ```
 
-Making the art (prompts, blue-screen keying, sizing, placement, icons, checking it in-game) is covered step by step in **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)**. Backgrounds are painted; sprites and icons are pixel art that matches the player character.
+Making the art (prompts, blue-screen keying, sizing, placement, icons, checking it in-game) is covered step by step in **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)**. New adventures are low-resolution 1990 pixel art throughout (rooms, characters, icons on one pixel grid) unless you choose painted rooms.
 
 The engine discovers your scenario by its folder name and reads `scenario.json` from it. The engine itself needs no build step and no compilation: change `scenario.json`, refresh the browser, see the change.
 
@@ -1560,7 +1560,7 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 
 - **`setting.simple_verbs: true`**: one smart click. The starting cursor does Hand where a thing answers to it, goes through exits, and otherwise Looks. Right-click still cycles the verbs. Tilly uses it.
 - **Colour keypads**: a key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button) and the panel `"look": "wood"`, so a keypad can match a painted panel. `config.reference` shows a picture above the keys while its conditions hold (Tilly's drawing).
-- **`setting.pixel_art: {"width": 480, "height": 270}`**: the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Blackmarsh is built this way. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
+- **`setting.pixel_art: {"width": 320, "height": 180}`** (the default look for a new adventure; Blackmarsh uses a finer 480x270): the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
 - **`setting.status_line`**: a small chip naming the hour or the schedule, for a game that runs on a day loop (see [Status Line](#status-line)).
 
 ### Your Adventure's Card
@@ -2414,16 +2414,15 @@ For complete documentation of all 30 patterns with JSON examples, see [`docs/SCE
 
 ## Art Direction
 
-The Adventure Engine's visual style follows the **early-90s painted adventure** aesthetic (the prompt below names the games it means, which image models know best).
+The Adventure Engine's default look is **1990 VGA pixel art**: rooms, characters, portraits and item icons drawn with big, hard, visible pixels on one shared grid (Blackmarsh is built this way). Painted rooms (The Harvest, Tilly) are an option you choose; their prompts are in [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
 
 ### Style Guidelines
 
-- **2D gouache illustration** with visible brushstrokes
-- Soft color gradients, NOT photorealistic, NOT 3D rendered
-- **16:9 aspect ratio, 1920x1080** resolution (the engine scales to fit)
-- **Low camera angle** — the player character is a small creature at knee-height, looking UP
-- **Saturated colors** even in dark scenes — shadows have visible blue/purple
-- Consistent color palette within each scenario
+- **Low-resolution pixel art**: `setting.pixel_art: {"width": 320, "height": 180}`, each game pixel a 3x3 block on screen, sprites at `scale: 3.0` (480x270 at `scale: 2.0` if you need finer detail)
+- A limited palette, flat colour with dithered shading, crisp dark outlines; NOT painterly, NOT 3D rendered
+- **16:9 pictures, 1920x1080**, read on their own pixel grid down to the game size (`tools/advkit/pixgrid.py`) and drawn back up with hard pixels
+- **Saturated colours** even in dark scenes: shadows have visible blue/purple
+- One palette across every room; sprites with exactly the rooms' pixel size
 
 ### Gemini Prompt Formula
 
@@ -2431,27 +2430,23 @@ For generating backgrounds with Google Gemini (Nano Banana), every prompt should
 
 **Opening:**
 ```
-2D gouache illustration, game background art in the style of 1990s Sierra On-Line
-King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients,
-NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 ```
 
 **Middle:**
-*(Your specific scene description — be extremely detailed about what's in the frame, what's visible, what doors/passages exist)*
+*(Your specific scene description: be extremely detailed about what's in the frame, what's visible, what doors/passages exist, and where, as fractions of the frame)*
 
 **Closing:**
 ```
-Low camera angle looking UP from knee-height — [what that means for this scene].
-Saturated colors despite the dark mood — [specific palette]. No text, no UI
-elements, no characters.
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: [name the palette]. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
 ```
 
 ### Background Tips
 
-- Be **extremely specific** about doors, passages, and exits in your prompts — the player needs to see where they can go
+- Be **extremely specific** about doors, passages, and exits in your prompts: the player needs to see where they can go
 - Describe **lighting direction** and **color temperature** for consistency
 - Name the **color palette** explicitly (e.g., "amber ceiling lights, teal organic walls, green floor glow")
-- Include "No text, no UI elements, no characters" to keep backgrounds clean for hotspot overlays
+- A picture that comes back smooth or finely pixelled gets a new prompt, never a code fix; `python3 tools/check-pixel-art.py scenario.json` proves every picture is in whole game pixels
 
 ### Creating Sprite Sheets
 
@@ -2463,7 +2458,7 @@ Character and object sprites use **sprite sheets** — a single PNG with animati
 
 When generating sprite frames with AI tools (Gemini, DALL-E, etc.), generate on a **flat pure blue (`#0000FF`) background** and key it out with the repo tool:
 
-1. **Prompt** for VGA pixel art matching your character's fidelity (not painterly), ending with: *"Flat solid pure blue (#0000FF) background, no cast shadow, no floor, no text. Absolutely no blue tones anywhere on the object itself."*
+1. **Prompt** for pixel art with the rooms' own pixel size (attach the room; not painterly), ending with: *"Flat solid pure blue (#0000FF) background, no cast shadow, no floor, no text. Absolutely no blue tones anywhere on the object itself."*
 2. **Key, despill and trim:**
    ```bash
    convert input.webp input.png   # if the generator gave you WebP

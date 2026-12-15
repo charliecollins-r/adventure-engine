@@ -27,7 +27,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 
 | # | Step | Where | The check |
 | --- | --- | --- | --- |
-| 1 | Pick the audience and the art style; write them at the top of `design.md` | Ground Rules → Audience; 3. Style: Match the Room | — |
+| 1 | Pick the audience and the art style (low-resolution pixel art unless the builder asks for painted art); write them at the top of `design.md` | Ground Rules → Audience; 3. Style: Match the Room | — |
 | 2 | Design on paper, then a playable JSON from a generator committed on day one (`new-scenario.mjs <id> --template showcase --audience young\|all --prompt "<theme>" --hero "<description>" --pronouns he\|she\|they`: a showcase generator on advkit with Tilly's conventions, `make.py` art → pack, a runbook, a route and tour that win; it walks, talks and passes the showcase bar on code-drawn stand-ins before any art exists) | Fast path; ADVENTURE_BUILDER → Building a Big Scenario From Scripts | validator 0 errors; `softlock-search --goal win` 0 soft-locked |
 | 3 | The whole art list at once, with true-size reference pictures and masks you made | 2. The Art List; ART_GUIDE → Reference Pictures at True Size | — |
 | 4 | Install each picture by script; reconcile its *painted facts* with the script; make each walking room's floor mask (`floors.floor_mask_from_painting`, or an owner-painted one) and trace the floor with `floors.walk_area_from_mask` | Checking a Painting; ART_GUIDE → Painted Facts, Floor Masks; Walkable Floors | `preview-hotspots --check --mask --clean --ghosts` exits 0 for every walking room; `check-pixel-art.py` (pixel-art games) |
@@ -382,68 +382,67 @@ Worked example, all of it in the repo: `scenarios/tilly-and-the-attic-door/`. It
 
 ### Art Style
 
-All backgrounds follow the **1990s Sierra On-Line King's Quest V / King's Quest VI** aesthetic:
+**Every new scenario is low-resolution 1990 pixel art, unless the builder asks for painted art** (owner, Dec 15 2026). Rooms, the hero, every sprite, portrait and item icon are real VGA-era pixel art on one shared grid: big, visible pixels, a limited palette, dithered shading and crisp dark outlines, like a point-and-click adventure on a 1990 PC screen. Blackmarsh is the worked example (on a finer 480x270 grid); new games default to chunkier pixels still:
 
-- **2D gouache illustration** with visible brushstrokes
-- Soft color gradients — NOT photorealistic, NOT 3D rendered
-- **16:9 aspect ratio, 1920x1080** resolution
-- **Low camera angle** — viewed by a small creature at knee-height, looking UP
-- **Saturated colors** even in dark/horror scenes — shadows have visible blue/purple tones
-- Consistent color palette anchored across ALL views in the scenario
+- **`setting.pixel_art: {"width": 320, "height": 180}`**: 320x180 game pixels, each drawn as a 3x3 block on the 960x540 stage. Sprites at **`scale: 3.0`** (one sprite pixel per game pixel). Use 480x270 at `scale: 2.0` only when the game needs finer detail (many people in one room, small clues the player must read).
+- **The hero is about 80 game pixels tall** (44% of the picture's height). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
+- **Pictures arrive at 16:9, 1920x1080**; the scripts read each on its own pixel grid down to 320x180 (`advkit.pixgrid`, never averaged) and save it back up with nearest-neighbour.
+- **Saturated colour even in dark scenes** (shadows lean blue and purple), and one palette across every room.
+- **No `depth_scale`** (non-integer scaling drops pixel rows) and **no `sprite_grain`**.
+- **Prove it by numbers**: `python3 tools/check-pixel-art.py scenario.json` (every picture in whole, flat game pixels).
 
-### Gemini Prompt Formula (Google Gemini / Nano Banana)
+The painted styles stay available when the builder asks for them: Sierra gouache rooms with pixel-art sprites (The Harvest) and a storybook painted in gouache throughout (Tilly). Their templates are in `docs/ART_GUIDE.md`.
 
-Every prompt has three parts — Opening, Middle, Closing. Use this EXACT structure:
+### Gemini Prompt Formula
 
-**Opening** (paste verbatim at start of every prompt):
+Every room prompt has three parts. Use this EXACT structure.
+
+**Opening** (paste verbatim at the start of every room prompt):
 ```
-2D gouache illustration, game background art in the style of 1990s Sierra On-Line
-King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients,
-NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 ```
 
 **Middle** (your scene-specific description):
-- Be EXTREMELY specific about what's visible — doors, passages, exits, objects
-- Name exact lighting direction and color temperature
-- Describe the color palette explicitly (e.g., "amber ceiling lights, teal walls, green floor glow")
-- Mention architectural features the player will interact with
+- Be EXTREMELY specific about what's visible: doors, passages, exits, objects
+- Place every feature as frame fractions ("from about 20% to 45% across, its top about 63% down")
+- Name the light's direction and colour temperature
+- Name the palette explicitly (e.g., "amber lamplight, teal walls, green floor glow")
 
-**Closing** (paste verbatim at end of every prompt):
+**Closing** (paste verbatim at the end, with the palette filled in):
 ```
-Low camera angle looking UP from knee-height — [describe what that perspective
-means for THIS scene]. Saturated colors despite the dark mood — [name specific
-palette colors]. No text, no UI elements, no characters.
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: [name the palette]. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
+```
+
+Sprites, poses and item icons open with this instead, and attach the room as the pixel-size reference (the rest of the sprite template, the blue background and the keying, is in ART_GUIDE → Sprite and Item Prompts):
+```
+Pixel art [character sprite sheet | prop sprite | inventory item] for a 1990 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
 ```
 
 ### Prompt Tips That Actually Work
 
 - **Never number the features in a room prompt** ("1) a bunk 2) a shelf"): Gemini paints the numbers onto the wall as labels. Write each feature as its own sentence, and say: "Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture." Sprite sheets that list their frames need the same sentence.
-- If results are too bright/friendly, add: "dark atmosphere, muted colors, unsettling"
-- If results have wrong aspect ratio, re-emphasize "16:9 aspect ratio, 1920x1080"
-- If you get 3D renders, add: "hand-painted, painterly style, lush detailed backgrounds"
-- Always end with "No text, no UI elements, no characters" — Gemini will add UI chrome otherwise
-- **Painted words are the AI tell skeptics find first.** Gemini fills signs, screens and labels with readable English ("CONTAINMENT BREACH - LEVEL RED" on an alien ship) or near-letters. Every prompt says "no letters, words, numbers or symbols that look like writing anywhere: screens show abstract shapes and light", and every installed painting is checked by eye at 2x on every screen, sign and label before it goes in (OCR and edge heuristics were tried on The Harvest's paintings and flagged clean rooms as often as lettered ones). A screen that must say something gets a glyph sheet attached to the prompt.
-- Describe ALL doors/passages/exits explicitly — the player needs visual navigation cues
-- Name a consistent color palette across all prompts for the same scenario (e.g., "teal and amber" for all rooms)
+- **If it comes back smooth, painterly or too finely pixelled, re-prompt** ("chunky low-resolution pixels, every pixel a clearly visible 6x6 block, like a 320x180 screen"); never pixelate a smooth picture in code: averaging makes mush, not pixel art.
+- **A picture on a different pixel grid from the rooms is a re-prompt** (ART_GUIDE → Pixel-Art Games): its pixels would be a different size from everything around it.
+- If results are too bright or friendly, add: "dark atmosphere, muted colours, unsettling"
+- If the aspect ratio is wrong, repeat "16:9, 1920x1080"
+- **Painted words are the AI tell skeptics find first.** Gemini fills signs, screens and labels with readable English ("CONTAINMENT BREACH - LEVEL RED" on an alien ship) or near-letters. Every prompt says "no letters, words, numbers or symbols that look like writing anywhere: screens show abstract shapes and light", and every installed picture is checked by eye at 2x on every screen, sign and label before it goes in (OCR and edge heuristics were tried on The Harvest's paintings and flagged clean rooms as often as lettered ones). A screen that must say something gets a glyph sheet attached to the prompt.
+- Describe ALL doors, passages and exits explicitly: the player needs visual navigation cues
+- Name one palette across all prompts for the same scenario (e.g., "teal and amber" for every room)
 
 ### Example Prompt (complete, ready to paste)
 
 ```
-2D gouache illustration, game background art in the style of 1990s Sierra On-Line
-King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients,
-NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 
-Interior of a lighthouse keeper's quarters. A round stone room at the top of the
-tower. A brass telescope pointed at a rain-streaked window. A roll-top desk with
-charts and logbooks. An oil lamp flickering on the desk. A spiral staircase
-descending through the floor. A locked medicine cabinet on the wall. Rain hammering
-the windows outside.
+Interior of a lighthouse keeper's quarters: a round stone room at the top of the tower. A brass telescope on a tripod
+points at a rain-streaked window, from about 60% to 80% across, the window from about 15% to 50% down. A roll-top desk
+with charts and logbooks stands against the left wall, its top about 60% down, from about 10% to 35% across, an oil
+lamp burning on it. A spiral staircase goes down through a round hole in the floor at the lower right, from about 70%
+to 90% across and 75% to 95% down. A locked medicine cabinet hangs on the wall between them. Rain hammers the window.
 
-Low camera angle looking UP from knee-height — the desk and telescope tower above,
-the spiral staircase is an intimidating descent into shadow. Saturated colors
-despite the stormy mood — warm amber lamplight against cold blue-grey stone walls,
-rain on the windows catching green-blue reflections. No text, no UI elements,
-no characters.
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated
+colours even in the shadows: warm amber lamplight against cold blue-grey stone, green-blue glints in the rain on the
+glass. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
 ```
 
 ### Rooms That Belong Together (the vent-maze recipe)
@@ -495,7 +494,7 @@ Then **reconcile the painted facts**: list every countable or coloured thing the
 
 ### Style: Match the Room
 
-Sprites must look like they belong in the room, and **every sprite matches the hero's fidelity**. Which fidelity depends on the game's art style, picked once and written at the top of `design.md` (ART_GUIDE's opening table): a **Sierra-painted** game (The Harvest) uses **VGA pixel art** for the hero, sprites and icons against painted rooms; a **storybook** game (Tilly) paints the hero, creatures, poses and icons **in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2); a **pixel-art game** (Blackmarsh) draws everything as pixel art on the rooms' own grid (ART_GUIDE → Pixel-Art Games). For the pixel-art route: **Sprites and inventory icons are VGA pixel art** at the same fidelity as the player character: visible pixels, limited palette, crisp dark outlines. The most common reason art gets rejected is "too painterly". The full prompt template, the exact prompts that shipped, and the fix-up recipe for painterly results are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
+Sprites must look like they belong in the room, and **every sprite matches the hero's fidelity**. Which fidelity depends on the game's art style, picked once and written at the top of `design.md` (ART_GUIDE's opening table). **The default is a pixel-art game** (Blackmarsh): the hero, every sprite, pose, portrait and icon is pixel art with the **same pixel size as the rooms**, read on the rooms' own grid (ART_GUIDE → Pixel-Art Games). Attach the room painting to every sprite prompt as the pixel-size reference, and a true-size reference picture for every pose. The most common reason a sprite gets rejected is a mismatch: too painterly, or pixels finer or coarser than the room's. Only when the builder asks for painted art: a **Sierra-painted** game (The Harvest) uses VGA pixel-art sprites and icons against gouache rooms; a **storybook** game (Tilly) paints the hero, creatures, poses and icons **in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2). The full prompt templates, the exact prompts that shipped, and the fix-up recipes are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
 
 ### Blue Chroma-Key Workflow
 

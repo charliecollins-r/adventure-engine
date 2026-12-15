@@ -289,6 +289,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 
 ## Visual Style
 
+- **New scenarios are low-resolution 1990 pixel art by default (owner, Dec 15 2026)**: rooms, hero, sprites, portraits and icons on one grid, `setting.pixel_art` 320x180 (sprites at `scale: 3.0`), unless the builder asks for painted art. The agent guide's Art Style, ART_GUIDE → Pixel-Art Games → Prompts.
 - **Backgrounds** in painterly games (The Harvest, Tilly) are 2D gouache in the style of 1990s Sierra King's Quest V/VI: visible brushstrokes, not photorealistic, 16:9 at 1920x1080, saturated colour even in dark scenes (shadows with blue/purple), one palette per scenario.
 - **Sprites and item icons** are VGA pixel art matching the player character, NOT painterly.
 - **Pixel-art games** (Blackmarsh) are real 1990 VGA pixel art end to end: `setting.pixel_art`, every picture read on its own pixel grid, never averaged or resampled (ART_GUIDE → Pixel-Art Games).

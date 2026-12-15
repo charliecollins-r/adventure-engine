@@ -6,11 +6,11 @@ The engine renders two kinds of art on top of each other: backgrounds, and sprit
 
 | Art style | Backgrounds | Hero, sprites, poses and item icons | Example |
 |-----------|-------------|-------------------------------------|---------|
+| **Pixel-art game (the default)** | Real low-resolution pixel art (`setting.pixel_art`, 320x180 for new games) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)) | Blackmarsh (480x270) |
 | **Sierra painted (VGA sprites on gouache)** | 2D gouache, visible brushstrokes (Sierra *King's Quest V/VI* backdrops) | **VGA pixel art**: hand-placed pixels, limited palette, crisp dark outlines, stepped shading. A smoothly painted prop next to a pixel-art hero looks pasted in | The Harvest |
 | **Storybook (painted sprites)** | 2D gouache | **The room's own gouache**: hero, creatures, poses and props painted in the same brushwork, with the approved room attached to every prompt as the style reference (agent guide → 3. Style: Match the Room) | Tilly and the Attic Door |
-| **Pixel-art game** | Real low-resolution pixel art (`setting.pixel_art`) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)) | Blackmarsh |
 
-The single most common rejection in review was a sprite whose fidelity didn't match the hero's: *"too painterly"* next to a pixel-art hero in The Harvest, a pixel-art icon next to Tilly's painted one. The template below is the Sierra-painted one; for a storybook game swap its pixel-art clauses for "painted in exactly the same gouache style as the attached room".
+The single most common rejection in review was a sprite whose fidelity didn't match the hero's: *"too painterly"* next to a pixel-art hero in The Harvest, a pixel-art icon next to Tilly's painted one. **Every new scenario is a pixel-art game unless the builder asks for painted art** (owner, Dec 15 2026): its prompts are in [Pixel-Art Games → Prompts](#prompts-for-a-pixel-art-game). The background templates below are the Sierra-painted ones, for a builder who asks for painted rooms; for a storybook game swap the sprite template's pixel-art clauses for "painted in exactly the same gouache style as the attached room".
 
 ---
 
@@ -33,6 +33,8 @@ The single most common rejection in review was a sprite whose fidelity didn't ma
 ---
 
 ## Background Prompts
+
+> These are the **painted** templates, for a builder who asks for painted rooms. A pixel-art game (the default) uses [Prompts for a pixel-art game](#prompts-for-a-pixel-art-game).
 
 Generator: Google Gemini image models ("Nano Banana"). Output 16:9, 1920×1080 or 1376×768.
 
@@ -547,7 +549,7 @@ Screenshot every frame class next to the character, and check the map hint in se
 
 A game drawn as real low-resolution pixel art (Blackmarsh: a 1990 VGA look) has one more rule: **everything shares one pixel grid.**
 
-- Turn on `setting.pixel_art` (`{ "width": 480, "height": 270 }`): the engine draws every picture with hard pixels at any window size and snaps sprites to the grid. Without it the browser smooths the 4x backgrounds when it scales them and everything goes soft.
+- Turn on `setting.pixel_art`: the engine draws every picture with hard pixels at any window size and snaps sprites to the grid. Without it the browser smooths the scaled-up backgrounds and everything goes soft. **New games use `{ "width": 320, "height": 180 }`** (chunky 1990 pixels: each game pixel a 3x3 block on the 960x540 stage, sprites at `scale: 3.0`, the hero about 80 game pixels tall); Blackmarsh uses the finer `{ "width": 480, "height": 270 }` (sprites at `scale: 2.0`, the hero 120 tall). Pick 480x270 only when the game needs the detail.
 - **Gemini's "pixel art" is already pixel art on its own grid** (Blackmarsh's rooms: about 2.87 raw pixels a cell; sprite sheets 2.7 to 5.7). Never shrink it with an averaging filter (BOX, LANCZOS) onto a grid that doesn't line up with its own: that mixes neighbouring cells and everything comes out blurry. Find the picture's grid (its cell size and where the cells start) and read each cell at its centre, in the picture's own colours, with no palette cut: **`tools/advkit/pixgrid.py`** (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`; tested, documented in tools/advkit/README.md → Pixel-art games). Blackmarsh's `scripts/pixgrid.py` is where it started. `advkit.sprites.pixelate()` averages and is not for pixel art (it refuses unless told `allow_average=True`).
 - Backgrounds: read on their own grid, one cell per game pixel, and saved 4x with nearest-neighbour (`build_backgrounds.py`). Blackmarsh's rooms come out at 480x270.
 - Sprites: pick the size in game pixels (scale k = target / frame height in raw pixels), fit the grid's phase on the whole raw sheet with that step (`grid_of(sheet, 1 / k)`), then read each frame's crop with its offset in the sheet, and draw it at `scale` 2.0 (one sprite pixel = one game pixel; 960 / 480). A pose that "needs to be a bit bigger" gets rebuilt bigger, never drawn at 1.8: that makes its pixels a different size from the room's. For the same reason a pixel-art room has no `depth_scale`: non-integer scaling drops pixel rows and distorts faces.
@@ -558,6 +560,28 @@ A game drawn as real low-resolution pixel art (Blackmarsh: a 1990 VGA look) has 
 - **A face the player must recognise is at least about 24 units tall and wide on the 960x720 stage** (frame size x scale; 12 game pixels in a 480x270 game), in any game. Smaller (a face at a door slit, a guard across a yard) is fine only when **every** line that character speaks carries a portrait, and in a game that shows portraits every speaking NPC gets one on every line (the hero, a tannoy and a narrator may be listed in `metadata.lint.no_portrait`). Blackmarsh's guards at the slit are 10 units wide and couldn't be told apart; Ruiz talked with no portrait while the others had one. The validator warns on both (`tools/lint/face-size.mjs`, `speaker-portraits.mjs`).
 - **Prove it by numbers, not by eye:** `python3 tools/check-pixel-art.py scenarios/<id>/scenario.json` checks that every background is a whole multiple of the game size and drawn in flat k×k blocks, and that every sprite's `scale` lands its pixels on whole game pixels with no soft edges (exit 1 otherwise). The validator also errors on a `depth_scale` in a pixel-art game and warns on an off-grid sprite scale. Headless browsers render in software and hide GPU blur, so a crisp screenshot proves nothing.
 - Then check it at 1440x900 and 1920x1080 with a zoomed crop: every edge should be a hard step, and a sprite's pixels the same size as the wall's.
+
+### Prompts for a pixel-art game
+
+Every room prompt opens with this (for a 480x270 game, write "480x270 pixels", "4 times" and "4x4 block"):
+
+```
+Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+```
+
+then places every feature as frame fractions, as for any room ([Background Prompts](#background-prompts) → Rules that matter), and closes with:
+
+```
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: [name the palette]. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
+```
+
+Every sprite sheet, pose, portrait and item icon opens with this, attaches the approved room as the pixel-size reference (and a true-size reference for a pose), and goes on as the [sprite template](#the-template) does from "Subject:", ending on the flat pure-blue background:
+
+```
+Pixel art [character sprite sheet | prop sprite | inventory item] for a 1990 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+```
+
+If a picture comes back smooth, painterly or more finely pixelled than the rooms, re-prompt ("chunky low-resolution pixels, every pixel a clearly visible 6x6 block, like a 320x180 screen"); never pixelate it in code.
 
 ## Cover Pictures
 
