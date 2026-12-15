@@ -83,7 +83,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   └── package.json
 ├── desktop/                      ← The desktop app (docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json), with a strict CSP and every permission denied; steam.cjs + preload.cjs: Steam lobbies and P2P (steamworks.js 0.4.0, test app 480) as window.adventureSteam, members only, a guest trusting only the host it joined, every Steam call bounded (20 s) and no IPC answer ever rejecting; tests: `npm test` (plain Node, fakes for Electron and steamworks.js: steam-unit, steam-lifecycle, steam-lobby, steam-p2p, preload-unit; shared steam-harness.cjs; CI runs it) and `xvfb-run -a npm run smoke` (those plus smoke and bridge in real Electron); scripts/package-win.cjs builds dist-desktop/AdventureEngine-win32-x64.zip (Windows x64, from any OS)
 ├── scenarios/
-│   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
+│   ├── manifest.json             ← The scenario ids the menu lists (the three showcases and Wren)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
 │   ├── tilly-and-the-attic-door/ ← Kids' one-room escape
 │   └── blackmarsh/               ← Pixel-art prison break (generator: scripts/build_scenario.py runs scripts/parts/, one file per room; floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
@@ -274,13 +274,14 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 
 ## Scenarios
 
-`scenarios/manifest.json` lists the three showcases; the menu shows them on the Play an adventure page with one `AdventureCard` each.
+`scenarios/manifest.json` lists the three showcases and Wren and the Frozen Flame; the menu shows them on the Play an adventure page with one `AdventureCard` each.
 
 | Scenario | Folder | What it is | Built by |
 |----------|--------|-----------|----------|
 | The Harvest | `scenarios/the-harvest/` | Flagship sci-fi horror (playable to the airlock; maze and escape being finished) | Hand-written JSON patched by ordered scripts (`scripts/make.py`) |
 | Tilly and the Attic Door | `scenarios/tilly-and-the-attic-door/` | Kids' one-room escape, complete | Generator `scripts/build_scenario.py` |
 | Blackmarsh Supermax | `scenarios/blackmarsh/` | Pixel-art prison break, art in, voices in progress | Generator `scripts/build_scenario.py` |
+| Wren and the Frozen Flame | `scenarios/wren-and-the-frozen-flame/` | Cozy three-room dragon puzzle (15-25 min), the first scenario built outside the project: the owner's partner gave the menu's agent prompt to an agent and barely steered it (Dec 15 2026) | Package as received (its generator, named in `generated_by`, was not included) |
 
 **Retired**: the fourteen older design-era scenarios (no art, old verb mappings, never in the menu) were removed in the v0.1.0 tidy-up; they remain in git history before that release. A reference one-room escape for agents lives in `.claude/skills/scenario-builder/examples/snowbound-observatory/`.
 

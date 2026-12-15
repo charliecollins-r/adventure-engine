@@ -97,6 +97,14 @@ Three adventures ship with the engine. Each shows a different kind of game.
   </tr>
 </table>
 
+### From the community
+
+<a href="scenarios/wren-and-the-frozen-flame/"><img src="scenarios/wren-and-the-frozen-flame/covers/cover.webp" width="260" align="right" alt="Wren and the Frozen Flame cover" /></a>
+
+**Wren and the Frozen Flame** (`wren-and-the-frozen-flame`): *A dragon's lost her flame. Find out why, and brew the cure.* A cozy three-room puzzle, 15–25 minutes. It is the first adventure built outside the project: a player gave the Build page's agent prompt to an AI agent, barely steered it, and sent back the package. It passed the validator and the soft-lock proof as received.
+
+<br clear="right"/>
+
 <p align="center">
   <img src="docs/images/readme-play-the-harvest.webp" width="32%" alt="The Harvest in play: the pilot in the Stasis Hold" />
   <img src="docs/images/readme-play-tilly.webp" width="32%" alt="Tilly and the Attic Door in play: Tilly in Grandpa's attic" />
@@ -133,7 +141,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 | Parameter | Does |
 |---|---|
-| `?play=<id>` | Start an adventure straight away (`the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`) |
+| `?play=<id>` | Start an adventure straight away (`the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`, `wren-and-the-frozen-flame`) |
 | `?view=<view-id>` | With `?play`, start in that view |
 | `?skipIntro` | Skip the intro cinematic |
 | `?password=<id>` | With `?play`, start from that `setting.passwords` state, as a player who typed its code |
