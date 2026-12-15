@@ -1131,6 +1131,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   }, [standingUp, wakeArmed, engine, bump, scenario]);
 
   // A patrol's warn_cue: the picture jiggles and pulses faintly red while it comes (drained with the sounds).
+  // While a fade to black plays, the picture takes no clicks: the player can't see what he would click (asleep in
+  // the bunk, a click in the dark walked him to the toilet before the morning came). The host refuses such commands.
+  const darkUntilRef = useRef(0);
   const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null>(null);
   useEffect(() => {
     if (!screenCue) return;
@@ -1142,7 +1145,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     for (const s of sounds) playSound(s);
     engine.clearPendingSounds();
     const cue = engine.takeScreenCue();
-    if (cue) setScreenCue(cue);
+    if (cue) {
+      setScreenCue(cue);
+      if (cue.fade) darkUntilRef.current = performance.now() + (cue.fade.down + cue.fade.hold + cue.fade.up) * 1000;
+    }
   }, [engine, playSound]);
   /** Is anything being said: a voice playing, a line within its reading time, or more lines to come from the
    *  player's last action? */
@@ -1489,7 +1495,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   // walk the last click asked for, which starts when the steps end. Presentation only: the engine ended the hiding.
   const [standIn, setStandIn] = useState<ScenarioObject | null>(null);
   const exitRef = useRef<{ job: WalkJob; timer: number } | null>(null);
-  (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || !!exitRef.current || inputLockedRef.current || cinematicUp;
+  (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || !!exitRef.current || inputLockedRef.current || cinematicUp
+    || performance.now() < darkUntilRef.current;
   const rafRef = useRef(0);
   const clickPointRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -2593,6 +2600,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   selectedRef.current = selectedItem;
   const coopApply = useRef<(cmd: Cmd, slot: number, st?: Stamp) => void>(() => {});
   const coopRestore = useRef<(snap: unknown, rng: number | null, pad?: PadState, open?: OpenState) => boolean>(() => false);
+  /** Guest: each time it took the host's state, and what that changed here (the harness reads it). */
+  const coopHeals = useRef<{ at: number; healed: string[]; why: string }[]>([]);
   /** Another player's command must not drop the item this player has picked up (unless it's gone). */
   const keepSelection = (fn: () => void, slot: number) => {
     const mine = slot === (coopRef.current?.slot ?? 0);
@@ -2706,6 +2715,21 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     // before the start, the host's game is the adventure's untouched beginning, as this one is: only the seed is new
     if (coopGateRef.current === 'waiting') { engineRef.current.setRandomState(rng); return true; }
     try {
+      // what the host's state put right here (tools/playthrough/coop.cjs counts these: a heal is a drift that happened)
+      const mine = engineRef.current.snapshot() as unknown as Record<string, unknown>, theirs = snap as unknown as Record<string, unknown>;
+      const healed: string[] = [];
+      for (const k of Object.keys(theirs)) {
+        if (['clock', 'journal', 'journalSeq', 'journalPinned', 'posHistory', 'patrolStarted', 'patrolShift', 'hintsNudged'].includes(k)) continue;
+        const a = mine[k], b = theirs[k];
+        if (JSON.stringify(a) === JSON.stringify(b)) continue;
+        if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) {
+          for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) {
+            const x = (a as Record<string, unknown>)[kk], y = (b as Record<string, unknown>)[kk];
+            if (JSON.stringify(x) !== JSON.stringify(y)) healed.push(`${k}.${kk}: ${JSON.stringify(x)} → ${JSON.stringify(y)}`);
+          }
+        } else healed.push(`${k}: ${JSON.stringify(a)?.slice(0, 80)} → ${JSON.stringify(b)?.slice(0, 80)}`);
+      }
+      coopHeals.current.push({ at: Date.now(), healed: healed.slice(0, 12), why: coopRef.current?.asked ?? '' });
       const e = restoredEngine(scenario, snap);
       e.setRandomState(rng);
       if (openIn) e.restoreOpen(openIn);   // the lock, dialogue or close-up open on the host's screen
@@ -2738,7 +2762,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       scenarioHash: scenarioHash(scenario),
       // a key pressed while a wrong code still flashes red would start the next try with a press nobody saw land:
       // the host drops it (four players pressing at once spilled two keys into a fresh entry)
-      validate: (cmd) => validateCmd(engineRef.current, cmd) && !(cmd.k === 'wkey' && padRef.current.flash),
+      validate: (cmd) => validateCmd(engineRef.current, cmd, { dark: performance.now() < darkUntilRef.current }) && !(cmd.k === 'wkey' && padRef.current.flash),
       // a command's timed work is named by its number, the same in every game (ScenarioEngine.withGateScope)
       apply: (cmd, slot, seq, st) => engineRef.current.withGateScope(`c${seq}`, () => coopApply.current(cmd, slot, st)),
       stamp: (cmd) => coopStampRef2.current(cmd),
@@ -2750,19 +2774,23 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       clock: (steps, from) => {
         const e = engineRef.current;
         if (from !== undefined) e.followClock(from);
-        for (const d of steps) { if (e.isGameOver()) break; e.advanceClock(d); }
+        let changed = false;
+        for (const d of steps) { if (e.isGameOver()) break; if (e.advanceClock(d)) changed = true; }
         onEngineChangeRef.current();
+        return changed;
       },
       clockNow: () => engineRef.current.getClock(),
       snapshot: () => {
         const e = engineRef.current, w = e.getActiveWidget(), p = padRef.current;
         const pad = w && p.wid === w.id && p.entry.length > 0 ? { wid: w.id, entry: p.entry.map(({ i, slot }) => ({ i, slot })) } : undefined;
         const o = e.openState();
-        const open = { ...(o.widget ? { widget: o.widget } : {}), ...(o.dialogue ? { dialogue: o.dialogue } : {}), ...(o.closeup ? { closeup: o.closeup } : {}) };
+        const open = { ...(o.widget ? { widget: o.widget } : {}), ...(o.dialogue ? { dialogue: o.dialogue, ...(o.choices ? { choices: o.choices } : {}) } : {}), ...(o.closeup ? { closeup: o.closeup } : {}) };
         return { snap: e.snapshot(), rng: e.getRandomState(), ...(pad ? { pad } : {}), ...(Object.keys(open).length ? { open } : {}) };
       },
       restore: (snap, rng, pad, open) => coopRestore.current(snap, rng, pad, open),
       atRest: () => engineRef.current.isAtRest() && !walkRef.current && !openingBusyRef.current,
+      // no timed work under way: a state sent now leaves a guest nothing to miss (coop/session.ts payOwed)
+      idle: () => !engineRef.current.isBusy({ lines: false }) && !walkRef.current && !openingBusyRef.current,
       hash: () => stateHash(engineRef.current.snapshot()),
     }, {
       players: (ps) => { setCoopPlayers(ps); setCoopSlot(session ? session.slot : coop.role === 'host' ? 0 : -1); },
@@ -2881,7 +2909,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           waitingFor: coopRef.current?.waitingFor.map((w) => w.name) ?? [],
           pad: padRef.current.wid && padRef.current.wid === e.getActiveWidget()?.id ? padRef.current.entry : [],
           control: coopRef.current?.control ?? null, suggestions: suggestions.map((x) => ({ by: x.by, k: x.cmd.k, text: x.text })),
-          asked: askedBy, status: coopStatus.text };
+          asked: askedBy, status: coopStatus.text, heals: coopHeals.current };
       },
     },
   });
@@ -3327,8 +3355,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           const f = screenCue.fade, total = f.down + f.hold + f.up;
           const a = (f.down / total) * 100, b = ((f.down + f.hold) / total) * 100;
           return (
-            <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30,
-              background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}>
+            <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 30,
+              background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}
+              onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
               <style>{`@keyframes kq-fade-black-${screenCue.seq} { 0% { opacity: 0 } ${a.toFixed(2)}% { opacity: 1 } ${b.toFixed(2)}% { opacity: 1 } 100% { opacity: 0 } }`}</style>
             </div>
           );

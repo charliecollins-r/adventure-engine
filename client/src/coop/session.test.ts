@@ -76,6 +76,7 @@ class FakeGame implements GameHooks {
     return true;
   }
   atRest() { return this.rest; }
+  idle?: () => boolean;
   hash() { return scenarioHash(this.log); }
   // the host keeps time: what this game was told, in order with its commands
   stampWith: Stamp | undefined = undefined;
@@ -556,6 +557,26 @@ describe('CoopSession: drift healing', () => {
     expect(g.game.hash()).toBe(h.game.hash());
   });
 
+  it("a guest waiting out the host's long delay is not stuck when the delay's beat comes after the last fingerprint", () => {
+    // Preacher's pipe: the host rests 20 s with its delay held, sending the same fingerprint; then the delay runs and
+    // its beat reaches the guest just before the guest's check. The old fingerprint is stale, not proof of drift
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    h.s.request(CLICK);
+    g.game.rest = false;                             // the guest holds the same delay
+    advance(bus, 7500);                              // the host has said for 6 s that it rests on this command
+    h.game.log.push('beat quiet:0'); h.s.beat('quiet');
+    bus.flush();
+    g.game.rest = true;
+    vi.advanceTimersByTime(260);                     // the guest's check, before the host's next fingerprint
+    expect(bus.sent('needsync')).toHaveLength(0);
+    advance(bus, 6000);
+    expect(bus.sent('needsync')).toHaveLength(0);
+    expect(g.game.hash()).toBe(h.game.hash());
+  });
+
   it('a guest busy with the host (a clock event both are playing out) is not stuck, however long it takes', () => {
     const bus = new Bus();
     const h = hostOn(bus);
@@ -565,6 +586,110 @@ describe('CoopSession: drift healing', () => {
     h.game.rest = false; g.game.rest = false;        // then both are busy with the same long moment
     advance(bus, 30000);
     expect(bus.sent('needsync')).toHaveLength(0);
+  });
+
+  it("a moment's beat after the host's fingerprint is no drift: the guest compares a fingerprint as it arrives", () => {
+    // asleep in the bunk: the host comes to rest between the sleep's delays and sends its fingerprint, then its next
+    // delay runs (his eyes shut) and reaches the guest too. The guest used to compare its newer game with the older
+    // fingerprint, ask for a state mid-moment and, taking it, lose the wake-up still to come
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g = guestOn(bus, 'G1');
+    bus.flush();
+    h.s.request(CLICK);
+    advance(bus, 2000);                              // the fingerprint at rest
+    expect(bus.sent('hash', 'G1').length).toBeGreaterThan(0);
+    h.game.log.push('beat eyes:0'); h.s.beat('eyes');
+    bus.flush();
+    expect(g.game.hash()).toBe(h.game.hash());
+    advance(bus, 600);
+    expect(bus.sent('needsync')).toHaveLength(0);
+    advance(bus, 6000);
+    expect(bus.sent('needsync')).toHaveLength(0);
+  });
+
+  it('the host sends its fingerprint again as soon as its state changes at rest, not only on a new command', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    guestOn(bus, 'G1');
+    bus.flush();
+    h.s.request(CLICK);
+    advance(bus, 2000);
+    const before = bus.sent('hash', 'G1').length;
+    h.game.log.push('a delay ran');                 // no beat sent: the guest now differs
+    advance(bus, 1600);
+    const hs = bus.sent('hash', 'G1') as Extract<Msg, { t: 'hash' }>[];
+    expect(hs.length).toBe(before + 1);
+    expect(hs[hs.length - 1].h).toBe(h.game.hash());
+    advance(bus, 3000);
+    expect(bus.sent('sync', 'G1').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("the clock steps so far go out before a fingerprint, so the guest has played them when it compares", () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    guestOn(bus, 'G1');
+    bus.flush();
+    advance(bus, 1300);
+    h.s.clockStep(0.05);
+    h.game.log.push('tick 0.05');                    // a clock step the host played (a clock event in it, say)
+    vi.advanceTimersByTime(250);                     // the fingerprint goes before the tick timer would
+    bus.flush();
+    const kinds = bus.log.filter((w) => w.to === 'G1').map((w) => parse(w.data)?.t).filter((t) => t === 'tick' || t === 'hash');
+    expect(kinds.indexOf('tick')).toBeGreaterThanOrEqual(0);
+    expect(kinds.indexOf('tick')).toBeLessThan(kinds.lastIndexOf('hash'));
+    advance(bus, 3000);
+    expect(bus.sent('needsync')).toHaveLength(0);
+  });
+
+  it('a state a guest asks for waits until the host has no timed work left (at most 8 s)', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    let idle = false;
+    h.game.idle = () => idle;
+    guestOn(bus, 'G1');
+    bus.flush();
+    vi.advanceTimersByTime(2100);
+    bus.inject('G1', 'H', { t: 'needsync', seq: 0 });
+    advance(bus, 3000);
+    expect(bus.sent('sync', 'G1')).toHaveLength(0);
+    idle = true;
+    advance(bus, 600);
+    expect(bus.sent('sync', 'G1')).toHaveLength(1);
+    idle = false;
+    vi.advanceTimersByTime(2100);
+    bus.inject('G1', 'H', { t: 'needsync', seq: 0 });
+    advance(bus, 7000);
+    expect(bus.sent('sync', 'G1')).toHaveLength(1);
+    advance(bus, 1600);
+    expect(bus.sent('sync', 'G1')).toHaveLength(2);   // held too long: sent anyway
+  });
+
+  it("a guest given a beat it doesn't have (it took a state mid-moment) asks for the state", () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    guestOn(bus, 'G1', 'H', (g) => { g.beat = () => false; });
+    bus.flush();
+    vi.advanceTimersByTime(3100);
+    h.s.beat('wake');
+    bus.flush();
+    expect(bus.sent('needsync', 'H')).toHaveLength(1);
+  });
+
+  it('a guest compares only once it has drawn what the host sent; idle clock steps never hold the check back', () => {
+    // the player draws a beat's walk or pose a moment after the engine runs it: right then the two only seem apart
+    const bus = new Bus();
+    const h = hostOn(bus);
+    let quietClock = true;
+    const g = guestOn(bus, 'G1', 'H', (x) => { x.clock = function (steps: number[]) { if (!quietClock) this.log.push(`tick ${steps.join(',')}`); return quietClock ? false : undefined; }; });
+    bus.flush();
+    h.s.request(CLICK);
+    advance(bus, 2000);
+    g.game.log.push('drift');                        // a real difference
+    for (let i = 0; i < 40; i++) { h.s.clockStep(0.1); advance(bus, 100); }   // the clock runs on, changing nothing
+    expect(bus.sent('needsync', 'H').length).toBeGreaterThanOrEqual(1);
+    expect(g.game.hash()).toBe(h.game.hash());
+    quietClock = false;
   });
 
   it('the host answers state requests at most every 2 s per guest', () => {

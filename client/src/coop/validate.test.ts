@@ -39,6 +39,15 @@ describe('validateCmd against a real engine', () => {
     expect(ok(e, { k: 'click', obj: 'npc', verb: 'look', x: 5, y: 5 })).toBe(true);
   });
 
+  it('refuses clicks and walks in the picture while it is faded to black; the rest still plays', () => {
+    const e = new ScenarioEngine(scenario());
+    const dark = { dark: true };
+    expect(validateCmd(e, { k: 'click', obj: 'door', verb: 'move' }, dark)).toBe(false);
+    expect(validateCmd(e, { k: 'walk', x: 400, y: 600 }, dark)).toBe(false);
+    expect(validateCmd(e, { k: 'skip' }, dark)).toBe(true);
+    expect(validateCmd(e, { k: 'click', obj: 'door', verb: 'move' }, { dark: false })).toBe(true);
+  });
+
   it('refuses a hidden object, one in another room, and one that does not exist', () => {
     const e = new ScenarioEngine(scenario());
     expect(ok(e, { k: 'click', obj: 'safe', verb: 'look' })).toBe(false);

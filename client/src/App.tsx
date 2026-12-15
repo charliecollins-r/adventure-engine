@@ -12,7 +12,9 @@ import { InviteCard } from './coop/InviteCard';
 import { ChatOverlay } from './coop/ChatOverlay';
 
 // ?coop=host|join&room=<name>[&name=<player>]: co-op between tabs of this browser (LoopbackTransport), for building
-// and testing co-op without Steam (docs/STEAM.md → Part 3). The host tab's id is fixed by the room.
+// and testing co-op without Steam (docs/STEAM.md → Part 3). The host tab's id is fixed by the room, a named guest's by
+// the room and its name. &expect=<name>,<name> (host): wait for those guests before starting, as a lobby game does, so
+// the opening plays on every screen together (without it the host starts at once and a guest joins late).
 const ROOM = /^[a-z0-9-]{1,40}$/i;
 function loopbackCoop(): CoopSetup | undefined {
   const p = new URLSearchParams(window.location.search);
@@ -20,9 +22,11 @@ function loopbackCoop(): CoopSetup | undefined {
   if ((role !== 'host' && role !== 'join') || !ROOM.test(room)) return undefined;
   const hostId = `host-${room}`;
   const delayMs = Number(p.get('lag') ?? 0) || 0;
-  const transport = new LoopbackTransport(room, { ...(role === 'host' ? { selfId: hostId } : {}), delayMs, jitterMs: delayMs / 2 });
   const name = (p.get('name') ?? (role === 'host' ? 'Host' : 'Guest')).slice(0, 32);
-  return role === 'host' ? { transport, role: 'host', name } : { transport, role: 'guest', name, hostId };
+  const guestId = (n: string) => `guest-${room}-${n}`;
+  const transport = new LoopbackTransport(room, { ...(role === 'host' ? { selfId: hostId } : p.get('name') ? { selfId: guestId(name) } : {}), delayMs, jitterMs: delayMs / 2 });
+  const expect = (p.get('expect') ?? '').split(',').map((n) => n.trim().slice(0, 32)).filter(Boolean).map((n) => ({ id: guestId(n), name: n }));
+  return role === 'host' ? { transport, role: 'host', name, ...(expect.length ? { expect } : {}) } : { transport, role: 'guest', name, hostId };
 }
 
 const docsParam = () => new URLSearchParams(window.location.search).get('docs');

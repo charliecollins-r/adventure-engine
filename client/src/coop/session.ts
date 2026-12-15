@@ -33,14 +33,18 @@ export interface GameHooks {
   /** Guest only: run the timed work the host's game just ran (false: this game has nothing by that id). */
   beat?(id: string, v: number): boolean;
   /** Guest only: move the game clock on by the host's steps, one by one, from the host's clock `from` (the
-   *  guest's clock is set to it first: the host's game keeps time, so timed work is named the same on both). */
-  clock?(steps: number[], from?: number): void;
+   *  guest's clock is set to it first: the host's game keeps time, so timed work is named the same on both).
+   *  false: the steps changed nothing but the clock (anything else, or nothing returned: they may have). */
+  clock?(steps: number[], from?: number): boolean | void;
   /** Host only: its game's clock now (sent with the steps, so a guest's clock is the host's to the bit). */
   clockNow?(): number;
   snapshot(): { snap: unknown; rng: number | null; pad?: PadState; open?: OpenState };
   /** Take the host's state; false when it doesn't fit this adventure (the guest then leaves). */
   restore(snap: unknown, rng: number | null, pad?: PadState, open?: OpenState): boolean;
   atRest(): boolean;
+  /** Host only: no timed work is waiting at all (a delay, a beat, a walk): a state sent now carries everything the
+   *  guest needs, since a guest that takes a state loses the timed work it was holding for the host's word. */
+  idle?(): boolean;
   hash(): string;
 }
 
@@ -73,6 +77,12 @@ const CHECK_MS = 500;
 const HASH_REPEAT_MS = 5000;
 /** Two of the host's fingerprints in a row, the same and close enough together: it stayed at rest in between. */
 const UNBROKEN_MS = HASH_REPEAT_MS + HASH_MS + CHECK_MS;
+/** A guest compares its game with the host's fingerprint only once this long has passed since anything of the host's
+ *  changed it (a command, a beat, a clock step that did something, a state): the player draws what a beat started (a
+ *  walk, a pose) a moment after the engine runs it, and compared in that moment the two only seemed apart. */
+const SETTLE_MS = 500;
+/** The host holds a state a guest asked for until its own timed work is done, at most this long. */
+const SYNC_HOLD_MS = 8000;
 const REQ_PER_SEC = 20;
 /** The host sends its clock's steps about ten times a second (and before anything else it sends). */
 const TICK_MS = 100;
@@ -98,7 +108,7 @@ function intent(c: Cmd): string | null {
   }
 }
 
-interface Peer { id: string; name: string; slot: number; heard: number; reqTimes: number[]; cursorTimes: number[]; lastSync: number; lastSuggest: number; lastAsk: number }
+interface Peer { id: string; name: string; slot: number; heard: number; reqTimes: number[]; cursorTimes: number[]; lastSync: number; lastSuggest: number; lastAsk: number; owed: number }
 
 export class CoopSession {
   readonly role: 'host' | 'guest';
@@ -112,10 +122,15 @@ export class CoopSession {
   private closed = false;
   private timers: ReturnType<typeof setInterval>[] = [];
   private stopListening: () => void;
-  private lastHashSent = { seq: -1, at: 0 };
+  private lastHashSent = { seq: -1, at: 0, h: '' };
   // the host's last fingerprint (it sends one every HASH_MS while its game is at rest): `since` the host has been at
   // rest with it without a break, `at` when it last came
-  private hostHash: { seq: number; h: string; since: number; at: number } | null = null;
+  private hostHash: { seq: number; h: string; since: number; at: number; n: number } | null = null;
+  /** guest: when the host's stream (a command, beat, tick or state) last reached this game */
+  private streamAt = 0;
+  /** counts what of the host's has come that changes the game (commands, beats, clock steps that did, states): a
+   *  fingerprint is good only while the count is what it was when the fingerprint came (time alone ties in the same ms) */
+  private streamN = 0;
   private lastApplied = 0;
   private lastNeedSync = 0;
   private lastCursorSent = 0;
@@ -147,7 +162,10 @@ export class CoopSession {
       queueMicrotask(() => { if (!this.closed) this.events.control?.(this.control); });
       this.events.players?.(this.players);
       this.expect = (opts.expect ?? []).filter((e) => e.id !== transport.selfId).slice(0, MAX_PLAYERS - 1);
-      this.timers.push(setInterval(() => this.hostTick(), Math.min(PING_MS, HASH_MS)));
+      // one timer: owed states every half second, the pings and fingerprints every 1.5 s
+      let n = 0;
+      const every = Math.round(Math.min(PING_MS, HASH_MS) / CHECK_MS);
+      this.timers.push(setInterval(() => { if (++n % every === 0) this.hostTick(); else this.payOwed(); }, CHECK_MS));
       // with no one to wait for, the game starts now (the event after the constructor, so the caller has its session)
       if (!this.expect.length) {
         this.started = true;
@@ -399,7 +417,7 @@ export class CoopSession {
       const used = new Set([0, ...[...this.peers.values()].map((p) => p.slot)]);
       const slot = [1, 2, 3].find((s) => !used.has(s) && s < MAX_PLAYERS);
       if (slot === undefined) { this.sendTo(from, { t: 'refuse', reason: 'The game is full (four players).' }, true); return; }
-      const p: Peer = { id: from, name: m.name, slot, heard: Date.now(), reqTimes: [], cursorTimes: [], lastSync: 0, lastSuggest: 0, lastAsk: 0 };
+      const p: Peer = { id: from, name: m.name, slot, heard: Date.now(), reqTimes: [], cursorTimes: [], lastSync: 0, lastSuggest: 0, lastAsk: 0, owed: 0 };
       this.peers.set(from, p);
       this.publishPlayers();
       this.sendState(p, 'welcome');
@@ -422,7 +440,11 @@ export class CoopSession {
         this.relayAsk(peer.slot);
         return;
       }
-      case 'needsync': if (Date.now() - peer.lastSync > 2000) this.sendState(peer, 'sync'); return;
+      case 'needsync':
+        // held until the host's timed work is done: the state can't carry a delay or beat under way, and a guest
+        // that took it mid-way would miss the rest of it (the sleep's wake-up beat, Dec 2026)
+        if (Date.now() - peer.lastSync > 2000 && !peer.owed) { peer.owed = Date.now(); this.payOwed(); }
+        return;
       case 'cursor': {
         if (!this.within(peer.cursorTimes, CURSOR_PER_SEC)) return;
         this.cursorAt.set(peer.slot, { x: m.x, y: m.y });
@@ -479,30 +501,35 @@ export class CoopSession {
     switch (m.t) {
       case 'cmd':
         if (m.seq <= this.seq) return;
-        if (m.seq !== this.seq + 1) { this.askSync(); return; }
+        if (m.seq !== this.seq + 1) { this.askSync('a command missed'); return; }
         this.seq = m.seq;
-        this.lastApplied = Date.now();
+        this.lastApplied = this.streamAt = Date.now(); this.streamN++;
         this.game.apply(m.cmd, m.by, m.seq, m.st);
         return;
       case 'beat':
         // the host's timed work, between the same two commands as on the host (an unknown id is work this game
         // doesn't have: it took the host's state since, and the next state check settles any difference)
-        if (m.seq > this.seq) { this.askSync(); return; }
-        if (m.seq === this.seq) this.game.beat?.(m.id, m.v);
+        if (m.seq > this.seq) { this.askSync('a beat ahead of the commands'); return; }
+        if (m.seq === this.seq) {
+          this.streamAt = Date.now(); this.streamN++;
+          // work this game doesn't have (it took a state mid-way through it): it can't follow the host from here
+          // on its own, so it asks for the state the host will send once that work is done
+          if (this.game.beat && !this.game.beat(m.id, m.v)) this.askSync(`a beat this game doesn't hold (${m.id})`);
+        }
         return;
       case 'tick':
-        if (m.seq > this.seq) { this.askSync(); return; }
-        if (m.seq === this.seq) this.game.clock?.(m.d, m.c);
+        if (m.seq > this.seq) { this.askSync('a clock step ahead of the commands'); return; }
+        if (m.seq === this.seq && this.game.clock?.(m.d, m.c) !== false) { this.streamAt = Date.now(); this.streamN++; }
         return;
       case 'sync':
         if (m.seq < this.seq) return;
         if (!this.game.restore(m.snap, m.rng, m.pad, m.open)) { this.end("The host's game didn't fit this adventure."); return; }
-        this.seq = m.seq; this.lastApplied = Date.now(); this.hostHash = null;
+        this.seq = m.seq; this.lastApplied = this.streamAt = Date.now(); this.streamN++; this.hostHash = null;
         return;
       case 'hash': {
         const was = this.hostHash, now = Date.now();
         const unbroken = was && was.seq === m.seq && was.h === m.h && now - was.at < UNBROKEN_MS;
-        this.hostHash = { seq: m.seq, h: m.h, since: unbroken ? was.since : now, at: now };
+        this.hostHash = { seq: m.seq, h: m.h, since: unbroken ? was.since : now, at: now, n: this.streamN };
         return;
       }
       case 'control': this.takeControl(m); return;
@@ -519,15 +546,30 @@ export class CoopSession {
     if (this.mode === 'driver' && this.driverSlot === slot) { this.driverSlot = 0; this.publishControl(); }
   }
 
-  private askSync() {
+  /** Guest: why it last asked for the host's state (shown by tools/playthrough/coop.cjs beside a heal). */
+  asked = '';
+
+  private askSync(why: string) {
     const now = Date.now();
     if (now - this.lastNeedSync < 3000) return;
     this.lastNeedSync = now;
+    this.asked = why;
     this.sendTo(this.hostId!, { t: 'needsync', seq: this.seq }, true);
+  }
+
+  /** Host: send the states guests asked for, once its game has no timed work left (or has held one too long). */
+  private payOwed() {
+    const now = Date.now(), idle = this.game.idle ? this.game.idle() : true;
+    for (const p of this.peers.values()) {
+      if (!p.owed || (!idle && now - p.owed < SYNC_HOLD_MS)) continue;
+      p.owed = 0;
+      this.sendState(p, 'sync');
+    }
   }
 
   private hostTick() {
     const now = Date.now();
+    this.payOwed();
     for (const p of [...this.peers.values()]) {
       if (now - p.heard > SILENT_MS) {
         this.peers.delete(p.id);
@@ -536,10 +578,17 @@ export class CoopSession {
         this.events.status?.(`${p.name} lost connection.`, false);
       } else this.sendTo(p.id, { t: 'ping', at: now }, true);
     }
-    if (this.peers.size && this.game.atRest() && (this.lastHashSent.seq !== this.seq || now - this.lastHashSent.at > HASH_REPEAT_MS)) {
-      this.lastHashSent = { seq: this.seq, at: now };
+    if (this.peers.size && this.game.atRest()) {
+      // the clock steps so far go first: a guest compares the fingerprint with its game as it arrives, so it must
+      // have played everything the host had (a clock event in steps not yet sent made a false difference)
+      this.flushTicks();
       const h = this.game.hash();
-      for (const p of this.peers.values()) this.sendTo(p.id, { t: 'hash', seq: this.seq, h }, true);
+      // sent when it changes too, not only on a new command: at rest between a moment's delays (asleep in the bunk,
+      // waiting to wake) the state still moves, and a guest compared it with a fingerprint from before
+      if (this.lastHashSent.seq !== this.seq || this.lastHashSent.h !== h || now - this.lastHashSent.at > HASH_REPEAT_MS) {
+        this.lastHashSent = { seq: this.seq, at: now, h };
+        for (const p of this.peers.values()) this.sendTo(p.id, { t: 'hash', seq: this.seq, h }, true);
+      }
     }
   }
 
@@ -555,10 +604,16 @@ export class CoopSession {
       // still alive: the host hears from us at least every couple of seconds
       if (now - this.lastCursorSent > PING_MS) { this.lastCursorSent = now; this.sendTo(this.hostId!, { t: 'ping', at: now }, true); }
       const hh = this.hostHash;
-      // a guest at rest that differs has drifted; one still busy that differs while the host has said twice in a row,
-      // just now, that it is at rest on this command is stuck (waiting for a beat it will never get), not slow
-      const stuck = !!hh && hh.at - hh.since >= HASH_REPEAT_MS && now - hh.at <= HASH_MS + CHECK_MS && this.lastApplied < hh.since;
-      if (hh && hh.seq === this.seq && now - this.lastApplied > 1500 && (this.game.atRest() || stuck) && this.game.hash() !== hh.h) this.askSync();
+      // a guest at rest that differs has drifted. A fingerprint is the host's state at its point in the stream: it is only good while nothing of the host's that
+      // changes the game has come since (a beat or a clock event moves the game past it: comparing then asked for
+      // states mid-moment, and taking one dropped the moment's timed work), and once this game has drawn it all
+      const fresh = !!hh && hh.n === this.streamN;
+      // stuck: the host has said for a while that it is at rest on this command and nothing has come since, yet this
+      // game is still busy (it waits for a beat it will never get). A beat after the last fingerprint is the host's
+      // own delay running at last (Preacher's pipe goes quiet 20 s on): the next fingerprint says where it is now
+      const stuck = fresh && hh!.at - hh!.since >= HASH_REPEAT_MS && now - hh!.at <= HASH_MS + CHECK_MS && this.lastApplied < hh!.since;
+      const current = fresh && now - this.streamAt > SETTLE_MS;
+      if (hh && hh.seq === this.seq && now - this.lastApplied > 1500 && ((current && this.game.atRest()) || stuck) && this.game.hash() !== hh.h) this.askSync(stuck && !(current && this.game.atRest()) ? 'still busy long after the host came to rest' : 'a different state at rest');
     }
   }
 }
