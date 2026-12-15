@@ -69,7 +69,7 @@ sentence, son. Just a different judge."), so Danny's letter pays off something s
 | `cell_night` | The same cell after lights out: Preacher's cover, the dummy, the cut, the way in |
 | `yard` | A rooftop cage, on yard days (day 1 and every other day). The camera sweeps on a `cycles` loop (8 s at the wall, 6 s watching) |
 | `showers` | A shower stall, on shower days: the debt overheard, the soap, the drain hair, the loose mirror |
-| `chow_hall` | Three evenings once the step-down request is approved. Optional: Ruiz (a second way to pay Dunleavy), Tank, and kitchen steel the metal detector catches |
+| `chow_hall` | Three evenings once the step-down request is approved. The first is not optional: Dunleavy comes for him (`forced_chow()`, the `chow_call` event), the one free seat is across from Tank, and Tank opens with the cornbread question (the right answer: who Ruiz is and what his marker is worth to a guard; the wrong one: a near miss, then the Food Fight death). The other two are a knock: Ruiz (a second way to pay Dunleavy) and kitchen steel the metal detector catches |
 | `chase_dark`, `chase` | The pipe chase behind the cell: pitch black until the penlight; left to the river, right to the boiler; a valve wheel whose roar covers the saw on the padlock |
 
 Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers, alternating from yard on day 1). The
@@ -77,7 +77,15 @@ bunk moves time on, so every room comes round again and nothing can be missed fo
 (the marker) and a source of trouble, never the only way. Showers aren't optional: on a shower morning, knocking or heading for the bunk brings Kroll
 to the door (`forced_shower()`), staged so it reads as his doing: the slot bangs, his face fills the window with "Shower,
 Mulvaney. Hands through the slot.", the door clunks and Gus walks to it, and the picture fades while Kroll marches him
-off. Yard and chow are always the player's choice (Dunleavy asks, and "Not today" is an answer).
+off. The first step-down evening is staged the same way (`forced_chow()`, owner, Dec 15 2026: players who never
+knocked never met Ruiz, so the debt and the marker made no sense): the slot bangs, Dunleavy's face fills the window
+("That's not a question, first night."), and he walks Gus down. The yard and the second and third chow evenings are the
+player's choice (Dunleavy asks, and "Not today" is an answer).
+
+Context for the plan's makings (Dec 15 2026): Preacher's answer, once read, is followed by Gus working out the night
+he will need ("Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll
+of paper: a head"), which is what opens the shower block's makings; and a player who has overheard the debt but never
+been to chow hears from Shoes who Ruiz is (his chow-hall line, voiced).
 
 ## The puzzle chain
 

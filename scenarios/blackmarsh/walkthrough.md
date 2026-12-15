@@ -140,15 +140,12 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use your hand on the **Cage Gate**.
 - Say: *"Done. Take me back in."*
 
-## Day 3, evening: the chow hall
+## Day 3, evening: the first step-down meal (Dunleavy comes for him)
 
-- Use your hand on the **Cell Door**.
-- Say: *"Coming."*
+- Say: *"It's your cornbread"*
 - Look at the **Serving Line**.
 - Talk to the **Serving Line**.
 - Look at **Tank**.
-- Talk to **Tank**.
-- Say: *"It's your cornbread"*
 - Look at **Ruiz**.
 - Talk to **Ruiz**.
 - Say: *"What would it take"*

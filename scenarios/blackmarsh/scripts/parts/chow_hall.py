@@ -64,6 +64,34 @@ add(obj("left_table", "Steel Table", "A steel table bolted to the floor.", 0, 51
     I("use_item", [M("I set the spoon back on the table, casual, like I was admiring the craftsmanship."), REM("steel_spoon"), SF("spoon_gone", "false"), SHOW("spoon_on_table")], item="steel_spoon"),
 ]))
 
+# Tank: cornbread first, then he talks. On the first meal (chow_left "2": the first visit, the only one Dunleavy
+# makes him take) the one free seat is across from Tank, and Tank opens the conversation (FIRST_MEAL, below). The
+# right answer buys the lesson every later scene needs: who Ruiz is, and what his marker is worth to a guard.
+RUIZ_LESSON = [
+    M("\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"", speaker="Tank"),
+    M("\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"", speaker="Tank"),
+    M("\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"", speaker="Tank"),
+    M("A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key."),
+]
+def tank_talk():
+    return DLG("\"That your cornbread?\"", [
+        # a new meal each visit, so the kindness can be repeated and nothing remembers it (no bit in the proof); the
+        # first meal's answer goes on to Ruiz (chow_left "2" holds only during the first visit)
+        CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
+                                             M("\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank"),
+                                             IF([F("chow_left", "2")], copy.deepcopy(RUIZ_LESSON))]),
+        # the near miss: Tank gets up (tank_stand, below) and stays on his feet, glaring, until Gus leaves the hall
+        CH("\"Get your own.\"", [SF("tank_standing"), M("\"...Kidding. Obviously.\"", speaker="Gus"),
+                                  M("\"Next time, new man.\"", speaker="Tank"),   # his answer waits for both of Gus's lines
+                                  SF("tank_warned")], [NF("tank_warned")]),
+        CH("\"Get your own.\"", [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")], [F("tank_warned")]),
+        CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
+        # asking before paying: the cornbread is the price of the answer
+        CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
+            [M("\"Manners first.\"", speaker="Tank"), M("He taps the bare spot beside his tray where my cornbread ought to be.")],
+            [M("\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"", speaker="Tank")])]),
+    ])
+
 add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 113, [
     I("look", M("Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.")),
     I("hand", M("I am not touching Tank. Nobody touches Tank.", sfx="tray_clank")),
@@ -72,17 +100,7 @@ add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 
     I("use_item", M("Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear."), item="spork"),
     I("use_item", M("Tank already has a spoon. By the size of him he's had several of everybody's."), item="steel_spoon"),
     I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
-    I("talk", DLG("\"That your cornbread?\"", [
-        # a new meal each visit, so the kindness can be repeated and nothing remembers it (no bit in the proof)
-        CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
-                                             M("\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank")]),
-        # the near miss: Tank gets up (tank_stand, below) and stays on his feet, glaring, until Gus leaves the hall
-        CH("\"Get your own.\"", [SF("tank_standing"), M("\"...Kidding. Obviously.\"", speaker="Gus"),
-                                  M("\"Next time, new man.\"", speaker="Tank"),   # his answer waits for both of Gus's lines
-                                  SF("tank_warned")], [NF("tank_warned")]),
-        CH("\"Get your own.\"", [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")], [F("tank_warned")]),
-        CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
-    ])),
+    I("talk", tank_talk()),
 ], color=PERSON, sprite=sp("chow_tank", 81, 42, 13, 1.5), visible_when=[NF("tank_standing")]))
 # Tank on his feet after the near miss (build_props.py people_v2: the owner's second people sheet), in his seat's place:
 # the same table edge under him, the same answers while he stands; he sits again by the next meal
@@ -134,9 +152,17 @@ add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 
     I("talk", M("\"Slow down.\" It doesn't. Typical.")),
 ]))
 
+# The first meal: tray in hand, the one free seat is across from Tank; Gus walks over and Tank opens with the cornbread
+# question. He arrives after the walk's voiced line has finished (forced_chow waits for it), so nothing is talking.
+TANK_SEAT = (382, 650, "left")   # the floor's left edge, side-on to Tank, clear of his legs (the tank_legs stand spot)
+FIRST_MEAL = [IF([F("chow_left", "2")], [SEQ(
+    BEAT_(M("Tray in hand, I look for a seat. There's exactly one free in the whole room, and it's across from the biggest man I've ever seen eat.", lock_input=True)),
+    BEAT_({"type": "traverse", "from_here": True, "path": [list(TANK_SEAT[:2])], "sprite_set": "walk", "facing": TANK_SEAT[2],
+           "then": [tank_talk()]}, wait=5.5))])]   # the unvoiced line's reading time
+
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
     ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "ruiz", "tank_legs", "ruiz_legs",
-     "chow_clock", "metal_detector"],
+     "chow_clock", "metal_detector"], on_enter=FIRST_MEAL,
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),
     H("Ruiz holds Dunleavy's debt. Ask him what would clear it.", [NF("marker_given"), NF("bribed"), F("knows_debt")], "Debts have owners. Somebody in this room keeps a book."),

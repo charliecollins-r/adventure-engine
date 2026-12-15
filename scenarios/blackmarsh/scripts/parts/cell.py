@@ -13,6 +13,35 @@ SAW_THE_DOOR = [I("use_item", M("Half an inch of riveted steel, ten feet from Kr
                 for x in ("hacksaw_blade", "wrapped_blade")]
 SAW_THE_CAGE = [I("use_item", M("Saw the cage in broad daylight, with Dunleavy right there? Tonight. Through the wall."), item=x)
                 for x in ("hacksaw_blade", "wrapped_blade")]
+# ── Step-down chow: Dunleavy walks him to the chow hall, three evenings in all ──
+CHOW_CALL = "\"Chow, Mulvaney. Step-down. You coming or not?\""
+CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy."
+# the drop never goes through the wand (round 17)
+SOCK_AWAY = IF([ANY(HAS("hacksaw_blade"), HAS("wrapped_blade"), HAS("penlight"))],
+               [M("First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back.")])
+def chow_count():
+    """One of the three meals used: chow_left 3 → 2 → 1 → 0, and ate_chow (tonight's is had)."""
+    return [IF([F("chow_left", "3")], [SF("chow_left", "2")], [IF([F("chow_left", "2")], [SF("chow_left", "1")], [SF("chow_left", "0")])]),
+            SF("ate_chow")]
+def chow_trip():
+    """He knocks and says yes (the second and third meals): the walk, then the chow hall."""
+    return [copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, sfx="slot_clank"), *chow_count(), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)])]
+def forced_chow():
+    """The first evening on step-down Dunleavy comes for him, knock or no knock (the owner, Dec 15 2026: players who
+    never knocked never met Ruiz, and the debt and the marker made no sense). Staged like forced_shower: the slot
+    bangs, Dunleavy's face fills the window and he calls it, the cuffs line, and once it is said Gus walks to the door
+    from wherever he is. The meal is counted in the first beat (a knock in a gap can't take him twice). Fired by the
+    chow_call event (setting.py) once he is back in the cell on that evening."""
+    return [SEQ(
+        BEAT_(*chow_count(), HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("slot_clank")),
+        BEAT_(M(CHOW_CALL, lock_input=True, speaker="Dunleavy"), wait=0.8),
+        BEAT_(M("\"That's not a question, first night. Hands through the slot.\"", lock_input=True, speaker="Dunleavy"), after_voice=True, wait=0.2),
+        BEAT_(HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"), wait=3.6),   # his unvoiced line's reading time
+        BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
+        in_view=False)]
+
+STEP_DOWN_PITCH = [F("chow_privilege", "false"), F("kite_read")]
+RUIZ_NEWS = [F("knows_debt"), F("chow_left", "3"), NF("bribed")]
 add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospitals.", 788, 70, 95, 592, [
     bend_spork("I wedge the handle in the door frame and lean till it gives. Plastic folded on itself: now it'll turn a screw."),
     # the door says when it opens (the way out of the cell must never be a guess)
@@ -32,12 +61,8 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
         CH("Not today.", [M("\"Suit yourself.\"", sfx="slot_clank"), *TO_EVENING]),
     ]), [MORNING, YARD_DAY, NOT_OUT]), "talk", "move"),
     # evening: step-down chow
-    *same_as(I("hand", at_window("dunleavy_face", "\"Chow, Mulvaney. Step-down. You coming or not?\"", [
-        CH("Coming.", [IF([ANY(HAS("hacksaw_blade"), HAS("wrapped_blade"), HAS("penlight"))],   # the drop never goes through the wand (round 17)
-                          [M("First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back.")]),
-                       M("Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.", sfx="slot_clank"),
-            IF([F("chow_left", "3")], [SF("chow_left", "2")], [IF([F("chow_left", "2")], [SF("chow_left", "1")], [SF("chow_left", "0")])]),
-            SF("ate_chow"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)])]),
+    *same_as(I("hand", at_window("dunleavy_face", CHOW_CALL, [
+        CH("Coming.", chow_trip()),
         CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")]),
     ]), [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]), "talk", "move"),
     # night: Kroll
@@ -102,8 +127,14 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
         CH("Your radio died?", [M("\"Died on me Tuesday. Night shift without music, man, it's just me and the moths. You were a mechanic, right? Fix that and I'll make it worth your while.\"", sfx="slot_clank"), ADD("broken_radio"), SF("radio_given")], [NF("radio_given"), F("kite_read")]),
         # he says it aloud, then Shoes answers once he has (a spoken choice: c_shoes_face_radio is still to record)
         said(CH("Here's your radio. Fixed.", shoes_return(), [HAS("fixed_radio")], words="\"Here's your radio. Fixed.\""), follow=True),
-        CH("Any news on the tier?", [IF([F("chow_privilege", "false"), F("kite_read")], [
-            M("\"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. Nobody on this tier ever asks, so nobody ever says no.\"")], [RANDOM(
+        # one conditional per answer, none nested (the spoken-choice pass splits words from deeds one level deep):
+        # the step-down pitch; else, once he has heard the name in the showers but never been to chow, who Ruiz is
+        # (Shoes's chow-hall line); else the gossip
+        CH("Any news on the tier?", [IF(STEP_DOWN_PITCH, [
+            M("\"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. Nobody on this tier ever asks, so nobody ever says no.\"")]),
+            IF([NOT(ALL(*STEP_DOWN_PITCH)), *RUIZ_NEWS], [
+                M("\"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"", speaker="Shoes")]),
+            IF([NOT(ALL(*STEP_DOWN_PITCH)), NOT(ALL(*RUIZ_NEWS))], [RANDOM(
             "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
             "\"Kroll wrote up D-9 for humming. HUMMING, man.\"",
             "\"Old man next door to you, Preacher? Knows this building better than the architect did.\"")])]),
@@ -339,6 +370,9 @@ def count_reply():
         CH("\"be\"", [M("'Be' is six. One more. Again.")]),
         CH("\"light\"", [M("Light. I count out the rest, slower, and get:"), M(REPLY_TEXT, journal=True),
                          M("Light with light. Something shiny, a yard day, and the sun. And nobody looking at me while I do it."),
+                         # why the hair, the soap and the paper (the owner, Dec 15 2026: "what they're getting the hair
+                         # and soap for"): the shower block's makings open up with this answer (showers.py)
+                         M("And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever."),
                          SF("reply_read"), SCORE("reply_read", 1)]),
         CH("\"and\" (again)", [M("That's the eighth. Back one. Again.")]),
         CH("\"there\" (again)", [M("The second 'there' is the ninth. Too far. Again.")]),

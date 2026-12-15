@@ -598,16 +598,12 @@
  },
  {
   "do": "note",
-  "text": "Day 3, evening: the chow hall"
- },
- {
-  "do": "interact",
-  "obj": "cell_door",
-  "verb": "hand"
+  "text": "Day 3, evening: the first step-down meal (Dunleavy comes for him)"
  },
  {
   "do": "choose",
-  "label": "Coming."
+  "label": "It's your cornbread",
+  "wait": 16000
  },
  {
   "do": "interact",
@@ -623,15 +619,6 @@
   "do": "interact",
   "obj": "tank",
   "verb": "look"
- },
- {
-  "do": "interact",
-  "obj": "tank",
-  "verb": "talk"
- },
- {
-  "do": "choose",
-  "label": "It's your cornbread"
  },
  {
   "do": "interact",

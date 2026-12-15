@@ -235,7 +235,12 @@ scenario = {
                     HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("kroll_round"),
                     M("\"Yard's open, D-14. You get an hour outside today. Knock on the door if you want it.\"",   # "but only if you go now" cut from the take by its pauses (the panel's round 12)
                       speaker="Dunleavy"),
-                    DELAY(5, [HIDE("dunleavy_face")])]}],
+                    DELAY(5, [HIDE("dunleavy_face")])]},
+               # The first evening on step-down Dunleavy takes him to the chow hall whether he knocks or not, so every
+               # player who signs up meets Tank and Ruiz (the owner, Dec 15 2026). The second and third meals are a knock.
+               {"id": "chow_call", "one_shot": True, "trigger": ALL(
+                   INV("cell"), EVENING, F("chow_privilege"), F("chow_left", "3"), NF("ate_chow"), {"type": "not_hiding"}),
+                "effects": forced_chow()}],
     # The opening: he lies on the bunk, staring at the light; he gets up during the second line (GETUP, below)
     # (lying there: the lights, then Danny; up off the bunk; then the room and breakfast through the slot. The cough
     # comes on its own, ten seconds later: see OPENING below)

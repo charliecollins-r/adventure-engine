@@ -38,7 +38,7 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "62",
+        "n": "63",
         "label": "pictures a person made in Gemini"
       },
       {
@@ -47,7 +47,7 @@
       },
       {
         "n": "639",
-        "label": "of 783 different lines voiced (1,417 of 1,585 counting repeats)"
+        "label": "of 793 different lines voiced (1,431 of 1,632 counting repeats)"
       },
       {
         "n": "11",
@@ -10103,6 +10103,286 @@
         "chow_clock",
         "metal_detector"
       ],
+      "on_enter": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "chow_left",
+              "value": "2"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Tray in hand, I look for a seat. There's exactly one free in the whole room, and it's across from the biggest man I've ever seen eat.",
+                      "lock_input": true
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.5,
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [382, 650]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_dialogue",
+                          "prompt": "\"That your cornbread?\"",
+                          "choices": [
+                            {
+                              "label": "\"It's your cornbread, Tank.\"",
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"It's your cornbread, Tank.\"",
+                                          "speaker": "Gus",
+                                          "voice": "audio/voice/ch_tank_yours.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
+                                          "voice": "audio/voice/h3_143.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
+                                          "speaker": "Tank",
+                                          "voice": "audio/voice/b4_tank_old.mp3"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_left",
+                                              "value": "2"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
+                                              "speaker": "Tank"
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
+                                              "speaker": "Tank"
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
+                                              "speaker": "Tank"
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key."
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Get your own.\"",
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "tank_warned",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "\"Get your own.\"",
+                                          "speaker": "Gus",
+                                          "voice": "audio/voice/ch_tank_own.mp3"
+                                        },
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "tank_standing",
+                                          "value": "true"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"...Kidding. Obviously.\"",
+                                          "speaker": "Gus",
+                                          "voice": "audio/voice/h3_144.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Next time, new man.\"",
+                                          "speaker": "Tank",
+                                          "voice": "audio/voice/b4_tank_next.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ],
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "tank_warned",
+                                  "value": "true"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Get your own.\"",
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Get your own.\"",
+                                  "speaker": "Gus",
+                                  "voice": "audio/voice/ch_tank_own.mp3"
+                                },
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Food Fight",
+                                  "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                                  "voice": "audio/voice/b4_death_11.mp3"
+                                }
+                              ],
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "tank_warned",
+                                  "value": "true"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Look! A guard!\"",
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Look! A guard!\"",
+                                          "speaker": "Gus",
+                                          "voice": "audio/voice/ch_tank_guard.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
+                                          "voice": "audio/voice/h3_145.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Who's the man in the corner?\"",
+                              "then": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "chow_left",
+                                      "value": "2"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Manners first.\"",
+                                      "speaker": "Tank"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "He taps the bare spot beside his tray where my cornbread ought to be."
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
+                                      "speaker": "Tank"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "voice": "audio/voice/b4_tank_corn.mp3",
+                          "speaker": "Tank"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        }
+      ],
       "hints": [
         {
           "text": "Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."
@@ -16877,8 +17157,103 @@
                                   "voice": "audio/voice/c_shoes_face_12.mp3",
                                   "speaker": "Shoes"
                                 }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "kite_read",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "flag_is",
+                                  "flag": "knows_debt",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "3"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "bribed",
+                                  "value": "true"
+                                }
                               ],
-                              "else": [
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+                                  "speaker": "Shoes",
+                                  "voice": "audio/voice/b4_shoes_ruiz.mp3"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "kite_read",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "knows_debt",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "bribed",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
                                 {
                                   "type": "random_message",
                                   "messages": [
@@ -29957,6 +30332,10 @@
                               "type": "message",
                               "text": "Light with light. Something shiny, a yard day, and the sun. And nobody looking at me while I do it.",
                               "voice": "audio/voice/c_bible_12.mp3"
+                            },
+                            {
+                              "type": "message",
+                              "text": "And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever."
                             }
                           ]
                         }
@@ -30158,6 +30537,10 @@
                                               "type": "message",
                                               "text": "Light with light. Something shiny, a yard day, and the sun. And nobody looking at me while I do it.",
                                               "voice": "audio/voice/c_bible_12.mp3"
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever."
                                             }
                                           ]
                                         }
@@ -43899,6 +44282,37 @@
                               "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
                               "speaker": "Tank",
                               "voice": "audio/voice/b4_tank_old.mp3"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key."
+                                }
+                              ]
                             }
                           ]
                         }
@@ -44023,6 +44437,39 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Who's the man in the corner?\"",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_left",
+                          "value": "2"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "\"Manners first.\"",
+                          "speaker": "Tank"
+                        },
+                        {
+                          "type": "message",
+                          "text": "He taps the bare spot beside his tray where my cornbread ought to be."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
+                          "speaker": "Tank"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -44209,6 +44656,37 @@
                               "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
                               "speaker": "Tank",
                               "voice": "audio/voice/b4_tank_old.mp3"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key."
+                                }
+                              ]
                             }
                           ]
                         }
@@ -44333,6 +44811,39 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Who's the man in the corner?\"",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_left",
+                          "value": "2"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "\"Manners first.\"",
+                          "speaker": "Tank"
+                        },
+                        {
+                          "type": "message",
+                          "text": "He taps the bare spot beside his tray where my cornbread ought to be."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
+                          "speaker": "Tank"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -45040,6 +45551,37 @@
                               "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
                               "speaker": "Tank",
                               "voice": "audio/voice/b4_tank_old.mp3"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key."
+                                }
+                              ]
                             }
                           ]
                         }
@@ -45164,6 +45706,39 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Who's the man in the corner?\"",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_left",
+                          "value": "2"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "\"Manners first.\"",
+                          "speaker": "Tank"
+                        },
+                        {
+                          "type": "message",
+                          "text": "He taps the bare spot beside his tray where my cornbread ought to be."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
+                          "speaker": "Tank"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -51768,6 +52343,294 @@
               "object": "dunleavy_face"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "chow_call",
+      "one_shot": true,
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "cell"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_left",
+            "value": "3"
+          },
+          {
+            "type": "flag_not",
+            "flag": "ate_chow",
+            "value": "true"
+          },
+          {
+            "type": "not_hiding"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "sequence",
+          "beats": [
+            {
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chow_left",
+                      "value": "3"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "chow_left",
+                      "value": "2"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_left",
+                          "value": "2"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_left",
+                          "value": "1"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_left",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "ate_chow",
+                  "value": "true"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "slot_clank"
+                }
+              ]
+            },
+            {
+              "wait": 0.8,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+                  "lock_input": true,
+                  "speaker": "Dunleavy",
+                  "voice": "audio/voice/b4_dun_chow.mp3"
+                }
+              ]
+            },
+            {
+              "wait": 0.2,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"That's not a question, first night. Hands through the slot.\"",
+                  "lock_input": true,
+                  "speaker": "Dunleavy"
+                }
+              ]
+            },
+            {
+              "wait": 3.6,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "dunleavy_face"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "any_of",
+                      "conditions": [
+                        {
+                          "type": "has_item",
+                          "item": "hacksaw_blade"
+                        },
+                        {
+                          "type": "has_item",
+                          "item": "wrapped_blade"
+                        },
+                        {
+                          "type": "has_item",
+                          "item": "penlight"
+                        }
+                      ]
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                    }
+                  ]
+                },
+                {
+                  "type": "message",
+                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                  "lock_input": true,
+                  "voice": "audio/voice/c_cell_door_10.mp3"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "slot_clank"
+                }
+              ]
+            },
+            {
+              "wait": 0.3,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "door_clunk"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "is_hiding"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "start_hiding",
+                      "at": {
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
+                      },
+                      "steps": [
+                        {
+                          "object": "gus_bunk_elbow",
+                          "seconds": 0.5
+                        },
+                        {
+                          "object": "gus_bunk_swing",
+                          "seconds": 0.45
+                        },
+                        {
+                          "object": "gus_sit_edge",
+                          "seconds": 1.4
+                        },
+                        {
+                          "object": "gus_bunk_push",
+                          "seconds": 0.4
+                        },
+                        {
+                          "object": "gus_bunk_lift",
+                          "seconds": 0.25
+                        },
+                        {
+                          "object": "gus_bunk_rise",
+                          "seconds": 0.3
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "stop_hiding"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.6,
+                          "effects": [
+                            {
+                              "type": "traverse",
+                              "from_here": true,
+                              "path": [
+                                [750, 645]
+                              ],
+                              "sprite_set": "walk",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_view",
+                                  "view": "chow_hall",
+                                  "at": {
+                                    "x": 620,
+                                    "y": 680,
+                                    "facing": "left"
+                                  },
+                                  "sound": "door_clunk"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [750, 645]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_view",
+                          "view": "chow_hall",
+                          "at": {
+                            "x": 620,
+                            "y": 680,
+                            "facing": "left"
+                          },
+                          "sound": "door_clunk"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_view": false
         }
       ]
     }
