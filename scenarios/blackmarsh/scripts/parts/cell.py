@@ -40,6 +40,7 @@ def forced_chow():
         BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
         in_view=False)]
 
+CHOW_DUE = [F("chow_privilege"), F("chow_left", "3"), NF("ate_chow")]   # approved, the first meal not had yet (forced_chow's evening)
 STEP_DOWN_PITCH = [F("chow_privilege", "false"), F("kite_read")]
 RUIZ_NEWS = [F("knows_debt"), F("chow_left", "3"), NF("bribed")]
 add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospitals.", 788, 70, 95, 592, [
@@ -250,6 +251,15 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("look", M("My bunk, striped by the floodlight. Sleep is the only thing in here that makes time go faster.")),
     # day
     I("hand", forced_shower(), [MORNING, SHOWER_DAY, NOT_OUT]),
+    # the first step-down day the bunk can't skip the evening (the owner, Dec 15 2026: he slept through day after day
+    # and Dunleavy never came): sleep runs the day out to evening chow, he gets up, and the chow_call event takes him
+    I("hand", DLG("The bunk. Lie down now and the day's gone, right up to evening chow.", [
+        CH("Sleep till chow.", [RANDOM(
+            "I lie down and let the afternoon go by without me. Then the slot bangs.",
+            "I lie down and plan the cheeseburger. I'm still on the bun when the slot bangs."),
+            *fall_asleep(TO_EVENING, morning=True)]),
+        CH("Not yet.", [M("Not yet. There's still day left in this day, such as it is.")]),
+    ]), [INV("cell"), MORNING, *CHOW_DUE]),
     I("hand", DLG("The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.", [
         CH("Sleep, and wake up in the night.", [RANDOM(
             "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",

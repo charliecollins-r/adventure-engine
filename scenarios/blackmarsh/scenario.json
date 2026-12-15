@@ -47,7 +47,7 @@
       },
       {
         "n": "644",
-        "label": "of 799 different lines voiced (1,471 of 1,680 counting repeats)"
+        "label": "of 802 different lines voiced (1,475 of 1,690 counting repeats)"
       },
       {
         "n": "11",
@@ -22563,6 +22563,261 @@
             {
               "type": "view_is",
               "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_left",
+              "value": "3"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "The bunk. Lie down now and the day's gone, right up to evening chow.",
+              "choices": [
+                {
+                  "label": "Sleep till chow.",
+                  "then": [
+                    {
+                      "type": "random_message",
+                      "messages": [
+                        "I lie down and let the afternoon go by without me. Then the slot bangs.",
+                        "I lie down and plan the cheeseburger. I'm still on the bun when the slot bangs."
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
+                    },
+                    {
+                      "type": "start_hiding",
+                      "object": "gus_lie_back",
+                      "at": {
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
+                      },
+                      "steps": [
+                        {
+                          "object": "gus_bunk_rise",
+                          "seconds": 0.3
+                        },
+                        {
+                          "object": "gus_bunk_lift",
+                          "seconds": 0.25
+                        },
+                        {
+                          "object": "gus_bunk_push",
+                          "seconds": 0.35
+                        },
+                        {
+                          "object": "gus_sit_edge",
+                          "seconds": 1.2
+                        },
+                        {
+                          "object": "gus_bunk_swing",
+                          "seconds": 0.4
+                        },
+                        {
+                          "object": "gus_bunk_elbow",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "delay_then",
+                          "seconds": 1.2,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.0,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "fade_to_black",
+                              "seconds": 1.5,
+                              "hold": 1.0,
+                              "fade_back": 1.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.6,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "time",
+                              "value": "evening"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "went_out",
+                              "value": "true"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_face"
+                            },
+                            {
+                              "type": "set_state",
+                              "object": "tray",
+                              "state": "eaten"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_paying",
+                              "value": "false"
+                            },
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 2.5,
+                              "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "eyes_shut",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      },
+                                      "steps": [
+                                        {
+                                          "object": "gus_bunk_elbow",
+                                          "seconds": 0.5
+                                        },
+                                        {
+                                          "object": "gus_bunk_swing",
+                                          "seconds": 0.45
+                                        },
+                                        {
+                                          "object": "gus_sit_edge",
+                                          "seconds": 1.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_push",
+                                          "seconds": 0.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_lift",
+                                          "seconds": 0.25
+                                        },
+                                        {
+                                          "object": "gus_bunk_rise",
+                                          "seconds": 0.3
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "stop_hiding"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Not yet.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_not_yet.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Not yet. There's still day left in this day, such as it is.",
+                              "voice": "audio/voice/c_bunk_10.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
             }
           ],
           "then": [
@@ -27037,6 +27292,261 @@
                 }
               ],
               "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_left",
+              "value": "3"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "The bunk. Lie down now and the day's gone, right up to evening chow.",
+              "choices": [
+                {
+                  "label": "Sleep till chow.",
+                  "then": [
+                    {
+                      "type": "random_message",
+                      "messages": [
+                        "I lie down and let the afternoon go by without me. Then the slot bangs.",
+                        "I lie down and plan the cheeseburger. I'm still on the bun when the slot bangs."
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
+                    },
+                    {
+                      "type": "start_hiding",
+                      "object": "gus_lie_back",
+                      "at": {
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
+                      },
+                      "steps": [
+                        {
+                          "object": "gus_bunk_rise",
+                          "seconds": 0.3
+                        },
+                        {
+                          "object": "gus_bunk_lift",
+                          "seconds": 0.25
+                        },
+                        {
+                          "object": "gus_bunk_push",
+                          "seconds": 0.35
+                        },
+                        {
+                          "object": "gus_sit_edge",
+                          "seconds": 1.2
+                        },
+                        {
+                          "object": "gus_bunk_swing",
+                          "seconds": 0.4
+                        },
+                        {
+                          "object": "gus_bunk_elbow",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "delay_then",
+                          "seconds": 1.2,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.0,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "fade_to_black",
+                              "seconds": 1.5,
+                              "hold": 1.0,
+                              "fade_back": 1.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.6,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "time",
+                              "value": "evening"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "went_out",
+                              "value": "true"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_face"
+                            },
+                            {
+                              "type": "set_state",
+                              "object": "tray",
+                              "state": "eaten"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_paying",
+                              "value": "false"
+                            },
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 2.5,
+                              "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "eyes_shut",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      },
+                                      "steps": [
+                                        {
+                                          "object": "gus_bunk_elbow",
+                                          "seconds": 0.5
+                                        },
+                                        {
+                                          "object": "gus_bunk_swing",
+                                          "seconds": 0.45
+                                        },
+                                        {
+                                          "object": "gus_sit_edge",
+                                          "seconds": 1.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_push",
+                                          "seconds": 0.4
+                                        },
+                                        {
+                                          "object": "gus_bunk_lift",
+                                          "seconds": 0.25
+                                        },
+                                        {
+                                          "object": "gus_bunk_rise",
+                                          "seconds": 0.3
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "stop_hiding"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Not yet.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_not_yet.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Not yet. There's still day left in this day, such as it is.",
+                              "voice": "audio/voice/c_bunk_10.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
