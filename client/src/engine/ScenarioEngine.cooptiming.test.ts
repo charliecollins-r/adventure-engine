@@ -18,7 +18,7 @@ function scenario(): Scenario {
   return {
     schema_version: '1.0', metadata: { id: 'coop-timing', title: 'Timing' }, setting: { initial_view: 'cell', clock: {} },
     flags: {}, items: [{ id: 'cup', name: 'Cup', description: 'A cup.' }],
-    views: [{ id: 'cell', background_key: 'cell', objects: ['window', 'door', 'bunk'] }],
+    views: [{ id: 'cell', background_key: 'cell', objects: ['window', 'door', 'bunk', 'bible', 'radio'] }],
     events: [{ id: 'yard_call', trigger: { type: 'time_after', seconds: 3 }, one_shot: true,
       effects: [msg('Yard!'), { type: 'delay_then', seconds: 1, effects: [{ type: 'add_item', item: 'cup' }] }] }],
     objects: [
@@ -33,6 +33,12 @@ function scenario(): Scenario {
         { verb: 'hand', when: [], then: [msg('Locked.'), { type: 'delay_then', seconds: 1.5, effects: [flag('unlocked')] }] },
       ]),
       obj('bunk', [{ verb: 'look', when: [], then: [msg('A bunk.')] }]),
+      // a voiced line and an unvoiced one in one beat: the second waits for the first's voice to end
+      obj('bible', [{ verb: 'look', when: [], then: [{ type: 'sequence', beats: [
+        { effects: [msg('Light.', { voice: V1 })] },
+        { after_voice: true, effects: [msg('Light with light.', { voice: V2 }), msg('And whatever Birdie brings.')] },
+      ] }] }]),
+      obj('radio', [{ verb: 'look', when: [], then: [msg('Static.', { voice: V1 }), { type: 'delay_then', seconds: 3, effects: [msg('A voice in it.')] }] }]),
     ],
   } as unknown as Scenario;
 }
@@ -98,8 +104,9 @@ describe('co-op timing: the host keeps time', () => {
     both((e) => { e.cutTalk(); e.interact('bunk', 'look'); });   // waiting for V1: both carry on now
     expect(host.getFlags().stripe).toBe('true');
     expect(guest.getFlags().stripe).toBe('true');
-    expect(beats.length).toBe(1);                   // the host reports it; the guest has run it already
-    expect(guest.hostRan(beats[0].id, beats[0].v)).toBe(false);
+    expect(beats.length).toBe(1);                   // the host reports it; the guest has run it already, so the word
+    expect(guest.hostRan(beats[0].id, beats[0].v)).toBe(true);   // is no news (not work it lacks: no state asked for)
+    expect(guest.getMessages()).toEqual(host.getMessages());
   });
 
   it("the guest's clock follows the host's steps: the clock event and its delay land the same", () => {
@@ -111,7 +118,7 @@ describe('co-op timing: the host keeps time', () => {
     vi.advanceTimersByTime(1000);
     expect(host.getInventoryIds()).toContain('cup');
     expect(guest.getInventoryIds()).not.toContain('cup');
-    expect(deliver()).toEqual([true]);               // the event's delay has the same id in both games
+    expect(deliver()).toEqual([true, true]);         // the event's line and its delay have the same ids in both games
     expect(guest.getInventoryIds()).toContain('cup');
   });
 
@@ -125,7 +132,7 @@ describe('co-op timing: the host keeps time', () => {
     guest.advanceClock(0.25 - 0.3 + 0.1);
     expect(guest.getClock()).not.toBe(host.getClock());
     vi.advanceTimersByTime(1000);
-    expect(deliver()).toEqual([false]);              // the bug: no delay by that id here
+    expect(deliver()).toEqual([false, false]);       // the bug: no line or delay by those ids here
     const { host: h2, guest: g2, deliver: d2 } = pair();
     g2.advanceClock(1e-9);                           // the same hair apart
     for (let i = 0; i < 14; i++) {
@@ -135,7 +142,7 @@ describe('co-op timing: the host keeps time', () => {
     }
     expect(g2.getClock()).toBe(h2.getClock());
     vi.advanceTimersByTime(1000);
-    expect(d2()).toEqual([true]);
+    expect(d2()).toEqual([true, true]);
     expect(g2.getInventoryIds()).toContain('cup');
   });
 
@@ -167,6 +174,68 @@ describe('co-op timing: the host keeps time', () => {
     expect(beats).toEqual([]);
     expect(ran).toEqual(['host', 'guest']);
     expect(guest.getHeldWork().held).toBe(0);
+  });
+
+  it("work every game runs at once (a walk of no length) is no news when the host's word for it comes", () => {
+    // clicking the bunk while standing on its spot: both games end the walk at once, the host still sends its beat,
+    // and the guest used to take it for work it didn't have and ask for the host's whole state
+    const { host, guest, beats, both, deliver } = pair();
+    const ran: string[] = [];
+    both((e) => e.deferred('walk', () => ran.push(e === host ? 'host' : 'guest')).now());
+    expect(ran).toEqual(['host', 'guest']);
+    expect(beats).toHaveLength(1);
+    expect(deliver()).toEqual([true]);
+    expect(ran).toEqual(['host', 'guest']);          // not run twice
+    expect(guest.hostRan(beats[0]?.id ?? 'gone')).toBe(false);
+  });
+
+  it("the host's voice ending ends the line on a guest whose clip still plays: the next beat's lines aren't held back", () => {
+    const { host, guest, both, deliver } = pair();
+    both((e) => e.interact('bible', 'look'));
+    guest.voiceStarted(V1);                          // started late here, still playing
+    host.voiceStarted(V1); host.voiceEnded(V1);
+    deliver();
+    expect(guest.getMessages()).toEqual(host.getMessages());
+    expect(guest.getQueuedLines()).toEqual(host.getQueuedLines());
+  });
+
+  it("a line waiting for a voice is said when the host's voice ends, not when this screen's does", () => {
+    // the guest's clip started late: its last line stayed up seconds after the host's had gone
+    const { host, guest, both, deliver } = pair();
+    both((e) => e.interact('bible', 'look'));
+    for (const e of [host, guest]) { e.voiceStarted(V1); e.voiceEnded(V1); }
+    deliver();
+    for (const e of [host, guest]) expect(e.getQueuedLines()).toEqual(['And whatever Birdie brings.']);
+    guest.voiceStarted(V2);                          // still playing here
+    host.voiceStarted(V2); host.voiceEnded(V2);
+    vi.advanceTimersByTime(1000);
+    expect(host.getMessages()).toContain('And whatever Birdie brings.');
+    expect(guest.getMessages()).not.toContain('And whatever Birdie brings.');
+    deliver();
+    expect(guest.getMessages()).toEqual(host.getMessages());
+    expect(guest.getQueuedLines()).toEqual([]);
+    guest.voiceEnded(V2);                            // its own clip ending later changes nothing
+    vi.advanceTimersByTime(1000);
+    expect(guest.getMessages()).toEqual(host.getMessages());
+    expect(guest.getHeldWork().held).toBe(0);
+  });
+
+  it("a timed line one screen holds for its own voice and the other says at once ends up said on both, no state asked for", () => {
+    for (const [late, early] of [['host', 'guest'], ['guest', 'host']] as const) {
+      const { host, guest, both, deliver } = pair();
+      const games = { host, guest };
+      both((e) => e.interact('radio', 'look'));
+      games[late].voiceStarted(V1);                  // this screen's clip still plays when the delay comes
+      games[early].voiceStarted(V1); games[early].voiceEnded(V1);
+      vi.advanceTimersByTime(3000);
+      expect(deliver().every(Boolean)).toBe(true);   // the delay (and the line's turn if the host said it)
+      games[late].voiceEnded(V1);
+      vi.advanceTimersByTime(1000);
+      expect(deliver().every(Boolean)).toBe(true);   // never a word the guest takes for work it lacks
+      expect(guest.getMessages()).toEqual(host.getMessages());
+      expect(host.getMessages()).toContain('A voice in it.');
+      expect(guest.getHeldWork().held).toBe(0);
+    }
   });
 
   it("an unknown id is refused; a game that stops following runs what was already due", () => {

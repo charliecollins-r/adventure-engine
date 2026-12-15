@@ -169,7 +169,9 @@ export class ScenarioEngine {
   private voiceStarters: { voice: string; run: () => void }[] = [];
   /** Timed lines (a message fired by a timer, an event, a patrol...) waiting for the line being said to finish.
    *  Only the words wait: the effects that fired with them have applied. `stale` drops one that no longer makes sense. */
-  private lineQueue: { effect: Effect; stale: () => boolean; chain: number }[] = [];
+  /** Timed lines waiting for the line being said. In co-op each is timed work (`g`): the host's game says when it is
+   *  said, since when a voice ends is each screen's own (a guest's clip that started late held its next line back). */
+  private lineQueue: { effect: Effect; stale: () => boolean; chain: number; g?: { trigger: (v?: number) => void; skip: () => void } }[] = [];
   // ── Skippable talk (SCENARIO_SCHEMA → Skipping talk). Every player action (interact, combine, examine, a dialogue
   // choice) starts a "chain": the lines it says now and the ones its sequences and chained delays say later.
   /** The last chain number handed out, and the chain of the player's latest action. */
@@ -206,6 +208,8 @@ export class ScenarioEngine {
   private gateScope = { id: 'x', n: 0 };
   /** follow: timed work waiting for the host's word; `due`: its own timer or voice has come (it is late, not idle). */
   private held = new Map<string, { kind: string; run: (v: number) => void; due: boolean }>();
+  /** follow: timed work run here at once (`now`) whose word from the host hasn't come yet (the last few dozen). */
+  private ranHere = new Set<string>();
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
@@ -402,10 +406,11 @@ export class ScenarioEngine {
   }
 
   /** follow: the host's game ran timed work `id` (`v`: which way it went). Runs it here now; false if there is none
-   *  by that id (it was cancelled, or this game took the host's state since). */
+   *  by that id (it was cancelled, or this game took the host's state since); true, doing nothing, for work both games
+   *  ran at once (`now`). */
   hostRan(id: string, v = 0): boolean {
     const h = this.held.get(id);
-    if (!h) return false;
+    if (!h) return this.ranHere.delete(id);
     h.run(v);
     return true;
   }
@@ -422,11 +427,11 @@ export class ScenarioEngine {
    * marks it due, and it waits for hostRan); `now`: run it at once in every mode (a command that decides the same way
    * on every machine, like cutTalk); `drop`: never run it. It runs once at most. In 'none' it simply runs.
    */
-  private gate(kind: string, fn: (v: number) => void): { trigger: (v?: number) => void; now: (v?: number) => void; drop: () => void } {
+  private gate(kind: string, fn: (v: number) => void): { trigger: (v?: number) => void; now: (v?: number) => void; drop: () => void; skip: () => void } {
     if (this.timing === 'none') {
       let ran = false;
       const run = (v = 0) => { if (!ran) { ran = true; fn(v); } };
-      return { trigger: run, now: run, drop: () => { ran = true; } };
+      return { trigger: run, now: run, drop: () => { ran = true; }, skip: () => { ran = true; } };
     }
     const id = gateId(`${this.gateScope.id}/${++this.gateScope.n}`);
     let done = false;
@@ -441,9 +446,22 @@ export class ScenarioEngine {
     if (this.timing === 'follow') this.held.set(id, h);
     return {
       trigger: (v = 0) => { if (done) return; if (this.timing === 'follow' && this.held.has(id)) h.due = true; else run(v); },
-      now: (v = 0) => run(v),
+      now: (v = 0) => {
+        // decided here at the same point as on the host (a walk of no length): the host's word for it still comes,
+        // and is no news (it used to read as work this game didn't have, and the guest asked for the host's state)
+        if (!done && this.timing === 'follow') this.ranNow(id);
+        run(v);
+      },
       drop: () => { done = true; this.held.delete(id); },
+      // not done here, and the host's word for it is no news either (a waiting line the queue let go: the host's
+      // screen may have said it, by its own voice's timing)
+      skip: () => { if (!done && this.timing === 'follow') this.ranNow(id); done = true; this.held.delete(id); },
     };
+  }
+
+  private ranNow(id: string): void {
+    this.ranHere.add(id);
+    if (this.ranHere.size > 64) this.ranHere.delete(this.ranHere.values().next().value!);
   }
 
   /** A piece of timed work the UI owns (a walk arriving, and the click it was for), under the co-op gate like the
@@ -996,7 +1014,7 @@ export class ScenarioEngine {
     this._messages = [];
     if (!c || this.stagedChains.has(c) || this.hushedChains.has(c)) return;
     this.hushedChains.add(c);
-    for (const q of this.lineQueue) if (q.chain === c && q.effect.text) this.logLine(q.effect.text, q.effect.journal);
+    for (const q of this.lineQueue) if (q.chain === c) { if (q.effect.text) this.logLine(q.effect.text, q.effect.journal); q.g?.skip(); }
     this.lineQueue = this.lineQueue.filter((q) => q.chain !== c);
     const due = this.voiceWaiters.filter((w) => w.chain === c);
     this.voiceWaiters = this.voiceWaiters.filter((w) => w.chain !== c);
@@ -1023,13 +1041,15 @@ export class ScenarioEngine {
 
   /** A timed line waits its turn: behind the line being said and any lines already waiting. The same words already
    *  waiting are not queued twice (a repeating warning), and the queue keeps only the newest few. */
-  private queueLine(e: Effect): void {
-    if (this.lineQueue.some((q) => q.effect.text === e.text)) return;
+  private queueLine(e: Effect, g: ReturnType<ScenarioEngine['gate']> | null, holder: { q?: ScenarioEngine['lineQueue'][number] }): void {
+    if (this.lineQueue.some((q) => q.effect.text === e.text)) { g?.skip(); return; }
     const epoch = this.epoch;
     const stale = this.timedStale;
     const chain = this.talkChain;
-    this.lineQueue.push({ effect: e, chain, stale: () => epoch !== this.epoch || !!this._gameOver || stale() || this.hushedChains.has(chain) });
-    while (this.lineQueue.length > MAX_QUEUED_LINES) this.lineQueue.shift();
+    const q: (typeof this.lineQueue)[number] = { effect: e, chain, stale: () => epoch !== this.epoch || !!this._gameOver || stale() || this.hushedChains.has(chain) };
+    if (g) { q.g = g; holder.q = q; }
+    this.lineQueue.push(q);
+    while (this.lineQueue.length > MAX_QUEUED_LINES) this.lineQueue.shift()!.g?.skip();
     this.scheduleLineFlush();
   }
 
@@ -1044,11 +1064,20 @@ export class ScenarioEngine {
 
   /** Say the next waiting line, if nothing is being said; lines that went stale are dropped. */
   private flushLines(): void {
-    this.lineQueue = this.lineQueue.filter((q) => !q.stale());
+    this.lineQueue = this.lineQueue.filter((q) => { if (!q.stale()) return true; q.g?.skip(); return false; });
     if (!this.lineQueue.length) return;
     if (this.isTalking()) { this.scheduleLineFlush(); return; }
-    const next = this.lineQueue.shift()!;
-    this.inChain(next.chain, () => this.deliverLine(next.effect, true));
+    const next = this.lineQueue[0];
+    // following the host: its word says the line now (hostRan), wherever this screen's own voice has got to
+    if (next.g) next.g.trigger(); else this.sayQueued(next);
+  }
+
+  /** A waiting line's turn has come: it goes on screen, and the next one waits for it. */
+  private sayQueued(q: (typeof this.lineQueue)[number]): void {
+    const i = this.lineQueue.indexOf(q);
+    if (i < 0) return;
+    this.lineQueue.splice(i, 1);
+    this.inChain(q.chain, () => this.deliverLine(q.effect, true));
     this.changeListener?.();
     this.scheduleLineFlush();
   }
@@ -1852,6 +1881,9 @@ export class ScenarioEngine {
           const g = this.gate('voice', () => {
             if (done) return;
             done = true;
+            // following: the host's voice has ended, so the line has here too, whatever this screen's clip is doing
+            // (it started a moment later); else the next beat's lines would wait for it here and not on the host's
+            if (this.timing === 'follow') this.voiceStopped(voice!);
             this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once);
             this.pendingWork--; this.addChainWork(chain, -1); afterWait();
           });
@@ -2686,8 +2718,13 @@ export class ScenarioEngine {
     else this.beatUnvoiced.push(e.text);
     // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt
     // (message.interrupt, or a line that comes with the game's end). The player's own clicks always interrupt.
-    if (this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending
-      && (this.lineQueue.length > 0 || this.isTalking())) { this.queueLine(e); return; }
+    const mayWait = this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending;
+    // co-op: whether it waits hangs on this screen's own voice, so its turn is timed work either way (named alike in
+    // every game): said now on the host, its word lets a guest that is still talking say it too
+    const holder: { q?: ScenarioEngine['lineQueue'][number] } = {};
+    const g = mayWait && this.timing !== 'none' ? this.gate('line', () => { if (holder.q) this.sayQueued(holder.q); }) : null;
+    if (mayWait && (this.lineQueue.length > 0 || this.isTalking())) { this.queueLine(e, g, holder); return; }
+    g?.now();
     messages.push(e.text);
     this.deliverLine(e, this.timedDepth > 0);
   }
@@ -3231,8 +3268,11 @@ export class ScenarioEngine {
    * game's state, so a player who joins or resyncs while one is open sees the same thing (and the next key or choice
    * means the same on every screen). Plain ids and texts only: openState() never carries effects.
    */
-  openState(): { widget: string | null; dialogue: string | null; closeup: string | null } {
-    return { widget: this._activeWidgetId, dialogue: this._dialoguePrompt, closeup: this._closeupImage };
+  openState(): { widget: string | null; dialogue: string | null; closeup: string | null; choices?: string[] } {
+    return { widget: this._activeWidgetId, dialogue: this._dialoguePrompt, closeup: this._closeupImage,
+      // the question's every answer (shown or not): two questions can share a prompt (Blackmarsh's bunk at night,
+      // lying in it or standing), and only the answers tell them apart
+      ...(this._dialoguePrompt ? { choices: this._dialogueChoices.map((c) => c.label) } : {}) };
   }
 
   /**
@@ -3242,11 +3282,14 @@ export class ScenarioEngine {
    */
   restoreOpen(o: unknown): void {
     if (!o || typeof o !== 'object') return;
-    const { widget, dialogue, closeup } = o as Record<string, unknown>;
+    const { widget, dialogue, closeup, choices } = o as Record<string, unknown>;
+    const labels = Array.isArray(choices) && choices.every((c) => typeof c === 'string') ? (choices as string[]).join('\n') : null;
     if (typeof widget === 'string' && this.scenario.puzzle_widgets?.some((w) => w.id === widget)) this._activeWidgetId = widget;
     if (typeof dialogue === 'string' || typeof closeup === 'string') {
       const found = this.findEffects((e) => (e.type === 'show_dialogue' && e.prompt === dialogue && !!e.choices) || (e.type === 'show_closeup' && e.image === closeup));
-      const d = found.find((e) => e.type === 'show_dialogue');
+      // the question with this prompt and these answers (a prompt alone can name two questions: the first otherwise)
+      const asks = found.filter((e) => e.type === 'show_dialogue');
+      const d = asks.find((e) => labels !== null && e.choices!.map((c) => c.label).join('\n') === labels) ?? asks[0];
       if (typeof dialogue === 'string' && d) {
         this._dialoguePrompt = d.prompt!;
         this._dialogueChoices = d.choices!;
@@ -3307,6 +3350,7 @@ export class ScenarioEngine {
 
   /** Nothing waits to be said and nothing is being said (an undo, a restart: every sound has been cut). */
   private clearLineQueue(): void {
+    for (const q of this.lineQueue) q.g?.skip();
     this.lineQueue = [];
     this.hurries = [];
     if (this.lineTimer) { clearTimeout(this.lineTimer); this.lineTimer = null; }

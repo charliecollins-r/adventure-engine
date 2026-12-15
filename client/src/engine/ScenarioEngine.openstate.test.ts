@@ -51,6 +51,23 @@ describe('openState / restoreOpen', () => {
     expect(g3.getCloseupImage()).toBe('closeups/map.webp');
   });
 
+  it('two questions with the same prompt: the one with the host\'s answers opens', () => {
+    const sc = scenario() as unknown as { objects: { id: string; interactions: unknown[] }[]; views: { objects: string[] }[] };
+    const B = [{ id: 'b', label: 'Keep my ears open', then: [{ type: 'set_flag', flag: 'lying', value: 'true' }] }];
+    sc.objects.push(obj('bunk', [
+      { verb: 'hand', when: [{ type: 'flag_is', flag: 'in_bed' }], then: [{ type: 'show_dialogue', prompt: 'The bunk.', choices: B }] },
+      { verb: 'hand', when: [], then: [{ type: 'show_dialogue', prompt: 'The bunk.', choices: [{ id: 'a', label: 'Lie down', then: [] }] }] },
+    ]) as never);
+    sc.views[0].objects.push('bunk');
+    const host = new ScenarioEngine(sc as unknown as Scenario);
+    host.interact('bunk', 'hand');
+    expect(host.openState()).toEqual({ widget: null, dialogue: 'The bunk.', closeup: null, choices: ['Lie down'] });
+    const guest = new ScenarioEngine(sc as unknown as Scenario);
+    guest.restore(host.snapshot());
+    guest.restoreOpen(host.openState());
+    expect(guest.getDialogue()?.choices.map((c) => c.label)).toEqual(['Lie down']);
+  });
+
   it('opens nothing this adventure does not have, whatever another computer sends', () => {
     const g = new ScenarioEngine(scenario());
     for (const bad of [null, 'x', 42, [], { widget: 'nope' }, { dialogue: 'Give me everything' }, { closeup: 'https://evil.example/x.png' },

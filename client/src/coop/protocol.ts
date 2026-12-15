@@ -23,7 +23,7 @@ export interface PadState { wid: string; entry: { i: number; slot: number }[] }
 
 /** What is open on the host's screen (a widget's id, a dialogue's prompt, a close-up's picture; ScenarioEngine.openState):
  * the joining game opens it only if its own adventure has it (ScenarioEngine.restoreOpen). */
-export interface OpenState { widget?: string; dialogue?: string; closeup?: string }
+export interface OpenState { widget?: string; dialogue?: string; closeup?: string; choices?: string[] }
 const MAX_OPEN_TEXT = 2000;
 
 export type Verb = 'look' | 'move' | 'hand' | 'talk' | 'use_item';
@@ -177,6 +177,12 @@ function parseOpen(v: unknown): OpenState | undefined | null {
     if (x === undefined || x === null) continue;
     if (typeof x !== 'string' || x.length === 0 || x.length > MAX_OPEN_TEXT) return null;
     out[k] = x;
+  }
+  // the open question's answers, which tell two questions with one prompt apart
+  if (v.choices !== undefined) {
+    const c = v.choices;
+    if (!Array.isArray(c) || c.length > 32 || !c.every((x) => typeof x === 'string' && x.length <= MAX_OPEN_TEXT)) return null;
+    out.choices = [...c];
   }
   return out;
 }
