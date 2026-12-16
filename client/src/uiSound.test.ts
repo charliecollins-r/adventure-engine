@@ -7,6 +7,8 @@ const control = (...attrs: string[]) => (sel: string) => sel.split(',').some((p)
 describe('menu UI sounds', () => {
   it('picks the sound from what was chosen', () => {
     expect(chooseSound(control('data-door'))).toBe('open');
+    expect(chooseSound(control('data-carousel-next'))).toBe('hover');
+    expect(chooseSound(control('data-carousel-prev'))).toBe('hover');
     expect(chooseSound(control('data-menu-back'))).toBe('back');
     expect(chooseSound(control('data-menu-exit'))).toBe('back');
     expect(chooseSound(control('data-construction-back'))).toBe('back');

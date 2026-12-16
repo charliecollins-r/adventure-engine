@@ -144,6 +144,8 @@ export function setUiSoundMuted(on: boolean): void { muted = on; }
 export function chooseSound(is: (selector: string) => boolean): UiSound | null {
   if (is('[disabled], [aria-disabled="true"], [data-splash]')) return null;   // the splash plays 'begin' itself
   if (is('[data-door]')) return 'open';
+  // turning the adventures row is browsing, not choosing: the quiet hover tick, not the harp run (owner, Dec 16 2026)
+  if (is('[data-carousel-prev], [data-carousel-next]')) return 'hover';
   if (is('[data-menu-back], [data-menu-exit], [data-construction-back], [data-made-close], [data-package-error-close], [data-prompt-close], [data-code-close]')) return 'back';
   return 'select';
 }
