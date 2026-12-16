@@ -127,6 +127,10 @@ It judges:
 - **The build log as evidence:** every fix in the history (a floor redrawn, a hint reordered, a voice re-linked, a
   sprite rescaled) is a mistake a first try made. Was the lesson written down where the next agent will read it, and
   is there a check that would catch it?
+- **The First-Try Checklist:** the agent guide's "First-Try Checklist: what every panel has caught" is the list of
+  every lesson so far. Name each line this scenario still breaks (that is a first-try miss the guide already warned
+  about), and each new mistake the checklist doesn't have yet, as a proposed line in the same shape (the rule, then
+  the feature or tool that keeps it).
 - **Checks and tools:** mistakes the validator, soft-lock search, preview tools or advkit don't catch yet; steps an
   agent can't verify on its own (it can't see or hear, so what proves a sprite sits on the floor or a bed is quiet?).
 - **Engine and schema leverage:** defaults, shorthands, helpers or effects that would remove a whole class of
@@ -229,6 +233,8 @@ Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json
 
 `status` follows the completion bar: green when all nine are `ready` and every persona's `score` is 9 or more,
 yellow when the only blockers (a persona not ready or under 9) have `needs_owner`, red otherwise. Commit the reviews with a one-line summary of the scores.
+After a round's fixes land, write each fix a future game could repeat into the agent guide's First-Try Checklist (or
+the section it belongs in) and log the round at the top of `docs/HISTORY.md`, so the next scenario starts from it.
 
 ## 5. Refresh the dashboard (it is live: update it as you go, not only at the end)
 
