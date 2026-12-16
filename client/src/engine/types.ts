@@ -74,6 +74,10 @@ export interface Metadata {
     characters?: Record<string, { names?: string[]; objects?: string[]; forbid: string[] }>;
     /** An object id → why its Hand/use stand spot is right as it is (tools/lint/stand-spot.mjs skips it). */
     stand_spot?: Record<string, string>;
+    /** Opt in to the stand-spot check (d): a Hand/use spot that puts his figure in front of a person or a changing
+     *  sprite farther back (a far ship in a window). Off by default so existing strict checks don't move; accept one
+     *  with "hide:<id>" in `stand_spot`. */
+    stand_spot_hides?: boolean;
     /** An animated sprite object id → why a click may hide it with nothing to carry it off (tools/lint/vanish.mjs). */
     vanish?: Record<string, string>;
     /** The words the --showcase words-vs-picture check looks for in Look and entry lines gated on a flag ("dark",

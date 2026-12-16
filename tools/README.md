@@ -98,7 +98,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 | `choice-voice.mjs` | Dialogue choices answered aloud while the hero's own words stay silent, in a voiced game |
 | `roaming-talk.mjs` | A `sequence` whose later beats hold talk but that has no `in_view`, so it follows him into the next room |
 | `look-range.mjs` | Once a scenario uses `look_range`: small details with none, big things that inherit one |
-| `stand-spot.mjs` | Hand/use stand spots on a sprite, too far away, or facing up for his first line (`metadata.lint.stand_spot`) |
+| `stand-spot.mjs` | Hand/use stand spots on any sprite that can show in the room (also one shown later or where a `move_object` leaves it), too far away, or facing up for his first line; opt-in `metadata.lint.stand_spot_hides`: in front of a person or changing sprite farther back (`metadata.lint.stand_spot`) |
 | `vanish.mjs` | An animated sprite a click hides with nothing to carry it off (`metadata.lint.vanish`) |
 | `delay-after-pose.mjs` | A `delay_then` as long as a pose beside it (a `traverse`, `play_pose`, `start_hiding` steps, a legacy pose's sheet, a one-shot `play_animation`'s frames), one beside a `play_pose`/`traverse` that shows, hides, gives or scores (`deed timed beside a pose`), and a sound timed by hand into a sheet |
 | `read-foley.mjs` | Read-out foley: a voiced narration line (no speaker, no quote, at most six words, no first person) beside a `play_sound` that only names that sound ("The door bangs." over the slot clank); drop the line and its clip and let the sound, or a beat's wait, carry it |

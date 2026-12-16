@@ -10,13 +10,18 @@
 //     (ScenarioEngine.getLookApproach: lookStop on findPath toward the Hand/use spot); checked from the view's start
 //     spot and every arrival spot into it. Without a range Look and Talk never walk him (he turns where he is).
 // Warns, summarised per view:
-//   (a) on top of something: his figure covers more than a quarter of a visible sprite object (the thing itself
-//       included) whose feet are at his depth (he stands on the cat, he walks in on top of a guard);
+//   (a) on top of something: his figure covers more than a quarter of any visible sprite object in the view (the
+//       thing itself included; shown from the start, by show_object or by visible_when/visible_with, and where a
+//       move_object leaves it) whose feet are at his depth (he stands on the cat, he walks in on top of a guard);
 //   (b) reaching from afar (Hand/use): his figure is more than REACH hero widths from the hotspot's nearest edge;
+//   (d) in front (Hand/use; opt-in, metadata.lint.stand_spot_hides: true): his figure covers more than a quarter of a sprite drawn behind him (feet more than DEPTH
+//       farther back) that the player watches: a person (answers Talk) or a sprite that shows a change (appears later,
+//       visible_when/visible_with, where a move_object left it): the far ship in the window, the person across the
+//       counter. Never the thing clicked itself or what the click hides (a pickup);
 //   (c) back to us (Hand/use): he arrives facing up and the interaction speaks a line, with no set_character facing in
 //       it (nor a view change, a pose that hides him, or another speaker), unless character.talk_facing turns him.
 // A spot that is right as it is goes in metadata.lint.stand_spot, with why: an object id (every spot for it), or
-// "look:<id>" / "talk:<id>" (its range approach only), or "arrive:<view>:<x>,<y>" (one arrival spot). See the Hand/use
+// "look:<id>" / "talk:<id>" (its range approach only), "hide:<id>" (check (d) only), or "arrive:<view>:<x>,<y>" (one arrival spot). See the Hand/use
 // spots drawn with:
 //   node tools/preview-hotspots.mjs <scenario.json> <view> --stands
 // The Hand/use geometry is ported line for line from client/src/engine/walkable.ts (nearestFloorPoint,
@@ -181,19 +186,55 @@ function backToUs(es, heroName) {
   return false;
 }
 
-/** The sprite objects in a view that can be on screen with him: shown from the start, or by a show_object (a hidden
- *  pass_through prop that only flashes up for a moment, like a pose or a run, is not). */
+/** The sprite objects in a view that can be on screen with him: shown from the start, by a show_object, or by derived
+ *  visibility (visible_when / visible_with: a sprite that appears later, the cat eating once it is fed); a hidden
+ *  pass_through prop that only flashes up for a moment, like a pose or a run, is not. Each sprite a move_object runs
+ *  and leaves standing (no hide_at_end) is also there where its run ends, as `<id>@end`. */
 const shownCache = new WeakMap();
+function shownAndRuns(s) {
+  let r = shownCache.get(s);
+  if (r) return r;
+  const shown = new Set(), ends = new Map();
+  const scan = (es) => { for (const e of deep(es)) {
+    if (e.type === 'show_object') shown.add(e.object);
+    if (e.type === 'move_object' && e.object && Array.isArray(e.path) && e.path.length && !e.hide_at_end && !e.fade_out) {
+      const end = e.path[e.path.length - 1];
+      const p = Array.isArray(end) ? { x: end[0], y: end[1] } : end;
+      if (Number.isFinite(p?.x) && Number.isFinite(p?.y)) {
+        if (!ends.has(e.object)) ends.set(e.object, new Map());
+        ends.get(e.object).set(`${p.x},${p.y}`, p);
+      }
+    }
+  } };
+  for (const o of s.objects || []) for (const i of o.interactions || []) scan(i.then);
+  for (const ev of s.events || []) scan(ev.then || ev.effects);
+  for (const v of s.views || []) scan(v.on_enter);
+  for (const it of s.items || []) for (const x of it.examine || []) scan(x.then);
+  for (const c of s.combinations || []) scan(c.then);
+  for (const w of s.puzzle_widgets || []) { scan(w.on_solve); scan(w.on_fail); }
+  r = { shown, ends };
+  shownCache.set(s, r);
+  return r;
+}
 export function visibleSprites(s, v) {
-  let shown = shownCache.get(s);
-  if (!shown) {
-    shown = new Set();
-    for (const o of s.objects || []) for (const i of o.interactions || []) for (const e of deep(i.then)) if (e.type === 'show_object') shown.add(e.object);
-    for (const ev of s.events || []) for (const e of deep(ev.then || ev.effects)) if (e.type === 'show_object') shown.add(e.object);
-    shownCache.set(s, shown);
-  }
+  const { shown, ends } = shownAndRuns(s);
   const objs = new Map((s.objects || []).map((o) => [o.id, o]));
-  return (v.objects || []).map((id) => objs.get(id)).filter((o) => o?.sprite?.frame_width && o.position && (o.initially_visible !== false || (shown.has(o.id) && !o.sprite.pass_through)));
+  const derived = (o) => o.visible_with !== undefined || (Array.isArray(o.visible_when) && o.visible_when.length > 0);
+  const out = (v.objects || []).map((id) => objs.get(id)).filter((o) => o?.sprite?.frame_width && o.position
+    && (o.initially_visible !== false || ((shown.has(o.id) || derived(o)) && !o.sprite.pass_through)));
+  for (const o of [...out]) for (const p of ends.get(o.id)?.values() ?? []) {
+    if (Math.abs(p.x - o.position.x) < 1 && Math.abs(p.y - o.position.y) < 1) continue;
+    out.push({ ...o, id: `${o.id}@end`, position: { x: p.x, y: p.y } });
+  }
+  return out;
+}
+
+/** A sprite the player watches: a person (it, or the object it goes with, answers Talk), or one that shows a change
+ *  (it appears later: initially hidden, visible_when, visible_with; or it is where a move_object left it). */
+function watched(s, o, objs) {
+  const talks = (x) => (x?.interactions || []).some((i) => i.verb === 'talk');
+  if (talks(o) || (o.visible_with && talks(objs.get(o.visible_with)))) return true;
+  return o.id.endsWith('@end') || o.initially_visible === false || o.visible_with !== undefined || (Array.isArray(o.visible_when) && o.visible_when.length > 0);
 }
 
 /** His figure's box with his feet at p in view v (his idle set, the depth scale there). */
@@ -206,6 +247,14 @@ export function figureAt(s, v, p, share = FIGURE) {
 /** The sprites his figure stands on at p: over COVER of a sprite's box, feet within DEPTH of his. */
 export function onSprites(sprites, p, fig) {
   return sprites.filter((o) => Math.abs(o.position.y - p.y) <= DEPTH && overlap(fig, objectBox(o)) > COVER * area(objectBox(o))).map((o) => o.id);
+}
+
+/** The sprites his figure hides at p: drawn behind him (feet more than DEPTH farther back than his, not a floor or
+ *  front layer, not a backdrop-sized picture) and over COVER of their box under his figure: the far schooner in the
+ *  window, a person across the counter. */
+export function hidesSprites(sprites, p, fig) {
+  return sprites.filter((o) => o.position.y < p.y - DEPTH && o.layer !== 'floor' && o.layer !== 'front' && !backdrop(objectBox(o))
+    && overlap(fig, objectBox(o)) > COVER * area(objectBox(o))).map((o) => o.id);
 }
 
 /** Every set_view anywhere in the scenario, with where it puts him: [{ view, at, where, placement }] (objects'
@@ -287,7 +336,7 @@ export function rangeApproaches(s, v, file, starts = null) {
   return out;
 }
 
-/** Every stand spot in a view, with what is wrong with it: [{ id, spot, on: [ids], reach, back }]. */
+/** Every stand spot in a view, with what is wrong with it: [{ id, spot, on: [ids], hides: [ids], reach, back }]. */
 export function viewStands(s, v, file) {
   const share = figureShare(s, file);
   if (!walking(s, v)) return [];
@@ -304,12 +353,17 @@ export function viewStands(s, v, file) {
     const spot = standSpot(s, v, o, share);
     if (!spot) continue;
     const on = onSprites(sprites, spot, spot.figure);
+    // (d) only for sprites worth watching: a person (answers Talk, or goes with one that does) or a sprite that shows
+    // a change (it appears later, or a run leaves it there); never the thing itself or what this click takes away
+    const gone = new Set([o.id]);
+    for (const i of its) for (const e of deep(i.then)) if (e.type === 'hide_object' && e.object) gone.add(e.object);
+    const hides = hidesSprites(sprites.filter((x) => !gone.has(x.id) && !gone.has(x.id.replace(/@end$/, '')) && watched(s, x, objs)), spot, spot.figure);
     const g = backdrop(objectBox(o)) ? 0 : reachGap(spot.figure, objectBox(o));
     const reach = spot.heroW > 0 && g > REACH * spot.heroW ? g / spot.heroW : 0;
     // character.talk_facing "side"/"camera": the engine turns him round for his own lines, so his back is never to us
     const turnsToTalk = ['side', 'camera'].includes(s.character?.talk_facing);
     const back = !turnsToTalk && spot.facing === 'up' && o.walk_to?.facing !== 'up' && its.some((i) => backToUs(i.then, heroName));
-    out.push({ id: o.id, spot, on, reach, back });
+    out.push({ id: o.id, spot, on, hides, reach, back });
   }
   return out;
 }
@@ -318,13 +372,15 @@ export function check(s, ctx = {}) {
   if (!s.character) return [];
   const prefix = ctx.prefix || '';
   const ok = s.metadata?.lint?.stand_spot || {};
-  const on = [], far = [], back = [];
+  const on = [], far = [], back = [], hide = [];
+  const hidesOn = s.metadata?.lint?.stand_spot_hides === true;   // check (d) is opt-in
   for (const v of s.views || []) {
     if (prefix && !v.id.startsWith(prefix)) continue;
     for (const r of viewStands(s, v, ctx.file)) {
       if (ok[r.id]) continue;
       const at = `${r.id} (${Math.round(r.spot.x)},${Math.round(r.spot.y)})`;
       if (r.on.length) on.push({ v: v.id, t: `${at} on ${r.on.join('+')}` });
+      if (hidesOn && r.hides?.length && !ok[`hide:${r.id}`]) hide.push({ v: v.id, t: `${at} hides ${r.hides.join('+')}` });
       if (r.reach) far.push({ v: v.id, t: `${at} ${r.reach.toFixed(1)} widths` });
       if (r.back) back.push({ v: v.id, t: at });
     }
@@ -360,6 +416,7 @@ export function check(s, ctx = {}) {
   const fix = 'give it a walk_to on open floor beside the thing, facing it, or list it in metadata.lint.stand_spot with why; see them with preview-hotspots.mjs <view> --stands';
   if (on.length) out.push(`stand spot: ${on.length} Hand/use spot(s) put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(on)}. ${fix[0].toUpperCase() + fix.slice(1)}`);
   if (far.length) out.push(`stand spot: ${far.length} Hand/use spot(s) leave him reaching from afar (more than ${REACH} of his figure's widths between him and the hotspot): ${byView(far)}. ${fix[0].toUpperCase() + fix.slice(1)}`);
+  if (hide.length) out.push(`stand spot: ${hide.length} Hand/use spot(s) put his figure in front of a sprite farther back (it covers over ${COVER * 100}% of it: a far ship in a window, a person behind a counter): ${byView(hide)}. Move the spot aside so the thing stays in view, or list "hide:<id>" in metadata.lint.stand_spot with why`);
   if (arrive.length) out.push(`stand spot: ${arrive.length} arrival spot(s) (a set_view's "at", or the view's own spot) put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(arrive)}. Give it an "at" (or move it) on open floor clear of every person and prop, or list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why`);
   if (approach.length) out.push(`stand spot: ${approach.length} look/talk range approach(es) stop him on top of a sprite: ${byView(approach)}. Give the thing a walk_to on open floor beside it (he walks toward it until in range), change its range, or list "look:<id>"/"talk:<id>" in metadata.lint.stand_spot with why`);
   if (back.length) out.push(`stand spot: ${back.length} Hand/use spot(s) end with his back to us while he speaks (he faces up, no set_character facing): ${byView(back)}. Give walk_to a side facing, or add {"type": "set_character", "facing": "down"} before the line`);

@@ -580,6 +580,35 @@ test('stand spot: on the cat, reaching from afar, and his back to us while he sp
   assert.deepEqual(check(walkRoom(clone(BASE)), { prefix: 'yard' }), []);
 });
 
+test('stand spot: every sprite that can show, a run\'s end, and (opt-in) a watched sprite hidden behind him', async () => {
+  const { check, visibleSprites } = await import('../lint/stand-spot.mjs');
+  const sc = walkRoom(clone(BASE));
+  const sheet = (h = 30) => ({ file: 'x.png', frame_width: 30, frame_height: h, columns: 1, rows: 1, scale: 1 });
+  sc.views[0].objects.push('dish', 'cat_eating', 'hen', 'ship', 'keeper');
+  sc.objects.push(
+    obj('dish', [hand([{ type: 'message', text: 'Empty.' }])], { position: { x: 600, y: 600 }, size: { width: 20, height: 10 }, walk_to: { x: 400, y: 600, facing: 'right' } }),
+    // a sprite shown later by derived visibility, right where he stands for the dish (not the dish itself)
+    obj('cat_eating', [], { position: { x: 400, y: 600 }, sprite: sheet(), initially_visible: false, visible_when: [{ type: 'flag_is', flag: 'fed' }] }),
+    // a hen that a move_object runs to the shelf's stand spot
+    obj('hen', [hand([{ type: 'move_object', object: 'hen', path: [{ x: 700, y: 650 }] }])], { position: { x: 200, y: 680 }, sprite: sheet(), walk_to: { x: 260, y: 680, facing: 'left' } }),
+    obj('shelf', [hand([{ type: 'message', text: 'Dusty.' }])], { position: { x: 690, y: 560 }, size: { width: 30, height: 20 }, walk_to: { x: 700, y: 650, facing: 'up' } }),
+    // a far ship that appears later (visible_when), and the lantern spot right in front of it
+    obj('ship', [], { position: { x: 300, y: 540 }, sprite: sheet(40), initially_visible: false, visible_when: [{ type: 'flag_is', flag: 'storm' }] }),
+    obj('lantern', [hand([{ type: 'message', text: 'Lit.' }])], { position: { x: 290, y: 560 }, size: { width: 20, height: 20 }, walk_to: { x: 300, y: 620, facing: 'right' } }),
+  );
+  sc.views[0].objects.push('shelf', 'lantern');
+  assert.ok(visibleSprites(sc, sc.views[0]).some((o) => o.id === 'hen@end'));
+  let ws = check(sc);
+  assert.ok(has(ws, /on top of a sprite.*dish \(400,600\) on cat_eating/), ws.join('\n'));
+  assert.ok(has(ws, /on top of a sprite.*shelf \(700,650\) on hen@end/), ws.join('\n'));
+  assert.ok(!has(ws, /in front of a sprite/), 'check (d) is opt-in');
+  sc.metadata.lint = { stand_spot_hides: true, stand_spot: { dish: 'test', shelf: 'test' } };
+  ws = check(sc);
+  assert.ok(has(ws, /1 Hand\/use spot\(s\) put his figure in front of a sprite farther back.*lantern \(300,620\) hides ship/), ws.join('\n'));
+  sc.metadata.lint.stand_spot['hide:lantern'] = 'the ship is drawn above his head';
+  assert.deepEqual(check(sc), []);
+});
+
 test('stand spot: an arrival spot (set_view "at", from a choice or a delay too) on top of a person', async () => {
   const { check } = await import('../lint/stand-spot.mjs');
   const sc = walkRoom(clone(BASE));
