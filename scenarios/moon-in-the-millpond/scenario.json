@@ -333,12 +333,12 @@
         {
           "kind": "drift",
           "region": {
-            "x": 170,
-            "y": 560,
-            "width": 180,
-            "height": 36
+            "x": 442,
+            "y": 566,
+            "width": 82,
+            "height": 34
           },
-          "count": 7,
+          "count": 6,
           "angle": 0,
           "spread": 180,
           "speed": 30,
@@ -506,7 +506,7 @@
           "nudge": "I've the nightcap. I should put it on."
         },
         {
-          "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the bank.",
+          "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the grass by the path.",
           "when": [
             {
               "type": "flag_not",
@@ -812,7 +812,7 @@
           "nudge": "I've the nightcap. I should put it on."
         },
         {
-          "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the bank.",
+          "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the grass by the path.",
           "when": [
             {
               "type": "flag_not",
@@ -1510,14 +1510,19 @@
                             {
                               "type": "play_pose",
                               "object": "pose_sing",
-                              "seconds": 5.0
+                              "seconds": 4.6
                             },
                             {
                               "type": "camera_zoom",
                               "focus": [330, 200],
                               "zoom": 1.25,
                               "seconds": 4.0
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 4.8,
+                          "effects": [
                             {
                               "type": "message",
                               "text": "Goodnight, little dreamer. Leave the window open. I'll look in.",
@@ -1895,14 +1900,14 @@
     {
       "id": "shallows",
       "name": "Shallows",
-      "description": "The shallow water at the edge of the pond.",
+      "description": "The shallow water under the heron's post.",
       "position": {
-        "x": 160,
-        "y": 548
+        "x": 438,
+        "y": 552
       },
       "size": {
-        "width": 196,
-        "height": 52
+        "width": 90,
+        "height": 60
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -1933,7 +1938,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The shallows, bright with moonlight. I can see minnows down there, but they keep to the dark under the bank."
+              "text": "The shallows under Sir Gideon's post. There are minnows down there, keeping to the dark, well out of his reach. Not that he'd stoop."
             }
           ]
         },
@@ -2253,8 +2258,8 @@
         }
       ],
       "walk_to": {
-        "x": 366,
-        "y": 706,
+        "x": 546,
+        "y": 710,
         "facing": "left"
       },
       "look_range": false
@@ -2284,7 +2289,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Sir Gideon, the heron. He's stood on that post since before I was born, in his spectacles, being in charge."
+              "text": "Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it."
             }
           ]
         },
@@ -2300,7 +2305,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "Sir Gideon peers at me over his spectacles.",
+              "prompt": "Sir Gideon looks down the whole length of his beak at me.",
               "choices": [
                 {
                   "label": "The Moon has to go back up.",
@@ -3087,18 +3092,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 3.0,
-        "glow": {
-          "color": [
-            220,
-            230,
-            255
-          ],
-          "radius": 5,
-          "period": 3.0,
-          "brightness": 1.25,
-          "low": 0.0
-        }
+        "scale": 3.0
       },
       "look_range": 150
     },
@@ -3319,8 +3313,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 366,
-        "y": 706
+        "x": 546,
+        "y": 710
       },
       "size": {
         "width": 10,
@@ -3348,8 +3342,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 366,
-        "y": 706
+        "x": 546,
+        "y": 710
       },
       "size": {
         "width": 10,
@@ -3670,8 +3664,8 @@
         }
       ],
       "walk_to": {
-        "x": 216,
-        "y": 630,
+        "x": 196,
+        "y": 685,
         "facing": "left"
       }
     },
@@ -3724,8 +3718,8 @@
         }
       ],
       "walk_to": {
-        "x": 250,
-        "y": 622,
+        "x": 196,
+        "y": 685,
         "facing": "left"
       },
       "sprite": {
@@ -3735,18 +3729,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 3.0,
-        "glow": {
-          "color": [
-            255,
-            214,
-            150
-          ],
-          "radius": 5,
-          "period": 3.0,
-          "brightness": 1.25,
-          "low": 0.0
-        }
+        "scale": 3.0
       },
       "look_range": 160
     },
@@ -4103,7 +4086,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Mister Hob, bald as an egg and snoring like a millstone. He'll never miss the cap."
+              "text": "Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap."
             }
           ]
         },
@@ -4280,18 +4263,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 3.0,
-        "glow": {
-          "color": [
-            255,
-            214,
-            150
-          ],
-          "radius": 5,
-          "period": 3.0,
-          "brightness": 1.25,
-          "low": 0.0
-        }
+        "scale": 3.0
       },
       "look_range": 160
     },
@@ -4447,18 +4419,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 3.0,
-        "glow": {
-          "color": [
-            255,
-            214,
-            150
-          ],
-          "radius": 5,
-          "period": 3.0,
-          "brightness": 1.25,
-          "low": 0.0
-        }
+        "scale": 3.0
       },
       "look_range": 160
     },
@@ -4503,7 +4464,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Freckles, flour, and hair like a haystack in a gale. Good evening, me."
+              "text": "Freckles, flour, and hair like a bird built it. Good evening, me."
             },
             {
               "type": "add_score",
@@ -4687,18 +4648,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 3.0,
-        "glow": {
-          "color": [
-            255,
-            214,
-            150
-          ],
-          "radius": 5,
-          "period": 3.0,
-          "brightness": 1.25,
-          "low": 0.0
-        }
+        "scale": 3.0
       },
       "look_range": 160
     },
@@ -4771,8 +4721,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 216,
-        "y": 630
+        "x": 196,
+        "y": 685
       },
       "size": {
         "width": 10,
@@ -4800,8 +4750,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 216,
-        "y": 630
+        "x": 196,
+        "y": 685
       },
       "size": {
         "width": 10,
@@ -5050,14 +5000,19 @@
                 {
                   "type": "play_pose",
                   "object": "pose_sing",
-                  "seconds": 5.0
+                  "seconds": 4.6
                 },
                 {
                   "type": "camera_zoom",
                   "focus": [330, 200],
                   "zoom": 1.25,
                   "seconds": 4.0
-                },
+                }
+              ]
+            },
+            {
+              "wait": 4.8,
+              "effects": [
                 {
                   "type": "message",
                   "text": "Goodnight, little dreamer. Leave the window open. I'll look in.",
@@ -5290,7 +5245,7 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "She can't stay down here. Without her up there, there's no tide, no morning, and no light to work by. I'll have to talk to her."
+                  "text": "She can't stay down here. Without her the tide won't turn, and the nights will stay black as a coal-hole. I'll have to talk to her."
                 }
               ]
             }

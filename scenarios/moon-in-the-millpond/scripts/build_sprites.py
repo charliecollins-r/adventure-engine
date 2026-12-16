@@ -252,7 +252,8 @@ assert len(top) == 3, len(top)
 k_heron = float(np.median([h(p) for p in top[:2]])) / 40        # standing, he is 40 game pixels tall
 herons = [read(hm_rgb, p, k_heron) for p in sorted(top, key=lambda p: p[0][1].start)]
 hc, _, _ = S.cells(herons, anchor='feet', pad=0)
-save([[hc[0], hc[0], hc[0], hc[2], hc[2], hc[0]]], 'heron_preen', frame_rate=2)
+# the preening frame (head in a dark wing) read as a black blob at game size (panel round 1): a rare beak clack instead
+save([[hc[0], hc[0], hc[0], hc[0], hc[1], hc[0]]], 'heron_preen', frame_rate=2)
 # the miller's four frames: the pieces in each quarter of the bottom row (the sneeze's cap is a piece of its own)
 quarter = hm_rgb.shape[1] / 4
 men = []

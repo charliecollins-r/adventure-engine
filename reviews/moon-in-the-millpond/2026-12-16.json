@@ -1,0 +1,361 @@
+{
+  "scenario": "moon-in-the-millpond",
+  "title": "The Moon Fell in the Millpond",
+  "date": "2026-12-16",
+  "commit": "103fcb8",
+  "round": 1,
+  "status": "red",
+  "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the nine personas in turn (no sub-agent tool in this session), on fresh play, tour, script and audio material",
+  "average": 7.44,
+  "why": "Average 7.44 (2 of 9 ready). Held back by staging (Tamsin over Mister Hob at the hearth and over the Moon at the shallows, the goodnight box over the risen Moon), the heron's black preen frame, words the pictures contradict (the heron's spectacles, 'no morning'), repeated similes, and an unreachable tour state (two Buckets). Engine: RhythmWidget.tsx:119's hard-coded done lines.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.6,
+      "potential": 8.4,
+      "ready": false,
+      "verdict": "Nearly: a warm little fable with real jokes ('I am, as you see, the post', the loaf that knocks back), but the opening's stakes don't make sense and a few lines repeat their own similes.",
+      "improvements": [
+        {
+          "title": "Fix the opening's stakes",
+          "summary": "'Without her up there, there's no tide, no morning' : the Moon doesn't bring the morning; the first line of stakes reads as a mistake.",
+          "where": "opening, beat 3 (OPEN_GOAL in build_scenario.py)",
+          "fix": "Rewrite (unvoiced): stakes she would actually know as a miller's girl: the tide that turns the wheel, the frogs that won't stop till she's up.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Rewrite (unvoiced): stakes she would actually know as a miller's girl: the tide that turns the wheel, the frogs that won't stop till she's up."
+        },
+        {
+          "title": "One simile per joke",
+          "summary": "'in a gale' twice (Hob's hat, her hair) and 'snoring like a millstone' twice (the opening and Hob bare-headed).",
+          "where": "mirror.look, miller_bare.look",
+          "fix": "Rewrite the two unvoiced copies; keep the voiced opening's millstone.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Rewrite the two unvoiced copies; keep the voiced opening's millstone."
+        },
+        {
+          "title": "Let the empty bucket pay off",
+          "summary": "She came out for kettle water and ends holding an empty bucket nobody mentions.",
+          "where": "items: bucket after the toll; the win card",
+          "fix": "Give the empty bucket a line after the toll that remembers the kettle; the card can keep its voiced text.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Give the empty bucket a line after the toll that remembers the kettle; the card can keep its voiced text."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 7.8,
+      "potential": 8.5,
+      "ready": true,
+      "verdict": "Yes: every step is clued before it's needed (Hob mumbles the honey and the sneeze, the notice names the toll), the wade is warned, nothing locks. Small rough edges only.",
+      "improvements": [
+        {
+          "title": "The tour shows two Buckets",
+          "summary": "In the tour the pockets hold 'Bucket' and 'Bucket of Water' (or two 'Bucket's) at once: a state a player can't reach, and it reads as a bug.",
+          "where": "scripts/playthrough/tour.json (crumbs-in, heron-receipt)",
+          "fix": "Take the empty bucket out when a stop hands over a full one, as the game's transform does.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Take the empty bucket out when a stop hands over a full one, as the game's transform does."
+        },
+        {
+          "title": "Failing the song shows a Harvest line",
+          "summary": "If the Rising Song runs out of mistakes the widget's done line is hard-coded: 'The guard shoulders you back.'",
+          "where": "client/src/components/RhythmWidget.tsx:119 (engine)",
+          "fix": "Engine bug: read the done lines from the widget's config. Not the scenario's to fix.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Engine bug: read the done lines from the widget's config. Not the scenario's to fix."
+        },
+        {
+          "title": "Hint says 'from the bank'",
+          "summary": "The ladle hint says to pour the honey into the ladle 'from the bank'; the combine works anywhere and the ladle lies on the path.",
+          "where": "hints: honey (build_scenario.py)",
+          "fix": "Say where the ladle is instead: 'the ladle in the grass by the path'.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Say where the ladle is instead: 'the ladle in the grass by the path'."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 7.7,
+      "potential": 8.4,
+      "ready": true,
+      "verdict": "Yes for a cosy 15 minutes: the Moon tells you her three needs straight away and the hints nudge before they answer. The song panel is small and dim.",
+      "improvements": [
+        {
+          "title": "Make the shallows easier to tell apart from the Moon",
+          "summary": "Clicking the water in front of the Moon walks Tamsin into the Moon's face; I wasn't sure if I'd clicked her or the water.",
+          "where": "pond: shallows hotspot",
+          "fix": "Put the shallows somewhere of their own, so the fishing reads as its own place.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Put the shallows somewhere of their own, so the fishing reads as its own place."
+        },
+        {
+          "title": "The song panel is tiny",
+          "summary": "The Rising Song panel is a small dark box in the middle of a 1080p screen.",
+          "where": "RhythmWidget (engine)",
+          "fix": "Engine: scale the rhythm overlay like the keypad. Not the scenario's to fix.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Engine: scale the rhythm overlay like the keypad. Not the scenario's to fix."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.6,
+      "potential": 8.3,
+      "ready": false,
+      "verdict": "Good template: one generator, poses placed from measured hand points, voices attached by text. But the tour sets states a player can't be in, and two stand spots fight the sprites.",
+      "improvements": [
+        {
+          "title": "Tour stops through reachable states",
+          "summary": "crumbs-in and heron-receipt add a full bucket without taking the empty one.",
+          "where": "scripts/playthrough/tour.json",
+          "fix": "Each stop that adds a bucket form removes the other forms first.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Each stop that adds a bucket form removes the other forms first."
+        },
+        {
+          "title": "Stand spots clear of sprites",
+          "summary": "The hearth stand spot puts Tamsin over Mister Hob; the shallows spot over the Moon.",
+          "where": "HEARTH_SPOT, SHALLOWS_SPOT in build_scenario.py",
+          "fix": "Move the hands' targets so the computed spots land in open floor.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Move the hands' targets so the computed spots land in open floor."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.0,
+      "potential": 8.3,
+      "ready": false,
+      "verdict": "Not yet: the two rooms are lovely VGA work on one grid, but the heron's preening frame is a black hole, Tamsin stands across Mister Hob at the hearth, and the risen Moon's face is under the subtitle box.",
+      "improvements": [
+        {
+          "title": "The heron's preen frame",
+          "summary": "Two of six frames show the heron's head buried in a dark wing: at game size a black blob over the wheel.",
+          "where": "sprites/heron_preen.png (build_sprites.py)",
+          "fix": "Drop the preen frame; use the open-beak frame from the same sheet for a rare clack.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Drop the preen frame; use the open-beak frame from the same sheet for a rare clack."
+        },
+        {
+          "title": "Tamsin across Mister Hob",
+          "summary": "At the hearth she stands right on top of Hob in his chair (play 017).",
+          "where": "mill: hearth walk_to / HEARTH_SPOT",
+          "fix": "Stand her at the hearthstone's front, in front of and left of the chair, crouching to the coals.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Stand her at the hearthstone's front, in front of and left of the chair, crouching to the coals."
+        },
+        {
+          "title": "Box over the risen Moon",
+          "summary": "The goodnight line's box sits over the Moon's face as she rises (tour moon-rising).",
+          "where": "CLIMAX in build_scenario.py",
+          "fix": "Let her rise and Tamsin's song finish, then say goodnight, so the line goes to the bottom of the picture.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Let her rise and Tamsin's song finish, then say goodnight, so the line goes to the bottom of the picture."
+        },
+        {
+          "title": "Fishing in front of the Moon",
+          "summary": "Filling the bucket and sieving put Tamsin over the Moon's lower right.",
+          "where": "pond: shallows",
+          "fix": "Fish in the water between the jetty and the heron's post.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Fish in the water between the jetty and the heron's post."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 7.6,
+      "potential": 8.3,
+      "ready": false,
+      "verdict": "An agent would get this far again from the guide in under an hour; what it would still miss is the by-eye staging (stand spots over sprites, a keyed frame that reads as a blob) that no tool catches.",
+      "improvements": [
+        {
+          "title": "Stand-spot lint misses sprites drawn as poses",
+          "summary": "preview --stands flags nothing, yet the hearth spot covers Hob.",
+          "where": "tools/lint stand-spot (tools; report only)",
+          "fix": "Count the idle figure over any visible sprite at its stand spot, not only the one clicked.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Count the idle figure over any visible sprite at its stand spot, not only the one clicked."
+        },
+        {
+          "title": "Tour states must be reachable",
+          "summary": "The guide's 'tour stops are reached through the route's steps' rule is broken by the tour here.",
+          "where": "scripts/playthrough/tour.json",
+          "fix": "Fix the stops; a tour lint for items a player can't hold together would catch it.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Fix the stops; a tour lint for items a player can't hold together would catch it."
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 6.9,
+      "potential": 8.2,
+      "ready": false,
+      "verdict": "Not yet: some lines are genuinely funny, but the words describe spectacles on a heron who has none, similes repeat, and the card's 'Made entirely by AI' invites the dismissal.",
+      "improvements": [
+        {
+          "title": "The heron has no spectacles",
+          "summary": "'in his spectacles' and 'peers at me over his spectacles': the heron sprite and portrait wear none. A screenshot-able mismatch.",
+          "where": "heron.look, heron.talk prompt",
+          "fix": "Rewrite both (unvoiced) to what is drawn: the long beak, the one-legged stance.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Rewrite both (unvoiced) to what is drawn: the long beak, the one-legged stance."
+        },
+        {
+          "title": "Repeated similes",
+          "summary": "'in a gale' x2, 'snoring like a millstone' x2.",
+          "where": "mirror.look, miller_bare.look",
+          "fix": "Rewrite the unvoiced copies.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Rewrite the unvoiced copies."
+        },
+        {
+          "title": "'no morning'",
+          "summary": "The Moon doesn't make the morning; reads as generated stakes.",
+          "where": "opening beat 3",
+          "fix": "Rewrite with the miller's own stakes.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Rewrite with the miller's own stakes."
+        },
+        {
+          "title": "Black blob on the post",
+          "summary": "The preen frame.",
+          "where": "sprites/heron_preen.png",
+          "fix": "Drop it.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Drop it."
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 7.5,
+      "potential": 8.2,
+      "ready": false,
+      "verdict": "Close: clear three-part goal from one conversation, a new idea every couple of minutes, a gentle ramp. The climax can be reached by opening the song and stepping straight out, so the big moment can come with no singing at all.",
+      "improvements": [
+        {
+          "title": "Setup for the empty bucket",
+          "summary": "After the toll the bucket has no purpose and sits in the pockets to the end.",
+          "where": "bucket after the toll",
+          "fix": "A line that closes it (the kettle) so the leftover reads as a loose end tied.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "A line that closes it (the kettle) so the leftover reads as a loose end tied."
+        },
+        {
+          "title": "Fishing as its own beat",
+          "summary": "Crumbs, fill and sieve all happen on the Moon's spot, so the fishing doesn't feel like a place.",
+          "where": "pond: shallows",
+          "fix": "Fish under the heron's post: the toll is paid where it's collected.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Fish under the heron's post: the toll is paid where it's collected."
+        },
+        {
+          "title": "The frogs' shortcut",
+          "summary": "'Let the frogs sing it for me' appears after merely opening the song.",
+          "where": "MOON_TALK",
+          "fix": "Keep (no-fail design for a cozy game) but the frogs' line could make clear it's the easy way.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Keep (no-fail design for a cozy game) but the frogs' line could make clear it's the easy way."
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 7.3,
+      "potential": 8.4,
+      "ready": false,
+      "verdict": "Not yet: the establishing shot is strong and the rise reads, but the payoff line covers the Moon's face, Tamsin blocks Mister Hob in the mill, and the fishing is staged on top of the star.",
+      "improvements": [
+        {
+          "title": "Clear the climax frame",
+          "summary": "Goodnight's box over the risen Moon.",
+          "where": "CLIMAX",
+          "fix": "Line after the rise and the song pose, at the bottom.",
+          "gain": 0.5,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Line after the rise and the song pose, at the bottom."
+        },
+        {
+          "title": "Re-block the hearth",
+          "summary": "Tamsin over Hob.",
+          "where": "HEARTH_SPOT",
+          "fix": "Crouch at the hearthstone's front, clear of the chair.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Crouch at the hearthstone's front, clear of the chair."
+        },
+        {
+          "title": "Re-block the fishing",
+          "summary": "Tamsin over the Moon.",
+          "where": "SHALLOWS",
+          "fix": "Between jetty and post.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Between jetty and post."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Re-block the hearth and the fishing and clear the climax frame",
+    "Drop the heron's preen frame; fix the words the pictures contradict (spectacles, morning, repeated similes)",
+    "Tour stops through reachable states (one bucket form at a time)"
+  ],
+  "owner_asks": []
+}

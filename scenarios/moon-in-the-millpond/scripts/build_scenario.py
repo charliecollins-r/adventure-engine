@@ -191,7 +191,7 @@ def poses_at(kind, side, at):
 POND_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/pond.png'), inset=(20, 10))
 MILL_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/mill.png'), inset=(20, 10))
 
-SHALLOWS_HANDS = (300, 596)                              # the water's edge in front of the Moon
+SHALLOWS_HANDS = (480, 600)                              # the water's edge under the heron's post, clear of the Moon
 SHALLOWS_SPOT = spot(SHALLOWS_HANDS, 'crouch', 'left')   # right of it, crouched, reaching down-left
 poses_at('crouch', 'left', SHALLOWS_SPOT)
 MOON_HANDS = (300, 470)                                  # the Moon's lower lip, over the water
@@ -230,8 +230,9 @@ CLIMAX = SEQ(
     BEAT(SF('moon_rising'), SCORE('moon_up', 4), HIDE('moon'), SHOW('moon_rise'), *SFX('rise'),
          CUE('flash', seconds=0.8, color=[220, 230, 255]),
          MOVE_OBJ('moon_rise', [(275, 541), (290, 400), (320, 300), (330, 236)], 4.5),
-         play_pose('pose_sing', 5.0),
-         ZOOM([330, 200], 1.25, 4.0), GOODNIGHT),
+         play_pose('pose_sing', 4.6),
+         ZOOM([330, 200], 1.25, 4.0)),
+    BEAT(GOODNIGHT, wait=4.8),
     after_line(GOODNIGHT, SF('moon_up'), RISEN, voices=VOICES, gap=1.0),
     after_line(RISEN, WIN_CARD, voices=VOICES, gap=1.6), in_view=False)
 FROGS_CARRY = [SF('song_frogs'),
@@ -300,11 +301,11 @@ pond_objects = [
     ], sprite=S('moon_sunk', frame_rate=2, filter='none', sequence=HICCUP_SEQ, frame_when=[{'when': [cured], 'frame': 3}],
                **({'frame_sounds': {'2': 'audio/hic.mp3'}} if have('audio/hic.mp3') else {})),
         walk_to=(*MOON_SPOT, 'left'), look_range=False, name_in_line='the Moon', talk_range=False),
-    obj('shallows', 'Shallows', 'The shallow water at the edge of the pond.', 160, 548, 196, 52, [
+    obj('shallows', 'Shallows', 'The shallow water under the heron\'s post.', 438, 552, 90, 60, [
         I('look', SAY("Little silver minnows are flicking about in the crumbs. If I'm quick with something to catch "
                       "them in..."), [F('crumbs_in')]),
-        I('look', SAY("The shallows, bright with moonlight. I can see minnows down there, but they keep to the dark "
-                      "under the bank.")),
+        I('look', SAY("The shallows under Sir Gideon's post. There are minnows down there, keeping to the dark, well "
+                      "out of his reach. Not that he'd stoop.")),
         I('hand', SAY("Cold as anything. The minnows dart away from my fingers.")),
         I('move', WADE_WARNING, [NF('wade_warned')]),
         I('move', WADE_DEATH),
@@ -327,9 +328,9 @@ pond_objects = [
         U('ladle', SAY("I could ladle the whole pond out, one spoonful at a time. The Moon would be home by spring.")),
     ], walk_to=(*SHALLOWS_SPOT, 'left'), look_range=False),
     obj('heron', 'Sir Gideon', 'Sir Gideon, the heron on the post.', 494, 420, 70, 170, [
-        I('look', SAY("Sir Gideon, the heron. He's stood on that post since before I was born, in his spectacles, "
-                      "being in charge.")),
-        I('talk', DLG("Sir Gideon peers at me over his spectacles.", [
+        I('look', SAY("Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in "
+                      "charge of it.")),
+        I('talk', DLG("Sir Gideon looks down the whole length of his beak at me.", [
             CH("The Moon has to go back up.", [HERON("Has to, madam? She fell into my pond. Under pond-law, anything "
                                                      "that falls into my pond is my salvage until the toll is paid.")]),
             CH("What's the toll?", [HERON("One fish. Any fish. Payable to the post. I am, as you see, the post."),
@@ -387,8 +388,7 @@ pond_objects = [
     obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass.', 530, 698, 50, 24, [
         I('look', SAY("Mister Hob's ladle, in the grass where he dropped it tasting the pond last summer. Don't ask.")),
         I('hand', [ADD('ladle'), HIDE('ladle_spot'), SAY("The old ladle. It still smells faintly of pond.")]),
-    ], sprite=S('prop_ladle', glow={'color': [220, 230, 255], 'radius': 5, 'period': 3.0, 'brightness': 1.25,
-                                    'low': 0.0}), walk_to=(590, 700, 'left'), look_range=150),
+    ], sprite=S('prop_ladle'), walk_to=(590, 700, 'left'), look_range=150),
     obj('wheel', 'Waterwheel', 'The waterwheel.', 530, 244, 180, 330, [
         I('look', SAY("The mill wheel, stopped and hung with weed. Mister Hob stops it at night so it doesn't wake "
                       "him. Nothing wakes him.")),
@@ -408,13 +408,13 @@ pond_objects = [
 ]
 
 # ── the mill ─────────────────────────────────────────────────────────────────────────────────────────────────────
-HEARTH_HANDS = (150, 520)                               # the embers' edge
+HEARTH_HANDS = (130, 575)                               # the coals, from the hearthstone's front (clear of the chair)
 HEARTH_SPOT = spot(HEARTH_HANDS, 'crouch', 'left')
 HOB_HANDS = (300, 380)                                  # Mister Hob's nose
 HOB_SPOT = spot(HOB_HANDS, 'reach', 'left')
 MIRROR_SPOT = (692, 600)
 HOB_LIT = 'brightness(0.55) saturate(0.9)'
-GLOW = {'color': [255, 214, 150], 'radius': 5, 'period': 3.0, 'brightness': 1.25, 'low': 0.0}
+# no glow on pickups (owner, Dec 16 2026): a pickup reads by its size, contrast and its Look line
 
 SNEEZE = [SF('cap_taken'), SCORE('nightcap', 3), HIDE('miller'), SHOW('miller_sneeze'), *SFX('sneeze'),
           HOB("Ah... ah... AH-CHOO!"),
@@ -436,7 +436,7 @@ mill_objects = [
     obj('grater', 'Nutmeg Grater', 'A little tin grater on the hearth hook.', 186, 452, 30, 34, [
         I('look', SAY("Mister Hob's nutmeg grater, on its hook by the fire.")),
         I('hand', [ADD('grater'), HIDE('grater'), SAY("The nutmeg grater. Small, sharp and smelling of Christmas.")]),
-    ], sprite=S('prop_grater', glow=GLOW), walk_to=(250, 622, 'left'), look_range=160),
+    ], sprite=S('prop_grater'), walk_to=(*HEARTH_SPOT, 'left'), look_range=160),
     obj('window', 'Window', 'The window.', 209, 94, 101, 126, [
         I('look', SAY("No moon at the window. Just the dark, and my own face looking worried."), [NF('moon_up')]),
         I('look', SAY("Moonlight at the window again.")),
@@ -457,7 +457,7 @@ mill_objects = [
         walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob', look_range=False, talk_range=False),
     prop('miller_sneeze', 'Mister Hob sneezing', 280, 474, S('miller_sneeze', pass_through=True, filter=HOB_LIT), visible=False),
     obj('miller_bare', 'Mister Hob', 'Mister Hob, asleep, bare-headed.', 280, 474, 130, 150, [
-        I('look', SAY("Mister Hob, bald as an egg and snoring like a millstone. He'll never miss the cap.")),
+        I('look', SAY("Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap.")),
         I('talk', HOB("Mm... cold head... mm...")),
         I('hand', [*SFX('snore'), SAY("I pat his bald head. He snores on, smacking his lips.")]),
         U('nightcap', SAY("I'll give it back in the morning. He won't wake for it now.")),
@@ -471,7 +471,7 @@ mill_objects = [
     obj('sieve', 'Flour Sieve', 'A flour sieve on the sacks.', 584, 432, 40, 22, [
         I('look', SAY("A flour sieve, on the sacks. The mesh is fine as cobweb.")),
         I('hand', [ADD('sieve'), HIDE('sieve'), SAY("The flour sieve. It sheds flour all over my apron.")]),
-    ], sprite=S('prop_sieve', glow=GLOW), walk_to=(590, 600, 'up'), look_range=160),
+    ], sprite=S('prop_sieve'), walk_to=(590, 600, 'up'), look_range=160),
     obj('sacks', 'Flour Sacks', 'Flour sacks.', 537, 440, 94, 108, [
         I('look', SAY("Flour sacks, fat as sleeping pigs.")),
         I('hand', SAY("Heavy. Mister Hob carries two at once and complains about his back for a week.")),
@@ -484,10 +484,10 @@ mill_objects = [
         I('look', SAY("A jar of honey at the end of the shelf.")),
         I('hand', [ADD('honey_hard'), HIDE('honey'), SAY("The honey jar. It's set solid in the cold, hard as a "
                                                            "candle.")]),
-    ], sprite=S('prop_honey', glow=GLOW), walk_to=(760, 600, 'up'), look_range=160),
+    ], sprite=S('prop_honey'), walk_to=(760, 600, 'up'), look_range=160),
     obj('mirror', 'Mirror', 'A round mirror.', 645, 230, 95, 122, [
         I('look', SAY("Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea."), [cap_on]),
-        I('look', [SAY("Freckles, flour, and hair like a haystack in a gale. Good evening, me."),
+        I('look', [SAY("Freckles, flour, and hair like a bird built it. Good evening, me."),
                    SCORE('b_mirror', 1, bonus=True)]),
         I('hand', SAY("Cold glass. My breath fogs it, then it clears.")),
         U('nightcap', [EQUIP('nightcap'), SF('cap_on'), SCORE('cap_on', 1),
@@ -503,7 +503,7 @@ mill_objects = [
     obj('loaf', 'Stale Loaf', 'A stale loaf on the table.', 705, 404, 40, 24, [
         I('look', SAY("Tuesday's loaf. Or last Tuesday's. Hard enough to drive nails.")),
         I('hand', [ADD('stale_loaf'), HIDE('loaf'), SAY("The stale loaf. I knock on it. It knocks back.")]),
-    ], sprite=S('prop_loaf', glow=GLOW), walk_to=(712, 600, 'up'), look_range=160),
+    ], sprite=S('prop_loaf'), walk_to=(712, 600, 'up'), look_range=160),
     obj('mill_exit', 'Door', 'The door out to the pond.', 809, 169, 133, 337, [
         I('look', SAY("The door out to the pond, and the Moon.")),
         *same_as(I('move', [VIEW('pond', at=(800, 668))]), 'hand'),
@@ -632,7 +632,7 @@ COMBOS = [
 ]
 
 # ── the opening: dropped onto the bank (setting.wake), then Tamsin speaking, each line after the last one's voice ──
-OPEN_GOAL = ("She can't stay down here. Without her up there, there's no tide, no morning, and no light to work by. "
+OPEN_GOAL = ("She can't stay down here. Without her the tide won't turn, and the nights will stay black as a coal-hole. "
              "I'll have to talk to her.")
 opening = SEQ(
     BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=1.6),
@@ -656,7 +656,7 @@ hints_pond = [
     H("The heron's feather would make anyone sneeze. Mister Hob, for instance.", [HAS('heron_feather'), NF('cap_taken')],
       nudge="A dreamer wears a nightcap. Mister Hob won't let go of his."),
     H("Put the nightcap on at the mirror in the mill.", [F('cap_taken'), NF('cap_on')], nudge="I've the nightcap. I should put it on."),
-    H("Warm the set honey by the hearth's embers, then pour it into the ladle from the bank.",
+    H("Warm the set honey by the hearth's embers, then pour it into the ladle from the grass by the path.",
       [NF('hiccups_cured'), NHAS('honey_ladle')], nudge="Something sweet, slowly, on a spoon, the Moon said."),
     H("Give the ladle of honey to the Moon.", [HAS('honey_ladle')], nudge="The honey's on the spoon."),
     H("The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing.", READY,
@@ -672,7 +672,7 @@ PARTICLES_POND = [
     {'kind': 'shooting_star', 'region': {'x': 220, 'y': 10, 'width': 440, 'height': 160}, 'first': 9, 'every': [10, 18],
      'angle': 160},
     # minnows flicking in the crumbs
-    {'kind': 'drift', 'region': {'x': 170, 'y': 560, 'width': 180, 'height': 36}, 'count': 7, 'angle': 0, 'spread': 180,
+    {'kind': 'drift', 'region': {'x': 442, 'y': 566, 'width': 82, 'height': 34}, 'count': 6, 'angle': 0, 'spread': 180,
      'speed': 30, 'sway': 6, 'period': [0.8, 1.6], 'size': 2, 'opacity': 0.8, 'color': [210, 225, 240],
      'when': [F('crumbs_in'), NF('toll_paid')]},
     # silver rings off the Moon in the water
