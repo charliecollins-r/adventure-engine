@@ -81,6 +81,9 @@ jobs:
       - name: Docs drift lint
         run: node tools/check-docs.mjs
 
+      - name: Build page gallery check
+        run: node tools/make-build-clips.mjs --check
+
       - name: Validate Blackmarsh
         run: node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json
 
