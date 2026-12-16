@@ -32,7 +32,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 3 | The whole art list at once, with true-size reference pictures and masks you made | 2. The Art List; ART_GUIDE → Reference Pictures at True Size | — |
 | 4 | Install each picture by script; reconcile its *painted facts* with the script; make each walking room's floor mask (`floors.floor_mask_from_painting`, or an owner-painted one) and trace the floor with `floors.walk_area_from_mask` | Checking a Painting; ART_GUIDE → Painted Facts, Floor Masks; Walkable Floors | `preview-hotspots --check --mask --clean --ghosts` exits 0 for every walking room; `check-pixel-art.py` (pixel-art games) |
 | 5 | Poses for every physical action, placed where the hero stands | The Showcase Recipe → Placing a pose | a screenshot of each pose in the game |
-| 6 | Room sound, music, effects (stand-ins first: never a silent game) | Music and Effects From Code | `make.py check` audio facts |
+| 6 | Room sound, music, effects (stand-ins first: never a silent game), and the opening cinematic: about 10 s of `setting.intro_scenes` showing what happened, from those stand-in sounds and pictures you already have | Music and Effects From Code; The Showcase Recipe → The Opening Cinematic | `make.py check` audio facts; `validate-scenario --showcase`: the opening row passes |
 | 7 | The three-way script audit, then freeze the words | The Human's Part Is Taste, Not Testing | script dump read by three auditors |
 | 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded (`--payoff`: the unvoiced payoff lines to record first); validator: no voice cut off |
 | 9 | The card and the cover | The Showcase Recipe → The card | `validate-scenario --showcase` |
@@ -48,6 +48,7 @@ More than one room, a day loop, people seen through slits, or a soft-lock search
 Every line below is a mistake a review panel found in a shipped scenario (Tilly, Blackmarsh, The Harvest, Halfmoon Ledge; Dec 2026), written as the rule that avoids it and the feature or tool that does the work. Design to it before step 2, check it again before step 11, and you skip the rounds that only rediscover these. The longer reasons are in the sections linked; the build log is `docs/HISTORY.md`.
 
 **Staging and payoff**
+- (Owner, Dec 16 2026) **Open on what happened, never on black.** Every game starts with about 10 s of `setting.intro_scenes`: the inciting event shown (a plane crossing the sky and going down, a sprite moving, particles), 2-4 stand-in sounds with an impact cue, a line of place and year, ending on the first room's painting with `transition: "cut"` (The Showcase Recipe → The Opening Cinematic; the `--showcase` checklist's opening row).
 - The climax plays on screen, in the room: the deed (`traverse` or `play_pose`), a cue (`visual_cue` flash, the music cut by `music_when`), the world answering (`move_object` on the threat, a `lighting_variants` on the flag), a beat, then the card. Never a `fade_to_black` over it (Halfmoon round 1: every persona). [Land the ending](#ground-rules-read-these-first) (Ground Rule 15).
 - A threat on a clock is seen coming: each stage's event sets a flag, one sprite per stage shows on it (`visible_when`), its Look follows the stages, and the last stage names what is still missing. `--showcase` warns on "nearer", "is coming on", "has turned" with nothing new to see. [Pressure and Timers](#pressure-and-timers).
 - Show the stakes in the first shot: what the ending changes (a dark lamp, the ship's light, the locked door) is in frame from the start, so the end card rhymes with it.
@@ -345,7 +346,7 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
 
 **Subtitles that stay out of the way.** When the action happens in the bottom third of the picture (kneeling at a crack, a pickup on the floor), give that line `"position": "top"` so its subtitle sits at the top. For young readers set `setting.subtitle_scale` (Tilly: 1.3). For a classic Sierra look, `setting.subtitle_style: "box"` puts each line in a translucent talk box with a double rule, naming the speaker from `message.speaker`. Subtitles show one line at a time by default (`setting.subtitle_max_lines` is 1: each new line replaces the last; the journal keeps them all), because stacked lines covered the drone that caught The Harvest's pilot in review. Lines said during a `play_pose` near the floor move to the top on their own (the engine keeps the band clear of every pose figure by default; Tilly's fishing line once covered the magnet going down the crack). In a game with patrols, `setting.subtitle_avoid: true` also moves the subtitles to the top whenever he or a patrol stands under them. The Items tab on the right edge pulses on the first pickup (`setting.item_tab_pulse`, default on; `"every"` for a game with many small pickups); say where the items are in `item_tip`. A door that only opens at some hours is invisible as a way out: set `setting.exit_hints: true` so hovering it names where it leads while it would open (Blackmarsh's round-3 reviewers kept knocking on the wrong thing). Chain a conversation's voiced lines with one `sequence` whose beats wait for the voice before them (`after_voice`) and `in_view: true`, so walking out mid-talk drops the rest instead of playing it in the next room: `advkit.voice.talk(*lines)` builds it, with every flag, item and state change in the first beat (only words may be dropped: Blackmarsh once lost the step-down slip, a soft-lock, to a cancelled chain). Never delay a line by the clip lengths before it.
 
-**The opening.** Drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true` in one `sequence` from the first phase's `on_enter`, each line a beat with `after_voice: true` (`advkit.voice.talk`). Only artistic pauses are numbers (`wait`); never compute a delay from a clip's length. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
+**The opening.** After the opening cinematic (below), drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true` in one `sequence` from the first phase's `on_enter`, each line a beat with `after_voice: true` (`advkit.voice.talk`). Only artistic pauses are numbers (`wait`); never compute a delay from a clip's length. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
 
 **A cinematic, playable opening** (The Harvest's, what its log settled; `scenarios/the-harvest/FEATURES.md` section 1):
 - Start playable from the first frame: `setting.prologue` with its own view, the view's `enter_camera` fade-in and pull-out and a slow `camera_drift`. No menu cinematic before it.
@@ -354,6 +355,35 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
 - End it with `play_cutscene` and `wake: true`: the title card at full strength on the impact, held about 5 s, then `setting.wake` (a blink and `stand_from`).
 - Teach with tutorial tips marked `prologue: "only"` and repeat the basics as `prologue: "if_skipped"`; prefer the nudge badge to tip boxes.
 - A cutscene sprite of the hero must be drawn at the size play left him in (frame height × scale × the floor's depth there); work it out from the JSON, never a copied formula.
+
+**The Opening Cinematic (every scenario; owner, Dec 16 2026).** Every adventure opens with about 10 seconds of animation that shows what happened, then lands the player in the first room: "a little text maybe and a little animation… to reflect what happened as a setup. And then you land them into the scenario." Never a fade in from black onto a room nobody has explained. The Harvest's harvester sliding across the stars is the model; Follow the Water shows the mail plane flying over and crashing.
+- **Shape**: `setting.intro_scenes`, 2-4 beats, about 8-12 s in all (the checklist estimates it and fails past 15). Show the *inciting event* (the plane goes down, the Moon falls in the pond, the cell door slams), not a summary of the game. The player can always skip it (the engine's "skip intro", Esc).
+- **Movement**: a sprite moving along a path (`move` `{to, seconds, delay}`, `spin` for a tumble, `bob` for floating), `particles` (rain, smoke, sparks, falling leaves, stars) and a `shake` on the impact. One moving thing is enough.
+- **Sound**: 2-4 stand-in sounds from `tools/sfx.py` (`throb`/`hum` for an engine drone, `wind`, `slam` for the crash, `distant()` for far off), placed on the timeline with `sounds` `{file, delay}`, and **an impact cue** at the climax (a `slam` with a `shake`, or `transition: "flash"`). The game's theme may start under it (`music`).
+- **Text**: at most a line or two: place and year, and one sentence ("Maya Mountains, British Honduras. 1953."). `style: "card"` for a centred card, or narration over the picture. No voice needed; voice it later only if the game is voiced.
+- **The landing**: the last beat's `background` is the first room's own painting and its `transition` is `"cut"`, so the intro ends on the picture play starts on; keep `setting.wake` short (`hold_seconds` 0, `fade_seconds` about 0.8) so the wake-up reads as a blink, not a second opening. Set `setting.intro_title: false` and put the title in a beat (`title_card`, `hold` 5) if you want it; otherwise the 5 s title card plays before the intro.
+- **Costs nothing in Gemini**: reuse what exists: a crop or plain copy of a room painting for the sky, the first room itself, a sprite drawn in code on the game's pixel grid (a small plane is a few dozen cells) or a frame of an existing sheet. Pixel-art games keep sprites at the game's whole-number `scale` and leave `camera` zoom alone (a fractional zoom resamples the pixels).
+- **Generated**: the generator writes it (an `intro_scenes()` function beside the rooms), so it is rebuilt with the game; the validator checks every file it names, and `--showcase` prints the row "A short animated opening…" (pass or FAIL, not yet a `--strict` warning).
+
+```json
+"setting": {
+  "intro_title": false,
+  "intro_scenes": [
+    { "background": "backgrounds/sky.webp", "loop": "audio/sfx/engine_drone.mp3",
+      "sprites": [{ "file": "sprites/intro_plane.png", "frame_width": 24, "frame_height": 12, "columns": 2, "frame_rate": 8,
+                    "scale": 2, "at": [1010, 150], "move": { "to": [600, 420], "seconds": 4.5, "delay": 0.5 } }],
+      "effects": [{ "type": "particles", "motion": "drift", "area": [560, 140, 420, 300], "count": 18, "color": [60, 60, 60], "alpha": 0.5 }],
+      "sounds": [{ "file": "audio/sfx/engine_cough.mp3", "delay": 2.0 }],
+      "lines": [{ "text": "Maya Mountains, British Honduras. 1953.", "style": "card", "pause": 0.6 }],
+      "hold": 5, "tail": 0.3, "transition": "flash" },
+    { "background": "backgrounds/crash_site.webp", "sound": "audio/sfx/crash.mp3",
+      "effects": [{ "type": "shake", "amount": 8, "until": 0.7 },
+                  { "type": "particles", "motion": "rise", "area": [380, 300, 220, 260], "count": 30, "color": [120, 115, 110], "alpha": 0.6 }],
+      "hold": 3.5, "tail": 0, "transition": "cut" }
+  ],
+  "wake": { "hold_seconds": 0, "fade_seconds": 0.8 }
+}
+```
 
 **Sound** (credit everything): room ambience (synthesised rain is fine), real music under it from the first beat (`setting.music`, quiet: `music_volume` about 0.2-0.35, under the opening and her voice; gate it with `music_when` only to end it, e.g. as the hero walks out so the win music plays alone: Tilly's theme once waited for the chest, and the owner said to play it from the very beginning; the `--showcase` checklist fails a `music_when` that is false at the start), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, a silly sting for the joke, and a sound for every physical action (a creak, a clink, a purr, a note per keypad button with `keys[].sound`, a `fail_sound`; Tilly's `scripts/make_sfx.py` synthesises them all). CC BY sounds need a credit: put it in `metadata.credits` (shown on its adventure card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
 
@@ -1050,7 +1080,7 @@ The `id` MUST match the folder name. Always set `difficulty_rating` (1 to 10, sh
 
 - `ambient_audio` can be a string (single track) or array (layered tracks that play simultaneously)
 - `intro_text` array = multi-screen intro the player clicks through before gameplay starts
-- `intro_scenes` = an animated intro cinematic instead (painted scenes, sprites, glows, particles, camera, narration with voice clips, radio lines, music). Worth it for a flagship scenario: show what the player loses before the game takes it away. Full reference: SCENARIO_SCHEMA → "Intro Cinematic"
+- `intro_scenes` = an animated intro cinematic instead (painted scenes, sprites, glows, particles, camera, narration with voice clips, radio lines, music). **Every scenario has one** (owner, Dec 16 2026): about 10 s showing what happened, then the first room (The Showcase Recipe → The Opening Cinematic). Full reference: SCENARIO_SCHEMA → "Intro Cinematic"
 - `sounds` paths are relative to the scenario folder. `room_transition`, `item_pickup`, `intro_voice`, `noise` (any noise jump of 3+) and `combine` (a successful combination; defaults to `item_pickup`) play automatically; any other key (e.g. `"discovery"`) can be played with `{ "type": "play_sound", "sound": "discovery" }`
 
 ### Views
@@ -2241,6 +2271,7 @@ Before registering, verify (and read the [First-Try Checklist](#first-try-checkl
 - [ ] Closeup sub-views have `back_label` so the player can return
 - [ ] Navigation is bidirectional — every room has a way back (unless intentionally one-way)
 - [ ] At least one `game_over` with `"result": "win"` exists (or `win_conditions`)
+- [ ] An opening cinematic (`setting.intro_scenes`, about 10 s): the inciting event moving on screen, a sound and an impact cue, ending on the first room (The Showcase Recipe → The Opening Cinematic)
 - [ ] Every object has at least a `look` interaction
 - [ ] Scenario ID added to `scenarios/manifest.json`
 - [ ] `tools/validate-scenario.mjs` reports 0 errors and `tools/softlock-search.mjs` reports 0 soft-locked states
