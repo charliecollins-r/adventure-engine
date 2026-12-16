@@ -1,1000 +1,579 @@
 {
-  "scenario": "the-harvest",
-  "title": "The Harvest",
-  "date": "2026-12-15",
-  "commit": "8ded172",
-  "round": 14,
-  "status": "red",
-  "average": 8.41,
-  "why": "The Game Designer (7.6) and the Film Director (7.4) joined the panel: The opening's promise and the back half (the Curator on the monitors, Relay's star count one short, the override, the alarm, the eye in the grate) are strong, but I can't sign it off yet: the wake-up never names a goal, the biggest reveal hides behind an optional Look, a few lines know things the player hasn't seen, and the midpoint lands wherever the player happens to open a door. Handsome production design and a well-established opening (Earth, LUMEN-7, Relay, Dana), but the first floor's biggest moments are told in captions instead of shown: the climax plays silent, the ally escapes off-screen, room entrances ignore the most important thing in the frame, and a password card lands on top of the alarm. Not yet a piece of screen storytelling I'd sign.",
-  "personas": [
+ "scenario": "the-harvest",
+ "title": "The Harvest",
+ "date": "2026-12-16",
+ "commit": "da52887",
+ "round": 15,
+ "status": "red",
+ "average": 6.89,
+ "why": "The whole game this time, opening to ending. The opening and first floor hold at the round 14 level; the 180-screen generated maze and the placeholder ending pull every persona down. The fix is structural: a hand-shaped three-zone maze and a staged ending (REVAMP.md).",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 7.4,
+   "potential": 9.0,
+   "ready": false,
+   "verdict": "The opening and the first floor read like a confident, handsome Sierra game. The second half does not: 180 screens of ducts where nothing is said that hasn't been said three screens back, and an ending that apologises for not existing. The best writing in the maze (Vera, the Penitent, the Queen's three asks) is buried.",
+   "improvements": [
     {
-      "persona": "critic",
-      "score": 8.8,
-      "potential": 9.4,
-      "ready": false,
-      "verdict": "Most of my round 12 notes are fixed, and the fixes are good. The seven marks now mean one thing (a seven-day countdown, from the tag reader to the 'Whatever day seven is, it's started' tag look), the Convergence and escapee contradictions are gone, the hull-plate beat explains the map, and the copy-paste hub Talks have their own words. But three of the fixes broke continuity in new ways, the kind of thing a harsh reader catches. On the main route the keypad line names 'the big red button in Security' before he has ever been there. Relay's star count now fires in the middle of the Curator glimpse. And a Keth-Vari follow-up mentions 'the tall one' to a player who may never have heard of it. The slice's climax, the eye in the grate, is still silent, and the reveal still plays over a screen that shows something else. Not yet something I'd show a stranger.",
-      "improvements": [
-        {
-          "title": "Voice batch 2, starting with the eye, Relay and the payoffs",
-          "detail": "Checked again: 197 voiced and 541 silent in scope (voice_report.txt, 0 reworded). The Stasis Hold is fully voiced; past it the floor is read, not heard. Record these first. (1) The finale: play/shots/032.png shows the eye in the grate with 'A voice like a chord: \"Let the walls have it.\"' as a silent caption. It is the antagonist's only line in the game, now split into a three-beat sequence that is waiting for a voice. (2) Relay Control's star-count payoff (event relay_payoff), now heard on every route, and the pilot's answer. (3) A voiced line contradicts its painting: examination_tables.look [voiced] says 'Two examination tables...', and the lab shows five (tour2/death_drone_lab_touched.png). Re-record it as 'Five examination tables, their organic clamps sized for things far larger than a man. They've seen a lot of use.' (4) Then the 48 payoff lines voice.py --report --payoff lists: the cataloguer code, the drawer, the tag reader, the two lab deaths.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "After the first room the game goes quiet, and the antagonist's one line at the climax is only a caption.",
-          "where": "Ventilation Shaft (event v6_choir_eye, play/shots/032.png); Security Hub (event relay_payoff); Processing Lab (examination_tables.look); the rest per voice_report.txt.",
-          "fix": "- Owner: the go-ahead with a credit cap, Relay Control's voice id, and a voice for the eye's chord.\n- Agent: put the eye, Relay, the tables line and the --payoff list first in scripts/voice_cues_upstairs.json; test 3 lines; install; VO() in scripts/first_floor/; voice.py --report must show 0 reworded.",
-          "prompt": "Go ahead: record voice batch 2 for The Harvest under ____ credits. First the shaft's eye ('Let the walls have it.' in a layered, inhuman chord voice: ____ , or design one), then Relay Control's star-count payoff in Relay Control's voice (id ____) with Brian's reply, then Brian's corrected 'Five examination tables, their organic clamps sized for things far larger than a man. They've seen a lot of use.', then the 48 payoff lines from voice.py --report --payoff, then the rest of the first floor.",
-          "prompt_label": "Your go-ahead (say this in chat, with a credit cap and the two voice choices)",
-          "attach": [
-            {
-              "label": "Now: the finale's eye, captioned only",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/play/shots/032.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: five tables in the lab against a voiced 'Two examination tables'",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/tour2/death_drone_lab_touched.png",
-              "role": "now"
-            }
-          ],
-          "result": "The agent records, installs, rebuilds and reports the new coverage."
-        },
-        {
-          "title": "Show the harvest reveal on the unlocked terminal",
-          "detail": "The voiced unlocked Look reads 'The current harvest: the third planet, and beside it a ring of seven marks, six already dark.' The close-up (tour4/x_lab_terminal_unlocked.png) still shows the locked painting's spiny organism and the same two right-hand panels, with only a red glyph added. That glyph is a real improvement, and it now ties to the hub's button (tour4/x_hub_armed.png). But the biggest reveal on the floor is still read out over a picture of something else. The fix is one masked Nano Banana edit of closeups/lab_terminal.webp as an unlocked state, with the agent supplying the magenta mask of the screen interior (keeping the top glyph row and the new red glyph's spot), merging it with advkit.edits and showing it while terminal_unlocked.",
-          "gain": 0.12,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "He reads Earth's name and a seven-mark countdown off a screen that still shows the same spiny creature it showed when locked.",
-          "where": "Lab Terminal close-up, unlocked (closeups/lab_terminal.webp; tour4/x_lab_terminal_unlocked.png).",
-          "fix": "- Agent: a magenta mask of the screen interior and the prompt below.\n- Owner: one Nano Banana edit.\n- Agent: merge only the mask (advkit.edits.merge, match_sharpness), install it as the terminal_unlocked state, keep lab_override_glyph's glow on the painted glyph, re-shoot.",
-          "prompt": "Edit the attached alien terminal close-up. Repaint ONLY the magenta area (the inside of the big green screen); keep every other pixel exactly as it is, including the row of alien glyphs along the top of the screen, the organic frame, the keypads and the cables, with the same gouache brushwork, the same teal-green screen glow and the same palette. Inside the magenta area, draw in the screen's own glowing green line-art style: on the left half, a small sun drawn as a yellow circle with short rays, an orbit line with three planets on it, the third planet larger and filled blue with faint green continent outlines, and beside that planet a ring of seven small round marks, six filled solid dark and the seventh outlined and glowing red; on the right half, a grid of seventeen small square portraits in four rows, each a simple green line drawing: a cat, a dog, a cow, a horse, a pig, a sheep, a goat, a chicken, a duck, a fish, a frog, a rabbit, a mouse, an owl, a deer, a monkey, and a man's head and shoulders, with a thin curling alien glyph under each portrait. Leave the bottom centre of the screen plain dark green. Same perspective and the same soft screen glow as the original. No Latin letters, no numbers, no text, no labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana edit; attach the agent's magenta mask first, then the original)",
-          "attach": [
-            {
-              "label": "The lab terminal close-up (to edit; the agent supplies the magenta mask)",
-              "path": "closeups/lab_terminal.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Now: unlocked, the locked screen plus a red glyph",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/tour4/x_lab_terminal_unlocked.png",
-              "role": "now"
-            }
-          ],
-          "result": "Save the edit into scenarios/the-harvest/backgrounds/edit_raw/ and tell the agent, who merges only the screen and installs it as the unlocked state."
-        },
-        {
-          "title": "Don't let him know about the Security button before he's seen it",
-          "detail": "lab_terminal_lock.on_solve [unvoiced] is unconditional: 'I press the four characters from the specimen displays, in order. The keys flush green, the screens unlock, and a red symbol starts pulsing at the foot of the screen: the same mark as on the big red button in Security. The override is armed. It wants a hand on that button.' On the winning route (route.json step 24) he enters the code before he has ever been in the Security Hub (first entry, step 27), so he recognises a button he has never seen. lab_terminal_screen.look {terminal_data_read} [unvoiced] has the same problem: '...the button in Security is waiting for me.' Fix in scripts/first_floor/processing_lab.py: give both lines two versions on a flag set when he enters the hub (e.g. VISITED act1_security_hub). Not yet visited, on_solve: 'I press the four characters from the specimen displays, in order. The keys flush green, the screens unlock, and a red symbol starts pulsing at the foot of the screen. Somewhere across the deck, something clunks, like a safety catch coming off. Whatever it armed, it's waiting for a hand.' Not yet visited, look: 'Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. The red symbol keeps pulsing. Whatever it armed is somewhere on this deck.' Keep the current lines for after a hub visit. Then add a stage to route-check that reads the on_solve text, or a 'reveals' lint entry (metadata.lint.reveals: 'Security'/'red button' before the hub is entered).",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "On the normal route he recognises 'the big red button in Security' the moment he cracks the lab code, before he has ever walked into Security.",
-          "where": "Processing Lab, lab_terminal_lock.on_solve and lab_terminal_screen.look (scripts/first_floor/processing_lab.py); route.json steps 24 vs 27.",
-          "fix": "- Split both lines on a hub-visited flag, with the rewrites above.\n- Add 'big red button'/'Security' to metadata.lint.reveals keyed to the hub visit, so the validator catches this class.\n- Rebuild; route-check; voice.py --report (0 reworded)."
-        },
-        {
-          "title": "Let Relay's star count wait until the Curator glimpse is over",
-          "detail": "The fix that lets every player hear Relay set its trigger to ALL(INV(hub), F(curator_named), NF(relay_heard)) (scripts/first_floor/shared.py:263). But curator_named is set at the very start of the curator_glimpse event (shared.py:242), so the radio fires on the same entry while the screens are still warming and the cutscene is running. The play log (shots/play/log.md, step 026) shows the order: the entry line, then Relay's two lines, then the glimpse's closing 'And now something's skittering around out there. Looking for me. Fantastic.' So the game's best joke lands in the middle of its scariest beat, and the pilot's reaction to the Curator follows a punchline about an android counting stars. Fix: move SF('curator_named') into the cutscene's then (after the 'skittering' line), or trigger relay_payoff on a new flag 'glimpse_done' set there, wrapped in a DELAY of about 6 s (or fire it on the next hub entry or console Hand, whichever comes first). Then route-check needs a reach on relay_heard, and the gap → override leg is re-proved (an event bit changes).",
-          "gain": 0.08,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The radio joke now interrupts the Curator sighting, so the scariest moment and the funniest one tread on each other.",
-          "where": "Security Hub first entry: events curator_glimpse and relay_payoff (scripts/first_floor/shared.py); play/shots/026.png and shots/play/log.md step 026.",
-          "fix": "- Set curator_named (or a new glimpse_done) in the glimpse cutscene's then, and fire relay_payoff on it after a pause.\n- Re-shoot step 026; check the order in the log.\n- Re-prove the affected leg with --cache."
-        },
-        {
-          "title": "Fix 'the tall one' in the Keth-Vari follow-up",
-          "detail": "The new unvoiced beat after the Keth-Vari's voiced 'They are the ship' reads: 'So the tall one, and whatever hands these locks were shaped for: fingers of the same thing.' (CHOIR_HANDS, scripts/first_floor/feeding_station.py:140). It is ungated. 'The tall one' only means something after Okafor's optional scrawl ('THE TALL ONE WATCHES THE MONITORS', processing_lab.py:250) or the hub glimpse, and the feeding station is usually reached long before either (route.json steps 5-6). A player who asks 'What are they?' early hears about someone he has never met. The sentence is muddy anyway. Replace it with: 'So every lock shaped for those broad hands, every one of them I meet: fingers on one body. And I'm walking around inside it.' Or keep 'the tall one' only under ANY(F('curator_glimpsed'), F('okafor_scrawl_found')) and use the rewrite otherwise.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Early in the game the pilot refers to 'the tall one', a creature he hasn't seen or heard of yet.",
-          "where": "Feeding Station, Keth-Vari 'What are they?' choice (both dialogue variants), CHOIR_HANDS in scripts/first_floor/feeding_station.py.",
-          "fix": "- Rewrite or gate CHOIR_HANDS as above (unvoiced).\n- Add 'tall one' to metadata.lint.reveals keyed to curator_glimpsed or the scrawl flag."
-        },
-        {
-          "title": "Cut the last copy-paste answers",
-          "detail": "Most are gone; these are left (all unvoiced). 'The card pulses against it and nothing answers. This lock isn't the card kind.' answers four different things word for word: the lab door, the hub door, the morgue cabinet and the vent cover. 'The shard sparks off the static and nearly takes my eyebrows with it.' is both energy_barrier_enclosures and caged_prisoner. specimen_tag.examine (alarm state): 'I don't know what happens at zero, but the alarm brought it closer.' The tag is a ring of marks, not a number; there is no zero. Rewrites: vent_cover.use_item[containment_key_card] 'Flush steel, no slot. Whatever holds this grate holds it from somewhere else.'; morgue_chemical_cabinet.use_item[containment_key_card] 'The cabinet wants a palm, not a card. A much bigger palm.'; nav_..._to_act1_security_hub.use_item[containment_key_card] 'This door's been opening for me all along. The card's for something fussier.'; caged_prisoner.use_item[pod_glass_shard] 'I hold up the shard. The Keth-Vari's three eyes follow it, then me. It's seen braver plans.'; tag alarm look: '...The seventh mark is pulsing now, fast, like it's angry. I don't know what happens when it goes dark, but the alarm brought it closer.'",
-          "gain": 0.04,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "A few answers are still the same sentence on different things, and the tag talks about 'zero' when it counts in marks.",
-          "where": "Key card on the lab door, hub door, morgue cabinet and vent cover; shard on the barriers and the Keth-Vari; specimen_tag examine after the alarm.",
-          "fix": "- Apply the rewrites above (all unvoiced).\n- Run the repeated-sentence lint across objects, not only speakers, so a sentence shared by 3+ objects warns."
-        }
-      ],
-      "round": 13,
-      "date": "2026-12-12"
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
     },
     {
-      "persona": "veteran",
-      "score": 8.9,
-      "potential": 9.3,
-      "ready": true,
-      "verdict": "Yes, I'd hand it to a harsh puzzle fan. The chain is fair and clued: hook, strap, line, cataloguer code, terminal, override. The new red eye-hook glyph on the unlocked terminal matches the mark on the Security button (tour4 x_lab_terminal_unlocked.png, x_hub_armed_shut.png). The stasis-fluid hints now wait for the Keth-Vari's sleep-water line. Two hint slips hold it under 9: the Feeding Station's stale 'I haven't found a way off this deck yet' after the vent is open, and the lab still pushes the jar before anyone says why. The drawer is also still painted shut while the voiced lines call it half-open.",
-      "improvements": [
-        {
-          "title": "Retire the Feeding Station's 'no way off this deck' hint once the vent is known",
-          "detail": "scripts/first_floor/feeding_station.py:48: H(\"I haven't found a way off this deck yet, so I search the morgue and the archive properly.\", when=[HAS(\"nutrient_paste_tube\"), F(\"morgue_visited\"), NF(\"airlock_visited\")]). airlock_visited is set only past the maze, so this hint stays live on the first floor. It goes on after the override has opened the vent and the corridor's own hint says 'that's my way out', and after vent_route_known, when the line-54 hint drops out and line 48 becomes the last match again. A player who asks for help there is sent back to search two rooms he has already finished, the opposite of the corridor's advice. The hint is unvoiced, so both the words and the conditions can change.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "After the override, the Feeding Station hint still says he hasn't found a way off the deck and sends him back to the morgue and archive.",
-          "where": "act1_feeding_station hints, scripts/first_floor/feeding_station.py line 48.",
-          "fix": "- Replace NF(\"airlock_visited\") with NF(\"security_locks_overridden\") on line 48.\n- Add a later hint (unvoiced): H(\"The override opened the grate in the corridor floor. That's my way down.\", when=[F(\"security_locks_overridden\"), ANY(F(\"vent_route_known\"), NF(\"prisoner_freed\"))]). Keep it before the NEAR(hunter_patrol) hint.\n- Re-run --hint-trail on the override → shaft leg."
-        },
-        {
-          "title": "Gate the lab's jar hint on the sleep-water reason, as the Stasis Hold now does",
-          "detail": "The Stasis Hold's fluid hints now wait for keth_sleep_water_told (stasis_hold.py:65-67), which is right. The lab's hints still push the jar with no reason: processing_lab.py:51 'One sample jar on the lower shelf is empty and cracked open, good for carrying a liquid.' (when=[NHAS empty_sample_jar, NF stasis_fluid_collected, HAS surgical_probe]), and line 47 'and the sample jars on the shelf might be useful too'. Line 51 is the last match whenever the strap is already cut and the terminal is still locked, so a hint-leaning player gets an errand for an item nothing on this floor needs. The hint text is unvoiced; pl_nudge_jar is voiced but its words don't need to change.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The lab's hint keeps telling him to take an empty jar before anyone has given him a reason to carry liquid.",
-          "where": "act1_processing_lab hints, scripts/first_floor/processing_lab.py lines 47 and 51.",
-          "fix": "- Add F(\"keth_sleep_water_told\") to line 51's when.\n- Cut ', and the sample jars on the shelf might be useful too' from line 47 (unvoiced).\n- Re-run --hint-trail."
-        },
-        {
-          "title": "Paint the Security drawer the way the voiced lines describe it (still open)",
-          "detail": "Unchanged since round 12. key_card_drawer is a flat shut hatch with a warning triangle, before and after the pry. In tour4/x_hub_armed_shut.png the card is already in his items and the panel is still closed. The voiced lines say 'jammed half-open ... key cards pulse faintly' and 'it lurches open', so the picture must change. Already a dashboard card (the Security drawer open pictures). I'm listing it only because it is still the biggest fairness niggle on the floor: the words point at a gap the eye can't find.",
-          "gain": 0.1,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "The pilot calls the drawer jammed half-open with glowing cards inside, but it's painted shut and stays shut after he pries it.",
-          "where": "Security Hub, the warning-triangle panel right of the console; tour4/x_hub_armed_shut.png.",
-          "fix": "- Owner: the existing dashboard card's masked edit (half-open with cards, then open).\n- Agent: merge it with advkit.edits, show half-open until containment_key_card is held, then open.",
-          "prompt": "Edit the attached painting. Repaint ONLY the magenta area and keep every other pixel identical. In the magenta area, paint the same wall panel with its small red warning triangle, but as a drawer jammed half-open: its front pulled out a hand's width at a slight angle, a dark gap above it. Inside the gap stands a row of six thin bio-organic key cards like slabs of pale cartilage threaded with faint teal circuitry, glowing softly teal. Same 1990s Sierra gouache style, brushwork, palette and lighting as the rest of the painting, with dim teal light from the cards on the drawer lip. No people, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
-          "attach": [
-            {
-              "label": "The Security Hub painting (magenta over the warning-triangle panel right of the console)",
-              "path": "backgrounds/act1_security_hub.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Now: card taken, drawer still painted shut",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/tour4/x_hub_armed_shut.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop the edit into the chat. The agent merges only the drawer, cuts the half-open and open sprites, and wires them on containment_key_card."
-        },
-        {
-          "title": "Voice the hint answers past the Stasis Hold (batch 2, already filed)",
-          "detail": "Not a new ask. The ladders are logically right in every room I checked against the route (corridor 47-70, lab, hub 47-60 with its fair 'no coming back' warnings for the card and the scalpel, morgue, archive, shaft). The answers still arrive as silent text in an otherwise spoken game.",
-          "gain": 0.05,
-          "effort": "L",
-          "needs_owner": true,
-          "summary": "Outside the first room, the hints are silent text.",
-          "where": "Hints in every first-floor room past act1_stasis_hold (voice_report.txt).",
-          "fix": "- Owner: voice batch 2 (existing dashboard card).\n- Agent: attach the clips with VO() as they land."
-        }
-      ],
-      "round": 13,
-      "date": "2026-12-12"
+     "title": "Give the game a real ending at the Airlock Bay",
+     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
+     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
+     "gain": 0.6,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Airlock Bay now",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
     },
     {
-      "persona": "casual",
-      "score": 8.8,
-      "potential": 9.3,
-      "ready": true,
-      "verdict": "Yes, I'd still hand it to a stranger, and the round-12 nits are mostly fixed. The red symbol is now a real pulsing glyph that matches the mark on the button (tour4/x_lab_terminal_unlocked.png, x_hub_armed.png), subtitles move off the pilot (play 016 now sits at the top), and the alarm and the eye arrive in beats (play 031, 032). It isn't a 9 because the second half of the route is still read rather than heard. The code payoff, the drawer, the Keth-Vari's thanks, Relay's star count, the alarm, the drop and the Curator's eye are all silent after a fully voiced first room. On top of that, the climax room shows a pasted dark box around the open override cover under the alarm light (play 029).",
-      "improvements": [
-        {
-          "title": "Voice the route's silent payoffs, ending with the Curator",
-          "detail": "Verified on the winning route (shots/play/log.md against script.md's [voiced] tags): the first half is voiced (the choir, the hook, scalpel, strap, the grappling line, the cover flip, the button press). The second half, where the game pays off, is silent. That covers: 020 the drag marks ('Fresh drag marks score the lab floor...'), 023 the code payoff ('I press the four characters from the specimen displays, in order...'), 026 Relay's 'Star-field reference: four thousand, one hundred and eleven. That is one fewer than this morning.' and the pilot's reply, 028 the drawer ('I slide the shard into the gap and lean on it...'), 029 'On the feed, the barrier on the Keth-Vari's cage goes dark...' plus the Keth-Vari's 'The door opens. I do not know why you did this, small one. ...Thank you anyway.', 031 both alarm beats, and 032 the drop and all three eye beats. The Curator's 'Let the walls have it.' is still part of a narrated line ('A voice like a chord: \"Let the walls have it.\"', scenario.json ~79222, written by vent_story_v6.py), not its own speaker. voice.py --report says 197 voiced and 541 not in scope, with 48 unvoiced payoff lines. Record this route batch first: about 14 short lines from Brian, the Keth-Vari's thanks in its existing telepathic voice, Relay (its voice id is still open) and one Curator line.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "Once you leave the first room the big moments turn into silent text: code accepted, drawer cracked, the alien's thanks, the alarm, the drop and the Curator's eye.",
-          "where": "act1_processing_lab entry, act1_lab_terminal_closeup on_solve, act1_security_hub (Relay, the drawer, the Keth-Vari feed), act1_containment_corridor alarm event, act1_ventilation_shaft drop and the eye sequence (scripts/vent_story_v6.py); play/shots/020, 023a-keypad, 026, 028, 029, 031, 032.",
-          "fix": "- Owner: approve a credit cap for the route batch, about 15 takes.\n- Agent: first split the Curator's words into their own beat with speaker 'Curator' (narration 'A voice like a chord:' kept as its own unvoiced or voiced beat), write the cues into scripts/voice_cues_upstairs.json, record one take each, install with VO(), rebuild, then run voice.py --report (expect 0 reworded).",
-          "prompt": "Go ahead: record The Harvest's route payoff batch under ____ credits. Use Brian (Eleven v4, one take per line) for the drag marks, the code payoff, the drawer, the reply to Relay, the feed line, both alarm beats, the drop and the two narrated eye beats. Use the Keth-Vari's existing voice for 'The door opens. I do not know why you did this, small one. ...Thank you anyway.' and Relay Control's voice for the star count. Design one new Curator voice (deep, several voices in perfect unison, slow, indifferent) that says only: \"Let the walls have it.\"",
-          "prompt_label": "Your go-ahead (say this in chat, with a credit cap)",
-          "attach": [
-            {
-              "label": "Now: the code payoff, four silent rows",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/play/shots/023a-keypad.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: the Curator's eye, silent",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/play/shots/032.png",
-              "role": "now"
-            }
-          ],
-          "result": "Nothing else to do: the agent records, installs and rebuilds, then reports the new coverage."
-        },
-        {
-          "title": "Remove the dark box around the open override cover",
-          "detail": "sprites/hub_cover_open.png (object hub_cover_open, 160x161, sprite filter 'none') carries a rectangle of painted background above and around the lifted lid. Its top rows are mostly opaque (mean alpha about 158 across the first 5 rows), and its opaque pixels average teal-grey (70,80,71). In normal light this already reads as a darker patch behind the lid (tour5/x_hub_open.png). Once the override is pressed and the room goes red (play/shots/029.png, the climax), the patch stays teal-dark and shows as a clear rectangle from about x 820 to 1010 and y 460 to 680 at 1920 wide, a pasted sticker exactly where the player is looking. Fix: cut the sprite's alpha down to the lid and the cap only (keep the original in sprites/source/), feathering 2-3 px. Or, if the patch is needed to hide the painted shut lid, let it take the room's sprite_filter and lighting (drop filter 'none'), so it tints with the alarm the way the painting does. Re-shoot hub states (shut, open, after override).",
-          "gain": 0.08,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "When the alarm turns the Security Hub red, a dark square stays around the big red button's open lid, like a pasted patch.",
-          "where": "act1_security_hub, sprites/hub_cover_open.png (object hub_cover_open); play/shots/029.png, tour5/x_hub_open.png.",
-          "fix": "- Trim hub_cover_open.png's alpha to the lid and hinge, feathered, so no background rectangle remains.\n- If a background patch must stay, drop filter 'none' so it takes the room's tint and lighting under the alarm.\n- Re-shoot the hub: cover shut, open, and after the override."
-        },
-        {
-          "title": "Give the Curator its own line in the eye sequence",
-          "detail": "The eye sequence is now three beats (play 032), but the middle one is still the narrator quoting it: 'A voice like a chord: \"Let the walls have it.\"' (scenario.json ~79222, scripts/vent_story_v6.py). Make it two beats, an unvoiced narrated 'A voice like a chord answers from the grate.' and then a message with speaker 'Curator' (portrait none, or the eye close-up) saying 'Let the walls have it.' That way the villain speaks for itself on screen today and is ready for its voice. All three beats are unvoiced now, so nothing recorded is lost.",
-          "gain": 0.04,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The villain's only line is read out by the narrator in quotes, so the villain never actually speaks.",
-          "where": "act1_ventilation_shaft eye event, scripts/vent_story_v6.py; play/shots/032.png.",
-          "fix": "- Split the beat and set speaker 'Curator' on the four words (add a setting.speakers entry if the portrait lint asks).\n- Rebuild with make.py scenario, then run idempotence and the route check."
-        },
-        {
-          "title": "Split the code payoff into two beats",
-          "detail": "The lab terminal's on_solve line (unvoiced) fills four subtitle rows at 1920x1080 (play/shots/023a-keypad.png), right as the player wants to look at the screen that has just changed. Make it two beats in a sequence: 'I press the four characters from the specimen displays, in order. The keys flush green and the screens unlock.' then 'A red symbol pulses at the foot of the screen: the same mark as on the big red button in Security. The override is armed.' Cut 'It wants a hand on that button.', because the hint ladder already says it. Unvoiced, so 0 voiced lines are reworded.",
-          "gain": 0.03,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The puzzle's payoff arrives as a four-line wall of text over the screen you just unlocked.",
-          "where": "act1_lab_terminal_closeup, lab_terminal_lock on_solve (scripts/first_floor/); play/shots/023a-keypad.png.",
-          "fix": "- Turn the on_solve message into a SEQ of two BEATs with reading time.\n- Rebuild and re-shoot the keypad step."
-        },
-        {
-          "title": "Soften the growth's leftover dark-blue rim",
-          "detail": "The despill worked: the bright blue fringe is gone. But sprites/organic_growth.png still has a uniform 1-2 px navy outline around every tentacle (zoomed from play/shots/020.png). That's darker and bluer than the painting's own brown-black ink lines, so it still reads as a cut-out next to the tables. Shift the outline pixels toward the painting's line colour (dark olive or brown, about (35,30,25)), or erode the alpha by 1 px.",
-          "gain": 0.02,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The lab growth still has a thin navy outline that the painted tables around it don't have.",
-          "where": "Processing Lab, sprites/organic_growth.png (scripts/defringe_props.py); play/shots/020.png.",
-          "fix": "- In defringe_props.py, recolour edge pixels with b > r+15 toward the room's ink colour, or erode the alpha by 1 px.\n- Check it on dark and light backdrops and re-shoot the lab."
-        }
-      ],
-      "round": 13,
-      "date": "2026-12-12"
-    },
-    {
-      "persona": "builder",
-      "score": 8.9,
-      "potential": 9.4,
-      "ready": false,
-      "verdict": "Every builder gap I raised in round 12 is closed and I checked each one. CI now runs `make.py check` (ci.yml line 106). check-docs fails on a FEATURES.md module mismatch, and The Harvest's rows pass (the one failure it reports is Blackmarsh's). The card's words are written from game.py's CARD. The red symbol is a real glyph sprite with sprite.glow (tour4/x_lab_terminal_unlocked.png). The CCTV nudge says three cameras. Depth scale is in every walking room (tour6/sheet.png). `make.py check` exits 0 and the strict first-floor gate accepts its one out-of-scope warning. route-check reaches the shaft in 34 steps. Not a 9 yet, for three reasons. The 'soft-lock-proven' claim is unbacked right now: check prints 'proof status: 0 of 3 segments proven, 3 stale (never proven)', and scripts/proof_cache.json doesn't exist. This round's new art and audio scripts re-implement helpers advkit already has. The shaft's password drops the player's score to 0.",
-      "improvements": [
-        {
-          "title": "Finish the first-floor proof and commit proof_cache.json",
-          "detail": "`python3 scenarios/the-harvest/scripts/make.py check` (run this round, exit 0) ends its proof section with: '[1] 3: after the wake-up → 4: across the gap: STALE (never proven)', '[2] 4 → 5: STALE (never proven)', '[3] 5 → view:act1_ventilation_shaft: STALE (never proven)', 'proof status: 0 of 3 segments proven'. make.py line 261 points PROOF_CACHE at scenarios/the-harvest/scripts/proof_cache.json, but that file doesn't exist. Since the last recorded proofs (Dec 10), logic has changed in several places: de747fb added the Keth-Vari's talk-facing flag and the staged alarm walk-in, 18a8de3 added 'gets up to talk', and the round 12 commits regated the stasis-fluid hints and Relay's count. CLAUDE.md and the card both lean on the first floor being exhaustively soft-lock-free, and today nothing in the repo shows it. Let the running proof finish (or run `make.py prove`), commit proof_cache.json, and record the three segment counts in docs/HISTORY.md. Optionally, make `check --strict` warn in CI when the cache is stale, as Blackmarsh's check does.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The repo can't currently show that the first floor is still soft-lock-free after this week's logic changes.",
-          "where": "scenarios/the-harvest/scripts/make.py (PROOF_CACHE, line 261; check's proof status); scripts/proof_cache.json (missing).",
-          "fix": "- Finish `make.py prove` for the three first-floor segments.\n- Commit scripts/proof_cache.json.\n- Record the state counts in docs/HISTORY.md and CLAUDE.md's Current State."
-        },
-        {
-          "title": "Route this round's new pipeline steps through advkit instead of re-implementing them",
-          "detail": "The engine-purity goal is that reusable pipeline steps live in tools/advkit with tests. This round slipped back in three places. scripts/defringe_props.py has its own `despill(a)` (lines 37-45: a max-filter edge band where blue is greater than max(r,g)+40), but advkit.sprites.despill(rgb, where, allowance) already exists (tools/advkit/sprites.py:98). scripts/install_music.py keeps its own `loop_point` and `make_loop` (lines 55-77), even though b8e4f44 lifted exactly this beat-matched crossfade into advkit.audio.loop_point/seamless_loop (audio.py:152, 198); the source script was never switched over, so two copies now drift. build_override_glyph.py and build_hub_override_cap.py tint, squash and thicken a glyph by hand with no advkit, the same job as advkit.edits' recolour. Switch defringe_props to advkit.sprites.despill (it can keep its rack-specific ellipse clear) and install_music to advkit.audio.seamless_loop. Fold the glyph tint and squash into an advkit helper with a test, or call an existing one. Each script should end up a short wrapper, as build_okafor_eyes.py and build_vent_open.py already are.",
-          "gain": 0.12,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "Several new build scripts quietly copy code the shared kit already provides, so the next builder can't reuse them.",
-          "where": "scenarios/the-harvest/scripts/defringe_props.py, install_music.py, build_override_glyph.py, build_hub_override_cap.py; tools/advkit/sprites.py, audio.py, edits.py.",
-          "fix": "- defringe_props.py: call advkit.sprites.despill.\n- install_music.py: call advkit.audio.seamless_loop (it already masters with advkit.audio.master).\n- Glyph tint and squash: one advkit.edits helper with a test.\n- Re-run them and check the outputs are byte-identical or visually equal."
-        },
-        {
-          "title": "Give the 'vents' password the route's score (and its items)",
-          "detail": "`node tools/playthrough/route-check.mjs the-harvest` reports: 'warning: password \"vents\" starts with 0 point(s), but the route has 20 at step 33, where its code is shown'. It also notes extra items (stasis_fluid_vial, grappling_line, nutrient_paste_tube, data_crystal_personal_log, ventilation_map, wedding_ring). The cause is game.py line 445: the 'vents' password uses `_state(0)`, the maze tester shortcut, and that shortcut sets no add_score. A player who writes down OSSK 59 at the shaft and enters it later restarts with a score of 0 of 123, while 'override' (ZOTH 37) starts with 23. b8e4f44 says this warning becomes an error once the showcases pass, so it will break CI. Give DEV_SKIP[0] the first floor's scored add_score effects (reuse the override shortcut's add_score list plus the shaft-side points the route earns), or build the password from the route as Tilly does (advkit.scenario.password_from_route). Then re-run route-check until the warning is gone.",
-          "gain": 0.06,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Entering the code the shaft shows you resets your score to zero.",
-          "where": "scenarios/the-harvest/scripts/first_floor/game.py lines 438-447 (PASSWORDS, _state(0)); DEV_SKIP[0].",
-          "fix": "- Build 'vents' from the route (advkit.scenario.password_from_route) or add the route's add_score effects to its state.\n- Check that route-check shows no warning for it."
-        },
-        {
-          "title": "Drop 'Sierra' from the generated card note",
-          "detail": "check-docs prints: 'note: scenarios/the-harvest: metadata.made_note names \"Sierra\"'. The note is generated in scripts/first_floor/game.py line 736 as f\"A horror adventure in the Sierra mould: ...\". The README dropped Sierra in 0782cee, and the repo's own lint flags the name, so the card should follow. Rewrite it: f\"A point-and-click horror adventure: {n} screens on and around the ship and a vent maze of 180 more. ...\" (the rest unchanged; it isn't voiced). Then promote that check-docs note to a warning for showcase cards.",
-          "gain": 0.03,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The game's About card still names a company the rest of the project stopped naming.",
-          "where": "scenarios/the-harvest/scripts/first_floor/game.py line 736 (made_note).",
-          "fix": "- Replace 'in the Sierra mould' with 'point-and-click horror adventure'.\n- Rebuild with make.py first_floor and run check-docs."
-        },
-        {
-          "title": "Fix the out-of-scope validator noise that CI still reads",
-          "detail": "CI's 'Validate The Harvest (Act 1)' step runs `--views act1` and passes with 26 warnings. Some of them are cheap and real, even though they're past the shaft. Three shadowed looks never run: gas_source look #2, gas_chamber_corpse look #2 and collapsed_skeleton looks #1 and #5 (first match wins over an unconditional #0). 'vapor' appears ×3 in an en-GB game. Four Warren views have a hint #1 that the identical hint #2 shadows. These live in the maze-era generators (vent_story_v6.py / build_vent_maze_v6.py). Reordering them and fixing the spelling (in unvoiced lines only) would bring the scenario's whole-file validator output close to zero, which is what a builder judging the showcase will run first.",
-          "gain": 0.03,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The showcase's own validator run, the first thing a builder tries, still prints a page of warnings about lines that can never appear.",
-          "where": "scenarios/the-harvest/scripts/vent_story_v6.py, build_vent_maze_v6.py (act1_vent_gas_chamber, act1_vent_collapsed, act1_v6_warren_* hints).",
-          "fix": "- Move the item-gated looks above the unconditional ones.\n- Drop the duplicate Warren hint #1.\n- 'vapor' → 'vapour' where unvoiced."
-        }
-      ],
-      "round": 13,
-      "date": "2026-12-12"
-    },
-    {
-      "persona": "art_sound",
-      "score": 8.6,
-      "potential": 9.2,
-      "ready": false,
-      "verdict": "Most of my round 12 list is verified fixed. The chroma fringes are gone: blue edge pixels are now 0.0-0.08% of each prop, down from 1-11%. The red mark is a real glyph on both the terminal and the button cap. The Keth-Vari carries a violet rim, the hatch is graded red, red light pours from the open vent, and the scalpel leaves the tray in place. I still wouldn't show it to a harsh stranger. Depth scale is in, but the hero still reads as child-sized against the lab's tables and the hub's console. The vent patch traded its seam for a blurry smudge. He still throws the line from the bottom edge of the frame. And the floor past the Stasis Hold is mostly read, not heard (197 of 738 lines voiced in scope; owner card already filed), under a 55-second Corridors loop (also filed).",
-      "improvements": [
-        {
-          "title": "Fix the hero's size against the furniture in the lab, hub and morgue",
-          "detail": "Depth scale is now declared in all five rooms, but the near values are fitted too low, and the lab's near_y sits mid-floor. Measured at 1080p, his height at the front of each room: Security Hub about 245 px (y_hub.png, feet y 1035), Feeding Station about 230, Morgue about 220 (y_morgue.png, feet y 890), Containment Corridor about 190 (tour4/x_corridor_alarm.png), Processing Lab about 180 (tour6/y_lab_rack_taken.png, feet y 965). The Processing Lab is the worst. Its depth_scale is {far_y 367, far 0.3, near_y 544, near 1}, so from y 544 to the 720 edge he stays at scale 1. Beside the nearest examination table, whose top sits about 165 px above his feet, the table comes up to his shoulder: a 1.1 m man beside a stretcher. In the hub (play/shots/027.png) the override box on its pedestal sits above his head and the seat of the chair beside it is at his chin. In the morgue (y_morgue.png) the autopsy slab next to him is as tall as he is. Refit in scripts/first_floor/processing_lab.py: walk_area.depth_scale near_y 719, near ≈1.45, far_y 367, far ≈0.35, so a stretcher's top lands at his hip. Hub: near ≈1.6 at 719 (the pedestal's top at his chest). Morgue: near ≈1.7 at 719 and far ≈0.95 at 419 (the slab at his waist). Scale the morgue's hook-climb pose objects to match. Then re-run preview-hotspots --ghosts and the stand-spot lint, and re-shoot play steps 009, 020, 026, 027 and tour6.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "In the lab, the Security Hub and the morgue the hero is drawn at a child's size, so the stretchers reach his shoulder and the console towers over him.",
-          "where": "act1_processing_lab, act1_security_hub, act1_morgue walk_area.depth_scale (scripts/first_floor/*.py); shots/tour6/y_lab_rack_taken.png, shots/play/shots/027.png, shots/tour6/y_morgue.png",
-          "fix": "- Lab: near_y 719 near ≈1.45 (not 544/1.0), so he grows right to the front edge.\n- Hub near ≈1.6, Morgue near ≈1.7 / far ≈0.95; re-scale the hook-climb poses.\n- Check by eye that a table or console top lands at waist or chest height; re-shoot the steps."
-        },
-        {
-          "title": "Re-cut the open vent so its edge is sharp, not smudged",
-          "detail": "The hard seam is gone, but the feathered alpha in scripts/build_vent_open.py now lays a soft, blurred band of the edited image over the painting. It shows as a dark smear along the top edge of the patch, above the hole and the lifted grate (tour4/x_corridor_alarm.png, about x 760-1090, y 760-790; crop panel/as13/vent.png). It reads as a blurred photo pasted onto a crisp gouache floor. Fix: limit the feather to about 3-4 px at the boundary, and only where the edit actually differs from the painting. Run advkit.edits.match_sharpness on the patch so its edge energy matches the floor around it, the same treatment Tilly's chest got. Keep the red light. Re-shoot step 031 and zoom in on the top edge.",
-          "gain": 0.06,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "A blurry dark smear runs along the top of the open vent, as if a soft photo were pasted onto the painted floor.",
-          "where": "Containment Corridor, alarm state; sprites/vent_cover_open.png via scripts/build_vent_open.py",
-          "fix": "- Narrow the feather to the changed pixels only.\n- Match the patch's sharpness to the floor (advkit.edits.match_sharpness).\n- Re-shoot step 031."
-        },
-        {
-          "title": "Throw the grappling line from beside the stump",
-          "detail": "platform_gap.walk_to is still {x 500, y 717, facing right}, the bottom edge of the frame. For 'I swing the hook and let it fly ... I lash my end to the stump here', he stands with his feet at the frame's lower border (play/shots/016.png, feet at y≈1065 of 1080). The stump the line is tied to is at about (1105, 830) at 1080p, roughly 230 px above and to the right of him. subtitle_avoid now keeps the words off him, which helps. But the line still starts somewhere he isn't. Move walk_to to the floor's upper-right corner by the stump (about json x 460, y 690, facing right), inside the floor mask, and re-check with --stands.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "He throws the grappling line from the very bottom of the screen, a long way from the stump he says he ties it to.",
-          "where": "act1_stasis_hold platform_gap walk_to (scripts/first_floor/stasis_hold.py); shots/play/shots/016.png",
-          "fix": "- Move the stand spot up beside the stump, facing the gap.\n- Prove it with preview-hotspots --stands; re-shoot step 016."
-        },
-        {
-          "title": "Grade the shaft's bones like the hatch",
-          "detail": "The hatch now has its own red grade: brightness(0.62) sepia(0.5) saturate(1.4) hue-rotate(-20deg). The remains (sprites/vent_old_remains.png, scale 0.16) only get the room's brightness(0.65) sepia(0.2). In the red-and-green tube they stay a cool, bright grey-white pile with crisp outlines, and read as a cut-out laid on top of the pipe (tour6/y_shaft.png, about x 1280-1440, y 880-940; crop panel/as13/shaft_pilot.png). Give them the hatch's filter, or a slightly darker one since they sit in the tube's shadow at its base, and a soft contact shadow. Remember this pile is where the map scrap is found.",
-          "gain": 0.04,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The pile of bones in the red shaft is bright grey and looks pasted on.",
-          "where": "act1_ventilation_shaft remains object (scripts/first_floor/ventilation_shaft.py line ~90)",
-          "fix": "- Use the hatch's red filter on vent_old_remains, a touch darker.\n- Add a small shadow under the pile."
-        },
-        {
-          "title": "A reach-up pose for the hub's override button",
-          "detail": "At the hub he flips the clear cover and later slams the big red button, which is the game's turning point. He does both standing with his arms at his sides under the box, whose top is above his head (play/shots/027.png, 028.png). The hero has no reach or press sprite set (idle, walk, standup, rope, crouch, leap, fall, talk). A two-frame side-on reach and press, played with play_pose steps on the cover flip and on the press, would turn the payoff into an action. The depth-scale refit above makes the reach shorter, but he still needs to lift an arm.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "He opens the cover and presses the big red button without lifting a hand.",
-          "where": "act1_security_hub hub_override_button (cover flip and press)",
-          "fix": "- Owner: one two-frame sheet from the prompt below.\n- Agent: key it, size it with advkit.scenario.sheet, then play it with play_pose steps on the cover flip and the press, in place of the hero, at his spot by the pedestal.",
-          "prompt": "Pixel-art sprite sheet, two frames side by side, of the attached character, the same man in the same clothes, beard, palette and VGA pixel fidelity, at exactly the attached true-size reference's scale, seen from the side facing right. Frame 1: he reaches up and forward with his right arm, fingers spread, lifting a hinged lid at the height of the top of his head; the other arm hangs loose, his weight on his front foot. Frame 2: the same pose, but his right palm pressed flat and hard down on something at shoulder height, his shoulders hunched with the effort, his head turned slightly away as if bracing. Feet planted on the same ground line in both frames, same body size, nothing else in the picture: pure #0000FF background, no blue in the character, no cast shadow, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini)",
-          "attach": [
-            {
-              "label": "1. The hero's idle sheet (the character and the true size)",
-              "path": "sprites/character_idle.png",
-              "role": "attach"
-            },
-            {
-              "label": "2. The hero's crouch sheet (a pose drawn at the right size)",
-              "path": "sprites/character_crouch.png",
-              "role": "attach"
-            },
-            {
-              "label": "Now: he flips the cover with his arms down",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/play/shots/027.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop the sheet into this chat. The agent keys it, checks its size against the idle sheet, and plays it on the cover and the press."
-        }
-      ],
-      "round": 13,
-      "date": "2026-12-12"
-    },
-    {
-      "persona": "agent",
-      "score": 8.5,
-      "potential": 9.1,
-      "ready": false,
-      "verdict": "Most of my round 12 list is done and I checked it. FEATURES.md is right and check-docs lints it. The cut-outs are placed from sidecars. The hook line now waits for the reach. Every browser suite exits 0, route-check reaches the shaft (34 steps, score 20), and the first floor has a strict scope. It still isn't something I'd hold up as proof to a harsh stranger. The proof cache doesn't exist, so the current build is proven 0 of 3 segments while CLAUDE.md still says the floor is soft-lock-proven. The new item fallback is used by 0 of 24 items, and the item-coverage lint can't see it. The loop code is duplicated, and the card's made_note breaks the no-studio-names rule.",
-      "improvements": [
-        {
-          "title": "Re-prove the first floor and stop docs claiming a proof the build doesn't have",
-          "detail": "`node tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6 --ignore-meters --milestones --order 3,4,5 --cache scenarios/the-harvest/scripts/proof_cache.json --cache-status` (what `make.py check` prints) says: '[1] 3 → 4: STALE (never proven) [2] 4 → 5: STALE (never proven) [3] 5 → win: STALE (never proven); proof status: 0 of 3 segments proven'. scripts/proof_cache.json does not exist. de747fb changed the Keth-Vari's flags after the Dec 5/10 runs, and the cap rose from 4 M to FIRST_FLOOR_MAX 16 M. Yet CLAUDE.md 'Open work' still reads 'soft-lock-proven in three legs … 0 soft-locked' with those old numbers. An agent reading the bible cold would believe the floor is proven. Segment 3's label also reads '→ win' although the goal is view:act1_ventilation_shaft.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "Nobody can say today that the current first floor can't soft-lock the player: the proof has not been run on this build.",
-          "where": "scenarios/the-harvest/scripts/make.py (prove, prove_status, PROOF_CACHE), CLAUDE.md Current State → The Harvest → Open work, tools/softlock-search.mjs (milestone label).",
-          "fix": "- Run `make.py prove` to completion and commit scripts/proof_cache.json. Record the three segments' state counts in docs/HISTORY.md.\n- In CLAUDE.md, mark the Dec 5/10 numbers as history and point to `make.py check`'s status line as the live truth.\n- In softlock-search's --milestones, label the last segment with its --goal (`→ view:act1_ventilation_shaft`), not '→ win'.\n- Have `make.py check --strict` (and CI) fail or loudly warn when a segment is STALE, as Blackmarsh's check prints."
-        },
-        {
-          "title": "Use the new items[].fallback on the story items, and teach item-coverage to count it",
-          "detail": "The shared engine landed `items[].fallback` (18a8de3, SCENARIO_SCHEMA.md line 440) at The Harvest's own request. But scenario.json uses it on 0 of 24 items. The validator still reports item coverage 47 of 938 pairs (5%), with emergency_suit_helmet at 0.5/74 and ventilation_map at 0.5/67. tools/lint/item-coverage.mjs only counts an object's {item} fallback (`halfAnswers`, line 46). It ignores the item's own fallback, so even after the fix the lint would keep reporting 5%. SKILL.md also never mentions the item-level catch-all; its line 1418 covers setting.fallbacks only. The next agent wouldn't know the feature exists.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Okafor's wedding ring, the helmet and the map still answer almost every misuse with the same generic shrug as the scalpel.",
-          "where": "scenarios/the-harvest/scripts/first_floor/shared.py (item defs), tools/lint/item-coverage.mjs (halfAnswers), .claude/skills/scenario-builder/SKILL.md line ~1418.",
-          "fix": "- In shared.py give the story items one or two unvoiced `fallback` lines each, e.g. wedding_ring: \"No. This ring goes home to whoever's waiting for Okafor, not into the {object}.\" Do the same for the helmet, ventilation map, personal log crystal, restraint strap and carcass hook.\n- item-coverage.mjs: count an item's own `fallback` as half an answer to every thing, and add a test in tools/test/lint.test.mjs.\n- SKILL.md: add one sentence after the setting.fallbacks bullet: 'Give each story item its own `fallback` (object > item > view > setting).'"
-        },
-        {
-          "title": "Make install_music.py call advkit.audio.seamless_loop",
-          "detail": "b8e4f44 moved the beat-matched loop into tools/advkit/audio.py (`seamless_loop`, tested). scenarios/the-harvest/scripts/install_music.py (116 lines) still keeps its own `bands`, `loop_point`, `make_loop` and `seam_report`. SKILL.md line 1447 cites install_music.py as the example. So two copies of the method can drift, and a learner who opens the example finds the private copy, not the kit call.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The showcase's music installer still uses a private copy of a loop routine the shared kit now provides.",
-          "where": "scenarios/the-harvest/scripts/install_music.py; tools/advkit/audio.py seamless_loop/seam_steps.",
-          "fix": "- Replace loop_point/make_loop/seam_report with seamless_loop and seam_steps calls. Re-run and confirm the three loops are within 0.1 dB and the same cut point.\n- Leave a one-line docstring saying install_music.py is a thin caller."
-        },
-        {
-          "title": "Close T7/E4/K7/G6 in ENGINE_PURITY_PLAN.md and lift sidecar() into advkit",
-          "detail": "The cut-outs are now placed from sidecars: `_kit.sidecar('vent_cover_open.json')` in containment_corridor.py:320, okafor_eyes_closed.json and the override glyph. But ENGINE_PURITY_PLAN.md line 207 still says 'T7 (in progress) … the anchor is still copied (E4)', and K7/G6 are listed as open. The helper lives in the scenario's `_kit.py`, not advkit. advkit.scenario.sheet (line 680) reads frame sidecars but not painted-piece anchors, so the next scenario writes it again.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The migration plan says a problem is still open that the code has already solved, and the solution can't be reused by the next game.",
-          "where": "scenarios/the-harvest/ENGINE_PURITY_PLAN.md (T7, E4, K7, G6 rows); scripts/first_floor/_kit.py sidecar(); tools/advkit/scenario.py.",
-          "fix": "- Add `advkit.scenario.painted_sprite(sidecar_path, **sprite_kw) -> (x, y, sprite)`, with a test. Have _kit.sidecar callers use it.\n- Mark T7/K7/G6 done (E4 not needed), with the commit hash.\n- Cite it in SKILL.md 'Something that opens, breaks or moves'."
-        },
-        {
-          "title": "Drop 'Sierra' from the card's made_note",
-          "detail": "check-docs prints: 'note: scenarios/the-harvest: metadata.made_note names \"Sierra\" (\"A horror adventure in the Sierra mould: …\")'. That breaks the owner rule from 18a8de3 and b8e4f44: no studio names in public copy. The text is written by scripts/first_floor/game.py:736. The same note says '20 screens … and a vent maze of 180 more' while the maze is out of scope and unfinished, which over-promises to a harsh stranger.",
-          "gain": 0.04,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The About card names a famous studio, which the project's own rules forbid in public copy.",
-          "where": "scenarios/the-harvest/scripts/first_floor/game.py line 736 (metadata.made_note).",
-          "fix": "- Reword it: f\"A point-and-click horror adventure: {len(hand)} hand-painted screens on and around the ship, and a vent maze still being finished. A person chose the story, ...\" (rest as is).\n- Rebuild, then confirm with check-docs that the note is gone."
-        },
-        {
-          "title": "Get check-docs (CI) back to green",
-          "detail": "`node tools/check-docs.mjs` exits 1 today: 'scenarios/blackmarsh/FEATURES.md:52: `drone_flyin` is not in `parts/shared.py`'. That breaks the new FEATURES lint after Blackmarsh's generator split (34b8d97). This is not The Harvest's file, but CI is the gate this scenario's check now runs in. A red CI on someone else's row teaches agents to ignore reds.",
-          "gain": 0.02,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The repo's docs check fails today on a Blackmarsh row, so CI is red for everyone.",
-          "where": "scenarios/blackmarsh/FEATURES.md line 52; tools/check-docs.mjs.",
-          "fix": "- Route this to the Blackmarsh owner: point the row at the part that defines drone_flyin."
-        },
-        {
-          "title": "Count voice coverage over the first floor only",
-          "detail": "voice.py --report still uses `--exclude act1_v6`, so its '188 of 697' includes 128 lines in maze-era rooms (vent_junction 0/24, airlock_bay 0/29 …) that are out of scope. make.py now has FIRST_FLOOR_EXCLUDE for the strict validator run, but the voice report and the card's voiced count don't use it.",
-          "gain": 0.02,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The voiced-lines number counts rooms the player doesn't reach yet, so it is neither the first floor's figure nor the whole game's.",
-          "where": "scenarios/the-harvest/scripts/make.py check() voice report line; scripts/first_floor/game.py card count.",
-          "fix": "- Pass FIRST_FLOOR_EXCLUDE to voice.py --report and to the coverage_total that the About card uses, and label it 'the first floor'."
-        }
-      ],
-      "round": 13,
-      "date": "2026-12-12"
-    },
-    {
-      "persona": "skeptic",
-      "score": 8.2,
-      "potential": 9.0,
-      "ready": false,
-      "verdict": "Round 13: most of what I flagged last round is fixed, and I checked each one. The terminal's red mark is a real glyph now (tour4/x_lab_terminal_unlocked.png), 'Convergence' is gone, the cataloguer hint matches its screens, the card no longer says 'hand-built', and the striped button gets its own joke ('either every species paints danger like a wasp, or someone on this ship has studied us'), which makes the slip into a point of view. What a hostile player can still screenshot: the QWERTY keyboard with a space bar on the alien cataloguer, '9999' glyphs on every screen, two lab death cards built from one template, four doors that all give the same card line, and the silence after the first room. It's good, but it isn't yet safe in front of a room of skeptics.",
-      "improvements": [
-        {
-          "title": "Voice batch 2, payoffs first",
-          "detail": "Still the biggest tell, and still the owner's: voice_report.txt counts 197 lines voiced and 541 not in scope, with 48 payoff lines unvoiced (the orchid's spore, the four-character code, the registry, both lab drone deaths). After 86 of 86 lines in the Stasis Hold, the corridor goes quiet at the exact moment a skeptic is deciding whether this is TTS slop or a game. In the same batch, re-record two voiced lines whose words only a re-record can change: black_cat.look ('its fur faintly shimmering like starlight' becomes 'A black cat watches me with purple-amber eyes, perfectly at home. How did it get here?') and both cataloguer_robot looks and hands ('I've already memorized' becomes 'memorised': the game is en-GB and its own hints now say 'memorised', so the voiced line contradicts its spelling right next to them).",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "Past the first room most lines are read, not heard, including the payoffs and the deaths.",
-          "where": "voice_report.txt; scripts/voice_cues_upstairs.json; scripts/first_floor/ (VO()).",
-          "fix": "- Owner: say go, with a credit cap and Relay Control's voice id.\n- Agent: cue the 48 payoff lines first, then the cataloguer close-up and the rewrites under new clip names; 3 test lines, install, run voice.py --report.",
-          "prompt": "Go ahead: record voice batch 2 for The Harvest under ____ credits: Brian (Eleven v4, one take per line) for the first floor's 48 payoff lines, the cataloguer close-up and the rewritten black_cat.look and cataloguer_robot lines, Older Joe for the unvoiced death cards, and Relay's star count in Relay Control's voice (voice id: ____).",
-          "prompt_label": "Your go-ahead (say this in chat, with a credit cap and Relay Control's voice id)",
-          "attach": [],
-          "result": "The agent records, installs, rebuilds and reports the new coverage. Nothing else to do."
-        },
-        {
-          "title": "Repaint the cataloguer's keyboard as part of the ship",
-          "detail": "tour3/x_cataloguer.png: below three organic tanks with glyph screens, the key bank is still a 1990s PC keyboard: staggered rows of square keys and a long space bar. Glyphs on the key caps don't hide the shape. It's the most mockable single crop in scope ('the aliens use Logitech'). The mask already exists.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "The alien cataloguer still has a human keyboard with a space bar.",
-          "where": "closeups/cataloguer_specimens.webp (the key bank at the bottom centre).",
-          "fix": "- Owner: one masked Nano Banana edit (prompt below).\n- Agent: merge only the magenta area with advkit.edits (scripts/merge_bg_edit.py), check the hotspots with preview-hotspots --image, re-shoot the close-up.",
-          "prompt": "Edit the attached painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, with the same gouache brushwork, palette and teal glow. Where the magenta area is, paint a low organic control pad grown out of the console like the rest of the machinery: seven or eight rounded, uneven nodules of pale bone and cartilage set in a curved arc, each etched with a single curling glyph in the style of the attached green panel (spirals, hooks and forked strokes) and glowing faintly teal, with veins and cable roots running between them into the console. No rows of square keys, no space bar, no keyboard shape, no letters or digits of any human alphabet, no text, no numbers or labels, no people, no living creatures.",
-          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
-          "attach": [
-            {
-              "label": "1. The keyboard mask (the picture to edit)",
-              "path": "backgrounds/edit_masks/cataloguer_specimens_keyboard_masked.png",
-              "role": "attach"
-            },
-            {
-              "label": "2. The glyph script to copy",
-              "path": "sprites/breach_panel_green.png",
-              "role": "attach"
-            },
-            {
-              "label": "Now: the cataloguer close-up",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/tour3/x_cataloguer.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop the edit into this chat. The agent merges only the masked area into closeups/cataloguer_specimens.webp and re-shoots the close-up."
-        },
-        {
-          "title": "Untwin the two lab drone death cards",
-          "detail": "processing_lab.py:169 and :288 (both unvoiced): 'You reached past a hunter drone to touch its terminal. It pins your hand to the keys and hums until its owner comes to look. Next time, leave the lab and let it lose interest.' and 'You reached for a hunter drone, and it reached back faster. It holds you to the floor and hums until its owner arrives. Next time, leave the lab and let it fold itself back into the ceiling.' Same skeleton, same 'hums until its owner', same 'Next time, leave the lab and let it…'. A player who dies both ways reads a template. Keep the first. Rewrite the second: 'You reached for a hunter drone. It was faster, and it had been waiting all day for someone to try. Next time, get out of its room and let it fold back into the ceiling.' The patrol card 'The drone hums happily' gives a third 'hums': leave that one.",
-          "gain": 0.07,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Two death cards in the same room are the same sentence with the nouns swapped.",
-          "where": "act1_processing_lab: lab_startup_display.hand and lab_hunter_drone.hand death cards (scripts/first_floor/processing_lab.py:169, 288).",
-          "fix": "- Rewrite the second card as above (it is unvoiced).\n- Rebuild and run the validator: the repetition lint should stay quiet."
-        },
-        {
-          "title": "Give each wrong lock its own refusal for the key card",
-          "detail": "'The card pulses against it and nothing answers. This lock isn't the card kind.' is the answer at four places: the morgue cabinet, the lab door, the Security door and the vent cover (containment_corridor.py:255, 298, 316; morgue.py:123). 'The doors here open for anyone. This card is for something with a slot.' is the answer at two more. Six identical lines for one item look like a fallback table. Keep one generic line and give the three that matter their own words. Lab door: 'The lab door opened for me the first time without asking. It doesn't want a card now either.' Vent cover: 'No slot in the grate, just bio-bolts. Whatever holds them shut is somewhere else on the deck.' Morgue cabinet: 'The bio-lock tastes the card, flinches, and spits it back. Wrong kind of key.' All unvoiced.",
-          "gain": 0.06,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The key card gets the same sentence at four different locks.",
-          "where": "scripts/first_floor/containment_corridor.py:255,298,316; scripts/first_floor/morgue.py:123.",
-          "fix": "- Rewrite three of the four as above.\n- Rebuild and check the shadowed lint."
-        },
-        {
-          "title": "Thin out the last repeated tics",
-          "detail": "Still repeated in unvoiced lines: four hand-wipes ('wipe my fingers on my suit', 'wipe my hand on my leg', 'wipe my hand on my tunic', 'wipe my palm down my leg'); 'I take my hand off the panel, slowly.' (round 12's fix claimed 'slowly' was gone: it isn't, on the Security door's alarm line); vent_cover_open.hand repeats vent_cover.hand word for word ('The released grate lifts with a groan. The shaft drops away into red emergency light.') while the grate is already open on screen. Keep two of the wipes. Morgue drain: '...a bit of bone. I drop it back in and don't count the others.' Security: '...tapping at them from the inside. I take my hand off the panel.' vent_cover_open.hand: 'The grate's off its bolts and the shaft is wide open. Red light all the way down.'",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "A handful of lines still reuse the same gesture or sentence.",
-          "where": "unvoiced.txt (morgue_drain_channel.hand, corridor_pipes.hand, nav security door alarm line, vent_cover_open.hand).",
-          "fix": "- Rewrite the three lines above (all unvoiced).\n- Rebuild, run the repetition lint."
-        },
-        {
-          "title": "Redraw the ship's glyphs without digit shapes",
-          "detail": "Known and the owner's, and still the most frequent tell in the screenshots: '9999' and '9999Y4Y' on the lab's wall screens (tour6/y_lab_rack_taken.png), '9999' plates under all three cataloguer tanks (tour3/x_cataloguer.png), '5559' and '9999' on the archive hologram (tour6 sheet), '55.8752' on the feeding station's right monitor. Even the new red override glyph reads as a red '9' (tour4/x_lab_terminal_unlocked.png). Nothing new to add beyond weight: with the keyboard fixed, this is the one thing left a skeptic can circle in every room.",
-          "gain": 0.1,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "The alien script on every screen is mostly the digit 9.",
-          "where": "act1_processing_lab, cataloguer close-up, archive hologram, feeding station monitors.",
-          "fix": "- Owner: the existing dashboard card (glyphs without digit shapes).\n- Agent: merge with build_glyph_screens.py and re-shoot.",
-          "prompt": "Edit the attached painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, with the same brushwork, palette and glow. In the magenta area, repaint the glowing screen text as a single alien script of curling hooks, forked strokes and broken spirals, every glyph different from its neighbours, none shaped like a digit or a Latin letter (no 9, 4, 5, 3, Y or P shapes, no loops on a stem). Same size, colour and glow as the text it replaces. No text, no numbers or labels in any human script, no people, no living creatures.",
-          "prompt_label": "Prompt (Gemini, Nano Banana edit, once per screen mask)",
-          "attach": [
-            {
-              "label": "1. The cataloguer close-up (mask its screens magenta first)",
-              "path": "closeups/cataloguer_specimens.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Now: the cataloguer",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/tour3/x_cataloguer.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: the lab",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r16/harvest/shots/tour6/y_lab_rack_taken.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop each edit into this chat. The agent merges only the masked area with advkit.edits and re-shoots the room."
-        }
-      ],
-      "round": 13,
-      "date": "2026-12-12"
-    },
-    {
-      "persona": "designer",
-      "score": 7.6,
-      "potential": 8.9,
-      "ready": false,
-      "verdict": "The opening's promise and the back half (the Curator on the monitors, Relay's star count one short, the override, the alarm, the eye in the grate) are strong, but I can't sign it off yet: the wake-up never names a goal, the biggest reveal hides behind an optional Look, a few lines know things the player hasn't seen, and the midpoint lands wherever the player happens to open a door.",
-      "improvements": [
-        {
-          "title": "Make the Earth reveal land when the code goes in",
-          "summary": "The story's turn ('It isn't counting down to me. It's counting down to everyone.') only plays if the player goes back and Looks at the screen they just unlocked, and the route, like most players, walks away.",
-          "where": "Lab Terminal close-up, keypad lab_terminal_lock on_solve; lab_terminal_screen.look {terminal_unlocked, !terminal_data_read}",
-          "fix": "In lab_terminal_lock.on_solve's sequence, after the 'red symbol' beat, add a third beat ({wait: after voice}) that runs the voiced line now on lab_terminal_screen.look and sets terminal_data_read=true, with the same clip: \"The screen cycles processing schedules. The current harvest: the third planet, and beside it a ring of seven marks, six already dark. The same seven as my tag. It isn't counting down to me. It's counting down to everyone.\"\n- Cut the duplicate 'red symbol ... safety catch' sentence from that beat (the on_solve's own beat already says it), so the clip is trimmed or a short re-take is needed.\n- Leave the Look as a re-read ('Earth is still on the harvesting schedule...').",
-          "detail": "Play log step 023 to 024: the keypad closes on 'I press the four characters from the specimen displays, in order. The keys flush green and the screens unlock.' and the harness goes back to the room. The one line that turns the stakes from 'me' to 'Earth' (and pays off the tag's seven marks from step 017 and Dana from the spacewalk) is gated behind a second Look on a screen the player has no reason to re-examine. A reveal the route can skip is a reveal half the players never get. This is the game's midpoint turn; it must play on solve.",
-          "gain": 0.25,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Hold the Curator glimpse for the midpoint, and make the player cause it",
-          "summary": "The sighting that starts the hunt fires on the first visit to the Security Hub, and the corridor panel invites the player there in minute two, so the game's midpoint can play before the player has a single tool or plan.",
-          "where": "Event curator_glimpse (view act1_security_hub); corridor_emergency_panel.look ('The room to the right is wall-to-wall screens'); platform_gap.use_item[grappling_line]",
-          "fix": "Add gap_crossed=true to curator_glimpse's trigger, so the hub's big screens stay dark until the line is across the pit (the entry line already says 'three big screens dark over the console'). Tie it to the player's own act:\n- After the hook bites, add a beat to platform_gap.use_item[grappling_line]: \"The clang rolls round the hold and comes back twice. Every pod on the wall seems to listen.\"\n- In the glimpse cutscene's last line, add: \"It knows I'm gone. That hook was the loudest thing on this deck.\"\n- Before gap_crossed, the hub's big screens answer a Look with: \"Three big screens, dark. Whatever feeds them hasn't noticed anything worth showing. Yet.\"\nRe-prove the three first-floor legs (make.py prove): the hunt's start moves.",
-          "detail": "Beat chart of a natural first-floor play (route timings scaled to human play): 0-4 min wake, hold, corridor, cat, panel ('maybe that's where all this is run'); a player who takes that cue opens the hub and gets the cutscene ('Oh no. Oh no no no. It knows I'm gone.') and Relay's count before picking up the scalpel. Then 15-20 minutes of tool gathering run under a hunt that has already peaked, and the code, override and alarm arrive with no fresh threat beat. Gating the glimpse on the gap crossing puts it at the true midpoint (first big puzzle solved), gives the fetch stretch a calm-before, and turns the sighting into a consequence of the player's loudest act, which is the strongest kind of setup and payoff.",
-          "gain": 0.25,
-          "effort": "M",
-          "needs_owner": false
-        },
-        {
-          "title": "Give the wake-up a goal",
-          "summary": "After 'Nnngh... wha...? ...Why am I wet?' nothing says what the pilot wants; the first nudge is a UI tip about the archway and Tab, so the first minutes are aimless clicking.",
-          "where": "Stasis Hold, event pod_fluid_drains (10 s after waking)",
-          "fix": "Add a second beat to pod_fluid_drains, after its voiced line: \"Pods to the ceiling, a pit I can't cross, one archway. Whoever bottled me will be back to read the label. I'm not going to be here.\" (new take, the pilot's voice).\nThen make the room's first hint a goal before a UI tip: \"Out first. The archway's the only door, and the tag on my pod might tell me what they think I am.\"",
-          "detail": "Onboarding in the opening is good (the spacewalk's mouse nudge, 'Right-click until you see the hand, then click the gold satellite', and a clear job: make LUMEN-7 stop being silent). The wake-up throws that away: the player has no stated want until the corridor's vent line, and the tag's countdown (step 017 on the route) is optional. One line that says 'get out before they come back' gives every early click a direction and makes the gap, the archway and the tag read as options toward a goal.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Set up the gap before the player is asked to cross it",
-          "summary": "The player builds a grappling line to cross a pit to read jars they have no reason to read yet; the four-character keypad that gives the reason is in the lab, often found later.",
-          "where": "Stasis Hold cataloguer_robot.look {!gap_crossed}; Lab Terminal close-up lab_terminal_keypad.look {!terminal_unlocked}; lab_terminal_lock fail_text[0]",
-          "fix": "Two-way setup, so whichever the player meets first points at the other:\n- cataloguer_robot.look {!gap_crossed}: add a beat \"Every jar over there has a little screen of characters. Somebody wants those labels read. If I ever need to read their script, that's the page.\"\n- lab_terminal_keypad.look {!terminal_unlocked}: add a beat \"Four characters. The jars across the pit in the hold had screens full of these. If I could get over there...\"\n- Make the first wrong code less of a giveaway: fail_text[0] \"The display flashes red. A dry, disapproving buzz. Four characters, in order, and I'm guessing.\" (keep the later fails as the ramp toward the answer).",
-          "detail": "Route steps 006 to 017 gather a hook, a scalpel and a strap and throw the line before any line says why crossing matters (the hint ladder says how: 'a hook on a long, strong line could catch the far railing', not why). The payoff (step 023) then uses a code the player copied from a close-up where all three displays show the same four glyphs: a transcription, not a deduction. Letting the player connect the keypad to the jars themselves is the one 'aha' this floor can have.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Cut the lines that know what the player hasn't seen",
-          "summary": "Three lines refer to things the player can't know yet: a hatch at the end of the shaft, a fan on a map, and a four-character code.",
-          "where": "Security Hub hub_override_button.hand {terminal_unlocked, any_of(!has surgical_probe, !has containment_key_card)}; Containment Corridor corridor_emergency_panel.look {!curator_glimpsed, !security_locks_overridden} [voiced]",
-          "fix": "- Replace \"My hand hovers. That hatch at the end of the shaft wants a card, and the drawer behind me is full of them.\" with \"My hand hovers. Once I press this, everything on the deck comes looking, and I won't be back in this room. That drawer behind me is full of key cards. One of those might open something on the way out.\"\n- Replace \"My hand hovers. That fan on the map. I want something thin and strong to jam it with first.\" with (only with vent_route_known) the same line, else \"My hand hovers. Wherever this sends me, I'd like something sharp and strong in my pocket first.\"\n- The voiced corridor panel line says 'not any four-character code' before the keypad may have been seen: gate it on a flag set by lab_terminal_keypad.look, and give the earlier state an unvoiced variant: \"A status panel glows a calm green: rows of flowing glyphs, ship status. As far as this ship knows, everything is under control. Nobody's noticed I'm awake.\"",
-          "detail": "Foreknowledge is the quickest way to make a player feel the game is running a script rather than reacting to them. The hatch is only seen in the maze; the fan is on the wall-scratch map, which is optional (the Keth-Vari's cage). Both override-gate lines are unvoiced, so they cost nothing to fix.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Let the alarm start where the button is pressed",
-          "summary": "The climax press says 'every lock on this level lets go' but the Security Hub itself stays calm and teal (shot 029); the alarm is only felt a room later.",
-          "where": "Security Hub, hub_override_button.hand (the press interaction); lighting_variants of act1_security_hub",
-          "fix": "In the press sequence add a visual_cue red_pulse and start the alarm music variant at beat 1 (it already plays later while the hunters are out), plus a lighting_variant on security_locks_overridden that tints the hub red. Add one beat after the Keth-Vari's line: \"Behind the walls, a sound like a hundred knuckles cracking at once. Time to go.\" so the exit to the corridor is a decision, not a click.",
-          "detail": "Feedback is proportional to stakes: the single irreversible act of the floor deserves the loudest response, in the room where the player acted. Now the press gets a camera zoom, a sound and three subtitles, and the room looks exactly as it did before (screenshot 029 next to 026). The corridor event ('The alarm is everywhere') then reads as a delayed reaction.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Let the countdown tick where the player can see it",
-          "summary": "The tag's seven marks are the floor's clock, but the seventh mark starting to glow (at the glimpse) and pulsing (at the alarm) is only said if the player examines the item.",
-          "where": "Items: specimen_tag.examine {curator_glimpsed} and {security_locks_overridden}; events curator_glimpse and alarm_vent_opens",
-          "fix": "Surface the two escalations as beats when they happen:\n- At the end of the glimpse cutscene (only with has specimen_tag): \"Something warm against my leg. The tag. The last of its seven marks has started to glow.\"\n- In alarm_vent_opens, after 'The vent, now.': \"In my pocket the tag's last mark is pulsing, fast, like it's angry.\"\nKeep the examine lines as they are.",
-          "detail": "A countdown that never ticks on screen isn't pressure. Two short beats at the floor's two turns make the seven marks a live clock and tie the escape to the lab's Earth schedule.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Pay off Okafor's warning at the glimpse",
-          "summary": "'THE TALL ONE WATCHES THE MONITORS' is a perfect setup, and then the player literally watches the tall one on the monitors without the pilot connecting it.",
-          "where": "Containment Corridor corridor_organic_growth (the scrawl, scrawl_read); cutscene curator_glimpse",
-          "fix": "In the glimpse cutscene, when scrawl_read=true, add a line after \"It's at my pod.\": \"Okafor wrote it on the wall. The tall one watches the monitors. Now I'm watching it.\" And on the hub's monitors after the glimpse (hub_screen_center.look, scrawl_read): \"Okafor learned the hard way: it checks these. I keep my face out of the cameras' corners.\"",
-          "detail": "The human thread (Okafor's note, his body in the morgue, his ring, 'relay crew' linking him to LUMEN-7) is the floor's best piece of environmental storytelling. One line at the glimpse turns a found note into a warning that came true, the most satisfying payoff an optional discovery can get.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Put a beat on the backtracking",
-          "summary": "The route crosses the corridor six times and the Feeding Station twice with only 'I head back...' lines; the fetch stretch (steps 007-013) has no new idea in it.",
-          "where": "Feeding Station on the way back from the Morgue with carcass_hook; Containment Corridor second visit",
-          "fix": "One-shot event in the Feeding Station when has carcass_hook and the Keth-Vari is caged: the Keth-Vari, telepathic: \"You carry a meat hook, small one. You do not look like a butcher. You will climb with it, I think.\" (Keth voice). It also hints the next step and makes the cage room worth passing.",
-          "detail": "Engagement curve of the route (timing.md): new beats at 0:03 (the Choir named), 0:25 (the hook and the body), 1:02 (the Curator's steps), 1:36 (the line), 1:41 (the countdown), 3:15 (the glimpse and Relay), 3:46 (the override and the Keth-Vari), 4:08 (the alarm), 4:33 (the eye). In human time the stretch from the hook to the line is the longest without a fresh idea; a reactive line from the floor's one friendly character fills it for free.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false
-        }
-      ],
-      "keep": [
-        "The spacewalk as onboarding: a clear job ('LUMEN-7 has been silent for nine days. Please make it stop being silent.'), the mouse nudge teaching the verbs, and a mystery (boards that 'just stopped being here') before the danger.",
-        "Relay Control's star count paid off in the hub: 4,112 on the spacewalk, 'four thousand, one hundred and eleven. That is one fewer than this morning.' on the console. A setup and payoff a player remembers.",
-        "The warned death at the gap: a Hand first only looks across ('A run-up wouldn't hurt... the landing would.'), the second leaps; the death card says what to bring.",
-        "The Keth-Vari's thanks that reflects what the player did (promised, fed, or a stranger: 'I do not know why you did this, small one. ...Thank you anyway.'), even for a player who never spoke to it.",
-        "The jammed drawer that takes either the scalpel or the pod shard: two right answers, no pixel hunt for the one the designer meant.",
-        "The cliffhanger in the shaft: the Choir eye in the grate, 'Let the walls have it.', and the clicking upstairs stopping."
-      ],
-      "round": 14,
-      "date": "2026-12-15"
-    },
-    {
-      "persona": "director",
-      "score": 7.4,
-      "potential": 9.0,
-      "ready": false,
-      "verdict": "Handsome production design and a well-established opening (Earth, LUMEN-7, Relay, Dana), but the first floor's biggest moments are told in captions instead of shown: the climax plays silent, the ally escapes off-screen, room entrances ignore the most important thing in the frame, and a password card lands on top of the alarm. Not yet a piece of screen storytelling I'd sign.",
-      "keep": [
-        "The playable spacewalk as the establishing shot: Earth's night side, the gold relay, the tethered pilot in the left third, and Relay Control's deadpan radio ('Morale is a maintenance item') set place, time, tone and stakes before anything goes wrong.",
-        "The abduction's catalogue shot: his empty suit hung on hooks with tags. It tells you what happened to him without a word. Keep it.",
-        "The production design of the first floor: the Stasis Hold's amber jars against the green vein wall, the Morgue's teal drawer canyon with Okafor in the foreground, the Security Hub's skull-shaped console with the hazard-striped button dead centre. Every room has one palette and a clear depth plan.",
-        "The red alarm relight of the Containment Corridor (shot 031) with the grate thrown off and red light pouring up from the shaft: the floor's best single image, and it reads with no caption.",
-        "The Curator glimpse on entering the Security Hub, the 'Click. Click. Click.' footsteps heard far below, and Relay's star count ('one fewer than this morning'): the threat is kept off-screen and built through sound, which is the right instinct for horror.",
-        "The closing eye card in the shaft: the right idea for an act-out, a single huge image that says 'it knows where you are'."
-      ],
-      "improvements": [
-        {
-          "title": "Voice the floor's climax: the alarm, the escape, the Choir's voice and the eye",
-          "summary": "From the override to the shaft (the last two minutes and the act-out) every line plays as silent subtitles, so the emotional peak of the floor is the quietest stretch of the game.",
-          "where": "act1_security_hub (hub_override_button.hand beat 2), act1_containment_corridor (event alarm_vent_opens), act1_ventilation_shaft (vent_cover_open.move, event v6_choir_eye), event relay_payoff",
-          "fix": "Record these lines (pilot as 'Brian', Eleven v4, one take each) and design one voice for the Choir. Rewrite the one line that doesn't make sense before recording:\n- 'A voice like a chord answers from the grate.' answers nothing, because nobody spoke. Rewrite: 'A voice like a chord comes down through the grate. Not to me. To them.'\n- Lines to record (pilot): 'On the feed, the barrier on the Keth-Vari's cage goes dark. Long limbs. A blur. Gone.' / 'On the middle feed, an energy barrier in a purple-lit room goes dark. Long limbs. A blur. Gone.' / 'The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.' / 'Behind the side doors, something fast is clicking. Lots of somethings. The vent, now.' / 'I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red.' / 'The grate above goes dark. A vast wet eye fills it.' / 'A voice like a chord comes down through the grate. Not to me. To them.' / 'The clicking upstairs stops. They've left me to the vents.'\n- The Choir (new voice): 'Let the walls have it.'\n- Relay Control (the intro's Control voice): '...Outrider, this is Relay Control. Star-field reference: four thousand, one hundred and eleven. That is one fewer than this morning. Please advise. Outrider, respond.'\nInstall with advkit.voice (VO() in scripts/first_floor/) and let the eye card's beats wait on the voices (sequence / after_voice).",
-          "detail": "Director's note: the voice coverage is strongest in the first room and falls away exactly where the story needs it. The override is the floor's turn, the corridor alarm is its action peak, and the eye is its act-out; all three are read, not performed. The Choir has never spoken before this moment, so its first line is the reveal of the antagonist's voice: it should be a performance, not italics. Pace the eye beat with air: eye card fades in on silence (1 s), the Choir line, 1.5 s hold, then the pilot's 'They've left me to the vents.' Also the 'Relay! I'm here! Tell Dana I'm...' beat (event relay_payoff beat 3) is the most human moment on the floor and is silent; record it in the same batch: '\"Relay! I'm here! Tell Dana I'm...\" The console has no microphone. Of course it doesn't. Somewhere out there, a very polite android is counting the stars, and one of them is the ship I'm standing in.'",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt_label": "Voice prompt (ElevenLabs, Eleven v4)",
-          "prompt": "Eleven v4, one generation per line, no retries. PILOT (voice 'Brian'): a man in his late thirties, exhausted, scared but dry-humoured, speaking low and close as if hiding; never shouting. Lines in order, each as its own take with the cue in brackets: [tense whisper, watching a monitor] \"On the feed, the barrier on the Keth-Vari's cage goes dark. Long limbs. A blur. Gone.\" [same, he doesn't know its name] \"On the middle feed, an energy barrier in a purple-lit room goes dark. Long limbs. A blur. Gone.\" [over a blaring alarm, breathless, fast] \"The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.\" [urgent, almost to himself] \"Behind the side doors, something fast is clicking. Lots of somethings. The vent, now.\" [strained, squeezing through a tight hole] \"I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red.\" [frozen, barely audible] \"The grate above goes dark. A vast wet eye fills it.\" [awed whisper] \"A voice like a chord comes down through the grate. Not to me. To them.\" [shaky exhale, relief and dread] \"The clicking upstairs stops. They've left me to the vents.\" [desperate shout that collapses into a bitter laugh] \"Relay! I'm here! Tell Dana I'm...\" [deflated, wry] \"The console has no microphone. Of course it doesn't. Somewhere out there, a very polite android is counting the stars, and one of them is the ship I'm standing in.\" RELAY CONTROL (the same voice as the intro's Control): [calm, polite, slightly synthetic, through radio static] \"...Outrider, this is Relay Control. Star-field reference: four thousand, one hundred and eleven. That is one fewer than this morning. Please advise. Outrider, respond.\" THE CHOIR (design a new voice: three voices speaking in unison a fifth and an octave apart, very slow, deep, wet, calm and certain, like a cathedral choir heard through water; no anger): \"Let the walls have it.\"",
-          "attach": [
-            {
-              "label": "Now: the alarm beat, silent (shot 031)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/031.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: the eye card, silent (shot 032)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/032.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop the takes into this chat; the agent trims and masters them with advkit.voice, attaches them with VO() in scripts/first_floor/ and times the eye card's beats to the voices."
-        },
-        {
-          "title": "Show the Keth-Vari's escape instead of captioning it",
-          "summary": "Pressing the override is the floor's turning point, and its payoff ('Long limbs. A blur. Gone.') is a caption over three monitors that show nothing happening.",
-          "where": "act1_security_hub, hub_override_button.hand (the armed press); hub_screen_middle; act1_feeding_station's caged_prisoner",
-          "fix": "Stage it on the middle monitor, with what the engine already has:\n- After the press, camera_zoom onto hub_screen_middle (about 1.6x) and hold it.\n- Switch that screen_feed to the Feeding Station with the cage barrier lit, then hide the barrier (a visual_cue flicker on the feed, then the barrier sprite hidden) and run the Keth-Vari sprite out of the cage with move_object (fast, 0.6 s, fade_out at the frame edge).\n- Only then the line, cut down to what the picture can't say: 'Long limbs. A blur. Gone.'\n- Zoom back out, and let the telepathic thank-you play on the wide shot.\nIf the feed can't host a moving sprite, use play_cutscene with a two-shot cutscene on act1_feeding_station.webp (barrier on, then off with the prisoner sprite moving out), framed with the feed overlay used by the Curator glimpse.",
-          "detail": "The override is the floor's midpoint turn: the player chooses to free everything, including the ally. Right now it is a red button, a camera nudge and three paragraphs. The escape is the image the player has been promised since the Feeding Station; showing it on the monitor also teaches that the screens are windows (paid off by the Curator glimpse earlier). Keep the moment tight: press, alarm thunk, zoom to the feed, the barrier dies, a blur, an empty cage, hold one beat, then the voice in his head.",
-          "gain": 0.25,
-          "effort": "M",
-          "needs_owner": false,
-          "attach": [
-            {
-              "label": "Now: after the press, nothing moves on the feeds (shot 029)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/029.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Make each room's entrance line react to the strongest image in it",
-          "summary": "The hero walks into rooms holding a caged alien, a dead man, and a crouching monster, and his entrance lines talk about the air and the floor.",
-          "where": "act1_feeding_station (nav_act1_containment_corridor_to_act1_feeding_station.move), act1_morgue (nav_act1_feeding_station_to_act1_morgue.move), act1_processing_lab (the drag-marks entrance, with lab_hunter_drone on screen)",
-          "fix": "All three lines are unvoiced, so they can be rewritten now (first visit only; keep later visits as they are):\n- Feeding Station. Now: 'I walk on down the corridor, into the purple glow.' New: 'Purple light. Behind the nearest barrier, something tall and thin turns its whole head to follow me. Caged. That makes two of us.'\n- Morgue. Now: 'I duck through the low passage. Colder air, stronger chemicals.' New: 'Colder air, stronger chemicals. And in the open drawer by my feet, a man. A human man, stitched shut.'\n- Processing Lab, second visit. Now: 'Fresh drag marks score the lab floor toward the examination tables. They weren't there before. The lab had a visitor while I was out.' New: 'Fresh drag marks run to the first table, and the visitor who made them is still here, crouched by it and humming. I keep very still and very quiet.'\nAlso fix the drone's placement or its words: lab_hunter_drone.look (voiced) says it 'hangs by the terminal', but the sprite crouches on the first examination table, far from the terminal. Move the sprite up beside the left wall screen (the terminal) so the voiced line is true.",
-          "detail": "A director's rule: a new set opens on what the audience should look at. In shot 004 the eye goes straight to the glowing purple cage and the alien in it; the caption says 'purple glow'. In shot 005/006 the foreground is a dead human with surgical stitches; the caption says 'colder air'. In shot 020 a green tentacled monster sits two steps from him and the caption talks about the floor. The player is left to wonder whether the hero can see what they see. The fix costs nothing but words and turns three walk-ins into three beats.",
-          "gain": 0.25,
-          "effort": "S",
-          "needs_owner": false,
-          "attach": [
-            {
-              "label": "Now: Feeding Station entrance (shot 004)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/004.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: Morgue (shot 006)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/006.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: Lab with the drone and the drag marks (shot 020)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/020.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Keep the password card off the climax",
-          "summary": "A cream-and-gold 'PASSWORD ZOTH 37' card sits over the red alarm corridor, and another over the shaft, breaking the floor's most tense minute like a commercial.",
-          "where": "act1_containment_corridor after the override (shot 031); act1_ventilation_shaft (setting.passwords, the override and shaft codes)",
-          "fix": "Set setting.passwords_banner to false for The Harvest (as Tilly did): codes are still pinned in the journal and listed under ☰ → Codes. If a visible reveal is wanted, reveal the shaft code only after the eye card has closed and the music has settled, never during an alarm.",
-          "detail": "The banner is the brightest object in shot 031, top centre, exactly where the eye should be travelling from the hero to the open grate. It reads 'save point' at the moment the scene is saying 'run'. Horror needs an unbroken run from the button to the vent.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "attach": [
-            {
-              "label": "Now: the banner over the alarm (shot 031)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/031.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: the banner in the shaft (tour)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/tour/act1_ventilation_shaft.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Cut the narrated walk-backs",
-          "summary": "The route doubles back through the same corridor many times, and each cut is announced with a flat line that adds nothing.",
-          "where": "nav_act1_morgue_to_act1_feeding_station.move, nav_act1_feeding_station_to_act1_containment_corridor.move, nav_act1_processing_lab_to_act1_containment_corridor.move, nav_act1_containment_corridor_to_act1_stasis_hold.move, nav_act1_security_hub_to_act1_containment_corridor.move",
-          "fix": "Drop these unvoiced lines on every visit after the first; let the door sound and the room bed carry the cut:\n- 'I head back to the Feeding Station.'\n- 'I head back toward the Containment Corridor.'\n- 'I pass under the archway into the Containment Corridor.'\n- 'I head back into the Stasis Hold.'\n- 'I step back through the translucent panels into the corridor.' (here the alarm event speaks next anyway).\nKeep first-visit lines that carry information (the Choir naming, the lab's chemical stink, the hub's dark screens).",
-          "detail": "Rhythm. Steps 007, 008, 012, 013 and 025 are five captions in ninety seconds that say only where he is going, which the cut already shows. In film you'd never voice-over a man walking back through a door; silence plus a door sound is the faster, scarier cut and makes the lines that matter land harder.",
-          "gain": 0.12,
-          "effort": "S",
-          "needs_owner": false,
-          "attach": [
-            {
-              "label": "Now: a walk-back caption (shot 007)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/007.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Match the abduction's last shot to the wake-up",
-          "summary": "The abduction ends on a vertical amber pod in a tunnel that the game never shows again, then the wake fades up on a different room with a horizontal broken pod, so the cut doesn't connect.",
-          "where": "setting.cutscenes.abduction shot 6 (intro/backgrounds/intro_pods.webp) → the wake in act1_stasis_hold",
-          "fix": "End the abduction on the Stasis Hold itself: replace shot 6's background with backgrounds/act1_stasis_hold.webp under a 'shade' effect at 0.7, camera from zoom 1.0 to about 1.3 on the pod at the left (around x 160, y 560 in 960x720), 3 s, then the existing black hold. The wake (setting.wake fade 4.2 s) then fades up on the same pod, so 'Why am I wet?' is answered by the image. Keep intro_pods.webp as shot 5b if wanted (the scale of the collection), but the last frame before black must be the room he wakes in.",
-          "detail": "Continuity is the cheapest way to make a cutscene feel directed. Right now the catalogue and pods shots are also drawn in a cleaner line style than the dense gouache of the playable rooms, so the last two shots feel like a different film; ending on the real Stasis Hold painting closes that gap and plants the pod (and the gap and the cataloguer on the far ledge) before the player needs them.",
-          "gain": 0.12,
-          "effort": "S",
-          "needs_owner": false,
-          "attach": [
-            {
-              "label": "Now: the wake's first frame (shot 000)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/000-start.png",
-              "role": "now"
-            },
-            {
-              "label": "The abduction's last painting now",
-              "path": "intro/backgrounds/intro_pods.webp",
-              "role": "now"
-            },
-            {
-              "label": "The room it should end on",
-              "path": "backgrounds/act1_stasis_hold.webp",
-              "role": "attach"
-            }
-          ]
-        },
-        {
-          "title": "A pose for pressing the override",
-          "summary": "The pilot presses the most important button on the floor while standing beside it facing the camera, arms at his sides.",
-          "where": "act1_security_hub, hub_override_button.hand (both the cover flip and the armed press)",
-          "fix": "Ask the owner for a two-frame side-on reach (hand on the cover, then palm down on the button) at the idle sheet's size, cut it with build_pilot_poses.py and play it with play_pose steps: frame 1 with the cover's 'Click', frame 2 with the press, the alarm thunk and camera_zoom at_frame on frame 2.",
-          "detail": "Blocking. The deed should be in the hero's body, not only in the caption. In shot 027/029 the hub's composition is the best on the floor (the button dead centre, hazard stripes, the console's skull shape), and the hero stands under it like a bystander. One gesture makes it a decision.",
-          "gain": 0.12,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt_label": "Prompt (Gemini)",
-          "prompt": "Using the attached character sheet as the exact model (same man, same face, beard, hair, torn olive tunic, trousers, boots, same VGA pixel-art style, same pixel size and palette, same proportions), draw a new sprite sheet of TWO frames side by side, each frame the same size as one frame of the attached idle sheet, the man shown side-on facing right, full body, feet on the same baseline in both frames. Frame 1: he stands close and reaches forward with his right hand at chest height, fingers lifting a small clear cover. Frame 2: same stance, leaning in slightly, his right palm pressed flat down on a button at chest height, his left hand braced at his side, shoulders tense. No button, cover or console drawn: only the man. Pure #0000FF background filling the whole frame, no blue anywhere on the man, no cast shadow, no text, no numbers or labels.",
-          "attach": [
-            {
-              "label": "The pilot's idle sheet (the model)",
-              "path": "sprites/character_idle.png",
-              "role": "attach"
-            },
-            {
-              "label": "The pilot's climb pose (the same hand-made pose style)",
-              "path": "sprites/character_hook_climb.png",
-              "role": "attach"
-            },
-            {
-              "label": "The Security Hub (where it plays)",
-              "path": "backgrounds/act1_security_hub.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Now: the press (shot 029)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/029.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop the sheet into this chat; the agent keys it, cuts the two frames at the idle sheet's size and wires them as play_pose steps on hub_override_button.hand."
-        },
-        {
-          "title": "Show him going down the hole",
-          "summary": "'I drop to my knees at the open hole and squeeze down into the shaft' happens as a plain cut from a standing man to the next room.",
-          "where": "act1_containment_corridor, vent_cover_open.move",
-          "fix": "Walk him to the grate's near edge, play the existing crouch set (sprites/character_crouch.png) as a play_pose at the hole, fade him out over 0.4 s while a short scrape (audio 'crawl') plays, then set_view to the shaft. The caption can shrink to 'Below, everything is red.'",
-          "detail": "The descent is the floor's exit and the act-out of the whole first floor. A crouch and a fade sell the physical cost and give the cut a motivated action; it reuses art already made for the gap death.",
-          "gain": 0.08,
-          "effort": "S",
-          "needs_owner": false,
-          "attach": [
-            {
-              "label": "Now: the corridor before the drop (shot 031)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/031.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Give the wide rooms a closer shot when it matters",
-          "summary": "In the Stasis Hold and the Lab the hero is about a tenth of the frame's height, so his reactions (the line flying, the tag snapped, the keypad) read as captions over a postcard.",
-          "where": "act1_stasis_hold (platform_gap.use_item[grappling_line], specimen_tag_hook.hand), act1_processing_lab (restraint_straps.use_item[surgical_probe])",
-          "fix": "Use camera_zoom (already used on the override) on the three deeds: 1.35x centred between the hero and the far railing when the hook flies, 1.5x on the pod when he snaps the tag, 1.4x on the strap table when the strap parts; ease back after the line. Two to three seconds each.",
-          "detail": "Coverage. Every scene on the floor is played in one wide master. The paintings deserve the wide, but the beats deserve a push-in: shot 016's hook throw has the hero at the bottom edge with his feet nearly cut off and the line 600 px away from him; a slow push links the two. The engine has the tool; it is just used once.",
-          "gain": 0.07,
-          "effort": "S",
-          "needs_owner": false,
-          "attach": [
-            {
-              "label": "Now: the hook throw in a wide master (shot 016)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/016.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: the far walkway, hero tiny (shot 013)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/013.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Fix the blown-up pixels in the service-panel close-up",
-          "summary": "In the opening's service-panel close-up the pixel-art pilot is scaled so large that his stair-stepped edges sit beside a smooth painted satellite, the one shot where the style clash is obvious.",
-          "where": "intro_panel_closeup (the eva_tune sprite)",
-          "fix": "Lower the sprite's scale to an integer multiple of its art where the pixels stop reading as blocks (about two thirds of now), anchor his feet at the bottom-left third and keep his reaching hand at the panel's open door, so the frame becomes an over-the-shoulder two-shot of man and panel. Check it at 1920x1080.",
-          "detail": "Composition and style: the close-up is the first time the player sees the hero's face big, and it should flatter the art, not expose it. A slightly smaller figure also gives the open panel (the thing he came to fix) its due in the frame.",
-          "gain": 0.07,
-          "effort": "S",
-          "needs_owner": false,
-          "attach": [
-            {
-              "label": "Now: the service-panel close-up",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/tour/intro_panel_closeup.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Repaint the eye card from his point of view: looking up",
-          "summary": "The words say the grate above him goes dark and an eye fills it, but the card shows an eye at the far end of a level duct, as if he were looking along a tunnel.",
-          "where": "act1_ventilation_shaft, event v6_choir_eye (closeups/maze_choir_eye.webp)",
-          "fix": "Repaint the close-up as a worm's-eye view straight up the short shaft to the corridor grate he just came through, the eye filling the grate from above, red alarm light spilling down around it. Keep the existing card's palette and the clawed fingers on the bars.",
-          "detail": "The act-out image should be his POV so the audience is in the hole with him. A one-point perspective looking up (shaft walls converging toward the grate at the top of frame) puts the eye above the viewer, which is where the horror is.",
-          "gain": 0.07,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt_label": "Prompt (Gemini)",
-          "prompt": "Repaint the first attached picture in exactly the same painterly gouache style, palette and brushwork, as a worm's-eye view: we are lying at the bottom of a short, round, ribbed organic ventilation shaft, looking straight UP. The shaft's ribbed walls converge toward the top of the frame in one-point perspective, lit deep red from above. At the top of the frame is a square metal floor grate with thick bars, seen from below; on the other side of the grate, filling it completely, is one enormous wet amber-orange eye with a slit pupil, looking down at us, its grey wrinkled lid around it; long grey clawed fingers curl around two of the bars from above. Red alarm light spills down through the gaps around the eye. Portrait frame, the same aspect ratio as the first attached picture. No people other than the eye and fingers, no text, no numbers or labels.",
-          "attach": [
-            {
-              "label": "The eye card now (style and palette)",
-              "path": "closeups/maze_choir_eye.webp",
-              "role": "attach"
-            },
-            {
-              "label": "The Ventilation Shaft (the shaft's walls and light)",
-              "path": "backgrounds/act1_ventilation_shaft.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Now: the eye card in the game (shot 032)",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel_dd/the-harvest/play/shots/032.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop the picture into this chat; the agent installs it as closeups/maze_choir_eye.webp at the current size (the original kept in closeups/source/)."
-        }
-      ],
-      "round": 14,
-      "date": "2026-12-15"
+     "title": "Voice the new maze and the ending once the words settle",
+     "summary": "The maze and the ending are silent captions; the first room is fully voiced and the first floor's main path is voiced.",
+     "detail": "The maze and the ending are silent captions; the first room is fully voiced and the first floor's main path is voiced.",
+     "where": "the maze's lines, the ending",
+     "fix": "Owner: a voice batch after the panel signs off on the words (cost-to-finish in REVAMP.md).",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [],
+     "result": "The agent builds it (REVAMP.md)."
     }
-  ],
-  "next": [
-    "Make the Earth reveal land when the code goes in (Game Designer, +0.25)",
-    "Hold the Curator glimpse for the midpoint, and make the player cause it (Game Designer, +0.25)",
-    "Show the Keth-Vari's escape instead of captioning it (Film Director, +0.25)",
-    "Agent: the round 13 fixes (continuity, hints, repeated answers, art placement, advkit reuse, the vents password), the first-floor proof, then a re-review of all seven (none at 9)",
-    "Owner: voice batch 2, payoffs first (the eye's line, Relay, the code payoff), and the 'two tables' re-record",
-    "Owner: the unlocked terminal edit, the Security drawer, the cataloguer keyboard, digit-free glyphs, a longer Corridors loop"
-  ],
-  "owner_asks": [
-    "Voice the floor's climax: the alarm, the escape, the Choir's voice and the eye (Film Director). Voice prompt (ElevenLabs, Eleven v4): Eleven v4, one generation per line, no retries. PILOT (voice 'Brian'): a man in his late thirties, exhausted, scared but dry-humoured, speaking low and close as if hiding; never shouting. Lines in order, each as its own take with the cue in brackets: [tense whisper, watching a monitor] \"On the feed, the barrier on the Keth-Vari's cage goes dark. Long limbs. A blur. Gone.\" [same, he doesn't know its name] \"On the middle feed, an energy barrier in a purple-lit room goes dark. Long limbs. A blur. Gone.\" [over a blaring alarm, breathless, fast] \"The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.\" [urgent, almost to himself] \"Behind the side doors, something fast is clicking. Lots of somethings. The vent, now.\" [strained, squeezing through a tight hole] \"I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red.\" [frozen, barely audible] \"The grate above goes dark. A vast wet eye fills it.\" [awed whisper] \"A voice like a chord comes down through the grate. Not to me. To them.\" [shaky exhale, relief and dread] \"The clicking upstairs stops. They've left me to the vents.\" [desperate shout that collapses into a bitter laugh] \"Relay! I'm here! Tell Dana I'm...\" [deflated, wry] \"The console has no microphone. Of course it doesn't. Somewhere out there, a very polite android is counting the stars, and one of them is the ship I'm standing in.\" RELAY CONTROL (the same voice as the intro's Control): [calm, polite, slightly synthetic, through radio static] \"...Outrider, this is Relay Control. Star-field reference: four thousand, one hundred and eleven. That is one fewer than this morning. Please advise. Outrider, respond.\" THE CHOIR (design a new voice: three voices speaking in unison a fifth and an octave apart, very slow, deep, wet, calm and certain, like a cathedral choir heard through water; no anger): \"Let the walls have it.\"\nThen: Drop the takes into this chat; the agent trims and masters them with advkit.voice, attaches them with VO() in scripts/first_floor/ and times the eye card's beats to the voices.",
-    "A pose for pressing the override (Film Director). Attach, in order: 1) The pilot's idle sheet (the model) [sprites/character_idle.png]; 2) The pilot's climb pose (the same hand-made pose style) [sprites/character_hook_climb.png]; 3) The Security Hub (where it plays) [backgrounds/act1_security_hub.webp].\nPrompt (Gemini): Using the attached character sheet as the exact model (same man, same face, beard, hair, torn olive tunic, trousers, boots, same VGA pixel-art style, same pixel size and palette, same proportions), draw a new sprite sheet of TWO frames side by side, each frame the same size as one frame of the attached idle sheet, the man shown side-on facing right, full body, feet on the same baseline in both frames. Frame 1: he stands close and reaches forward with his right hand at chest height, fingers lifting a small clear cover. Frame 2: same stance, leaning in slightly, his right palm pressed flat down on a button at chest height, his left hand braced at his side, shoulders tense. No button, cover or console drawn: only the man. Pure #0000FF background filling the whole frame, no blue anywhere on the man, no cast shadow, no text, no numbers or labels.\nThen: Drop the sheet into this chat; the agent keys it, cuts the two frames at the idle sheet's size and wires them as play_pose steps on hub_override_button.hand.",
-    "Repaint the eye card from his point of view: looking up (Film Director). Attach, in order: 1) The eye card now (style and palette) [closeups/maze_choir_eye.webp]; 2) The Ventilation Shaft (the shaft's walls and light) [backgrounds/act1_ventilation_shaft.webp].\nPrompt (Gemini): Repaint the first attached picture in exactly the same painterly gouache style, palette and brushwork, as a worm's-eye view: we are lying at the bottom of a short, round, ribbed organic ventilation shaft, looking straight UP. The shaft's ribbed walls converge toward the top of the frame in one-point perspective, lit deep red from above. At the top of the frame is a square metal floor grate with thick bars, seen from below; on the other side of the grate, filling it completely, is one enormous wet amber-orange eye with a slit pupil, looking down at us, its grey wrinkled lid around it; long grey clawed fingers curl around two of the bars from above. Red alarm light spills down through the gaps around the eye. Portrait frame, the same aspect ratio as the first attached picture. No people other than the eye and fingers, no text, no numbers or labels.\nThen: Drop the picture into this chat; the agent installs it as closeups/maze_choir_eye.webp at the current size (the original kept in closeups/source/).",
-    "Longer score loops: Corridors repeats every 55 seconds (art_sound). Prompt (ElevenLabs Music): Three minutes (180 seconds) of instrumental music for a 1990s-style sci-fi horror point-and-click adventure aboard a living alien harvester ship: the same piece as the attached 'Corridors' track, extended, in the same key, tempo (70 BPM) and instruments. A low held drone, a slow wet organic pulse, sparse clicks like insects in the walls, and the five-note theme on a low bowed string, heard only twice, far apart. Let the middle thin out to almost nothing for half a minute and build back slowly, so no stretch repeats. Quiet enough to sit under speech, no big swells, no drums, no vocals, no sound effects, no fade-in or fade-out: it must loop seamlessly from its last bar back to its first.\nThen: Drop the file into this chat; the agent loops, masters and installs it as audio/music/corridors.mp3 and checks the seam.",
-    "Voice the main path's silent payoffs, ending with the Curator's line (casual). Your go-ahead (say this in chat, with a credit cap): Go ahead: record The Harvest's main-path payoff batch under ____ credits: Brian (Eleven v4, one take per line) for the lab code payoff, the drawer, the drag marks, the alarm, the drop into the shaft and the cataloguer Look, and one designed Curator voice (deep, several voices speaking in perfect unison, slow and indifferent) saying only: \"Let the walls have it.\"\nThen: Nothing else to do: the agent records, installs, rebuilds and reports the new coverage.",
-    "Voice batch 2, starting with the finale and the payoffs (critic). Your go-ahead (say this in chat, with a credit cap and the two voice choices): Go ahead: record voice batch 2 for The Harvest under ____ credits. First the shaft's eye ('Let the walls have it.' in a layered, inhuman chord voice: ____ , or design one), Relay Control's star-count payoff in Relay Control's voice (id ____), Brian for the pilot's lines around them and the corrected 'Five examination tables...' line; then the rest of the first floor's payoff lines, the cataloguer close-up and the silent death cards (Older Joe).\nThen: The agent records, installs, rebuilds and reports the new coverage. Nothing else for you to do.",
-    "Show the harvest reveal on the lab terminal's screen (critic). Prompt (Gemini, Nano Banana edit; attach the agent's magenta mask first, then the original): Attach, in order: 1) 1) The lab terminal close-up with its screen masked in magenta (the picture to edit) [backgrounds/edit_masks/act1_lab_terminal_reveal_masked.png].\nEdit the attached alien terminal close-up. Repaint ONLY the magenta area (the inside of the big green screen); keep every other pixel exactly as it is, including the row of alien glyphs along the top of the screen, the organic frame, the keypads and the cables, with the same gouache brushwork, the same teal-green screen glow and the same palette. Inside the magenta area, draw in the screen's own glowing green line-art style: on the left half, a small sun drawn as a yellow circle with short rays, an orbit line with three planets on it, the third planet larger and filled blue with faint green continent outlines, and beside that planet a ring of seven small round marks, six filled solid dark and the seventh outlined and glowing red; leave the bottom centre of the screen plain dark green (the game draws its own red symbol there); on the right half, a grid of seventeen small square portraits in four rows, each a simple green line drawing: a cat, a dog, a cow, a horse, a pig, a sheep, a goat, a chicken, a duck, a fish, a frog, a rabbit, a mouse, an owl, a deer, a monkey, and a man's head and shoulders, with a thin curling alien glyph under each portrait. Same perspective and the same soft screen glow as the original. No Latin letters, no numbers, no text, no labels.\nThen: Save the edit into scenarios/the-harvest/backgrounds/edit_raw/ and tell the agent. It merges only the screen, installs it as the unlocked state and re-shoots the close-up.",
-    "Repaint the cataloguer's keyboard as part of the ship (skeptic). Prompt (Gemini, Nano Banana edit): Attach, in order: 1) 1. The keyboard mask (the picture to edit) [backgrounds/edit_masks/cataloguer_specimens_keyboard_masked.png]; 2) 2. The glyph script to copy [sprites/breach_panel_green.png].\nEdit the attached painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, with the same gouache brushwork, palette and teal glow. Where the magenta area is, paint a low organic control pad grown out of the console like the rest of the machinery: seven or eight rounded, uneven nodules of pale bone and cartilage set in a curved arc, each one etched with a single curling glyph in the style of the attached green panel (spirals, hooks and forked strokes) and glowing faintly teal, with veins and cable roots running between them into the console. No rows of square keys, no space bar, no keyboard shape, no letters or digits of any human alphabet, no text, no numbers or labels, no people, no living creatures.\nThen: Drop the edit into this chat; the agent merges only the masked area into closeups/cataloguer_specimens.webp and re-shoots the close-up.",
-    "Voice batch 2, and re-record the two purple lines while at it (skeptic). Your go-ahead (say this in chat, with a credit cap and Relay Control's voice id): Go ahead: record voice batch 2 for The Harvest under ____ credits: Brian (Eleven v4, one take per line) for the first floor's payoff lines, the cataloguer close-up and the two rewritten lines (black_cat.look, sh_override_press), Older Joe for the silent death cards, and Relay's star count in Relay Control's voice (voice id: ____).\nThen: The agent records, installs, rebuilds and reports the new coverage; nothing else to do.",
-    "Paint the Security drawer the way the lines describe it, open once it's pried (veteran). Prompt (Gemini, Nano Banana edit): Attach, in order: 1) 1) The Security Hub painting with the drawer panel masked in magenta (the picture to edit) [backgrounds/edit_masks/act1_security_hub_drawer_masked.png].\nEdit the attached painting. Repaint ONLY the magenta area; keep every other pixel identical. In the magenta area paint the same wall panel with its small red warning triangle, but as a drawer that is jammed half-open: its front is pulled out a hand's width at a slight angle, with a dark gap above it. Inside the gap stands a row of six thin bio-organic key cards, each like a slab of pale cartilage threaded with faint teal circuitry and glowing softly teal. Same 1990s Sierra gouache style, same brushwork, palette and lighting as the rest of the painting, dim teal light from the cards on the drawer lip. No people, no text, no numbers or labels.\nThen: Drop the edited painting into the chat. The agent merges only the drawer into the original, cuts the half-open and open sprites, wires them on containment_key_card and re-shoots the Security Hub.",
-    "Voice the hint answers past the Stasis Hold (batch 2, already filed) (veteran). Your go-ahead (say this in chat): Go ahead: record voice batch 2 for The Harvest under ____ credits, Brian (Eleven v4, one take per line): the first floor's payoff lines first, then the hint answers past the Stasis Hold.\nThen: The agent records, installs, rebuilds and reports the new coverage; nothing else to do."
-  ],
-  "scope": "The playable opening (spacewalk, panel close-up, abduction cutscene, wake-up) and the first floor up to the Ventilation Shaft; the maze and beyond are out of scope.",
-  "method": "Material gathered Dec 11-12 2026 on a private dev server (a worktree on :5181): play.cjs on route.json (34 steps, reached the shaft), the Harvest suites (all green after de747fb brought regression and alarm up to date), scratch tours of deaths, the owner's art and the round 12 fixes, script_dump and audio_facts, validator --showcase, make.py check, route-check, voice --report (0 reworded). Seven independent sub-agent reviewers, one per persona, spawned by the coordinator."
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 7.2,
+   "potential": 9.0,
+   "ready": false,
+   "verdict": "I liked the KQ desert once, in 1984. A fixed-compass grid with a scratched map is a museum piece; the painted rooms between the cells are where the game is. The breath meter and the call-stone are good ideas used everywhere instead of somewhere.",
+   "improvements": [
+    {
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Make the maze's dangers fair",
+     "summary": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
+     "detail": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
+     "where": "patrols v6_warden_*, v6_surge, v6_warren_warden_*",
+     "fix": "One danger per zone, each taught before it can kill: a scald cycle with a warning hiss, a Warden patrol with hiding places and a first-catch grace, the Curator as a pursuer the call-stone diverts.",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Give the game a real ending at the Airlock Bay",
+     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
+     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
+     "gain": 0.6,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Airlock Bay now",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 6.6,
+   "potential": 8.8,
+   "ready": false,
+   "verdict": "I was lost in five minutes and stayed lost. The duct screens all look alike, the hints say 'count your turns', and the patrols killed me before I knew what a Warden was.",
+   "improvements": [
+    {
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Make the maze's dangers fair",
+     "summary": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
+     "detail": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
+     "where": "patrols v6_warden_*, v6_surge, v6_warren_warden_*",
+     "fix": "One danger per zone, each taught before it can kill: a scald cycle with a warning hiss, a Warden patrol with hiding places and a first-catch grace, the Curator as a pursuer the call-stone diverts.",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Give the game a real ending at the Airlock Bay",
+     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
+     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
+     "gain": 0.6,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Airlock Bay now",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 6.8,
+   "potential": 9.0,
+   "ready": false,
+   "verdict": "The first floor is now a clean generator (scripts/first_floor/), but the maze is still a 580-line grid builder plus a 700-line story patch that reaches into views it doesn't own, with a design search, an augment pass and a grid file. Nobody could rebuild a moment of it from the docs.",
+   "improvements": [
+    {
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "One generator per zone, in the first floor's style",
+     "summary": "build_vent_maze_v6.py + vent_story_v6.py patch views in place and own the maze-era rooms by mutation.",
+     "detail": "build_vent_maze_v6.py + vent_story_v6.py patch views in place and own the maze-era rooms by mutation.",
+     "where": "scripts/",
+     "fix": "scripts/maze/<zone>.py modules on advkit helpers, written by build_maze.py exactly like build_first_floor.py.",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Give the game a real ending at the Airlock Bay",
+     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
+     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
+     "gain": 0.6,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Airlock Bay now",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 7.2,
+   "potential": 9.0,
+   "ready": false,
+   "verdict": "The maze paintings are lovely one by one (the Warren, the Queen, the Cache vault), but the hero changes suit, scale and light between screens, 176 walking views have no floor mask, and the duct frames repeat until they stop being seen.",
+   "improvements": [
+    {
+     "title": "One hero, one size, one light, everywhere in the vents",
+     "summary": "In the Warren the pilot is a 40-px figure in a green jumpsuit on a ledge, by the Purge Heart he is in the jumpsuit at another scale, in the Junction he is in the white EVA suit. The validator lists the hero brighter than the room in 16 duct views and warm in a cool room in the Hollow.",
+     "detail": "In the Warren the pilot is a 40-px figure in a green jumpsuit on a ledge, by the Purge Heart he is in the jumpsuit at another scale, in the Junction he is in the white EVA suit. The validator lists the hero brighter than the room in 16 duct views and warm in a cool room in the Hollow.",
+     "where": "act1_v6_warren_*, act1_vent_fan_room, act1_v6_hollow",
+     "fix": "New maze rooms: floors from masks, depth scale fitted to the painting, view sprite_filter per zone.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Warren",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/warren.png",
+       "role": "now"
+      },
+      {
+       "label": "The Purge Heart",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/fan.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Give the game a real ending at the Airlock Bay",
+     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
+     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
+     "gain": 0.6,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Airlock Bay now",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 7.0,
+   "potential": 9.0,
+   "ready": false,
+   "verdict": "As my next job: an agent could rebuild the first floor from the docs. The maze it could not: the v6 builder's design search, augment pass and story patch are bespoke. The new maze should be the reference for 'a hand-shaped multi-zone section' in the agent guide.",
+   "improvements": [
+    {
+     "title": "Write the maze as the agent guide's model of a zoned section",
+     "summary": "No doc shows how to build zones with one pressure system each, checkpoints, passwords and a map that says where you are.",
+     "detail": "No doc shows how to build zones with one pressure system each, checkpoints, passwords and a map that says where you are.",
+     "where": "agent guide",
+     "fix": "After the build, a short section in the agent guide pointing at scripts/maze/.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 6.8,
+   "potential": 8.8,
+   "ready": false,
+   "verdict": "The first floor survives a hostile read. The maze is the tell: generated filler, templated lines on 160 near-identical screens, numbers in view ids. Exactly what an anti-AI reviewer screenshots.",
+   "improvements": [
+    {
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Give the game a real ending at the Airlock Bay",
+     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
+     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
+     "gain": 0.6,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Airlock Bay now",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 6.4,
+   "potential": 9.0,
+   "ready": false,
+   "verdict": "The engagement curve collapses after the vent. The first floor sets up the Choir, the Keth-Vari and Earth; the maze answers none of it until the very end, and the colony's three asks don't pay off in anything the player sees. Each zone needs one new idea, taught and then tested.",
+   "improvements": [
+    {
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Make the maze's dangers fair",
+     "summary": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
+     "detail": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
+     "where": "patrols v6_warden_*, v6_surge, v6_warren_warden_*",
+     "fix": "One danger per zone, each taught before it can kill: a scald cycle with a warning hiss, a Warden patrol with hiding places and a first-catch grace, the Curator as a pursuer the call-stone diverts.",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Give the game a real ending at the Airlock Bay",
+     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
+     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
+     "gain": 0.6,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Airlock Bay now",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 6.6,
+   "potential": 9.0,
+   "ready": false,
+   "verdict": "The first floor has staging now; the maze has none. The eye in the grate is the last composed shot, and the climax (the Purge Heart jammed) and the ending are captions over still paintings.",
+   "improvements": [
+    {
+     "title": "Give the game a real ending at the Airlock Bay",
+     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
+     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
+     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
+     "gain": 0.6,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Airlock Bay now",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
+     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
+     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
+     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
+     "gain": 0.8,
+     "effort": "L",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "A generic duct cell",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    },
+    {
+     "title": "One hero, one size, one light, everywhere in the vents",
+     "summary": "In the Warren the pilot is a 40-px figure in a green jumpsuit on a ledge, by the Purge Heart he is in the jumpsuit at another scale, in the Junction he is in the white EVA suit. The validator lists the hero brighter than the room in 16 duct views and warm in a cool room in the Hollow.",
+     "detail": "In the Warren the pilot is a 40-px figure in a green jumpsuit on a ledge, by the Purge Heart he is in the jumpsuit at another scale, in the Junction he is in the white EVA suit. The validator lists the hero brighter than the room in 16 duct views and warm in a cool room in the Hollow.",
+     "where": "act1_v6_warren_*, act1_vent_fan_room, act1_v6_hollow",
+     "fix": "New maze rooms: floors from masks, depth scale fitted to the painting, view sprite_filter per zone.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": false,
+     "prompt": "",
+     "prompt_label": "",
+     "attach": [
+      {
+       "label": "The Warren",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/warren.png",
+       "role": "now"
+      },
+      {
+       "label": "The Purge Heart",
+       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/fan.png",
+       "role": "now"
+      }
+     ],
+     "result": "The agent builds it (REVAMP.md)."
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Build the hand-shaped maze (REVAMP.md): the Outer Ducts, the Gut, the Purge Core",
+  "Stage the ending: the beams go dark, the drop pod launches",
+  "First floor: a living NPC and one set piece",
+  "Prove each zone in milestones, passwords, the CI route to the win",
+  "Panel round 16"
+ ],
+ "owner_asks": [
+  "Later, once the words are settled: a voice batch for the maze and the ending (REVAMP.md, cost to finish)."
+ ],
+ "scope": "The whole game: the playable opening, the first floor, the v6 vent maze (180 views) and the Airlock Bay ending.",
+ "method": "One agent playing the nine personas in turn (the coordinator runs the build's helpers as separate agents). Material: validator --showcase on act1 (0 errors, 33 warnings, 4 checklist FAILs, nearly all in the maze), a tour of the shaft, junction, a duct cell, the Warren, the Queen, the Purge Heart and the Airlock Bay on a private dev server, the round 14 reviews of the first floor, the maze generators read through."
 }
