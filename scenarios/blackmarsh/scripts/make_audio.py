@@ -195,8 +195,38 @@ def music():
         name = os.path.basename(path)[:-5]
         chiptune.write(json.load(open(path)), f'audio/{name}.mp3')
 
+def intro():
+    """The opening cinematic (parts/intro.py): rain on the marsh, the prison bus's diesel coming along the causeway and
+    stopping, the gate clanging shut far off, and a guard walking away down the tier after the cell door slams (the
+    slam itself is door_slam.mp3). Timings match parts/intro.py: the bus stops at about 5 s, the gate at 5.2 s."""
+    np = sfx.np
+    # rain: bright hiss with a slow swell, a low wash under it, and drops on puddles (a loop)
+    secs = 12.0
+    rain = sfx.noise(secs, 1200, 9000) * (0.8 + 0.2 * np.sin(2 * np.pi * sfx.t(secs) / secs * 2)) * 0.5
+    rain += sfx.noise(secs, 120, 700, 'brown') * 0.25
+    rng = np.random.default_rng(3)
+    rain += sum(sfx.at(sfx.drip(rng.uniform(1.4, 2.2)), rng.uniform(0, secs), secs, gain=rng.uniform(0.05, 0.12)) for _ in range(40))
+    sfx.save(rain, 'audio/intro_rain.mp3', lufs=-26, loop=True)
+    # the bus: a diesel idling up and pulling along (cylinder pulses on a low tone), fading up from far off, slowing to
+    # a stop, then the air brakes' hiss
+    secs = 6.5; tt = sfx.t(secs)
+    rpm = np.where(tt < 4.2, 9.0, 9.0 - 3.5 * np.clip((tt - 4.2) / 0.8, 0, 1))
+    pulse = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * np.cumsum(rpm) / sfx.SR)) * 0.6
+    eng = (np.sin(2 * np.pi * np.cumsum(38 + 4 * rpm) / sfx.SR) + 0.5 * sfx.band(sfx.noise(secs), 60, 500)) * pulse
+    eng *= np.clip(tt / 3.0, 0.15, 1) * np.clip((5.6 - tt) / 0.6, 0, 1)
+    air = sfx.np.zeros(len(tt)); h = sfx.hiss(1.0, swells=1) * sfx.decay(1.0, 0.35) * 1.4
+    s0 = int(5.0 * sfx.SR); air[s0:s0 + len(h)] += h[:len(air) - s0]
+    sfx.save(sfx.band(eng, 30, 1500) + air, 'audio/intro_bus.mp3', lufs=-21)
+    # the gate: a chain-link gate rolled shut and a steel slam, far across the water
+    gate = np.concatenate([sfx.load(FENCE, 0.1, 1.2, pitch=0.8) * 0.6, np.zeros(int(0.05 * sfx.SR))])
+    slam = sfx.slam()
+    out = np.zeros(len(gate) + len(slam)); out[:len(gate)] += gate; out[int(0.9 * sfx.SR):int(0.9 * sfx.SR) + len(slam)] += slam
+    sfx.save(sfx.distant(out), 'audio/intro_gate.mp3', lufs=-24)
+    # a guard walking away down the tier, keys on his belt (Kroll's round, backwards: louder to quieter)
+    sfx.save(kroll_round()[::-1].copy(), 'audio/intro_walkaway.mp3', lufs=-24)
+
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['beds', 'effects', 'steps', 'foley', 'music']
+    what = sys.argv[1:] or ['beds', 'effects', 'steps', 'foley', 'music', 'intro']
     for step in what:
         globals()[step]()
         print('made', step)

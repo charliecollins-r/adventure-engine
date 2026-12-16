@@ -20,7 +20,8 @@ sprite, walk spot and warnings):
                 (the build_*.py scripts print the frame sizes used here), room light filters
   setting.py    setting, metadata (the card), character, the camera's cycle, Kroll's night round, the status line
   sound.py      room beds and music, the sounds table (effects are sfx= tags on the lines that make them, plus a short
-                Cues table for objects whose appearance makes a sound), the voices' sequences, the card's counts
+                Cues table for objects whose appearance makes a sound), the voices' sequences, the card's counts, and
+                the opening cinematic from intro.py (setting.intro_scenes: its last scene is the cell as built)
 
 Helpers come from tools/advkit (advkit.scenario). This file only runs the parts in order and writes the result.
 """

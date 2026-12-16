@@ -1,0 +1,159 @@
+"""The opening cinematic (setting.intro_scenes, about 11 s): how Gus got here, before the wake-up in the cell.
+
+Part of Blackmarsh's generator (parts/sound.py adds it to the setting). Edit here, never scenario.json.
+
+  1. The marsh at four in the morning, in the rain: the ending's own painting (backgrounds/ending_marsh.webp, the
+     outfall he walks out of at dawn) darkened to night by a `shade`, the tower's searchlight sweeping the water
+     (sprites/intro_searchlight.png, turned about the lamp with `spin`) and the prison bus coming along the causeway
+     (sprites/intro_bus.png) to the wall, where a gate clangs shut far off. So the ending rhymes with the opening:
+     he arrives on that causeway at night and leaves past the same tower at dawn.
+  2. The cell door's window from inside, at night: the door slams (a shake), a guard walks away down the tier.
+  3. The cell as the game starts, Gus lying on the bunk where the opening finds him, then a cut into play.
+
+The sprites are drawn by scripts/build_intro.py on the game's grid (scale 2.0: one sprite pixel per game pixel); the
+sounds by scripts/make_audio.py `intro` (tools/sfx.py stand-ins: rain, the bus's diesel and air brakes, the far gate,
+the guard walking away) plus the game's own door_slam. No Gemini picture, no voice.
+"""
+from ._kit import have
+
+SX, SY = 1920 / 960, 1080 / 720      # the intro's canvas pixels per authoring unit
+
+
+def _ease(k):
+    k = min(1.0, max(0.0, k))
+    return k * k * (3 - 2 * k)
+
+
+def _sheet(name, w, h, cols, **kw):
+    return {"file": f"sprites/{name}.png", "frame_width": w, "frame_height": h, "columns": cols, "scale": 2.0, **kw}
+
+
+# Scene 1's layout, in 960x720 units read off the marsh painting (1920x1080): the far causeway's top edge at y 530
+# (the bus's wheels on it), the wall's left end at x 1310, the tower's lamp at (1620, 395).
+ROAD_Y = 530 * 720 / 1080
+WALL_X = 1310 / 2
+LAMP = (1620 / 2, 395 * 720 / 1080)
+BUS_SECS, BUS_LEAD = 6.0, 1.2        # the bus's eased run, started BUS_LEAD s in so it enters already rolling
+BUS_TO = WALL_X - 15                 # its centre when it stops: the headlight's beam on the wall's corner
+_k0 = _ease(BUS_LEAD / BUS_SECS)
+BUS_FROM = round((400 - _k0 * BUS_TO) / (1 - _k0), 1)   # so it shows first at x 400, clear of the reeds
+BUS_STOP = BUS_SECS - BUS_LEAD       # seconds into the scene when it stops
+LIGHT_H = 27 * 2 * 2 / SY            # the searchlight sheet's height in units (27 px at scale 2: 4 canvas px a pixel)
+
+
+def scenes(landing_sprites=(), landing_lights=()):
+    """The three scenes. landing_sprites/landing_lights: the cell's own sprites and lights as the game starts (parts/
+    sound.py reads them off the built objects with as_intro_sprite()), so the cut into play changes nothing."""
+    if not have("backgrounds/ending_marsh.webp"):
+        return []
+    marsh = {
+        "background": "backgrounds/ending_marsh.webp",
+        "fade_in": 1.2,
+        "loop": "audio/intro_rain.mp3",
+        "sound": "audio/intro_bus.mp3",
+        "sounds": [{"file": "audio/intro_gate.mp3", "delay": round(BUS_STOP + 0.3, 2)}],
+        "effects": [
+            # night over the dawn painting: deep blue over everything, the sky a little darker still
+            {"type": "shade", "color": [6, 12, 32], "from": 0.72, "to": 0.72, "seconds": 0.1},
+            {"type": "shade", "color": [4, 8, 22], "from": 0.45, "to": 0.45, "seconds": 0.1, "direction": "down",
+             "area": [0, 0, 960, 330]},
+            {"type": "particles", "motion": "fall", "area": [0, 0, 960, 720], "count": 150, "color": [170, 186, 214],
+             "size": 2, "speed": 460, "alpha": 0.5},
+        ],
+        "ambient_lighting": {"lights": [
+            {"x": LAMP[0] / 960, "y": LAMP[1] / 720, "radius": 0.035, "color": [255, 238, 170], "alpha": 0.55,
+             "pulse_speed": 0.6, "pulse_amount": 0.15},
+        ]},
+        "sprites": [
+            # the searchlight: from down across the water (150°) up to along the causeway, catching the bus as it stops
+            {**_sheet("intro_searchlight", 240, 27, 1), "frame_rate": 0, "opacity": 0.85,
+             "at": [LAMP[0], round(LAMP[1] + LIGHT_H / 2, 1)], "rotate": 136, "spin": 5.2, "fade": 0.6},
+            {**_sheet("intro_bus", 38, 10, 2), "frame_rate": 6, "at": [BUS_FROM, round(ROAD_Y, 1)],
+             "move": {"to": [BUS_TO, round(ROAD_Y, 1)], "seconds": BUS_SECS, "delay": -BUS_LEAD}, "fade": 0.5},
+        ],
+        "lines": [{"text": "Blackmarsh Supermax. Four in the morning.", "pause": 0.8}],
+        "hold": round(BUS_STOP + 1.4, 1), "tail": 0.3, "transition": "cut",
+    }
+    door = {
+        "background": "backgrounds/door_window_night.webp",
+        "loop": "audio/intro_rain.mp3",
+        # the game's own door slam, a little under its in-game level (the loudness table's effect range)
+        "sounds": [{"file": "audio/door_slam.mp3", "volume": 0.55}, {"file": "audio/intro_walkaway.mp3", "delay": 0.7}],
+        "effects": [{"type": "shake", "amount": 7, "until": 0.45}],
+        # the tier's lamp outside the window
+        "ambient_lighting": {"lights": [
+            {"x": 0.507, "y": 0.155, "radius": 0.07, "color": [255, 214, 140], "alpha": 0.35, "pulse_speed": 0.9,
+             "pulse_amount": 0.3},
+        ]},
+        "fade_in": 0.05, "hold": 2.8, "tail": 0,
+    }
+    cell = {
+        "background": "backgrounds/cell_day.webp",
+        "sprites": list(landing_sprites),
+        **({"ambient_lighting": {"lights": list(landing_lights)}} if landing_lights else {}),
+        "fade_in": 1.0, "hold": 1.8, "tail": 0, "transition": "cut",
+    }
+    return [marsh, door, cell]
+
+
+def _holds(cond, flags, states):
+    """A start-of-game condition, for the few kinds a sprite's visible_when uses here (None: can't tell)."""
+    t = cond.get("type")
+    if t == "flag_is":
+        return flags.get(cond["flag"]) == cond.get("value", "true")
+    if t == "flag_not":
+        return flags.get(cond["flag"]) != cond.get("value", "true")
+    if t == "object_state":
+        return states.get(cond["object"]) == cond["state"]
+    if t in ("all_of", "any_of"):
+        got = [_holds(c, flags, states) for c in cond["conditions"]]
+        if t == "all_of":
+            return False if False in got else (None if None in got else True)
+        return True if True in got else (None if None in got else False)
+    if t == "not_has_item":
+        return True
+    if t == "has_item":
+        return False
+    return None
+
+
+def start_sprites(scenario, view_id, extra=()):
+    """The intro sprites that draw view_id as the game starts: every sprite object in it shown at the start
+    (initially_visible, its visible_with leader shown, its visible_when true on the starting flags and states), at its
+    place, frame and rate, floor layer first; then `extra` (object ids shown by the opening's first beat, the lying
+    pose). Raises on a visible_when it can't read, so a new kind of condition is never guessed."""
+    objs = {o["id"]: o for o in scenario["objects"]}
+    flags = dict(scenario.get("flags", {}))
+    states = {o["id"]: o.get("initial_state") for o in scenario["objects"]}
+    view = next(v for v in scenario["views"] if v["id"] == view_id)
+    def shown(oid, seen=()):
+        o = objs[oid]
+        if o.get("initially_visible") is False or oid in seen:
+            return False
+        if o.get("visible_with") and not shown(o["visible_with"], (*seen, oid)):
+            return False
+        for c in o.get("visible_when", []):
+            ok = _holds(c, flags, states)
+            assert ok is not None, f"intro landing: can't read {oid}'s visible_when at the start: {c}"
+            if not ok:
+                return False
+        return True
+    def as_intro(o, frames=None):
+        sp = o["sprite"]
+        frame = 0
+        for fw in sp.get("frame_when", []):
+            if all(_holds(c, flags, states) for c in fw["when"]):
+                frame = fw["frame"]
+        out = {k: sp[k] for k in ("file", "frame_width", "frame_height", "columns", "scale")}
+        out.update({"frame_rate": sp.get("frame_rate", 0) if frames is None and not sp.get("frame_when") else 0,
+                    "at": [o["position"]["x"], o["position"]["y"]], "fade": 0})
+        if sp.get("sequence"):
+            out["frames"] = sp["sequence"]
+        if out["frame_rate"] == 0:
+            out["frames"] = [frames if frames is not None else frame]
+        if sp.get("opacity") is not None:
+            out["opacity"] = sp["opacity"]
+        return out
+    ids = [i for i in view["objects"] if objs[i].get("sprite") and shown(i)]
+    ids.sort(key=lambda i: objs[i].get("layer") != "floor")
+    return [as_intro(objs[i]) for i in ids] + [as_intro(objs[i], 0) for i in extra]

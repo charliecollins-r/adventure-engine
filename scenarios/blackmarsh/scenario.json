@@ -7747,7 +7747,341 @@
           "name": "Ruiz"
         }
       }
-    }
+    },
+    "intro_title": false,
+    "intro_scenes": [
+      {
+        "background": "backgrounds/ending_marsh.webp",
+        "fade_in": 1.2,
+        "loop": "audio/intro_rain.mp3",
+        "sound": "audio/intro_bus.mp3",
+        "sounds": [
+          {
+            "file": "audio/intro_gate.mp3",
+            "delay": 5.1
+          }
+        ],
+        "effects": [
+          {
+            "type": "shade",
+            "color": [
+              6,
+              12,
+              32
+            ],
+            "from": 0.72,
+            "to": 0.72,
+            "seconds": 0.1
+          },
+          {
+            "type": "shade",
+            "color": [
+              4,
+              8,
+              22
+            ],
+            "from": 0.45,
+            "to": 0.45,
+            "seconds": 0.1,
+            "direction": "down",
+            "area": [
+              0,
+              0,
+              960,
+              330
+            ]
+          },
+          {
+            "type": "particles",
+            "motion": "fall",
+            "area": [
+              0,
+              0,
+              960,
+              720
+            ],
+            "count": 150,
+            "color": [
+              170,
+              186,
+              214
+            ],
+            "size": 2,
+            "speed": 460,
+            "alpha": 0.5
+          }
+        ],
+        "ambient_lighting": {
+          "lights": [
+            {
+              "x": 0.84375,
+              "y": 0.3657407407407407,
+              "radius": 0.035,
+              "color": [
+                255,
+                238,
+                170
+              ],
+              "alpha": 0.55,
+              "pulse_speed": 0.6,
+              "pulse_amount": 0.15
+            }
+          ]
+        },
+        "sprites": [
+          {
+            "file": "sprites/intro_searchlight.png",
+            "frame_width": 240,
+            "frame_height": 27,
+            "columns": 1,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "opacity": 0.85,
+            "at": [810.0, 299.3],
+            "rotate": 136,
+            "spin": 5.2,
+            "fade": 0.6
+          },
+          {
+            "file": "sprites/intro_bus.png",
+            "frame_width": 38,
+            "frame_height": 10,
+            "columns": 2,
+            "scale": 2.0,
+            "frame_rate": 6,
+            "at": [372.1, 353.3],
+            "move": {
+              "to": [640.0, 353.3],
+              "seconds": 6.0,
+              "delay": -1.2
+            },
+            "fade": 0.5
+          }
+        ],
+        "lines": [
+          {
+            "text": "Blackmarsh Supermax. Four in the morning.",
+            "pause": 0.8
+          }
+        ],
+        "hold": 6.2,
+        "tail": 0.3,
+        "transition": "cut"
+      },
+      {
+        "background": "backgrounds/door_window_night.webp",
+        "loop": "audio/intro_rain.mp3",
+        "sounds": [
+          {
+            "file": "audio/door_slam.mp3",
+            "volume": 0.55
+          },
+          {
+            "file": "audio/intro_walkaway.mp3",
+            "delay": 0.7
+          }
+        ],
+        "effects": [
+          {
+            "type": "shake",
+            "amount": 7,
+            "until": 0.45
+          }
+        ],
+        "ambient_lighting": {
+          "lights": [
+            {
+              "x": 0.507,
+              "y": 0.155,
+              "radius": 0.07,
+              "color": [
+                255,
+                214,
+                140
+              ],
+              "alpha": 0.35,
+              "pulse_speed": 0.9,
+              "pulse_amount": 0.3
+            }
+          ]
+        },
+        "fade_in": 0.05,
+        "hold": 2.8,
+        "tail": 0
+      },
+      {
+        "background": "backgrounds/cell_day.webp",
+        "sprites": [
+          {
+            "file": "sprites/sunbar.png",
+            "frame_width": 210,
+            "frame_height": 68,
+            "columns": 2,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [510, 714],
+            "fade": 0,
+            "frames": [
+              0
+            ]
+          },
+          {
+            "file": "sprites/door_waiting.png",
+            "frame_width": 46,
+            "frame_height": 32,
+            "columns": 8,
+            "scale": 2.0,
+            "frame_rate": 2,
+            "at": [832, 674.7],
+            "fade": 0
+          },
+          {
+            "file": "sprites/cell_dust.png",
+            "frame_width": 44,
+            "frame_height": 60,
+            "columns": 16,
+            "scale": 2.0,
+            "frame_rate": 3,
+            "at": [380, 410.7],
+            "fade": 0
+          },
+          {
+            "file": "sprites/cell_moth.png",
+            "frame_width": 50,
+            "frame_height": 34,
+            "columns": 12,
+            "scale": 2.0,
+            "frame_rate": 6,
+            "at": [482, 96.0],
+            "fade": 0
+          },
+          {
+            "file": "sprites/food_slot_open.png",
+            "frame_width": 304,
+            "frame_height": 228,
+            "columns": 1,
+            "scale": 0.5,
+            "frame_rate": 0,
+            "at": [796, 464],
+            "fade": 0,
+            "frames": [
+              0
+            ]
+          },
+          {
+            "file": "sprites/shoes_in_slot.png",
+            "frame_width": 18,
+            "frame_height": 53,
+            "columns": 1,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [832, 466.7],
+            "fade": 0,
+            "frames": [
+              0
+            ]
+          },
+          {
+            "file": "sprites/face_shoes.png",
+            "frame_width": 5,
+            "frame_height": 47,
+            "columns": 10,
+            "scale": 2.0,
+            "frame_rate": 2,
+            "at": [835, 288],
+            "fade": 0
+          },
+          {
+            "file": "sprites/shelf_form.png",
+            "frame_width": 9,
+            "frame_height": 11,
+            "columns": 1,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [542, 296.7],
+            "fade": 0,
+            "frames": [
+              0
+            ]
+          },
+          {
+            "file": "sprites/shelf_toilet_paper.png",
+            "frame_width": 8,
+            "frame_height": 9,
+            "columns": 1,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [572, 296.7],
+            "fade": 0,
+            "frames": [
+              0
+            ]
+          },
+          {
+            "file": "sprites/shelf_toothpaste.png",
+            "frame_width": 9,
+            "frame_height": 6,
+            "columns": 1,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [621, 331],
+            "fade": 0,
+            "frames": [
+              0
+            ]
+          },
+          {
+            "file": "sprites/gus_lie_back.png",
+            "frame_width": 113,
+            "frame_height": 70,
+            "columns": 2,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [197, 570.7],
+            "fade": 0,
+            "frames": [
+              0
+            ]
+          }
+        ],
+        "ambient_lighting": {
+          "lights": [
+            {
+              "x": 0.5,
+              "y": 0.07,
+              "radius": 0.32,
+              "color": [
+                255,
+                232,
+                160
+              ],
+              "alpha": 0.16,
+              "pulse_speed": 0.35,
+              "pulse_amount": 0.2,
+              "phase": 0
+            },
+            {
+              "x": 0.39,
+              "y": 0.25,
+              "radius": 0.1,
+              "color": [
+                210,
+                225,
+                255
+              ],
+              "alpha": 0.1,
+              "pulse_speed": 0.12,
+              "pulse_amount": 0.3,
+              "phase": 1.0
+            }
+          ]
+        },
+        "fade_in": 1.0,
+        "hold": 1.8,
+        "tail": 0,
+        "transition": "cut"
+      }
+    ]
   },
   "character": {
     "name": "Gus",

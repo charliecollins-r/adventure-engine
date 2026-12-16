@@ -32,6 +32,9 @@ for v in views:
         v["walk_area"]["footsteps"] = steps(FLOOR_STEPS[v["id"]])
 scenario["setting"]["music"] = "audio/music_cell.mp3"
 scenario["setting"]["music_volume"] = 0.35
+# The opening cinematic (parts/intro.py): the bus on the causeway at night, the door slamming, the cell; no title card
+# before it (the adventure card already named the game)
+# (written at the end of this part, once every object is built: its last scene draws the cell from them)
 # silence where the room's own sound should carry it (round 17): Kroll's 2 a.m. round (his keys, boots and torch on
 # the bed track), and the dark pipe chase until the penlight is on (just pipes and drips)
 scenario["setting"]["music_variants"] = [
@@ -244,3 +247,14 @@ _all_lines = sum(1 for _t, _k, _n in voicekit._lines(scenario, []))
 _counted = {"VOICED": f"{_cov_voiced:,}", "VOICED_LABEL": f"of {_cov_total:,} different lines voiced ({_voiced_all:,} of {_all_lines:,} counting repeats)", "DEATHS": str(len(_deaths)), "MAX_SCORE": str(scenario["setting"]["max_score"])}
 for _st in scenario["metadata"]["made_stats"]:
     _st["n"], _st["label"] = _counted.get(_st["n"], _st["n"]), _counted.get(_st["label"], _st["label"])
+
+# The opening cinematic (parts/intro.py): the bus on the causeway at night, the door slamming, the cell; no title card
+# before it (the adventure card already named the game). Its last scene is the cell drawn from the built objects as the
+# game starts, Gus lying on the bunk as the opening's first beat (LIE) shows him, so the cut into play changes nothing.
+from . import intro as _intro  # noqa: E402
+_landing = _intro.start_sprites(scenario, scenario["setting"]["initial_view"], extra=[LIE["object"]])
+_cell_view = next(v for v in views if v["id"] == scenario["setting"]["initial_view"])
+_scenes = _intro.scenes(_landing, _cell_view.get("ambient_lighting", {}).get("lights", []))
+if _scenes:
+    scenario["setting"]["intro_title"] = False
+    scenario["setting"]["intro_scenes"] = _scenes
