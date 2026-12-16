@@ -230,14 +230,16 @@ CLIMAX = SEQ(
     BEAT(SF('moon_rising'), SCORE('moon_up', 4), HIDE('moon'), SHOW('moon_rise'), *SFX('rise'),
          CUE('flash', seconds=0.8, color=[220, 230, 255]),
          MOVE_OBJ('moon_rise', [(275, 541), (290, 400), (320, 300), (330, 236)], 4.5),
+         # she sings where the pose stands, and stays there after (from anywhere she talked to the Moon)
+         {'type': 'set_character', 'x': MOON_SPOT[0], 'y': MOON_SPOT[1], 'facing': 'down'},
          play_pose('pose_sing', 4.6),
          ZOOM([330, 200], 1.25, 4.0)),
     BEAT(GOODNIGHT, wait=4.8),
     after_line(GOODNIGHT, SF('moon_up'), RISEN, voices=VOICES, gap=1.0),
     after_line(RISEN, WIN_CARD, voices=VOICES, gap=1.6), in_view=False)
 FROGS_CARRY = [SF('song_frogs'),
-               SAY("I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breek, brek-brek, "
-                   "breeeek. The Moon hums along, and I hum with her.")]
+               SAY("I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breeeek, brek, "
+                   "brek. The Moon hums along, and I hum with her.")]
 # the Rising Song itself (puzzle_widgets): the Moon hums a phrase, Tamsin answers it
 SONG = {'id': 'rising_song', 'widget_type': 'rhythm', 'presentation': 'overlay',
         'config': {'title': 'The Rising Song', 'prompt': 'The Moon hums a phrase. Hum it back: hold for a long note, '
@@ -356,10 +358,10 @@ pond_objects = [
         talk_range=False),
     obj('frog', 'Frog', 'A frog on a lily pad.', 168, 548, 40, 40, [
         I('look', SAY("A fat green frog on the lily pad, singing to himself.")),
-        I('talk', [SF('heard_tune'), *SFX('frog_tune'), SAY("Breek. Brek-brek. Breeeeek, brek.", who='Frog'),
+        I('talk', [SF('heard_tune'), *SFX('frog_tune'), SAY("Breeeek. Brek. Brek.", who='Frog'),
                    SAY("He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise."),
                    SCORE('b_frog', 1, bonus=True)], [NF('heard_tune')]),
-        I('talk', [SF('heard_tune'), *SFX('frog_tune'), SAY("Breek. Brek-brek. Breeeeek, brek.", who='Frog')]),
+        I('talk', [SF('heard_tune'), *SFX('frog_tune'), SAY("Breeeek. Brek. Brek.", who='Frog')]),
         I('hand', [*SFX('croak'), SAY("He croaks at my hand, very rudely. I leave him to his pad.")]),
         U('breadcrumbs', SAY("Frogs don't eat crumbs. He gives me a look that says so.")),
         U('minnow_bucket', SAY("He's not having my minnow. That's the heron's toll.")),
@@ -417,7 +419,7 @@ HOB_LIT = 'brightness(0.55) saturate(0.9)'
 # no glow on pickups (owner, Dec 16 2026): a pickup reads by its size, contrast and its Look line
 
 SNEEZE = [SF('cap_taken'), SCORE('nightcap', 3), HIDE('miller'), SHOW('miller_sneeze'), *SFX('sneeze'),
-          HOB("Ah... ah... AH-CHOO!"),
+          HOB("Ah... ah... AH-CHOO!", portrait={"image": "portraits/miller_sneeze.png", "name": "Mister Hob"}),
           DELAY(0.9, [HIDE('miller_sneeze'), SHOW('miller_bare'), ADD('nightcap'),
                       SAY("Off flies the nightcap, and I catch it. He snores on, bald as an egg.")])]
 
@@ -643,23 +645,23 @@ SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win'
 
 # Hints: the LAST matching one is shown, so the order is least to most urgent. Each nudges first, then answers.
 hints_pond = [
-    H("The Moon needs three things: the heron's toll paid, her hiccups cured, and a dreamer to sing her up.",
+    H("The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up.",
       nudge="I should talk to the Moon and ask how to get her up."),
-    H("The heron wants one fish. The minnows only come up for crumbs, and a fish needs water to ride in.",
+    H("I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
       [NF('toll_paid'), NHAS('minnow_bucket')], nudge="Sir Gideon wants a fish. There are minnows in the shallows."),
-    H("Grate the stale loaf in the mill with the nutmeg grater, then scatter the crumbs in the shallows.",
+    H("I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows.",
       [NF('toll_paid'), NF('crumbs_in'), NHAS('breadcrumbs')], nudge="Minnows like crumbs. Mister Hob has bread."),
-    H("Scatter the breadcrumbs in the shallows.", [HAS('breadcrumbs')], nudge="I've crumbs. The minnows are in the shallows."),
-    H("Fill the bucket at the shallows, then catch a minnow with the flour sieve from the mill.",
+    H("I'll scatter the breadcrumbs in the shallows under the heron's post.", [HAS('breadcrumbs')], nudge="I've crumbs. The minnows are in the shallows."),
+    H("I'll fill my bucket at the shallows, then catch a minnow in the flour sieve from the mill.",
       [F('crumbs_in'), NF('toll_paid'), NHAS('minnow_bucket')], nudge="The minnows are up. I need a net, and somewhere to put one."),
-    H("Give the minnow in the bucket to Sir Gideon.", [HAS('minnow_bucket')], nudge="Sir Gideon's toll is swimming in my bucket."),
-    H("The heron's feather would make anyone sneeze. Mister Hob, for instance.", [HAS('heron_feather'), NF('cap_taken')],
+    H("I'll hand Sir Gideon the minnow in my bucket.", [HAS('minnow_bucket')], nudge="Sir Gideon's toll is swimming in my bucket."),
+    H("That feather would make anyone sneeze. Mister Hob, for instance.", [HAS('heron_feather'), NF('cap_taken')],
       nudge="A dreamer wears a nightcap. Mister Hob won't let go of his."),
-    H("Put the nightcap on at the mirror in the mill.", [F('cap_taken'), NF('cap_on')], nudge="I've the nightcap. I should put it on."),
-    H("Warm the set honey by the hearth's embers, then pour it into the ladle from the grass by the path.",
+    H("I'll put the nightcap on at the mirror in the mill.", [F('cap_taken'), NF('cap_on')], nudge="I've the nightcap. I should put it on."),
+    H("Mister Hob warms his honey by the embers. Then it goes in the ladle from the grass by the path.",
       [NF('hiccups_cured'), NHAS('honey_ladle')], nudge="Something sweet, slowly, on a spoon, the Moon said."),
-    H("Give the ladle of honey to the Moon.", [HAS('honey_ladle')], nudge="The honey's on the spoon."),
-    H("The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing.", READY,
+    H("I'll give the Moon her spoonful of honey.", [HAS('honey_ladle')], nudge="The honey's on the spoon."),
+    H("The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.", READY,
       nudge="Toll paid, hiccups gone, nightcap on. Time to sing."),
 ]
 hints_mill = list(hints_pond)
@@ -746,9 +748,13 @@ scenario = {
         "pixel_art": {"width": 320, "height": 180},
         "subtitle_style": "box",
         "speakers": {
-            "Moon": {"portrait": {"image": "portraits/moon.png", "name": "The Moon"}},
+            "Moon": {"portrait": {"image": "portraits/moon.png", "name": "The Moon"},
+                     "variants": [{"when": [F('hiccups_cured')],
+                                   "portrait": {"image": "portraits/moon_smile.png", "name": "The Moon"}}]},
             "Sir Gideon": {"portrait": {"image": "portraits/heron.png", "name": "Sir Gideon"}},
-            "Mister Hob": {"portrait": {"image": "portraits/miller.png", "name": "Mister Hob"}},
+            "Mister Hob": {"portrait": {"image": "portraits/miller.png", "name": "Mister Hob"},
+                           "variants": [{"when": [F('cap_taken')],
+                                         "portrait": {"image": "portraits/miller_bare.png", "name": "Mister Hob"}}]},
             "Frog": {"portrait": {"image": "portraits/frog.png", "name": "Frog"}},
         },
         "fallbacks": {

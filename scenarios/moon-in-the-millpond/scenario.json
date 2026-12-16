@@ -67,7 +67,22 @@
         "portrait": {
           "image": "portraits/moon.png",
           "name": "The Moon"
-        }
+        },
+        "variants": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "hiccups_cured",
+                "value": "true"
+              }
+            ],
+            "portrait": {
+              "image": "portraits/moon_smile.png",
+              "name": "The Moon"
+            }
+          }
+        ]
       },
       "Sir Gideon": {
         "portrait": {
@@ -79,7 +94,22 @@
         "portrait": {
           "image": "portraits/miller.png",
           "name": "Mister Hob"
-        }
+        },
+        "variants": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "cap_taken",
+                "value": "true"
+              }
+            ],
+            "portrait": {
+              "image": "portraits/miller_bare.png",
+              "name": "Mister Hob"
+            }
+          }
+        ]
       },
       "Frog": {
         "portrait": {
@@ -396,11 +426,11 @@
       ],
       "hints": [
         {
-          "text": "The Moon needs three things: the heron's toll paid, her hiccups cured, and a dreamer to sing her up.",
+          "text": "The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up.",
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
-          "text": "The heron wants one fish. The minnows only come up for crumbs, and a fish needs water to ride in.",
+          "text": "I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
           "when": [
             {
               "type": "flag_not",
@@ -415,7 +445,7 @@
           "nudge": "Sir Gideon wants a fish. There are minnows in the shallows."
         },
         {
-          "text": "Grate the stale loaf in the mill with the nutmeg grater, then scatter the crumbs in the shallows.",
+          "text": "I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows.",
           "when": [
             {
               "type": "flag_not",
@@ -435,7 +465,7 @@
           "nudge": "Minnows like crumbs. Mister Hob has bread."
         },
         {
-          "text": "Scatter the breadcrumbs in the shallows.",
+          "text": "I'll scatter the breadcrumbs in the shallows under the heron's post.",
           "when": [
             {
               "type": "has_item",
@@ -445,7 +475,7 @@
           "nudge": "I've crumbs. The minnows are in the shallows."
         },
         {
-          "text": "Fill the bucket at the shallows, then catch a minnow with the flour sieve from the mill.",
+          "text": "I'll fill my bucket at the shallows, then catch a minnow in the flour sieve from the mill.",
           "when": [
             {
               "type": "flag_is",
@@ -465,7 +495,7 @@
           "nudge": "The minnows are up. I need a net, and somewhere to put one."
         },
         {
-          "text": "Give the minnow in the bucket to Sir Gideon.",
+          "text": "I'll hand Sir Gideon the minnow in my bucket.",
           "when": [
             {
               "type": "has_item",
@@ -475,7 +505,7 @@
           "nudge": "Sir Gideon's toll is swimming in my bucket."
         },
         {
-          "text": "The heron's feather would make anyone sneeze. Mister Hob, for instance.",
+          "text": "That feather would make anyone sneeze. Mister Hob, for instance.",
           "when": [
             {
               "type": "has_item",
@@ -490,7 +520,7 @@
           "nudge": "A dreamer wears a nightcap. Mister Hob won't let go of his."
         },
         {
-          "text": "Put the nightcap on at the mirror in the mill.",
+          "text": "I'll put the nightcap on at the mirror in the mill.",
           "when": [
             {
               "type": "flag_is",
@@ -506,7 +536,7 @@
           "nudge": "I've the nightcap. I should put it on."
         },
         {
-          "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the grass by the path.",
+          "text": "Mister Hob warms his honey by the embers. Then it goes in the ladle from the grass by the path.",
           "when": [
             {
               "type": "flag_not",
@@ -521,7 +551,7 @@
           "nudge": "Something sweet, slowly, on a spoon, the Moon said."
         },
         {
-          "text": "Give the ladle of honey to the Moon.",
+          "text": "I'll give the Moon her spoonful of honey.",
           "when": [
             {
               "type": "has_item",
@@ -531,7 +561,7 @@
           "nudge": "The honey's on the spoon."
         },
         {
-          "text": "The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing.",
+          "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
           "when": [
             {
               "type": "flag_is",
@@ -702,11 +732,11 @@
       ],
       "hints": [
         {
-          "text": "The Moon needs three things: the heron's toll paid, her hiccups cured, and a dreamer to sing her up.",
+          "text": "The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up.",
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
-          "text": "The heron wants one fish. The minnows only come up for crumbs, and a fish needs water to ride in.",
+          "text": "I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
           "when": [
             {
               "type": "flag_not",
@@ -721,7 +751,7 @@
           "nudge": "Sir Gideon wants a fish. There are minnows in the shallows."
         },
         {
-          "text": "Grate the stale loaf in the mill with the nutmeg grater, then scatter the crumbs in the shallows.",
+          "text": "I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows.",
           "when": [
             {
               "type": "flag_not",
@@ -741,7 +771,7 @@
           "nudge": "Minnows like crumbs. Mister Hob has bread."
         },
         {
-          "text": "Scatter the breadcrumbs in the shallows.",
+          "text": "I'll scatter the breadcrumbs in the shallows under the heron's post.",
           "when": [
             {
               "type": "has_item",
@@ -751,7 +781,7 @@
           "nudge": "I've crumbs. The minnows are in the shallows."
         },
         {
-          "text": "Fill the bucket at the shallows, then catch a minnow with the flour sieve from the mill.",
+          "text": "I'll fill my bucket at the shallows, then catch a minnow in the flour sieve from the mill.",
           "when": [
             {
               "type": "flag_is",
@@ -771,7 +801,7 @@
           "nudge": "The minnows are up. I need a net, and somewhere to put one."
         },
         {
-          "text": "Give the minnow in the bucket to Sir Gideon.",
+          "text": "I'll hand Sir Gideon the minnow in my bucket.",
           "when": [
             {
               "type": "has_item",
@@ -781,7 +811,7 @@
           "nudge": "Sir Gideon's toll is swimming in my bucket."
         },
         {
-          "text": "The heron's feather would make anyone sneeze. Mister Hob, for instance.",
+          "text": "That feather would make anyone sneeze. Mister Hob, for instance.",
           "when": [
             {
               "type": "has_item",
@@ -796,7 +826,7 @@
           "nudge": "A dreamer wears a nightcap. Mister Hob won't let go of his."
         },
         {
-          "text": "Put the nightcap on at the mirror in the mill.",
+          "text": "I'll put the nightcap on at the mirror in the mill.",
           "when": [
             {
               "type": "flag_is",
@@ -812,7 +842,7 @@
           "nudge": "I've the nightcap. I should put it on."
         },
         {
-          "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the grass by the path.",
+          "text": "Mister Hob warms his honey by the embers. Then it goes in the ladle from the grass by the path.",
           "when": [
             {
               "type": "flag_not",
@@ -827,7 +857,7 @@
           "nudge": "Something sweet, slowly, on a spoon, the Moon said."
         },
         {
-          "text": "Give the ladle of honey to the Moon.",
+          "text": "I'll give the Moon her spoonful of honey.",
           "when": [
             {
               "type": "has_item",
@@ -837,7 +867,7 @@
           "nudge": "The honey's on the spoon."
         },
         {
-          "text": "The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing.",
+          "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
           "when": [
             {
               "type": "flag_is",
@@ -1457,7 +1487,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breek, brek-brek, breeeek. The Moon hums along, and I hum with her."
+                      "text": "I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breeeek, brek, brek. The Moon hums along, and I hum with her."
                     },
                     {
                       "type": "sequence",
@@ -1506,6 +1536,12 @@
                                 [330, 236]
                               ],
                               "seconds": 4.5
+                            },
+                            {
+                              "type": "set_character",
+                              "x": 366,
+                              "y": 702,
+                              "facing": "down"
                             },
                             {
                               "type": "play_pose",
@@ -2653,7 +2689,7 @@
             },
             {
               "type": "message",
-              "text": "Breek. Brek-brek. Breeeeek, brek.",
+              "text": "Breeeek. Brek. Brek.",
               "speaker": "Frog"
             },
             {
@@ -2683,7 +2719,7 @@
             },
             {
               "type": "message",
-              "text": "Breek. Brek-brek. Breeeeek, brek.",
+              "text": "Breeeek. Brek. Brek.",
               "speaker": "Frog"
             }
           ]
@@ -3898,6 +3934,10 @@
                     {
                       "type": "message",
                       "text": "Ah... ah... AH-CHOO!",
+                      "portrait": {
+                        "image": "portraits/miller_sneeze.png",
+                        "name": "Mister Hob"
+                      },
                       "speaker": "Mister Hob"
                     },
                     {
@@ -3956,6 +3996,10 @@
                     {
                       "type": "message",
                       "text": "Ah... ah... AH-CHOO!",
+                      "portrait": {
+                        "image": "portraits/miller_sneeze.png",
+                        "name": "Mister Hob"
+                      },
                       "speaker": "Mister Hob"
                     },
                     {
@@ -4996,6 +5040,12 @@
                     [330, 236]
                   ],
                   "seconds": 4.5
+                },
+                {
+                  "type": "set_character",
+                  "x": 366,
+                  "y": 702,
+                  "facing": "down"
                 },
                 {
                   "type": "play_pose",

@@ -370,8 +370,11 @@ def portrait(cell, rows, name, backdrop=(28, 24, 52)):
     S.paste(out, part, (side_ - part.shape[1]) // 2, side_ - part.shape[0])
     Image.fromarray(out, 'RGBA').save(f'portraits/{name}.png')
 portrait(moon_cells[1], 60, 'moon')
+portrait(moon_cells[3], 60, 'moon_smile')                       # her goodnight, once she is up (setting.speakers variants)
 portrait(hc[1], 24, 'heron')
 portrait(mcells[0], 26, 'miller')
+portrait(mcells[2], 26, 'miller_sneeze')                        # the sneeze line's face
+portrait(mcells[3], 26, 'miller_bare')                          # bare-headed, once the cap is off
 portrait(fc[1], 14, 'frog')
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'hands': HANDS,
