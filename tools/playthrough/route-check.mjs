@@ -245,6 +245,12 @@ for (const step of route) {
       if (!e.canGoBack()) fail(n, step, 'no back button here');
       e.navigateBack();
       break;
+    case 'walk': {
+      // walk across the floor to a point; he ends on the nearest floor point, as a click on the floor does
+      if (!Array.isArray(step.to) || step.to.length !== 2) fail(n, step, 'a walk step needs "to": [x, y]');
+      e.setCharacterPosition({ x: step.to[0], y: step.to[1] });
+      break;
+    }
     case 'keypad': {
       const w = e.getActiveWidget();
       if (!w) fail(n, step, 'no keypad is open');

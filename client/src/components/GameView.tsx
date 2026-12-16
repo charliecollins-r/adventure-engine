@@ -4,6 +4,7 @@ import { revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement, ScenarioObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
+import { pickSize } from '../engine/sizes';
 import { keptSheets } from '../heroSheets';
 import { AmbientCanvas } from './AmbientCanvas';
 import { ParticleCanvas } from './ParticleCanvas';
@@ -383,11 +384,15 @@ export function GameView({
   // `at`: a move_object run's current point (ObjectRunner); it takes no clicks on the way
   // sprite.scale_with_depth: sized like the hero by the floor's depth, relative to its authored spot
   const authored = (id: string) => engine.getScenario().objects.find((o) => o.id === id)?.position;
+  const pixelArt = !!engine.getScenario().setting.pixel_art;
   const depthSprite = (obj: (typeof objects)[number], x: number, y: number) => {
     const home = layered && obj.sprite?.scale_with_depth ? authored(obj.id) : undefined;
     if (!home) return obj.sprite!;
     const k = depthScaleAt(walkArea, y, x) / (depthScaleAt(walkArea, home.y, home.x) || 1);
-    return { ...obj.sprite!, scale: obj.sprite!.scale * k };
+    // Size and perspective (engine/sizes.ts): the nearest size the art exists at (`sizes`); in a pixel-art game
+    // only those sizes, never in between
+    const sp = obj.sprite!, pick = pickSize(sp, k, pixelArt);
+    return { ...sp, file: pick.file, frame_width: pick.frame_width, frame_height: pick.frame_height, scale: pick.scale };
   };
   const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
     <SpriteObject

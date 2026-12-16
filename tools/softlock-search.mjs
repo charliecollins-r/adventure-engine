@@ -227,6 +227,19 @@ function newEngine() {
   e.immediateDelays = true; e.patrolsEnabled = false; e.autoCutscenes = true;
   return e;
 }
+// ---- walk_area.zones: flags set by where the hero stands (SCENARIO_SCHEMA → Size and perspective) ----------------
+// The engine sets them when he comes to rest (a walk, an arrival, a Hand or a use's stand spot). The player can walk
+// anywhere on the floor at any time, so in a room with zones the search adds one move per zone value ("STAND
+// size=big"), standing him on a spot inside it (ScenarioEngine.zoneSpots). They are never folded or retired.
+const ZONE_FLAGS = new Map();   // flag -> the values its zones give (and "false")
+const ZONE_VIEWS = new Set();
+for (const v of scenario.views || []) for (const wa of [v.walk_area, ...(v.walk_area_variants || []).map((w) => w.walk_area)]) {
+  for (const z of wa?.zones || []) if (z?.flag) {
+    ZONE_VIEWS.add(v.id);
+    if (!ZONE_FLAGS.has(z.flag)) ZONE_FLAGS.set(z.flag, new Set(['false']));
+    ZONE_FLAGS.get(z.flag).add(z.value ?? 'true');
+  }
+}
 // ---- milestones: the state a setting.dev_skip shortcut sets up ------------------
 /** Everything a game effect can ever write (setting.dev_skip itself left out): what a milestone's facts may ask for. */
 const WRITABLE = (() => {
@@ -242,6 +255,7 @@ const WRITABLE = (() => {
   };
   walk(scenario);
   for (const c of scenario.combinations || []) w.add(`item:${c.result}`);
+  for (const [f, vs] of ZONE_FLAGS) for (const v of vs) w.add(`flag:${f}=${v}`);
   return w;
 })();
 /** The facts of setting.dev_skip i: flags and object states it changes, the items it leaves held, and its view.
@@ -481,6 +495,12 @@ for (const o of scenario.objects) if (scopeObjs.has(o.id)) {
   for (const [k, list] of Object.entries(byKey)) addGroup(o.id + '|' + k, list, ['vis:' + o.id, ...(list[0].item ? ['item:' + list[0].item] : [])]);
 }
 for (const it of scenario.items) if (it.examine?.length) addGroup('#' + it.id, it.examine, ['item:' + it.id]);
+if (ZONE_FLAGS.size) {
+  const zoneW = [...ZONE_FLAGS.keys()].map((f) => 'flag:' + f);
+  const inZoneView = new Set((scenario.views || []).filter((v) => ZONE_VIEWS.has(v.id)).flatMap((v) => v.objects || []));
+  for (const [k, g] of groups) { const [o, v] = k.split('|'); if (inZoneView.has(o) && (v === 'hand' || v === 'use_item')) zoneW.forEach((x) => g.w.add(x)); }
+  for (const vid of ZONE_VIEWS) groups.set('^' + vid, { r: new Set(), w: new Set(zoneW) });
+}
 // setting.actions (hold your breath, squeeze the lung-sac): buttons the player can press anywhere they are shown
 for (const a of scenario.setting.actions || []) { const r = new Set(), w = new Set(); condReads(a.when, r); effRW(a.effects, r, w); groups.set('!' + a.id, { r, w }); }
 // events (scenario.events): the engine runs them after every move, so one that changes what counts (or ends the game:
@@ -669,7 +689,7 @@ if (!args.includes('--no-fold')) {
   const protectedFlags = new Set([...goalVars.filter((g) => g.startsWith('flag:')).map((g) => g.slice(5)), ...[...CLUE.values()].map(([f]) => f)]);
   if (goalFacts) for (const f of goalFacts) if (f.kind === 'flag') protectedFlags.add(f.name);
   for (const f of coneFlags) {
-    if (protectedFlags.has(f)) continue;
+    if (protectedFlags.has(f) || ZONE_FLAGS.has(f)) continue;
     const ws = new Set(writes.get(f) || []);
     if (ws.size !== 1) continue;
     const v = [...ws][0];
@@ -936,7 +956,8 @@ if (RETIRE) {
     if (v[0] === 'i') { const i = v.slice(2); return gained.has(i) && !lost.has(i) ? true : lost.has(i) && !gained.has(i) ? false : base.inventory.includes(i); }
     const ws = new Set(writes.filter((w) => w.v === v).map((w) => w.value)); return ws.size === 1 ? [...ws][0] : cur(base, v);
   };
-  RET.candidates = cand.filter((c) => c.v[0] === 'i' || !(c.v[0] === 'f' ? RET.guardFlags : RET.guardStates).has(c.v.slice(2)))
+  RET.candidates = cand.filter((c) => !(c.v[0] === 'f' && ZONE_FLAGS.has(c.v.slice(2))))
+    .filter((c) => c.v[0] === 'i' || !(c.v[0] === 'f' ? RET.guardFlags : RET.guardStates).has(c.v.slice(2)))
     .map((c) => ({ ...c, kind: c.v[0], flag: c.v[0] === 'f', name: c.v.slice(2), canon: oneValue(c.v) }));
   const guardList = [...[...RET.guardFlags].map((f) => 'f:' + f), ...[...RET.guardStates].map((o) => 's:' + o)];
   const retiredCache = new Map();
@@ -1211,6 +1232,7 @@ for (const k of relevant) {
   else if (['look', 'move', 'hand', 'talk'].includes(v) && !it) { if (!OBJ_VERBS.has(o)) OBJ_VERBS.set(o, []); OBJ_VERBS.get(o).push([v, `${v.toUpperCase()} ${o}`]); }
 }
 for (const l of OBJ_VERBS.values()) l.sort((x, y) => ['look', 'move', 'hand', 'talk'].indexOf(x[0]) - ['look', 'move', 'hand', 'talk'].indexOf(y[0]));
+const ZONE_SPOTS = new Map();   // walk area -> its zoneSpots(), worked out once
 function actions(e) {
   const out = [];
   if (e._activeWidgetId) {
@@ -1241,6 +1263,12 @@ function actions(e) {
     for (let j = i + 1; j < inv.length; j++) { const b = inv[j]; if (COMBOS.has(a + '+' + b)) out.push([`COMBINE ${a} + ${b}`, x => x.combineItems(a, b)]); }
   }
   if (e.canGoBack() && VIEWBACK.has(e._currentViewId)) out.push(['BACK', x => x.navigateBack()]);
+  if (ZONE_VIEWS.has(e._currentViewId) && relevant.has('^' + e._currentViewId)) {
+    const area = e.getWalkArea();
+    let spots = area && ZONE_SPOTS.get(area);
+    if (area && !spots) { spots = e.zoneSpots(); ZONE_SPOTS.set(area, spots); }
+    for (const sp of spots || []) out.push([`STAND ${sp.label} AT ${sp.x},${sp.y}`, x => x.setCharacterPosition({ x: sp.x, y: sp.y })]);
+  }
   for (const a of e.getActions ? e.getActions() : []) if (relevant.has('!' + a.id)) out.push([`ACTION ${a.id}`, x => x.runAction(a.id)]);
   return out;
 }
@@ -1510,6 +1538,7 @@ function routeSteps(labels) {
     else if ((m = l.match(/^CHOOSE "(.*)"$/s))) steps.push({ do: 'choose', label: m[1] });
     else if ((m = l.match(/^ENTER (\S+) = /)) && !l.endsWith('(wrong)') && WIDGETS[m[1]]) steps.push({ do: 'keypad', keys: widgetSolution(WIDGETS[m[1]]) });
     else if ((m = l.match(/^CLOSE (\S+)$/))) steps.push({ do: 'closewidget' });
+    else if ((m = l.match(/^STAND .* AT (-?\d+),(-?\d+)$/))) steps.push({ do: 'walk', to: [+m[1], +m[2]] });
     else { unknown.push(l); steps.push({ do: 'note', text: `(no route step for "${l}": take it by hand)` }); }
   }
   return { steps, unknown };

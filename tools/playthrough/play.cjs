@@ -314,6 +314,11 @@ async function main(argv) {
           if (r && r.success === false) return { error: `${s.a} and ${s.b} don't combine: ${(r.messages || []).join(' ')}`, said: e.getMessages() };
         }
         else if (s.do === 'examine') { if (click) window.__playerExamine(s.item); else r = e.examineItem(s.item, s.verb || 'look'); }
+        else if (s.do === 'walk') {
+          if (click && window.__playerWalk) { if (!window.__playerWalk(s.to[0], s.to[1])) return { error: 'the walk was refused (he is mid-crossing or can\'t walk here)' }; }
+          else e.setCharacterPosition({ x: s.to[0], y: s.to[1] });
+          r = {};
+        }
         else if (s.do === 'back') { if (!e.canGoBack()) return { error: 'no back button here' }; if (click) window.__playerBack(); else e.navigateBack(); r = {}; }
         else if (s.do === 'choose') {
           const d = e.getDialogue();

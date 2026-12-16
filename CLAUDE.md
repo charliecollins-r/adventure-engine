@@ -43,6 +43,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── walkable.ts       ←   Click-to-walk geometry (exact shortest paths)
 │   │   │   ├── introTimeline.ts  ←   Intro cinematic timing
 │   │   │   ├── assetResolver.ts  ←   resolveAsset()/setAssetBase()/registerPackage(): every asset URL goes through here
+│   │   │   ├── sizes.ts          ←   pickSize() (a sheet's drawn `sizes`: crisp size steps in pixel art) and inRegion() (walk_area.zones)
 │   │   │   ├── lines.ts, wearables.ts ← object.line geometry (traverse.along) and wearables on a sprite set's anchors
 │   │   │   ├── particles.ts      ←   view.particles simulation (seeded, pure; ParticleCanvas.tsx draws it)
 │   │   │   ├── passwords.ts      ←   setting.passwords helpers (code matching, a password's effects, the reached list in localStorage)
@@ -221,7 +222,7 @@ SCENARIO_SCHEMA → Effect Types has 43 rows (`equip_item`/`unequip_item` share 
 
 ### Other systems (each one line; full spec in SCENARIO_SCHEMA)
 - **Puzzle widgets**: `keypad` (glyph, text or colour keys, `reference` picture, never locks) and `rhythm` overlays; other widget types are specified but not rendered.
-- **Walking**: `walk_area` floors, `blocked`, `depth_scale` (vertical or `far_at`/`near_at`), `walk_area_variants`, arrival spots, `walk_in`, footsteps, paced motion, `look_range` (a Look on a small detail from too far walks him into range first; object, view or `setting` default, off unless set, `false` = anywhere), `talk_range` (the same for Talk: he walks up to a person first), `interaction.in_place` (a click answered where he lies, without getting him up) (→ Walkable Areas, Look range, Talk range).
+- **Walking**: `walk_area` floors, `blocked`, `depth_scale` (vertical or `far_at`/`near_at`), `walk_area_variants`, arrival spots, `walk_in`, footsteps, paced motion, `look_range` (a Look on a small detail from too far walks him into range first; object, view or `setting` default, off unless set, `false` = anywhere), `talk_range` (the same for Talk: he walks up to a person first), `interaction.in_place` (a click answered where he stands or lies, without walking him or getting him up), `sizes` (a sprite set or object sprite drawn at other sizes: pixel art changes size in crisp steps, never resampled) and `walk_area.zones` (where he stands sets a flag: forced-perspective puzzles; the soft-lock search stands in each zone, routes have `walk` steps) (→ Walkable Areas, Size and perspective, Look range, Talk range).
 - **Characters**: sprite sets with per-set frame size, `standup`/`idle`/`walk`/`talk` conventions, `talk_overlay` mouth patches, `mouth` points, `lip_sync`, `talk_facing` (side-on or to camera for his own lines instead of his back; `"camera"` also from a side with no talk frames), shadows, tether (→ Character Sprite).
 - **Game clock and patrols**: `setting.clock`, `patrols` with warnings, `warn_cue`, hiding, `on_caught` grace (→ Patrols and the game clock).
 - **Vent systems**: meters, cycles (`sync_cycle`, `frame_when`), checkpoints (Restart from…), pursuers, sensing patrols, player actions (→ Meters … Rhythm widget).

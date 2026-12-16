@@ -25,7 +25,7 @@
 15. [Events](#events)
 16. [Killer AI](#killer-ai)
 17. [Win & Lose Conditions](#win--lose-conditions)
-18. [Hints](#hints) · [Journal](#journal) · [Portraits](#portraits) · [Pixel Art](#pixel-art) · [Particles](#particles)
+18. [Hints](#hints) · [Journal](#journal) · [Portraits](#portraits) · [Pixel Art](#pixel-art) · [Size and perspective](#size-and-perspective) · [Particles](#particles)
 19. [Solution Paths](#solution-paths)
 20. [Validation Rules](#validation-rules)
 21. [Design Patterns](#design-patterns)
@@ -632,6 +632,7 @@ Objects can optionally render as animated sprite sheets instead of (or in additi
 | `loop` | boolean | no | `false` plays the frames once and holds the last one; the `play_animation` effect restarts it. Default `true`. |
 | `flip` | boolean | no | `true` draws the sheet mirrored left-to-right, so a figure painted facing right faces left. Default `false`. |
 | `scale_with_depth` | boolean | no | `true`: a figure standing on the floor (a cat, a guard) is drawn smaller farther back, like the hero, in a room whose `walk_area` has a `depth_scale`. `scale` is its size at its own `position`; on a `move_object` run, or after one, it is multiplied by the floor's depth where it stands over the depth at that position, so a cat that trots to the far door shrinks as it goes. Default `false`: a fixed size (a `play_pose` stand-in is sized for its one spot, and the hero's own traverse is always scaled by the floor). |
+| `sizes` | array | no | Other drawn sizes of this sheet, picked by the size the floor would draw it at (`scale_with_depth`, a `move_object` run): `[{ size, file?, frame_width?, frame_height?, scale? }]`. See [Size and perspective](#size-and-perspective). |
 | `filter` | string | no | A CSS filter for this sprite, overriding its view's `sprite_filter`. `"none"` draws it as painted (something that gives off its own light). |
 | `grain` | boolean | no | `false`: no `setting.sprite_grain` paper grain on this sprite. |
 | `glow` | object | no | The sprite pulses with light while `when` holds: `{color: [r,g,b], radius (px of halo at peak, default 12), period (seconds per pulse, default 1.2), brightness (at peak, default 1.5), low (how much of the halo stays at the dimmest, default 0.35), when: [conditions]}` (no `when`: always). One picture and a condition instead of a baked pulse sheet and objects shown and hidden around it. The Harvest's armed override button (`hub_override_lit`, glowing while `terminal_unlocked` and not yet `security_locks_overridden`). For things that give light (a lamp, a fire, a lit button), never to mark a pickup as an item. |
@@ -700,6 +701,7 @@ An optional root-level `character` block defines the player sprite. Each view th
 |-------|------|----------|-------------|
 | `sprite_sets` | object | yes | Named sheets. Each: `file`, `columns` (frames per row), `rows`, `frame_rate` (fps, `0` = static), `directions` (one row per direction, in order; default `["down","left","right","up"]`), `loop` (default `true`; `false` plays once and holds the last frame). | A set can also take its own `frame_width`, `frame_height` and `scale` (a sheet drawn at another size, like a spacesuit), `bob: {amount, period}` (a gentle float up and down, in pixels and seconds: drifting in orbit), and `anchor: "top"`: the character's point is the top-centre of the frame (his hands on a rope he hangs from) instead of his feet, with no shadow; use it for hanging and climbing poses on a `traverse`. `anchors`: named points on the body per frame, `{"head": [[[x, y], …one per column], …one list per row]}` in frame pixels, that a worn item's `wearable.anchor` follows (see Wearables below); `tools/advkit/anchors.py` → `head_points()` finds the head in every frame of a sheet. `walk_stride` (tools only, game units): the stride the walk set's art draws, the distance the planted foot travels per footstep (`advkit.walk.footfall`); the validator's walk-slide check warns when the footfall `walk_speed × (columns/2) / frame_rate` is more than 25% off it and names the `frame_rate` that fits (without it, the stride comes from `stride_px` in `sprites/hero.json` or the stand-in's `sprites/standin/hero.json`, × the set's scale). The check also warns on a walk set with an odd number of columns.
 | `frame_width`, `frame_height` | number | yes | Frame size in pixels, shared by every set unless a set gives its own. |
+| `sprite_sets.<name>.sizes` | array | no | The set drawn at other sizes, for a floor that makes him bigger or smaller (`depth_scale`, `walk_area.scale`): `[{ size, file?, frame_width?, frame_height?, scale? }]`. Needed for any size change in a pixel-art game. See [Size and perspective](#size-and-perspective). |
 | `scale` | number | no | Render scale. On screen the sprite is `frame_width × scale` wide. |
 | `shadow` | object | no | Default shadow (see [Sprite Shadows](#sprite-shadows)). |
 
@@ -763,6 +765,7 @@ Optional, per view. A view with a `walk_area` lets the player walk; a view witho
 | `walk_area.floor` | `[x, y][]` | yes | The outline of the floor, in 960x720 space, points in order around the edge (either direction). At least 3 points; must not cross itself. Points on the outline count as floor. |
 | `walk_area.blocked` | `[x, y][][]` | no | Areas inside the floor the character walks around (a table, a pit). Each is an outline like `floor`. |
 | `walk_area.depth_scale` | object | no | `{ far_y, far, near_y, near }`: the character is drawn at `far` × his normal scale when his feet are at `far_y`, and `near` × at `near_y`, blended in between and held beyond. Or `{ far_at, far, near_at, near }` with two `[x, y]` points instead: depth runs along the line between them (his position is projected onto it), so "far" can be any direction. The Harvest's spacewalk: `{ "far_at": [520, 380], "near_at": [80, 560], "far": 0.75, "near": 1.337 }`, smaller as he drifts toward the satellite (right and up), bigger toward the camera (down-left), normal size at his start. Walking speed and patrol sprites follow it too. Omit for constant size. |
+| `walk_area.zones` | array | no | Regions of the floor that set a flag by where he stands: `[{ flag, value?, region: [[x, y], …] }]`. When he comes to rest (a walk's end, an arrival, a traverse, a `set_character` with `x`/`y`, the stand spot a Hand or a use walks him to) each zone flag becomes the `value` (default `"true"`) of the first of its zones holding his feet, else `"false"`. See [Size and perspective](#size-and-perspective). |
 | `walk_area_variants` | array | no | Other floors for the same view, chosen by state: `[{ when, walk_area }]`; the first whose `when` matches replaces `walk_area`. Use it for a second place to stand that is reached a special way (a ledge across a pit, the top of a ladder): set a flag as you get there, and that flag's floor becomes the one he walks on. Block the room's exits while he's there (a Move interaction on the exit, `when` the flag, with a message). |
 
 The view's `character.x`/`y` is where he appears on entering and must be on the floor.
@@ -911,7 +914,7 @@ Every interaction on an object (or item examination) has this structure:
 | `then` | effect[] | yes, unless `response` | Effects to apply when this interaction fires. |
 | `response` | string | no | Shorthand: with no (or an empty) `then`, this text is shown as the message. |
 | `noise` | number | no | Noise generated by this interaction. Default 0. |
-| `in_place` | boolean | no | Done where he is: while he hides (`is_hiding`: lying in a bunk), this interaction neither walks him to the thing nor gets him out of his pose; he stays in it while its effects run (put it first, with `is_hiding` in its `when`). A choice that should get him up does so with its own effects. Blackmarsh: at night, a Hand on the blanket he lies under asks the bunk's question with him still lying there. |
+| `in_place` | boolean | no | Done where he is: the interaction neither walks him to the thing nor moves him; it is answered where he stands (a letterbox he can only reach because he stands close to the camera, `walk_area.zones`). While he hides (`is_hiding`: lying in a bunk), this interaction neither walks him to the thing nor gets him out of his pose; he stays in it while its effects run (put it first, with `is_hiding` in its `when`). A choice that should get him up does so with its own effects. Blackmarsh: at night, a Hand on the blanket he lies under asks the bunk's question with him still lying there. |
 | `fail_message` | string | no | Reserved; not read by the engine yet. Write a specific fallback interaction instead. |
 
 ### Verb Descriptions
@@ -2091,6 +2094,45 @@ The subtitle's portrait is about 30% of the picture's height; the dialogue's abo
 What it does: backgrounds, close-ups, object and character sprites, item icons and portraits render nearest-neighbour (`image-rendering: pixelated`); sprites snap to the game-pixel grid (their left and bottom edges land on whole game pixels), so they line up with the painting. At 1920x1080 a 480x270 game gets exactly 4 screen pixels per game pixel; at 1440x900 it fills the window at 3 (a 384x216 game would get 5 and 3.75: columns of 3 and 4 pixels, still hard-edged).
 
 Make the art for it: backgrounds a whole multiple of the game size (Blackmarsh's are 480 x 270 drawn 4x into 1920 x 1080), and every sprite at one sprite pixel per game pixel with `scale` = `960 / width` (2 for 480), or at the backgrounds' density with `scale` = `960 / background width` (0.5 for a 1920-wide picture). Generated pixel art already sits on its own grid: read each cell at its centre on that grid, never average it onto a new one (Blackmarsh's `scripts/pixgrid.py`). Any other scale draws pixels of a different size from the room's. See ART_GUIDE → Pixel-Art Games.
+
+---
+
+## Size and perspective
+
+A floor can make the hero bigger or smaller (`walk_area.depth_scale`, `walk_area.scale`, a placement's `scale`), and things on it can follow (`sprite.scale_with_depth`). Two fields make size something to play with.
+
+**Drawn sizes (`sizes`)**, on a character sprite set or an object's `sprite`. Each entry is the same sheet at another size:
+
+| Field | Meaning |
+|---|---|
+| `size` | The size it stands for, as a multiple of the sheet as drawn (`1` is the set itself, always a candidate). |
+| `file` | Its own sheet, the same columns, rows and frame order. Without a file the set's own sheet is drawn at `scale × size`. |
+| `frame_width`, `frame_height` | Its frame size (default the set's). |
+| `scale` | Its render scale (default the set's; in a pixel-art game `960 / width`, one sheet pixel per game pixel). |
+
+The engine works out the size the floor asks for (the placement's scale × `depth_scale` × `walk_area.scale`) and picks the entry nearest to it (by ratio: 0.7 picks 0.5 over 1, 0.72 picks 1). In a pixel-art game the picked sheet is drawn **exactly** as drawn, never in between, so the hero stays on the room's pixel grid and changes size in steps, like an old game swapping sprites; a pixel-art game with no `sizes` draws him at one size whatever the floor says (the validator warns). In a painted game the picked sheet is scaled by what is left over (the size asked ÷ the entry's `size`), so a small drawn version stays sharp far away. Talking sheets, mouth overlays and wearables are drawn on the set's own size only.
+
+```json
+"walk": { "file": "sprites/dot_walk.png", "columns": 4, "rows": 3, "frame_rate": 7, "directions": ["right", "down", "up"],
+  "sizes": [
+    { "size": 2 },
+    { "size": 0.5,  "file": "sprites/dot_walk_half.png",  "frame_width": 23, "frame_height": 45 },
+    { "size": 0.25, "file": "sprites/dot_walk_small.png", "frame_width": 12, "frame_height": 23 }
+  ] }
+```
+
+A whole `size` without a file (2, 3) is the sheet's own pixels doubled, still crisp; a fraction needs its own drawn file (the validator errors on a fractional size without one in pixel art).
+
+**Floor zones (`walk_area.zones`)** let where he stands decide a puzzle. Each zone is a region of the floor and a flag: `{ "flag": "dot_size", "value": "big", "region": [[0, 560], [960, 560], [960, 720], [0, 720]] }`. Whenever he comes to rest, each zone flag is set to the `value` of the first of its zones under his feet, else `"false"`; conditions read it like any flag. Pair it with `interaction.in_place` for forced perspective: a letterbox far up a door answers a Hand only while he stands close to the camera (and so is drawn big enough to reach it), and he does it from where he stands, without walking up to the door and shrinking again:
+
+```json
+{ "verb": "use_item", "item": "letter", "in_place": true, "when": [{ "type": "flag_is", "flag": "dot_size", "value": "big" }],
+  "then": [{ "type": "message", "text": "From down here it's right by my hand. In it goes." }] }
+```
+
+For a Hand or a use without `in_place` in a room with zones, the zone flags are those of the spot he walks to first (the thing's stand point), as a player would see.
+
+The soft-lock search treats each zone combination a floor can give as a place to stand (`STAND <flag=value> AT x,y`), so proofs cover it; a route moves him with a `walk` step (`{ "do": "walk", "to": [x, y] }`, tools/playthrough/README.md).
 
 ---
 

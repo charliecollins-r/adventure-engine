@@ -1,6 +1,7 @@
 import { depthScaleAt, facingFromDelta, findPath, lookDistance, lookStop, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import { lineRoute } from './lines';
 import { passwordEffects, passwordList } from './passwords';
+import { inRegion } from './sizes';
 import type {
   Facing,
   PointXY,
@@ -365,6 +366,7 @@ export class ScenarioEngine {
 
     for (const m of scenario.meters ?? []) this.meterValues[m.id] = m.initial ?? m.max;
     for (const p of scenario.pursuers ?? []) this.pursuerState[p.id] = { distance: p.start_distance, humming: false, hum: 0 };
+    this.syncZones();   // walk_area.zones: the flags for where he starts
 
     // With a playable prologue, the game proper (the first phase's on_enter) begins when the prologue ends: beginGame().
     if (!scenario.setting.prologue && opts.begin !== false) this.beginGame();
@@ -587,6 +589,60 @@ export class ScenarioEngine {
   /** Record where the character now stands in the current view (called when a walk ends). */
   setCharacterPosition(pos: StandPoint | null): void {
     this._characterPos = pos ? { x: pos.x, y: pos.y, ...(pos.facing ? { facing: pos.facing } : {}) } : null;
+    this.syncZones();
+  }
+
+  /**
+   * walk_area.zones (SCENARIO_SCHEMA → Size and perspective): each flag the current floor's zones name becomes the
+   * value of the first of its zones holding his feet, else "false". Run wherever he comes to rest: a walk's end, a
+   * room's arrival spot, a traverse, set_character, and the stand spot a Hand or a use walks him to first.
+   */
+  private syncZones(): void {
+    const view = this.scenario.views?.find((v) => v.id === this._currentViewId);
+    if (!view?.walk_area?.zones?.length && !view?.walk_area_variants?.some((w) => w.walk_area?.zones?.length)) return;
+    const zones = this.getWalkArea()?.zones;
+    if (!zones?.length) return;
+    const at = this._characterPos ?? this.getCharacterPlacement();
+    if (!at) return;
+    const done = new Set<string>();
+    for (const z of zones) {
+      if (!z?.flag || done.has(z.flag)) continue;
+      done.add(z.flag);
+      const hit = zones.find((q) => q?.flag === z.flag && Array.isArray(q.region) && q.region.length >= 3 && inRegion(q.region, at.x, at.y));
+      const v = hit ? (hit.value ?? 'true') : 'false';
+      if (this.flags[z.flag] !== v) this.flags[z.flag] = v;
+    }
+  }
+
+  /**
+   * One spot to stand on for each value the current floor's zones can give their flags (and one outside them all,
+   * where the floor has room): what a player can reach by clicking the floor. The soft-lock search and route tools
+   * walk him there (setCharacterPosition); empty without zones.
+   */
+  zoneSpots(): { label: string; x: number; y: number }[] {
+    const area = this.getWalkArea();
+    const zones = area?.zones;
+    if (!area || !zones?.length) return [];
+    const xs = area.floor.map((p) => p[0]), ys = area.floor.map((p) => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const onFloor: { x: number; y: number }[] = [];
+    for (let y = y0; y <= y1; y += 8) for (let x = x0; x <= x1; x += 8) {
+      const p = nearestFloorPoint(area, { x, y });
+      if (Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5) onFloor.push(p);
+    }
+    const flags = [...new Set(zones.map((z) => z?.flag).filter(Boolean))];
+    const key = (p: { x: number; y: number }) => flags.map((f) => {
+      const hit = zones.find((q) => q?.flag === f && Array.isArray(q.region) && q.region.length >= 3 && inRegion(q.region, p.x, p.y));
+      return `${f}=${hit ? (hit.value ?? 'true') : 'false'}`;
+    }).join(',');
+    // the floor point of each combination nearest the middle of that combination's points (a spot well inside it)
+    const groups = new Map<string, { x: number; y: number }[]>();
+    for (const p of onFloor) { const k = key(p); if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(p); }
+    return [...groups].map(([label, pts]) => {
+      const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+      const best = pts.reduce((a, p) => ((p.x - cx) ** 2 + (p.y - cy) ** 2 < (a.x - cx) ** 2 + (a.y - cy) ** 2 ? p : a));
+      return { label, x: Math.round(best.x), y: Math.round(best.y) };
+    });
   }
 
   getCharacterPosition(): StandPoint | null {
@@ -1273,10 +1329,9 @@ export class ScenarioEngine {
     return items;
   }
 
-  /** True when the interaction this click would run is done where he is (`in_place`) while he hides: the player then
-   *  neither walks him over nor shows him getting up, and the engine keeps him hiding. */
+  /** True when the interaction this click would run is done where he is (`in_place`): the player then neither walks
+   *  him over nor, while he hides, shows him getting up, and the engine keeps him hiding. */
   actsInPlace(objectId: string, verb: string, itemId?: string): boolean {
-    if (!this._isHiding) return false;
     const obj = this.objectIndex.get(objectId);
     if (!obj) return false;
     const v = verb === 'use' && itemId ? 'use_item' : verb;
@@ -1303,6 +1358,13 @@ export class ScenarioEngine {
     }
 
     const actualVerb = verb === 'use' && itemId ? 'use_item' : verb;
+    // A floor with zones: a Hand or a use is done from its stand spot, so the zone flags are the ones he has there
+    // (the player walks him there first; the engine places him itself, so the soft-lock search sees the same)
+    if ((actualVerb === 'hand' || actualVerb === 'take' || actualVerb === 'use_item') && this.getWalkArea()?.zones?.length
+        && !this.actsInPlace(objectId, verb, itemId)) {
+      const ap = this.getApproach(objectId);
+      if (ap) { this._characterPos = ap; this.syncZones(); }
+    }
     // Doing anything physical brings you out of hiding (looking and talking don't), unless the interaction is done in
     // place (`in_place`: clicking the blanket he lies under asks its question with him still lying there).
     if (actualVerb !== 'look' && actualVerb !== 'talk' && !this.actsInPlace(objectId, verb, itemId)) this.endHiding();
@@ -1356,6 +1418,7 @@ export class ScenarioEngine {
     this._currentViewId = viewId;
     this.dropWakePose();
     this._characterPos = null;
+    this.syncZones();
     this._messages = [];
   }
 
@@ -1374,6 +1437,7 @@ export class ScenarioEngine {
     if (previous) {
       this._currentViewId = previous;
       this._characterPos = prevPos;
+      this.syncZones();
       this._messages = [];
       this.runEvents();   // stepping back out of a close-up is an action too (an event can notice what was missed)
     }
@@ -2843,6 +2907,7 @@ export class ScenarioEngine {
             this._characterPos = e.at ? { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) } : null;
             this._walkIn = null;
             if (e.at && e.walk_in !== false) this.planWalkIn(e.at);
+            this.syncZones();
             this._transitionSound = 'sound' in e ? (e.sound ?? null) : undefined;
             const decay = this.scenario.setting.noise_decay ?? 0;
             if (decay > 0) this._noiseLevel = Math.max(0, this._noiseLevel - decay);
@@ -2888,6 +2953,7 @@ export class ScenarioEngine {
             const still = path.length < 2 || pathLength(path) < TRAVERSE_MIN_LENGTH;
             if (still) path = [path[path.length - 1]];
             this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}) };
+            this.syncZones();
             // the route's own timing (it is drawn at a steady speed): `front` shows an occluder once his feet first
             // pass from_y, `hide_at_end` and `then` come when it ends
             const lens = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
@@ -3133,6 +3199,7 @@ export class ScenarioEngine {
               x: e.x ?? this._characterPos.x, y: e.y ?? this._characterPos.y,
               ...((e.facing ?? this._characterPos.facing) ? { facing: e.facing ?? this._characterPos.facing } : {}),
             };
+            if (e.x !== undefined || e.y !== undefined) this.syncZones();
           }
           break;
         }

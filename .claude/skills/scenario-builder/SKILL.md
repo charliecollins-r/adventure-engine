@@ -502,7 +502,7 @@ An agent with a Gemini API key makes every picture itself, so the human only jud
 - **The hero is about 120 game pixels tall** (44% of the picture's height). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
 - **Pictures arrive at 16:9, 1920x1080**; the scripts read each on its own pixel grid down to 480x270 (`advkit.pixgrid`, never averaged) and save it back up with nearest-neighbour.
 - **Saturated colour even in dark scenes** (shadows lean blue and purple), and one palette across every room.
-- **No `depth_scale`** (non-integer scaling drops pixel rows) and **no `sprite_grain`**.
+- **No resampled sizes**: a `depth_scale` or `walk_area.scale` changes his size only through drawn `sizes` on his sprite sets (SCENARIO_SCHEMA → Size and perspective: whole sizes from the same sheet, fractions as their own sheets read from the raw at a coarser step), and **no `sprite_grain`**.
 - **Prove it by numbers**: `python3 tools/check-pixel-art.py scenario.json` (every picture in whole, flat game pixels).
 
 The painted styles stay available when the builder asks for them: Sierra gouache rooms with pixel-art sprites (The Harvest) and a storybook painted in gouache throughout (Tilly). Their templates are in `docs/ART_GUIDE.md`.
