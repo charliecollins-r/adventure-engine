@@ -1,0 +1,54 @@
+item coverage: 28 of 152 item × thing pairs answer use_item, 69 half (an {item} fallback of the thing's own, or the item's own fallback) (41%), 10 item(s) across 3 view(s)
+  warm_tonic: 5/15; fallback only on mortar_obj, jar_obj, fireflies, hoard, plaques, oda_note
+  oven_mitts: 5.5/15; fallback only on mortar_obj, jar_obj, fireflies, hoard, plaques, oda_note
+  mortar: 6/15; fallback only on jar_obj, fireflies, hoard, plaques, oda_note
+  smoke_jar: 6/15; fallback only on hoard, plaques, oda_note, mortar_obj, jar_obj, fireflies
+  honeycomb: 6/15; fallback only on jar_obj, fireflies, hoard, plaques, oda_note
+  frost_stone: 6/15; fallback only on plaques, oda_note, mortar_obj, jar_obj, fireflies
+  … 4 more item(s) (all: node tools/lint/item-coverage.mjs <scenario.json> --all)
+Showcase checklist (agent guide → The Showcase Recipe): 15 pass, 4 fail, 8 to check by eye
+  [pass] The opening drops the player into the room (setting.wake, or a playable setting.prologue)
+  [FAIL] The opening is the hero speaking, beat by beat (a sequence with after_voice in the first phase's on_enter; advkit.voice.talk)
+         fix: play the intro as voiced message beats in one sequence with after_voice
+  [FAIL] A short animated opening shows what happened (setting.intro_scenes): sprites or particles moving, a sound, under ~15 s
+         fix: no setting.intro_scenes: the game fades in from black; add setting.intro_scenes from the generator: 2-4 beats, about 8-12 s, that show the inciting event (a sprite moving along a path, particles, 2-4 stand-in sounds from tools/sfx.py and an impact cue, a line of place and year), ending on the first room's painting (agent guide → The Opening Cinematic)
+  [pass] The hero has poses for his physical actions (play_pose, a hiding pose, traverse)
+  [pass] A Hand on an animated sprite (a person, a creature, a thing that moves) does something you see or hear, not only a line
+  [pass] character.lip_sync has mouths to move (a talk set, talk_overlay patches or a mouth)
+  [pass] The hero walks, idles and talks (idle, walk on the standard cycle, a talk set or mouths)
+  [pass] Points for each step (add_score with ids, about 20 in a one-room game; setting.max_score equal to their sum)
+  [FAIL] The win has a title and a voiced first-person line (Ground Rule 15)
+         fix: give the winning game_over a title, a reason in the hero's words and its voice
+  [pass] The hero walks out at the end (a traverse that leaves, then the win: hide_at_end, front, or a set_view to the ending)
+  [pass] Small details make the hero walk closer to look (look_range on small things, or a setting/view default)
+  [FAIL] Every walking view has a floor mask (backgrounds/floor_masks/<view>.png; advkit.floors)
+         fix: 3 walking view(s) without one: den, workshop, warmhouse (advkit.floors.floor_mask_from_painting, then walk_area_from_mask)
+  [pass] One spelling, chosen for the setting (metadata.lint.locale "en-US" or "en-GB")
+  [pass] Music (setting.music; tools/chiptune.py stands in)
+  [pass] Footsteps (character.footsteps)
+  [pass] Chimes for pickup, combine, score and win (setting.sounds)
+  [pass] The card is filled (tagline, difficulty_rating, play_time, credits)
+  [pass] A cover picture (metadata.cover, rooms drawn as played: advkit.cover.room_as_played)
+  [pass] A hover loop for the card (metadata.cover_video; node tools/cover-video.mjs)
+  [look] The catch-alls are voiced (setting and view fallbacks as {text, voice}; metadata.lint.voice_pending "catch-alls" while their take is with the owner)
+         how: 0 of 14 catch-all lines voiced
+  [look] Contact: hands on what they grab, seats under bottoms, feet on the floor
+         how: a tour stop per pose with expect.pose; read each screenshot
+  [look] The win card describes its painting, and the painting shows the moment
+         how: a tour stop on the win with expect.game_over "win"; read the screenshot
+  [look] Every line describes what is on screen; painted facts (counts, colours) match the script and the keypad
+         how: read the tour and the room pictures against the script
+  [look] Clue pictures show what the words say (metadata.lint.picture_facts)
+         how: list what the words say each clue picture shows (a drawing, a code, a count) in metadata.lint.picture_facts; --showcase then crops each picture beside its facts
+  [look] Footsteps sound like the floor (wood, rug, stone, metal)
+         how: listen in the game; sfx.footstep(surface=...)
+  [look] The combination is the player's idea: no event says it before about 20 s or the hint ladder
+         how: read the events and hints that name it
+  [look] Every line on the winning route is voiced (a voiced game)
+         how: write scripts/playthrough/route.json (then --showcase replays it), or node tools/softlock-search.mjs <scenario.json> --goal win --hint-trail (the route's unvoiced lines)
+
+warning  deed before its pose: 2 add_item/hide_object(s) run at once beside a play_pose or traverse, so the change shows while the pose still plays; put it in the pose's "then" (or the step's effects); metadata.lint.deed_before_pose accepts one: barn_doors hand: hide_object cinder_warm beside a traverse, barn_doors move: hide_object cinder_warm beside a traverse
+warning  showcase: the win has no title or its line (reason) has no voice (Ground Rule 15: a titled, voiced, first-person win)
+warning  showcase checklist: 3 item(s) fail: The opening is the hero speaking, beat by beat; The win has a title and a voiced first-person line; Every walking view has a floor mask
+
+0 error(s), 3 warning(s)

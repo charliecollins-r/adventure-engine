@@ -1,0 +1,471 @@
+{
+ "scenario": "wren-and-the-frozen-flame",
+ "title": "Wren and the Frozen Flame",
+ "date": "2026-12-16",
+ "commit": "d3afd28",
+ "round": 1,
+ "status": "red",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn (no sub-agent tool in this session), on a fresh play.cjs run of a route written for this review (36 steps through the player's clicks, win, 20 of 20, 0 route errors), a 14-stop tour (every room, all five poses, the keypad, the cure, the death; 0 step errors), footsteps.cjs (33 of 33 steps on a plant frame), the script dump, the audio facts, the validator with --showcase (0 errors, 3 warnings, 4 checklist fails) and the soft-lock search (2,513 states, exhaustive, 0 soft-locked). The game was not changed: every improvement is a proposal for the owner and the author to decide. Material in reviews/wren-and-the-frozen-flame/work/.",
+ "opening_cinematic": "None. setting.intro_scenes is absent; the game fades in (setting.wake: 0.3 s hold, 2.5 s fade) on Wren standing in the den while three locked lines play. The --showcase row 'A short animated opening shows what happened' fails. The director's first card holds a two-scene opening built only from files already in the package.",
+ "average": 7.32,
+ "why": "Average 7.32 (4 of 9 ready): under the first-look gate of 8.0. A clean, fair, charming community game (0 soft-locks, a well-clued lock, a warned death, specific jokes), held back by presentation: no opening cinematic, a hero with one facing who stands on the crock and the cabinet at their payoffs, Cinder vanishing at the walk-out, a death told on a black card, and a missing generator. Most fixes are small JSON changes the author can approve; side/back idles, music and the ending repaint need the author's art.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 7.6,
+   "potential": 8.4,
+   "ready": true,
+   "verdict": "Yes, as a free cozy half-hour: the writing has real, specific jokes (burnt oats for breakfast, 'the pink of a boiled ham', 'Oda counts everything', the hair ribbon that comes back out of the dragon) and Oda is vivid through three notes. It is slight: no one to talk to but Cinder, the story is told rather than staged at the start, and the ending is a still card.",
+   "improvements": [
+    {
+     "title": "Show the night it happened (opening cinematic)",
+     "summary": "The game fades in on Wren already mid-room; the inciting event (Cinder swallowing the frost-stone) is only deduced, never seen, so the opening has no hook.",
+     "where": "setting.intro_scenes (none today), the den",
+     "fix": "Add a 10-second opening built only from pictures and sounds the game already has (den painting darkened to night, the warm Cinder sprite, the frost-stone icon flicked into her mouth, a hiccup, her sprite turning cold, a sneeze), cut onto the den. Exact JSON in the director's first card.",
+     "detail": "Add a 10-second opening built only from pictures and sounds the game already has (den painting darkened to night, the warm Cinder sprite, the frost-stone icon flicked into her mouth, a hiccup, her sprite turning cold, a sneeze), cut onto the den. Exact JSON in the director's first card.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Let the ending say it in Wren's words",
+     "summary": "The win card is a narrator's summary ('Cinder's out in the yard...') in a game whose every other line is Wren's first person, and it forgets her ribbon.",
+     "where": "barn_doors hand/move → traverse.then → game_over.reason",
+     "fix": "Change reason to: \"Cinder's out in the yard setting fire to dandelions, the milk's cold again, and I've got my ribbon back. Thursday can take its time.\" (Keep the title \"Warm Again\".)",
+     "detail": "Change reason to: \"Cinder's out in the yard setting fire to dandelions, the milk's cold again, and I've got my ribbon back. Thursday can take its time.\" (Keep the title \"Warm Again\".)",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Fix the muddled ribbon line",
+     "summary": "'I catch it in my apron. So does my hair ribbon.' reads as if the ribbon caught the stone.",
+     "where": "cinder use_item warm_tonic, play_pose step 3, beat 2",
+     "fix": "Replace with: \"HIC! The frost-stone shoots out of her mouth and I catch it in my apron. My lost hair ribbon comes flying out after it. And there's her flame!\"",
+     "detail": "Replace with: \"HIC! The frost-stone shoots out of her mouth and I catch it in my apron. My lost hair ribbon comes flying out after it. And there's her flame!\"",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 7.8,
+   "potential": 8.4,
+   "ready": true,
+   "verdict": "Fair and well clued: the hatching-order lock is solvable from the plaques alone (Bramble → Thistle → Pudding → Cinder, verified), the death is warned twice and Undo is there, and the smoke idea is planted three ways (Cinder's sneeze, the smoker's 'sniffly and gray', the hive's Look). The soft-lock search finds 0 soft-locked states in 2,513. The one weakness: the whole diagnosis is optional; the shortest win never looks at the crock, the hoard or the Almanac.",
+   "improvements": [
+    {
+     "title": "Make the diagnosis matter before the cure",
+     "summary": "A player can pick a pepper, catch smoke and brew the tonic without ever learning what's wrong; the soft-lock search's shortest win skips the milk crock, the hoard and the Almanac entirely.",
+     "where": "pepper_plant: hand and use_item oven_mitts",
+     "fix": "Add, before the two mitts interactions, an interaction for each verb: {\"verb\": \"hand\", \"when\": [{\"type\": \"has_item\", \"item\": \"oven_mitts\"}, {\"type\": \"flag_not\", \"flag\": \"read_almanac\", \"value\": \"true\"}], \"then\": [{\"type\": \"message\", \"text\": \"Pick a fire-pepper for no reason? Oda counts these too. I need to know what's wrong with Cinder first.\"}]} (and the same with \"verb\": \"use_item\", \"item\": \"oven_mitts\"). Then re-run the soft-lock search (rule 13); the hints already lead to the Almanac first.",
+     "detail": "Optional: it trades a little freedom for a story that always makes sense. The hint ladder already assumes this order.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "A few more item answers off the route",
+     "summary": "41% of item × thing pairs get only a generic answer; the frost-stone, mitts and tonic on the plaques, Oda's note, the fireflies and the jar fall through to 'That won't help Cinder.'",
+     "where": "item coverage (validate --showcase)",
+     "fix": "Add per-object fallbacks for Oda's note and the plaques (object.fallbacks with {item}), e.g. oda_note: \"Oda's note doesn't need the {item}. It needs me to follow it.\" and plaques: \"I'm not hanging the {item} up next to the eggs.\"",
+     "detail": "Add per-object fallbacks for Oda's note and the plaques (object.fallbacks with {item}), e.g. oda_note: \"Oda's note doesn't need the {item}. It needs me to follow it.\" and plaques: \"I'm not hanging the {item} up next to the eggs.\"",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 8.0,
+   "potential": 8.5,
+   "ready": true,
+   "verdict": "I'd finish it and smile: three rooms, a dragon I want to help, hints in Wren's voice that nudge then answer, and nothing that kills me without warning. The first click is the only cold moment: no animated start, just Wren standing there.",
+   "improvements": [
+    {
+     "title": "A hook before the first click",
+     "summary": "The first thing I see is Wren standing still while text tells me the dragon is sick.",
+     "where": "the opening",
+     "fix": "The opening cinematic (director's first card) shows it happen; keep the three opening lines after it.",
+     "detail": "The opening cinematic (director's first card) shows it happen; keep the three opening lines after it.",
+     "gain": 0.25,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Say where the mitts are on the open cabinet",
+     "summary": "After the lock clicks open, Wren stands in front of the cabinet, so 'Oven mitts, right at the front' points at something I can't see.",
+     "where": "herb_cabinet walk_to",
+     "fix": "Move the stand spot off the cabinet face (see the art and sound card on stand spots).",
+     "detail": "Move the stand spot off the cabinet face (see the art and sound card on stand spots).",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 6.8,
+   "potential": 8.0,
+   "ready": false,
+   "verdict": "As a player-made showcase it proves the pitch (a stranger's agent built a clean, winnable three-room game), and it uses poses, a colour keypad, combinations, lighting variants and idle life well. As a package to learn from it is incomplete: metadata.generated_by and design.md point at scripts/build_scenario.py, make.py, runbook.json and playthrough files that were not included, so nobody can rebuild or extend it.",
+   "improvements": [
+    {
+     "title": "Ask the author for the scripts folder",
+     "summary": "generated_by names scripts/build_scenario.py and design.md cites make.py, runbook.json, build_poses.py and playthrough/tour.json, none of which are in the package; scenario.json is the only source.",
+     "where": "scenarios/wren-and-the-frozen-flame/scripts/ (only build_cover.py, ours)",
+     "fix": "Ask the partner whether their agent's scripts folder still exists and, if so, add it unchanged. If not, set metadata.generated_by to \"(generator not included)\" so the validator and editor don't promise one, and note in design.md that scenario.json is the source.",
+     "detail": "Ask the partner whether their agent's scripts folder still exists and, if so, add it unchanged. If not, set metadata.generated_by to \"(generator not included)\" so the validator and editor don't promise one, and note in design.md that scenario.json is the source.",
+     "gain": 0.4,
+     "effort": "S",
+     "needs_owner": true,
+     "prompt": "Hi! Does the folder your agent built Wren in still exist? If so, could you zip its scripts/ folder (build_scenario.py, make.py, runbook.json, build_poses.py and the playthrough folder) and send it over? Nothing will change in your game; it just lets the next builder see how it was made.",
+     "prompt_label": "Message to the author",
+     "result": "Drop the zip in this chat; the agent adds it under scripts/ unchanged and checks that build_scenario.py reproduces scenario.json byte for byte."
+    },
+    {
+     "title": "Ship a route and a tour with it",
+     "summary": "There is no route.json or tour.json in the package, so CI can't replay the win.",
+     "where": "scripts/playthrough/",
+     "fix": "Copy reviews/wren-and-the-frozen-flame/work/route.json and tour.json (written for this review: 36 steps, wins with 20 of 20; 14 tour stops, 0 errors) into scenarios/wren-and-the-frozen-flame/scripts/playthrough/ and add route-check for it to CI, if the author agrees.",
+     "detail": "Copy reviews/wren-and-the-frozen-flame/work/route.json and tour.json (written for this review: 36 steps, wins with 20 of 20; 14 tour stops, 0 errors) into scenarios/wren-and-the-frozen-flame/scripts/playthrough/ and add route-check for it to CI, if the author agrees.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Floor masks for the three rooms",
+     "summary": "The showcase checklist fails 'every walking view has a floor mask'; the floors are hand-drawn polygons.",
+     "where": "backgrounds/floor_masks/ (missing)",
+     "fix": "Make masks with advkit.floors.floor_mask_from_painting and prove each with preview-hotspots --check --mask (presentation only; no game change).",
+     "detail": "Make masks with advkit.floors.floor_mask_from_painting and prove each with preview-hotspots --check --mask (presentation only; no game change).",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 7.2,
+   "potential": 8.4,
+   "ready": false,
+   "verdict": "One consistent storybook gouache look across the three rooms, and the sprites sit in it: Cinder's cold and warm sheets, kneeling poses with the jar and the bowl, mitts on her hands at the pepper plant. What breaks it: Wren faces the camera for every action (one idle direction), she stands on top of the milk crock and the open cabinet at their payoff moments, she kneels beside the hot spring rather than at it, Cinder vanishes as the barn doors open, and the score is one quiet synth loop with a 2-second win chime.",
+   "improvements": [
+    {
+     "title": "Don't stand on the payoff",
+     "summary": "When the frost-stone goes back, Wren's figure covers the milk crock completely; when the cabinet opens she covers the shelves and the mitts.",
+     "where": "milk_crock.walk_to {x 532, y 600, up}; herb_cabinet.walk_to {x 390, y 605, up}",
+     "fix": "Set milk_crock.walk_to to {\"x\": 605, \"y\": 590, \"facing\": \"left\"} (the den floor runs y ≥ 574 between x 510 and 740) and herb_cabinet.walk_to to {\"x\": 505, \"y\": 600, \"facing\": \"left\"}; check both with node tools/preview-hotspots.mjs scenarios/wren-and-the-frozen-flame/scenario.json den --stands (and workshop) before applying.",
+     "detail": "Set milk_crock.walk_to to {\"x\": 605, \"y\": 590, \"facing\": \"left\"} (the den floor runs y ≥ 574 between x 510 and 740) and herb_cabinet.walk_to to {\"x\": 505, \"y\": 600, \"facing\": \"left\"}; check both with node tools/preview-hotspots.mjs scenarios/wren-and-the-frozen-flame/scenario.json den --stands (and workshop) before applying.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false,
+     "attach": [
+      {
+       "label": "Now: the crock covered as the stone goes back",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/crock-covered.webp",
+       "role": "now"
+      },
+      {
+       "label": "Now: the open cabinet covered",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/cabinet-covered.webp",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "Kneel at the water",
+     "summary": "'I hold the mortar in the spring until it steams' plays with Wren kneeling on dry stone about 50 units right of the pool.",
+     "where": "pose_spring_1..4 position {x 452, y 660}",
+     "fix": "Move all four pose_spring_* positions to {\"x\": 405, \"y\": 655} so the bowl is over the pool's rim stones (check by eye in a tour stop), or keep the pose and change the line to \"I set the mortar in the warm runoff at the spring's edge until it steams. It smells like a bonfire in a bakery.\"",
+     "detail": "Move all four pose_spring_* positions to {\"x\": 405, \"y\": 655} so the bowl is over the pool's rim stones (check by eye in a tour stop), or keep the pose and change the line to \"I set the mortar in the warm runoff at the spring's edge until it steams. It smells like a bonfire in a bakery.\"",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "attach": [
+      {
+       "label": "Now: the spring pose",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/spring-pose.webp",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "Side and back idles for Wren",
+     "summary": "Wren has one idle facing (to camera): every stand spot's facing (up, left, right) is ignored, so she reads the plaques, the Almanac and the hive with her back to them.",
+     "where": "sprites/hero_idle.png (12 frames, directions [down])",
+     "fix": "The author makes two edits of the idle sheet (side facing right, back to us); the agent keys them and adds \"directions\": [\"down\", \"right\", \"up\"] rows to the idle set.",
+     "detail": "The author makes two edits of the idle sheet (side facing right, back to us); the agent keys them and adds \"directions\": [\"down\", \"right\", \"up\"] rows to the idle set.",
+     "gain": 0.35,
+     "effort": "M",
+     "needs_owner": true,
+     "prompt": "Edit the attached sprite sheet. Keep EVERYTHING identical: the same girl (auburn braid, freckles, leather apron, rolled sleeves, boots), the same storybook gouache-and-ink style, the same size, the same flat pure #0000FF background, the same 12 frames in one row with the same gentle breathing. Change ONLY the direction she faces: draw all 12 frames turned in profile, facing right. No cast shadow, no text, no numbers or labels.",
+     "prompt_label": "Prompt (Gemini), run twice: once 'facing right', once 'with her back to us, facing away'",
+     "attach": [
+      {
+       "label": "Wren's idle sheet",
+       "path": "sprites/hero_idle.png",
+       "role": "attach"
+      },
+      {
+       "label": "Now: reading the Almanac from across the room, facing us",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/almanac-from-afar.webp",
+       "role": "now"
+      }
+     ],
+     "result": "Drop both sheets in this chat; the agent keys them, matches the frame size to the front sheet and adds them as rows of the idle set."
+    },
+    {
+     "title": "A score worth the dragon",
+     "summary": "One 69-second synth loop under every room at volume 0.25 and a 2-second chime for the win; the cure and the walk-out have no music of their own.",
+     "where": "setting.music audio/music_room.mp3; sounds.win",
+     "fix": "A recorded theme and a short win cue (music prompt below); the agent loops the theme and puts the cue on the win (game_over.sound).",
+     "detail": "A recorded theme and a short win cue (music prompt below); the agent loops the theme and puts the cue on the win (game_over.sound).",
+     "gain": 0.25,
+     "effort": "M",
+     "needs_owner": true,
+     "prompt": "A cozy storybook folk theme for a game about a young dragon breeder in a wooden barn: fiddle, wooden flute, plucked harp and soft hand drum, warm and a little mischievous, 92 BPM in D major, 70 seconds, a seamless loop with no fade-in or fade-out. Then a separate 12-second win cue on the same instruments, rising and happy, ending on a held chord.",
+     "prompt_label": "Prompt (music generator)",
+     "result": "Send the two files; the agent masters them to the game's loudness table, loops the theme and plays the cue on the win card."
+    },
+    {
+     "title": "The ending's Cinder is a different size",
+     "summary": "In the den Cinder lying down is as long as Wren is tall; on the win card she is knee-high.",
+     "where": "backgrounds/ending.webp",
+     "fix": "Optional repaint by the author: an edit of the ending painting with Cinder drawn to her den size.",
+     "detail": "Optional repaint by the author: an edit of the ending painting with Cinder drawn to her den size.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": true,
+     "prompt": "Edit the attached painting. Keep EVERYTHING identical (the barn, the yard, the fence, the girl, the light, the storybook gouache style) and change ONLY the red dragon: draw her larger, about as long from nose to tail as the girl is tall, bounding beside her, the same red dragon as in the second picture. No text, no numbers or labels.",
+     "prompt_label": "Prompt (Gemini edit)",
+     "attach": [
+      {
+       "label": "The ending painting",
+       "path": "backgrounds/ending.webp",
+       "role": "attach"
+      },
+      {
+       "label": "Cinder, warm (her model)",
+       "path": "sprites/cinder_warm.png",
+       "role": "attach"
+      },
+      {
+       "label": "Now: the win card",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/win-card.webp",
+       "role": "now"
+      }
+     ],
+     "result": "Drop the picture in this chat; the agent installs it as backgrounds/ending.webp."
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 7.0,
+   "potential": 8.0,
+   "ready": false,
+   "verdict": "This is the best evidence we have for the North Star: an outside agent with a two-line prompt reached about a 7.3 game the owner was happy to badge. What it missed is what the docs added after it was built (the opening cinematic, floor masks) and what no check catches yet (stand spots that cover the payoff object, a one-direction idle with stand-spot facings that do nothing, a pose placed beside its target).",
+   "improvements": [
+    {
+     "title": "Warn when facings can't show",
+     "summary": "Every walk_to here says facing up/left/right, but the idle set has only 'down', so the facing is silently ignored.",
+     "where": "tools/lint (new check)",
+     "fix": "Add a lint: a walk_to or character facing that the hero's idle set has no direction for (and no mirror) is a warning: \"facing 'up' at plaques: idle has only down\".",
+     "detail": "Add a lint: a walk_to or character facing that the hero's idle set has no direction for (and no mirror) is a warning: \"facing 'up' at plaques: idle has only down\".",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Stand spots that hide the thing being used",
+     "summary": "The stand-spot lint passes while her figure covers the milk crock and the open cabinet (they are plain hotspots, not sprites).",
+     "where": "tools/lint stand-spot",
+     "fix": "Extend stand_spot_hides to the clicked object's own hotspot box when it is small (under about the hero's width) and the interaction changes it: warn when the figure covers over half of it.",
+     "detail": "Extend stand_spot_hides to the clicked object's own hotspot box when it is small (under about the hero's width) and the interaction changes it: warn when the figure covers over half of it.",
+     "gain": 0.25,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "A pose's hands at the target",
+     "summary": "pose_spring_* kneels 50 units from the pool while the line says the mortar is in it; pose-fit checks size and spot against the hero, not against the object.",
+     "where": "tools/lint pose fit",
+     "fix": "Add an opt-in pose anchor check: a play_pose on an object whose step sprite's box doesn't touch the object's hotspot (grown by 20 units) is a warning unless metadata.lint.pose_fit accepts it.",
+     "detail": "Add an opt-in pose anchor check: a play_pose on an object whose step sprite's box doesn't touch the object's hotspot (grown by 20 units) is a warning unless metadata.lint.pose_fit accepts it.",
+     "gain": 0.15,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "First-Try Checklist lines",
+     "summary": "Two lessons this package teaches are not in the guide yet.",
+     "where": ".claude/skills/scenario-builder/SKILL.md → First-Try Checklist",
+     "fix": "Add: \"Ship the generator: metadata.generated_by must name a file in the package (the validator should error otherwise).\" and \"One idle direction means every facing is ignored: draw side and back idles, or stand the hero where facing the camera reads.\"",
+     "detail": "Add: \"Ship the generator: metadata.generated_by must name a file in the package (the validator should error otherwise).\" and \"One idle direction means every facing is ignored: draw side and back idles, or stand the hero where facing the camera reads.\"",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 7.2,
+   "potential": 8.0,
+   "ready": false,
+   "verdict": "I came to sneer and found a point of view: the jokes are specific and a little odd (a dragon's hoard with Oda's spare keys and my hair ribbon, 'Oda counts everything', the ribbon payoff in Oda's note), and the rooms agree with each other. What gives it away: a hero who stands like a paper doll facing me while she 'reads' a book across the room, a death told on a black card, and the dragon who blinks out of existence at the happy ending.",
+   "improvements": [
+    {
+     "title": "Cinder leaves, she doesn't vanish",
+     "summary": "'Cinder bounds past me into the sunshine' and Cinder disappears from her nest the same instant.",
+     "where": "barn_doors hand/move (open)",
+     "fix": "In barn_doors' two open-door interactions (hand and move), replace\n  {\"type\": \"hide_object\", \"object\": \"cinder_warm\"}\nwith\n  {\"type\": \"move_object\", \"object\": \"cinder_warm\", \"path\": [[520, 600], [800, 612], [990, 600]], \"seconds\": 1.3, \"facing\": \"right\", \"hide_at_end\": true, \"fade_out\": 0.3}\nKeep the hero's traverse where it is, so she follows at once (\"Wait for me!\") and the two run out together. The validator's \"deed before its pose\" warning goes away.",
+     "detail": "In barn_doors' two open-door interactions (hand and move), replace\n  {\"type\": \"hide_object\", \"object\": \"cinder_warm\"}\nwith\n  {\"type\": \"move_object\", \"object\": \"cinder_warm\", \"path\": [[520, 600], [800, 612], [990, 600]], \"seconds\": 1.3, \"facing\": \"right\", \"hide_at_end\": true, \"fade_out\": 0.3}\nKeep the hero's traverse where it is, so she follows at once (\"Wait for me!\") and the two run out together. The validator's \"deed before its pose\" warning goes away.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Show the death",
+     "summary": "The pepper death is a black card with a paragraph; nothing happens on screen.",
+     "where": "pepper_plant talk (has fire_pepper, pepper_warned) → game_over",
+     "fix": "Before the game_over add {\"type\": \"play_sound\", \"sound\": \"audio/whoosh.mp3\"}, {\"type\": \"visual_cue\", \"cue\": \"flash\", \"color\": [255, 140, 40], \"seconds\": 0.6}, then put the game_over in a {\"type\": \"delay_then\", \"seconds\": 0.7, \"then\": [...]}. Optional author art: a death picture (game_over.image) of Wren with a singed braid puffing smoke.",
+     "detail": "Before the game_over add {\"type\": \"play_sound\", \"sound\": \"audio/whoosh.mp3\"}, {\"type\": \"visual_cue\", \"cue\": \"flash\", \"color\": [255, 140, 40], \"seconds\": 0.6}, then put the game_over in a {\"type\": \"delay_then\", \"seconds\": 0.7, \"then\": [...]}. Optional author art: a death picture (game_over.image) of Wren with a singed braid puffing smoke.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false,
+     "attach": [
+      {
+       "label": "Now: the death card",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/death-card.webp",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "Keep what's hand-made",
+     "summary": "The ribbon thread, 'pink of a boiled ham', 'Oda counts everything', the hoard's spare keys and Oda's 'WREN, USE THEM.' are the lines a skeptic remembers.",
+     "where": "the script",
+     "fix": "Don't rewrite these in any polish pass.",
+     "detail": "Don't rewrite these in any polish pass.",
+     "gain": 0.0,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 7.4,
+   "potential": 8.3,
+   "ready": true,
+   "verdict": "A tidy, motivated chain: notice (crock, hoard), diagnose (Almanac), gather (lock, pepper, smoke, honey), brew, cure, tidy up, leave. Setups pay off (the smoker's empty wisp → catch a sneeze; the hoard's missing ribbon → it comes back). It runs about 12-15 minutes with a new idea every two or three; the soft spot is that the diagnosis can be skipped and the first minute has no event.",
+   "improvements": [
+    {
+     "title": "Open on the event",
+     "summary": "The promise (a sick dragon) is stated, not shown; the first minute is three locked lines over a still room.",
+     "where": "setting.intro_scenes",
+     "fix": "The opening cinematic in the director's first card; it also sets up the crock and the frost-stone, so the first Look pays off something the player saw.",
+     "detail": "The opening cinematic in the director's first card; it also sets up the crock and the frost-stone, so the first Look pays off something the player saw.",
+     "gain": 0.35,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Diagnosis before the cure",
+     "summary": "The game's best idea (work out what she swallowed) is optional.",
+     "where": "pepper_plant",
+     "fix": "The gate in the veteran's first card (no picking before the Almanac).",
+     "detail": "The gate in the veteran's first card (no picking before the Almanac).",
+     "gain": 0.25,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "A beat between the cure and the walk",
+     "summary": "After the cure there is one chore (stone in the crock) and an instant exit; the reunion with a warm Cinder has no moment.",
+     "where": "milk_crock use_item frost_stone / hand",
+     "fix": "After 'Plink...' add a short sequence: Cinder's warm sheet nudges toward the doors (move_object cinder_warm path [[262,560],[600,600]], seconds 1.2, facing right) with the line \"She's already halfway to the door. Fine, fine. Walk time.\" so the exit is her idea; then the barn doors' walk-out starts from her new spot (update the barn_doors move_object path to start at [600,600]).",
+     "detail": "After 'Plink...' add a short sequence: Cinder's warm sheet nudges toward the doors (move_object cinder_warm path [[262,560],[600,600]], seconds 1.2, facing right) with the line \"She's already halfway to the door. Fine, fine. Walk time.\" so the exit is her idea; then the barn doors' walk-out starts from her new spot (update the barn_doors move_object path to start at [600,600]).",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 6.9,
+   "potential": 8.2,
+   "ready": false,
+   "verdict": "The rooms are well composed (the den's plaques, hearth and doors read at once; the warm house glows), and the cure is the best-staged moment: she kneels with the bowl, Cinder turns from pink to red, the hearth lights. But the film has no first shot (it fades up on the hero standing centre-frame), she faces the lens for every action, and the last shot loses its co-star.",
+   "improvements": [
+    {
+     "title": "An establishing opening (10 s, existing art only)",
+     "summary": "No intro_scenes: the game starts on the hero standing in the den while text explains.",
+     "where": "setting.intro_scenes (new), setting.wake",
+     "fix": "Two scenes, ~10.5 s, using only files already in the package: the den at night (a shade), warm Cinder asleep, the frost-stone flicked from the crock into her mouth with a whoosh and a hiccup, frost sparks, her sprite turning cold; then a cut to morning with a sneeze of smoke, landing on the den with transition \"cut\".",
+     "detail": "Exact JSON:\n\"setting.intro_scenes\": [\n  {\n    \"background\": \"backgrounds/den.webp\",\n    \"fade_in\": 1.4,\n    \"effects\": [\n      { \"type\": \"shade\", \"color\": [12, 16, 44], \"from\": 0.6, \"to\": 0.6, \"seconds\": 0.1, \"direction\": \"none\" },\n      { \"type\": \"particles\", \"motion\": \"twinkle\", \"area\": [480, 360, 100, 120], \"count\": 6, \"color\": [200, 225, 255], \"size\": 3, \"cue\": \"start\", \"delay\": 0.5 },\n      { \"type\": \"sparks\", \"at\": [330, 470], \"color\": [200, 225, 255], \"every\": 0.05, \"delay\": 4.6, \"until\": 5.2 }\n    ],\n    \"sprites\": [\n      { \"file\": \"sprites/cinder_warm.png\", \"frame_width\": 482, \"frame_height\": 297, \"columns\": 16, \"frame_rate\": 4,\n        \"scale\": 0.524, \"at\": [262, 560], \"until\": 5.2, \"fade\": 0.6 },\n      { \"file\": \"sprites/cinder_cold.png\", \"frame_width\": 444, \"frame_height\": 326, \"columns\": 16, \"frame_rate\": 4,\n        \"scale\": 0.524, \"at\": [262, 560], \"delay\": 4.8, \"fade\": 0.8 },\n      { \"file\": \"items/frost_stone.png\", \"frame_width\": 238, \"frame_height\": 256, \"columns\": 1, \"frame_rate\": 0,\n        \"scale\": 0.09, \"at\": [530, 392], \"move\": { \"to\": [330, 470], \"seconds\": 0.9, \"delay\": 3.4 }, \"spin\": 300,\n        \"until\": 4.4, \"fade\": 0.1 }\n    ],\n    \"sounds\": [\n      { \"file\": \"audio/whoosh.mp3\", \"delay\": 3.4, \"volume\": 0.8 },\n      { \"file\": \"audio/hiccup.mp3\", \"delay\": 4.4, \"volume\": 0.6 },\n      { \"file\": \"audio/sneeze.mp3\", \"delay\": 6.6 }\n    ],\n    \"lines\": [\n      { \"text\": \"Master Oda's dragon barn. The first night she was away.\", \"pause\": 1.2 },\n      { \"text\": \"Cinder always did love shiny things.\", \"pause\": 0.6 }\n    ],\n    \"hold\": 8.0,\n    \"tail\": 0.4,\n    \"transition\": \"fade\"\n  },\n  {\n    \"background\": \"backgrounds/den.webp\",\n    \"fade_in\": 0.8,\n    \"sprites\": [\n      { \"file\": \"sprites/cinder_cold.png\", \"frame_width\": 444, \"frame_height\": 326, \"columns\": 16, \"frame_rate\": 4,\n        \"scale\": 0.524, \"at\": [262, 560] },\n      { \"file\": \"sprites/idle/cinder_smoke.png\", \"frame_width\": 40, \"frame_height\": 60, \"columns\": 12, \"frame_rate\": 6,\n        \"scale\": 1.5, \"at\": [187, 510], \"delay\": 0.8 }\n    ],\n    \"sounds\": [ { \"file\": \"audio/sneeze.mp3\", \"delay\": 0.8 } ],\n    \"lines\": [ { \"text\": \"Morning.\", \"pause\": 0.3 } ],\n    \"hold\": 2.2,\n    \"tail\": 0.1,\n    \"transition\": \"cut\"\n  }\n]\nand with it \"setting.wake\": { \"hold_seconds\": 0, \"fade_seconds\": 0 } (the cut lands on the room; the phase's three lines then start at once). The engine shows the title card for 5 s before it; add \"setting.intro_title\": false to start straight on the night. Checked: a copy of scenario.json with exactly this JSON validates with 0 errors and the --showcase row \"A short animated opening\" passes (about 12.6 s); not yet watched in the browser. Check each beat in the browser (tour stop with \"settle\": 0) before shipping; tune the frost-stone's start point to the crock lid and its end to Cinder's mouth by eye.",
+     "gain": 0.5,
+     "effort": "S",
+     "needs_owner": false,
+     "attach": [
+      {
+       "label": "Now: the first frame",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/opening.webp",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "Cut the walk-out on Cinder",
+     "summary": "The last shot before the card is Wren alone in an empty nest's room.",
+     "where": "barn_doors",
+     "fix": "The move_object in the skeptic's first card, so both leave through the doors, then the card.",
+     "detail": "The move_object in the skeptic's first card, so both leave through the doors, then the card.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Face what she's doing",
+     "summary": "Every Look and Hand is played to camera.",
+     "where": "sprites/hero_idle.png",
+     "fix": "The side and back idles (art and sound card, author art).",
+     "detail": "The side and back idles (art and sound card, author art).",
+     "gain": 0.25,
+     "effort": "M",
+     "needs_owner": true,
+     "prompt": "Edit the attached sprite sheet. Keep EVERYTHING identical: the same girl (auburn braid, freckles, leather apron, rolled sleeves, boots), the same storybook gouache-and-ink style, the same size, the same flat pure #0000FF background, the same 12 frames in one row with the same gentle breathing. Change ONLY the direction she faces: draw all 12 frames turned in profile, facing right. No cast shadow, no text, no numbers or labels.",
+     "prompt_label": "Prompt (Gemini), run twice: 'facing right' and 'with her back to us'",
+     "attach": [
+      {
+       "label": "Wren's idle sheet",
+       "path": "sprites/hero_idle.png",
+       "role": "attach"
+      }
+     ],
+     "result": "Drop both sheets in this chat; the agent keys them and adds the rows."
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Opening cinematic from existing art and sounds (director card 1: exact intro_scenes JSON)",
+  "Cinder runs out through the barn doors instead of vanishing (move_object, skeptic card 1)",
+  "Stand spots off the milk crock and the open cabinet (art and sound card 1)"
+ ],
+ "owner_asks": [
+  "Ask the author for the generator (scripts/ folder), or mark it as not included (builder card 1)",
+  "Side and back idle sheets for Wren (two Gemini edits of sprites/hero_idle.png; art and sound card 3)",
+  "A recorded theme and a 12 s win cue (art and sound card 4)",
+  "Optional: the ending painting with Cinder at her den size (art and sound card 5)"
+ ]
+}

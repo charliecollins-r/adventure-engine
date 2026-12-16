@@ -1,0 +1,39 @@
+fair keypads: each code is entered only after its clue: herb_lock after plaques_read=true
+cone of influence: 10 flags, 2 object states, 10 items, 2 visibilities; 27/100 interaction and event groups relevant
+retiring: 1 variables are dropped from the state once every read of them is behind a guard that can't come back (got_mitts)
+partial-order reduction: 3,420 of 15,120 moves (23%) read off a commuting sibling instead of run
+layers: 15 one-way variables; at most 575 states held in memory at once
+
+explored 2513 states (exhaustive); 1 reach the goal
+start state can win: YES
+SOFT-LOCKED states: 0
+
+shortest win (21 goal-relevant actions):
+  MOVE nav_workshop
+  HAND jar_obj
+  MOVE nav_den
+  USE empty_jar ON cinder
+  LOOK plaques
+  MOVE nav_workshop
+  HAND mortar_obj
+  HAND herb_cabinet
+  ENTER herb_lock = green,blue,gold,red
+  HAND herb_cabinet
+  MOVE nav_warmhouse
+  USE smoke_jar ON beehive
+  HAND pepper_plant
+  COMBINE fire_pepper + mortar
+  COMBINE honeycomb + pepper_mortar
+  USE cold_tonic ON hot_spring
+  MOVE nav_workshop_back
+  MOVE nav_den
+  USE warm_tonic ON cinder
+  HAND milk_crock
+  MOVE barn_doors
+
+deaths reachable (0):
+
+search: 0.7 s, 6,228 transitions, peak memory 0.15 GB
+
+hint trail: 21 steps, 2 warnings → reviews/wren-and-the-frozen-flame/work/hint-trail.md
+exit 0
