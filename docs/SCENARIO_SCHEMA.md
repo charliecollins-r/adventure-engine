@@ -1866,6 +1866,25 @@ A patrol stop with **`sense`** notices the player only within `radius` (960x720 
 
 A mistake (wrong length, or off the beat) makes her repeat the phrase; `max_errors` in one phrase fails the attempt (`on_fail`). After `slow_after` failed attempts she breathes `slow_factor` slower; while `hint_when` holds the next beat is lit during your answer.
 
+Every word the overlay shows is the scenario's: `title`, `prompt`, and `lines`, each optional, over neutral defaults (no story of their own):
+
+| `lines` key | When | Default |
+|---|---|---|
+| `start` | the button that starts the first phrase | "Listen" |
+| `call` | while the phrase plays | "Listen..." |
+| `your_turn` | the player's turn | "Your turn." |
+| `good` | between phrases | "Good." |
+| `wanted_long` / `wanted_short` | a press of the wrong length | "That wanted a long beat." / "That wanted a short beat." |
+| `off_beat` | the right length, off the beat | "Off the beat." |
+| `solved` | the last phrase answered, before `on_solve` | "That's it." |
+| `failed` | the attempt failed, before `on_fail` | "Not this time." |
+
+```json
+"lines": { "call": "She breathes...", "off_beat": "Off the beat. The brood hiss.", "solved": "She is quiet. She heard you.", "failed": "The guard shoulders you back." }
+```
+
+Defaults: `title` "Answer the rhythm", `prompt` "Listen to the phrase, then answer it: hold for a long beat, tap for a short one (mouse or Space)." In full screen the overlay grows with the stage (twice its size on a 1080p screen, like the keypad's room around it) and shrinks to fit a small window.
+
 Tests for meters, cycles, checkpoints, pursuers, sensing patrols, sense, actions, the rhythm widget and map layers: `client/src/engine/ScenarioEngine.vents.test.ts`.
 
 

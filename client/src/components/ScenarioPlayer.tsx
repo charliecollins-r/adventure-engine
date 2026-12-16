@@ -3114,6 +3114,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
         <RhythmWidget
           key={`${activeWidget.id}:${engine.getRhythmSetup()!.beatMs}`}
           setup={engine.getRhythmSetup()!}
+          scale={fullscreen ? stageScale : 1}
           playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
           onFinish={onRhythmFinishUI}
         />

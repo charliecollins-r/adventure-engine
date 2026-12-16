@@ -441,6 +441,30 @@ export interface RhythmConfig {
   /** setting.sounds keys or files for her long and short beats. */
   long_sound?: string;
   short_sound?: string;
+  /** The widget's own words (each optional; neutral defaults otherwise). See SCENARIO_SCHEMA → Rhythm widget. */
+  lines?: RhythmLines;
+}
+
+/** What the rhythm widget says at each moment. Its title and prompt are `RhythmConfig.title`/`prompt`. */
+export interface RhythmLines {
+  /** The button that starts the first phrase. Default "Listen". */
+  start?: string;
+  /** While the phrase plays. Default "Listen...". */
+  call?: string;
+  /** When it is the player's turn. Default "Your turn.". */
+  your_turn?: string;
+  /** Between phrases, after a phrase answered right. Default "Good.". */
+  good?: string;
+  /** A short press where a long beat was due. Default "That wanted a long beat.". */
+  wanted_long?: string;
+  /** A long press where a short beat was due. Default "That wanted a short beat.". */
+  wanted_short?: string;
+  /** The right length, off the beat. Default "Off the beat.". */
+  off_beat?: string;
+  /** Shown as the last phrase is answered, before `on_solve`. Default "That's it.". */
+  solved?: string;
+  /** Shown as the attempt fails, before `on_fail`. Default "Not this time.". */
+  failed?: string;
 }
 
 /** A point or offset in the 960x720 authoring space. */
