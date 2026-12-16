@@ -16,8 +16,8 @@ hunting, not a thousand items. Realistic and solvable, with a survival mechanism
 
 ## Story
 
-March 1953. Nell Ferris, 34, flies the mail in a Piper Super Cub from Flores, in the Petén, to the Caribbean coast. A
-squall over the Maya Mountains, a downdraft, and she puts the Cub into the canopy of a valley nobody has a name for.
+March 1953. Nell Ferris, 34, flies the mail in a Piper Super Cub from Flores, in the Petén, to the Caribbean coast. Over
+the Maya Mountains the engine coughs and quits, and she puts the Cub into the canopy of a valley nobody has a name for.
 She wakes under the wing, alive, thirsty, with an empty lighter in her pocket and a survival course in her head (the
 Air Force's tropic survival school at Albrook Field, Panama, 1951: "Sergeant Pruitt's rules": water, fire, get found).
 Nobody knows where she came down, and the mail isn't missed till Thursday.
@@ -142,6 +142,17 @@ The red berries on the ridge. First Hand: she refuses ("Never eat what you can't
 20 points (machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
 white smoke 1, the flash 2) and five bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
 the sun, the falls, the vine) as `bonus: true` points.
+
+## The intro (about 12 s, `setting.intro_scenes`)
+
+The owner's ask (Dec 16 2026): a short animated opening that shows what happened, never a fade in from black. Scene 1 is
+the canopy painting pushed in on its left two thirds: "Maya Mountains, British Honduras, 1953." The yellow Cub
+(`sprites/plane.png`, one Gemini call) crosses the valley with its engine droning, coughs (the sheet's stopped-propeller
+frame flickers in), dies; a nose-down copy dives into the trees; the crash, a shake, leaves thrown up, birds flushed
+out, a column of smoke. "The engine coughed. Then it quit." Scene 2 is the crash room itself, smoke off the cowling, the
+engine ticking as it cools: "The pilot, Nell Ferris, walked away from it. Just." It cuts (`transition: "cut"`) onto the
+same room as play begins, and her first voiced line follows. Sounds by code (`scripts/make_intro_audio.py`); tested in
+the browser by `scripts/playthrough/intro.cjs`.
 
 ## Engine features shown
 

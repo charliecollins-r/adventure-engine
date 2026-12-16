@@ -22,6 +22,7 @@ pictures.
     sprites/raw/tito.png             Don Tito sitting (still, still, talking, pointing) + his portrait (prompts/tito.txt)
     sprites/raw/capuchin.png         the capuchin: with the mirror, begging twice, eating, sitting twice
     sprites/raw/launch.png           the launch: under way, the boatman looking, waving (prompts/launch.txt)
+    sprites/raw/plane.png            the Cub in flight, propeller blurred and stopped (prompts/plane.txt): the intro
     items/raw/items.png              twelve objects in three rows of four (prompts/items.txt)
 
 The sheets from gemini-2.5-flash-image came back on a steel-blue gradient instead of #0000FF: they are keyed by
@@ -37,6 +38,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
     sprites/capuchin.png (with the mirror), capuchin_eat.png
     sprites/launch.png, launch_look.png, launch_wave.png
+    sprites/plane.png       the Cub in flight, two frames (the intro cinematic)
     sprites/prop_mirror.png   the mirror falling and in the leaves, read from its icon's art
     items/<item>.png        inventory icons, on their own grid, drawn 5x
     sprites/nell.json       frame size, stride, mouth point and the poses' hand points
@@ -367,6 +369,19 @@ lcc, LW, LH = S.cells(lc, anchor='feet', pad=1)
 save([lcc[0]], 'launch', frame_rate=0)
 save([lcc[1]], 'launch_look', frame_rate=0)
 save([lcc[2]], 'launch_wave', frame_rate=0)
+
+# ── the Cub in flight, for the intro: propeller blurred, then stopped with smoke at the tail ─────────────────────────
+# Frame 1's piece also holds the first smoke puffs ahead of its propeller disc (they sit between the two planes on the
+# sheet): the columns past its disc are cut off.
+pl_rgb, pl = figures('sprites/raw/plane.png', 3000, gradient=True)
+assert len(pl) == 2, len(pl)
+(sl1, own1), p2 = pl
+own1 = own1.copy()
+own1[:, 600 - sl1[1].start:] = False
+PLANE_W = 40                                    # game pixels from tail to spinner: a plane passing low over the valley
+pc = [read(pl_rgb, p, (p[0][1].stop - p[0][1].start) / PLANE_W) for p in ((sl1, own1), p2)]
+pcc, PW, PH = S.cells(pc, anchor='feet', pad=1)
+save(pcc, 'plane', frame_rate=0)
 
 # ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
 it_rgb, its = figures('items/raw/items.png', 1500, row_height=280, gradient=True, group=10)

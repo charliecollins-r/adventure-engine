@@ -61,6 +61,7 @@ def audio():
     # left alone), then the stand-in sounds, music and murmurs
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'voice.py'), 'scripts/voice_takes.json'], SCN)
     run([sys.executable, os.path.join(SCRIPTS, 'make_audio.py')], SCN)
+    run([sys.executable, os.path.join(SCRIPTS, 'make_intro_audio.py')], SCN)
 
 def readme_lists_every_script():
     """scripts/README.md must name every script here (playthrough/ too) and every ART step, so a new script can't
@@ -111,6 +112,7 @@ def play(out=None):
     # the shared harness (tools/playthrough/README.md); the game must be in scenarios/ for the dev server to serve it
     out = out or os.path.join(ROOT, 'playthrough-out', ID)
     pt = os.path.join(SCRIPTS, 'playthrough')
+    run(['node', os.path.join(pt, 'intro.cjs'), os.path.join(out, 'intro')])
     run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), os.path.join(pt, 'route.json')])
     run(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(out, 'tour'), os.path.join(pt, 'tour.json')])
     run(['node', 'tools/playthrough/footsteps.cjs', ID, 'crash', os.path.join(out, 'footsteps')])

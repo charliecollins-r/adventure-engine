@@ -121,6 +121,208 @@
       "hold_seconds": 0.6,
       "fade_seconds": 2.2
     },
+    "intro_title": false,
+    "intro_scenes": [
+      {
+        "background": "backgrounds/canopy.webp",
+        "sound": "audio/intro_flight.mp3",
+        "fade_in": 1.2,
+        "camera": {
+          "from": {
+            "zoom": 1.4,
+            "x": -137,
+            "y": -100
+          },
+          "to": {
+            "zoom": 1.45,
+            "x": -148,
+            "y": -80
+          },
+          "seconds": 8
+        },
+        "sprites": [
+          {
+            "file": "sprites/plane.png",
+            "frame_width": 60,
+            "frame_height": 17,
+            "columns": 2,
+            "frame_rate": 4,
+            "frames": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              1
+            ],
+            "loop": false,
+            "scale": 1.6,
+            "at": [-160, 140],
+            "move": {
+              "to": [1010, 210],
+              "seconds": 8.0
+            },
+            "bob": {
+              "amount": 2,
+              "period": 1.7
+            },
+            "until": 4.2,
+            "fade": 0.05
+          },
+          {
+            "file": "sprites/plane.png",
+            "frame_width": 60,
+            "frame_height": 17,
+            "columns": 2,
+            "frame_rate": 0,
+            "frames": [
+              1
+            ],
+            "scale": 1.6,
+            "rotate": 22,
+            "spin": 12,
+            "at": [449.2, 132.7],
+            "move": {
+              "to": [575, 420],
+              "seconds": 2.0,
+              "delay": -0.5
+            },
+            "delay": 4.2,
+            "until": 5.5,
+            "fade": 0.05
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/intro_crash.mp3",
+            "delay": 5.45
+          },
+          {
+            "file": "audio/intro_birds.mp3",
+            "delay": 5.7
+          }
+        ],
+        "effects": [
+          {
+            "type": "shake",
+            "amount": 6,
+            "delay": 5.5,
+            "until": 6.0
+          },
+          {
+            "type": "sparks",
+            "at": [575, 420],
+            "color": [
+              86,
+              120,
+              48
+            ],
+            "every": 30,
+            "delay": 5.5,
+            "until": 6.0
+          },
+          {
+            "type": "particles",
+            "motion": "rise",
+            "area": [
+              560,
+              210,
+              260,
+              230
+            ],
+            "count": 16,
+            "color": [
+              28,
+              30,
+              26
+            ],
+            "size": 6,
+            "speed": 90,
+            "alpha": 0.9,
+            "delay": 5.7
+          },
+          {
+            "type": "particles",
+            "motion": "rise",
+            "area": [
+              540,
+              220,
+              70,
+              200
+            ],
+            "count": 26,
+            "color": [
+              176,
+              170,
+              156
+            ],
+            "size": 12,
+            "alpha": 0.45,
+            "speed": 28,
+            "delay": 5.8
+          }
+        ],
+        "lines": [
+          {
+            "text": "Maya Mountains, British Honduras, 1953.",
+            "pause": 0.5
+          },
+          {
+            "text": "The engine coughed. Then it quit.",
+            "pause": 0.2
+          }
+        ],
+        "hold": 6.6,
+        "tail": 0.3
+      },
+      {
+        "background": "backgrounds/crash.webp",
+        "sound": "audio/intro_tick.mp3",
+        "loop": "audio/ambient_jungle.mp3",
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "rise",
+            "area": [
+              325,
+              280,
+              80,
+              190
+            ],
+            "count": 30,
+            "color": [
+              176,
+              172,
+              160
+            ],
+            "size": 12,
+            "speed": 22,
+            "alpha": 0.5
+          }
+        ],
+        "lines": [
+          {
+            "text": "The pilot, Nell Ferris, walked away from it. Just.",
+            "pause": 0.3
+          }
+        ],
+        "hold": 2.6,
+        "tail": 0.3,
+        "transition": "cut"
+      }
+    ],
     "item_tip": "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink.",
     "sounds": {
       "item_pickup": "audio/item_pickup.mp3",

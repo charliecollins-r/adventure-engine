@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 1.898,
+ "total_usd_est": 1.937,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -345,6 +345,17 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the win card: the launch on the bar, the smoke (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "sprites/raw/plane.png",
+   "prompt": "scripts/prompts/plane.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "the Cub in flight for the intro cinematic: propeller blurred, then stopped (Dec 16 2026, the owner's animated-opening ask)"
   }
  ]
 }

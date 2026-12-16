@@ -793,6 +793,69 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
     ('bananas', 'machete', "They peel fine by hand."),
 ]]
 
+# ── the intro cinematic (setting.intro_scenes, about 11 s): the Cub over the valley, the engine dying, the crash ────
+# Scene 1 is the canopy painting (the view from the fig) pushed in on its left two thirds, away from the camp smoke on
+# the right that belongs to the finale. The Cub (sprites/plane.png: propeller blurred, then stopped) crosses on one long
+# eased path cut at its middle, where it moves at an even speed; at the cut a second copy, nose down, takes over and
+# dives into the trees. That copy's move starts a quarter of the way into its own ease (a negative move delay), so it
+# leaves the hand-off at speed instead of stopping there. Scene 2 is the crash room itself, smoke off the cowling, and
+# the game's wake-up fades in on the same picture. Sounds: make_intro_audio.py (its timings are these: cough 2.7 s,
+# dead about 4 s, the crash at INTRO_CRASH).
+def _ease(k):
+    k = min(1.0, max(0.0, k))
+    return k * k * (3 - 2 * k)
+
+def _plane_scene():
+    pw = S('plane')
+    plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
+    a_from, a_to, a_secs, cut = (-160, 140), (1010, 210), 8.0, 4.2          # sprite A: level flight, cut at `cut` s
+    ka = _ease(cut / a_secs)
+    hand = (a_from[0] + (a_to[0] - a_from[0]) * ka, a_from[1] + (a_to[1] - a_from[1]) * ka)
+    b_to, b_secs, b_lead, b_show = (575, 420), 2.0, 0.5, 1.3               # sprite B: the dive, shown b_show s
+    kb = _ease(b_lead / b_secs)
+    b_from = tuple(round((h - kb * e) / (1 - kb), 1) for h, e in zip(hand, b_to))
+    crash_at = cut + b_show
+    return crash_at, {
+        'background': 'backgrounds/canopy.webp',
+        'sound': 'audio/intro_flight.mp3',
+        'fade_in': 1.2,
+        'camera': {'from': {'zoom': 1.4, 'x': -137, 'y': -100}, 'to': {'zoom': 1.45, 'x': -148, 'y': -80}, 'seconds': 8},
+        'sprites': [
+            {**plane, 'frame_rate': 4, 'frames': [0] * 11 + [1, 0, 1, 0, 0, 1, 1], 'loop': False, 'scale': 1.6,
+             'at': list(a_from), 'move': {'to': list(a_to), 'seconds': a_secs}, 'bob': {'amount': 2, 'period': 1.7},
+             'until': cut, 'fade': 0.05},
+            {**plane, 'frame_rate': 0, 'frames': [1], 'scale': 1.6, 'rotate': 22, 'spin': 12,
+             'at': list(b_from), 'move': {'to': list(b_to), 'seconds': b_secs, 'delay': -b_lead},
+             'delay': cut, 'until': cut + b_show, 'fade': 0.05},
+        ],
+        'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05},
+                   {'file': 'audio/intro_birds.mp3', 'delay': crash_at + 0.2}],
+        'effects': [
+            {'type': 'shake', 'amount': 6, 'delay': crash_at, 'until': crash_at + 0.5},
+            {'type': 'sparks', 'at': list(b_to), 'color': [86, 120, 48], 'every': 30, 'delay': crash_at,
+             'until': crash_at + 0.5},
+            {'type': 'particles', 'motion': 'rise', 'area': [560, 210, 260, 230], 'count': 16, 'color': [28, 30, 26],
+             'size': 6, 'speed': 90, 'alpha': 0.9, 'delay': crash_at + 0.2},           # birds flushed out of the trees
+            {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 35, b_to[1] - 200, 70, 200], 'count': 26,
+             'color': [176, 170, 156], 'size': 12, 'alpha': 0.45, 'speed': 28, 'delay': crash_at + 0.3},  # the smoke
+        ],
+        'lines': [{'text': "Maya Mountains, British Honduras, 1953.", 'pause': 0.5},
+                  {'text': "The engine coughed. Then it quit.", 'pause': 0.2}],
+        'hold': 6.6, 'tail': 0.3,
+    }
+
+INTRO_CRASH, _scene1 = _plane_scene()
+INTRO = [
+    _scene1,
+    {'background': 'backgrounds/crash.webp',
+     'sound': 'audio/intro_tick.mp3',
+     **({'loop': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
+     'effects': [{'type': 'particles', 'motion': 'rise', 'area': [325, 280, 80, 190], 'count': 30,
+                  'color': [176, 172, 160], 'size': 12, 'speed': 22, 'alpha': 0.5}],
+     'lines': [{'text': "The pilot, Nell Ferris, walked away from it. Just.", 'pause': 0.3}],
+     'hold': 2.6, 'tail': 0.3, 'transition': 'cut'},
+]
+
 # ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────
 opening = SEQ(
     BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=2.2),
@@ -1045,6 +1108,8 @@ scenario = {
         'verb_nudge': True,
         'item_tab_pulse': True,
         'wake': {'hold_seconds': 0.6, 'fade_seconds': 2.2},
+        'intro_title': False,                    # the card already named the game: the intro opens on the valley
+        'intro_scenes': INTRO,
         'item_tip': "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink.",
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
