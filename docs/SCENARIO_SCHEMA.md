@@ -929,6 +929,8 @@ Every interaction on an object (or item examination) has this structure:
 **`move`** — Walk somewhere: doorways, passages, exits. Navigation hotspots (`nav_*` objects) answer `move` with a `set_view` effect.
 - "You squeeze through the gap in the wall."
 
+**`use_item`** — An item from the items panel used on a thing (`"item"` names the item). A try that only gets a line (a fallback, or an answer-only interaction whose `then` only says, plays or flashes something) keeps the item in hand for the next try; a use that does anything else (a flag, an item, a state, a room, a pose) puts it away (the engine's `itemUseActs`). A right-click, a click on empty floor or a click on the item again puts it away.
+
 **`take`** *(legacy)* — Older scenarios used a separate take verb. The player UI no longer offers it: picking things up is `hand`, and when no `hand` interaction matches, the engine retries the object's `take` interactions.
 - "You grab the wire cutters and pocket them."
 

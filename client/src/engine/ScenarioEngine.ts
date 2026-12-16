@@ -652,6 +652,31 @@ export class ScenarioEngine {
     return 'look';
   }
 
+  /** Does using `itemId` on this object do something now: run one of its own interactions with an effect beyond words
+   *  and sound (a flag, an item, a state, a room, a pose...)? A try that only gets a line (a fallback, or an
+   *  answer-only "that won't fit") keeps the item in hand for the next try (SCENARIO_SCHEMA → Interaction Verbs). */
+  itemUseActs(objectId: string, itemId: string): boolean {
+    const obj = this.objectIndex.get(objectId);
+    const m = obj ? this.findMatchingInteraction(obj.interactions, 'use_item', itemId) : null;
+    return !!m && !ScenarioEngine.wordsOnly(m.then ?? []);
+  }
+
+  private static readonly WORD_EFFECTS = new Set(['message', 'random_message', 'play_sound', 'visual_cue']);
+
+  /** True when these effects only say, play or flash something (nested conditional, delayed and sequenced ones too). */
+  private static wordsOnly(effects: unknown): boolean {
+    if (!Array.isArray(effects)) return true;
+    return effects.every((e) => {
+      const x = e as Record<string, unknown>;
+      if (!x || typeof x !== 'object') return true;
+      if (ScenarioEngine.WORD_EFFECTS.has(x.type as string)) return true;
+      if (x.type === 'conditional_effect') return ScenarioEngine.wordsOnly(x.then) && ScenarioEngine.wordsOnly(x.else);
+      if (x.type === 'delay_then') return ScenarioEngine.wordsOnly(x.effects);
+      if (x.type === 'sequence') return Array.isArray(x.beats) && x.beats.every((bt) => ScenarioEngine.wordsOnly((bt as Record<string, unknown>)?.effects));
+      return false;
+    });
+  }
+
   /** Does this object have any interaction for `verb`? */
   hasInteraction(objectId: string, verb: string): boolean {
     const obj = this.scenario.objects.find((o) => o.id === objectId);

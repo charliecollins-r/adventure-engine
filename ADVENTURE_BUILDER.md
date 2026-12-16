@@ -371,7 +371,7 @@ There is no "Use" verb button. Instead:
 
 In your JSON, define inventory-use interactions with `"verb": "use_item"` and `"item": "the_item_id"`.
 
-While an item is selected, the cursor becomes that item: its `icon_file` picture (or its built-in `icon`), with a dark halo so it shows on any painting. Nothing to set up.
+While an item is selected, the cursor becomes that item: its `icon_file` picture (or its built-in `icon`), with a dark halo so it shows on any painting. Nothing to set up. A try that only gets a line (a fallback, or your own "that won't fit" answer) keeps the item in hand, so it can be tried on the next thing straight away, as in the classic games; a use that does something (sets a flag, gives or takes an item, changes a state or the room, plays a pose) puts it away. A right-click, a click on empty floor or a click on the item again puts it away.
 
 ### Verb Fallback
 

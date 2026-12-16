@@ -1841,6 +1841,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       const cursorVerb = as ? as.verb : activeVerb;
       const plan = clickPlanRef.current(objectId, verb, itemId);
       const { own, action } = plan;
+      // A try that only gets a line keeps the item in hand, to try on the next thing (as the classic games did); a use
+      // that does something puts it away. A route's scripted use (`as`) always puts it away.
+      const keepItem = !!itemId && !as && !engine.itemUseActs(objectId, itemId);
       // The same click again while its lines are still being said is "next line", never the whole thing again
       // (co-op: as the host's game judged it, whatever this screen's voice is doing)
       if (stamp?.next ?? plan.next) {
@@ -1852,11 +1855,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       {
         if (own) {
           if (!itemId) markVerbUsed(cursorVerb);
-          setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own.text, own.voice); playPendingSounds(); bump(); return;
+          if (!keepItem) setSelectedItem(null);
+          engine.dismissMessages(); engine.showMessage(own.text, own.voice); playPendingSounds(); bump(); return;
         }
       }
       if (!itemId) markVerbUsed(cursorVerb);
-      if (itemId) setSelectedItem(null);
+      if (itemId && !keepItem) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
       if (prologueActive && verb !== 'move' && !scenario.objects.find((o) => o.id === objectId)?.interactions.some((x) => x.verb === verb || (verb === 'hand' && x.verb === 'take'))) {
         engine.dismissMessages(); bump(); return;
@@ -2851,7 +2855,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     const raw = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
     const verb = (itemId ? 'use_item' : VERB_SET.includes(raw) ? raw : 'look') as Verb;
     const pt = clickPointRef.current;
-    if (itemId) setSelectedItem(null); else markVerbUsed(activeVerb);
+    if (!itemId) markVerbUsed(activeVerb);
+    else if (engine.itemUseActs(objectId, itemId)) setSelectedItem(null);   // a try that only gets a line keeps it in hand
     send({ k: 'click', obj: objectId, verb, ...(itemId ? { item: itemId } : {}), ...(pt ? { x: Math.round(pt.x), y: Math.round(pt.y) } : {}) });
   } : handleObjectClick;
   const onEmptyClickUI = coopOn ? (point?: { x: number; y: number }) => {
