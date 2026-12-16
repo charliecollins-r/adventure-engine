@@ -1,0 +1,48 @@
+{
+  "file": "sprites/tamsin_idle.png",
+  "frame_width": 43,
+  "frame_height": 82,
+  "columns": 2,
+  "rows": 3,
+  "frame_rate": 2,
+  "scale": 3.0,
+  "directions": [
+    "down",
+    "right",
+    "up"
+  ],
+  "anchors": {
+    "head": [
+      [
+        [
+          21.5,
+          2
+        ],
+        [
+          21.5,
+          1
+        ]
+      ],
+      [
+        [
+          21.5,
+          2
+        ],
+        [
+          21.5,
+          1
+        ]
+      ],
+      [
+        [
+          20.5,
+          2
+        ],
+        [
+          20.5,
+          1
+        ]
+      ]
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "about": "Every picture in this game: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Ten calls, none retried, no try-outs. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.0",
+  "total_usd_est": 0.614,
+  "pictures": [
+    {
+      "out": "backgrounds/raw/pond.png",
+      "prompt": "scripts/prompts/pond.txt",
+      "refs": [
+        "backgrounds/raw/refs/pond_blockout.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the millpond at midnight (the first room), on a true 320x180 grid"
+    },
+    {
+      "out": "backgrounds/raw/mill.png",
+      "prompt": "scripts/prompts/mill.txt",
+      "refs": [
+        "backgrounds/raw/refs/mill_blockout.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "inside the mill (the second room), on a true 320x180 grid"
+    },
+    {
+      "out": "backgrounds/raw/ending.png",
+      "prompt": "scripts/prompts/ending.txt",
+      "refs": [
+        "backgrounds/raw/refs/pond_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the win card: the Moon back in the sky over the mill, Tamsin waving in the nightcap"
+    },
+    {
+      "out": "sprites/raw/tamsin_side.png",
+      "prompt": "scripts/prompts/tamsin_side.txt",
+      "refs": [
+        "sprites/raw/refs/pond_room.png",
+        "sprites/raw/refs/walk_guide.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Tamsin side-on: idle and the four-frame walk, legs named by depth and shade against the walk guide"
+    },
+    {
+      "out": "sprites/raw/tamsin_poses.png",
+      "prompt": "scripts/prompts/tamsin_poses.txt",
+      "refs": [
+        "sprites/raw/refs/tamsin_identity.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Tamsin crouching, reaching and singing (play_pose)"
+    },
+    {
+      "out": "sprites/raw/tamsin_front_back.png",
+      "prompt": "scripts/prompts/tamsin_front_back.txt",
+      "refs": [
+        "sprites/raw/refs/tamsin_identity.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Tamsin walking towards and away from us"
+    },
+    {
+      "out": "sprites/raw/moon_frog.png",
+      "prompt": "scripts/prompts/moon_frog.txt",
+      "refs": [
+        "sprites/raw/refs/pond_room.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the Moon's four faces (sleepy, talking, hiccup, smiling) and the frog"
+    },
+    {
+      "out": "sprites/raw/heron_miller.png",
+      "prompt": "scripts/prompts/heron_miller.txt",
+      "refs": [
+        "sprites/raw/refs/mill_room.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Sir Gideon the heron (preening) and Mister Hob asleep, sneezing and bare-headed"
+    },
+    {
+      "out": "items/raw/items.png",
+      "prompt": "scripts/prompts/items.txt",
+      "refs": [
+        "items/raw/refs/mill_room-ccfc7d36b7.png"
+      ],
+      "model": "gemini-2.5-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "the item icons and the props laid in the rooms"
+    },
+    {
+      "out": "items/raw/buckets.png",
+      "prompt": "scripts/prompts/buckets.txt",
+      "refs": [
+        "items/raw/refs/pond_room-e2936f987f.png"
+      ],
+      "model": "gemini-2.5-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "the bucket empty, full of water and with a minnow"
+    }
+  ]
+}

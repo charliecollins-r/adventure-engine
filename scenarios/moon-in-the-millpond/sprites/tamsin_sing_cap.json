@@ -1,0 +1,19 @@
+{
+  "file": "sprites/tamsin_sing_cap.png",
+  "frame_width": 26,
+  "frame_height": 85,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 3.0,
+  "sequence": [
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0
+  ]
+}

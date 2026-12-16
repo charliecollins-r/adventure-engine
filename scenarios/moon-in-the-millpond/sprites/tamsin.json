@@ -1,0 +1,31 @@
+{
+  "frame_width": 43,
+  "frame_height": 82,
+  "stride_px": 24.0,
+  "mouth": [
+    22,
+    15
+  ],
+  "hands": {
+    "crouch": {
+      "frame_width": 49,
+      "frame_height": 63,
+      "hand_dx": 66,
+      "hand_dy": 110
+    },
+    "reach": {
+      "frame_width": 49,
+      "frame_height": 78,
+      "hand_dx": 66,
+      "hand_dy": 232
+    }
+  },
+  "cap": [
+    18,
+    13
+  ],
+  "cap_pivot": [
+    9.0,
+    8.0
+  ]
+}

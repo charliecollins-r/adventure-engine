@@ -1,0 +1,9 @@
+Pixel art character sprite sheet for a 1990 VGA point-and-click fantasy adventure game, drawn with the same large, hard square pixels and the same pixel size as the attached character picture: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: exactly the same girl as in the attached character picture, drawn identically and at the same size: Tamsin, a miller's apprentice of about fourteen, a long copper-red braid, a freckled face, a moss-green wool tunic with rolled sleeves, a cream apron dusted with flour, dark brown leggings and short tan leather boots. Full body from head to boots.
+
+Layout: one horizontal row of 8 frames, evenly spaced, the same size and height in every frame, feet on the same baseline, each figure about 80% of the image height, with wide clear blue gaps between the figures.
+Frames 1 to 4: walking straight TOWARD the viewer, seen from the front: frame 1, one boot stepping forward toward us, heels apart; frame 2, the feet passing, standing on that boot; frame 3, the other boot stepping forward toward us; frame 4, the feet passing, standing on the other boot. Her arms swing a little opposite her legs.
+Frames 5 to 8: walking straight AWAY from the viewer, seen from the back (we see the back of her tunic, the apron's bow and her braid down her back, no face): frame 5, one boot stepping away; frame 6, the feet passing; frame 7, the other boot stepping away; frame 8, the feet passing.
+
+She is lit like a room at night: cool silver moonlight from the front, violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the girl, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.

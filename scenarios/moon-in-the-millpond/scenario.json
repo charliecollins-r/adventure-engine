@@ -1,0 +1,5299 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "moon-in-the-millpond",
+    "title": "The Moon Fell in the Millpond",
+    "description": "Midnight at the watermill. Tamsin, the miller's apprentice, goes out for kettle water and finds the Moon sitting in the millpond with the hiccups. A pompous heron claims her as salvage, the miller sleeps holding his nightcap on, and only a dreamer may sing the Moon back into the sky.",
+    "tagline": "The Moon has the hiccups, a heron claims her as salvage, and only a dreamer can sing her up.",
+    "difficulty": "easy",
+    "estimated_minutes": 15,
+    "difficulty_rating": 4,
+    "play_time": "10-20 min",
+    "tags": [
+      "theme: fairy tale",
+      "style: pixel art",
+      "feature: rhythm puzzle",
+      "feature: wearable items",
+      "feature: items that change",
+      "feature: two rooms",
+      "feature: voiced moments",
+      "cozy"
+    ],
+    "version": "1.0",
+    "lint": {
+      "locale": "en-GB",
+      "voice_pending": {
+        "hero": "only the payoffs are voiced (the opening and the win); the rest are subtitles by choice, to keep the voices under 500 credits",
+        "Moon": "one payoff line is voiced (the honey); the rest are subtitles",
+        "Sir Gideon": "one payoff line is voiced (the receipt); the rest are subtitles",
+        "Mister Hob": "he mumbles in his sleep, in subtitles",
+        "Frog": "croaks, in subtitles",
+        "catch-alls": "the catch-alls are subtitles"
+      },
+      "pose_fit": {
+        "pose_crouch_left": "she crouches at the water's edge: shorter, cropped to her figure",
+        "pose_crouch_cap_left": "she crouches at the water's edge: shorter, cropped to her figure",
+        "hearth_crouch": "she crouches at the embers: shorter, cropped to her figure",
+        "hearth_crouch_cap": "she crouches at the embers: shorter, cropped to her figure"
+      },
+      "widget_verb": {
+        "moon": "the Moon says 'hum with me' first; the song opens after her line"
+      }
+    },
+    "generated_by": "scripts/build_scenario.py",
+    "audience": "all",
+    "made_by": "an AI agent",
+    "highlight": "Made entirely by AI",
+    "made_note": "",
+    "made_prompt": "A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a novel premise, using engine features no other game has shown yet, in 1990 pixel art.",
+    "rooms": 2,
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (10 calls, about $0.61); the voices of Tamsin, the Moon and Sir Gideon by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "cover": "covers/cover.webp"
+  },
+  "setting": {
+    "initial_view": "pond",
+    "ambient_text": "A village millpond at midnight, with the Moon sitting in it.",
+    "pixel_art": {
+      "width": 320,
+      "height": 180
+    },
+    "subtitle_style": "box",
+    "speakers": {
+      "Moon": {
+        "portrait": {
+          "image": "portraits/moon.png",
+          "name": "The Moon"
+        }
+      },
+      "Sir Gideon": {
+        "portrait": {
+          "image": "portraits/heron.png",
+          "name": "Sir Gideon"
+        }
+      },
+      "Mister Hob": {
+        "portrait": {
+          "image": "portraits/miller.png",
+          "name": "Mister Hob"
+        }
+      },
+      "Frog": {
+        "portrait": {
+          "image": "portraits/frog.png",
+          "name": "Frog"
+        }
+      }
+    },
+    "fallbacks": {
+      "look": [
+        "Nothing there but night.",
+        "I've looked at that every day of my life. It's never been this dark."
+      ],
+      "hand": [
+        "That can stay where it is.",
+        "Not tonight. I've a Moon to see to."
+      ],
+      "talk": [
+        "It doesn't answer. Things only talk tonight if they want to."
+      ],
+      "move": [
+        "That stays where it is."
+      ],
+      "use_item": [
+        "The {item} won't help there.",
+        "That's no place for the {item}."
+      ],
+      "combine": [
+        "Those two have nothing to do with each other."
+      ],
+      "empty": {
+        "look": [
+          "Night, and more night."
+        ],
+        "hand": [
+          "Nothing there but air."
+        ]
+      },
+      "self": {
+        "look": [
+          "Tamsin Reed, the miller's apprentice. Fourteen, flour to the elbows, and up far past my bedtime."
+        ]
+      }
+    },
+    "max_score": 22,
+    "max_bonus": 5,
+    "bonus_format": "Small wonders found: {bonus} of {max_bonus}",
+    "bonus_none": "Small wonders: none found. There are {max_bonus} at the mill.",
+    "verb_nudge": true,
+    "item_tab_pulse": true,
+    "wake": {
+      "hold_seconds": 0.4,
+      "fade_seconds": 2.0
+    },
+    "item_tip": "My pockets are on the right: click an item, then the thing to use it on.",
+    "sounds": {
+      "item_pickup": "audio/item_pickup.mp3",
+      "combine": "audio/combine.mp3",
+      "score": "audio/score.mp3",
+      "win": "audio/win.mp3",
+      "death": "audio/death.mp3"
+    },
+    "music": "audio/music_pond.mp3",
+    "music_volume": 0.25,
+    "music_variants": [
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "moon_rising",
+            "value": "true"
+          }
+        ],
+        "music": "audio/music_rise.mp3"
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "pond",
+      "name": "The Millpond",
+      "background_key": "pond",
+      "background_file": "backgrounds/pond.webp",
+      "objects": [
+        "moon",
+        "shallows",
+        "heron",
+        "frog",
+        "signpost",
+        "willow",
+        "reeds",
+        "jetty",
+        "ladle_spot",
+        "wheel",
+        "mill_door",
+        "sky",
+        "moon_rise",
+        "pose_crouch_left",
+        "pose_crouch_cap_left",
+        "pose_reach_left",
+        "pose_reach_cap_left",
+        "pose_reach_right",
+        "pose_reach_cap_right",
+        "pose_sing"
+      ],
+      "character": {
+        "x": 760,
+        "y": 676,
+        "facing": "left",
+        "sprite_set": "idle"
+      },
+      "walk_area": {
+        "floor": [
+          [0, 618],
+          [0, 719],
+          [959, 719],
+          [959, 618],
+          [462, 618],
+          [462, 627],
+          [455, 635],
+          [437, 640],
+          [355, 639],
+          [340, 629],
+          [339, 618],
+          [240, 618],
+          [239, 635],
+          [230, 643],
+          [215, 646],
+          [170, 646],
+          [155, 643],
+          [145, 633],
+          [145, 618]
+        ]
+      },
+      "ambient_audio": "audio/ambient_pond.mp3",
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.29,
+            "y": 0.68,
+            "radius": 0.22,
+            "color": [
+              200,
+              214,
+              255
+            ],
+            "pulse_speed": 0.5,
+            "pulse_amount": 0.15,
+            "alpha": 0.22,
+            "phase": 0
+          }
+        ]
+      },
+      "sprite_filter": "brightness(0.8) saturate(0.85) hue-rotate(-8deg)",
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "moon_rising",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.34,
+                "y": 0.25,
+                "radius": 0.45,
+                "color": [
+                  210,
+                  220,
+                  255
+                ],
+                "pulse_speed": 0.3,
+                "pulse_amount": 0.1,
+                "alpha": 0.3,
+                "phase": 0
+              },
+              {
+                "x": 0.34,
+                "y": 0.75,
+                "radius": 0.3,
+                "color": [
+                  200,
+                  214,
+                  255
+                ],
+                "pulse_speed": 0.4,
+                "pulse_amount": 0.1,
+                "alpha": 0.2,
+                "phase": 0.5
+              }
+            ]
+          }
+        }
+      ],
+      "particles": [
+        {
+          "kind": "twinkle",
+          "region": {
+            "x": 180,
+            "y": 0,
+            "width": 520,
+            "height": 200
+          },
+          "anchor": "bright",
+          "threshold": 120,
+          "count": 5,
+          "opacity": 0.5,
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "moon_up",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "twinkle",
+          "region": {
+            "x": 180,
+            "y": 0,
+            "width": 600,
+            "height": 220
+          },
+          "count": 30,
+          "opacity": 0.9,
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "moon_rising",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "shooting_star",
+          "region": {
+            "x": 220,
+            "y": 10,
+            "width": 440,
+            "height": 160
+          },
+          "first": 9,
+          "every": [10, 18],
+          "angle": 160
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 170,
+            "y": 560,
+            "width": 180,
+            "height": 36
+          },
+          "count": 7,
+          "angle": 0,
+          "spread": 180,
+          "speed": 30,
+          "sway": 6,
+          "period": [0.8, 1.6],
+          "size": 2,
+          "opacity": 0.8,
+          "color": [
+            210,
+            225,
+            240
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "crumbs_in",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 200,
+            "y": 480,
+            "width": 210,
+            "height": 40
+          },
+          "count": 6,
+          "angle": 0,
+          "spread": 180,
+          "speed": 10,
+          "sway": 2,
+          "period": [2.5, 4.0],
+          "size": 2,
+          "opacity": 0.5,
+          "color": [
+            200,
+            214,
+            240
+          ],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "moon_rising",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "The Moon needs three things: the heron's toll paid, her hiccups cured, and a dreamer to sing her up.",
+          "nudge": "I should talk to the Moon and ask how to get her up."
+        },
+        {
+          "text": "The heron wants one fish. The minnows only come up for crumbs, and a fish needs water to ride in.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "minnow_bucket"
+            }
+          ],
+          "nudge": "Sir Gideon wants a fish. There are minnows in the shallows."
+        },
+        {
+          "text": "Grate the stale loaf in the mill with the nutmeg grater, then scatter the crumbs in the shallows.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crumbs_in",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "breadcrumbs"
+            }
+          ],
+          "nudge": "Minnows like crumbs. Mister Hob has bread."
+        },
+        {
+          "text": "Scatter the breadcrumbs in the shallows.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "breadcrumbs"
+            }
+          ],
+          "nudge": "I've crumbs. The minnows are in the shallows."
+        },
+        {
+          "text": "Fill the bucket at the shallows, then catch a minnow with the flour sieve from the mill.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "crumbs_in",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "minnow_bucket"
+            }
+          ],
+          "nudge": "The minnows are up. I need a net, and somewhere to put one."
+        },
+        {
+          "text": "Give the minnow in the bucket to Sir Gideon.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "minnow_bucket"
+            }
+          ],
+          "nudge": "Sir Gideon's toll is swimming in my bucket."
+        },
+        {
+          "text": "The heron's feather would make anyone sneeze. Mister Hob, for instance.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "heron_feather"
+            },
+            {
+              "type": "flag_not",
+              "flag": "cap_taken",
+              "value": "true"
+            }
+          ],
+          "nudge": "A dreamer wears a nightcap. Mister Hob won't let go of his."
+        },
+        {
+          "text": "Put the nightcap on at the mirror in the mill.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "cap_taken",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "cap_on",
+              "value": "true"
+            }
+          ],
+          "nudge": "I've the nightcap. I should put it on."
+        },
+        {
+          "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the bank.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
+        },
+        {
+          "text": "Give the ladle of honey to the Moon.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "The honey's on the spoon."
+        },
+        {
+          "text": "The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cap_on",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "hiccups_cured",
+              "value": "true"
+            }
+          ],
+          "nudge": "Toll paid, hiccups gone, nightcap on. Time to sing."
+        }
+      ]
+    },
+    {
+      "id": "mill",
+      "name": "Inside the Mill",
+      "background_key": "mill",
+      "background_file": "backgrounds/mill.webp",
+      "objects": [
+        "hearth",
+        "grater",
+        "window",
+        "miller",
+        "miller_sneeze",
+        "miller_bare",
+        "millstones",
+        "sieve",
+        "sacks",
+        "shelf",
+        "honey",
+        "mirror",
+        "table",
+        "loaf",
+        "mill_exit",
+        "hearth_crouch",
+        "hearth_crouch_cap",
+        "hob_reach",
+        "hob_reach_cap",
+        "hearth_flames",
+        "hearth_coals"
+      ],
+      "character": {
+        "x": 840,
+        "y": 668,
+        "facing": "left",
+        "sprite_set": "idle"
+      },
+      "walk_area": {
+        "floor": [
+          [0, 653],
+          [0, 719],
+          [959, 719],
+          [959, 560],
+          [663, 560],
+          [654, 570],
+          [637, 574],
+          [534, 574],
+          [519, 571],
+          [509, 560],
+          [393, 560],
+          [388, 595],
+          [381, 603],
+          [372, 607],
+          [198, 608],
+          [112, 624],
+          [15, 652]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/wood_step_1.mp3",
+            "audio/steps/wood_step_2.mp3",
+            "audio/steps/wood_step_3.mp3",
+            "audio/steps/wood_step_4.mp3",
+            "audio/steps/wood_step_5.mp3",
+            "audio/steps/wood_step_6.mp3"
+          ],
+          "volume": 0.35
+        }
+      },
+      "ambient_audio": "audio/ambient_mill.mp3",
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.1,
+            "y": 0.7,
+            "radius": 0.3,
+            "color": [
+              255,
+              140,
+              60
+            ],
+            "pulse_speed": 1.0,
+            "pulse_amount": 0.25,
+            "alpha": 0.25,
+            "phase": 0
+          },
+          {
+            "x": 0.27,
+            "y": 0.22,
+            "radius": 0.1,
+            "color": [
+              120,
+              140,
+              220
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.1,
+            "alpha": 0.12,
+            "phase": 1.0
+          }
+        ]
+      },
+      "sprite_filter": "brightness(0.82) saturate(0.9)",
+      "particles": [
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 60,
+            "y": 470,
+            "width": 80,
+            "height": 40
+          },
+          "count": 3,
+          "every": [3, 7],
+          "angle": -90,
+          "spread": 30,
+          "speed": 60,
+          "gravity": 40,
+          "period": [0.8, 1.4],
+          "size": 2,
+          "color": [
+            255,
+            170,
+            80
+          ],
+          "opacity": 0.8
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 330,
+            "y": 120,
+            "width": 300,
+            "height": 300
+          },
+          "count": 8,
+          "angle": 90,
+          "speed": 4,
+          "sway": 6,
+          "period": [8, 14],
+          "size": 1,
+          "opacity": 0.25,
+          "color": [
+            255,
+            240,
+            220
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "The Moon needs three things: the heron's toll paid, her hiccups cured, and a dreamer to sing her up.",
+          "nudge": "I should talk to the Moon and ask how to get her up."
+        },
+        {
+          "text": "The heron wants one fish. The minnows only come up for crumbs, and a fish needs water to ride in.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "minnow_bucket"
+            }
+          ],
+          "nudge": "Sir Gideon wants a fish. There are minnows in the shallows."
+        },
+        {
+          "text": "Grate the stale loaf in the mill with the nutmeg grater, then scatter the crumbs in the shallows.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crumbs_in",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "breadcrumbs"
+            }
+          ],
+          "nudge": "Minnows like crumbs. Mister Hob has bread."
+        },
+        {
+          "text": "Scatter the breadcrumbs in the shallows.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "breadcrumbs"
+            }
+          ],
+          "nudge": "I've crumbs. The minnows are in the shallows."
+        },
+        {
+          "text": "Fill the bucket at the shallows, then catch a minnow with the flour sieve from the mill.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "crumbs_in",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "minnow_bucket"
+            }
+          ],
+          "nudge": "The minnows are up. I need a net, and somewhere to put one."
+        },
+        {
+          "text": "Give the minnow in the bucket to Sir Gideon.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "minnow_bucket"
+            }
+          ],
+          "nudge": "Sir Gideon's toll is swimming in my bucket."
+        },
+        {
+          "text": "The heron's feather would make anyone sneeze. Mister Hob, for instance.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "heron_feather"
+            },
+            {
+              "type": "flag_not",
+              "flag": "cap_taken",
+              "value": "true"
+            }
+          ],
+          "nudge": "A dreamer wears a nightcap. Mister Hob won't let go of his."
+        },
+        {
+          "text": "Put the nightcap on at the mirror in the mill.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "cap_taken",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "cap_on",
+              "value": "true"
+            }
+          ],
+          "nudge": "I've the nightcap. I should put it on."
+        },
+        {
+          "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the bank.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
+        },
+        {
+          "text": "Give the ladle of honey to the Moon.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "The honey's on the spoon."
+        },
+        {
+          "text": "The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cap_on",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "hiccups_cured",
+              "value": "true"
+            }
+          ],
+          "nudge": "Toll paid, hiccups gone, nightcap on. Time to sing."
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "bucket",
+      "name": "Bucket",
+      "description": "My water bucket, empty.",
+      "icon_file": "items/bucket.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mister Hob's bucket. I came out to fill it for the kettle. That feels like a long time ago."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "Not the {object}. The bucket's for water."
+      ]
+    },
+    {
+      "id": "water_bucket",
+      "name": "Bucket of Water",
+      "description": "A bucket of pond water.",
+      "icon_file": "items/water_bucket.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pond water, cold and silver. Something for a fish to ride in."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "I'm not sloshing pond water on the {object}."
+      ]
+    },
+    {
+      "id": "minnow_bucket",
+      "name": "Minnow in a Bucket",
+      "description": "A minnow, swimming in my bucket.",
+      "icon_file": "items/minnow_bucket.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "One minnow, swimming in circles, furious. He's the heron's toll."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "The minnow's the heron's toll, not something for the {object}."
+      ]
+    },
+    {
+      "id": "stale_loaf",
+      "name": "Stale Loaf",
+      "description": "Too hard to eat, too good to waste.",
+      "icon_file": "items/stale_loaf.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Hard as a doorstop. You couldn't cut it. You could grate it, maybe."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "The loaf won't do a thing for the {object}. It barely does a thing for bread."
+      ]
+    },
+    {
+      "id": "grater",
+      "name": "Nutmeg Grater",
+      "description": "A little tin grater.",
+      "icon_file": "items/grater.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "For nutmeg at Christmas, and for nothing else the rest of the year."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "Grate the {object}? Not tonight."
+      ]
+    },
+    {
+      "id": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "description": "A bundle of breadcrumbs.",
+      "icon_file": "items/breadcrumbs.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A whole loaf of crumbs in my handkerchief. Minnows would come a mile for these."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "Crumbs on the {object} only make a mess."
+      ]
+    },
+    {
+      "id": "sieve",
+      "name": "Flour Sieve",
+      "description": "Fine enough to catch a minnow in.",
+      "icon_file": "items/sieve.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A round sieve, fine as cobweb. It would hold a lot more than flour."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "The {object} doesn't need sieving."
+      ]
+    },
+    {
+      "id": "heron_feather",
+      "name": "Heron Feather",
+      "description": "Sir Gideon's receipt, soft at the tip.",
+      "icon_file": "items/heron_feather.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A long grey feather, soft at the tip. Sir Gideon's receipt. It would tickle a nose something awful."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "I tickle the {object}. Nothing happens. It wants a nose."
+      ]
+    },
+    {
+      "id": "nightcap",
+      "name": "Nightcap",
+      "description": "Whoever wears it looks fast asleep.",
+      "icon_file": "items/nightcap.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Red and white stripes and a pom-pom, still warm. Whoever wears it looks asleep."
+            }
+          ]
+        }
+      ],
+      "wearable": {
+        "slot": "head",
+        "sprite_file": "sprites/nightcap_worn.png",
+        "frame_width": 18,
+        "frame_height": 13,
+        "anchor": "head",
+        "pivot": [9.0, 8.0],
+        "back": {
+          "sprite_file": "sprites/nightcap_worn.png",
+          "frame_width": 18,
+          "frame_height": 13,
+          "pivot": [9.0, 8.0]
+        }
+      },
+      "fallback": [
+        "The {object} doesn't need a nightcap. I might."
+      ]
+    },
+    {
+      "id": "honey_hard",
+      "name": "Set Honey",
+      "description": "A jar of honey, set solid.",
+      "icon_file": "items/honey_hard.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Set hard as a candle in the cold. It needs warming."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "The honey's set like stone. It won't help the {object}."
+      ]
+    },
+    {
+      "id": "honey_runny",
+      "name": "Runny Honey",
+      "description": "A jar of runny honey.",
+      "icon_file": "items/honey_runny.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Gold and running, and warm from the fire. Something sweet, slowly, on a spoon."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "Not on the {object}. That honey is for the Moon."
+      ]
+    },
+    {
+      "id": "ladle",
+      "name": "Ladle",
+      "description": "It holds a good spoonful of anything.",
+      "icon_file": "items/ladle.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A wooden ladle, a bit chewed. It holds a good spoonful."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "An empty ladle and the {object}. Nothing to say to each other."
+      ]
+    },
+    {
+      "id": "honey_ladle",
+      "name": "Ladle of Honey",
+      "description": "A ladle full of honey.",
+      "icon_file": "items/honey_ladle.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A big spoonful of warm honey, dripping. Hiccup medicine, for a Moon."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "Not on the {object}. That's the Moon's medicine."
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "items": [
+        "stale_loaf",
+        "grater"
+      ],
+      "result": "breadcrumbs",
+      "consumes": true,
+      "message": "I grate the whole stale loaf into my handkerchief. My knuckles will never be the same. Breadcrumbs.",
+      "then": [
+        {
+          "type": "add_score",
+          "id": "grated",
+          "points": 1
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/grate.mp3"
+        }
+      ]
+    },
+    {
+      "items": [
+        "honey_runny",
+        "ladle"
+      ],
+      "result": "honey_ladle",
+      "consumes": true,
+      "message": "I pour a big spoonful of warm honey into the ladle. The jar's empty. The ladle's full.",
+      "then": [
+        {
+          "type": "add_score",
+          "id": "spoonful",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "items": [
+        "honey_hard",
+        "ladle"
+      ],
+      "result": "honey_hard",
+      "consumes": false,
+      "message": "The honey's set like stone. The ladle just knocks on it."
+    },
+    {
+      "items": [
+        "sieve",
+        "breadcrumbs"
+      ],
+      "result": "sieve",
+      "consumes": false,
+      "message": "Sieve the crumbs? They're crumbs. They're as small as they're getting."
+    },
+    {
+      "items": [
+        "sieve",
+        "bucket"
+      ],
+      "result": "sieve",
+      "consumes": false,
+      "message": "A sieve in a bucket. Now I've a bucket with a lid that leaks."
+    },
+    {
+      "items": [
+        "heron_feather",
+        "nightcap"
+      ],
+      "result": "heron_feather",
+      "consumes": false,
+      "message": "A feather in my cap? Not that kind of cap."
+    },
+    {
+      "items": [
+        "stale_loaf",
+        "honey_runny"
+      ],
+      "result": "stale_loaf",
+      "consumes": false,
+      "message": "Honey on that loaf would only make a sticky doorstop."
+    },
+    {
+      "items": [
+        "stale_loaf",
+        "bucket"
+      ],
+      "result": "stale_loaf",
+      "consumes": false,
+      "message": "Soak it in pond water? Then it's soggy and stale."
+    }
+  ],
+  "objects": [
+    {
+      "id": "moon",
+      "name": "The Moon",
+      "description": "The Moon, sitting in the millpond.",
+      "position": {
+        "x": 275,
+        "y": 541
+      },
+      "size": {
+        "width": 150,
+        "height": 150
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "The Moon"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hiccups_cured",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The Moon, sitting in our millpond up to her chins. Her hiccups have stopped. She's humming."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The Moon. The actual Moon, in our millpond, up to her chins and hiccuping. Every hiccup sends a ring of silver across the water."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "The Moon blinks at me, slow as a cow.",
+              "choices": [
+                {
+                  "label": "Are you all right?",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Mortified, dear. I leaned down for a sip of your pond, it was so still and pretty, and in I went. Hic! And now I've the hiccups and I can't get up.",
+                      "speaker": "Moon"
+                    }
+                  ]
+                },
+                {
+                  "label": "How do I get you back up?",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "The way I always go up: on the Rising Song. But a moon can't rise hiccuping, nobody may sing me up but a dreamer, and that bird says I'm his salvage.",
+                      "speaker": "Moon"
+                    }
+                  ]
+                },
+                {
+                  "label": "Who taught you the Rising Song?",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "The frogs, dear. They hum it every night when I come up. Ask the one on the lily pad.",
+                      "speaker": "Moon"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "asked_tune",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Let's sing you up.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Hic! Not with these hiccups, dear. Something sweet, slowly, on a spoon. That always did it when I was a crescent.",
+                      "speaker": "Moon"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "hiccups_cured",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Let's sing you up.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I'd love to, but that heron has a claim on me. Pay his toll first.",
+                      "speaker": "Moon"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "hiccups_cured",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "toll_paid",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Let's sing you up.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "You're wide awake, dear. Only a dreamer may sing me up. Dress for bed, at least.",
+                      "speaker": "Moon"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "hiccups_cured",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "toll_paid",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "cap_on",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Let's sing you up.",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "song_tried",
+                      "value": "true"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "A nightcap! A proper dreamer. Hum with me, dear: listen first, then answer.",
+                              "speaker": "Moon"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 6.9,
+                          "effects": [
+                            {
+                              "type": "open_widget",
+                              "widget": "rising_song"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "toll_paid",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "cap_on",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "hiccups_cured",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Let the frogs sing it for me.",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "song_frogs",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breek, brek-brek, breeeek. The Moon hums along, and I hum with her."
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "moon_rising",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "moon_up",
+                              "points": 4
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "moon"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "moon_rise"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/rise.mp3"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "flash",
+                              "seconds": 0.8,
+                              "color": [
+                                220,
+                                230,
+                                255
+                              ]
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "moon_rise",
+                              "path": [
+                                [275, 541],
+                                [290, 400],
+                                [320, 300],
+                                [330, 236]
+                              ],
+                              "seconds": 4.5
+                            },
+                            {
+                              "type": "play_pose",
+                              "object": "pose_sing",
+                              "seconds": 5.0
+                            },
+                            {
+                              "type": "camera_zoom",
+                              "focus": [330, 200],
+                              "zoom": 1.25,
+                              "seconds": 4.0
+                            },
+                            {
+                              "type": "message",
+                              "text": "Goodnight, little dreamer. Leave the window open. I'll look in.",
+                              "speaker": "Moon"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 6.6,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "moon_up",
+                              "value": "true"
+                            },
+                            {
+                              "type": "message",
+                              "text": "She's up. Over the mill, where she belongs."
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 5.8,
+                          "effects": [
+                            {
+                              "type": "game_over",
+                              "result": "win",
+                              "title": "The Moon Fell in the Millpond",
+                              "reason": "Up she went, smiling all the way, and the stars came back to keep her company. Mister Hob slept through the whole thing. In the morning he wanted to know who had been at his honey.",
+                              "image": "backgrounds/ending.webp",
+                              "celebrate": false,
+                              "epilogue": [
+                                {
+                                  "when": [
+                                    {
+                                      "type": "widget_solved",
+                                      "widget": "rising_song"
+                                    }
+                                  ],
+                                  "text": "I sang every note of the Rising Song myself. The frogs say I was flat on the last one."
+                                },
+                                {
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "song_solo",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "text": "The frogs carried the Rising Song for me. They'll never let me forget it."
+                                },
+                                {
+                                  "text": "Sir Gideon framed his half of the receipt."
+                                }
+                              ],
+                              "voice": "audio/voice/win.mp3",
+                              "sound": "audio/win.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": false
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "toll_paid",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "cap_on",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "hiccups_cured",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "song_tried",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Goodbye for now.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I'll be right here. Hic. Where else would I be?",
+                      "speaker": "Moon"
+                    }
+                  ]
+                }
+              ],
+              "speaker": "Moon"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I put a hand on her. She's cool and smooth, like the inside of a shell. She hiccups under my palm."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/hic.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Push the Moon? She's bigger than the mill, and she's sitting down."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "honey_ladle",
+          "when": [],
+          "then": [
+            {
+              "type": "remove_item",
+              "item": "honey_ladle"
+            },
+            {
+              "type": "set_flag",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "cured",
+              "points": 3
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "object": "pose_reach_cap_left",
+                  "seconds": 1.6,
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/slurp.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Mm. Sweet as a summer hive. The hiccups are gone, dear, every one of them.",
+                      "speaker": "Moon",
+                      "voice": "audio/voice/honey_cured.mp3"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "object": "pose_reach_left",
+                  "seconds": 1.6,
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/slurp.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Mm. Sweet as a summer hive. The hiccups are gone, dear, every one of them.",
+                      "speaker": "Moon",
+                      "voice": "audio/voice/honey_cured.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "honey_runny",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Oh, not the whole jar, dear, I'd be sticky till Tuesday. A spoonful.",
+              "speaker": "Moon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "honey_hard",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "That honey's set like a stone. I'd break a tooth, and I've only the two.",
+              "speaker": "Moon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ladle",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An empty spoon. Very kind. Hic. Is there to be anything on it?",
+              "speaker": "Moon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "nightcap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not on me, dear. It's for the one who sings.",
+              "speaker": "Moon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "minnow_bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not for me, dear. I don't eat fish. I don't eat anything. I'm the Moon.",
+              "speaker": "Moon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stale_loaf",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Bread? On the hiccups? It'll only make them worse.",
+              "speaker": "Moon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "water_bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's had quite enough pond for one night."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sieve",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sieve the Moon? She'd only come through in pieces."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "breadcrumbs",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Crumbs, on the hiccups? She'd only choke."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "heron_feather",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tickling never cured a hiccup. Something sweet, she said."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 366,
+        "y": 702,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/moon_sunk.png",
+        "frame_width": 55,
+        "frame_height": 54,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 3.0,
+        "filter": "none",
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "hiccups_cured",
+                "value": "true"
+              }
+            ],
+            "frame": 3
+          }
+        ],
+        "frame_sounds": {
+          "2": "audio/hic.mp3"
+        }
+      },
+      "look_range": false,
+      "name_in_line": "the Moon",
+      "talk_range": false
+    },
+    {
+      "id": "shallows",
+      "name": "Shallows",
+      "description": "The shallow water at the edge of the pond.",
+      "position": {
+        "x": 160,
+        "y": 548
+      },
+      "size": {
+        "width": 196,
+        "height": 52
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Shallows"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "crumbs_in",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Little silver minnows are flicking about in the crumbs. If I'm quick with something to catch them in..."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The shallows, bright with moonlight. I can see minnows down there, but they keep to the dark under the bank."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold as anything. The minnows dart away from my fingers."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "wade_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "wade_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "One boot in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Deeper Than It Looks",
+              "reason": "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my boots for me.",
+              "sound": "audio/sploosh.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "pose_crouch_cap_left",
+                      "seconds": 1.4,
+                      "sound": "audio/fill.mp3"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "transform_item",
+                      "item": "bucket",
+                      "into": "water_bucket"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "water",
+                      "points": 1
+                    },
+                    {
+                      "type": "message",
+                      "text": "A bucket of pond water, full of moonlight."
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "pose_crouch_left",
+                      "seconds": 1.4,
+                      "sound": "audio/fill.mp3"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "transform_item",
+                      "item": "bucket",
+                      "into": "water_bucket"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "water",
+                      "points": 1
+                    },
+                    {
+                      "type": "message",
+                      "text": "A bucket of pond water, full of moonlight."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "breadcrumbs",
+          "when": [],
+          "then": [
+            {
+              "type": "remove_item",
+              "item": "breadcrumbs"
+            },
+            {
+              "type": "set_flag",
+              "flag": "crumbs_in",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "crumbs",
+              "points": 1
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "object": "pose_crouch_cap_left",
+                  "seconds": 1.2,
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/splash_small.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "I scatter the crumbs on the water. Up come the minnows, flick, flick, flick."
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "object": "pose_crouch_left",
+                  "seconds": 1.2,
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/splash_small.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "I scatter the crumbs on the water. Up come the minnows, flick, flick, flick."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sieve",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "crumbs_in",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I sweep the sieve through the water. Nothing. The minnows stay down in the dark."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sieve",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "water_bucket"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I could scoop one up, but it would flop about and die before I got it anywhere. It needs water to ride in."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sieve",
+          "when": [],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "minnow",
+              "points": 2
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "object": "pose_crouch_cap_left",
+                  "seconds": 1.6,
+                  "then": [
+                    {
+                      "type": "transform_item",
+                      "item": "water_bucket",
+                      "into": "minnow_bucket"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/splash_small.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Got one! A minnow in the sieve, and into the bucket with him. He swims round and round, furious."
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "object": "pose_crouch_left",
+                  "seconds": 1.6,
+                  "then": [
+                    {
+                      "type": "transform_item",
+                      "item": "water_bucket",
+                      "into": "minnow_bucket"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/splash_small.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Got one! A minnow in the sieve, and into the bucket with him. He swims round and round, furious."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "water_bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's already full."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "minnow_bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Let him go? Not before the heron's had his toll."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ladle",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I could ladle the whole pond out, one spoonful at a time. The Moon would be home by spring."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 366,
+        "y": 706,
+        "facing": "left"
+      },
+      "look_range": false
+    },
+    {
+      "id": "heron",
+      "name": "Sir Gideon",
+      "description": "Sir Gideon, the heron on the post.",
+      "position": {
+        "x": 494,
+        "y": 420
+      },
+      "size": {
+        "width": 70,
+        "height": 170
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Sir Gideon"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sir Gideon, the heron. He's stood on that post since before I was born, in his spectacles, being in charge."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Sir Gideon peers at me over his spectacles.",
+              "choices": [
+                {
+                  "label": "The Moon has to go back up.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Has to, madam? She fell into my pond. Under pond-law, anything that falls into my pond is my salvage until the toll is paid.",
+                      "speaker": "Sir Gideon"
+                    }
+                  ]
+                },
+                {
+                  "label": "What's the toll?",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "One fish. Any fish. Payable to the post. I am, as you see, the post.",
+                      "speaker": "Sir Gideon"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "toll_known",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Why don't you catch your own fish?",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Madam. I am a magistrate. I do not catch. I collect.",
+                      "speaker": "Sir Gideon"
+                    }
+                  ]
+                },
+                {
+                  "label": "Never mind.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Good evening.",
+                      "speaker": "Sir Gideon"
+                    }
+                  ]
+                }
+              ],
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The account is settled, madam. Good evening.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/clack.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Hands off the magistrate, madam.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "minnow_bucket",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "transform_item",
+              "item": "minnow_bucket",
+              "into": "bucket"
+            },
+            {
+              "type": "add_item",
+              "item": "heron_feather"
+            },
+            {
+              "type": "set_flag",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "toll",
+              "points": 3
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/gulp.mp3"
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "object": "pose_reach_cap_right",
+                  "seconds": 1.2,
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Toll received: one fish. Your receipt, madam. The Moon is released from salvage.",
+                      "speaker": "Sir Gideon",
+                      "voice": "audio/voice/receipt.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "He swallows the minnow, plucks a grey feather from his own chest and hands it down to me."
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "object": "pose_reach_right",
+                  "seconds": 1.2,
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Toll received: one fish. Your receipt, madam. The Moon is released from salvage.",
+                      "speaker": "Sir Gideon",
+                      "voice": "audio/voice/receipt.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "He swallows the minnow, plucks a grey feather from his own chest and hands it down to me."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "minnow_bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The account is settled, madam. I don't take tips.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "water_bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Water, madam. I have a great deal of water.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An empty bucket. Is that a fish? It is not a fish.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stale_loaf",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Bread is not fish, madam, however hard it is.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "breadcrumbs",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Crumbs. For ducks. I am not a duck.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "heron_feather",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Keep your receipt, madam. One never knows.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "nightcap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I do not sleep, madam. I am on duty.",
+              "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sieve",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He'd only look at it, and then at me, and then write something down."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ladle",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He's not a ladle sort of bird."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "honey_ladle",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He doesn't take honey. Only fish, and offence."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 404,
+        "y": 652,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/heron_preen.png",
+        "frame_width": 47,
+        "frame_height": 40,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 3.0,
+        "filter": "brightness(0.55) saturate(0.85)"
+      },
+      "name_in_line": "Sir Gideon",
+      "talk_range": false
+    },
+    {
+      "id": "frog",
+      "name": "Frog",
+      "description": "A frog on a lily pad.",
+      "position": {
+        "x": 168,
+        "y": 548
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Frog"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A fat green frog on the lily pad, singing to himself."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "heard_tune",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "heard_tune",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/frog_tune.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Breek. Brek-brek. Breeeeek, brek.",
+              "speaker": "Frog"
+            },
+            {
+              "type": "message",
+              "text": "He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise."
+            },
+            {
+              "type": "add_score",
+              "id": "b_frog",
+              "points": 1,
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "heard_tune",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/frog_tune.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Breek. Brek-brek. Breeeeek, brek.",
+              "speaker": "Frog"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/croak.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He croaks at my hand, very rudely. I leave him to his pad."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "breadcrumbs",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Frogs don't eat crumbs. He gives me a look that says so."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "minnow_bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He's not having my minnow. That's the heron's toll."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He's not getting in a bucket. He has a lily pad."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "water_bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He's got a whole pond. He doesn't need a bucket of it."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sieve",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He hops out of the sieve and back onto his pad. Not him."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "heron_feather",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He doesn't sneeze. Frogs don't. Not even for magistrates."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "nightcap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's far too big for him. He'd vanish."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "honey_ladle",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Honey for a frog? That spoonful is the Moon's medicine."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 250,
+        "y": 660,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/frog.png",
+        "frame_width": 21,
+        "frame_height": 11,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 3.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "signpost",
+      "name": "Signpost",
+      "description": "The heron's signpost.",
+      "position": {
+        "x": 175,
+        "y": 500
+      },
+      "size": {
+        "width": 62,
+        "height": 130
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Signpost"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sir Gideon's notice: 'THE MILLPOND. By order of the Magistrate. All flotsam, jetsam and anything else that falls in is SALVAGE until the toll is paid. Toll: one fish.' And his footprint, for a seal."
+            },
+            {
+              "type": "set_flag",
+              "flag": "toll_known",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "b_sign",
+              "points": 1,
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He's nailed it up with a fishbone. Sir Gideon does everything properly."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 250,
+        "y": 668,
+        "facing": "left"
+      },
+      "look_range": 150
+    },
+    {
+      "id": "willow",
+      "name": "Willow",
+      "description": "The old willow.",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 170,
+        "height": 410
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Willow"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The old willow, trailing its hair in the water. Mister Hob says it's been crying since his grandfather fell in."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The leaves are wet and cold. Everything's wet and cold. It's a pond."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 160,
+        "y": 676,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "reeds",
+      "name": "Reeds",
+      "description": "Reeds and bulrushes.",
+      "position": {
+        "x": 0,
+        "y": 420
+      },
+      "size": {
+        "width": 140,
+        "height": 210
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Reeds"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Reeds and bulrushes, and a lot of frogs I can hear and can't see."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I part the reeds. A hundred frogs go quiet at once, then start again."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 100,
+        "y": 690,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "jetty",
+      "name": "Jetty",
+      "description": "The jetty.",
+      "position": {
+        "x": 370,
+        "y": 440
+      },
+      "size": {
+        "width": 66,
+        "height": 180
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Jetty"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The old jetty. Mister Hob says it's safe as houses. Mister Hob has never been in a house that didn't fall down."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The planks groan before I'm even on them. I'll stay on the bank."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Damp, soft, and bouncy where it shouldn't be."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 404,
+        "y": 664,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "ladle_spot",
+      "name": "Ladle",
+      "description": "A wooden ladle in the grass.",
+      "position": {
+        "x": 530,
+        "y": 698
+      },
+      "size": {
+        "width": 50,
+        "height": 24
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Ladle"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mister Hob's ladle, in the grass where he dropped it tasting the pond last summer. Don't ask."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "ladle"
+            },
+            {
+              "type": "hide_object",
+              "object": "ladle_spot"
+            },
+            {
+              "type": "message",
+              "text": "The old ladle. It still smells faintly of pond."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 590,
+        "y": 700,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/prop_ladle.png",
+        "frame_width": 14,
+        "frame_height": 9,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "glow": {
+          "color": [
+            220,
+            230,
+            255
+          ],
+          "radius": 5,
+          "period": 3.0,
+          "brightness": 1.25,
+          "low": 0.0
+        }
+      },
+      "look_range": 150
+    },
+    {
+      "id": "wheel",
+      "name": "Waterwheel",
+      "description": "The waterwheel.",
+      "position": {
+        "x": 530,
+        "y": 244
+      },
+      "size": {
+        "width": 180,
+        "height": 330
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Waterwheel"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The mill wheel, stopped and hung with weed. Mister Hob stops it at night so it doesn't wake him. Nothing wakes him."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It won't budge for me. It's built to be turned by a river."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It won't budge for me. It's built to be turned by a river."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bucket",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The wheel fills its own buckets, when it turns."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 620,
+        "y": 640,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "mill_door",
+      "name": "Mill Door",
+      "description": "The door into the mill.",
+      "position": {
+        "x": 781,
+        "y": 338
+      },
+      "size": {
+        "width": 98,
+        "height": 215
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Mill Door"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The mill door. Inside, Mister Hob is asleep in his chair by the fire."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "mill",
+              "at": {
+                "x": 840,
+                "y": 668
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "mill",
+              "at": {
+                "x": 840,
+                "y": 668
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 830,
+        "y": 640,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "sky",
+      "name": "Sky",
+      "description": "The night sky.",
+      "position": {
+        "x": 180,
+        "y": 0
+      },
+      "size": {
+        "width": 520,
+        "height": 230
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Sky"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "moon_up",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Up there over the mill, it's dark where she should be. Even the stars look worried."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The Moon, back where she belongs, and the stars all round her."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "moon_rise",
+      "name": "The Moon rising",
+      "description": "The Moon rising.",
+      "position": {
+        "x": 275,
+        "y": 541
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/moon.png",
+        "frame_width": 55,
+        "frame_height": 54,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "sequence": [
+          3
+        ],
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_crouch_left",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 366,
+        "y": 706
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_crouch_l.png",
+        "frame_width": 49,
+        "frame_height": 63,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_crouch_cap_left",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 366,
+        "y": 706
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_crouch_cap_l.png",
+        "frame_width": 49,
+        "frame_height": 69,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_reach_left",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 366,
+        "y": 702
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_l.png",
+        "frame_width": 49,
+        "frame_height": 78,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_reach_cap_left",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 366,
+        "y": 702
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_cap_l.png",
+        "frame_width": 49,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_reach_right",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 404,
+        "y": 652
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_r.png",
+        "frame_width": 49,
+        "frame_height": 78,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_reach_cap_right",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 404,
+        "y": 652
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_cap_r.png",
+        "frame_width": 49,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_sing",
+      "name": "Tamsin singing",
+      "description": "Tamsin singing.",
+      "position": {
+        "x": 366,
+        "y": 702
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_sing_cap.png",
+        "frame_width": 26,
+        "frame_height": 85,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 3.0,
+        "sequence": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "hearth",
+      "name": "Hearth",
+      "description": "The hearth.",
+      "position": {
+        "x": 0,
+        "y": 225
+      },
+      "size": {
+        "width": 202,
+        "height": 375
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Hearth"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The hearth. Mister Hob banks the embers before he sleeps. They'll glow till morning."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Warm. Lovely and warm, after the pond."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "honey_hard",
+          "when": [],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "honey",
+              "points": 2
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "object": "hearth_crouch_cap",
+                  "seconds": 2.0,
+                  "then": [
+                    {
+                      "type": "transform_item",
+                      "item": "honey_hard",
+                      "into": "honey_runny"
+                    },
+                    {
+                      "type": "message",
+                      "text": "I set the jar by the embers. The honey slumps, then runs, gold as a sunset."
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "object": "hearth_crouch",
+                  "seconds": 2.0,
+                  "then": [
+                    {
+                      "type": "transform_item",
+                      "item": "honey_hard",
+                      "into": "honey_runny"
+                    },
+                    {
+                      "type": "message",
+                      "text": "I set the jar by the embers. The honey slumps, then runs, gold as a sunset."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "honey_runny",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Any warmer and it'll boil."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "honey_ladle",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Any warmer and it'll boil."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stale_loaf",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Toast it? It's past toasting. It's past everything but grating."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "nightcap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Warm it? It's warm already. It's been on Mister Hob's head."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 216,
+        "y": 630,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "grater",
+      "name": "Nutmeg Grater",
+      "description": "A little tin grater on the hearth hook.",
+      "position": {
+        "x": 186,
+        "y": 452
+      },
+      "size": {
+        "width": 30,
+        "height": 34
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Nutmeg Grater"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mister Hob's nutmeg grater, on its hook by the fire."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "grater"
+            },
+            {
+              "type": "hide_object",
+              "object": "grater"
+            },
+            {
+              "type": "message",
+              "text": "The nutmeg grater. Small, sharp and smelling of Christmas."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 250,
+        "y": 622,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/prop_grater.png",
+        "frame_width": 13,
+        "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "glow": {
+          "color": [
+            255,
+            214,
+            150
+          ],
+          "radius": 5,
+          "period": 3.0,
+          "brightness": 1.25,
+          "low": 0.0
+        }
+      },
+      "look_range": 160
+    },
+    {
+      "id": "window",
+      "name": "Window",
+      "description": "The window.",
+      "position": {
+        "x": 209,
+        "y": 94
+      },
+      "size": {
+        "width": 101,
+        "height": 126
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Window"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "moon_up",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "No moon at the window. Just the dark, and my own face looking worried."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Moonlight at the window again."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 300,
+        "y": 622,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "miller",
+      "name": "Mister Hob",
+      "description": "Mister Hob, asleep.",
+      "position": {
+        "x": 280,
+        "y": 474
+      },
+      "size": {
+        "width": 130,
+        "height": 150
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Mister Hob"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding his hat in a gale."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "random_message",
+              "messages": [
+                "Mmf. Nobody takes Hob's cap. Not while he's got his hands on it... unless he sneezes...",
+                "Honey's set solid again... warm it by the fire, Tam... always by the fire...",
+                "Mind the heron... he'll want his fish... he always wants his fish..."
+              ],
+              "speaker": "Mister Hob"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/snore.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I tug at the nightcap. He holds on tighter, and snores louder."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Wake him? Mister Hob, woken at midnight? I'd rather wade the pond."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "heron_feather",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "object": "hob_reach_cap",
+                  "seconds": 1.4,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "cap_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "nightcap",
+                      "points": 3
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "miller"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "miller_sneeze"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sneeze.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Ah... ah... AH-CHOO!",
+                      "speaker": "Mister Hob"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.9,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "miller_sneeze"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "miller_bare"
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "nightcap"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "object": "hob_reach",
+                  "seconds": 1.4,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "cap_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "nightcap",
+                      "points": 3
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "miller"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "miller_sneeze"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sneeze.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Ah... ah... AH-CHOO!",
+                      "speaker": "Mister Hob"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.9,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "miller_sneeze"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "miller_bare"
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "nightcap"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stale_loaf",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He'd only snore crumbs at me."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ladle",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Spoon-feed him in his sleep? He'd sleep through that too."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 366,
+        "y": 612,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/miller.png",
+        "frame_width": 40,
+        "frame_height": 46,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 3.0,
+        "filter": "brightness(0.55) saturate(0.9)",
+        "frame_sounds": {
+          "2": "audio/snore.mp3"
+        }
+      },
+      "name_in_line": "Mister Hob",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "miller_sneeze",
+      "name": "Mister Hob sneezing",
+      "description": "Mister Hob sneezing.",
+      "position": {
+        "x": 280,
+        "y": 474
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/miller_sneeze.png",
+        "frame_width": 40,
+        "frame_height": 46,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true,
+        "filter": "brightness(0.55) saturate(0.9)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "miller_bare",
+      "name": "Mister Hob",
+      "description": "Mister Hob, asleep, bare-headed.",
+      "position": {
+        "x": 280,
+        "y": 474
+      },
+      "size": {
+        "width": 130,
+        "height": 150
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Mister Hob"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mister Hob, bald as an egg and snoring like a millstone. He'll never miss the cap."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mm... cold head... mm...",
+              "speaker": "Mister Hob"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/snore.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I pat his bald head. He snores on, smacking his lips."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "nightcap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'll give it back in the morning. He won't wake for it now."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 366,
+        "y": 612,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/miller_bare.png",
+        "frame_width": 40,
+        "frame_height": 46,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "filter": "brightness(0.55) saturate(0.9)"
+      },
+      "name_in_line": "Mister Hob",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "millstones",
+      "name": "Millstones",
+      "description": "The millstones.",
+      "position": {
+        "x": 349,
+        "y": 281
+      },
+      "size": {
+        "width": 265,
+        "height": 244
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Millstones"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The millstones, still for the night. Two tons of stone, and they grind like a cat purring."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold, and dusted with flour. My job tomorrow is sweeping that up."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stale_loaf",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The stones are stopped. And that loaf would stop them anyway."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 600,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "sieve",
+      "name": "Flour Sieve",
+      "description": "A flour sieve on the sacks.",
+      "position": {
+        "x": 584,
+        "y": 432
+      },
+      "size": {
+        "width": 40,
+        "height": 22
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Flour Sieve"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A flour sieve, on the sacks. The mesh is fine as cobweb."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "sieve"
+            },
+            {
+              "type": "hide_object",
+              "object": "sieve"
+            },
+            {
+              "type": "message",
+              "text": "The flour sieve. It sheds flour all over my apron."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 590,
+        "y": 600,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/prop_sieve.png",
+        "frame_width": 13,
+        "frame_height": 10,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "glow": {
+          "color": [
+            255,
+            214,
+            150
+          ],
+          "radius": 5,
+          "period": 3.0,
+          "brightness": 1.25,
+          "low": 0.0
+        }
+      },
+      "look_range": 160
+    },
+    {
+      "id": "sacks",
+      "name": "Flour Sacks",
+      "description": "Flour sacks.",
+      "position": {
+        "x": 537,
+        "y": 440
+      },
+      "size": {
+        "width": 94,
+        "height": 108
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Flour Sacks"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Flour sacks, fat as sleeping pigs."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Heavy. Mister Hob carries two at once and complains about his back for a week."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 590,
+        "y": 600,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "shelf",
+      "name": "Shelf",
+      "description": "The shelf of jars.",
+      "position": {
+        "x": 603,
+        "y": 94
+      },
+      "size": {
+        "width": 150,
+        "height": 136
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Shelf"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Jars of pickles, jars of pickled pickles, and a bottle Mister Hob calls his cough medicine."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing up there for the Moon. Unless she likes pickles."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 700,
+        "y": 600,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "honey",
+      "name": "Honey Jar",
+      "description": "A honey jar on the shelf.",
+      "position": {
+        "x": 772,
+        "y": 182
+      },
+      "size": {
+        "width": 24,
+        "height": 34
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Honey Jar"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A jar of honey at the end of the shelf."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "honey_hard"
+            },
+            {
+              "type": "hide_object",
+              "object": "honey"
+            },
+            {
+              "type": "message",
+              "text": "The honey jar. It's set solid in the cold, hard as a candle."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 760,
+        "y": 600,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/prop_honey.png",
+        "frame_width": 7,
+        "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "glow": {
+          "color": [
+            255,
+            214,
+            150
+          ],
+          "radius": 5,
+          "period": 3.0,
+          "brightness": 1.25,
+          "low": 0.0
+        }
+      },
+      "look_range": 160
+    },
+    {
+      "id": "mirror",
+      "name": "Mirror",
+      "description": "A round mirror.",
+      "position": {
+        "x": 645,
+        "y": 230
+      },
+      "size": {
+        "width": 95,
+        "height": 122
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Mirror"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "cap_on",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Freckles, flour, and hair like a haystack in a gale. Good evening, me."
+            },
+            {
+              "type": "add_score",
+              "id": "b_mirror",
+              "points": 1,
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold glass. My breath fogs it, then it clears."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "nightcap",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "cap_on",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "equip_item",
+              "item": "nightcap"
+            },
+            {
+              "type": "set_flag",
+              "flag": "cap_on",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "cap_on",
+              "points": 1
+            },
+            {
+              "type": "message",
+              "text": "I pull Mister Hob's nightcap on. It's warm, it's enormous and it smells of him. I look fast asleep."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "nightcap",
+          "when": [],
+          "then": [
+            {
+              "type": "unequip_item",
+              "item": "nightcap"
+            },
+            {
+              "type": "set_flag",
+              "flag": "cap_on",
+              "value": "false"
+            },
+            {
+              "type": "message",
+              "text": "I take the nightcap off. My hair crackles."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 692,
+        "y": 600,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "description": "A little table.",
+      "position": {
+        "x": 631,
+        "y": 394
+      },
+      "size": {
+        "width": 161,
+        "height": 136
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Table"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mister Hob's little table, where he eats his supper and loses at cards to himself."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mister Hob's table, with Tuesday's crumbs still on it."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 712,
+        "y": 600,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "loaf",
+      "name": "Stale Loaf",
+      "description": "A stale loaf on the table.",
+      "position": {
+        "x": 705,
+        "y": 404
+      },
+      "size": {
+        "width": 40,
+        "height": 24
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Stale Loaf"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tuesday's loaf. Or last Tuesday's. Hard enough to drive nails."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "stale_loaf"
+            },
+            {
+              "type": "hide_object",
+              "object": "loaf"
+            },
+            {
+              "type": "message",
+              "text": "The stale loaf. I knock on it. It knocks back."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 712,
+        "y": 600,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/prop_loaf.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "glow": {
+          "color": [
+            255,
+            214,
+            150
+          ],
+          "radius": 5,
+          "period": 3.0,
+          "brightness": 1.25,
+          "low": 0.0
+        }
+      },
+      "look_range": 160
+    },
+    {
+      "id": "mill_exit",
+      "name": "Door",
+      "description": "The door out to the pond.",
+      "position": {
+        "x": 809,
+        "y": 169
+      },
+      "size": {
+        "width": 133,
+        "height": 337
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Door"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The door out to the pond, and the Moon."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "pond",
+              "at": {
+                "x": 800,
+                "y": 668
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "pond",
+              "at": {
+                "x": 800,
+                "y": 668
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 870,
+        "y": 610,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "hearth_crouch",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 216,
+        "y": 630
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_crouch_l.png",
+        "frame_width": 49,
+        "frame_height": 63,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "hearth_crouch_cap",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 216,
+        "y": 630
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_crouch_cap_l.png",
+        "frame_width": 49,
+        "frame_height": 69,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "hob_reach",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 366,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_l.png",
+        "frame_width": 49,
+        "frame_height": 78,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "hob_reach_cap",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 366,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_cap_l.png",
+        "frame_width": 49,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "hearth_flames",
+      "name": "Hearth fire",
+      "description": "Hearth fire.",
+      "position": {
+        "x": 85.5,
+        "y": 520.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/hearth_flames.png",
+        "frame_width": 23,
+        "frame_height": 18,
+        "columns": 21,
+        "rows": 1,
+        "frame_rate": 7,
+        "scale": 3.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "hearth_coals",
+      "name": "Embers",
+      "description": "Embers.",
+      "position": {
+        "x": 90.0,
+        "y": 548.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/hearth_coals.png",
+        "frame_width": 34,
+        "frame_height": 9,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 3.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    }
+  ],
+  "puzzle_widgets": [
+    {
+      "id": "rising_song",
+      "widget_type": "rhythm",
+      "presentation": "overlay",
+      "config": {
+        "title": "The Rising Song",
+        "prompt": "The Moon hums a phrase. Hum it back: hold for a long note, tap for a short one.",
+        "phrases": [
+          "LSS",
+          "SLSL",
+          "LLSS"
+        ],
+        "beat_ms": 650,
+        "long_ms": 300,
+        "max_errors": 9,
+        "slow_after": 1,
+        "slow_factor": 1.4,
+        "hint_when": [
+          {
+            "type": "flag_is",
+            "flag": "heard_tune",
+            "value": "true"
+          }
+        ],
+        "long_sound": "audio/hum_long.mp3",
+        "short_sound": "audio/hum_short.mp3"
+      },
+      "on_solve": [
+        {
+          "type": "set_flag",
+          "flag": "song_solo",
+          "value": "true"
+        },
+        {
+          "type": "add_score",
+          "id": "b_song",
+          "points": 2,
+          "bonus": true
+        },
+        {
+          "type": "message",
+          "text": "Every note, long and short, and the Moon's voice under mine like a cello."
+        },
+        {
+          "type": "sequence",
+          "beats": [
+            {
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "moon_rising",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "id": "moon_up",
+                  "points": 4
+                },
+                {
+                  "type": "hide_object",
+                  "object": "moon"
+                },
+                {
+                  "type": "show_object",
+                  "object": "moon_rise"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/rise.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "flash",
+                  "seconds": 0.8,
+                  "color": [
+                    220,
+                    230,
+                    255
+                  ]
+                },
+                {
+                  "type": "move_object",
+                  "object": "moon_rise",
+                  "path": [
+                    [275, 541],
+                    [290, 400],
+                    [320, 300],
+                    [330, 236]
+                  ],
+                  "seconds": 4.5
+                },
+                {
+                  "type": "play_pose",
+                  "object": "pose_sing",
+                  "seconds": 5.0
+                },
+                {
+                  "type": "camera_zoom",
+                  "focus": [330, 200],
+                  "zoom": 1.25,
+                  "seconds": 4.0
+                },
+                {
+                  "type": "message",
+                  "text": "Goodnight, little dreamer. Leave the window open. I'll look in.",
+                  "speaker": "Moon"
+                }
+              ]
+            },
+            {
+              "wait": 6.6,
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "moon_up",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "She's up. Over the mill, where she belongs."
+                }
+              ]
+            },
+            {
+              "wait": 5.8,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "The Moon Fell in the Millpond",
+                  "reason": "Up she went, smiling all the way, and the stars came back to keep her company. Mister Hob slept through the whole thing. In the morning he wanted to know who had been at his honey.",
+                  "image": "backgrounds/ending.webp",
+                  "celebrate": false,
+                  "epilogue": [
+                    {
+                      "when": [
+                        {
+                          "type": "widget_solved",
+                          "widget": "rising_song"
+                        }
+                      ],
+                      "text": "I sang every note of the Rising Song myself. The frogs say I was flat on the last one."
+                    },
+                    {
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "song_solo",
+                          "value": "true"
+                        }
+                      ],
+                      "text": "The frogs carried the Rising Song for me. They'll never let me forget it."
+                    },
+                    {
+                      "text": "Sir Gideon framed his half of the receipt."
+                    }
+                  ],
+                  "voice": "audio/voice/win.mp3",
+                  "sound": "audio/win.mp3"
+                }
+              ]
+            }
+          ],
+          "in_view": false
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "message",
+          "text": "Never mind, dear. Try again whenever you like, or let the frogs carry it. They know it by heart.",
+          "speaker": "Moon"
+        }
+      ]
+    }
+  ],
+  "character": {
+    "name": "Tamsin",
+    "sprite_sets": {
+      "idle": {
+        "file": "sprites/tamsin_idle.png",
+        "frame_width": 43,
+        "frame_height": 82,
+        "columns": 2,
+        "rows": 3,
+        "frame_rate": 2,
+        "scale": 3.0,
+        "directions": [
+          "down",
+          "right",
+          "up"
+        ],
+        "anchors": {
+          "head": [
+            [
+              [21.5, 2],
+              [21.5, 1]
+            ],
+            [
+              [21.5, 2],
+              [21.5, 1]
+            ],
+            [
+              [20.5, 2],
+              [20.5, 1]
+            ]
+          ]
+        },
+        "talk": "talk"
+      },
+      "walk": {
+        "file": "sprites/tamsin_walk.png",
+        "frame_width": 43,
+        "frame_height": 82,
+        "columns": 4,
+        "rows": 3,
+        "frame_rate": 3.1,
+        "scale": 3.0,
+        "directions": [
+          "right",
+          "down",
+          "up"
+        ],
+        "anchors": {
+          "head": [
+            [
+              [21.0, 3],
+              [21.5, 2],
+              [21.5, 3],
+              [21.5, 2]
+            ],
+            [
+              [21.5, 2],
+              [21.0, 2],
+              [20.8, 2],
+              [21.2, 2]
+            ],
+            [
+              [20.5, 2],
+              [20.5, 2],
+              [21.5, 2],
+              [21.5, 2]
+            ]
+          ]
+        },
+        "walk_stride": 72.0
+      },
+      "talk": {
+        "file": "sprites/tamsin_talk.png",
+        "frame_width": 43,
+        "frame_height": 82,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "directions": [
+          "down"
+        ],
+        "anchors": {
+          "head": [
+            [
+              [21.5, 2],
+              [21.5, 2],
+              [21.5, 2]
+            ]
+          ]
+        }
+      }
+    },
+    "frame_width": 43,
+    "frame_height": 82,
+    "scale": 3.0,
+    "shadow": {
+      "width": 60,
+      "height": 10,
+      "color": "rgba(16,14,40,0.7)",
+      "opacity": 0.7,
+      "offset_y": -2
+    },
+    "walk_speed": 113,
+    "lip_sync": "always",
+    "talk_facing": "camera",
+    "footsteps": {
+      "sounds": [
+        "audio/steps/grass_step_1.mp3",
+        "audio/steps/grass_step_2.mp3",
+        "audio/steps/grass_step_3.mp3",
+        "audio/steps/grass_step_4.mp3",
+        "audio/steps/grass_step_5.mp3",
+        "audio/steps/grass_step_6.mp3"
+      ],
+      "volume": 0.3
+    }
+  },
+  "phases": [
+    {
+      "id": "start",
+      "name": "Midnight",
+      "on_enter": [
+        {
+          "type": "add_item",
+          "item": "bucket"
+        },
+        {
+          "type": "sequence",
+          "beats": [
+            {
+              "wait": 1.6,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Mister Hob's snoring like a millstone, and I've only come out for kettle water.",
+                  "voice": "audio/voice/intro_1.mp3",
+                  "lock_input": true
+                }
+              ]
+            },
+            {
+              "wait": 0.35,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Oh my stars. That's the Moon. She's sitting in our millpond.",
+                  "voice": "audio/voice/intro_2.mp3",
+                  "lock_input": true
+                }
+              ]
+            },
+            {
+              "wait": 0.5,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "She can't stay down here. Without her up there, there's no tide, no morning, and no light to work by. I'll have to talk to her."
+                }
+              ]
+            }
+          ],
+          "in_view": true
+        }
+      ]
+    }
+  ]
+}

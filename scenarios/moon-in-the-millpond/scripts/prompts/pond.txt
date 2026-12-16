@@ -1,0 +1,16 @@
+Pixel art game background in the style of a 1990 VGA point-and-click fantasy adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block, exactly as big as the blocks in the attached layout picture. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+
+Paint the attached layout picture as a finished scene, keeping every feature exactly where its block is: a village millpond at midnight in a storybook fairy-tale land.
+The top third is a deep indigo night sky with only a few very faint stars, and no moon anywhere in the sky.
+Behind the pond, from about 35% to 50% down, low rolling hills and a dark line of woods.
+The pond is still, dark blue-black water filling the middle and left of the picture from about 48% to 84% down. A wide pale silvery glow lies on the water from about 16% to 44% across, as if something very bright is resting in the water there, but nothing is drawn in that glow: just shimmering silver ripples on the water.
+On the right, from about 70% across to the right edge, an old stone watermill with a shaggy thatched roof, its walls of grey stones with mossy corners, and a small wooden door with iron hinges, closed, from about 82% to 90% across and 50% to 80% down, at the top of two worn stone steps.
+On the mill's left wall a big wooden waterwheel, from about 55% to 73% across and 34% to 86% down, its lower paddles dipping into the pond, standing still and hung with green weed.
+A narrow wooden jetty of grey planks runs from the near bank at the bottom of the picture, about 38% to 46% across, straight out into the pond, ending about 62% down, near the silver glow.
+A single weathered wooden post stands in the water a little right of the jetty's end, about 51% across, from 58% to 74% down, its top flat and empty.
+At the far left a great weeping willow, its trailing leaves hanging down to the water, from the top of the picture to about 62% down and from the left edge to 17% across.
+Below it, tall reeds and brown bulrushes fringe the water's edge from the left edge to about 15% across, 62% to 94% down, and a big round green lily pad floats just off the reeds at about 15% to 22% across and 74% to 79% down, empty.
+A crooked little wooden signpost with one blank board stands on the bank at about 18% to 25% across, 72% to 88% down.
+The near bank along the bottom of the picture, from about 82% down to the bottom edge, is open grass with a pale dirt footpath running from the left along the bank to the mill's door steps; keep it clear and open where a person would walk.
+
+Seen straight on from a little above eye height. Saturated colours even in the shadows: indigo, violet and teal night shadows, silver-white moonglow on the water, warm brown wood and golden thatch catching the silver light. No people, no living creatures, no animals, no birds, no frogs. No text, no letters, numbers or labels anywhere, no UI.

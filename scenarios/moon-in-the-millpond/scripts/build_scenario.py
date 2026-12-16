@@ -1,0 +1,808 @@
+#!/usr/bin/env python3
+"""The Moon Fell in the Millpond: scenario.json is made by this script. Edit this, never the JSON, then rebuild:
+
+    python3 scripts/make.py scenario check      (from scenarios/moon-in-the-millpond/)
+
+Midnight at Hob's watermill. Tamsin, the miller's apprentice, goes out for kettle water and finds the Moon sitting in
+the millpond: she bent down for a drink, slipped, and now she has the hiccups and can't get up. Two rooms, the pond
+and the inside of the mill, and a chain of small trades:
+
+  the toll      Sir Gideon, the heron on the post, claims the Moon as salvage: nothing leaves his pond until the toll
+                is paid, one fish. Tamsin grates the stale loaf into breadcrumbs, scatters them in the shallows, fills
+                her bucket with pond water and sieves a minnow into it. The heron takes it and writes a receipt: one
+                feather.
+  the nightcap  only a dreamer can sing the Moon up. Mister Hob sleeps holding his nightcap on; the heron's feather
+                under his nose makes him sneeze it off. Tamsin puts it on at the mirror (a wearable, drawn on her head
+                as she walks).
+  the hiccups   the honey on the shelf has set like stone; it runs again by the hearth's embers (the jar changes in
+                her pocket). On the ladle from the bank it goes to the Moon, and the hiccups stop.
+  the song      with all three, the Moon hums the Rising Song and Tamsin answers it, long and short notes in time
+                (the rhythm widget). The frog in the reeds knows the tune: after you've heard him the next note is
+                shown. If she loses the tune, the frogs carry it for her.
+
+Then the Moon rises out of the pond on screen, the camera follows her up, the stars come back, and the card.
+One warned death (wading into the pond), Undo brings it back.
+
+It uses tools/advkit (see tools/advkit/README.md): effects and conditions are UPPER CASE helpers, I() is one
+interaction, obj()/prop()/pocket() build objects and items, write_json() writes the canonical format. Every picture
+comes from the art scripts (make.py art).
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+def _engine_root():
+    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit."""
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import json
+from advkit.scenario import *
+from advkit.scenario import after_line
+from advkit import voice as voicekit, floors, walk
+from lines import OPENING, RECEIPT, HONEY_CURED, WIN_LINE, STANDIN_DIR
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'scenario.json')
+
+# Recorded lines are attached by exact text (audio/voice/voices.json, written by `make.py audio` from
+# scripts/voice_takes.json): a reworded line goes silent until it is re-recorded.
+VOICE_MAP = os.path.join(SCN, 'audio', 'voice', 'voices.json')
+VOICES = json.load(open(VOICE_MAP, encoding='utf-8')) if os.path.exists(VOICE_MAP) else {}
+
+
+def have(rel):
+    return os.path.exists(os.path.join(SCN, rel))
+
+
+def SFX(name):
+    """A sound from make_audio.py (audio/<name>.mp3), once it exists: never a silent game, never a missing file."""
+    rel = f'audio/{name}.mp3'
+    return [SOUND(rel)] if have(rel) else []
+
+
+def V(clip, text):
+    """A line's voice: its recording (voices.json, by exact text), else its stand-in murmur, else none."""
+    if text in VOICES:
+        return VOICES[text]
+    rel = f'{STANDIN_DIR}/{clip}.mp3'
+    return rel if have(rel) else None
+
+
+def SAY(text, clip=None, lock=False, who=None, **kw):
+    """A line. who= the speaker (the Moon, Sir Gideon, Mister Hob, the frog); none is Tamsin herself. clip= one of
+    lines.py's voiced lines. lock=True keeps clicks off while it plays."""
+    v = V(clip, text) if clip else None
+    if who:
+        kw['speaker'] = who
+    d = M(text, voice=v, **kw) if v else M(text, **kw)
+    if lock:
+        d['lock_input'] = True
+    return d
+
+
+def MOON(text, clip=None, **kw):
+    return SAY(text, clip, who='Moon', **kw)
+
+
+def HERON(text, clip=None, **kw):
+    return SAY(text, clip, who='Sir Gideon', **kw)
+
+
+def HOB(text, **kw):
+    return SAY(text, who='Mister Hob', **kw)
+
+
+def TRANSFORM(item_id, into):
+    """transform_item: the item changes in place in her pocket (the same slot)."""
+    return {'type': 'transform_item', 'item': item_id, 'into': into}
+
+
+def EQUIP(item_id):
+    return {'type': 'equip_item', 'item': item_id}
+
+
+def UNEQUIP(item_id):
+    return {'type': 'unequip_item', 'item': item_id}
+
+
+R = SCN
+def S(name, **kw):
+    return sheet(f'sprites/{name}.png', root=R, **kw)
+
+
+# ── Tamsin ───────────────────────────────────────────────────────────────────────────────────────────────────────
+# sprites/tamsin_*.png from build_sprites.py: 43x82 game pixels a frame at scale 3 (one sheet pixel = one game pixel).
+TAMSIN = json.load(open(os.path.join(SCN, 'sprites', 'tamsin.json'), encoding='utf-8'))
+STRIDE = TAMSIN['stride_px'] * 3.0
+PACE = walk.numbers(STRIDE, columns=4, seconds_across=8.5)
+GRASS = [f'audio/steps/grass_step_{i}.mp3' for i in range(1, 7)]
+BOARDS = [f'audio/steps/wood_step_{i}.mp3' for i in range(1, 7)]
+
+
+def SET(name, **kw):
+    """A sprite set with its head anchors (the nightcap is drawn on them)."""
+    s = S(name, **kw)
+    side = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json'), encoding='utf-8'))
+    if 'anchors' in side:
+        s['anchors'] = side['anchors']
+    return s
+
+
+IDLE = SET('tamsin_idle', talk='talk')
+character = {
+    'name': 'Tamsin',
+    'sprite_sets': {
+        'idle': IDLE,
+        'walk': SET('tamsin_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE),
+        'talk': SET('tamsin_talk'),
+    },
+    'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
+    'shadow': {'width': 60, 'height': 10, 'color': 'rgba(16,14,40,0.7)', 'opacity': 0.7, 'offset_y': -2},
+    'walk_speed': PACE['walk_speed'],
+    'lip_sync': 'always',
+    'talk_facing': 'camera',
+    **({'footsteps': {'sounds': GRASS, 'volume': 0.3}} if all(have(s) for s in GRASS) else {}),
+}
+CAP = TAMSIN['cap']
+NIGHTCAP_WORN = {'slot': 'head', 'sprite_file': 'sprites/nightcap_worn.png', 'frame_width': CAP[0],
+                 'frame_height': CAP[1], 'anchor': 'head', 'pivot': TAMSIN['cap_pivot'],
+                 'back': {'sprite_file': 'sprites/nightcap_worn.png', 'frame_width': CAP[0], 'frame_height': CAP[1],
+                          'pivot': TAMSIN['cap_pivot']}}
+
+# ── poses: Tamsin crouching or reaching, played in her place (play_pose) ─────────────────────────────────────────
+# tamsin.json says where her hands are on each pose (from the sprite's bottom-centre, facing right), so every spot is
+# worked out from the thing she touches. Each pose has a twin with the nightcap on (a pose stands in for her sprite
+# sets, so the wearable is baked into it): POSE() picks the one she's dressed for.
+HANDS = TAMSIN['hands']
+
+
+def spot(target, kind, facing):
+    """Where she stands so her hands are at `target` (x, y in 960x720)."""
+    dx, dy = HANDS[kind]['hand_dx'], HANDS[kind]['hand_dy']
+    return (round(target[0] + (dx if facing == 'left' else -dx)), round(target[1] + dy))
+
+
+def POSE(kind, side, seconds, then=(), sound=None):
+    """play_pose with the pose she is dressed for: the nightcap's twin while she wears it."""
+    plain = play_pose(f'pose_{kind}_{side}', seconds, then=list(then), sound=sound)
+    capped = play_pose(f'pose_{kind}_cap_{side}', seconds, then=list(then), sound=sound)
+    return IF([F('cap_on')], [capped], [plain])
+
+
+POSE_OBJECTS = []
+
+
+def poses_at(kind, side, at):
+    for cap in ('', '_cap'):
+        oid = f'pose_{kind}{cap}_{side}'
+        if not any(p['id'] == oid for p in POSE_OBJECTS):
+            POSE_OBJECTS.append(prop(oid, 'Tamsin', *at, S(f'tamsin_{kind}{cap}_{side[0]}', pass_through=True),
+                                     visible=False))
+
+
+# ── the pond ─────────────────────────────────────────────────────────────────────────────────────────────────────
+# backgrounds/pond.webp (build_room.py): one game pixel is 3 units across and 4 down. The bank along the bottom is the
+# floor, traced from its mask (build_floors.py), rule 16.
+POND_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/pond.png'), inset=(20, 10))
+MILL_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/mill.png'), inset=(20, 10))
+
+SHALLOWS_HANDS = (300, 596)                              # the water's edge in front of the Moon
+SHALLOWS_SPOT = spot(SHALLOWS_HANDS, 'crouch', 'left')   # right of it, crouched, reaching down-left
+poses_at('crouch', 'left', SHALLOWS_SPOT)
+MOON_HANDS = (300, 470)                                  # the Moon's lower lip, over the water
+MOON_SPOT = spot(MOON_HANDS, 'reach', 'left')
+poses_at('reach', 'left', MOON_SPOT)
+HERON_HANDS = (470, 420)                                 # the heron's beak, low over the post
+HERON_SPOT = spot(HERON_HANDS, 'reach', 'right')
+poses_at('reach', 'right', HERON_SPOT)
+POSE_OBJECTS.append(prop('pose_sing', 'Tamsin singing', *MOON_SPOT, S('tamsin_sing_cap', pass_through=True), visible=False))
+
+cap_on = F('cap_on')
+paid = F('toll_paid')
+cured = F('hiccups_cured')
+READY = [paid, cap_on, cured]
+
+# Wading in: the first try only warns; the second is the card (Ground Rule 7)
+WADE_WARNING = [SF('wade_warned'),
+                SAY("One boot in and the cold bites straight up my leg. Mister Hob says this pond goes down to the "
+                    "bottom of the world in the middle. I'm not finding out tonight.")]
+WADE_DEATH = DIE("Deeper Than It Looks",
+                 "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll "
+                 "keep my boots for me.", **({'sound': 'audio/sploosh.mp3'} if have('audio/sploosh.mp3') else {}))
+
+# ── the ending: the Moon rises on screen, the camera follows her up, the stars come back, then the card ──────────
+WIN_CARD = WIN('The Moon Fell in the Millpond', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
+               epilogue=[{'when': [{'type': 'widget_solved', 'widget': 'rising_song'}],
+                          'text': "I sang every note of the Rising Song myself. The frogs say I was flat on the last one."},
+                         {'when': [NF('song_solo')],
+                          'text': "The frogs carried the Rising Song for me. They'll never let me forget it."},
+                         {'text': "Sir Gideon framed his half of the receipt."}],
+               **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
+               **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
+GOODNIGHT = MOON("Goodnight, little dreamer. Leave the window open. I'll look in.")
+RISEN = SAY("She's up. Over the mill, where she belongs.")
+CLIMAX = SEQ(
+    BEAT(SF('moon_rising'), SCORE('moon_up', 4), HIDE('moon'), SHOW('moon_rise'), *SFX('rise'),
+         CUE('flash', seconds=0.8, color=[220, 230, 255]),
+         MOVE_OBJ('moon_rise', [(275, 541), (290, 400), (320, 300), (330, 236)], 4.5),
+         play_pose('pose_sing', 5.0),
+         ZOOM([330, 200], 1.25, 4.0), GOODNIGHT),
+    after_line(GOODNIGHT, SF('moon_up'), RISEN, voices=VOICES, gap=1.0),
+    after_line(RISEN, WIN_CARD, voices=VOICES, gap=1.6), in_view=False)
+FROGS_CARRY = [SF('song_frogs'),
+               SAY("I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breek, brek-brek, "
+                   "breeeek. The Moon hums along, and I hum with her.")]
+# the Rising Song itself (puzzle_widgets): the Moon hums a phrase, Tamsin answers it
+SONG = {'id': 'rising_song', 'widget_type': 'rhythm', 'presentation': 'overlay',
+        'config': {'title': 'The Rising Song', 'prompt': 'The Moon hums a phrase. Hum it back: hold for a long note, '
+                                                          'tap for a short one.',
+                   'phrases': ['LSS', 'SLSL', 'LLSS'], 'beat_ms': 650, 'long_ms': 300, 'max_errors': 9,
+                   'slow_after': 1, 'slow_factor': 1.4, 'hint_when': [F('heard_tune')],
+                   **({'long_sound': 'audio/hum_long.mp3', 'short_sound': 'audio/hum_short.mp3'}
+                      if have('audio/hum_long.mp3') else {})},
+        'on_solve': [SF('song_solo'), SCORE('b_song', 2, bonus=True),
+                     SAY("Every note, long and short, and the Moon's voice under mine like a cello."), CLIMAX],
+        # losing the tune (or stepping away) costs nothing: try again, or let the frogs carry it (MOON_TALK)
+        'on_fail': [MOON("Never mind, dear. Try again whenever you like, or let the frogs carry it. They know it "
+                         "by heart.")]}
+
+
+def MOON_TALK():
+    """Talking to the Moon: what she still needs, first missing thing first; with all three, the song."""
+    ask = DLG("The Moon blinks at me, slow as a cow.", [
+        CH("Are you all right?", [MOON("Mortified, dear. I leaned down for a sip of your pond, it was so still and "
+                                       "pretty, and in I went. Hic! And now I've the hiccups and I can't get up.")]),
+        CH("How do I get you back up?", [MOON("The way I always go up: on the Rising Song. But a moon can't rise "
+                                              "hiccuping, nobody may sing me up but a dreamer, and that bird says "
+                                              "I'm his salvage.")]),
+        CH("Who taught you the Rising Song?", [MOON("The frogs, dear. They hum it every night when I come up. "
+                                                    "Ask the one on the lily pad."), SF('asked_tune')]),
+        CH("Let's sing you up.", [MOON("Hic! Not with these hiccups, dear. Something sweet, slowly, on a spoon. "
+                                       "That always did it when I was a crescent.")], when=[NF('hiccups_cured')]),
+        CH("Let's sing you up.", [MOON("I'd love to, but that heron has a claim on me. Pay his toll first.")],
+           when=[cured, NF('toll_paid')]),
+        CH("Let's sing you up.", [MOON("You're wide awake, dear. Only a dreamer may sing me up. Dress for bed, at "
+                                       "least.")], when=[cured, paid, NF('cap_on')]),
+        CH("Let's sing you up.", [SF('song_tried'),
+                                  THEN(MOON("A nightcap! A proper dreamer. Hum with me, dear: listen first, then "
+                                            "answer."), WIDGET('rising_song'), voices=VOICES)], when=READY),
+        CH("Let the frogs sing it for me.", [*FROGS_CARRY, CLIMAX], when=[*READY, F('song_tried')]),
+        CH("Goodbye for now.", [MOON("I'll be right here. Hic. Where else would I be?")]),
+    ], speaker='Moon')
+    return ask
+
+
+# ── the things in the pond ───────────────────────────────────────────────────────────────────────────────────────
+HICCUP_SEQ = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0]
+pond_objects = [
+    obj('moon', 'The Moon', 'The Moon, sitting in the millpond.', 275, 541, 150, 150, [
+        I('look', SAY("The Moon, sitting in our millpond up to her chins. Her hiccups have stopped. She's humming."),
+          [cured]),
+        I('look', SAY("The Moon. The actual Moon, in our millpond, up to her chins and hiccuping. Every hiccup sends "
+                      "a ring of silver across the water.")),
+        I('talk', MOON_TALK()),
+        I('hand', [SAY("I put a hand on her. She's cool and smooth, like the inside of a shell. She hiccups under my "
+                       "palm."), *SFX('hic')]),
+        I('move', SAY("Push the Moon? She's bigger than the mill, and she's sitting down.")),
+        U('honey_ladle', [REM('honey_ladle'), SF('hiccups_cured'), SCORE('cured', 3),
+                          POSE('reach', 'left', 1.6, then=[*SFX('slurp'), MOON(HONEY_CURED, 'honey_cured')])]),
+        U('honey_runny', MOON("Oh, not the whole jar, dear, I'd be sticky till Tuesday. A spoonful.")),
+        U('honey_hard', MOON("That honey's set like a stone. I'd break a tooth, and I've only the two.")),
+        U('ladle', MOON("An empty spoon. Very kind. Hic. Is there to be anything on it?")),
+        U('nightcap', MOON("Not on me, dear. It's for the one who sings.")),
+        U('minnow_bucket', MOON("Not for me, dear. I don't eat fish. I don't eat anything. I'm the Moon.")),
+        U('stale_loaf', MOON("Bread? On the hiccups? It'll only make them worse.")),
+    ], sprite=S('moon_sunk', frame_rate=2, filter='none', sequence=HICCUP_SEQ, frame_when=[{'when': [cured], 'frame': 3}],
+               **({'frame_sounds': {'2': 'audio/hic.mp3'}} if have('audio/hic.mp3') else {})),
+        walk_to=(*MOON_SPOT, 'left'), look_range=False, name_in_line='the Moon', talk_range=False),
+    obj('shallows', 'Shallows', 'The shallow water at the edge of the pond.', 160, 548, 196, 52, [
+        I('look', SAY("Little silver minnows are flicking about in the crumbs. If I'm quick with something to catch "
+                      "them in..."), [F('crumbs_in')]),
+        I('look', SAY("The shallows, bright with moonlight. I can see minnows down there, but they keep to the dark "
+                      "under the bank.")),
+        I('hand', SAY("Cold as anything. The minnows dart away from my fingers.")),
+        I('move', WADE_WARNING, [NF('wade_warned')]),
+        I('move', WADE_DEATH),
+        U('bucket', [POSE('crouch', 'left', 1.4, sound='audio/fill.mp3' if have('audio/fill.mp3') else None,
+                          then=[TRANSFORM('bucket', 'water_bucket'), SCORE('water', 1),
+                                SAY("A bucket of pond water, full of moonlight.")])]),
+        U('breadcrumbs', [REM('breadcrumbs'), SF('crumbs_in'), SCORE('crumbs', 1),
+                          POSE('crouch', 'left', 1.2, then=[*SFX('splash_small'),
+                               SAY("I scatter the crumbs on the water. Up come the minnows, flick, flick, flick.")])]),
+        U('sieve', SAY("I sweep the sieve through the water. Nothing. The minnows stay down in the dark."),
+          [NF('crumbs_in')]),
+        U('sieve', SAY("I could scoop one up, but it would flop about and die before I got it anywhere. It needs "
+                       "water to ride in."), [NHAS('water_bucket')]),
+        U('sieve', [SCORE('minnow', 2),
+                    POSE('crouch', 'left', 1.6, then=[TRANSFORM('water_bucket', 'minnow_bucket'), *SFX('splash_small'),
+                         SAY("Got one! A minnow in the sieve, and into the bucket with him. He swims round and round, "
+                             "furious.")])]),
+        U('water_bucket', SAY("It's already full.")),
+        U('minnow_bucket', SAY("Let him go? Not before the heron's had his toll.")),
+        U('ladle', SAY("I could ladle the whole pond out, one spoonful at a time. The Moon would be home by spring.")),
+    ], walk_to=(*SHALLOWS_SPOT, 'left'), look_range=False),
+    obj('heron', 'Sir Gideon', 'Sir Gideon, the heron on the post.', 494, 420, 70, 170, [
+        I('look', SAY("Sir Gideon, the heron. He's stood on that post since before I was born, in his spectacles, "
+                      "being in charge.")),
+        I('talk', DLG("Sir Gideon peers at me over his spectacles.", [
+            CH("The Moon has to go back up.", [HERON("Has to, madam? She fell into my pond. Under pond-law, anything "
+                                                     "that falls into my pond is my salvage until the toll is paid.")]),
+            CH("What's the toll?", [HERON("One fish. Any fish. Payable to the post. I am, as you see, the post."),
+                                    SF('toll_known')]),
+            CH("Why don't you catch your own fish?", [HERON("Madam. I am a magistrate. I do not catch. I collect.")]),
+            CH("Never mind.", [HERON("Good evening.")]),
+        ], speaker='Sir Gideon'), [NF('toll_paid')]),
+        I('talk', HERON("The account is settled, madam. Good evening.")),
+        I('hand', [*SFX('clack'), HERON("Hands off the magistrate, madam.")]),
+        U('minnow_bucket', [TRANSFORM('minnow_bucket', 'bucket'), ADD('heron_feather'), SF('toll_paid'),
+                            SCORE('toll', 3), *SFX('gulp'),
+                            POSE('reach', 'right', 1.2, then=[HERON(RECEIPT, 'receipt'),
+                                 SAY("He swallows the minnow, plucks a grey feather from his own chest and hands it "
+                                     "down to me.")])], [NF('toll_paid')]),
+        U('minnow_bucket', HERON("The account is settled, madam. I don't take tips.")),
+        U('water_bucket', HERON("Water, madam. I have a great deal of water.")),
+        U('bucket', HERON("An empty bucket. Is that a fish? It is not a fish.")),
+        U('stale_loaf', HERON("Bread is not fish, madam, however hard it is.")),
+        U('breadcrumbs', HERON("Crumbs. For ducks. I am not a duck.")),
+        U('heron_feather', HERON("Keep your receipt, madam. One never knows.")),
+        U('nightcap', HERON("I do not sleep, madam. I am on duty.")),
+    ], sprite=S('heron_preen', filter='brightness(0.55) saturate(0.85)'), walk_to=(*HERON_SPOT, 'right'), name_in_line='Sir Gideon',
+        talk_range=False),
+    obj('frog', 'Frog', 'A frog on a lily pad.', 168, 548, 40, 40, [
+        I('look', SAY("A fat green frog on the lily pad, singing to himself.")),
+        I('talk', [SF('heard_tune'), *SFX('frog_tune'), SAY("Breek. Brek-brek. Breeeeek, brek.", who='Frog'),
+                   SAY("He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise."),
+                   SCORE('b_frog', 1, bonus=True)], [NF('heard_tune')]),
+        I('talk', [SF('heard_tune'), *SFX('frog_tune'), SAY("Breek. Brek-brek. Breeeeek, brek.", who='Frog')]),
+        I('hand', [*SFX('croak'), SAY("He croaks at my hand, very rudely. I leave him to his pad.")]),
+        U('breadcrumbs', SAY("Frogs don't eat crumbs. He gives me a look that says so.")),
+        U('minnow_bucket', SAY("He's not having my minnow. That's the heron's toll.")),
+    ], sprite=S('frog'), walk_to=(250, 660, 'left'), look_range=False, talk_range=False),
+    obj('signpost', 'Signpost', "The heron's signpost.", 175, 500, 62, 130, [
+        I('look', [SAY("Sir Gideon's notice: 'THE MILLPOND. By order of the Magistrate. All flotsam, jetsam and "
+                       "anything else that falls in is SALVAGE until the toll is paid. Toll: one fish.' And his "
+                       "footprint, for a seal."), SF('toll_known'), SCORE('b_sign', 1, bonus=True)]),
+        I('hand', SAY("He's nailed it up with a fishbone. Sir Gideon does everything properly.")),
+    ], walk_to=(250, 668, 'left'), look_range=150),
+    obj('willow', 'Willow', 'The old willow.', 0, 0, 170, 410, [
+        I('look', SAY("The old willow, trailing its hair in the water. Mister Hob says it's been crying since his "
+                      "grandfather fell in.")),
+        I('hand', SAY("The leaves are wet and cold. Everything's wet and cold. It's a pond.")),
+    ], walk_to=(160, 676, 'up')),
+    obj('reeds', 'Reeds', 'Reeds and bulrushes.', 0, 420, 140, 210, [
+        I('look', SAY("Reeds and bulrushes, and a lot of frogs I can hear and can't see.")),
+        I('hand', SAY("I part the reeds. A hundred frogs go quiet at once, then start again.")),
+    ], walk_to=(100, 690, 'left')),
+    obj('jetty', 'Jetty', 'The jetty.', 370, 440, 66, 180, [
+        I('look', SAY("The old jetty. Mister Hob says it's safe as houses. Mister Hob has never been in a house that "
+                      "didn't fall down.")),
+        I('move', SAY("The planks groan before I'm even on them. I'll stay on the bank.")),
+        I('hand', SAY("Damp, soft, and bouncy where it shouldn't be.")),
+    ], walk_to=(404, 664, 'up')),
+    obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass.', 530, 698, 50, 24, [
+        I('look', SAY("Mister Hob's ladle, in the grass where he dropped it tasting the pond last summer. Don't ask.")),
+        I('hand', [ADD('ladle'), HIDE('ladle_spot'), SAY("The old ladle. It still smells faintly of pond.")]),
+    ], sprite=S('prop_ladle', glow={'color': [220, 230, 255], 'radius': 5, 'period': 3.0, 'brightness': 1.25,
+                                    'low': 0.0}), walk_to=(590, 700, 'left'), look_range=150),
+    obj('wheel', 'Waterwheel', 'The waterwheel.', 530, 244, 180, 330, [
+        I('look', SAY("The mill wheel, stopped and hung with weed. Mister Hob stops it at night so it doesn't wake "
+                      "him. Nothing wakes him.")),
+        I('hand', SAY("It won't budge for me. It's built to be turned by a river.")),
+        I('move', SAY("It won't budge for me. It's built to be turned by a river.")),
+    ], walk_to=(620, 640, 'up')),
+    obj('mill_door', 'Mill Door', 'The door into the mill.', 781, 338, 98, 215, [
+        I('look', SAY("The mill door. Inside, Mister Hob is asleep in his chair by the fire.")),
+        *same_as(I('move', [VIEW('mill', at=(840, 668))]), 'hand'),
+    ], walk_to=(830, 640, 'up')),
+    obj('sky', 'Sky', 'The night sky.', 180, 0, 520, 230, [
+        I('look', SAY("Up there over the mill, it's dark where she should be. Even the stars look worried."),
+          [NF('moon_up')]),
+        I('look', SAY("The Moon, back where she belongs, and the stars all round her.")),
+    ], look_range=False),
+    prop('moon_rise', 'The Moon rising', 275, 541, S('moon', sequence=[3], pass_through=True, filter='none'), visible=False),
+]
+
+# ── the mill ─────────────────────────────────────────────────────────────────────────────────────────────────────
+HEARTH_HANDS = (150, 520)                               # the embers' edge
+HEARTH_SPOT = spot(HEARTH_HANDS, 'crouch', 'left')
+HOB_HANDS = (300, 380)                                  # Mister Hob's nose
+HOB_SPOT = spot(HOB_HANDS, 'reach', 'left')
+MIRROR_SPOT = (692, 600)
+HOB_LIT = 'brightness(0.55) saturate(0.9)'
+GLOW = {'color': [255, 214, 150], 'radius': 5, 'period': 3.0, 'brightness': 1.25, 'low': 0.0}
+
+SNEEZE = [SF('cap_taken'), SCORE('nightcap', 3), HIDE('miller'), SHOW('miller_sneeze'), *SFX('sneeze'),
+          HOB("Ah... ah... AH-CHOO!"),
+          DELAY(0.9, [HIDE('miller_sneeze'), SHOW('miller_bare'), ADD('nightcap'),
+                      SAY("Off flies the nightcap, and I catch it. He snores on, bald as an egg.")])]
+
+mill_objects = [
+    obj('hearth', 'Hearth', 'The hearth.', 0, 225, 202, 375, [
+        I('look', SAY("The hearth. Mister Hob banks the embers before he sleeps. They'll glow till morning.")),
+        I('hand', SAY("Warm. Lovely and warm, after the pond.")),
+        U('honey_hard', [SCORE('honey', 2), play_pose('hearth_crouch', 2.0, then=[
+            TRANSFORM('honey_hard', 'honey_runny'),
+            SAY("I set the jar by the embers. The honey slumps, then runs, gold as a sunset.")])]),
+        U('honey_runny', SAY("Any warmer and it'll boil.")),
+        U('honey_ladle', SAY("Any warmer and it'll boil.")),
+        U('stale_loaf', SAY("Toast it? It's past toasting. It's past everything but grating.")),
+        U('nightcap', SAY("Warm it? It's warm already. It's been on Mister Hob's head.")),
+    ], walk_to=(*HEARTH_SPOT, 'left')),
+    obj('grater', 'Nutmeg Grater', 'A little tin grater on the hearth hook.', 186, 452, 30, 34, [
+        I('look', SAY("Mister Hob's nutmeg grater, on its hook by the fire.")),
+        I('hand', [ADD('grater'), HIDE('grater'), SAY("The nutmeg grater. Small, sharp and smelling of Christmas.")]),
+    ], sprite=S('prop_grater', glow=GLOW), walk_to=(250, 622, 'left'), look_range=160),
+    obj('window', 'Window', 'The window.', 209, 94, 101, 126, [
+        I('look', SAY("No moon at the window. Just the dark, and my own face looking worried."), [NF('moon_up')]),
+        I('look', SAY("Moonlight at the window again.")),
+    ], walk_to=(300, 622, 'up')),
+    obj('miller', 'Mister Hob', 'Mister Hob, asleep.', 280, 474, 130, 150, [
+        I('look', SAY("Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding "
+                      "his hat in a gale.")),
+        I('talk', {**RANDOM("Mmf. Nobody takes Hob's cap. Not while he's got his hands on it... unless he sneezes...",
+                            "Honey's set solid again... warm it by the fire, Tam... always by the fire...",
+                            "Mind the heron... he'll want his fish... he always wants his fish..."),
+                   'speaker': 'Mister Hob'}),
+        I('hand', [*SFX('snore'), SAY("I tug at the nightcap. He holds on tighter, and snores louder.")]),
+        I('move', SAY("Wake him? Mister Hob, woken at midnight? I'd rather wade the pond.")),
+        U('heron_feather', [play_pose('hob_reach', 1.4, then=SNEEZE)]),
+        U('stale_loaf', SAY("He'd only snore crumbs at me.")),
+        U('ladle', SAY("Spoon-feed him in his sleep? He'd sleep through that too.")),
+    ], sprite=S('miller', filter=HOB_LIT, **({'frame_sounds': {'2': 'audio/snore.mp3'}} if have('audio/snore.mp3') else {})),
+        walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob', look_range=False, talk_range=False),
+    prop('miller_sneeze', 'Mister Hob sneezing', 280, 474, S('miller_sneeze', pass_through=True, filter=HOB_LIT), visible=False),
+    obj('miller_bare', 'Mister Hob', 'Mister Hob, asleep, bare-headed.', 280, 474, 130, 150, [
+        I('look', SAY("Mister Hob, bald as an egg and snoring like a millstone. He'll never miss the cap.")),
+        I('talk', HOB("Mm... cold head... mm...")),
+        I('hand', [*SFX('snore'), SAY("I pat his bald head. He snores on, smacking his lips.")]),
+        U('nightcap', SAY("I'll give it back in the morning. He won't wake for it now.")),
+    ], sprite=S('miller_bare', filter=HOB_LIT), visible=False, walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob',
+        look_range=False, talk_range=False),
+    obj('millstones', 'Millstones', 'The millstones.', 349, 281, 265, 244, [
+        I('look', SAY("The millstones, still for the night. Two tons of stone, and they grind like a cat purring.")),
+        I('hand', SAY("Cold, and dusted with flour. My job tomorrow is sweeping that up.")),
+        U('stale_loaf', SAY("The stones are stopped. And that loaf would stop them anyway.")),
+    ], walk_to=(480, 600, 'up')),
+    obj('sieve', 'Flour Sieve', 'A flour sieve on the sacks.', 584, 432, 40, 22, [
+        I('look', SAY("A flour sieve, on the sacks. The mesh is fine as cobweb.")),
+        I('hand', [ADD('sieve'), HIDE('sieve'), SAY("The flour sieve. It sheds flour all over my apron.")]),
+    ], sprite=S('prop_sieve', glow=GLOW), walk_to=(590, 600, 'up'), look_range=160),
+    obj('sacks', 'Flour Sacks', 'Flour sacks.', 537, 440, 94, 108, [
+        I('look', SAY("Flour sacks, fat as sleeping pigs.")),
+        I('hand', SAY("Heavy. Mister Hob carries two at once and complains about his back for a week.")),
+    ], walk_to=(590, 600, 'up')),
+    obj('shelf', 'Shelf', 'The shelf of jars.', 603, 94, 150, 136, [
+        I('look', SAY("Jars of pickles, jars of pickled pickles, and a bottle Mister Hob calls his cough medicine.")),
+        I('hand', SAY("Nothing up there for the Moon. Unless she likes pickles.")),
+    ], walk_to=(700, 600, 'up')),
+    obj('honey', 'Honey Jar', 'A honey jar on the shelf.', 772, 182, 24, 34, [
+        I('look', SAY("A jar of honey at the end of the shelf.")),
+        I('hand', [ADD('honey_hard'), HIDE('honey'), SAY("The honey jar. It's set solid in the cold, hard as a "
+                                                           "candle.")]),
+    ], sprite=S('prop_honey', glow=GLOW), walk_to=(760, 600, 'up'), look_range=160),
+    obj('mirror', 'Mirror', 'A round mirror.', 645, 230, 95, 122, [
+        I('look', SAY("Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea."), [cap_on]),
+        I('look', [SAY("Freckles, flour, and hair like a haystack in a gale. Good evening, me."),
+                   SCORE('b_mirror', 1, bonus=True)]),
+        I('hand', SAY("Cold glass. My breath fogs it, then it clears.")),
+        U('nightcap', [EQUIP('nightcap'), SF('cap_on'), SCORE('cap_on', 1),
+                       SAY("I pull Mister Hob's nightcap on. It's warm, it's enormous and it smells of him. I look "
+                           "fast asleep.")], [NF('cap_on')]),
+        U('nightcap', [UNEQUIP('nightcap'), SF('cap_on', 'false'),
+                       SAY("I take the nightcap off. My hair crackles.")]),
+    ], walk_to=(*MIRROR_SPOT, 'up')),
+    obj('table', 'Table', 'A little table.', 631, 394, 161, 136, [
+        I('look', SAY("Mister Hob's little table, where he eats his supper and loses at cards to himself.")),
+        I('hand', SAY("Mister Hob's table, with Tuesday's crumbs still on it.")),
+    ], walk_to=(712, 600, 'up')),
+    obj('loaf', 'Stale Loaf', 'A stale loaf on the table.', 705, 404, 40, 24, [
+        I('look', SAY("Tuesday's loaf. Or last Tuesday's. Hard enough to drive nails.")),
+        I('hand', [ADD('stale_loaf'), HIDE('loaf'), SAY("The stale loaf. I knock on it. It knocks back.")]),
+    ], sprite=S('prop_loaf', glow=GLOW), walk_to=(712, 600, 'up'), look_range=160),
+    obj('mill_exit', 'Door', 'The door out to the pond.', 809, 169, 133, 337, [
+        I('look', SAY("The door out to the pond, and the Moon.")),
+        *same_as(I('move', [VIEW('pond', at=(800, 668))]), 'hand'),
+    ], walk_to=(870, 610, 'up')),
+]
+# the hearth crouch and the reach to Mister Hob: poses with and without the cap, each at its own spot
+for kind, side, at, oid in (('crouch', 'left', HEARTH_SPOT, 'hearth_crouch'), ('reach', 'left', HOB_SPOT, 'hob_reach')):
+    mill_objects += [prop(oid, 'Tamsin', *at, S(f'tamsin_{kind}_{side[0]}', pass_through=True), visible=False),
+                     prop(f'{oid}_cap', 'Tamsin', *at, S(f'tamsin_{kind}_cap_{side[0]}', pass_through=True), visible=False)]
+
+
+def _capped_local(node):
+    """play_pose on the mill's own pose objects picks the capped twin while she wears the nightcap."""
+    for o in mill_objects:
+        for i in o.get('interactions', []):
+            then = i['then']
+            for k, e in enumerate(then):
+                if e.get('type') == 'play_pose' and e.get('object') in ('hearth_crouch', 'hob_reach'):
+                    capped = {**e, 'object': e['object'] + '_cap'}
+                    then[k] = IF([cap_on], [capped], [e])
+_capped_local(None)
+
+# the singing pose at the pond: she sings with her eyes shut while the widget is open
+pond_objects += POSE_OBJECTS
+
+# What the player will try with each item on each thing (first match wins: these go after the interactions above,
+# so they never shadow one; a pair already answered above is skipped).
+TRIES = {
+    'bucket': {'heron': None, 'frog': "He's not getting in a bucket. He has a lily pad.",
+               'wheel': "The wheel fills its own buckets, when it turns."},
+    'water_bucket': {'frog': "He's got a whole pond. He doesn't need a bucket of it.",
+                     'moon': "She's had quite enough pond for one night."},
+    'sieve': {'moon': "Sieve the Moon? She'd only come through in pieces.",
+              'heron': "He'd only look at it, and then at me, and then write something down.",
+              'frog': "He hops out of the sieve and back onto his pad. Not him."},
+    'breadcrumbs': {'moon': "Crumbs, on the hiccups? She'd only choke."},
+    'heron_feather': {'moon': "Tickling never cured a hiccup. Something sweet, she said.",
+                      'frog': "He doesn't sneeze. Frogs don't. Not even for magistrates."},
+    'nightcap': {'frog': "It's far too big for him. He'd vanish."},
+    'ladle': {'heron': "He's not a ladle sort of bird."},
+    'honey_ladle': {'heron': "He doesn't take honey. Only fish, and offence.",
+                    'frog': "Honey for a frog? That spoonful is the Moon's medicine."},
+}
+_by_id = {o['id']: o for o in pond_objects + mill_objects}
+for item_id, lines in TRIES.items():
+    for oid, text in lines.items():
+        if text is None:
+            continue
+        o = _by_id[oid]
+        if any(i['verb'] == 'use_item' and i.get('item') == item_id for i in o['interactions']):
+            sys.exit(f'TRIES: {item_id} on {oid} is answered above already')
+        o['interactions'].append(U(item_id, SAY(text)))
+
+# the things that move (build_idle_life.py): the hearth's flames and embers, read off the mill's own pixels
+IDLE_LIFE = json.load(open(os.path.join(HERE, 'idle_life.json'), encoding='utf-8'))
+for k, v in IDLE_LIFE.items():
+    (pond_objects if v['view'] == 'pond' else mill_objects).append(
+        prop(k, v['name'], *v['position'], {**v['sprite'], 'filter': 'none', 'edge_ok': ['left', 'right', 'top', 'bottom']}))
+
+# Items, each with its icon (items/<id>.png, build_sprites.py). pocket(id, name, desc, built-in icon, look line).
+items = [
+    pocket('bucket', 'Bucket', 'My water bucket, empty.', 'tool',
+           SAY("Mister Hob's bucket. I came out to fill it for the kettle. That feels like a long time ago.")),
+    pocket('water_bucket', 'Bucket of Water', 'A bucket of pond water.', 'tool',
+           SAY("Pond water, cold and silver. Something for a fish to ride in.")),
+    pocket('minnow_bucket', 'Minnow in a Bucket', 'A minnow, swimming in my bucket.', 'tool',
+           SAY("One minnow, swimming in circles, furious. He's the heron's toll.")),
+    pocket('stale_loaf', 'Stale Loaf', 'Too hard to eat, too good to waste.', 'note',
+           SAY("Hard as a doorstop. You couldn't cut it. You could grate it, maybe.")),
+    pocket('grater', 'Nutmeg Grater', 'A little tin grater.', 'tool',
+           SAY("For nutmeg at Christmas, and for nothing else the rest of the year.")),
+    pocket('breadcrumbs', 'Breadcrumbs', 'A bundle of breadcrumbs.', 'note',
+           SAY("A whole loaf of crumbs in my handkerchief. Minnows would come a mile for these.")),
+    pocket('sieve', 'Flour Sieve', 'Fine enough to catch a minnow in.', 'tool',
+           SAY("A round sieve, fine as cobweb. It would hold a lot more than flour.")),
+    pocket('heron_feather', 'Heron Feather', "Sir Gideon's receipt, soft at the tip.", 'note',
+           SAY("A long grey feather, soft at the tip. Sir Gideon's receipt. It would tickle a nose something awful.")),
+    {**pocket('nightcap', 'Nightcap', "Whoever wears it looks fast asleep.", 'note',
+              SAY("Red and white stripes and a pom-pom, still warm. Whoever wears it looks asleep.")),
+     'wearable': NIGHTCAP_WORN},
+    pocket('honey_hard', 'Set Honey', 'A jar of honey, set solid.', 'note',
+           SAY("Set hard as a candle in the cold. It needs warming.")),
+    pocket('honey_runny', 'Runny Honey', 'A jar of runny honey.', 'note',
+           SAY("Gold and running, and warm from the fire. Something sweet, slowly, on a spoon.")),
+    pocket('ladle', 'Ladle', 'It holds a good spoonful of anything.', 'tool',
+           SAY("A wooden ladle, a bit chewed. It holds a good spoonful.")),
+    pocket('honey_ladle', 'Ladle of Honey', 'A ladle full of honey.', 'note',
+           SAY("A big spoonful of warm honey, dripping. Hiccup medicine, for a Moon.")),
+]
+ITEM_FALLBACK = {
+    'bucket': "Not the {object}. The bucket's for water.",
+    'water_bucket': "I'm not sloshing pond water on the {object}.",
+    'minnow_bucket': "The minnow's the heron's toll, not something for the {object}.",
+    'stale_loaf': "The loaf won't do a thing for the {object}. It barely does a thing for bread.",
+    'grater': "Grate the {object}? Not tonight.",
+    'breadcrumbs': "Crumbs on the {object} only make a mess.",
+    'sieve': "The {object} doesn't need sieving.",
+    'heron_feather': "I tickle the {object}. Nothing happens. It wants a nose.",
+    'nightcap': "The {object} doesn't need a nightcap. I might.",
+    'honey_hard': "The honey's set like stone. It won't help the {object}.",
+    'honey_runny': "Not on the {object}. That honey is for the Moon.",
+    'ladle': "An empty ladle and the {object}. Nothing to say to each other.",
+    'honey_ladle': "Not on the {object}. That's the Moon's medicine.",
+}
+for it in items:
+    it['icon_file'] = f'items/{it["id"]}.png'
+    del it['icon']
+    it['fallback'] = [ITEM_FALLBACK[it['id']]]
+
+# Combinations: the crumbs and the spoonful are made; the rest are answers to natural tries
+COMBOS = [
+    combo('stale_loaf', 'grater', 'breadcrumbs',
+          "I grate the whole stale loaf into my handkerchief. My knuckles will never be the same. Breadcrumbs.",
+          then=[SCORE('grated', 1), *SFX('grate')]),
+    combo('honey_runny', 'ladle', 'honey_ladle',
+          "I pour a big spoonful of warm honey into the ladle. The jar's empty. The ladle's full.",
+          then=[SCORE('spoonful', 1)]),
+    *[combo(a, b, a, text, consumes=False) for a, b, text in [
+        ('honey_hard', 'ladle', "The honey's set like stone. The ladle just knocks on it."),
+        ('sieve', 'breadcrumbs', "Sieve the crumbs? They're crumbs. They're as small as they're getting."),
+        ('sieve', 'bucket', "A sieve in a bucket. Now I've a bucket with a lid that leaks."),
+        ('heron_feather', 'nightcap', "A feather in my cap? Not that kind of cap."),
+        ('stale_loaf', 'honey_runny', "Honey on that loaf would only make a sticky doorstop."),
+        ('stale_loaf', 'bucket', "Soak it in pond water? Then it's soggy and stale."),
+    ]],
+]
+
+# ── the opening: dropped onto the bank (setting.wake), then Tamsin speaking, each line after the last one's voice ──
+OPEN_GOAL = ("She can't stay down here. Without her up there, there's no tide, no morning, and no light to work by. "
+             "I'll have to talk to her.")
+opening = SEQ(
+    BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=1.6),
+    *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.35) for c, t in OPENING[1:]],
+    BEAT(SAY(OPEN_GOAL), after_voice=True, wait=0.5))
+
+SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
+
+# Hints: the LAST matching one is shown, so the order is least to most urgent. Each nudges first, then answers.
+hints_pond = [
+    H("The Moon needs three things: the heron's toll paid, her hiccups cured, and a dreamer to sing her up.",
+      nudge="I should talk to the Moon and ask how to get her up."),
+    H("The heron wants one fish. The minnows only come up for crumbs, and a fish needs water to ride in.",
+      [NF('toll_paid'), NHAS('minnow_bucket')], nudge="Sir Gideon wants a fish. There are minnows in the shallows."),
+    H("Grate the stale loaf in the mill with the nutmeg grater, then scatter the crumbs in the shallows.",
+      [NF('toll_paid'), NF('crumbs_in'), NHAS('breadcrumbs')], nudge="Minnows like crumbs. Mister Hob has bread."),
+    H("Scatter the breadcrumbs in the shallows.", [HAS('breadcrumbs')], nudge="I've crumbs. The minnows are in the shallows."),
+    H("Fill the bucket at the shallows, then catch a minnow with the flour sieve from the mill.",
+      [F('crumbs_in'), NF('toll_paid'), NHAS('minnow_bucket')], nudge="The minnows are up. I need a net, and somewhere to put one."),
+    H("Give the minnow in the bucket to Sir Gideon.", [HAS('minnow_bucket')], nudge="Sir Gideon's toll is swimming in my bucket."),
+    H("The heron's feather would make anyone sneeze. Mister Hob, for instance.", [HAS('heron_feather'), NF('cap_taken')],
+      nudge="A dreamer wears a nightcap. Mister Hob won't let go of his."),
+    H("Put the nightcap on at the mirror in the mill.", [F('cap_taken'), NF('cap_on')], nudge="I've the nightcap. I should put it on."),
+    H("Warm the set honey by the hearth's embers, then pour it into the ladle from the bank.",
+      [NF('hiccups_cured'), NHAS('honey_ladle')], nudge="Something sweet, slowly, on a spoon, the Moon said."),
+    H("Give the ladle of honey to the Moon.", [HAS('honey_ladle')], nudge="The honey's on the spoon."),
+    H("The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing.", READY,
+      nudge="Toll paid, hiccups gone, nightcap on. Time to sing."),
+]
+hints_mill = list(hints_pond)
+
+PARTICLES_POND = [
+    {'kind': 'twinkle', 'region': {'x': 180, 'y': 0, 'width': 520, 'height': 200}, 'anchor': 'bright', 'threshold': 120,
+     'count': 5, 'opacity': 0.5, 'when': [NF('moon_up')]},
+    {'kind': 'twinkle', 'region': {'x': 180, 'y': 0, 'width': 600, 'height': 220}, 'count': 30, 'opacity': 0.9,
+     'when': [F('moon_rising')]},
+    {'kind': 'shooting_star', 'region': {'x': 220, 'y': 10, 'width': 440, 'height': 160}, 'first': 9, 'every': [10, 18],
+     'angle': 160},
+    # minnows flicking in the crumbs
+    {'kind': 'drift', 'region': {'x': 170, 'y': 560, 'width': 180, 'height': 36}, 'count': 7, 'angle': 0, 'spread': 180,
+     'speed': 30, 'sway': 6, 'period': [0.8, 1.6], 'size': 2, 'opacity': 0.8, 'color': [210, 225, 240],
+     'when': [F('crumbs_in'), NF('toll_paid')]},
+    # silver rings off the Moon in the water
+    {'kind': 'drift', 'region': {'x': 200, 'y': 480, 'width': 210, 'height': 40}, 'count': 6, 'angle': 0, 'spread': 180,
+     'speed': 10, 'sway': 2, 'period': [2.5, 4.0], 'size': 2, 'opacity': 0.5, 'color': [200, 214, 240],
+     'when': [NF('moon_rising')]},
+]
+PARTICLES_MILL = [
+    {'kind': 'sparks', 'region': {'x': 60, 'y': 470, 'width': 80, 'height': 40}, 'count': 3, 'every': [3, 7],
+     'angle': -90, 'spread': 30, 'speed': 60, 'gravity': 40, 'period': [0.8, 1.4], 'size': 2,
+     'color': [255, 170, 80], 'opacity': 0.8},
+    {'kind': 'drift', 'region': {'x': 330, 'y': 120, 'width': 300, 'height': 300}, 'count': 8, 'angle': 90, 'speed': 4,
+     'sway': 6, 'period': [8, 14], 'size': 1, 'opacity': 0.25, 'color': [255, 240, 220]},
+]
+POND_LIGHTS = [light(0.29, 0.68, 0.22, [200, 214, 255], 0.5, 0.15, 0.22, 0)]
+MOONLIT = [light(0.34, 0.25, 0.45, [210, 220, 255], 0.3, 0.1, 0.3, 0), light(0.34, 0.75, 0.30, [200, 214, 255], 0.4, 0.1, 0.2, 0.5)]
+MILL_LIGHTS = [light(0.10, 0.70, 0.30, [255, 140, 60], 1.0, 0.25, 0.25, 0),
+               light(0.27, 0.22, 0.10, [120, 140, 220], 0.3, 0.1, 0.12, 1.0)]
+
+scenario = {
+    'schema_version': '1.0',
+    'metadata': {
+        "id": "moon-in-the-millpond",
+        "title": "The Moon Fell in the Millpond",
+        "description": ("Midnight at the watermill. Tamsin, the miller's apprentice, goes out for kettle water and "
+                        "finds the Moon sitting in the millpond with the hiccups. A pompous heron claims her as "
+                        "salvage, the miller sleeps holding his nightcap on, and only a dreamer may sing the Moon "
+                        "back into the sky."),
+        "tagline": "The Moon has the hiccups, a heron claims her as salvage, and only a dreamer can sing her up.",
+        "difficulty": "easy",
+        "estimated_minutes": 15,
+        "difficulty_rating": 4,
+        "play_time": "10-20 min",
+        "tags": ["theme: fairy tale", "style: pixel art", "feature: rhythm puzzle", "feature: wearable items",
+                 "feature: items that change", "feature: two rooms", "feature: voiced moments", "cozy"],
+        "version": "1.0",
+        "lint": {"locale": "en-GB",
+                 "voice_pending": {"hero": "only the payoffs are voiced (the opening and the win); the rest are subtitles by choice, to keep the voices under 500 credits",
+                                   "Moon": "one payoff line is voiced (the honey); the rest are subtitles",
+                                   "Sir Gideon": "one payoff line is voiced (the receipt); the rest are subtitles",
+                                   "Mister Hob": "he mumbles in his sleep, in subtitles", "Frog": "croaks, in subtitles",
+                                   "catch-alls": "the catch-alls are subtitles"},
+                 "pose_fit": {"pose_crouch_left": "she crouches at the water's edge: shorter, cropped to her figure",
+                              "pose_crouch_cap_left": "she crouches at the water's edge: shorter, cropped to her figure",
+                              "hearth_crouch": "she crouches at the embers: shorter, cropped to her figure",
+                              "hearth_crouch_cap": "she crouches at the embers: shorter, cropped to her figure"},
+                 "widget_verb": {"moon": "the Moon says 'hum with me' first; the song opens after her line"}},
+        "generated_by": "scripts/build_scenario.py",
+        "audience": "all",
+        "made_by": "an AI agent",
+        "highlight": "Made entirely by AI",
+        "made_note": "",
+        "made_prompt": ("A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a "
+                        "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
+        "rooms": 2,
+        "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
+                    "Gemini through the agent (10 calls, about $0.61); the voices of Tamsin, the Moon and Sir Gideon "
+                    "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); "
+                    "music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
+        **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
+        **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
+    },
+    'setting': {
+        "initial_view": "pond",
+        "ambient_text": "A village millpond at midnight, with the Moon sitting in it.",
+        "pixel_art": {"width": 320, "height": 180},
+        "subtitle_style": "box",
+        "speakers": {
+            "Moon": {"portrait": {"image": "portraits/moon.png", "name": "The Moon"}},
+            "Sir Gideon": {"portrait": {"image": "portraits/heron.png", "name": "Sir Gideon"}},
+            "Mister Hob": {"portrait": {"image": "portraits/miller.png", "name": "Mister Hob"}},
+            "Frog": {"portrait": {"image": "portraits/frog.png", "name": "Frog"}},
+        },
+        "fallbacks": {
+            "look": ["Nothing there but night.", "I've looked at that every day of my life. It's never been this dark."],
+            "hand": ["That can stay where it is.", "Not tonight. I've a Moon to see to."],
+            "talk": ["It doesn't answer. Things only talk tonight if they want to."],
+            "move": ["That stays where it is."],
+            "use_item": ["The {item} won't help there.", "That's no place for the {item}."],
+            "combine": ["Those two have nothing to do with each other."],
+            "empty": {"look": ["Night, and more night."], "hand": ["Nothing there but air."]},
+            "self": {"look": ["Tamsin Reed, the miller's apprentice. Fourteen, flour to the elbows, and up far past "
+                              "my bedtime."]},
+        },
+        'max_score': 22,
+        'max_bonus': 5,
+        'bonus_format': "Small wonders found: {bonus} of {max_bonus}",
+        'bonus_none': "Small wonders: none found. There are {max_bonus} at the mill.",
+        'verb_nudge': True,
+        'item_tab_pulse': True,
+        'wake': {'hold_seconds': 0.4, 'fade_seconds': 2.0},
+        'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
+        **({'sounds': SOUNDS} if SOUNDS else {}),
+        **({'music': 'audio/music_pond.mp3', 'music_volume': 0.25} if have('audio/music_pond.mp3') else {}),
+        'music_variants': [{'when': [F('moon_rising')], 'music': 'audio/music_rise.mp3' if have('audio/music_rise.mp3') else None}],
+    },
+    'views': [
+        {'id': 'pond', 'name': 'The Millpond', 'background_key': 'pond', 'background_file': 'backgrounds/pond.webp',
+         'objects': [o['id'] for o in pond_objects],
+         'character': {'x': 760, 'y': 676, 'facing': 'left', 'sprite_set': 'idle'},
+         'walk_area': POND_FLOOR,
+         **({'ambient_audio': 'audio/ambient_pond.mp3'} if have('audio/ambient_pond.mp3') else {}),
+         'ambient_lighting': {'flicker': False, 'lights': POND_LIGHTS},
+         'sprite_filter': 'brightness(0.8) saturate(0.85) hue-rotate(-8deg)',
+         'lighting_variants': [{'when': [F('moon_rising')], 'lighting': {'flicker': False, 'lights': MOONLIT}}],
+         'particles': PARTICLES_POND,
+         'hints': hints_pond},
+        {'id': 'mill', 'name': 'Inside the Mill', 'background_key': 'mill', 'background_file': 'backgrounds/mill.webp',
+         'objects': [o['id'] for o in mill_objects],
+         'character': {'x': 840, 'y': 668, 'facing': 'left', 'sprite_set': 'idle'},
+         'walk_area': {**MILL_FLOOR, **({'footsteps': {'sounds': BOARDS, 'volume': 0.35}} if all(have(s) for s in BOARDS) else {})},
+         **({'ambient_audio': 'audio/ambient_mill.mp3'} if have('audio/ambient_mill.mp3') else {}),
+         'ambient_lighting': {'flicker': False, 'lights': MILL_LIGHTS},
+         'sprite_filter': 'brightness(0.82) saturate(0.9)',
+         'particles': PARTICLES_MILL,
+         'hints': hints_mill},
+    ],
+    'items': items,
+    'combinations': COMBOS,
+    'objects': pond_objects + mill_objects,
+    'puzzle_widgets': [SONG],
+    'character': character,
+    'phases': [{'id': 'start', 'name': 'Midnight', 'on_enter': [ADD('bucket'), opening]}],
+}
+
+
+if __name__ == '__main__':
+    check_score(scenario)
+    check_views(scenario)
+    voicekit.attach(scenario, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
+    write_json(scenario, OUT)
+    print(f"wrote {os.path.relpath(OUT)}: {len(scenario['views'])} views, {len(scenario['objects'])} objects, "
+          f"{len(items)} items; walk {PACE['walk_speed']} units/s at {PACE['frame_rate']} fps")

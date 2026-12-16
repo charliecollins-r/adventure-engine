@@ -1,0 +1,9 @@
+{
+  "file": "sprites/moon.png",
+  "frame_width": 55,
+  "frame_height": 54,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 3.0
+}

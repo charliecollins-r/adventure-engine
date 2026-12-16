@@ -1,0 +1,44 @@
+# The Moon Fell in the Millpond: build scripts
+
+`scenario.json` is generated: **edit `build_scenario.py`, never the JSON.** It is written with tools/advkit
+(`tools/advkit/README.md`). Blackmarsh's `scenarios/blackmarsh/scripts/README.md` is the full-size example.
+
+Every picture in this game was made by the agent through the Gemini API (`tools/advkit/imagegen.py`): the prompts
+are in `prompts/`, the raw pictures are kept untouched in the `raw/` folders, each beside an `imagegen-log.jsonl`
+that records every call and its cost (ten calls, about $0.61, listed in `prompts/pictures.json`). The scripts below
+turn the raws into game art on the rooms' own 320x180 pixel grid; nothing is resampled or averaged (`advkit.pixgrid`).
+
+| Command | What it does |
+| --- | --- |
+| `python3 scripts/make.py art` | runs the `ART` scripts in `make.py`, in order: the rooms, the sprites and icons, the things that move, the floor masks |
+| `python3 scripts/make.py audio` | installs the recorded takes (`voice_takes.json`, `tools/advkit/voice.py`), then the sounds and music from `make_audio.py` |
+| `python3 scripts/make.py scenario` | rebuilds `scenario.json` from `build_scenario.py`, then the cover |
+| `python3 scripts/make.py check` | the validator (0 errors expected) and the runbook's coverage |
+| `python3 scripts/make.py check --strict` | also: this README names every script, and `scenario.json` rebuilt in a temp dir matches the committed one |
+| `python3 scripts/make.py showcase` | the validator's showcase bar and the Showcase Recipe checklist |
+| `python3 scripts/make.py prove` | the soft-lock search to the win (exhaustive in under a second) |
+| `python3 scripts/make.py runbook` | `RUNBOOK.md` from `runbook.json` (only an optional step is left: the rest of the lines) |
+| `python3 scripts/make.py play [dir]` | with the dev server running: plays `playthrough/route.json`, takes `playthrough/tour.json`, checks the footsteps, lists the audio and every line, writes the walkthrough (`tools/playthrough/README.md`) |
+| `python3 scripts/make.py pack` | `packages/moon-in-the-millpond.zip` (`tools/pack-scenario.mjs`, options in `pack.json`) |
+| `python3 scripts/make.py all` | art, audio, scenario, check, prove, runbook |
+
+Every script, what it reads and what it writes:
+
+| Script | Reads | Writes |
+| --- | --- | --- |
+| `build_refs.py` | | the reference pictures attached to the first prompts, drawn in code before any picture was made: `backgrounds/raw/refs/pond_blockout.png` and `mill_blockout.png` (each room's layout as flat 320x180 blocks drawn 6x, so Gemini paints on the right grid with every hotspot where the generator expects it) and `sprites/raw/refs/walk_guide.png` (a two-tone stick figure for the walk: the near leg light, the far leg dark) |
+| `prompts/*.txt` | | the Gemini prompts, one per picture (`pond.txt`, `mill.txt`, `ending.txt`, `tamsin_side.txt`, `tamsin_front_back.txt`, `tamsin_poses.txt`, `moon_frog.txt`, `heron_miller.txt`, `items.txt`, `buckets.txt`); `prompts/pictures.json` lists every picture with its prompt, references in order, model, aspect and cost |
+| `build_room.py` | `backgrounds/raw/pond.png`, `mill.png`, `ending.png` | `backgrounds/pond.webp`, `mill.webp` (each read on its own grid at 320x180, drawn back 6x), `backgrounds/source/{pond,mill}_low.png` (the game pixels), `backgrounds/ending.webp` (the win card's picture); the heron's notice printed in code on the signpost |
+| `build_sprites.py` | `sprites/raw/tamsin_*.png`, `moon_frog.png`, `heron_miller.png`, `items/raw/items.png`, `buckets.png` | Tamsin's idle, walk and talk sheets with head anchors for the nightcap, her crouch, reach and singing poses with and without the cap (`sprites/tamsin_*.png`, a sidecar `.json` beside each, `sprites/tamsin.json` with the stride, mouth, hand offsets and cap pivot), the Moon (whole, and sunk to her chins), the frog, the heron, Mister Hob (snoring, sneezing, bare-headed), the worn nightcap, the props laid in the rooms (`sprites/prop_*.png`), the item icons (`items/*.png`) and the speakers' portraits (`portraits/`) |
+| `build_idle_life.py` | `backgrounds/source/mill_low.png` | `sprites/idle/` (the hearth's flames flickering and its coals breathing, read off the painting's own pixels) and `idle_life.json`, which `build_scenario.py` lays over the mill |
+| `build_floors.py` | `backgrounds/pond.webp`, `mill.webp` | `backgrounds/floor_masks/{pond,mill}.png` (each floor painted as one polygon in magenta, clear of the water and of the space behind the furniture), proved against the traced floor |
+| `lines.py` | | the voiced lines by clip (the opening, the heron's receipt, the Moon's cure, the win) and who says each, read by `build_scenario.py` and `make_audio.py` |
+| `build_scenario.py` | `lines.py`, the sprites' sidecars, `idle_life.json`, the floor masks, `audio/voice/voices.json` | `scenario.json` (built on `tools/advkit`) |
+| `build_cover.py` | `scenario.json` and its pictures | `covers/cover.webp` (`advkit.cover.room_as_played`); `--spec` for `tools/cover-video.mjs` |
+| `make_audio.py` | `lines.py` | `audio/*.mp3`: the effects (the Moon's hiccup, the frog's croak, the heron's beak clack, splashes, the bucket filling, the heron's gulp, the honey slurp, the sneeze and snore, the grater, the frog's tune, the Moon's humming notes, the rise), chimes, footsteps on grass and boards (`audio/steps/`), the pond and mill beds, the lullaby theme and the finale cue; a murmur stand-in in `audio/voice/standin/` for any voiced line not yet recorded |
+| `voice_takes.json` (read by `tools/advkit/voice.py`) | the raw takes in `audio/voice/source/` | `audio/voice/<clip>.mp3` (trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip), which `build_scenario.py` attaches by text |
+| `runbook.json` (read by `tools/advkit/runbook.py`) | the scenario | `RUNBOOK.md`: what is left for a person (nothing required) |
+| `make.py` | | runs the steps above |
+| `playthrough/` | `route.json`, `tour.json` | the winning route and the tour of every state, for the shared `tools/playthrough/` harness |
+
+Install: `pip install -r requirements.txt`, plus ffmpeg, Node 20+ and (for `play`) Playwright with Chromium.

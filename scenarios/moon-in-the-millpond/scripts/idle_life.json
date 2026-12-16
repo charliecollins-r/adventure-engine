@@ -1,0 +1,38 @@
+{
+  "hearth_flames": {
+    "name": "Hearth fire",
+    "view": "mill",
+    "sprite": {
+      "file": "sprites/idle/hearth_flames.png",
+      "frame_width": 23,
+      "frame_height": 18,
+      "columns": 21,
+      "rows": 1,
+      "frame_rate": 7,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      85.5,
+      520.0
+    ]
+  },
+  "hearth_coals": {
+    "name": "Embers",
+    "view": "mill",
+    "sprite": {
+      "file": "sprites/idle/hearth_coals.png",
+      "frame_width": 34,
+      "frame_height": 9,
+      "columns": 8,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      90.0,
+      548.0
+    ]
+  }
+}

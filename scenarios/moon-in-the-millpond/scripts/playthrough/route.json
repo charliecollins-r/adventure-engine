@@ -1,0 +1,210 @@
+[
+  {
+    "do": "note",
+    "text": "The millpond at midnight: the opening"
+  },
+  {
+    "do": "wait",
+    "ms": 16000
+  },
+  {
+    "do": "interact",
+    "obj": "moon",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "moon",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "How do I get you back up?"
+  },
+  {
+    "do": "interact",
+    "obj": "signpost",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "heron",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "What's the toll?"
+  },
+  {
+    "do": "interact",
+    "obj": "frog",
+    "verb": "talk"
+  },
+  {
+    "do": "interact",
+    "obj": "shallows",
+    "verb": "use_item",
+    "item": "bucket",
+    "wait": 2500
+  },
+  {
+    "do": "interact",
+    "obj": "ladle_spot",
+    "verb": "hand"
+  },
+  {
+    "do": "note",
+    "text": "Inside the mill"
+  },
+  {
+    "do": "interact",
+    "obj": "mill_door",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "miller",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "miller",
+    "verb": "talk"
+  },
+  {
+    "do": "interact",
+    "obj": "honey",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "hearth",
+    "verb": "use_item",
+    "item": "honey_hard",
+    "wait": 3000
+  },
+  {
+    "do": "interact",
+    "obj": "grater",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "loaf",
+    "verb": "hand"
+  },
+  {
+    "do": "combine",
+    "a": "stale_loaf",
+    "b": "grater"
+  },
+  {
+    "do": "interact",
+    "obj": "sieve",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "mirror",
+    "verb": "look"
+  },
+  {
+    "do": "combine",
+    "a": "honey_runny",
+    "b": "ladle"
+  },
+  {
+    "do": "note",
+    "text": "The heron's toll"
+  },
+  {
+    "do": "interact",
+    "obj": "mill_exit",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "shallows",
+    "verb": "use_item",
+    "item": "breadcrumbs",
+    "wait": 2500
+  },
+  {
+    "do": "interact",
+    "obj": "shallows",
+    "verb": "use_item",
+    "item": "sieve",
+    "wait": 2500
+  },
+  {
+    "do": "interact",
+    "obj": "heron",
+    "verb": "use_item",
+    "item": "minnow_bucket",
+    "wait": 4000
+  },
+  {
+    "do": "note",
+    "text": "Mister Hob's nightcap"
+  },
+  {
+    "do": "interact",
+    "obj": "mill_door",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "miller",
+    "verb": "use_item",
+    "item": "heron_feather",
+    "wait": 3500
+  },
+  {
+    "do": "interact",
+    "obj": "mirror",
+    "verb": "use_item",
+    "item": "nightcap"
+  },
+  {
+    "do": "note",
+    "text": "The hiccups, and the Rising Song"
+  },
+  {
+    "do": "interact",
+    "obj": "mill_exit",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "moon",
+    "verb": "use_item",
+    "item": "honey_ladle",
+    "wait": 4000
+  },
+  {
+    "do": "interact",
+    "obj": "moon",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "Let's sing you up."
+  },
+  {
+    "do": "closewidget",
+    "within": 9000
+  },
+  {
+    "do": "interact",
+    "obj": "moon",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "Let the frogs sing it for me."
+  },
+  {
+    "do": "wait",
+    "ms": 20000
+  }
+]

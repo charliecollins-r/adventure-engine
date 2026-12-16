@@ -1,0 +1,15 @@
+Pixel art game background in the style of a 1990 VGA point-and-click fantasy adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block, exactly as big as the blocks in the attached layout picture. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+
+Paint the attached layout picture as a finished scene, keeping every feature exactly where its block is: the cosy inside of an old storybook watermill at midnight, lit only by a low fire.
+Rough grey stone walls and dark oak ceiling beams across the top. The floor is wide worn oak planks, open and clear from about 70% down to the bottom edge, where a person would walk.
+At the left, from the left edge to about 20% across and 32% to 80% down, a big stone hearth with a low fire of glowing orange embers in its mouth, a small iron kettle hanging over them, and one iron hook on the hearth's right side with nothing hanging on it.
+Above, between the hearth and the millstones, a small square window from about 22% to 32% across and 14% to 30% down, showing a dark blue night with no moon.
+Beside the hearth, from about 20% to 34% across and 44% to 86% down, a big shabby red high-backed armchair with a patched cushion, turned toward the fire, empty.
+In the middle, from about 37% to 63% across, the mill's great round grey millstones on a raised wooden platform (40% to 70% down), with a wooden grain hopper hanging above them on chains (12% to 20% down) and a big wooden cog wheel beside them.
+Flour sacks, pale and bulging, stand against the platform's right side from about 56% to 66% across and 58% to 74% down.
+On the back wall to the right, a wooden shelf of clay jars and bottles from about 64% to 80% across and 20% to 29% down; one place on the shelf, at its right end, is bare.
+Below the shelf, a small round mirror in a plain wooden frame hangs on the wall, from about 67% to 77% across and 33% to 48% down.
+Below the mirror, a little wooden table with a checked cloth, from about 65% to 80% across and 54% to 70% down, its top bare.
+At the right, from about 84% to 98% across and 24% to 76% down, a plank door with iron hinges, closed.
+
+Seen straight on from a little above eye height. Saturated colours even in the shadows: warm orange and amber firelight on the left, deep violet and blue shadows to the right, the millstones silver-grey. No people, no living creatures, no animals. No text, no letters, numbers or labels anywhere, no UI.
