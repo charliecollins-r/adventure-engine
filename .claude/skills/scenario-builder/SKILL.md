@@ -398,6 +398,7 @@ An agent with a Gemini API key makes every picture itself, so the human only jud
 - **Write the prompt once, carefully.** Use the formulas below and the true-size and room references, and read the prompt through before you send it. Never loop, and never retry the same prompt: a refusal or a bad picture gets a rewritten prompt, once.
 - **Fix small flaws in code.** Cropping, keying, aligning, trimming or dropping a stray speck is code's job. Re-prompt only when the picture itself is wrong (the wrong object, the wrong grid, a cropped figure, painted text).
 - **Set a budget and keep to it.** Pass `--budget <US$>` or set `ADVKIT_IMAGE_BUDGET_USD`: the tool refuses a call that would take the scenario over it, counting every `imagegen-log.jsonl` under the scenario folder. `python3 tools/advkit/imagegen.py spent scenarios/<id>` prints the total. Put the total in the build log and the card's About.
+- **Keep every reference inside the scenario.** The log records the output and each reference relative to the scenario folder; a reference from outside it (a scratch file) is copied to `refs/` beside the output first, so every picture can be made again from the repository alone. Keep the prompts in `scripts/prompts/`.
 
 ### Art Style
 

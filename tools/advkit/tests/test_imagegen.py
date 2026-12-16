@@ -50,6 +50,26 @@ class ImageGenTest(unittest.TestCase):
         self.assertEqual(log[0]["usd_est"], 0.039)
         self.assertEqual(log[0]["prompt"], "A room.")
 
+    def test_logs_paths_in_the_scenario_and_keeps_outside_refs(self):
+        reply = {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": png_b64()}}]}}]}
+        with tempfile.TemporaryDirectory() as scen, tempfile.TemporaryDirectory() as elsewhere:
+            open(os.path.join(scen, "scenario.json"), "w").write("{}")
+            os.makedirs(os.path.join(scen, "backgrounds"))
+            inside = os.path.join(scen, "backgrounds", "room.png")
+            outside = os.path.join(elsewhere, "look.png")
+            Image.new("RGB", (4, 4)).save(inside)
+            Image.new("RGB", (4, 4), (9, 9, 9)).save(outside)
+            out = os.path.join(scen, "sprites", "raw", "hero.png")
+            G.generate("A hero.", out, refs=[inside, outside], post=lambda u, b: reply)
+            G.generate("Again.", out, refs=[outside], post=lambda u, b: reply)
+            log = [json.loads(l) for l in open(os.path.join(scen, "sprites", "raw", "imagegen-log.jsonl"))]
+            kept = os.listdir(os.path.join(scen, "sprites", "raw", "refs"))
+        self.assertEqual(log[0]["out"], "sprites/raw/hero.png")
+        self.assertEqual(log[0]["refs"][0], "backgrounds/room.png")
+        self.assertTrue(log[0]["refs"][1].startswith("sprites/raw/refs/look-"))
+        self.assertEqual(log[1]["refs"], [log[0]["refs"][1]])
+        self.assertEqual(len(kept), 1)
+
     def test_budget_refuses_before_sending(self):
         reply = {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": png_b64()}}]}}]}
         posts = []

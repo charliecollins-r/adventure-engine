@@ -87,15 +87,19 @@ jobs:
       - name: Validate Tilly and the Attic Door
         run: node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
 
+      - name: Validate The Light at Halfmoon Ledge
+        run: node tools/validate-scenario.mjs scenarios/halfmoon-ledge/scenario.json
+
       - name: Validate The Harvest (Act 1)
         run: node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 
       # The winning routes play.cjs plays in a browser, replayed through the
       # engine in Node: a step a player couldn't take, or no win (or for a
       # part of a game, not reaching its "reach" step), fails.
-      - name: Route check (Tilly, Blackmarsh, The Harvest's first floor)
+      - name: Route check (Tilly, Blackmarsh, Halfmoon Ledge, The Harvest's first floor)
         run: |
           node tools/playthrough/route-check.mjs tilly-and-the-attic-door
+          node tools/playthrough/route-check.mjs halfmoon-ledge
           node tools/playthrough/route-check.mjs blackmarsh
           node tools/playthrough/route-check.mjs the-harvest   # the first floor, wake-up to the vent (a "reach" step, no win yet)
 
@@ -108,6 +112,13 @@ jobs:
 
       - name: Tilly and the Attic Door check --strict (loudness, floor, no drift)
         run: python scenarios/tilly-and-the-attic-door/scripts/make.py check --strict
+
+      # The first adventure whose pictures the agent made itself: tiny, so its
+      # whole soft-lock proof (about a hundred states) runs here too.
+      - name: Halfmoon Ledge check --strict and proof
+        run: |
+          python scenarios/halfmoon-ledge/scripts/make.py check --strict
+          python scenarios/halfmoon-ledge/scripts/make.py prove
 
       # The Harvest's first floor and opening: no hand edits (the generators'
       # --check), every floor proved, the showcase bar on the first floor

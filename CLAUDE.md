@@ -34,7 +34,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
 ├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format
 ├── .gitmessage                   ← Commit message template (git config commit.template .gitmessage)
-├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, the desktop Steam bridge tests, docs lint, the three validators, the route checks, the three showcases' make.py checks, build
+├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, the desktop Steam bridge tests, docs lint, the validators, the route checks, the showcases' and Halfmoon Ledge's make.py checks (Halfmoon's proof too), build
 ├── client/                       ← React 19 + TypeScript + Vite 6: the engine and the player
 │   ├── src/
 │   │   ├── engine/               ← Pure TS, no rendering

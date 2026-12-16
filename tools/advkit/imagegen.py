@@ -18,7 +18,7 @@ that would take the scenario over it. Each picture costs money: the agent guide'
 how to spend little (many things on one sheet, the cheap model for icons and props, no test pictures). A reply that holds no picture (a refusal, text only) raises ImageGenError with
 the model's own words; nothing is retried here, since every call is billed.
 """
-import argparse, base64, io, json, os, sys, time
+import argparse, base64, hashlib, io, json, os, shutil, sys, time
 
 API = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_MODEL = os.environ.get("ADVKIT_IMAGE_MODEL", "gemini-2.5-flash-image")
@@ -151,12 +151,34 @@ def generate(prompt, out, refs=(), aspect=None, model=None, dry_run=False, log=T
         img = img.convert("RGB")
     img.save(out, lossless=True) if ext == ".webp" else img.save(out)
     if log:
-        entry = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "model": model, "out": out,
-                 "refs": list(refs), "aspect": aspect, "size": list(img.size), "seconds": round(time.time() - t0, 1),
+        root = budget_root(out)
+        entry = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "model": model, "out": _rel(out, root),
+                 "refs": [_rel(keep_ref(r, out), root) for r in refs], "aspect": aspect, "size": list(img.size), "seconds": round(time.time() - t0, 1),
                  "usd_est": price(model), "prompt": prompt}
         with open(os.path.join(os.path.dirname(os.path.abspath(out)), LOG), "a") as f:
             f.write(json.dumps(entry) + "\n")
     return out
+
+
+def _rel(path, root):
+    return os.path.relpath(os.path.abspath(path), root).replace(os.sep, "/")
+
+
+def keep_ref(ref, out):
+    """A reference picture the scenario can find again: one already inside the scenario (budget_root(out)) as it is;
+    one from anywhere else copied to refs/ beside out (named by its content, so a copy is made once), so every picture
+    can be made again from the repository alone. Returns the path to log."""
+    root = budget_root(out)
+    if os.path.abspath(ref).startswith(root + os.sep):
+        return ref
+    with open(ref, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()[:10]
+    stem, ext = os.path.splitext(os.path.basename(ref))
+    dest = os.path.join(os.path.dirname(os.path.abspath(out)), "refs", f"{stem}-{digest}{ext}")
+    if not os.path.exists(dest):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copyfile(ref, dest)
+    return dest
 
 
 def image_models(get=_get):
