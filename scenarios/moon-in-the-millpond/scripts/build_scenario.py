@@ -116,9 +116,9 @@ def S(name, **kw):
 
 
 # ── Tamsin ───────────────────────────────────────────────────────────────────────────────────────────────────────
-# sprites/tamsin_*.png from build_sprites.py: 43x82 game pixels a frame at scale 3 (one sheet pixel = one game pixel).
+# sprites/tamsin_*.png from build_sprites.py: 62x124 game pixels a frame at scale 2 (one sheet pixel = one game pixel).
 TAMSIN = json.load(open(os.path.join(SCN, 'sprites', 'tamsin.json'), encoding='utf-8'))
-STRIDE = TAMSIN['stride_px'] * 3.0
+STRIDE = TAMSIN['stride_px'] * 2.0
 PACE = walk.numbers(STRIDE, columns=4, seconds_across=8.5)
 GRASS = [f'audio/steps/grass_step_{i}.mp3' for i in range(1, 7)]
 BOARDS = [f'audio/steps/wood_step_{i}.mp3' for i in range(1, 7)]
@@ -186,15 +186,15 @@ def poses_at(kind, side, at):
 
 
 # ── the pond ─────────────────────────────────────────────────────────────────────────────────────────────────────
-# backgrounds/pond.webp (build_room.py): one game pixel is 3 units across and 4 down. The bank along the bottom is the
+# backgrounds/pond.webp (build_room.py): one game pixel is 2 units across and 2.67 down. The bank along the bottom is the
 # floor, traced from its mask (build_floors.py), rule 16.
 POND_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/pond.png'), inset=(20, 10))
 MILL_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/mill.png'), inset=(20, 10))
 
-SHALLOWS_HANDS = (480, 600)                              # the water's edge under the heron's post, clear of the Moon
+SHALLOWS_HANDS = (480, 540)                              # the water under the heron's post, clear of the Moon
 SHALLOWS_SPOT = spot(SHALLOWS_HANDS, 'crouch', 'left')   # right of it, crouched, reaching down-left
 poses_at('crouch', 'left', SHALLOWS_SPOT)
-MOON_HANDS = (300, 470)                                  # the Moon's lower lip, over the water
+MOON_HANDS = (300, 455)                                  # the Moon's lower lip, over the water
 MOON_SPOT = spot(MOON_HANDS, 'reach', 'left')
 poses_at('reach', 'left', MOON_SPOT)
 HERON_HANDS = (470, 420)                                 # the heron's beak, low over the post
@@ -303,7 +303,7 @@ pond_objects = [
     ], sprite=S('moon_sunk', frame_rate=2, filter='none', sequence=HICCUP_SEQ, frame_when=[{'when': [cured], 'frame': 3}],
                **({'frame_sounds': {'2': 'audio/hic.mp3'}} if have('audio/hic.mp3') else {})),
         walk_to=(*MOON_SPOT, 'left'), look_range=False, name_in_line='the Moon', talk_range=False),
-    obj('shallows', 'Shallows', 'The shallow water under the heron\'s post.', 438, 552, 90, 60, [
+    obj('shallows', 'Shallows', 'The shallow water under the heron\'s post.', 462, 520, 72, 66, [
         I('look', SAY("Little silver minnows are flicking about in the crumbs. If I'm quick with something to catch "
                       "them in..."), [F('crumbs_in')]),
         I('look', SAY("The shallows under Sir Gideon's post. There are minnows down there, keeping to the dark, well "
@@ -366,7 +366,7 @@ pond_objects = [
         U('breadcrumbs', SAY("Frogs don't eat crumbs. He gives me a look that says so.")),
         U('minnow_bucket', SAY("He's not having my minnow. That's the heron's toll.")),
     ], sprite=S('frog'), walk_to=(250, 660, 'left'), look_range=False, talk_range=False),
-    obj('signpost', 'Signpost', "The heron's signpost.", 175, 500, 62, 130, [
+    obj('signpost', 'Signpost', "The heron's signpost.", 182, 498, 62, 134, [
         I('look', [SAY("Sir Gideon's notice: 'THE MILLPOND. By order of the Magistrate. All flotsam, jetsam and "
                        "anything else that falls in is SALVAGE until the toll is paid. Toll: one fish.' And his "
                        "footprint, for a seal."), SF('toll_known'), SCORE('b_sign', 1, bonus=True)]),
@@ -381,7 +381,7 @@ pond_objects = [
         I('look', SAY("Reeds and bulrushes, and a lot of frogs I can hear and can't see.")),
         I('hand', SAY("I part the reeds. A hundred frogs go quiet at once, then start again.")),
     ], walk_to=(100, 690, 'left')),
-    obj('jetty', 'Jetty', 'The jetty.', 370, 440, 66, 180, [
+    obj('jetty', 'Jetty', 'The jetty.', 336, 436, 124, 180, [
         I('look', SAY("The old jetty. Mister Hob says it's safe as houses. Mister Hob has never been in a house that "
                       "didn't fall down.")),
         I('move', SAY("The planks groan before I'm even on them. I'll stay on the bank.")),
@@ -391,13 +391,13 @@ pond_objects = [
         I('look', SAY("Mister Hob's ladle, in the grass where he dropped it tasting the pond last summer. Don't ask.")),
         I('hand', [ADD('ladle'), HIDE('ladle_spot'), SAY("The old ladle. It still smells faintly of pond.")]),
     ], sprite=S('prop_ladle'), walk_to=(590, 700, 'left'), look_range=150),
-    obj('wheel', 'Waterwheel', 'The waterwheel.', 530, 244, 180, 330, [
+    obj('wheel', 'Waterwheel', 'The waterwheel.', 560, 240, 145, 310, [
         I('look', SAY("The mill wheel, stopped and hung with weed. Mister Hob stops it at night so it doesn't wake "
                       "him. Nothing wakes him.")),
         I('hand', SAY("It won't budge for me. It's built to be turned by a river.")),
         I('move', SAY("It won't budge for me. It's built to be turned by a river.")),
     ], walk_to=(620, 640, 'up')),
-    obj('mill_door', 'Mill Door', 'The door into the mill.', 781, 338, 98, 215, [
+    obj('mill_door', 'Mill Door', 'The door into the mill.', 795, 350, 80, 170, [
         I('look', SAY("The mill door. Inside, Mister Hob is asleep in his chair by the fire.")),
         *same_as(I('move', [VIEW('mill', at=(840, 668))]), 'hand'),
     ], walk_to=(830, 640, 'up')),
@@ -409,10 +409,72 @@ pond_objects = [
     prop('moon_rise', 'The Moon rising', 275, 541, S('moon', sequence=[3], pass_through=True, filter='none'), visible=False),
 ]
 
+# ── the intro: the Moon hiccups in the sky over the mill, tumbles into the millpond, splash, then the pond room ────
+# (owner, Dec 16 2026: every scenario opens on a short animated setup instead of a fade from black). One scene on the
+# pond's own painting: the camera starts tilted up at the sky and settles on the room as the game starts; the Moon is
+# her own sprite (sprites/moon.png: sleepy 0, talking 1, hiccup 2, smiling 3), falling along a move with a spin, and
+# lands as the sunk Moon exactly where the game has her (the `moon` object), so the cut to play shows no jump.
+MOON_SKY = (330, 236)                                   # where she hangs in the sky (the climax's rise ends here too)
+MOON_SUNK = (275, 541)                                  # the `moon` object's anchor in the pond
+FALL, SPLASH = 7.4, 8.5                                 # seconds into the scene
+
+
+def MOON_SPRITE(name, frames, **kw):
+    side = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json'), encoding='utf-8'))
+    return {'file': f'sprites/{name}.png', 'frame_width': side['frame_width'], 'frame_height': side['frame_height'],
+            'columns': side['columns'], 'frames': frames, 'scale': side['scale'], **kw}
+
+
+HERON_AT, FROG_AT = (494, 420), (168, 548)              # the heron's and the frog's anchors (pond_objects)
+HERON_INTRO = MOON_SPRITE('heron_preen', [0, 0, 0, 0, 1, 0], frame_rate=2, filter='brightness(0.55) saturate(0.85)')
+FROG_INTRO = MOON_SPRITE('frog', [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0], frame_rate=2,
+                         filter='brightness(0.8) saturate(0.85) hue-rotate(-8deg)')
+
+
+def INTRO_SOUND(name, delay, volume=None):
+    rel = f'audio/{name}.mp3'
+    return [{'file': rel, 'delay': delay, **({'volume': volume} if volume else {})}] if have(rel) else []
+
+
+INTRO_SCENES = [{
+    'background': 'backgrounds/pond.webp',
+    **({'music': 'audio/music_pond.mp3', 'music_volume': 0.35} if have('audio/music_pond.mp3') else {}),
+    'camera': {'from': {'zoom': 1.3, 'y': -80}, 'to': {'zoom': 1.0, 'y': 0}, 'seconds': 10},
+    'sprites': [
+        # in the sky, sleepy, hiccupping (frame 2) every couple of seconds
+        MOON_SPRITE('moon', [0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 2], frame_rate=2, at=list(MOON_SKY),
+                    bob={'amount': 3, 'period': 3}, until=FALL, fade=0.6),
+        # the big hiccup that knocks her loose: she tumbles into the pond
+        MOON_SPRITE('moon', [2], frame_rate=0, loop=False, at=list(MOON_SKY), delay=FALL, until=SPLASH, fade=0.05,
+                    move={'to': [MOON_SUNK[0], MOON_SUNK[1] + 40], 'seconds': SPLASH - FALL, 'delay': FALL},
+                    spin=260),
+        # Sir Gideon on his post and the frog on its lily pad, as the game has them
+        {**HERON_INTRO, 'at': [HERON_AT[0], HERON_AT[1]]}, {**FROG_INTRO, 'at': [FROG_AT[0], FROG_AT[1]]},
+        # sat in the millpond up to her chins, still hiccupping (as the game has her)
+        MOON_SPRITE('moon_sunk', [2, 0, 0, 0, 0, 2, 0, 0], frame_rate=2, at=list(MOON_SUNK), delay=SPLASH, fade=0.15),
+    ],
+    'effects': [
+        {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 240], 'count': 24, 'color': [230, 235, 255],
+         'size': 2},
+        {'type': 'sparks', 'at': [MOON_SUNK[0], MOON_SUNK[1] - 10], 'color': [210, 225, 255], 'every': 0.05,
+         'delay': SPLASH, 'until': SPLASH + 0.6},
+        {'type': 'shake', 'amount': 6, 'delay': SPLASH, 'until': SPLASH + 0.4},
+    ],
+    'sounds': [*INTRO_SOUND('hic', 1.5), *INTRO_SOUND('hic', 3.5), *INTRO_SOUND('hic', 6.0), *INTRO_SOUND('hic', FALL),
+               *INTRO_SOUND('sploosh', SPLASH), *INTRO_SOUND('hic', SPLASH + 1.6)],
+    'lines': [{'text': "Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...", 'pause': 2.0},
+              {'text': "...and in she goes.", 'pause': 0.4}],
+    'fade_in': 1.5,
+    'hold': 11,
+    'tail': 0.8,
+    'transition': 'cut',                               # on the pond's own picture: play starts from it
+}]
+
+
 # ── the mill ─────────────────────────────────────────────────────────────────────────────────────────────────────
-HEARTH_HANDS = (130, 575)                               # the coals, from the hearthstone's front (clear of the chair)
+HEARTH_HANDS = (120, 540)                               # the coals, from the hearthstone's front (clear of the chair)
 HEARTH_SPOT = spot(HEARTH_HANDS, 'crouch', 'left')
-HOB_HANDS = (300, 380)                                  # Mister Hob's nose
+HOB_HANDS = (296, 384)                                  # Mister Hob's nose
 HOB_SPOT = spot(HOB_HANDS, 'reach', 'left')
 MIRROR_SPOT = (692, 600)
 HOB_LIT = 'brightness(0.55) saturate(0.9)'
@@ -435,15 +497,15 @@ mill_objects = [
         U('stale_loaf', SAY("Toast it? It's past toasting. It's past everything but grating.")),
         U('nightcap', SAY("Warm it? It's warm already. It's been on Mister Hob's head.")),
     ], walk_to=(*HEARTH_SPOT, 'left')),
-    obj('grater', 'Nutmeg Grater', 'A little tin grater on the hearth hook.', 186, 452, 30, 34, [
+    obj('grater', 'Nutmeg Grater', 'A little tin grater on the hearth hook.', 178, 474, 30, 34, [
         I('look', SAY("Mister Hob's nutmeg grater, on its hook by the fire.")),
         I('hand', [ADD('grater'), HIDE('grater'), SAY("The nutmeg grater. Small, sharp and smelling of Christmas.")]),
     ], sprite=S('prop_grater'), walk_to=(*HEARTH_SPOT, 'left'), look_range=160),
     obj('window', 'Window', 'The window.', 209, 94, 101, 126, [
         I('look', SAY("No moon at the window. Just the dark, and my own face looking worried."), [NF('moon_up')]),
         I('look', SAY("Moonlight at the window again.")),
-    ], walk_to=(300, 622, 'up')),
-    obj('miller', 'Mister Hob', 'Mister Hob, asleep.', 280, 474, 130, 150, [
+    ], walk_to=(300, 636, 'up')),
+    obj('miller', 'Mister Hob', 'Mister Hob, asleep.', 282, 490, 130, 150, [
         I('look', SAY("Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding "
                       "his hat in a gale.")),
         I('talk', {**RANDOM("Mmf. Nobody takes Hob's cap. Not while he's got his hands on it... unless he sneezes...",
@@ -457,8 +519,8 @@ mill_objects = [
         U('ladle', SAY("Spoon-feed him in his sleep? He'd sleep through that too.")),
     ], sprite=S('miller', filter=HOB_LIT, **({'frame_sounds': {'2': 'audio/snore.mp3'}} if have('audio/snore.mp3') else {})),
         walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob', look_range=False, talk_range=False),
-    prop('miller_sneeze', 'Mister Hob sneezing', 280, 474, S('miller_sneeze', pass_through=True, filter=HOB_LIT), visible=False),
-    obj('miller_bare', 'Mister Hob', 'Mister Hob, asleep, bare-headed.', 280, 474, 130, 150, [
+    prop('miller_sneeze', 'Mister Hob sneezing', 282, 490, S('miller_sneeze', pass_through=True, filter=HOB_LIT), visible=False),
+    obj('miller_bare', 'Mister Hob', 'Mister Hob, asleep, bare-headed.', 282, 490, 130, 150, [
         I('look', SAY("Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap.")),
         I('talk', HOB("Mm... cold head... mm...")),
         I('hand', [*SFX('snore'), SAY("I pat his bald head. He snores on, smacking his lips.")]),
@@ -474,15 +536,15 @@ mill_objects = [
         I('look', SAY("A flour sieve, on the sacks. The mesh is fine as cobweb.")),
         I('hand', [ADD('sieve'), HIDE('sieve'), SAY("The flour sieve. It sheds flour all over my apron.")]),
     ], sprite=S('prop_sieve'), walk_to=(590, 600, 'up'), look_range=160),
-    obj('sacks', 'Flour Sacks', 'Flour sacks.', 537, 440, 94, 108, [
+    obj('sacks', 'Flour Sacks', 'Flour sacks.', 537, 400, 98, 133, [
         I('look', SAY("Flour sacks, fat as sleeping pigs.")),
         I('hand', SAY("Heavy. Mister Hob carries two at once and complains about his back for a week.")),
     ], walk_to=(590, 600, 'up')),
-    obj('shelf', 'Shelf', 'The shelf of jars.', 603, 94, 150, 136, [
+    obj('shelf', 'Shelf', 'The shelf of jars.', 607, 110, 183, 124, [
         I('look', SAY("Jars of pickles, jars of pickled pickles, and a bottle Mister Hob calls his cough medicine.")),
         I('hand', SAY("Nothing up there for the Moon. Unless she likes pickles.")),
     ], walk_to=(700, 600, 'up')),
-    obj('honey', 'Honey Jar', 'A honey jar on the shelf.', 772, 182, 24, 34, [
+    obj('honey', 'Honey Jar', 'A honey jar on the shelf.', 766, 192, 24, 34, [
         I('look', SAY("A jar of honey at the end of the shelf.")),
         I('hand', [ADD('honey_hard'), HIDE('honey'), SAY("The honey jar. It's set solid in the cold, hard as a "
                                                            "candle.")]),
@@ -745,7 +807,7 @@ scenario = {
     'setting': {
         "initial_view": "pond",
         "ambient_text": "A village millpond at midnight, with the Moon sitting in it.",
-        "pixel_art": {"width": 320, "height": 180},
+        "pixel_art": {"width": 480, "height": 270},
         "subtitle_style": "box",
         "speakers": {
             "Moon": {"portrait": {"image": "portraits/moon.png", "name": "The Moon"},
@@ -774,7 +836,9 @@ scenario = {
         'bonus_none': "Small wonders: none found. There are {max_bonus} at the mill.",
         'verb_nudge': True,
         'item_tab_pulse': True,
-        'wake': {'hold_seconds': 0.4, 'fade_seconds': 2.0},
+        'wake': {'hold_seconds': 0, 'fade_seconds': 0.8},   # straight out of the intro's fade, no black blink
+        'intro_scenes': INTRO_SCENES,
+        'intro_title': False,
         'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'music': 'audio/music_pond.mp3', 'music_volume': 0.25} if have('audio/music_pond.mp3') else {}),

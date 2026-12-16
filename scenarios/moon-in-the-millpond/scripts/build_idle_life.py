@@ -7,7 +7,7 @@ Run from anywhere (make.py art runs it after build_room.py):
   the hearth's fire   advkit.sprites.flicker: the banked flames under the kettle stutter in the draught
   the embers          advkit.sprites.pulse: the bed of coals breathing
 
-Both are read off backgrounds/source/mill_low.png (the painting on its own 320x180 grid, build_room.py), so one sheet
+Both are read off backgrounds/source/mill_low.png (the painting on its own 480x270 grid, build_room.py), so one sheet
 pixel is one game pixel and nothing leaves the grid. Writes sprites/idle/*.png and scripts/idle_life.json
 ({id: {name, view, sprite, position}}), which build_scenario.py lays over the room as pass-through props.
 """
@@ -27,10 +27,10 @@ def _engine_root():
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 from advkit import sprites
 
-LOW = os.path.join(SCN, 'backgrounds', 'source', 'mill_low.png')     # the mill at game resolution (320x180)
-SIZE = (320, 180)
-FLAMES = (17, 112, 40, 130)          # the flames under the kettle, x0, y0, x1, y1 in game pixels
-COALS = (13, 128, 47, 137)           # the coals along the hearth's floor
+LOW = os.path.join(SCN, 'backgrounds', 'source', 'mill_low.png')     # the mill at game resolution (480x270)
+SIZE = (480, 270)
+FLAMES = (30, 174, 60, 190)          # the flames under the kettle, x0, y0, x1, y1 in game pixels
+COALS = (22, 189, 62, 201)           # the coals along the hearth's floor
 os.makedirs(os.path.join(SCN, 'sprites', 'idle'), exist_ok=True)
 out = {}
 

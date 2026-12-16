@@ -1,4 +1,4 @@
-Pixel art character sprite sheet for a 1990 VGA point-and-click fantasy adventure game, drawn with the same large, hard square pixels and the same pixel size as the attached character picture: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+Pixel art character sprite sheet for a 1993 VGA point-and-click fantasy adventure game, drawn with the same small, hard square pixels and the same pixel size as the attached character picture (a game drawn at 480x270 pixels: every game pixel one clearly visible square block): visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
 
 Subject: exactly the same girl as in the attached character picture, drawn identically and at the same size: Tamsin, a miller's apprentice of about fourteen, a long copper-red braid, a freckled face, a moss-green wool tunic with rolled sleeves, a cream apron dusted with flour, dark brown leggings and short tan leather boots.
 

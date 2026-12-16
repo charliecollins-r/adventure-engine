@@ -5,7 +5,11 @@ apprentice, goes out for kettle water and finds the Moon sitting in the millpond
 sip, slipped, and now she has the hiccups and can't get up. Sir Gideon, the heron on the post, claims her as salvage
 until his toll is paid. Mister Hob sleeps through all of it, holding his nightcap on with both hands.
 
-**Two rooms**, both walking views in 320x180 pixel art: the millpond (the bank, the Moon, the heron on his post, a frog
+**The opening** (about 11 s, `setting.intro_scenes`): the camera looks up at the Moon hiccupping in the sky over the
+mill, settles on the pond as she tumbles in with a splash, and lands on the first room as play begins ("Midnight at
+Hob's watermill. The Moon leans down for a sip from the millpond... and in she goes.").
+
+**Two rooms**, both walking views in 480x270 pixel art (redrawn from 320x180 on Dec 16 2026): the millpond (the bank, the Moon, the heron on his post, a frog
 on a lily pad, the signpost, the jetty, the wheel and the mill door) and inside the mill (the hearth, the armchair with
 Mister Hob, the millstones, the flour sacks, the shelf, the mirror and the table).
 

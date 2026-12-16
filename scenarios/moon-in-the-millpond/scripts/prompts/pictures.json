@@ -1,79 +1,59 @@
 {
-  "about": "Every picture in this game: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Ten calls, none retried, no try-outs. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.0",
-  "total_usd_est": 0.614,
+  "about": "Every picture in this game, in the order it was made, at the 480x270 density (owner, Dec 16 2026: the 320x180 set of ten pictures, $0.61, was replaced; its calls stay in the imagegen-log.jsonl files): the prompt, the references attached in order, the model, aspect and cost, and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.2",
+  "total_usd_est": 0.67,
   "pictures": [
     {
       "out": "backgrounds/raw/pond.png",
       "prompt": "scripts/prompts/pond.txt",
       "refs": [
+        "backgrounds/raw/refs/grid_480.png",
         "backgrounds/raw/refs/pond_blockout.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the millpond at midnight (the first room), on a true 320x180 grid"
+      "use": "the millpond at midnight, the style anchor: drawn first from text, Blackmarsh's cell (a true 480x270 grid, copied from Follow the Water) attached for its pixel size only and the code-drawn blockout for the layout; came back on a 2.865-px grid (480 cells across)"
     },
     {
       "out": "backgrounds/raw/mill.png",
       "prompt": "scripts/prompts/mill.txt",
       "refs": [
+        "backgrounds/raw/pond.png",
         "backgrounds/raw/refs/mill_blockout.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "inside the mill (the second room), on a true 320x180 grid"
+      "use": "inside the mill, the pond attached for the grid and palette (2.865-px grid)"
     },
     {
       "out": "backgrounds/raw/ending.png",
       "prompt": "scripts/prompts/ending.txt",
       "refs": [
-        "backgrounds/raw/refs/pond_raw.png"
+        "backgrounds/raw/pond.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the win card: the Moon back in the sky over the mill, Tamsin waving in the nightcap"
+      "use": "the win card: the Moon back in the sky over the mill, Tamsin waving in the nightcap (2.865-px grid)"
     },
     {
       "out": "sprites/raw/tamsin_side.png",
       "prompt": "scripts/prompts/tamsin_side.txt",
       "refs": [
-        "sprites/raw/refs/pond_room.png",
+        "backgrounds/raw/pond.png",
         "sprites/raw/refs/walk_guide.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "Tamsin side-on: idle and the four-frame walk, legs named by depth and shade against the walk guide"
-    },
-    {
-      "out": "sprites/raw/tamsin_poses.png",
-      "prompt": "scripts/prompts/tamsin_poses.txt",
-      "refs": [
-        "sprites/raw/refs/tamsin_identity.png"
-      ],
-      "model": "gemini-3.1-flash-image",
-      "aspect": "16:9",
-      "usd_est": 0.067,
-      "use": "Tamsin crouching, reaching and singing (play_pose)"
-    },
-    {
-      "out": "sprites/raw/tamsin_front_back.png",
-      "prompt": "scripts/prompts/tamsin_front_back.txt",
-      "refs": [
-        "sprites/raw/refs/tamsin_identity.png"
-      ],
-      "model": "gemini-3.1-flash-image",
-      "aspect": "16:9",
-      "usd_est": 0.067,
-      "use": "Tamsin walking towards and away from us"
+      "use": "Tamsin facing us and the four-frame side walk, against the 120-pixel walk guide"
     },
     {
       "out": "sprites/raw/moon_frog.png",
       "prompt": "scripts/prompts/moon_frog.txt",
       "refs": [
-        "sprites/raw/refs/pond_room.png"
+        "backgrounds/raw/pond.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
@@ -84,34 +64,56 @@
       "out": "sprites/raw/heron_miller.png",
       "prompt": "scripts/prompts/heron_miller.txt",
       "refs": [
-        "sprites/raw/refs/mill_room.png"
+        "backgrounds/raw/mill.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "Sir Gideon the heron (preening) and Mister Hob asleep, sneezing and bare-headed"
+      "use": "Sir Gideon the heron (still, talking, preening; drawn facing right, mirrored in code) and Mister Hob asleep, sneezing and bare-headed (a bust: the armchair hides his lap)"
     },
     {
       "out": "items/raw/items.png",
       "prompt": "scripts/prompts/items.txt",
       "refs": [
-        "items/raw/refs/mill_room-ccfc7d36b7.png"
+        "backgrounds/raw/mill.png"
       ],
-      "model": "gemini-2.5-flash-image",
+      "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
-      "usd_est": 0.039,
-      "use": "the item icons and the props laid in the rooms"
+      "usd_est": 0.067,
+      "use": "the item icons, the props laid in the rooms and the three buckets, on one sheet"
     },
     {
-      "out": "items/raw/buckets.png",
-      "prompt": "scripts/prompts/buckets.txt",
+      "out": "(discarded) sprites/raw/tamsin_front_back.png",
+      "prompt": "scripts/prompts/tamsin_front_back.txt",
       "refs": [
-        "items/raw/refs/pond_room-e2936f987f.png"
+        "sprites/raw/refs/tamsin_identity.png"
       ],
-      "model": "gemini-2.5-flash-image",
+      "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
-      "usd_est": 0.039,
-      "use": "the bucket empty, full of water and with a minnow"
+      "usd_est": 0.067,
+      "use": "try 1: eight in one row came back as three front frames and six overlapping back frames; the prompt was rewritten as two rows of four"
+    },
+    {
+      "out": "sprites/raw/tamsin_poses.png",
+      "prompt": "scripts/prompts/tamsin_poses.txt",
+      "refs": [
+        "sprites/raw/refs/tamsin_identity.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Tamsin crouching, reaching and singing (play_pose); the identity reference is the first frame of tamsin_side.png"
+    },
+    {
+      "out": "sprites/raw/tamsin_front_back.png",
+      "prompt": "scripts/prompts/tamsin_front_back.txt",
+      "refs": [
+        "sprites/raw/refs/tamsin_identity.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "walking toward us (three frames came back; the pass is used twice) and away (five)"
     }
   ]
 }
