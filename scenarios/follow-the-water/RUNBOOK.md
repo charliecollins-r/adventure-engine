@@ -29,7 +29,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
 16. [dry, warm, matter-of-fact] I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.
 17. [dry, warm, matter-of-fact] I'm thirsty. I should drink before I walk.
 18. [dry, warm, matter-of-fact] I should eat: cut bananas at the creek with the machete, then use them on myself.
-19. [dry, warm, matter-of-fact] I'm worn out. Food I can name.
+19. [dry, warm, matter-of-fact] I'm worn out. I need to eat something.
 20. [dry, warm, matter-of-fact] I can cut a bamboo joint with the machete, fill it here, and boil it at the fire.
 21. [dry, warm, matter-of-fact] The creek's water, the bamboo's a pot.
 22. [dry, warm, matter-of-fact] I should fill the bamboo at the creek.
@@ -397,7 +397,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
  {
   "take": "audio/voice/source/nell_rest/i_m_worn_out.mp3",
   "clip": "i_m_worn_out",
-  "text": "I'm worn out. Food I can name."
+  "text": "I'm worn out. I need to eat something."
  },
  {
   "take": "audio/voice/source/nell_rest/i_can_cut_a.mp3",

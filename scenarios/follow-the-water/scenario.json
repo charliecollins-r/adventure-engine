@@ -340,7 +340,7 @@
               "value": 2
             }
           ],
-          "nudge": "I'm worn out. Food I can name."
+          "nudge": "I'm worn out. I need to eat something."
         }
       ],
       "ambient_lighting": {
@@ -549,7 +549,7 @@
               "value": 2
             }
           ],
-          "nudge": "I'm worn out. Food I can name."
+          "nudge": "I'm worn out. I need to eat something."
         }
       ],
       "ambient_lighting": {
@@ -793,7 +793,7 @@
               "value": 2
             }
           ],
-          "nudge": "I'm worn out. Food I can name."
+          "nudge": "I'm worn out. I need to eat something."
         }
       ],
       "sprite_filter": "brightness(0.8)",
@@ -1016,7 +1016,7 @@
               "value": 2
             }
           ],
-          "nudge": "I'm worn out. Food I can name."
+          "nudge": "I'm worn out. I need to eat something."
         }
       ],
       "sprite_filter": "brightness(0.85)",
@@ -1180,7 +1180,7 @@
               "value": 2
             }
           ],
-          "nudge": "I'm worn out. Food I can name."
+          "nudge": "I'm worn out. I need to eat something."
         }
       ],
       "ambient_lighting": {
@@ -1582,7 +1582,7 @@
               "value": 2
             }
           ],
-          "nudge": "I'm worn out. Food I can name."
+          "nudge": "I'm worn out. I need to eat something."
         }
       ],
       "ambient_lighting": {
@@ -8053,8 +8053,8 @@
         }
       ],
       "walk_to": {
-        "x": 389,
-        "y": 540,
+        "x": 365,
+        "y": 555,
         "facing": "right"
       },
       "look_range": false
@@ -9156,8 +9156,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 389,
-        "y": 540
+        "x": 365,
+        "y": 555
       },
       "size": {
         "width": 10,

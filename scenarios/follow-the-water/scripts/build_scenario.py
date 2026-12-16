@@ -671,7 +671,7 @@ river_objs = [
         U('tube_creek', [REM('tube_creek'), ADD('tube_boiled'), *SFX('boil'),
                          SAY("I stand the bamboo at the edge of the fire till it boils.")], [drift_lit]),
         U('mirror', SAY("Flashing the fire? I need something to aim at.")),
-    ], walk_to=(300, 590, 'right'), look_range=False, state='bare'),
+    ], walk_to=(365, 555, 'right'), look_range=False, state='bare'),
     prop('signal_fire', 'Signal fire', 530, 525, S('fire_big', pass_through=True, glow=GLOW), visible=False),
     obj('cane', 'Wild cane', 'A tall clump of green wild cane.', 740, 30, 220, 520, [
         I('look', SAY("Wild cane, green and full of sap. Green leaves on a hot fire make thick white smoke, the "
@@ -830,7 +830,7 @@ H_MACHETE = H("My machete is strapped behind the Cub's seat.", [NHAS('machete')]
 H_DRINK = H("I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
             [{'type': 'meter_below', 'meter': 'water', 'value': 4}], nudge="I'm thirsty. I should drink before I walk.")
 H_EAT = H("I should eat: cut bananas at the creek with the machete, then use them on myself.",
-          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}], nudge="I'm worn out. Food I can name.")
+          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}], nudge="I'm worn out. I need to eat something.")
 GLOBAL_HINTS = [H_MACHETE]
 hints = {
     'crash': [
@@ -1144,7 +1144,7 @@ POSED = {
     'water_vine': ('chop', (200, 580, 'left')),
     'stump': ('chop', (640, 525, 'left')),
     'cane': ('chop', (720, 560, 'right')),
-    'driftwood': ('kneel', (405, 540, 'right')),
+    'driftwood': ('kneel', (365, 555, 'right')),
     'launch_look': ('mirror', (330, 600, 'right')),
 }
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
