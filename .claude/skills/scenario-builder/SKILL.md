@@ -66,6 +66,8 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - Hands meet what they touch: a reach or kneel sheet made with a true-size reference, the hand point measured on its frame into the sidecar, the pose placed from the target point (Halfmoon's `spot()`), then a screenshot. [Placing a pose](#the-showcase-recipe-from-one-prompt-to-a-finished-charming-room).
 - Lit like the room, one look per character: every sprite through the room's `sprite_filter`, darker in shadow; a character keeps one palette, size and filter across all its sheets (Halfmoon's eating cat came out brighter and bigger than his loaf).
 - Behind what is in front: a rail, a counter or a hatch the hero passes behind is a `view.foreground` piece, so a climb reads as on the stair, not in front of it.
+- Ghost the idle figure at every stand spot against every sprite in the room, not only the one clicked (the Millpond's hearth crouch covered the sleeping miller while `--stands` passed), and after a `play_pose` in a zoomed shot `set_character` the hero to the pose's spot, or he pops back to where he stood, cut off at the frame's edge.
+- A speaker's portrait matches the face the room shows now: `setting.speakers` `variants` by condition (the Moon smiles once cured, the miller bare-headed once his cap is gone).
 - Small pickups readable: big enough to see at play size, in contrast with what's behind them, and a Look line that says where they are. **Never a `sprite.glow` on a pickup or an item** (owner, Dec 16 2026: it hints too hard that it's an item); glow is for things that give light (a lamp, a fire, a lit button).
 - Subtitles, dialogue and banners stay off the action: `position: "top"`, `subtitle_avoid`; `play.cjs` and `tour.cjs` fail on overlaps.
 
@@ -86,6 +88,7 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 **Tools and proof**
 - `make.py check --strict` fails on any drift: scenario.json against its generator, the scripts README, and RUNBOOK.md against `scripts/runbook.json` (`runbook.py scripts/runbook.json --check`; the scaffold does all three).
 - Tour stops show states a player can reach (reach them through the route's steps, never by setting flags he can't have together), every death, pose and win stop has an `expect`, a moment mid-run is shot with `capture: "on_expect"`; then look at every picture.
+- A tour stop that adds one form of an item removes its other forms (a stop holding two "Bucket"s reads as a bug that isn't in the game).
 - The proof's "deaths reachable" counts only deaths inside the goal's cone: prove each warned death plays with a `death-` tour stop.
 - Validator 0 errors, `--showcase` checklist read row by row, the soft-lock search exhaustive, `route-check.mjs` in CI.
 
