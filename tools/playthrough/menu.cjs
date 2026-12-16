@@ -248,8 +248,11 @@ async function desktop(browser) {
   const makers = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => [c.getAttribute('data-showcase-card') !== null, c.querySelector('[data-card-maker]')?.textContent ?? '']));
   const maker = [...new Set(makers.filter(([sc]) => sc).map(([, t]) => t))];
   check(maker.length === 1 && /^Made by /.test(maker[0]), 'the Showcase cards say their maker line (metadata.made_by)', maker.join(' | '));
-  const order = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => c.hasAttribute('data-under-construction')));
-  check(order.indexOf(true) === -1 || order.slice(order.indexOf(true)).every(Boolean), 'finished adventures come before ones still being built (round 7)', JSON.stringify(order));
+  // the Play page follows scenarios/manifest.json, the owner's curated order (Dec 16 2026), not a sort of its own
+  const manifest = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../scenarios/manifest.json'), 'utf8'));
+  const order = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => c.getAttribute('data-adventure-card')));
+  const known = order.filter((id) => manifest.includes(id));
+  check(known.every((id, k) => k === 0 || manifest.indexOf(id) > manifest.indexOf(known[k - 1])), 'the adventures are in the manifest order', JSON.stringify(order));
   const status = await page.$$eval('[data-card-status-note]', (els) => els.map((e) => ({ t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })));
   check(status.every((x) => !x.cut), "an under-construction card's cover note is whole (its first sentence)", JSON.stringify(status));
   const badgesOnCover = await page.$$eval('[data-under-construction] [data-card-cover]', (els) => els.map((c) => c.querySelectorAll('[data-card-construction]').length));

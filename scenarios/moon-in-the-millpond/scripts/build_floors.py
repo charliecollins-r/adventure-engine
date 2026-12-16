@@ -36,11 +36,10 @@ from PIL import Image, ImageDraw
 ROOMS = {
     # the bank: the grass and the path to the mill door, below the water's edge; the signpost's foot and the jetty's
     # foot cut out (she stands in front of them, never on them)
-    'pond': [(0, 606), (168, 606), (168, 634), (218, 634), (218, 606), (362, 606), (362, 628), (440, 628),
-             (440, 606), (960, 606), (960, 720), (0, 720)],
-    # the planks, in front of the hearth's slab, the armchair's feet, the millstones' box, the sacks and the table
-    'mill': [(0, 642), (100, 614), (196, 596), (366, 596), (372, 548), (532, 548), (532, 562), (640, 562),
-             (644, 548), (960, 548), (960, 720), (0, 720)],
+    'pond': [(0, 614), (176, 614), (176, 652), (228, 652), (228, 614), (318, 614), (318, 636), (496, 636),
+             (496, 614), (960, 614), (960, 720), (0, 720)],
+    # the planks, in front of the hearth's slab, the armchair's feet, the millstones' platform, the sacks and the table
+    'mill': [(0, 660), (196, 614), (362, 614), (368, 550), (960, 550), (960, 720), (0, 720)],
 }
 for view, poly in ROOMS.items():
     out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{view}.png')

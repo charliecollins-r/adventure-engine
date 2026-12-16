@@ -625,7 +625,7 @@ cave_objs = [
 
 # ── the river: the signal and the rescue ─────────────────────────────────────────────────────────────────────────
 LAUNCH_IN = [SHOW('launch'), *SFX('engine'),
-             MOVE_OBJ('launch', [(470, 435)], 5.0, facing='right',
+             MOVE_OBJ('launch', [(505, 435)], 5.0, facing='right',
                       then=[HIDE('launch'), SHOW('launch_look'), SF('launch_here')])]
 SMOKE = [REM('green_leaves'), SF('smoke'), SCORE('smoke', 1), *SFX('smoke_hiss'),
          SEQ(BEAT(SAY(SMOKE_LINE, 'smoke')),
@@ -645,7 +645,7 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              BEAT(CUE('flash', seconds=0.6, color=[255, 250, 220]), *SFX('horn'), HIDE('launch_look'),
                   SHOW('launch_wave'), after_voice=True),
              BEAT(SAY(BOATMAN_LINE, 'boatman', speaker='boatman'), wait=1.0),
-             BEAT(TRAVERSE([(380, 480), (470, 462)], 2.2, 'walk', from_here=True, hide_at_end=True), after_voice=True,
+             BEAT(TRAVERSE([(400, 480), (505, 462)], 2.2, 'walk', from_here=True, hide_at_end=True), after_voice=True,
                   wait=0.6),
              BEAT(WIN_CARD, wait=2.6), in_view=False)]
 river_objs = [
@@ -693,7 +693,7 @@ river_objs = [
     obj('launch', 'Launch', 'A river launch.', 220, 420, 200, 120, [
         I('look', SAY("A launch coming up the river.")),
     ], visible=False, look_range=False, sprite=S('launch', pass_through=True)),
-    obj('launch_look', 'Launch', 'The mission launch, idling in the river.', 470, 440, 200, 120, [
+    obj('launch_look', 'Launch', 'The mission launch, idling in the river.', 505, 440, 200, 120, [
         I('look', SAY("The launch, idling mid-river. The boatman's standing under the awning, shading his eyes, "
                       "looking at the smoke and not at me. Against the bright gravel I'm nothing.")),
         I('talk', SAY("I shout until my throat hurts. The engine's louder than I am.")),
@@ -702,7 +702,7 @@ river_objs = [
         U('torch', SAY("I wave the torch. In daylight it's a smudge.")),
         U('lighter', SAY("A spark, at three hundred yards. Even I'm laughing.")),
     ], visible=False, look_range=False, sprite=S('launch_look', pass_through=False)),
-    prop('launch_wave', 'Launch', 470, 435, S('launch_wave', pass_through=True), visible=False),
+    prop('launch_wave', 'Launch', 505, 435, S('launch_wave', pass_through=True), visible=False),
     obj('overhang', 'Stream outlet', 'Where the stream comes out from under the rock.', 0, 330, 120, 200, [
         I('look', SAY("Where the stream and I came out of the hill.")),
         I('move', [VIEW('cave', at=(450, 540)),
@@ -713,7 +713,7 @@ river_objs = [
 ]
 for o in river_objs:
     if o['id'] in ('launch', 'launch_look'):
-        o['position'] = {'x': 220 if o['id'] == 'launch' else 470, 'y': 435}
+        o['position'] = {'x': 220 if o['id'] == 'launch' else 505, 'y': 435}
 
 LIFE = {
     'crash': life('crash', ('morpho', 590, 292), ('sulphur', 802, 318)),

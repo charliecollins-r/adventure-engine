@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""The Moon Fell in the Millpond: every sprite and icon, from Gemini's raw sheets to the game's 320x180 pixel grid.
+"""The Moon Fell in the Millpond: every sprite and icon, from Gemini's raw sheets to the game's 480x270 pixel grid.
 
 Each raw sheet is keyed (pure #0000FF, advkit.sprites.key_blue; the item sheet came back steel blue, so it is keyed by
 its distance from the corner colour), cut into figures (connected pieces) and READ on a grid whose step makes the
 figure the size it is in the game, one value per cell at the cell's centre (advkit.pixgrid; never averaged, never
-resampled), so one sprite pixel is one room pixel at `scale: 3.0`.
+resampled), so one sprite pixel is one room pixel at `scale: 2.0`.
 
     sprites/raw/tamsin_side.png        idle (front) + four side walk frames     (scripts/prompts/tamsin_side.txt)
-    sprites/raw/tamsin_front_back.png  four walking toward us, four away        (scripts/prompts/tamsin_front_back.txt)
+    sprites/raw/tamsin_front_back.png  walking toward us (three came back) and away (five)  (scripts/prompts/tamsin_front_back.txt)
     sprites/raw/tamsin_poses.png       a low crouching reach, a standing reach, singing (mouth open, shut)
     sprites/raw/moon_frog.png          the Moon's four faces, the frog sitting and croaking
     sprites/raw/heron_miller.png       Sir Gideon the heron (still, talking, preening), Hob asleep (two snores, the
                                        sneeze with his nightcap flying, asleep without it)
-    items/raw/items.png                twelve objects in three rows of four    (scripts/prompts/items.txt)
+    items/raw/items.png                fourteen objects in four rows: the icons, the props and the three buckets
+                                       (scripts/prompts/items.txt)
 
 Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build_scenario.py reads):
     sprites/tamsin_idle.png  2 columns (still, a breath) x 3 rows (down, right, up), with head anchors
@@ -35,8 +36,10 @@ from scipy import ndimage
 from advkit import pixgrid as P, sprites as S, anchors as A
 
 os.chdir(SCN)
-HERO_H = 80          # Tamsin standing, in game pixels (44% of the 180-pixel picture: the agent guide, Art Style)
-SCALE = 3.0          # one sprite pixel = one game pixel on the 960x540 stage
+HERO_H = 120         # Tamsin standing, in game pixels (44% of the 270-pixel picture: the agent guide, Art Style)
+MAN_H = 66           # Mister Hob, drawn as a bust (no legs: the armchair's seat hides his lap), cap to hands
+SCALE = 2.0          # one sprite pixel = one game pixel on the 960x540 stage (480x270)
+UX, UY = 960 / 480, 720 / 270   # 960x720 units per game pixel, across and down
 OUTLINE = (24, 20, 30)
 
 
@@ -105,14 +108,14 @@ def head_anchors(name):
     """Her head's top-centre in every frame of a saved sheet, as the sheet's `anchors` (its sidecar), so the
     nightcap she wears follows the walk's bob and the breath (advkit.anchors)."""
     side = json.load(open(f'sprites/{name}.json', encoding='utf-8'))
-    pts, _ = A.head_points(f'sprites/{name}.png', side['frame_width'], side['frame_height'], head_rows=8, alpha=0)
+    pts, _ = A.head_points(f'sprites/{name}.png', side['frame_width'], side['frame_height'], head_rows=12, alpha=0)
     side['anchors'] = {'head': pts}
     json.dump(side, open(f'sprites/{name}.json', 'w'), indent=2)
 
 
 # ── Tamsin ──────────────────────────────────────────────────────────────────────────────────────────────────────
 side_rgb, side = figures('sprites/raw/tamsin_side.png')
-fb_rgb, fb = figures('sprites/raw/tamsin_front_back.png', touching=8)
+fb_rgb, fb = figures('sprites/raw/tamsin_front_back.png', row_height=300)
 assert len(side) == 5 and len(fb) == 8, (len(side), len(fb))
 k_side = h(side[0]) / HERO_H
 k_fb = float(np.median([h(p) for p in fb])) / HERO_H
@@ -135,9 +138,9 @@ def match_light(cell, ref):
 
 
 walk_r[2] = match_light(walk_r[2], walk_r[0])
-walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 2, 3)]          # toward us
-back5, back6 = read(fb_rgb, fb[4], k_fb), read(fb_rgb, fb[5], k_fb)
-walk_u = [back5, back6, S.mirror(back5), S.mirror(back6)]            # away (the last two came back violet: mirrored)
+# the sheet came back with three walking toward us (a step, the pass, the other step) and five walking away
+walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 2, 1)]          # toward us: the pass twice
+walk_u = [read(fb_rgb, fb[i], k_fb) for i in (3, 4, 5, 6)]          # away
 stand_r, stand_u = walk_r[1], walk_u[1]
 
 all_cells, W, H = S.cells([idle_front, breath(idle_front), stand_r, breath(stand_r), stand_u, breath(stand_u),
@@ -154,7 +157,7 @@ def mouth_at(cell):
     ys = np.nonzero(al.any(1))[0]
     top = ys[0]
     skin = al & (rgb[..., 0] > 170) & (rgb[..., 1] > 120) & (rgb[..., 2] > 90) & (rgb[..., 0] > rgb[..., 2] + 30)
-    rows = [y for y in range(top, top + 22) if skin[y].sum() >= 3]
+    rows = [y for y in range(top, top + 33) if skin[y].sum() >= 3]
     face = rows[int(len(rows) * 0.78)]
     xs = np.nonzero(skin[face])[0]
     return int(round(np.median(xs))), face
@@ -169,7 +172,7 @@ def talk_frame(cell, wd, hg):
 
 
 MOUTH = mouth_at(idle[0][0])
-talk = [[talk_frame(idle[0][0], 0, 0), talk_frame(idle[0][0], 2, 1), talk_frame(idle[0][0], 3, 2)]]
+talk = [[talk_frame(idle[0][0], 0, 0), talk_frame(idle[0][0], 3, 1), talk_frame(idle[0][0], 4, 2)]]
 save(idle, 'tamsin_idle', frame_rate=2, directions=['down', 'right', 'up'])
 save(walk, 'tamsin_walk', frame_rate=0, directions=['right', 'down', 'up'])
 save(talk, 'tamsin_talk', frame_rate=0, directions=['down'])
@@ -206,7 +209,7 @@ for name, cell in (('crouch', crouch), ('reach', reach)):
     hx = int(xs[-1]) - 1                                            # a pixel in from the fingertips
     hy = float(np.nonzero(al[:, hx - 2:hx + 1].any(1))[0].mean())
     HANDS[name] = {'frame_width': KW, 'frame_height': KH,
-                   'hand_dx': round((hx + 0.5 - KW / 2) * 3), 'hand_dy': round((KH - hy) * 4)}
+                   'hand_dx': round((hx + 0.5 - KW / 2) * UX), 'hand_dy': round((KH - hy) * UY)}
 sc, _, _ = S.cells([sing_shut, sing_open], anchor='feet', pad=1)
 # (she sings only with the nightcap on: tamsin_sing_cap, below)
 
@@ -215,8 +218,8 @@ mf_rgb, mf = figures('sprites/raw/moon_frog.png', min_px=3000)
 moons = [p for p in mf if h(p) > 200]
 frogs = [p for p in mf if h(p) <= 200]
 assert len(moons) == 4 and len(frogs) == 2, (len(moons), len(frogs))
-k_moon = float(np.median([w(p) for p in moons])) / 54          # the Moon 54 game pixels across
-moon_cells, _, _ = S.cells([read(mf_rgb, p, k_moon) for p in moons], anchor='feet', pad=0)
+k_moon = float(np.median([w(p) for p in moons])) / 81          # the Moon 81 game pixels across
+moon_cells, _, _ = S.cells([read(mf_rgb, p, k_moon) for p in moons], anchor='feet', pad=1)
 save(moon_cells, 'moon', frame_rate=0)                          # the face is picked by frame_when in the generator
 
 
@@ -239,8 +242,8 @@ def sunk(cell, frac=0.74):
 
 
 save([[sunk(c) for c in moon_cells]], 'moon_sunk', frame_rate=0)
-k_frog = float(np.median([h(p) for p in frogs])) / 11          # the frog 11 game pixels tall
-fc, _, _ = S.cells([read(mf_rgb, p, k_frog) for p in frogs], anchor='feet', pad=0)
+k_frog = float(np.median([h(p) for p in frogs])) / 16          # the frog 16 game pixels tall
+fc, _, _ = S.cells([read(mf_rgb, p, k_frog) for p in frogs], anchor='feet', pad=0)   # facing right, toward the bank
 save(fc, 'frog', frame_rate=2, sequence=[0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0])
 
 # ── the heron and the miller ────────────────────────────────────────────────────────────────────────────────────
@@ -249,8 +252,8 @@ pieces = S.components(hm_mask, 400)
 top = [p for p in pieces if p[0][0].stop < hm_rgb.shape[0] * 0.55 and h(p) > 150]     # the three herons
 bottom = [p for p in pieces if p[0][0].start > hm_rgb.shape[0] * 0.45]
 assert len(top) == 3, len(top)
-k_heron = float(np.median([h(p) for p in top[:2]])) / 40        # standing, he is 40 game pixels tall
-herons = [read(hm_rgb, p, k_heron) for p in sorted(top, key=lambda p: p[0][1].start)]
+k_heron = float(np.median([h(p) for p in top[:2]])) / 60        # standing, he is 60 game pixels tall
+herons = [S.mirror(read(hm_rgb, p, k_heron)) for p in sorted(top, key=lambda p: p[0][1].start)]   # drawn facing right: he faces left, his beak over the bank (HERON_HANDS)
 hc, _, _ = S.cells(herons, anchor='feet', pad=0)
 # the preening frame (head in a dark wing) read as a black blob at game size (panel round 1): a rare beak clack instead
 save([[hc[0], hc[0], hc[0], hc[0], hc[1], hc[0]]], 'heron_preen', frame_rate=2)
@@ -260,7 +263,7 @@ men = []
 for q in range(4):
     mine = [p for p in bottom if q * quarter <= (p[0][1].start + p[0][1].stop) / 2 < (q + 1) * quarter and p[1].sum() > 400]
     men.append(merge(mine))
-k_man = float(np.median([h(men[i]) for i in (0, 1)])) / 40       # sitting, from his cap to his lap: 40 game pixels
+k_man = float(np.median([h(men[i]) for i in (0, 1)])) / MAN_H   # from his cap's tip to his folded hands
 mc = [read(hm_rgb, p, k_man) for p in men]
 mcells, _, _ = S.cells(mc, anchor='feet', pad=0)
 save([[mcells[0], mcells[0], mcells[1], mcells[1]]], 'miller', frame_rate=1)       # snoring
@@ -270,19 +273,19 @@ save([[mcells[3]]], 'miller_bare', frame_rate=0)
 # ── icons and the small things in the rooms ─────────────────────────────────────────────────────────────────────
 it_rgb = S.load_rgb('items/raw/items.png')
 corner = np.median(np.concatenate([it_rgb[:20, -20:].reshape(-1, 3), it_rgb[-20:, -20:].reshape(-1, 3)]), 0)
+screen = ((it_rgb[..., 2] > 140) & (it_rgb[..., 2] > it_rgb[..., 0] + 70)
+          & (it_rgb[..., 2] > it_rgb[..., 1] + 70))             # the blue screen, also seen through a handle's loop
 it_mask = np.sqrt(((it_rgb - corner) ** 2).sum(2)) > 60
-its = S.components(it_mask, 1500, row_height=200)
+its = S.components(it_mask, 1500, row_height=180)
 NAMES = ['stale_loaf', 'grater', 'breadcrumbs', 'sieve', 'minnow', 'heron_feather', 'nightcap', 'honey_hard',
-         'honey_runny', 'ladle', 'honey_ladle', None]
+         'honey_runny', 'ladle', 'honey_ladle', 'bucket', 'water_bucket', 'minnow_bucket']
 assert len(its) == len(NAMES), len(its)
 it_grid = P.grid_of(it_rgb.astype(np.uint8))
-ICON_CELLS = 34
+ICON_CELLS = 51
 art = {}
 for (sl, own), name in zip(its, NAMES):
-    if name is None:
-        continue
     big = slice(max(0, sl[0].start - 8), sl[0].stop + 8), slice(max(0, sl[1].start - 8), sl[1].stop + 8)
-    crop = S.rgba(it_rgb, big, ndimage.binary_fill_holes(it_mask[big]))
+    crop = S.rgba(it_rgb, big, ndimage.binary_fill_holes(it_mask[big]) & ~screen[big])
     art[name] = crop
     n = max(1, round(max(own.shape) / it_grid[0] / ICON_CELLS))
     step = it_grid[0] * n
@@ -295,26 +298,6 @@ for (sl, own), name in zip(its, NAMES):
         Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
 
 
-# the buckets (items/raw/buckets.png, scripts/prompts/buckets.txt): steel blue again, with a painted shadow beside
-# each bucket. Everything blue-dominant is screen or shadow; the water inside the rim is kept by filling holes.
-bk_rgb = S.load_rgb('items/raw/buckets.png').astype(int)
-bluish = (bk_rgb[..., 2] > bk_rgb[..., 0] + 40) & (bk_rgb[..., 2] > bk_rgb[..., 1] + 15)
-bk_mask = ndimage.binary_fill_holes(ndimage.binary_opening(~bluish, iterations=2))
-bk_mask &= ~((bk_rgb[..., 2] > 140) & (bk_rgb[..., 2] > bk_rgb[..., 0] + 70))   # the screen seen through the handle
-bks = S.components(bk_mask, 3000)
-assert len(bks) == 3, len(bks)
-bk_grid = P.grid_of(bk_rgb.astype(np.uint8))
-for (sl, own), name in zip(bks, ('bucket', 'water_bucket', 'minnow_bucket')):
-    crop = S.rgba(bk_rgb.astype(np.uint8), sl, own)
-    art[name] = crop
-    cell = fringe(S.crop_to_content(P.cells(crop, bk_grid, off=(sl[0].start, sl[1].start))))
-    side_ = max(cell.shape[:2]) + 2
-    sq = np.zeros((side_, side_, 4), np.uint8)
-    S.paste(sq, cell, (side_ - cell.shape[1]) // 2, (side_ - cell.shape[0]) // 2)
-    k = max(1, 200 // side_)
-    Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
-
-
 def small(name, cells_wide=None, cells_high=None):
     """A world sprite from an icon's art: read at a step that makes it `cells_wide` (or `cells_high`) game pixels."""
     crop = art[name]
@@ -325,24 +308,24 @@ def small(name, cells_wide=None, cells_high=None):
     return fringe(S.crop_to_content(P.cells(crop, g)))
 
 
-PROPS = {'prop_loaf': small('stale_loaf', cells_wide=11), 'prop_grater': small('grater', cells_high=8),
-         'prop_sieve': small('sieve', cells_wide=13), 'prop_honey': small('honey_hard', cells_high=8),
-         'prop_ladle': small('ladle', cells_wide=14)}
+PROPS = {'prop_loaf': small('stale_loaf', cells_wide=16), 'prop_grater': small('grater', cells_high=12),
+         'prop_sieve': small('sieve', cells_wide=20), 'prop_honey': small('honey_hard', cells_high=12),
+         'prop_ladle': small('ladle', cells_wide=21)}
 for name, img in PROPS.items():
     save([img], name, frame_rate=0)
-# the nightcap as she wears it: the icon's cap, 15 game pixels across, pom-pom to the back of her head
-cap = S.mirror(small('nightcap', cells_wide=18))      # the icon's pom-pom flops right: on her, it hangs at the back
+# the nightcap as she wears it: the icon's cap, 27 game pixels across, pom-pom to the back of her head
+cap = S.mirror(small('nightcap', cells_wide=27))      # the icon's pom-pom flops right: on her, it hangs at the back
 save([cap], 'nightcap_worn', frame_rate=0)
-CAP_PIVOT = [round(cap.shape[1] / 2, 1), float(cap.shape[0] - 5)]   # the point on her head's top-centre: the brim sits 5 pixels down her hair
+CAP_PIVOT = [round(cap.shape[1] / 2, 1), float(cap.shape[0] - 7)]   # the point on her head's top-centre: the brim sits 7 pixels down her hair
 
 
 def with_cap(cell, back=False):
     """A pose frame with the nightcap on (a pose stands in for her sprite sets, so the wearable isn't drawn over it):
     the cap's pivot on the head's top-centre, as the wearable is drawn on her walking frames."""
     c = cap[:, ::-1] if back else cap
-    lift = int(np.ceil(CAP_PIVOT[1])) - 2
+    lift = int(np.ceil(CAP_PIVOT[1])) + 2
     out = np.concatenate([np.zeros((lift,) + cell.shape[1:], np.uint8), cell])
-    (pts,), _ = A.head_points(out, out.shape[1], out.shape[0], head_rows=8, alpha=0)
+    (pts,), _ = A.head_points(out, out.shape[1], out.shape[0], head_rows=12, alpha=0)
     x, y = pts[0]
     x0, y0 = int(round(x - CAP_PIVOT[0])), int(round(y - CAP_PIVOT[1]))
     S.paste(out, c, x0, y0)
@@ -369,13 +352,13 @@ def portrait(cell, rows, name, backdrop=(28, 24, 52)):
     out[...] = (*backdrop, 255)
     S.paste(out, part, (side_ - part.shape[1]) // 2, side_ - part.shape[0])
     Image.fromarray(out, 'RGBA').save(f'portraits/{name}.png')
-portrait(moon_cells[1], 60, 'moon')
-portrait(moon_cells[3], 60, 'moon_smile')                       # her goodnight, once she is up (setting.speakers variants)
-portrait(hc[1], 24, 'heron')
-portrait(mcells[0], 26, 'miller')
-portrait(mcells[2], 26, 'miller_sneeze')                        # the sneeze line's face
-portrait(mcells[3], 26, 'miller_bare')                          # bare-headed, once the cap is off
-portrait(fc[1], 14, 'frog')
+portrait(moon_cells[1], 90, 'moon')
+portrait(moon_cells[3], 90, 'moon_smile')                       # her goodnight, once she is up (setting.speakers variants)
+portrait(hc[1], 36, 'heron')
+portrait(mcells[0], 39, 'miller')
+portrait(mcells[2], 39, 'miller_sneeze')                        # the sneeze line's face
+portrait(mcells[3], 39, 'miller_bare')                          # bare-headed, once the cap is off
+portrait(fc[1], 21, 'frog')
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'hands': HANDS,
         'cap': [int(cap.shape[1]), int(cap.shape[0])], 'cap_pivot': CAP_PIVOT}

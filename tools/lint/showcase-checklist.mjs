@@ -1,6 +1,7 @@
 // The Showcase Recipe (agent guide, .claude/skills/scenario-builder/SKILL.md) as a checklist: every item a machine
 // can check is checked (pass or fail), and the ones only eyes can judge are listed as manual, with how to check them.
-// `validate-scenario.mjs --showcase` prints it; each fail is also a warning. checklist(scenario, { dir }) -> rows of
+// `validate-scenario.mjs --showcase` prints it; each fail is also a warning (except a row with `warn: false`: the
+// opening row, printed as FAIL while the showcases built before the rule get their intros). checklist(scenario, { dir }) -> rows of
 // { status: 'pass' | 'fail' | 'manual', item, detail }. Tests: node --test tools/test/lint.test.mjs
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -17,6 +18,48 @@ const allEffects = (s) => {
   })(s);
   return deep(out);
 };
+
+/** How a scene moves: a sprite that travels or turns (move, spin), or effects that animate (particles, stars_out, sparks). */
+const sceneMoves = (sc) => (sc.sprites || []).some((sp) => sp && (sp.move || sp.spin))
+  || (sc.effects || []).some((e) => e && ['particles', 'stars_out', 'sparks'].includes(e.type));
+const sceneSounds = (sc) => !!(sc.sound || sc.loop || sc.music || (sc.sounds || []).length);
+/** Seconds an intro scene is on screen, as IntroCinematic times it: its lines (each `pause`, 0.8 before the first and
+ *  0.4 after, then 0.06 s a character, 3 s at least; a voiced line is timed by its text too, an estimate) and `tail`
+ *  (default 1), or `hold` if longer; plus the 0.7 s fade through black into the next scene. */
+export function introSeconds(scenes) {
+  let total = 0;
+  (scenes || []).forEach((sc, i) => {
+    let lines = 0;
+    (sc.lines || []).forEach((ln, j) => { lines += (ln?.pause ?? (j === 0 ? 0.8 : 0.4)) + Math.max(3, String(ln?.text || '').length * 0.06); });
+    total += Math.max(sc.hold ?? 0, lines + (sc.tail ?? 1));
+    if (i < scenes.length - 1 && (sc.transition ?? 'fade') !== 'cut') total += 0.7;
+  });
+  return Math.round(total * 10) / 10;
+}
+export const OPENING_MAX_S = 15;
+export const OPENING_ROW = 'A short animated opening shows what happened (setting.intro_scenes): sprites or particles moving, a sound, under ~15 s';
+
+/** The opening row (owner, Dec 16 2026: every scenario opens with a short animated intro). A playable prologue with
+ *  its own cutscene (The Harvest's spacewalk and abduction) counts. `warn: false`: printed as a FAIL but not raised as
+ *  a warning, so the showcases built before the rule keep their --strict checks green while they get theirs. */
+export function openingRow(s) {
+  const st = s.setting || {};
+  const scenes = Array.isArray(st.intro_scenes) ? st.intro_scenes : [];
+  const fix = 'add setting.intro_scenes from the generator: 2-4 beats, about 8-12 s, that show the inciting event (a sprite moving along a path, particles, 2-4 stand-in sounds from tools/sfx.py and an impact cue, a line of place and year), ending on the first room\'s painting (agent guide → The Opening Cinematic)';
+  if (!scenes.length) {
+    const cut = Object.values(st.cutscenes || {}).flat().filter(Boolean);
+    if (st.prologue && cut.some(sceneMoves) && cut.some(sceneSounds))
+      return { status: 'pass', item: OPENING_ROW, detail: `a playable prologue (${st.prologue.view}) with an animated cutscene`, warn: false };
+    return { status: 'fail', item: OPENING_ROW, detail: `no setting.intro_scenes: the game fades in from black; ${fix}`, warn: false };
+  }
+  const secs = introSeconds(scenes);
+  const miss = [!scenes.some(sceneMoves) && 'nothing moves (give a sprite a move or spin, or add particles)',
+    !scenes.some(sceneSounds) && 'no sound (a scene sound, loop, sounds[] or music)',
+    secs > OPENING_MAX_S && `about ${secs} s long (keep it to about 8-12 s: fewer or shorter lines, a smaller hold)`].filter(Boolean);
+  const title = st.intro_title === false ? '' : ', plus the 5 s title card before it (setting.intro_title: false drops it)';
+  return miss.length ? { status: 'fail', item: OPENING_ROW, detail: `${miss.join('; ')}; ${fix}`, warn: false }
+    : { status: 'pass', item: OPENING_ROW, detail: `${scenes.length} scene(s), about ${secs} s${title}`, warn: false };
+}
 
 export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeVoices = null } = {}) {
   const st = s.setting || {}, md = s.metadata || {}, ch = s.character || {};
@@ -35,6 +78,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   const staged = opening.some((e) => e.type === 'sequence' && (e.beats || []).some((b) => b.after_voice)) || !!st.prologue || opening.some((e) => e.type === 'play_cutscene');
   row(!!st.wake || !!st.prologue, 'The opening drops the player into the room (setting.wake, or a playable setting.prologue)', 'set setting.wake (a short fade_seconds), or a setting.prologue');
   row(staged, 'The opening is the hero speaking, beat by beat (a sequence with after_voice in the first phase\'s on_enter; advkit.voice.talk)', 'play the intro as voiced message beats in one sequence with after_voice');
+  rows.push(openingRow(s));   // the animated intro before it (a FAIL here is printed, not a warning: warn false)
 
   // 2. Poses: every physical action shows something; a talking hero moves his mouth
   const poses = effects.filter((e) => e.type === 'play_pose' || (e.type === 'start_hiding' && e.object) || e.type === 'traverse' || (e.type === 'set_character' && (e.sprite_set || e.frame != null)));

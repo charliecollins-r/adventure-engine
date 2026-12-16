@@ -1,9 +1,9 @@
 {
   "file": "sprites/miller_sneeze.png",
-  "frame_width": 40,
-  "frame_height": 46,
+  "frame_width": 72,
+  "frame_height": 77,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "scale": 3.0
+  "scale": 2.0
 }

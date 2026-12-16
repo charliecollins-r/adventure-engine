@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """The Moon Fell in the Millpond: the reference pictures the Gemini prompts attach, drawn in code (no picture costs).
 
-    backgrounds/raw/refs/pond_blockout.png   the millpond's layout as flat blocks on the 320x180 grid, drawn 6x
+    backgrounds/raw/refs/pond_blockout.png   the millpond's layout as flat blocks on the 480x270 grid, drawn 4x
     backgrounds/raw/refs/mill_blockout.png   the mill's inside, the same way
     sprites/raw/refs/walk_guide.png          the walk ask's guide: a two-tone stick figure in four frames, the NEAR
                                              leg light and the FAR leg dark, so each frame says which leg is in front
 
 A blockout gives the room prompt two things words can't: where every feature is, and how big one game pixel is (each
-block is 6x6 raw pixels, so the painting comes back on the game's own 320x180 grid instead of a finer one). The stick
-figure is the hero's walk at his true height (80 game pixels), so the strides come back the size the game plays them.
+block is 4x4 raw pixels, so the painting comes back on the game's own 480x270 grid). The stick
+figure is the hero's walk at her true height (120 game pixels), so the strides come back the size the game plays them.
 
     python3 scenarios/moon-in-the-millpond/scripts/build_refs.py
 """
@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
-W, H, K = 320, 180, 6
+W, H, K = 480, 270, 4
 
 
 def canvas(colour):
@@ -41,7 +41,8 @@ def F(x0, y0, x1, y1):
 # ── the millpond at night ───────────────────────────────────────────────────────────────────────────────────────
 img, d = canvas((22, 20, 58))                                  # the night sky
 d.rectangle(F(0, 0.30, 1, 0.42), fill=(30, 34, 70))            # paler sky near the hills
-d.polygon([(0, 0.44 * H), (60, 0.36 * H), (130, 0.41 * H), (200, 0.35 * H), (320, 0.42 * H), (320, 0.5 * H), (0, 0.5 * H)],
+d.polygon([(0, 0.44 * H), (0.19 * W, 0.36 * H), (0.41 * W, 0.41 * H), (0.62 * W, 0.35 * H), (W, 0.42 * H), (W, 0.5 * H),
+           (0, 0.5 * H)],
           fill=(26, 44, 52))                                   # the far hills and woods
 d.rectangle(F(0, 0.48, 0.66, 0.84), fill=(18, 36, 66))         # the pond
 d.ellipse(F(0.16, 0.54, 0.44, 0.80), fill=(34, 60, 96))       # where the moonlight lies on the water
@@ -50,9 +51,9 @@ d.rectangle(F(0.62, 0.46, 1, 0.84), fill=(46, 58, 44))         # the bank under 
 d.rectangle(F(0.70, 0.10, 1.0, 0.80), fill=(92, 86, 96))       # the mill's stone wall
 d.polygon([(0.66 * W, 0.18 * H), (0.86 * W, 0.02 * H), (W, 0.12 * H), (W, 0.20 * H)], fill=(120, 96, 52))  # thatch
 d.rectangle(F(0.82, 0.50, 0.90, 0.80), fill=(84, 52, 30))      # the mill door
-d.ellipse(F(0.55, 0.34, 0.73, 0.86), outline=(110, 74, 40), width=4)   # the waterwheel, dipping in the pond
-d.line([(0.64 * W, 0.36 * H), (0.64 * W, 0.84 * H)], fill=(110, 74, 40), width=2)
-d.line([(0.56 * W, 0.60 * H), (0.72 * W, 0.60 * H)], fill=(110, 74, 40), width=2)
+d.ellipse(F(0.55, 0.34, 0.73, 0.86), outline=(110, 74, 40), width=6)   # the waterwheel, dipping in the pond
+d.line([(0.64 * W, 0.36 * H), (0.64 * W, 0.84 * H)], fill=(110, 74, 40), width=3)
+d.line([(0.56 * W, 0.60 * H), (0.72 * W, 0.60 * H)], fill=(110, 74, 40), width=3)
 d.polygon([(0.38 * W, H), (0.46 * W, H), (0.44 * W, 0.62 * H), (0.40 * W, 0.62 * H)], fill=(120, 88, 56))  # the jetty
 d.rectangle(F(0.505, 0.58, 0.52, 0.74), fill=(96, 70, 44))     # the post in the water
 d.rectangle(F(0.00, 0.02, 0.17, 0.62), fill=(30, 56, 40))      # the willow
@@ -81,28 +82,29 @@ d.rectangle(F(0.65, 0.54, 0.80, 0.70), fill=(120, 84, 52))     # the little tabl
 d.rectangle(F(0.84, 0.24, 0.98, 0.76), fill=(84, 52, 30))      # the door
 save(img, 'backgrounds/raw/refs/mill_blockout.png')
 
-# ── the walk guide: a stick figure 80 game pixels tall, four frames, near leg light, far leg dark ──────────────
-GW, GH = 4 * 60, 100
+# ── the walk guide: a stick figure 120 game pixels tall, four frames, near leg light, far leg dark ─────────────
+G = 1.5                                      # drawn on the 480x270 grid: 1.5 times the old 320x180 guide
+GW, GH = 4 * 90, 150
 img = Image.new('RGB', (GW, GH), (0, 0, 255))
 d = ImageDraw.Draw(img)
 NEAR, FAR, BODY = (250, 250, 250), (90, 90, 90), (200, 200, 200)
-FOOT = 92                                    # the sole line; the head's top at 12: 80 game pixels tall
+FOOT = 138                                   # the sole line; the head's top at 18: 120 game pixels tall
 # each frame: (near foot x offset, far foot x offset, near knee lift, far knee lift) from the hip, facing right
-FRAMES = [(+12, -12, 0, 0),                  # contact: the NEAR leg in front, heels apart
-          (0, +2, 0, 8),                     # pass: standing on the near leg, the far knee coming through
-          (-12, +12, 0, 0),                  # contact: the FAR leg in front, heels apart
-          (+2, 0, 8, 0)]                     # pass: standing on the far leg, the near knee coming through
+FRAMES = [(+18, -18, 0, 0),                  # contact: the NEAR leg in front, heels apart
+          (0, +3, 0, 12),                    # pass: standing on the near leg, the far knee coming through
+          (-18, +18, 0, 0),                  # contact: the FAR leg in front, heels apart
+          (+3, 0, 12, 0)]                    # pass: standing on the far leg, the near knee coming through
 for i, (nx, fx, nl, fl) in enumerate(FRAMES):
-    cx, hip = 30 + 60 * i, 58
-    d.ellipse([cx - 6, 12, cx + 6, 24], fill=BODY)                                 # head
-    d.line([(cx, 24), (cx, hip)], fill=BODY, width=4)                              # body
+    cx, hip = 45 + 90 * i, 87
+    d.ellipse([cx - 9, 18, cx + 9, 36], fill=BODY)                                 # head
+    d.line([(cx, 36), (cx, hip)], fill=BODY, width=6)                              # body
     for x, lift, col in ((fx, fl, FAR), (nx, nl, NEAR)):                           # far leg first, near leg on top
-        knee = (cx + x // 2 + (4 if lift else 0), (hip + FOOT) // 2 - lift)
-        d.line([(cx, hip), knee, (cx + x, FOOT - lift // 2)], fill=col, width=4)
-        d.line([(cx + x, FOOT - lift // 2), (cx + x + 5, FOOT - lift // 2)], fill=col, width=3)   # the boot, toe forward
-    d.line([(cx, 30), (cx - nx // 2, 50)], fill=FAR, width=3)                      # the arms swing against the legs
-    d.line([(cx, 30), (cx - fx // 2, 50)], fill=NEAR, width=3)
+        knee = (cx + x // 2 + (6 if lift else 0), (hip + FOOT) // 2 - lift)
+        d.line([(cx, hip), knee, (cx + x, FOOT - lift // 2)], fill=col, width=6)
+        d.line([(cx + x, FOOT - lift // 2), (cx + x + 8, FOOT - lift // 2)], fill=col, width=4)   # the boot, toe forward
+    d.line([(cx, 45), (cx - nx // 2, 75)], fill=FAR, width=4)                      # the arms swing against the legs
+    d.line([(cx, 45), (cx - fx // 2, 75)], fill=NEAR, width=4)
 out = os.path.join(SCN, 'sprites/raw/refs/walk_guide.png')
 os.makedirs(os.path.dirname(out), exist_ok=True)
-img.resize((GW * 6, GH * 6), Image.NEAREST).save(out)
+img.resize((GW * 4, GH * 4), Image.NEAREST).save(out)
 print('wrote sprites/raw/refs/walk_guide.png')

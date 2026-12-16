@@ -373,7 +373,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const engineRef = useRef<ScenarioEngine>(null as unknown as ScenarioEngine);
   // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
   if (!engineRef.current) engineRef.current = startSv ? restoredEngine(scenario, startSv.snap)
-    : coopAtStart && !startPw ? new ScenarioEngine(scenario, { begin: false }) : freshEngine(scenario, startPw);
+    : (coopAtStart || scenario.setting.intro_scenes?.length) && !startPw ? new ScenarioEngine(scenario, { begin: false })
+    : freshEngine(scenario, startPw);
   /** Co-op's start gate: 'waiting' until every player is here; 'open' when the game starts with them all (the whole
    *  opening plays on every screen), 'late' for a player who joined a game already under way (no opening). */
   const [coopGate, setCoopGate] = useState<'off' | 'waiting' | 'open' | 'late'>(() => (coopAtStart ? 'waiting' : 'off'));
@@ -743,7 +744,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
   // Without a prologue to play (none, or skipped by ?skipIntro/?view/?dev), the game proper begins now.
   // In co-op it waits for the start gate (openCoopGate).
-  useEffect(() => { if (!prologueActive && !coopGateRef.current.startsWith('w')) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // An opening cinematic (setting.intro_scenes) plays first: the game begins when it ends or is skipped
+  // (handleIntroComplete, skipPrologue), so the first phase's lines, voices and music never play under it.
+  const introHolds = showIntro && !!scenario.setting.intro_scenes?.length;
+  useEffect(() => { if (!prologueActive && !introHolds && !coopGateRef.current.startsWith('w')) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (dev.startView) {
@@ -775,15 +779,19 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     return () => clearTimeout(timer);
   }, [eyeOpen, standingUp, engine, bump, standupSet, standupDelayMs]);
 
+  // An intro whose last scene cuts (transition "cut") lands on the first room's own picture: the wake-up then starts
+  // from the room, not from black (no hold, no fade), so the cut is seamless. A prologue comes between them otherwise.
+  const introScenes = scenario.setting.intro_scenes;
+  const introCuts = !!introScenes?.length && introScenes[introScenes.length - 1].transition === 'cut' && !scenario.setting.prologue;
+  const wakeHoldMs = introCuts ? 0 : (wake?.hold_seconds ?? 0.2) * 1000;
   // The wake-up opens on pure black: its first line (the narration's text) waits until the narrator starts speaking
   // (wake.voice_delay), or at least until the black hold ends, so no subtitle floats over the black on its own.
   const [wakeTextReady, setWakeTextReady] = useState(false);
   useEffect(() => {
     if (!eyeOpen) { setWakeTextReady(false); return; }
-    const holdMs = (wake?.hold_seconds ?? 0.2) * 1000;
-    const t = window.setTimeout(() => setWakeTextReady(true), Math.max(holdMs, scenario.setting.sounds?.intro_voice ? voiceDelayMs : 0));
+    const t = window.setTimeout(() => setWakeTextReady(true), Math.max(wakeHoldMs, scenario.setting.sounds?.intro_voice ? voiceDelayMs : 0));
     return () => clearTimeout(t);
-  }, [eyeOpen, wake, voiceDelayMs, scenario]);
+  }, [eyeOpen, wakeHoldMs, voiceDelayMs, scenario]);
   const wakeQuiet = wakeArmed && !skipEyeTransition && !wakeTextReady;
   // The wake-up's black hold (wake.hold_seconds) is the game's first beat: only sound (the music, the room bed). Nothing
   // shows on the picture or around it (no status line, ☰, items, verb nudge, tips) and clicks do nothing, until the
@@ -791,9 +799,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const [wakeHoldDone, setWakeHoldDone] = useState(false);
   useEffect(() => {
     if (!eyeOpen) { setWakeHoldDone(false); return; }
-    const t = window.setTimeout(() => setWakeHoldDone(true), (wake?.hold_seconds ?? 0.2) * 1000);
+    const t = window.setTimeout(() => setWakeHoldDone(true), wakeHoldMs);
     return () => clearTimeout(t);
-  }, [eyeOpen, wake]);
+  }, [eyeOpen, wakeHoldMs]);
   const wakeBlack = wakeArmed && !skipEyeTransition && !stagedIntro && !wakeHoldDone;
   /** The wake-up's fade from black has finished (co-op: the opening isn't over, so no state check, until it has). */
   const [wakeFaded, setWakeFaded] = useState(false);
@@ -2283,7 +2291,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   /** The intro cinematic ended: into the prologue's first view (or the wake-up, without a prologue). */
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
-    if (!prologueActive || !prologue) return;
+    if (!prologueActive || !prologue) {
+      engine.beginGame();   // the game proper starts as the cinematic ends (held back at mount, see introHolds)
+      playPendingSounds();
+      bump();
+      return;
+    }
     engine.runEffects([{ type: 'set_view', view: prologue.view, sound: null }]);
     setPrologueEntered(true);
     prevViewRef.current = engine.currentViewId;
@@ -2311,7 +2324,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       setStandingUp(true);
       return;
     }
-    if (!prologueActive) engine.beginGame();
+    if (!prologueActive) { if (!introHolds) engine.beginGame(); }
     else if (!showIntro) handleIntroComplete();
     playPendingSounds();
     bump();
@@ -2319,7 +2332,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   /** Skip the prologue (from the intro's skip button or the title-bar button): straight to the real start and the wake-up. */
   const skipPrologue = useCallback(() => {
     setShowIntro(false);
-    if (!prologueActive) return;
+    if (!prologueActive) { engine.beginGame(); playPendingSounds(); bump(); return; }
     cancelAnimationFrame(rafRef.current);
     walkRef.current = null;
     setPose(null);
@@ -2336,7 +2349,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     setSelectedItem(null);
     startWake();
     bump();
-  }, [engine, prologueActive, scenario, stopVoice, startWake, bump]);
+  }, [engine, prologueActive, scenario, stopVoice, startWake, playPendingSounds, bump]);
   /** A cutscene ended (or was skipped): its `then` effects, and the wake-up if it asked for one. */
   const handleCutsceneEnd = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -3118,6 +3131,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
         <RhythmWidget
           key={`${activeWidget.id}:${engine.getRhythmSetup()!.beatMs}`}
           setup={engine.getRhythmSetup()!}
+          scale={fullscreen ? stageScale : 1}
           playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
           onFinish={onRhythmFinishUI}
         />
@@ -3486,7 +3500,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
         {/* Eye-open animation scoped to viewport */}
         {prologueFade && <EyeOpenTransition active durationMs={(engine.getCurrentView().enter_camera?.fade_in ?? 0.9) * 1000} holdMs={(engine.getCurrentView().enter_camera?.hold ?? 0) * 1000} onComplete={endPrologueFade} />}
-        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} onComplete={onWakeFaded} />}
+        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink && !introCuts} holdMs={wakeHoldMs} clear={introCuts} onComplete={onWakeFaded} />}
       </div>
 
     </>

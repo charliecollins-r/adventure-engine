@@ -1,9 +1,9 @@
 {
   "file": "sprites/prop_honey.png",
-  "frame_width": 7,
-  "frame_height": 8,
+  "frame_width": 10,
+  "frame_height": 12,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "scale": 3.0
+  "scale": 2.0
 }

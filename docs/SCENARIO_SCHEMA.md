@@ -1869,6 +1869,25 @@ A patrol stop with **`sense`** notices the player only within `radius` (960x720 
 
 A mistake (wrong length, or off the beat) makes her repeat the phrase; `max_errors` in one phrase fails the attempt (`on_fail`). After `slow_after` failed attempts she breathes `slow_factor` slower; while `hint_when` holds the next beat is lit during your answer.
 
+Every word the overlay shows is the scenario's: `title`, `prompt`, and `lines`, each optional, over neutral defaults (no story of their own):
+
+| `lines` key | When | Default |
+|---|---|---|
+| `start` | the button that starts the first phrase | "Listen" |
+| `call` | while the phrase plays | "Listen..." |
+| `your_turn` | the player's turn | "Your turn." |
+| `good` | between phrases | "Good." |
+| `wanted_long` / `wanted_short` | a press of the wrong length | "That wanted a long beat." / "That wanted a short beat." |
+| `off_beat` | the right length, off the beat | "Off the beat." |
+| `solved` | the last phrase answered, before `on_solve` | "That's it." |
+| `failed` | the attempt failed, before `on_fail` | "Not this time." |
+
+```json
+"lines": { "call": "She breathes...", "off_beat": "Off the beat. The brood hiss.", "solved": "She is quiet. She heard you.", "failed": "The guard shoulders you back." }
+```
+
+Defaults: `title` "Answer the rhythm", `prompt` "Listen to the phrase, then answer it: hold for a long beat, tap for a short one (mouse or Space)." In full screen the overlay grows with the stage (twice its size on a 1080p screen, like the keypad's room around it) and shrinks to fit a small window.
+
 Tests for meters, cycles, checkpoints, pursuers, sensing patrols, sense, actions, the rhythm widget and map layers: `client/src/engine/ScenarioEngine.vents.test.ts`.
 
 
@@ -2819,7 +2838,7 @@ For a small one to read end to end, see the agent guide's reference one-room esc
 
 ## Intro Cinematic
 
-`setting.intro_scenes` plays an animated opening before the game: painted scenes with sprites, glowing lights, particles, a slow camera, narration lines (with optional voice clips), music and sound. It replaces `intro_text` when both exist. The player clicks (or presses Space/Enter) to move to the next line and can skip the whole intro at any time. Coordinates are the usual 960x720 space; sprites are anchored by their feet (bottom-centre).
+`setting.intro_scenes` plays an animated opening before the game: painted scenes with sprites, glowing lights, particles, a slow camera, narration lines (with optional voice clips), music and sound. It replaces `intro_text` when both exist. The game proper waits for it: the first phase's `on_enter` (its lines, voices and music cues) begins when the intro ends or is skipped, never underneath it (with a `setting.prologue`, when the prologue ends). The player clicks (or presses Space/Enter) to move to the next line and can skip the whole intro at any time. Coordinates are the usual 960x720 space; sprites are anchored by their feet (bottom-centre).
 
 ```json
 "intro_scenes": [
@@ -2865,7 +2884,7 @@ For a small one to read end to end, see the agent guide's reference one-room esc
 | `black` | boolean | A deliberate pause: the scene is `hold` seconds of black and silence (no background, no lines). The validator otherwise warns about a black scene with no lines and no sound. The Harvest holds 2.5 s of black after its title card. |
 | `title_card` | string | The adventure's title, large and gold, fading up, holding and fading down over 5 s (give the scene `hold` 5 or more). Use it to place the title after a dramatic opening beat, with `setting.intro_title: false` so it doesn't also play before the intro. |
 | `fade_in` | number | Seconds the scene takes to fade in. Default 0.7 (1 after a flash); the first scene fades in slowly out of black (3.5 s). Give its first line a `pause` of about 3 s so the picture is established before anyone speaks. |
-| `transition` | `fade` \| `cut` \| `flash` | How it hands over to the next scene. Default `fade` (through black). |
+| `transition` | `fade` \| `cut` \| `flash` | How it hands over to the next scene. Default `fade` (through black). On the last scene, `cut` lands straight on the first room (draw the scene on that room's picture): the wake-up then starts from the room, with no black hold or fade, unless a `setting.prologue` comes between. |
 
 **IntroLine**: `text` (use `\n` for line breaks), `voice` (an audio clip; the line lasts as long as the clip, otherwise 0.06 s per character, at least 3 s), `style` (`narration` gold serif, the default; `radio`, a transmission in italic monospace marked RADIO whose voice gets a band-pass filter, crackle and, above 0.45, dropouts; `card`, large and centred), `static` (radio only, 0 clean to 1 barely there, default 0.3), `pause` (seconds of silence before the line, default 0.4).
 

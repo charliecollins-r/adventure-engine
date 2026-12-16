@@ -32,7 +32,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 3 | The whole art list at once, with true-size reference pictures and masks you made | 2. The Art List; ART_GUIDE → Reference Pictures at True Size | — |
 | 4 | Install each picture by script; reconcile its *painted facts* with the script; make each walking room's floor mask (`floors.floor_mask_from_painting`, or an owner-painted one) and trace the floor with `floors.walk_area_from_mask` | Checking a Painting; ART_GUIDE → Painted Facts, Floor Masks; Walkable Floors | `preview-hotspots --check --mask --clean --ghosts` exits 0 for every walking room; `check-pixel-art.py` (pixel-art games) |
 | 5 | Poses for every physical action, placed where the hero stands | The Showcase Recipe → Placing a pose | a screenshot of each pose in the game |
-| 6 | Room sound, music, effects (stand-ins first: never a silent game) | Music and Effects From Code | `make.py check` audio facts |
+| 6 | Room sound, music, effects (stand-ins first: never a silent game), and the opening cinematic: about 10 s of `setting.intro_scenes` showing what happened, from those stand-in sounds and pictures you already have | Music and Effects From Code; The Showcase Recipe → The Opening Cinematic | `make.py check` audio facts; `validate-scenario --showcase`: the opening row passes |
 | 7 | The three-way script audit, then freeze the words | The Human's Part Is Taste, Not Testing | script dump read by three auditors |
 | 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded (`--payoff`: the unvoiced payoff lines to record first); validator: no voice cut off |
 | 9 | The card and the cover | The Showcase Recipe → The card | `validate-scenario --showcase` |
@@ -48,6 +48,7 @@ More than one room, a day loop, people seen through slits, or a soft-lock search
 Every line below is a mistake a review panel found in a shipped scenario (Tilly, Blackmarsh, The Harvest, Halfmoon Ledge; Dec 2026), written as the rule that avoids it and the feature or tool that does the work. Design to it before step 2, check it again before step 11, and you skip the rounds that only rediscover these. The longer reasons are in the sections linked; the build log is `docs/HISTORY.md`.
 
 **Staging and payoff**
+- (Owner, Dec 16 2026) **Open on what happened, never on black.** Every game starts with about 10 s of `setting.intro_scenes`: the inciting event shown (a plane crossing the sky and going down, a sprite moving, particles), 2-4 stand-in sounds with an impact cue, a line of place and year, ending on the first room's painting with `transition: "cut"` (The Showcase Recipe → The Opening Cinematic; the `--showcase` checklist's opening row).
 - The climax plays on screen, in the room: the deed (`traverse` or `play_pose`), a cue (`visual_cue` flash, the music cut by `music_when`), the world answering (`move_object` on the threat, a `lighting_variants` on the flag), a beat, then the card. Never a `fade_to_black` over it (Halfmoon round 1: every persona). [Land the ending](#ground-rules-read-these-first) (Ground Rule 15).
 - A threat on a clock is seen coming: each stage's event sets a flag, one sprite per stage shows on it (`visible_when`), its Look follows the stages, and the last stage names what is still missing. `--showcase` warns on "nearer", "is coming on", "has turned" with nothing new to see. [Pressure and Timers](#pressure-and-timers).
 - Show the stakes in the first shot: what the ending changes (a dark lamp, the ship's light, the locked door) is in frame from the start, so the end card rhymes with it.
@@ -80,6 +81,8 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - Hints nudge, then answer: one first-person sentence each, the always-true hint first (last match wins), checked along the route with `softlock-search --hint-trail`.
 - Let the aha be the player's: no event that blurts the answer after a miss; the clue is something to notice.
 - Reward the optional: `add_score` with `bonus: true`, `max_bonus` and a `bonus_format` in the story's words, and let the player know they exist before the card (a sound or a line on the first one found).
+- A meter's collapse never moves the hero: no `set_view` in `meters[].on_empty` (she comes to where she fell, or drinks the water she carries), and a gate asked for once (boiled water before the cave) is not asked on every crossing. Follow the Water's collapse carried her from the river back to the crash on a second cave crossing, which the owner met as a bug; its winning route now crosses the cave twice more, so `route-check.mjs` fails if it comes back. Put the walks a player will repeat (back through a door, a second crossing) into `route.json`.
+- A generator's pose table and an object's `walk_to` say the same spot: when a `play_pose` places the hero, the pose's spot wins, so a stand-spot fix made in `walk_to` alone changes nothing (Follow the Water's river kneel stayed under the idling launch for a round).
 
 **Voice and sound on a budget**
 - Never a silent room, and score the climax: music from the first beat, a sound for every deed, the music dropping out or swelling at the payoff (stand-ins from `tools/chiptune.py` and `tools/sfx.py`).
@@ -343,7 +346,7 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
 
 **Subtitles that stay out of the way.** When the action happens in the bottom third of the picture (kneeling at a crack, a pickup on the floor), give that line `"position": "top"` so its subtitle sits at the top. For young readers set `setting.subtitle_scale` (Tilly: 1.3). For a classic Sierra look, `setting.subtitle_style: "box"` puts each line in a translucent talk box with a double rule, naming the speaker from `message.speaker`. Subtitles show one line at a time by default (`setting.subtitle_max_lines` is 1: each new line replaces the last; the journal keeps them all), because stacked lines covered the drone that caught The Harvest's pilot in review. Lines said during a `play_pose` near the floor move to the top on their own (the engine keeps the band clear of every pose figure by default; Tilly's fishing line once covered the magnet going down the crack). In a game with patrols, `setting.subtitle_avoid: true` also moves the subtitles to the top whenever he or a patrol stands under them. The Items tab on the right edge pulses on the first pickup (`setting.item_tab_pulse`, default on; `"every"` for a game with many small pickups); say where the items are in `item_tip`. A door that only opens at some hours is invisible as a way out: set `setting.exit_hints: true` so hovering it names where it leads while it would open (Blackmarsh's round-3 reviewers kept knocking on the wrong thing). Chain a conversation's voiced lines with one `sequence` whose beats wait for the voice before them (`after_voice`) and `in_view: true`, so walking out mid-talk drops the rest instead of playing it in the next room: `advkit.voice.talk(*lines)` builds it, with every flag, item and state change in the first beat (only words may be dropped: Blackmarsh once lost the step-down slip, a soft-lock, to a cancelled chain). Never delay a line by the clip lengths before it.
 
-**The opening.** Drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true` in one `sequence` from the first phase's `on_enter`, each line a beat with `after_voice: true` (`advkit.voice.talk`). Only artistic pauses are numbers (`wait`); never compute a delay from a clip's length. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
+**The opening.** After the opening cinematic (below), drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true` in one `sequence` from the first phase's `on_enter`, each line a beat with `after_voice: true` (`advkit.voice.talk`). Only artistic pauses are numbers (`wait`); never compute a delay from a clip's length. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
 
 **A cinematic, playable opening** (The Harvest's, what its log settled; `scenarios/the-harvest/FEATURES.md` section 1):
 - Start playable from the first frame: `setting.prologue` with its own view, the view's `enter_camera` fade-in and pull-out and a slow `camera_drift`. No menu cinematic before it.
@@ -352,6 +355,34 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
 - End it with `play_cutscene` and `wake: true`: the title card at full strength on the impact, held about 5 s, then `setting.wake` (a blink and `stand_from`).
 - Teach with tutorial tips marked `prologue: "only"` and repeat the basics as `prologue: "if_skipped"`; prefer the nudge badge to tip boxes.
 - A cutscene sprite of the hero must be drawn at the size play left him in (frame height × scale × the floor's depth there); work it out from the JSON, never a copied formula.
+
+**The Opening Cinematic (every scenario; owner, Dec 16 2026).** Every adventure opens with about 10 seconds of animation that shows what happened, then lands the player in the first room: "a little text maybe and a little animation… to reflect what happened as a setup. And then you land them into the scenario." Never a fade in from black onto a room nobody has explained. The Harvest's harvester sliding across the stars is the model; Follow the Water shows the mail plane flying over and crashing.
+- **Shape**: `setting.intro_scenes`, 2-4 beats, about 8-12 s in all (the checklist estimates it and fails past 15). Show the *inciting event* (the plane goes down, the Moon falls in the pond, the cell door slams), not a summary of the game. The player can always skip it (the engine's "skip intro", Esc).
+- **Movement**: a sprite moving along a path (`move` `{to, seconds, delay}`, `spin` for a tumble, `bob` for floating), `particles` (rain, smoke, sparks, falling leaves, stars) and a `shake` on the impact. One moving thing is enough.
+- **Sound**: 2-4 stand-in sounds from `tools/sfx.py` (`throb`/`hum` for an engine drone, `wind`, `slam` for the crash, `distant()` for far off), placed on the timeline with `sounds` `{file, delay}`, and **an impact cue** at the climax (a `slam` with a `shake`, or `transition: "flash"`). The game's theme may start under it (`music`).
+- **Text**: at most a line or two: place and year, and one sentence ("Maya Mountains, British Honduras. 1953."). `style: "card"` for a centred card, or narration over the picture. No voice needed; voice it later only if the game is voiced.
+- **The landing**: the last beat's `background` is the first room's own painting and its `transition` is `"cut"`, so the intro ends on the picture play starts on; the engine then starts the wake-up from the room itself, with no black hold or fade, so the cut is seamless. Set `setting.intro_title: false` and put the title in a beat (`title_card`, `hold` 5) if you want it; otherwise the 5 s title card plays before the intro.
+- **Costs nothing in Gemini**: reuse what exists: a crop or plain copy of a room painting for the sky, the first room itself, a sprite drawn in code on the game's pixel grid (a small plane is a few dozen cells) or a frame of an existing sheet. Pixel-art games keep sprites at the game's whole-number `scale` and leave `camera` zoom alone (a fractional zoom resamples the pixels).
+- **Generated**: the generator writes it (an `intro_scenes()` function beside the rooms), so it is rebuilt with the game; the validator checks every file it names, and `--showcase` prints the row "A short animated opening…" (pass or FAIL, not yet a `--strict` warning).
+
+```json
+"setting": {
+  "intro_title": false,
+  "intro_scenes": [
+    { "background": "backgrounds/sky.webp", "loop": "audio/sfx/engine_drone.mp3",
+      "sprites": [{ "file": "sprites/intro_plane.png", "frame_width": 24, "frame_height": 12, "columns": 2, "frame_rate": 8,
+                    "scale": 2, "at": [1010, 150], "move": { "to": [600, 420], "seconds": 4.5, "delay": 0.5 } }],
+      "effects": [{ "type": "particles", "motion": "drift", "area": [560, 140, 420, 300], "count": 18, "color": [60, 60, 60], "alpha": 0.5 }],
+      "sounds": [{ "file": "audio/sfx/engine_cough.mp3", "delay": 2.0 }],
+      "lines": [{ "text": "Maya Mountains, British Honduras. 1953.", "style": "card", "pause": 0.6 }],
+      "hold": 5, "tail": 0.3, "transition": "flash" },
+    { "background": "backgrounds/crash_site.webp", "sound": "audio/sfx/crash.mp3",
+      "effects": [{ "type": "shake", "amount": 8, "until": 0.7 },
+                  { "type": "particles", "motion": "rise", "area": [380, 300, 220, 260], "count": 30, "color": [120, 115, 110], "alpha": 0.6 }],
+      "hold": 3.5, "tail": 0, "transition": "cut" }
+  ]
+}
+```
 
 **Sound** (credit everything): room ambience (synthesised rain is fine), real music under it from the first beat (`setting.music`, quiet: `music_volume` about 0.2-0.35, under the opening and her voice; gate it with `music_when` only to end it, e.g. as the hero walks out so the win music plays alone: Tilly's theme once waited for the chest, and the owner said to play it from the very beginning; the `--showcase` checklist fails a `music_when` that is false at the start), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, a silly sting for the joke, and a sound for every physical action (a creak, a clink, a purr, a note per keypad button with `keys[].sound`, a `fail_sound`; Tilly's `scripts/make_sfx.py` synthesises them all). CC BY sounds need a credit: put it in `metadata.credits` (shown on its adventure card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
 
@@ -458,7 +489,7 @@ Never write "the file I sent you", "the picture from Step N" or "attach what it 
 
 **How to ask.** Send one prompt at a time, numbered and copy-ready. Say exactly what to attach ("attach `backgrounds/attic.webp` as the style reference", "attach the mask I just sent") and what to do with the result ("download it and drop it in this chat"). After each picture arrives, install it, fit or refit the hotspots, and show a screenshot from the game before moving on.
 
-**Every sprite prompt** (characters, creatures, items) attaches an approved room painting as a style reference and ends like this:
+**Every sprite prompt** (characters, creatures, items) attaches an approved room as the style reference. In a pixel-art game (the default) use the house style's sprite template (Gemini Prompt Formula, below). In a painted game it ends like this:
 
 > Use the attached painting ONLY as a style reference: match its brushwork, outline and light. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. Exactly N frames in ONE row, evenly spaced with clear blue gaps between them; the subject is the same size and in the same place in every frame (only the described part changes). 16:9.
 
@@ -496,68 +527,82 @@ An agent with a Gemini API key makes every picture itself, so the human only jud
 
 ### Art Style
 
-**Every new scenario is VGA pixel art on a 480x270 grid, unless the builder asks for painted art** (owner, Dec 15 2026; the grid raised from 320x180 on Dec 16 2026: "a little too jank looking", go to the '93 look). Rooms, the hero, every sprite, portrait and item icon are real VGA-era pixel art on one shared grid: visible square pixels, a limited palette, dithered shading and crisp dark outlines, like a point-and-click adventure on a 1993 PC screen. Blackmarsh is the worked example (480x270); Halfmoon Ledge and The Moon Fell in the Millpond were built on the older, chunkier 320x180:
+**Every new scenario is VGA pixel art on a 480x270 grid in the house style, unless the builder asks for painted art** (owner, Dec 15 2026; the grid raised from 320x180 on Dec 16 2026: "a little too jank looking", go to the '93 look). The house style is **Follow the Water's** (`scenarios/follow-the-water/`), which the owner called "absolutely perfect": a 1993 VGA adventure screen with flat colour areas, dithered shading and crisp dark outlines, saturated colour even in the shade (teal and blue-violet shadows, one warm light, one or two small accents), a dark framing foreground, a lit middle stage and a clear floor. The hero, every sprite, portrait and icon are drawn in the same pixels and lit by the same light, so they sit in the room like part of the painting. **The full recipe, the templates with their slots, the build scripts and the mistakes to avoid are in `docs/ART_GUIDE.md` → "The House Style (Follow the Water)"**: read it before the first picture. In short:
 
-- **`setting.pixel_art: {"width": 480, "height": 270}`**: 480x270 game pixels, each drawn as a 2x2 block on the 960x540 stage. Sprites at **`scale: 2.0`** (one sprite pixel per game pixel). Use 320x180 at `scale: 3.0` only when the builder asks for a deliberately chunkier, earlier look.
-- **The hero is about 120 game pixels tall** (44% of the picture's height). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
-- **Pictures arrive at 16:9, 1920x1080**; the scripts read each on its own pixel grid down to 480x270 (`advkit.pixgrid`, never averaged) and save it back up with nearest-neighbour.
-- **Saturated colour even in dark scenes** (shadows lean blue and purple), and one palette across every room.
-- **No resampled sizes**: a `depth_scale` or `walk_area.scale` changes his size only through drawn `sizes` on his sprite sets (SCENARIO_SCHEMA → Size and perspective: whole sizes from the same sheet, fractions as their own sheets read from the raw at a coarser step), and **no `sprite_grain`**.
-- **Prove it by numbers**: `python3 tools/check-pixel-art.py scenario.json` (every picture in whole, flat game pixels).
+- **`setting.pixel_art: {"width": 480, "height": 270}`**, sprites at **`scale: 2.0`** (one sprite pixel per game pixel). Use 320x180 at `scale: 3.0` only when the builder asks for a chunkier, earlier look (Halfmoon Ledge, the Millpond).
+- **Make the pictures in this order, each attaching the one before:**
+  1. **The anchor room** (the hub) from text, with **only** a pixel-size reference attached: a 480x270 room of another game (`scenarios/blackmarsh/backgrounds/cell_day.webp`).
+  2. **Every other room** with the anchor attached.
+  3. **The hero's model sheet** with the anchor attached.
+  4. **Walk and pose sheets** with the model sheet attached (plus a pose guide or a true-size reference).
+  5. **NPCs, creatures and props**, and **every item icon on one sheet**, with the anchor attached, on the cheap model.
+  6. **The win picture** with the room it shows.
+  A room drawn with another room of the same game attached copies its pixel grid, so **a grid is set (or changed) only by a fresh anchor from text**, never by an edit.
+- **The hero is 87-120 game pixels tall**: about a third of the picture outdoors with deep floors (Follow the Water's Nell, 87), 44% indoors (Blackmarsh's Gus, 120). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
+- **The scripts read every picture on its own grid** (`advkit.pixgrid`; never averaged, resampled or palette-cut): rooms (Gemini 3.1 Flash Image returns 1376x768, a 2.865-pixel grid) down to 480x270 and back up 4x with nearest-neighbour; each sprite at the step that makes it its game height (`grid_of(sheet, drawn_height / hero_height)`).
+- **No resampled sizes**: a `depth_scale` or `walk_area.scale` changes the hero's size only through drawn `sizes` on his sprite sets (SCENARIO_SCHEMA → Size and perspective: whole sizes from the same sheet, fractions as their own sheets read from the raw at a coarser step), and **no `sprite_grain`**.
+- **Prove it by numbers**: `python3 tools/check-pixel-art.py scenario.json`, and `advkit.pixgrid.same_grid(new_room, anchor)` before installing each room.
 
 The painted styles stay available when the builder asks for them: Sierra gouache rooms with pixel-art sprites (The Harvest) and a storybook painted in gouache throughout (Tilly). Their templates are in `docs/ART_GUIDE.md`.
 
 ### Gemini Prompt Formula
 
-Every room prompt has three parts. Use this EXACT structure.
+Every prompt is a style paragraph, the scene, and a closing. Copy them as they are and fill each `{{SLOT}}`: the slots are the only words that change between themes (ART_GUIDE → The House Style has Follow the Water's words for each slot and a second theme filled in).
 
-**Opening** (paste verbatim at the start of every room prompt):
+**The anchor room** opens with this (attach only the pixel-size reference):
 ```
-Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
-```
-
-**Middle** (your scene-specific description):
-- Be EXTREMELY specific about what's visible: doors, passages, exits, objects
-- Place every feature as frame fractions ("from about 20% to 45% across, its top about 63% down")
-- Name the light's direction and colour temperature
-- Name the palette explicitly (e.g., "amber lamplight, teal walls, green floor glow")
-
-**Closing** (paste verbatim at the end, with the palette filled in):
-```
-Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: [name the palette]. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block, exactly the size of the pixel blocks in the attached picture (use the attached picture ONLY for that pixel size: do NOT copy its room, objects or colours). A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 ```
 
-Sprites, poses and item icons open with this instead, and attach the room as the pixel-size reference (the rest of the sprite template, the blue background and the keying, is in ART_GUIDE → Sprite and Item Prompts):
+**Every other room** opens with this (attach the anchor room):
 ```
-Pixel art [character sprite sheet | prop sprite | inventory item] for a 1993 VGA point-and-click adventure game, drawn with the same hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, the same game as the attached picture: drawn at a resolution of 480x270 pixels and scaled up with hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width). Finer, more detailed pixel art, like a 1993 VGA adventure. Match the attached picture's palette, outlines, dithering, light and level of detail exactly, so the two pictures sit side by side as rooms of one game: {{SETTING}}, {{PALETTE}}. Do NOT copy the attached picture's {{ANCHOR LANDMARKS}} or layout: it is a different place in the same {{WORLD}}. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic. 16:9.
+```
+
+**The scene** (your own words):
+- Be EXTREMELY specific about what's visible: doors, passages, exits, objects; every exit clearly a way out.
+- Place every feature by its hotspot as frame fractions ("from about 20% to 45% across, its top about 63% down"), one sentence each, never numbered.
+- Name the light's source and direction ("a shaft of hazy sunlight falls through the hole in the canopy").
+- End on the open floor: "open, flat {{ground}} from about 66% down to the bottom, across most of the width, clear where a person would stand".
+
+**Closing** (every room; the anchor also repeats "Saturated colours even in the shadows: {{PALETTE}}." before "No people"):
+```
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.
+```
+
+**Sprites, poses, portraits and item icons** open with this (attach the anchor room; a hero sheet after the model sheet attaches the model sheet and says "exactly the same {{person}} as in the attached model sheet, drawn identically and at the same size"):
+```
+Pixel art {{character model sheet | character sprite sheet | sprite sheet | inventory items}} for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached {{SETTING WORD}} room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+```
+then **Subject:** (every colour and garment named), **Layout:** ("one horizontal row of N frames, evenly spaced, the same size and height in every frame, feet on the same baseline, each figure about 85% of the image height with clear blue space between figures", each frame in its own sentence), and this closing:
+```
+{{He | She | It}} is lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on {{him | her | it}}, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.
 ```
 
 ### Prompt Tips That Actually Work
 
 - **Never number the features in a room prompt** ("1) a bunk 2) a shelf"): Gemini paints the numbers onto the wall as labels. Write each feature as its own sentence, and say: "Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture." Sprite sheets that list their frames need the same sentence.
-- **If it comes back smooth, painterly or too finely pixelled, re-prompt** ("hard square pixels, every pixel a clearly visible 4x4 block, like a 480x270 screen"); never pixelate a smooth picture in code: averaging makes mush, not pixel art.
+- **If it comes back smooth or painterly, re-prompt** ("hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width)"); never pixelate a smooth picture in code: averaging makes mush, not pixel art.
 - **A picture on a different pixel grid from the rooms is a re-prompt** (ART_GUIDE → Pixel-Art Games): its pixels would be a different size from everything around it.
 - If results are too bright or friendly, add: "dark atmosphere, muted colours, unsettling"
 - If the aspect ratio is wrong, repeat "16:9, 1920x1080"
 - **Painted words are the AI tell skeptics find first.** Gemini fills signs, screens and labels with readable English ("CONTAINMENT BREACH - LEVEL RED" on an alien ship) or near-letters. Every prompt says "no letters, words, numbers or symbols that look like writing anywhere: screens show abstract shapes and light", and every installed picture is checked by eye at 2x on every screen, sign and label before it goes in (OCR and edge heuristics were tried on The Harvest's paintings and flagged clean rooms as often as lettered ones). A screen that must say something gets a glyph sheet attached to the prompt.
 - Describe ALL doors, passages and exits explicitly: the player needs visual navigation cues
-- Name one palette across all prompts for the same scenario (e.g., "teal and amber" for every room)
+- Name one palette across all prompts for the same scenario, word for word in every prompt: one warm light, coloured shadows (teal, blue-violet), one or two small saturated accents
 
 ### Example Prompt (complete, ready to paste)
 
-```
-Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+A second room of a haunted-lighthouse game, the anchor (the lamp room) attached:
 
-Interior of a lighthouse keeper's quarters: a round stone room at the top of the tower. A brass telescope on a tripod
-points at a rain-streaked window, from about 60% to 80% across, the window from about 15% to 50% down. A roll-top desk
-with charts and logbooks stands against the left wall, its top about 60% down, from about 10% to 35% across, an oil
-lamp burning on it. A spiral staircase goes down through a round hole in the floor at the lower right, from about 70%
-to 90% across and 75% to 95% down. A locked medicine cabinet hangs on the wall between them. Rain hammers the window.
-
-Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated
-colours even in the shadows: warm amber lamplight against cold blue-grey stone, green-blue glints in the rain on the
-glass. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
 ```
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, the same game as the attached picture: drawn at a resolution of 480x270 pixels and scaled up with hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width). Finer, more detailed pixel art, like a 1993 VGA adventure. Match the attached picture's palette, outlines, dithering, light and level of detail exactly, so the two pictures sit side by side as rooms of one game: a weathered granite lighthouse on the 1890s Maine coast, slate blues and sea greens, blue-violet shadows, warm amber lamplight, the red of the keeper's door as an accent. Do NOT copy the attached picture's lantern, lens or layout: it is a different place in the same lighthouse. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic. 16:9.
+
+The keeper's quarters: a round stone room in the tower, at night in a storm. A brass telescope on a tripod points at a rain-streaked window, from about 60% to 80% across, the window from about 15% to 50% down. A roll-top desk with charts and logbooks stands against the left wall, its top about 60% down, from about 10% to 35% across, an oil lamp burning on it and lighting the room from the left. A spiral staircase goes down through a round hole in the floor at the lower right, from about 70% to 90% across and 75% to 95% down, clearly the way down. A locked medicine cabinet hangs on the wall between the desk and the window. The floor is open, worn wooden planks from about 66% down to the bottom, across the middle of the width, clear where a person would stand.
+
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.
+```
+
+Follow the Water's own prompts (`scenarios/follow-the-water/scripts/prompts/`) are the jungle version of every template, with `pictures.json` saying what each attached.
 
 ### Rooms That Belong Together (the vent-maze recipe)
 
@@ -608,9 +653,11 @@ Then **reconcile the painted facts**: list every countable or coloured thing the
 
 ### Style: Match the Room
 
-Sprites must look like they belong in the room, and **every sprite matches the hero's fidelity**. Which fidelity depends on the game's art style, picked once and written at the top of `design.md` (ART_GUIDE's opening table). **The default is a pixel-art game** (Blackmarsh): the hero, every sprite, pose, portrait and icon is pixel art with the **same pixel size as the rooms**, read on the rooms' own grid (ART_GUIDE → Pixel-Art Games). Attach the room painting to every sprite prompt as the pixel-size reference, and a true-size reference picture for every pose. The most common reason a sprite gets rejected is a mismatch: too painterly, or pixels finer or coarser than the room's. Only when the builder asks for painted art: a **Sierra-painted** game (The Harvest) uses VGA pixel-art sprites and icons against gouache rooms; a **storybook** game (Tilly) paints the hero, creatures, poses and icons **in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2). The full prompt templates, the exact prompts that shipped, and the fix-up recipes are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
+Sprites must look like they belong in the room, and **every sprite matches the hero's fidelity**. Which fidelity depends on the game's art style, picked once and written at the top of `design.md` (ART_GUIDE's opening table). **The default is a pixel-art game** (Blackmarsh): the hero, every sprite, pose, portrait and icon is pixel art with the **same pixel size as the rooms**, read on the rooms' own grid (ART_GUIDE → Pixel-Art Games). Make them in the house style's order (section 2, Art Style): the hero's model sheet with the anchor room attached, then every other sheet of the hero with the model sheet attached (and a true-size reference for a pose), each sheet lit like the room ("lit like the attached room: {{LIGHT}}"); the build script reads each figure at the step that makes it its game height (ART_GUIDE → The House Style → How the build scripts read the pictures). The most common reason a sprite gets rejected is a mismatch: too painterly, or pixels finer or coarser than the room's. Only when the builder asks for painted art: a **Sierra-painted** game (The Harvest) uses VGA pixel-art sprites and icons against gouache rooms; a **storybook** game (Tilly) paints the hero, creatures, poses and icons **in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2). The full prompt templates, the exact prompts that shipped, and the fix-up recipes are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
 
 ### Blue Chroma-Key Workflow
+
+(For a painted game. In a pixel-art game the build script keys the sheet and reads each figure on its grid instead: ART_GUIDE → The House Style.)
 
 **Step 1 — Generate on pure blue.** End every sprite/item prompt with:
 ```
@@ -1032,7 +1079,7 @@ The `id` MUST match the folder name. Always set `difficulty_rating` (1 to 10, sh
 
 - `ambient_audio` can be a string (single track) or array (layered tracks that play simultaneously)
 - `intro_text` array = multi-screen intro the player clicks through before gameplay starts
-- `intro_scenes` = an animated intro cinematic instead (painted scenes, sprites, glows, particles, camera, narration with voice clips, radio lines, music). Worth it for a flagship scenario: show what the player loses before the game takes it away. Full reference: SCENARIO_SCHEMA → "Intro Cinematic"
+- `intro_scenes` = an animated intro cinematic instead (painted scenes, sprites, glows, particles, camera, narration with voice clips, radio lines, music). **Every scenario has one** (owner, Dec 16 2026): about 10 s showing what happened, then the first room (The Showcase Recipe → The Opening Cinematic). Full reference: SCENARIO_SCHEMA → "Intro Cinematic"
 - `sounds` paths are relative to the scenario folder. `room_transition`, `item_pickup`, `intro_voice`, `noise` (any noise jump of 3+) and `combine` (a successful combination; defaults to `item_pickup`) play automatically; any other key (e.g. `"discovery"`) can be played with `{ "type": "play_sound", "sound": "discovery" }`
 
 ### Views
@@ -2223,6 +2270,7 @@ Before registering, verify (and read the [First-Try Checklist](#first-try-checkl
 - [ ] Closeup sub-views have `back_label` so the player can return
 - [ ] Navigation is bidirectional — every room has a way back (unless intentionally one-way)
 - [ ] At least one `game_over` with `"result": "win"` exists (or `win_conditions`)
+- [ ] An opening cinematic (`setting.intro_scenes`, about 10 s): the inciting event moving on screen, a sound and an impact cue, ending on the first room (The Showcase Recipe → The Opening Cinematic)
 - [ ] Every object has at least a `look` interaction
 - [ ] Scenario ID added to `scenarios/manifest.json`
 - [ ] `tools/validate-scenario.mjs` reports 0 errors and `tools/softlock-search.mjs` reports 0 soft-locked states

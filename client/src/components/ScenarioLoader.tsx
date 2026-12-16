@@ -152,7 +152,7 @@ BUILD
    Tell me in plain words what the checks proved. Then ask me to play it and tell you what felt off.
 
 ART (if I have an image tool)
-5. First show me the whole art list (the guide's "The Art List" section): room paintings, close-ups, every object that visibly changes (things I take from a painted spot, doors and lids that open), the hero and anything alive (idle, walk and talking sheets, and a pose for every physical interaction: sitting, riding, tugging), and item icons. Make a true-size reference picture for every pose (The Showcase Recipe). Then give me the image prompts one at a time, numbered, each in a copy-ready block, using the guide's prompt template. Unless I ask for painted art, everything is VGA pixel art on a 480x270 grid, like a 1993 adventure, on one pixel grid (the guide's Art Style): 16:9 backgrounds, sprites and item icons with the rooms' own pixel size on a flat pure-blue #0000FF background. Say exactly what to do: "Paste this into Gemini, download the picture, and drop it in this chat" (or save it as scenarios/<id>/backgrounds/<name>.webp if you can't receive images). After each one arrives: install it, refit every hotspot to the painting with node tools/preview-hotspots.mjs, key and trim sprites as the guide says, and show me a screenshot. For a painting edit, make the magenta mask yourself and send it to me as a file with its prompt.
+5. First show me the whole art list (the guide's "The Art List" section): room paintings, close-ups, every object that visibly changes (things I take from a painted spot, doors and lids that open), the hero and anything alive (idle, walk and talking sheets, and a pose for every physical interaction: sitting, riding, tugging), and item icons. Make a true-size reference picture for every pose (The Showcase Recipe). Then give me the image prompts one at a time, numbered, each in a copy-ready block, using the guide's prompt template. Unless I ask for painted art, everything is VGA pixel art on a 480x270 grid, like a 1993 adventure, on one pixel grid, in the house style (the guide's Art Style: an anchor room first, every other picture drawn with it attached): 16:9 backgrounds, sprites and item icons with the rooms' own pixel size on a flat pure-blue #0000FF background. Say exactly what to do: "Paste this into Gemini, download the picture, and drop it in this chat" (or save it as scenarios/<id>/backgrounds/<name>.webp if you can't receive images). After each one arrives: install it, refit every hotspot to the painting with node tools/preview-hotspots.mjs, key and trim sprites as the guide says, and show me a screenshot. For a painting edit, make the magenta mask yourself and send it to me as a file with its prompt.
 6. Never ship a still, silent room (Ground Rule 13): add room sound, music, footsteps, a light that breathes and at least two things that move. Ask me for sprite art for anything alive (a pet, the hero). Credit every sound you didn't make. Open with the hero speaking in the room itself, not a text box, and land the ending (Ground Rule 15).
 
 VOICES AND SOUND
@@ -823,16 +823,10 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
     onDrop: (e: React.DragEvent) => { e.preventDefault(); dragDepth.current = 0; setDragging(false); void openFile(e.dataTransfer.files?.[0]); },
   };
 
-  // finished adventures before ones still being built (round 7: a stranger's first card, and the Play button that takes
-  // the focus, was the unfinished flagship); the first finished Showcase adventure leads, else the first finished one
-  // finished Showcase adventures, other finished ones, Showcase adventures still being built, then the rest (round 8: a
-  // builder's fresh stub went in front of the flagship)
-  const rank = (m: ScenarioMeta) => (underConstruction(m) ? 2 : 0) + (m.showcase ? 0 : 1);
-  const sorted = metas.map((m, k) => ({ m, k })).sort((a, b) => rank(a.m) - rank(b.m) || a.k - b.k).map((x) => x.m);
-  const finished = sorted.filter((m) => !underConstruction(m));
-  const featured = finished.find((m) => m.showcase) ?? finished[0] ?? sorted[0];
-  const others = sorted.filter((m) => m !== featured);
-  // every adventure as an equal card, the featured one first (a Showcase adventure only gets a badge)
+  // the order is scenarios/manifest.json's, the owner's curated order (Dec 16 2026: "put our strengths forward":
+  // Tilly, Follow the Water, Blackmarsh, The Harvest...); a package opened from a file or a fresh stub joins at the end
+  const featured = metas[0];
+  const others = metas.slice(1);
   const ordered = featured ? [featured, ...others] : metas;
   // the ★ Showcase badge only means something beside adventures that aren't (a package, later the Workshop); round 7
   const badges = metas.some((m) => !m.showcase);

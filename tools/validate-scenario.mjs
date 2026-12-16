@@ -44,7 +44,8 @@
  * a voiced, titled win; payoff lines voiced in a voiced game. It also runs two media checks whose failures are
  * ERRORS: tools/check-pixel-art.py (setting.pixel_art: every picture in whole, hard game pixels) and
  * tools/advkit/audio.py --check (every sound on the loudness table, as heard); --no-media skips them.
- * And it prints the Showcase Recipe as a checklist (tools/lint/showcase-checklist.mjs): pass, fail (also a warning)
+ * And it prints the Showcase Recipe as a checklist (tools/lint/showcase-checklist.mjs): pass, fail (also a warning,
+ * except the opening row: printed only, `warn: false`)
  * or to check by eye, for every recipe item.
  *
  * --strict fails (exit 1) on any warning not accepted by class and count in metadata.lint.accept (or --accept '<JSON>',
@@ -1025,7 +1026,7 @@ if (showcase) {
   }
   const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0, routeVoices });
   console.log(formatChecklist(rows).join('\n') + '\n');
-  const fails = rows.filter((r) => r.status === 'fail');
+  const fails = rows.filter((r) => r.status === 'fail' && r.warn !== false);   // warn false: printed, not a warning (the opening row)
   if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);
 }
 for (const e of errors) console.log('ERROR   ', e);
