@@ -8,6 +8,10 @@ November 1891, Halfmoon Ledge Light on the Maine coast. Keeper Amos Pell dozed o
 
 The point of view is Amos's: dry, unhurried, and fed up with the Board. Haskell never appears. He is in the notice, the uncut rulebook and the padlock, and the joke pays off on the last line ("I left out the part about the key").
 
+## The opening cinematic
+
+About 10 s before play (`setting.intro_scenes`, `intro_scenes()` in the generator): the tower stands dark in the sea fog while the schooner, a silhouette with her stern lantern lit, comes on toward the ledge sounding her fog horn; two lines ("The coast of Maine, November 1891." / "The light on Halfmoon Ledge has gone out."); a thunderclap and a white flash; then a cut to the keeper's room as play begins (his idle figure and every sprite the room shows at the start, so the cut changes nothing), and Amos's first voiced line. No new picture: the sea is the win card's own raw turned back an hour in code (`scripts/build_intro.py`), the schooner is cut from it, and the sounds come from `tools/sfx.py` recipes (`make_audio.py`).
+
 ## The room
 
 | View | What's there | Exits |

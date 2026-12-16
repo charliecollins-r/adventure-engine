@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""The Light at Halfmoon Ledge: the opening cinematic's pictures, made in code from pictures the game already has
+(no new Gemini call).
+
+    backgrounds/raw/ending_b.png   the win card's raw picture (scripts/prompts/ending_b.txt): the tower lit, its beam on
+                                   the schooner's sails, and the schooner as Gemini drew her, bow to the tower
+
+Read on its own grid at the game's 320x180 (advkit.pixgrid, one value per cell, never averaged), then turned back in
+time, game pixel by game pixel:
+  - the schooner is cut out (the same outline build_room.py turns for the card); her sky is remade like the beam's
+    (below) and her sea copied from the open water to her left;
+  - the beam is taken out of the sky: each beam pixel is given the sky colour of the same rank of brightness among the
+    sky pixels on its own row just outside the beam, so the clouds' shapes carry on under it;
+  - the lantern's glass goes dark (the lamp is out), and a band of sea fog is dithered over the horizon.
+
+Writes:
+    backgrounds/intro_sea.webp     the tower dark in the fog, no ship (drawn back 6x with hard pixels)
+    sprites/intro_schooner.png     the schooner as a night silhouette heading for the ledge, two frames (her lantern
+                                   bright, then dimmed as she rolls), drawn at 6x so the intro's canvas never smooths
+                                   her: build_scenario.py gives it `scale` 0.5 (one sheet pixel per canvas pixel)
+    sprites/intro.json             the schooner sheet's frame size at 6x and where she was cut from
+(The landing scene's figures, the keeper and every sprite the room shows as play begins, are copied at 6x by
+build_scenario.py from the room's own objects, so they can never disagree with the room.)
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+def _engine_root():
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import numpy as np
+import cv2
+from PIL import Image
+from scipy import ndimage
+from advkit import pixgrid as P
+
+GAME = (320, 180)
+UP = 6                                           # game pixel -> intro canvas pixels (1920 / 320)
+
+raw = P.load(os.path.join(SCN, 'backgrounds/raw/ending_b.png'))
+low = P.fit(P.sample(raw, *P.grid_of(raw)), GAME).astype(np.uint8)
+H, W = low.shape[:2]
+yy, xx = np.mgrid[0:H, 0:W]
+
+# ── the schooner: the outline build_room.py turns for the card ──────────────────────────────────────────────────────
+SHIP = [(242, 40), (264, 39), (266, 42), (262, 66), (276, 68), (281, 110), (276, 116), (276, 122), (272, 131),
+        (258, 134), (230, 131), (222, 124), (212, 111), (220, 102), (225, 90), (230, 75), (238, 68)]
+poly = np.zeros((H, W), np.uint8)
+cv2.fillPoly(poly, [np.array(SHIP, np.int32)], 1)
+rgb = low.astype(int)
+lum = rgb.mean(2)
+ship = poly.astype(bool) & ((lum < 50) | (rgb[..., 0] - rgb[..., 2] > 55))
+ship = ndimage.binary_fill_holes(ndimage.binary_closing(ship, iterations=1)) & poly.astype(bool)
+ship &= ~((rgb[..., 2] - rgb[..., 0] > 25) & (lum > 45))      # the sky seen between her sails and rigging stays sky
+LANTERN = (264, 115, 274, 126)                   # x0, y0, x1, y1: her stern lantern, the one light kept bright
+lantern = np.zeros_like(ship)
+lantern[LANTERN[1]:LANTERN[3], LANTERN[0]:LANTERN[2]] = True
+lantern &= ship & (lum > 120)
+
+# ── the beam out of the sky ─────────────────────────────────────────────────────────────────────────────────────────
+WEDGE = np.array([(84, 18), (252, 59), (252, 70), (238, 94), (222, 106), (84, 40)], np.int32)
+wedge = np.zeros((H, W), np.uint8)
+cv2.fillPoly(wedge, [WEDGE], 1)
+beam = wedge.astype(bool) & (rgb[..., 0] - rgb[..., 2] > -5) & ~ship
+beam = wedge.astype(bool) & ~ship & ((xx > 88) | (rgb[..., 0] - rgb[..., 2] > -5))   # the whole wedge (its edges were half lit), by the tower only its lit pixels
+hole = ndimage.binary_dilation(poly.astype(bool), iterations=2)  # her whole outline, rigging, glow and the sky between
+fill = beam & ~hole                                            # sky to remake: the beam (her own sky below)
+sky = ~fill & ~hole & (yy < 120) & (xx > 96)
+out = low.copy()
+for y in range(H):
+    bx = np.nonzero(fill[y])[0]
+    if not len(bx):
+        continue
+    lo, hi = bx.min() - 50, bx.max() + 50
+    ys = slice(max(0, y - 1), y + 2)
+    cand = sky[ys, :].copy()
+    cand[:, :max(0, lo)] = False
+    cand[:, hi:] = False
+    nb = low[ys][cand]
+    if len(nb) < 8:
+        continue
+    nb = nb[np.argsort(nb.astype(int).sum(1), kind='stable')]
+    order = np.argsort(lum[y, bx], kind='stable')
+    q = (np.arange(len(bx)) + 0.5) / len(bx)
+    out[y, bx[order]] = nb[np.minimum((q * len(nb)).astype(int), len(nb) - 1)]
+
+# ── the sky where she stood: the cloud 80 pixels to her left, whole pixels copied (ranking her own pixels would
+# keep her shape as a ghost)
+SEA_SHIFT = 80
+sy, sx = np.nonzero(hole & (yy < 120))
+out[sy, sx] = out[sy, sx - SEA_SHIFT]
+
+# ── the sea where she sat: the open water 80 pixels to her left, whole pixels copied (the waves stay pixel art) ─────
+sy, sx = np.nonzero(hole & (yy >= 120))
+out[sy, sx] = out[sy, sx - SEA_SHIFT]
+
+# ── the lamp out: the lantern's lit glass goes dark ─────────────────────────────────────────────────────────────────
+LAMP = (55, 14, 84, 36)
+lit = np.zeros((H, W), bool)
+lit[LAMP[1]:LAMP[3], LAMP[0]:LAMP[2]] = True
+lit &= (lum > 110) | (rgb[..., 0] - rgb[..., 2] > 45)
+GLASS = np.array([(30, 38, 52), (38, 48, 64), (46, 58, 76)])
+shade = np.clip(((lum - 110) / 60).astype(int), 0, 2)
+out[lit] = GLASS[shade[lit]]
+
+# ── sea fog: a band over the horizon, dithered on the game grid (ordered 4x4 Bayer), thinning upward ─────────────────
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+FOG = np.array([112, 126, 134])
+HORIZON = 122
+d = np.abs(yy - HORIZON)
+k = np.clip(0.5 - d / 90.0, 0, 0.5) + np.clip((HORIZON - yy) / 400.0, 0, 0.1)
+k = np.where(yy > HORIZON + 20, k * 0.4, k)
+step = np.floor(k * 4 + BAYER[yy % 4, xx % 4]) / 4.0            # four fog levels, dithered between
+step = np.clip(step, 0, 0.5)[..., None]
+out = (out * (1 - step) + FOG * step).round().astype(np.uint8)
+
+P.save(P.upscale(out, UP), os.path.join(SCN, 'backgrounds/intro_sea.webp'))
+
+# ── the schooner sprite: a night silhouette, her lantern lit ────────────────────────────────────────────────────────
+x0, x1 = np.nonzero(ship.any(0))[0][[0, -1]]
+y0, y1 = np.nonzero(ship.any(1))[0][[0, -1]]
+crop = rgb[y0:y1 + 1, x0:x1 + 1]
+m = ship[y0:y1 + 1, x0:x1 + 1]
+lm = lantern[y0:y1 + 1, x0:x1 + 1]
+# She is farther out than the card's ship (the window's lantern must still be a far light when play begins), so she is
+# drawn at half size: each 2x2 block of game pixels becomes one, opaque when two or more of its four are, its colour
+# the mean of those (a dark silhouette, so the mean stays on the night palette), a lantern block kept lantern.
+hh, ww = (crop.shape[0] + 1) // 2 * 2, (crop.shape[1] + 1) // 2 * 2
+def pad(a):
+    return np.pad(a, ((0, hh - a.shape[0]), (0, ww - a.shape[1])) + ((0, 0),) * (a.ndim - 2))
+crop, m, lm = pad(crop), pad(m), pad(lm)
+blk = lambda a: a.reshape(hh // 2, 2, ww // 2, 2, *a.shape[2:])
+mc = blk(m).sum((1, 3))
+col = (blk(crop * m[..., None]).sum((1, 3)) / np.maximum(mc, 1)[..., None])
+lit_blk = blk(lm).any((1, 3))
+lcol = blk(crop * lm[..., None]).sum((1, 3)) / np.maximum(blk(lm).sum((1, 3)), 1)[..., None]
+m, lm = mc >= 2, lit_blk
+crop = np.where(lm[..., None], lcol, col)
+m |= lm
+NIGHT = np.array([28, 34, 48])
+dark = (crop * 0.24 + NIGHT * 0.76).round()                   # sails and hull in the dark, no beam on them
+frames = []
+for glow in (1.0, 0.7):
+    f = np.zeros(crop.shape[:2] + (4,), np.uint8)
+    f[..., :3] = np.where(lm[..., None], np.clip(crop * glow + (1 - glow) * NIGHT, 0, 255), dark)
+    f[..., 3] = np.where(m, 255, 0)
+    frames.append(f)
+sheet = np.concatenate(frames, 1)
+fh, fw = crop.shape[:2]
+Image.fromarray(sheet).resize((sheet.shape[1] * UP, sheet.shape[0] * UP), Image.NEAREST).save(
+    os.path.join(SCN, 'sprites/intro_schooner.png'))
+
+meta = {'schooner': {'file': 'sprites/intro_schooner.png', 'frame_width': fw * UP, 'frame_height': fh * UP,
+                     'columns': 2, 'source': [int(x0), int(y0), int(x1), int(y1)]}}
+json.dump(meta, open(os.path.join(SCN, 'sprites/intro.json'), 'w'), indent=2)
+print(f"wrote backgrounds/intro_sea.webp, sprites/intro_schooner.png: the schooner {fw}x{fh} game pixels, "
+      f"{int(beam.sum())} beam pixels taken out of the sky, {int(lit.sum())} lantern pixels darkened")

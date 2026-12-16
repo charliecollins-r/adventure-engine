@@ -18,7 +18,7 @@ room's own 320x180 pixel grid; nothing is resampled or averaged (`advkit.pixgrid
 | `python3 scripts/make.py showcase` | the validator's showcase bar and the Showcase Recipe checklist |
 | `python3 scripts/make.py prove` | the soft-lock search to the win (exhaustive in well under a second) |
 | `python3 scripts/make.py runbook` | `RUNBOOK.md` from `runbook.json` (only an optional step is left: the rest of Amos's lines) |
-| `python3 scripts/make.py play [dir]` | with the dev server running: plays `playthrough/route.json`, takes `playthrough/tour.json`, checks the footsteps, lists the audio and every line, writes the walkthrough (`tools/playthrough/README.md`) |
+| `python3 scripts/make.py play [dir]` | with the dev server running: checks the opening cinematic (`playthrough/intro.cjs`), plays `playthrough/route.json`, takes `playthrough/tour.json`, checks the footsteps, lists the audio and every line, writes the walkthrough (`tools/playthrough/README.md`) |
 | `python3 scripts/make.py pack` | `packages/halfmoon-ledge.zip` (`tools/pack-scenario.mjs`, options in `pack.json`) |
 | `python3 scripts/make.py all` | art, audio, scenario, check, prove, runbook |
 
@@ -31,6 +31,7 @@ Every script, what it reads and what it writes:
 | `build_sprites.py` | `sprites/raw/keeper_side.png`, `keeper_side_walk.png`, `keeper_front_back.png`, `keeper_reach.png`, `cat_b.png`, `items/raw/items.png` | the keeper's idle, walk, talk and reach sheets (`sprites/keeper_*.png`, a sidecar `.json` beside each, `sprites/keeper.json` with the stride, mouth and each reach's hand offset), Commodore's loaf, eating and leap (the floor ones read at the step that makes him 34 pixels long, the loaf's size), the props laid in the room (`sprites/prop_*.png`: the scissors, the kipper and the oil can, on its side, from the icons; the matchbox and Haskell's padlock drawn pixel by pixel), and the item icons (`items/*.png`) |
 | `make_walk_pose_guide.py` | nothing | `sprites/raw/refs/ref_walk_pose_guide.png`: four mannequins (near limbs orange, far limbs purple) attached with `ref_identity_no_stride.png` to the side walk's prompt, so Gemini draws a near-leg stride and a pass; `build_sprites.py` makes the far-leg half by swapping the legs' tones |
 | `build_idle_life.py` | `backgrounds/source/room_low.png` | `sprites/idle/` (the stove's fire, the reading lamp's flicker, the schooner on the swell at each of its three distances, drawn as night silhouettes, and going about once the lamp is lit (`ship_away_*`), the beam's wedge sweeping the sea in the window, and the spiral's near rail, cut from the painting, in front of him while he climbs) and `idle_life.json`, which `build_scenario.py` lays over the room |
+| `build_intro.py` | `backgrounds/raw/ending_b.png`, `sprites/keeper_idle.png`, `idle_life.json` and its sheets | the opening cinematic's pictures, no new Gemini call: `backgrounds/intro_sea.webp` (the win card's raw turned back an hour: the beam taken out of the sky by matching each beam pixel to the sky on its row, the lantern's glass dark, sea fog dithered over the horizon, the schooner cut out), `sprites/intro_schooner.png` (her silhouette at half size, her stern lantern lit, two frames), and the keeper, fire, lamp and window lantern at 6x for the landing (`sprites/intro_*.png`, `sprites/intro.json`): the intro's canvas smooths a scaled sprite, so its sheets are drawn at 6x and shown at `scale` 0.5 |
 | `build_floors.py` | `backgrounds/room.webp` | `backgrounds/floor_masks/room.png` (the floor in magenta, flood-filled from seeds with the furniture boxed out), proved against the traced floor |
 | `lines.py` | | Amos's voiced lines by clip (the opening, the key, the cat, the win), read by `build_scenario.py` and `make_audio.py` |
 | `build_scenario.py` | `lines.py`, the sprites' sidecars, `idle_life.json`, the floor mask, `audio/voice/voices.json` | `scenario.json` (built on `tools/advkit`) |
@@ -40,6 +41,6 @@ Every script, what it reads and what it writes:
 | `runbook.json` (read by `tools/advkit/runbook.py`) | the scenario | `RUNBOOK.md`: what is left for a person (nothing required) |
 | `make.py` | | runs the steps above |
 | `sprites/raw/refs/` | | the try-out picture `keeper_side.png` was drawn against, with its log row |
-| `playthrough/` | `route.json`, `tour.json` | the winning route and the tour of every state, for the shared `tools/playthrough/` harness |
+| `playthrough/` | `route.json`, `tour.json` | the winning route and the tour of every state, for the shared `tools/playthrough/` harness; `intro.cjs` plays the opening cinematic in the browser (`node scripts/playthrough/intro.cjs [shots-dir] --base <dev server>`: screenshots of its beats, its sounds, nothing of the game under it, under 12.5 s, Escape skips) |
 
 Install: `pip install -r requirements.txt`, plus ffmpeg, Node 20+ and (for `play`) Playwright with Chromium.

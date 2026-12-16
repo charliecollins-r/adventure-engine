@@ -1,0 +1,14 @@
+{
+  "schooner": {
+    "file": "sprites/intro_schooner.png",
+    "frame_width": 210,
+    "frame_height": 282,
+    "columns": 2,
+    "source": [
+      213,
+      41,
+      281,
+      134
+    ]
+  }
+}

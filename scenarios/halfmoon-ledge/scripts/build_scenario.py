@@ -594,6 +594,67 @@ events = [
                                          [SAY("She's right on the ledge's edge. Wick, oil, match: up the stairs, Amos.")])])])]),
 ]
 
+# ── the opening cinematic (setting.intro_scenes, about 10 s): what happened, before he wakes ──────────────────────────
+# Scene 1 is the win card's own picture turned back an hour (build_intro.py: the beam taken out of the sky, the lantern
+# dark, sea fog over the horizon, the schooner cut out): the tower stands dark while the schooner, a silhouette with her
+# stern lantern lit, comes on toward the ledge out of the fog, sounding her horn. Thunder, a flash, and a cut to the
+# room as play begins: his idle figure and every sprite the room shows at the start, so nothing pops at the cut.
+# Every intro sheet is drawn at 6x (one sheet pixel per canvas pixel at `scale` 0.5): the intro's canvas smooths a
+# scaled sprite, which would blur the pixel art. The landing's figures are copied from the room's own objects
+# (_landing), so the cut into play changes nothing on screen.
+INTRO_ART = json.load(open(os.path.join(SCN, 'sprites/intro.json'), encoding='utf-8')) if have('sprites/intro.json') else {}
+def _isheet(name, **kw):
+    a = INTRO_ART[name]
+    return {'file': a['file'], 'frame_width': a['frame_width'], 'frame_height': a['frame_height'],
+            'columns': a['columns'], 'scale': 0.5, **kw}
+def _shown_at_start(o):
+    """A sprite the room shows as play begins: visible, and its visible_when true with every flag unset."""
+    if 'sprite' not in o or o.get('initially_visible') is False:
+        return False
+    return all(c['type'] == 'flag_not' for c in o.get('visible_when', []))
+
+def _landing(sp, at, frames=None):
+    """An intro sprite that draws exactly as the room draws `sp`: its first row copied at 6x with hard pixels
+    (sprites/intro6/), shown at scale 0.5, with the room's sprite filter unless the sprite has its own."""
+    from PIL import Image
+    src = os.path.join(SCN, sp['file'])
+    dst = os.path.join(SCN, 'sprites', 'intro6', os.path.basename(sp['file']))
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    fw, fh, cols = sp['frame_width'], sp['frame_height'], sp.get('columns', 1)
+    im = Image.open(src).convert('RGBA').crop((0, 0, fw * cols, fh))
+    im.resize((im.width * 6, im.height * 6), Image.NEAREST).save(dst)
+    k = sp.get('scale', 3.0) / 3.0
+    filt = SPRITE_FILTER if sp.get('filter') is None else sp['filter']
+    return {'file': os.path.relpath(dst, SCN), 'frame_width': fw * 6, 'frame_height': fh * 6, 'columns': cols,
+            'frame_rate': sp.get('frame_rate', 0) if frames is None else 0,
+            **({'frames': frames} if frames else {'frames': sp['sequence']} if sp.get('sequence') else {}),
+            'scale': 0.5 * k, 'at': at, **({'filter': filt} if filt and filt != 'none' else {})}
+
+def intro_scenes():
+    if not INTRO_ART or not have('backgrounds/intro_sea.webp'):
+        return []
+    sea = {'background': 'backgrounds/intro_sea.webp',
+           'loop': 'audio/ambient_room.mp3',
+           'fade_in': 1.4,
+           'sprites': [_isheet('schooner', frame_rate=1.5, at=[1010, 512],
+                               move={'to': [690, 512], 'seconds': 9.0}, bob={'amount': 3, 'period': 2.6})],
+           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 1.3, 'volume': 0.8},
+                      {'file': 'audio/intro_thunder.mp3', 'delay': 7.7}],
+           'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 70, 'size': 3,
+                        'color': [170, 196, 214], 'alpha': 0.4, 'speed': 520}],
+           'lines': [{'text': 'The coast of Maine, November 1891.', 'pause': 0.6},
+                     {'text': 'The light on Halfmoon Ledge has gone out.', 'pause': 0.3}],
+           'hold': 8.0, 'tail': 0.1, 'transition': 'flash'}
+    figures = sorted((o for o in objects if _shown_at_start(o)), key=lambda o: o['position']['y'])
+    room = {'background': PAINTING,
+            'loop': 'audio/ambient_room.mp3',
+            'fade_in': 0.5,
+            'sprites': [*(_landing(o['sprite'], [o['position']['x'], o['position']['y']]) for o in figures),
+                        _landing({**IDLE, 'filter': None}, list(BESIDE_WINDOW), frames=[0])],
+            'hold': 1.6, 'tail': 0, 'transition': 'cut'}
+    return [sea, room]
+INTRO = intro_scenes()
+
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
 
 # Hints: the LAST matching one is shown, so the order is least to most urgent. Each nudges first, then answers.
@@ -679,6 +740,7 @@ scenario = {
         'verb_nudge': True,
         'item_tab_pulse': True,
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 2.0},
+        **({'intro_scenes': INTRO, 'intro_title': False} if INTRO else {}),
         'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_room.mp3'} if have('audio/ambient_room.mp3') else {}),

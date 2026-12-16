@@ -119,6 +119,29 @@ sfx.save(whoomph(), os.path.join(A, 'lamp_lit.mp3'), lufs=-20)
 sfx.save(boom(), os.path.join(A, 'boom.mp3'), lufs=-17)
 sfx.save(hiss(), os.path.join(A, 'hiss.mp3'), lufs=-22)
 
+# the opening cinematic (build_scenario.py INTRO): the schooner's fog horn, a hand-pumped reed, two long blasts far off
+# in the fog; and the thunderclap the opening cuts to the room on (a crack, then the roll)
+def foghorn(blasts=2, secs=1.5, gap=0.45, f=146.8):
+    one = int(secs * SR)
+    tt = np.arange(one) / SR
+    env = np.clip(tt / 0.25, 0, 1) * np.clip((secs - tt) / 0.35, 0, 1) * (0.85 + 0.15 * np.sin(2 * np.pi * 2.3 * tt))
+    ph = 2 * np.pi * np.cumsum(f * (1 + 0.004 * np.sin(2 * np.pi * 5 * tt)) * (1 - 0.03 * tt / secs)) / SR
+    reed = sum(np.sin(k * ph) / k ** 0.9 for k in range(1, 12))
+    blast = sfx.band(reed, 90, 1400) * env
+    out = np.zeros(int((blasts * (secs + gap) + 1.5) * SR))
+    for i in range(blasts):
+        s = int(i * (secs + gap) * SR)
+        out[s:s + one] += blast * (1.0 if i == 0 else 0.92)
+    return sfx.norm(sfx.distant(out))
+
+def thunderclap(secs=3.6):
+    tt = sfx.t(secs)
+    crack = sfx.noise(secs, 400, 6000) * np.exp(-tt / 0.08) * 0.8
+    return sfx.norm(crack + rumble(secs, seed=7))
+
+sfx.save(foghorn(), os.path.join(A, 'intro_foghorn.mp3'), lufs=-20)
+sfx.save(thunderclap(), os.path.join(A, 'intro_thunder.mp3'), lufs=-17)
+
 # the chimes (setting.sounds): a pickup, a combine, a point scored, the win, a death
 sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
 sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), os.path.join(A, 'combine.mp3'), lufs=-18)

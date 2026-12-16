@@ -45,7 +45,7 @@ def run(cmd, cwd=ROOT):
 # The art scripts, in the order their inputs need (each reads what the ones before it write; scripts/README.md has
 # the table). Every picture starts as a Gemini raw (scripts/prompts/, the raws and their imagegen-log.jsonl in each
 # raw/ folder); these turn the raws into game art on the room's 320x180 grid.
-ART = ['build_room.py', 'build_sprites.py', 'build_idle_life.py', 'build_floors.py']
+ART = ['build_room.py', 'build_sprites.py', 'build_idle_life.py', 'build_intro.py', 'build_floors.py']
 
 def art():
     for f in ART:
@@ -110,6 +110,7 @@ def play(out=None):
     # the shared harness (tools/playthrough/README.md); the game must be in scenarios/ for the dev server to serve it
     out = out or os.path.join(ROOT, 'playthrough-out', ID)
     pt = os.path.join(SCRIPTS, 'playthrough')
+    run(['node', os.path.join(pt, 'intro.cjs'), os.path.join(out, 'intro')])
     run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), os.path.join(pt, 'route.json')])
     run(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(out, 'tour'), os.path.join(pt, 'tour.json')])
     run(['node', 'tools/playthrough/footsteps.cjs', ID, 'room', os.path.join(out, 'footsteps')])
