@@ -742,8 +742,9 @@ if __name__ == '__main__':
     python3 scenarios/${id}/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
     python3 scenarios/${id}/scripts/make.py scenario         # scenario.json from scripts/build_scenario.py, and the cover
     python3 scenarios/${id}/scripts/make.py check            # the validator (0 errors expected)
-    python3 scenarios/${id}/scripts/make.py check --strict   # also: scripts/README.md names every script, and the
-                                                             # committed scenario.json matches the script
+    python3 scenarios/${id}/scripts/make.py check --strict   # also: scripts/README.md names every script, the
+                                                             # committed scenario.json matches the script, and
+                                                             # RUNBOOK.md matches scripts/runbook.json
     python3 scenarios/${id}/scripts/make.py showcase         # the validator's showcase bar and checklist
     python3 scenarios/${id}/scripts/make.py prove            # the soft-lock search to the win (seconds for one room)
     python3 scenarios/${id}/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json
@@ -813,6 +814,10 @@ def check(strict=False):
                     print('  ' + line[:150])
                 sys.exit(1)
             print('\\nNo drift: scenario.json matches build_scenario.py.')
+        # RUNBOOK.md against scripts/runbook.json: a declaration edited without \`make.py runbook\` leaves the owner a
+        # stale doc asking for words the game no longer says (Halfmoon round 2): exit 1 on drift
+        run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--check',
+             'RUNBOOK.md'], SCN)
 
 def showcase(strict=False):
     # the showcase bar as warnings and the Showcase Recipe checklist (pass, fail, by eye); the cover video is filmed
@@ -1109,6 +1114,11 @@ opencv-python-headless>=4.8
   runPy('make_audio.py', 'ffmpeg and NumPy needed: the scenario starts silent; run make.py audio scenario later');
   if (runPy('build_scenario.py', 'the stand-ins and the floor mask are needed') && runPy('build_cover.py', 'the cover') && runPy('build_scenario.py', 'with the cover')) {
     written.push('scenario.json (from scripts/build_scenario.py), stand-in art, audio and the cover');
+    // RUNBOOK.md from day one, so \`make.py check --strict\` (which fails when it drifts from runbook.json) passes
+    try {
+      execFileSync(py, [path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--md', 'RUNBOOK.md'], { stdio: 'pipe', cwd: dir });
+      written.push('RUNBOOK.md (from scripts/runbook.json: make.py runbook rebuilds it)');
+    } catch { console.error('RUNBOOK.md not written (tools/advkit/runbook.py failed): run scripts/make.py runbook'); }
   } else if (!fs.existsSync(path.join(dir, 'scenario.json'))) {
     console.error('wrote the plain template scenario.json instead; fix the step above, then run scripts/make.py all');
     write('scenario.json', scenarioText);
