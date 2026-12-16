@@ -67,6 +67,30 @@ class Roles(unittest.TestCase):
         self.assertEqual(r["v/c1.mp3"][0], "radio")      # a cutscene line, by its style
         self.assertEqual(r["v/c2.mp3"][0], "voice")
 
+    def test_intro_sounds_at_the_intro_mixer_gains(self):
+        scn = {"setting": {"sounds": {}, "ambient_audio": "audio/engine.mp3", "intro_scenes": [
+                   {"sound": "audio/crash.mp3", "loop": "audio/engine.mp3", "music": "audio/theme.mp3",
+                    "sounds": [{"file": "audio/thud.mp3"}, {"file": "audio/wind.mp3", "loop": True},
+                               {"file": "audio/drip_loop.mp3", "loop": True},
+                               {"file": "audio/soft.mp3", "volume": 0.4}]},
+                   {"music": "audio/theme2.mp3", "music_volume": 0.3}],
+               "cutscenes": {"fall": [{"sound": "audio/fall.mp3"}]}},
+               "views": [{"id": "crash", "objects": []}],
+               "objects": [{"id": "x", "interactions": [{"verb": "hand", "then": [
+                   {"type": "play_sound", "sound": "audio/crash.mp3"}, {"type": "play_sound", "sound": "audio/drip.mp3"},
+                   {"type": "play_sound", "sound": "audio/drip_loop.mp3"}]}]}]}
+        r = audio.sounds_by_role(scn)
+        self.assertEqual(r["audio/crash.mp3"], ("effect", 0.9))     # the intro's one-shot, not a room's 0.5
+        self.assertEqual(r["audio/thud.mp3"], ("effect", 0.9))
+        self.assertEqual(r["audio/engine.mp3"], ("bed", 0.7))       # loops at 0.7: a room's bed is a bed
+        self.assertEqual(r["audio/wind.mp3"], ("bed", 0.7))         # an intro-only loop: a bed
+        self.assertEqual(r["audio/drip_loop.mp3"], ("effect", 0.7)) # a loop the rooms play as an effect stays one
+        self.assertEqual(r["audio/soft.mp3"], ("effect", 0.4))      # its own volume
+        self.assertEqual(r["audio/theme.mp3"], ("music", 0.5))
+        self.assertEqual(r["audio/theme2.mp3"], ("music", 0.3))
+        self.assertEqual(r["audio/fall.mp3"], ("effect", 0.9))      # a cutscene plays through the same mixer
+        self.assertEqual(r["audio/drip.mp3"], ("effect", 0.5))      # a room's own sound: the effects volume
+
     def test_scope_leaves_out_excluded_rooms_and_their_named_sounds(self):
         full = audio.sounds_by_role(self.SCN)
         self.assertIn("audio/core.mp3", full)

@@ -25,7 +25,11 @@ Needs ffmpeg (and NumPy for master_array).
 
 The loudness table (the one every doc points to: the agent guide, Sound and Voices). "Heard" is the file's loudness
 plus the gain the player plays it at, 20 x log10(volume): voices at 0.9, effects at 0.5, room beds at 0.35, music at
-setting.music_volume (default 0.3), footsteps at their `volume` (default 0.4). Roles: a line in style "radio" is a
+setting.music_volume (default 0.3), footsteps at their `volume` (default 0.4). The intro and cutscenes have their
+own mixer: one-shots at 0.9, loops at 0.7 (or an IntroSound's `volume`), music at the scene's `music_volume`
+(default 0.5); a loop keeps the role the rooms give its file, else it is a bed. They are measured at those gains, so an intro one-shot mastered like a
+room's effect (about -18) is heard 5 dB louder: master it about -23, or give it `volume` 0.5 in the scene's
+`sounds` (a file shared with a room is read as the intro plays it). Roles: a line in style "radio" is a
 radio line (a voice over a speaker); "comms" is the hero on his own helmet radio, so it is a voice, unless its
 `speaker` is someone else. Cutscene lines (lines[] with a voice) are read the same way, by their style.
 
@@ -44,13 +48,15 @@ import subprocess
 import sys
 import tempfile
 
-__all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "SHORT_SECS", "sounds_by_role", "check",
+__all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "INTRO_GAIN", "SHORT_SECS", "sounds_by_role", "check",
            "loop_point", "make_loop", "seam_steps", "seamless_loop"]
 
 # heard loudness (file LUFS + 20 log10(playback volume)) each role must land in, and the player's playback volume
 TARGETS = {"voice": (-18.0, -15.5), "radio": (-28.0, -24.0), "effect": (-29.0, -21.0), "bed": (-40.0, -28.0),
            "music": (-38.0, -28.0), "footsteps": (-42.0, -27.0)}
 GAIN = {"voice": 0.9, "radio": 0.9, "effect": 0.5, "bed": 0.35}
+# the intro cinematic's own mixer (client/src/components/IntroCinematic.tsx SOUND_VOLUME, LOOP_VOLUME, MUSIC_VOLUME)
+INTRO_GAIN = {"sound": 0.9, "loop": 0.7, "music": 0.5}
 # clips shorter than this are measured looped (R128 integrates over 400 ms blocks: a 0.42 s clip read -70 LUFS)
 SHORT_SECS = 1.2
 # the names the player itself plays from setting.sounds (always in scope)
@@ -349,6 +355,35 @@ def sounds_by_role(scn, views=None, exclude=None):
     for name, v in named.items():
         if not scoped or name in ENGINE_SOUNDS or name in said:
             add(v, "voice" if name == "intro_voice" else "effect")
+    # the intro and cutscenes (setting.intro_scenes, setting.cutscenes) play through their own mixer
+    # (IntroCinematic.tsx): one-shots at 0.9, loops at 0.7, an IntroSound's own `volume` if it has one, music at the
+    # scene's music_volume (default 0.5). They win over a room's reading of the same file (the intro plays it louder).
+    # A file the intro plays at several gains is read at its loudest.
+    # A loop keeps the role the rooms give the file (a room's bed, a heartbeat played as an effect), else it is a bed.
+    seen = set()
+
+    def intro(path, role, vol):
+        if isinstance(path, str) and path:
+            if role == "loop":
+                role = out[path][0] if path in out and out[path][0] in ("bed", "effect") else "bed"
+            if path in seen:                           # played twice in the intro: read at its loudest
+                role, vol = (role, vol) if vol > out[path][1] else out[path]
+            seen.add(path)
+            out[path] = (role, vol)
+    scenes = list(st.get("intro_scenes") or [])
+    for cs in (st.get("cutscenes") or {}).values():
+        scenes += cs if isinstance(cs, list) else []
+    for sc in scenes:
+        if not isinstance(sc, dict):
+            continue
+        intro(sc.get("sound"), "effect", INTRO_GAIN["sound"])
+        intro(sc.get("loop"), "loop", INTRO_GAIN["loop"])
+        for snd in sc.get("sounds") or []:
+            if isinstance(snd, dict):
+                lp = bool(snd.get("loop"))
+                intro(snd.get("file"), "loop" if lp else "effect", snd.get("volume", INTRO_GAIN["loop" if lp else "sound"]))
+        if sc.get("music"):
+            intro(sc["music"], "music", sc.get("music_volume", INTRO_GAIN["music"]))
     return out
 
 
