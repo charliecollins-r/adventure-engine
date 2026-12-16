@@ -33,6 +33,9 @@ export interface AdventureInfo {
   madePrompt?: string;
   credits?: string;
   showcase?: boolean;
+  /** metadata.highlight: a short badge in the Showcase badge's place ("First community adventure"); read only for the
+   *  adventures that ship in scenarios/manifest.json, never from a package or a Workshop item */
+  highlight?: string;
   /** metadata.tags: "theme: prison break", "feature: day loop", "style: VGA pixel art", or a plain tag */
   tags?: string[];
   /** metadata.rooms, else counted from the views (those without back_label); kept, not shown on the card */
@@ -186,9 +189,12 @@ function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   );
 }
 
-// Only the Showcase adventures carry a badge (owner: the others aren't "community" adventures, so no badge at all)
-function Badge({ showcase }: { showcase?: boolean }) {
-  return showcase ? <span data-card-badge style={s.badge}>★ Showcase</span> : null;
+// Only the Showcase adventures carry a badge (owner: the others aren't "community" adventures, so no badge at all),
+// and a shipped adventure the owner highlights (metadata.highlight: Wren, the first one built outside the project)
+function Badge({ showcase, highlight }: { showcase?: boolean; highlight?: string }) {
+  if (showcase) return <span data-card-badge style={s.badge}>★ Showcase</span>;
+  const text = highlight?.trim().slice(0, 32);
+  return text ? <span data-card-badge data-card-highlight style={s.badge} title={text}>★ {text}</span> : null;
 }
 
 /** A tag's family (SCENARIO_SCHEMA → Tags) picks its chip's colour; the prefix itself is not shown. */
@@ -345,7 +351,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
           )}
           {building && <ConstructionBadge a={a} />}
         </div>
-        <div style={s.badgeSpot}><Badge showcase={a.showcase && badge} /></div>
+        <div style={s.badgeSpot}><Badge showcase={a.showcase && badge} highlight={a.highlight} /></div>
         <div className="ae-card-cap">
           <h2 className="ae-card-name">{a.title}</h2>
           <div data-card-maker className="ae-card-maker">{makerLine(a)}</div>
@@ -475,7 +481,7 @@ export function AdventureChip({ a, badge = true }: { a: AdventureInfo; badge?: b
       <div style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
         {/* the badges wrap under the title when the row is narrow (a phone), so the title is never squeezed */}
         <div data-chip-row style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', minWidth: 0 }}>
-          <span data-chip-title style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase && badge} />
+          <span data-chip-title style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase && badge} highlight={a.highlight} />
           {underConstruction(a) && <span data-chip-construction title={statusNote(a)} style={s.chipTag}>Under construction</span>}
         </div>
         <span data-chip-line style={s.chipBy}>{chipLine(a)}</span>

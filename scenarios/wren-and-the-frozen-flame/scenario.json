@@ -38,6 +38,8 @@
     "generated_by": "scripts/build_scenario.py",
     "audience": "all",
     "made_by": "an AI agent",
+    "highlight": "First community adventure",
+    "made_note": "The first adventure built outside the project. A player gave the Build page's agent prompt a couple of lines (the prompt below) and barely steered it: the agent wrote the story, the rooms, the puzzles and the JSON, and drew the art with Gemini.",
     "made_prompt": "You're a dragon breeder and something is wrong with one of your dragons and you have to figure out how to save them.",
     "rooms": 3,
     "credits": "Story and art direction by the game's author; rooms, Wren, Cinder, the items and the poses painted with Gemini. The hearth fire, the sunny yard, the room life, every sound and the music made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py).",

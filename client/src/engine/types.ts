@@ -36,6 +36,9 @@ export interface Metadata {
   /** Marks one of the Showcase adventures that ship with the engine (The Harvest, Tilly, Blackmarsh): its card wears a
    *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
   showcase?: boolean;
+  /** A short badge on the card in the Showcase badge's place, e.g. "First community adventure" (32 characters at most).
+   *  Read only for the adventures that ship in scenarios/manifest.json; a package's or Workshop item's is ignored. */
+  highlight?: string;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
   /** The prompt the adventure was made from, shown on its Community card with a "Try this prompt" button that copies

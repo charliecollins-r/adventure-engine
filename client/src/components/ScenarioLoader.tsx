@@ -727,6 +727,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
                         madeStats: data.metadata?.made_stats,
                         madeStatsTitle: data.metadata?.made_stats_title,
                         showcase: !!data.metadata?.showcase,
+                        highlight: typeof data.metadata?.highlight === 'string' ? data.metadata.highlight : undefined,
                         tags: cardTags(data.metadata?.tags),
                         rooms: data.metadata?.rooms ?? countRooms(data.views),
                         points: typeof data.setting?.max_score === 'number' ? data.setting.max_score : undefined,
