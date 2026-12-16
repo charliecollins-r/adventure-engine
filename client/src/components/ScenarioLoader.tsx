@@ -315,12 +315,14 @@ const MENU_SHELL_CSS = `
 .ae-carousel-slot { position: absolute; top: 0.6em; bottom: 0; width: var(--w); left: calc(var(--slot) * (var(--w) + var(--g)));
   display: grid; transition: left var(--turn) cubic-bezier(.3,.7,.2,1), opacity var(--turn) ease; }
 .ae-carousel-slot > * { min-width: 0; min-height: 0; }
-.ae-carousel-arrow { position: absolute; top: 42%; z-index: 3; width: 2.4em; height: 2.4em; border-radius: 50%; display: grid; place-items: center;
-  font: 600 1.5em/1 inherit; color: #f2c86b; background: rgba(12,9,6,0.72); border: 1px solid rgba(242,200,107,0.5); cursor: pointer;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background-color 0.2s ease, transform 0.2s ease; }
-.ae-carousel-arrow:hover, .ae-carousel-arrow:focus-visible { background: rgba(40,30,16,0.9); transform: scale(1.06); outline: none; box-shadow: 0 0 0 2px rgba(242,200,107,0.6); }
-.ae-carousel-prev { left: -1.1em; }
-.ae-carousel-next { right: calc(var(--w) * var(--peek) * 0.5 - 1.2em); }
+.ae-carousel-arrow { position: absolute; top: 42%; z-index: 3; width: 4em; height: 4em; margin-top: -2em; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  font: inherit; font-size: 1em; color: #1a1208; background: linear-gradient(180deg, #f6d68a, #e0b04f); border: none; cursor: pointer;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.55), 0 0 0 0.25em rgba(12,9,6,0.55); transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease; }
+.ae-carousel-arrow svg { width: 1.7em; height: 1.7em; }
+.ae-carousel-arrow:hover, .ae-carousel-arrow:focus-visible { transform: scale(1.08); filter: brightness(1.08); outline: none; box-shadow: 0 8px 26px rgba(0,0,0,0.6), 0 0 0 0.25em rgba(12,9,6,0.55), 0 0 0 0.45em rgba(242,200,107,0.55); }
+.ae-carousel-arrow:active { transform: scale(0.97); }
+.ae-carousel-prev { left: -2em; }
+.ae-carousel-next { right: calc(var(--w) * var(--peek) * 0.5 - 2em); }
 .ae-carousel-dots { position: absolute; left: 0; right: 0; bottom: -1.05em; display: flex; justify-content: center; gap: 0.45em; pointer-events: none; }
 .ae-carousel-dots i { width: 0.42em; height: 0.42em; border-radius: 50%; background: rgba(242,200,107,0.28); transition: background-color 0.3s ease; }
 .ae-carousel-dots i[data-on] { background: #f2c86b; }

@@ -137,8 +137,8 @@ export function AdventureCarousel({ children, show }: {
           );
         })}
       </div>
-      <button type="button" data-carousel-prev className="ae-carousel-arrow ae-carousel-prev" aria-label="Previous adventures" onClick={() => step(-1)}>‹</button>
-      <button type="button" data-carousel-next className="ae-carousel-arrow ae-carousel-next" aria-label="More adventures" onClick={() => step(1)}>›</button>
+      <button type="button" data-carousel-prev className="ae-carousel-arrow ae-carousel-prev" aria-label="Previous adventures" onClick={() => step(-1)}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+      <button type="button" data-carousel-next className="ae-carousel-arrow ae-carousel-next" aria-label="More adventures" onClick={() => step(1)}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg></button>
       <div className="ae-carousel-dots" aria-hidden="true">
         {items.map((_, i) => <i key={i} data-on={mod(i - first, n) < VISIBLE ? '' : undefined} />)}
       </div>
