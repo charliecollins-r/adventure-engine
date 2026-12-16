@@ -39,6 +39,8 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `route-check.mjs`, `play.cjs`, `tour.cjs` |
 | 11 | The First-Try Checklist read line by line against the game, then the nine-persona panel, three rounds | First-Try Checklist; The Review Panel | 🟢: all ready, every persona 9+ |
 
+From the first step to the last, keep the builder's **one-page progress dashboard** current (Progress Dashboard, below): it is how the person follows the build without asking.
+
 More than one room, a day loop, people seen through slits, or a soft-lock search that runs for hours? Add The Big-Game Recipe (after The Showcase Recipe) to these steps.
 
 ### First-Try Checklist: what every panel has caught
@@ -202,6 +204,37 @@ Keep the human out of these rounds. The only things to ask for are the ones you 
 Give a green light only when every persona says "ready for a human" **and every persona scores 9 or more** (owner, Dec 10 2026: "9+ before I show anyone beyond my wife"; anti-AI players will judge the showcases harshly). The bar is that a hostile stranger plays it and is impressed, not that it works.
 
 **Pixel-art check without eyes.** Headless browsers draw in software and hide GPU smoothing: a pixel-art game that looks crisp in your screenshots can look blurry on a player's Windows/Chrome machine. Use `setting.pixel_art` (the engine then scales with CSS `zoom`, not a transform), read every picture on its own grid (`advkit.pixgrid`), and prove it with `python3 tools/check-pixel-art.py <scenario.json>`: every background and sheet drawn in whole, flat game pixels, every sprite scale on the grid. That catches the common causes (averaging, fractional scales, soft edits); a screenshot from the human's own screen is the last check for the rest.
+
+### Progress Dashboard: one page the builder can follow
+
+Start it before the design, and keep it current: the builder follows the whole build on one page that fits a screen
+with no scrolling (owner, Dec 16 2026: "a visual representation, one page, no scrolling, so I can see the progress and
+follow along"; Follow the Water's was the model). It shows, at a glance:
+
+- the game's name, what you are doing **now** (one line) and how many of the runbook's steps are done;
+- every room as a small picture, the start room marked;
+- the runbook: each step with a done / doing / to do / blocked dot and a short note (the Build order above is the list);
+- the spend against its caps (picture dollars, voice credits) and the counts (rooms, items, points, voiced lines);
+- **the cost to finish**: the voices still to record, in the order to record them (the payoff lines, then hints and
+  nudges, then the rest), with lines, characters and credits for each, and what is left of the picture budget;
+- the latest result of each check (validator, proof, route, tour, footsteps) and the open issues;
+- after each panel round, its scores.
+
+Half of it is counted from the scenario, so it never drifts: `python3 tools/advkit/progress.py scenarios/<id>` writes
+`status.json` from `scenario.json` (rooms, items, points, voiced lines, the cost to finish at the game's own
+credits per character) and your notes, `scenarios/<id>/scripts/progress.json`: the phase, the steps and their states,
+the checks, the issues, the spend and each room's uploaded picture (`images`; the shape is in `progress.py`'s
+docstring). Update the notes as each step starts and ends, and re-run it.
+
+The page is a template, `.claude/skills/scenario-builder/progress/index.html`. Where your tools can publish a Claude
+**Data** artifact (a dashboard): start one from the Data type, add a dataset `status` (a JSON file), publish this
+page as its `files/index.html`, upload each room's picture (copied down to about 480 px wide) and put its `/_blob/`
+url in the notes' `images`, then after each update upload the new `status.json` and point the dataset at it (its
+`source.url` and `updated.at`, written with the version you last read). Give the builder the link once, at the start.
+Without artifacts, put the same facts at the top of the scenario's `design.md` under "Progress" and keep them current.
+
+Update it before and after every panel round, whenever a step starts or finishes, and whenever money is spent.
+Never claim a check passed that the status doesn't show.
 
 ### Work in Parallel: Sub-agents Make It Fast
 

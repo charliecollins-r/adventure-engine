@@ -121,14 +121,14 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── make-build-clips.mjs      ← The Build page's gallery: one tile per capability from all five games (clips filmed live, stills, diagrams), each tile's JSON read from its scenario.json; --index (no browser), --check (snippets, doc headings, files, the 12 MB budget)
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
 │   ├── playthrough/              ← Shared review harness: play.cjs, route-check.mjs (the route in Node, no browser; CI), tour.cjs, footsteps.cjs (steps vs walk frames), menu.cjs (the menu and splash suite), audio_facts.py, script_dump.py, walkthrough.py
-│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, imagegen.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py, runbook.py, walk.py; tests/)
+│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, imagegen.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py, runbook.py, walk.py, progress.py: the progress dashboard's status file; tests/)
 │   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
 │   ├── process-chromakey-sprite.mjs, splice-sprites.mjs ← Sprite keying and splicing
 │   └── generate-voiceover.mjs, generate-intro-speech.mjs ← ElevenLabs TTS batch tools (API key)
 ├── reviews/                      ← Review panel results per game component (the three scenarios and `menu`; round-N.json, latest.json) for the dashboard
 ├── .claude/skills/
-│   ├── scenario-builder/SKILL.md ← The agent guide to building a scenario (+ examples/snowbound-observatory/)
+│   ├── scenario-builder/SKILL.md ← The agent guide to building a scenario (+ examples/snowbound-observatory/; progress/index.html: the one-page progress dashboard every build keeps)
 │   └── review-dashboard/SKILL.md ← Runs the nine-persona panel and refreshes the dashboard
 ├── packages/, playthrough-out/   ← Build output (git-ignored)
 └── .gitignore
@@ -318,6 +318,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 - **Priority (Dec 2026): Blackmarsh first.** Drive Blackmarsh to completion and the highest rating it can reach: do every panel improvement that's worth doing without the owner, then hand the owner only what needs them, as an inline runbook.
 - **The Adventure Progress dashboard is the single source of truth for asks and ideas (owner, Dec 2026)**: every art or voice ask, and every idea the owner raises that isn't built right away, goes on the dashboard as an improvement card (owner asks with their pictures uploaded and one copy-ready prompt; ideas titled "Big idea: …"), for every scenario, besides any chat reply.
 - **Spend little on paid generation (owner, Dec 16 2026).** Gemini API pictures cost about $0.04-0.13 each and ElevenLabs credits are scarce: make no test or exploratory pictures, put many things on one sheet, use the cheapest model that does the job, fix small flaws in code, set a budget (`imagegen.py --budget`, `spent`), and voice only what matters most. Ask before a voice batch over about 1,000 credits, and leave the owner's reserve.
+- **Every build keeps a one-page progress dashboard (owner, Dec 16 2026)**: rooms, runbook steps, spend against caps, counts, checks, issues and the cost to finish, on one screen with no scrolling, updated as each step starts and ends and around every panel round (agent guide → Progress Dashboard; `tools/advkit/progress.py` + `.claude/skills/scenario-builder/progress/index.html`). Follow the Water's is the model.
 - **Call the people who make adventures "builders"**, never "developers" (developer means engine work: the `?dev` panel, ARCHITECTURE.md).
 - **Never ship a silent game.** Stand-in music (`tools/chiptune.py`) and effects and beds (`tools/sfx.py`) go in as soon as the rooms exist; real recordings replace them file by file.
 - **When a generated picture is wrong, re-prompt; don't repair it in code.** Scripts are for keying, scaling, aligning and placing art. A wrong picture (painted background, cropped figure, extra scenery, numbers painted on, the wrong object) gets a rewritten prompt in its runbook step.
