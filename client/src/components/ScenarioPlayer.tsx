@@ -2988,6 +2988,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       onSkip={coopOn ? undefined : skipPrologue}
       locked={coopOn}
       engine={engine}
+      pixelArt={scenario.setting.pixel_art}
       cursor={VERB_CURSORS[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />
@@ -3001,6 +3002,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       skipLabel={cutscene.wake ? 'skip intro ›' : 'skip ›'}
       locked={coopOn}
       engine={engine}
+      pixelArt={scenario.setting.pixel_art}
       cursor={VERB_CURSORS[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />

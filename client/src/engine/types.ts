@@ -586,7 +586,12 @@ export interface IntroSound {
 /** Procedural effects drawn over an intro scene. Areas are [x, y, width, height] in 960x720 coordinates. */
 export type IntroEffect = { cue?: IntroCue } & (
   | { type: 'particles'; motion: 'rise' | 'fall' | 'drift' | 'twinkle'; area: [number, number, number, number];
-      count: number; size?: number; color: [number, number, number]; alpha?: number; speed?: number; delay?: number }
+      count: number; size?: number; color: [number, number, number]; alpha?: number; speed?: number; delay?: number;
+      /** Seconds the whole effect fades in over once its delay comes (default 0: at full strength at once). */
+      fade_in?: number;
+      /** Seconds over which the particles are born one by one, each from the emitter (a rise from the area's bottom, a
+       *  fall from its top) instead of already spread over the area: smoke building after a crash. Default 0. */
+      grow?: number }
   /** Stars that wink out one by one over `seconds`, in a front that crosses the area from `from` ("right" default,
    *  "left", "top"): something vast passing between you and them. */
   | { type: 'stars_out'; area: [number, number, number, number]; count: number; seconds: number; from?: 'right' | 'left' | 'top';

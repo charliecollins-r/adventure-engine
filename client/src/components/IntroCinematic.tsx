@@ -34,6 +34,8 @@ interface Props {
   onCycleVerb?: () => void;
   /** The running game, for scenes that show a room live (`feed`). Without it a feed scene is black. */
   engine?: ScenarioEngine;
+  /** setting.pixel_art: draw pictures and sprites nearest-neighbour (no smoothing) and particles on the game's grid. */
+  pixelArt?: { width: number; height: number };
 }
 
 const W = 1920;
@@ -68,7 +70,9 @@ function ramp(t: Track, to: number, ms: number, stop = false) {
 
 type Phase = 'title' | 'scene' | 'out' | 'in' | 'done';
 
-export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, locked, embedded, cursor, onCycleVerb, engine }: Props) {
+export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, locked, embedded, cursor, onCycleVerb, engine, pixelArt }: Props) {
+  /** Canvas pixels per game pixel in a pixel-art game (0: a painted game, drawn smooth). */
+  const grid = pixelArt?.width ? W / pixelArt.width : 0;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef(engine);
   engineRef.current = engine;
@@ -347,7 +351,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
           const at = cueSeconds(snd.cue, cues.current);
           if (at != null && t >= at + (snd.delay ?? 0)) { playedSounds.current.add(i); playTrack(snd); }
         });
-        if (scene && phase !== 'title') drawScene(ctx, scene, t, images.current, cues.current);
+        if (scene && phase !== 'title') drawScene(ctx, scene, t, images.current, cues.current, grid);
         const f = fade.current;
         const k = Math.min(1, (now - f.start) / 1000 / f.seconds);
         f.alpha = f.from + (f.to - f.from) * (f.curve && f.curve !== 1 ? 1 - Math.pow(1 - k, f.curve) : k);
@@ -373,7 +377,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
       onContextMenu={(e) => { e.preventDefault(); onCycleVerb?.(); }}>
       <div style={embedded ? styles.stageEmbedded : styles.stage}>
         {phase === 'scene' && scene?.feed && engine && <CutsceneFeedEl engine={engine} feed={scene.feed} />}
-        <canvas ref={canvasRef} width={W} height={H} style={{ ...styles.canvas, position: 'relative' }} />
+        <canvas ref={canvasRef} width={W} height={H} style={{ ...styles.canvas, position: 'relative', ...(grid ? { imageRendering: 'pixelated' } : null) }} data-pixel-art={grid ? 'on' : undefined} />
         {phase === 'title' && title && <div style={styles.title}>{title}</div>}
         {/* a title card scene lands at full strength with its blast (a quick rise), holds for the scene and fades at its end */}
         {phase === 'scene' && scene?.title_card && <div key={`title-${sceneIndex}`} data-title-card style={{ ...styles.title, ...styles.titleCard,
@@ -399,7 +403,8 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
 
 // ── drawing ───────────────────────────────────────────────────────────────
 
-function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, images: Map<string, HTMLImageElement>, cueTimes: CueTimes) {
+function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, images: Map<string, HTMLImageElement>, cueTimes: CueTimes, grid = 0) {
+  const smooth = !grid;   // pixel art: nearest-neighbour, every picture on its own pixel grid
   /** Seconds since this thing's cue, or null if the cue hasn't happened. */
   const since = (cue?: string) => { const c = cueSeconds(cue, cueTimes); return c == null ? null : t - c; };
   let shakeX = 0, shakeY = 0, shakeMax = 0;
@@ -423,7 +428,7 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
     // cover-fit, like room backgrounds
     const s = Math.max(W / bg.naturalWidth, H / bg.naturalHeight);
     const dw = bg.naturalWidth * s, dh = bg.naturalHeight * s;
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = smooth;
     ctx.drawImage(bg, (W - dw) / 2, (H - dh) / 2, dw, dh);
   }
   // backdrop: a second painting cross-faded over the background
@@ -437,11 +442,12 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
     if (a <= 0) continue;
     const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
     ctx.globalAlpha = a;
+    ctx.imageSmoothingEnabled = smooth;
     ctx.drawImage(img, (W - img.naturalWidth * s) / 2, (H - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
     ctx.globalAlpha = 1;
   }
 
-  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if ((e.type === 'shade' || e.type === 'stars_out') && et != null) drawEffect(ctx, e, et, k); });  // behind the sprites
+  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if ((e.type === 'shade' || e.type === 'stars_out') && et != null) drawEffect(ctx, e, et, k, grid); });  // behind the sprites
 
   // where every sprite is this frame (ropes attach to them)
   const states = (scene.sprites ?? []).map((sp) => {
@@ -495,7 +501,7 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
     ctx.save();
     ctx.globalAlpha = st.opacity;
     if (sp.filter) ctx.filter = sp.filter;
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = smooth;
     ctx.imageSmoothingQuality = 'high';
     // rotate about the sprite's centre; (x, y) is its feet
     ctx.translate(st.x * SX, st.y * SY - dh / 2);
@@ -517,7 +523,7 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
   }
 
   for (const light of scene.ambient_lighting?.lights ?? []) drawLight(ctx, light, t);
-  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if (et != null && e.type !== 'shade' && e.type !== 'stars_out' && e.type !== 'backdrop' && e.type !== 'shake' && e.type !== 'rope') drawEffect(ctx, e, et, k); });
+  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if (et != null && e.type !== 'shade' && e.type !== 'stars_out' && e.type !== 'backdrop' && e.type !== 'shake' && e.type !== 'rope') drawEffect(ctx, e, et, k, grid); });
 }
 
 function drawLight(ctx: CanvasRenderingContext2D, light: LightSource, t: number) {
@@ -535,7 +541,19 @@ function drawLight(ctx: CanvasRenderingContext2D, light: LightSource, t: number)
   ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 }
 
-function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k: number) {
+/** An intro particles effect's ramp-in at `local` seconds after its delay: `fade` (0..1, from `fade_in`) and when
+ *  particle n is born (`grow`: spread evenly over the grow seconds; null while unborn; without grow, all at once). */
+export function particleRamp(e: { count: number; fade_in?: number; grow?: number }, local: number): { fade: number; born: (n: number) => number | null } {
+  const fade = e.fade_in && e.fade_in > 0 ? Math.max(0, Math.min(1, local / e.fade_in)) : 1;
+  const grow = e.grow && e.grow > 0 ? e.grow : 0;
+  return { fade, born: (n) => {
+    if (!grow) return -Infinity;
+    const at = (n / Math.max(1, e.count)) * grow;
+    return local >= at ? at : null;
+  } };
+}
+
+function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k: number, grid = 0) {
   const local = t - (e.delay ?? 0);
   if (local < 0) return;
   if (e.type === 'shade') {
@@ -578,15 +596,22 @@ function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k:
     const [r, g, b] = e.color;
     const size = (e.size ?? 3) * SX;
     const speed = e.speed ?? 30;
+    const ramp = particleRamp(e, local);
+    if (ramp.fade <= 0) return;
     for (let n = 0; n < e.count; n++) {
       const rx = hash01(k, n, 1), ry = hash01(k, n, 2), rs = hash01(k, n, 3);
-      let px = x + rx * w, py = y + ry * h, alpha = e.alpha ?? 0.8;
+      // grow: particle n is born at its share of the grow seconds, and starts from the emitter (a rise from the
+      // area's bottom, a fall from its top) instead of already spread over the area
+      const born = ramp.born(n);
+      if (born == null) continue;
+      const age = local - born;
+      let px = x + rx * w, py = y + ry * h, alpha = (e.alpha ?? 0.8) * ramp.fade * Math.min(1, age / 0.4);
       const sp = speed * (0.5 + rs);
       if (e.motion === 'rise' || e.motion === 'fall') {
-        const travel = ((ry * h + sp * local) % h);
+        const travel = e.grow ? (sp * age) % h : ((ry * h + sp * local) % h);
         py = e.motion === 'rise' ? y + h - travel : y + travel;
         px += Math.sin(local * (0.8 + rs) + n) * 4;
-        const edge = Math.min(travel, h - travel) / (h * 0.15);
+        const edge = Math.min(e.grow && sp * age < h ? h : travel, h - travel) / (h * 0.15);
         alpha *= Math.min(1, edge);
       } else if (e.motion === 'drift') {
         const ang = rs * Math.PI * 2;
@@ -594,6 +619,15 @@ function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k:
         py = y + ((ry * h + Math.sin(ang) * sp * local) % h + h) % h;
       } else {
         alpha *= 0.5 + 0.5 * Math.sin(local * (1 + rs * 3) + n);
+      }
+      if (grid) {
+        // whole game pixels on the game's grid, opacity in four steps (as view.particles draws pixel art)
+        const s = Math.max(1, Math.round((size * (0.6 + rs * 0.8)) / grid)) * grid;
+        const a = Math.round(Math.max(0, Math.min(1, alpha)) * 4) / 4;
+        if (a <= 0) continue;
+        ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+        ctx.fillRect(Math.round((px * SX - s / 2) / grid) * grid, Math.round((py * SY - s / 2) / grid) * grid, s, s);
+        continue;
       }
       ctx.fillStyle = `rgba(${r},${g},${b},${Math.max(0, alpha)})`;
       const s = size * (0.6 + rs * 0.8);

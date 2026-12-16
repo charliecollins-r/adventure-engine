@@ -2796,7 +2796,7 @@ For a small one to read end to end, see the agent guide's reference one-room esc
 
 ## Intro Cinematic
 
-`setting.intro_scenes` plays an animated opening before the game: painted scenes with sprites, glowing lights, particles, a slow camera, narration lines (with optional voice clips), music and sound. It replaces `intro_text` when both exist. The game proper waits for it: the first phase's `on_enter` (its lines, voices and music cues) begins when the intro ends or is skipped, never underneath it (with a `setting.prologue`, when the prologue ends). The player clicks (or presses Space/Enter) to move to the next line and can skip the whole intro at any time. Coordinates are the usual 960x720 space; sprites are anchored by their feet (bottom-centre).
+`setting.intro_scenes` plays an animated opening before the game: painted scenes with sprites, glowing lights, particles, a slow camera, narration lines (with optional voice clips), music and sound. It replaces `intro_text` when both exist. The game proper waits for it: the first phase's `on_enter` (its lines, voices and music cues) begins when the intro ends or is skipped, never underneath it (with a `setting.prologue`, when the prologue ends). The player clicks (or presses Space/Enter) to move to the next line and can skip the whole intro at any time. Coordinates are the usual 960x720 space; sprites are anchored by their feet (bottom-centre). In a pixel-art game (`setting.pixel_art`) the intro and cutscenes draw every picture and sprite nearest-neighbour (never smoothed), and their particles in whole game pixels on the game's grid, as the rooms are.
 
 ```json
 "intro_scenes": [
@@ -2852,7 +2852,7 @@ For a small one to read end to end, see the agent guide's reference one-room esc
 
 | `type` | Fields | Use |
 |--------|--------|-----|
-| `particles` | `motion` (`rise`, `fall`, `drift`, `twinkle`), `area`, `count`, `color`, `size`, `alpha`, `speed`, `delay` | Bubbles, motes in a beam, floating debris, twinkling stars |
+| `particles` | `motion` (`rise`, `fall`, `drift`, `twinkle`), `area`, `count`, `color`, `size`, `alpha`, `speed`, `delay`, `fade_in`, `grow` | Bubbles, motes in a beam, floating debris, twinkling stars. They are at full spread the moment their delay comes unless they ramp in: `fade_in` (seconds) fades the whole effect up from nothing; `grow` (seconds) bears the particles one by one over that time, each starting from the emitter (a `rise` from the area's bottom, a `fall` from its top), so smoke builds after a crash instead of appearing at once |
 | `shade` | `color`, `from`, `to`, `seconds`, `direction` (`down`, `up`, `none`), `area`, `delay` | Darken part of the picture over time (stars going out) |
 | `backdrop` | `image`, `from`, `to`, `seconds`, `delay` | Cross-fade a second painting over the background, under the camera (the same view with the stars gone). |
 | `stars_out` | `area`, `count`, `seconds`, `from` (`right`, `left`, `top`), `size`, `color`, `delay` | Stars that wink out one by one in a front crossing the area, each flaring briefly before it dies: something vast sliding between you and them. Drawn behind the sprites; pair it with a `shade`. |
