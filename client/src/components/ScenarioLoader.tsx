@@ -3,6 +3,7 @@ import { SeeItInAction } from './BuildClips';
 import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
 import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
+import { AdventureCarousel } from './AdventureCarousel';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { LobbyView } from './lobbyView';
 import { lobbyTogether } from './lobbyView';
@@ -305,6 +306,25 @@ const MENU_SHELL_CSS = `
 .ae-lobby-top { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
 .ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
 .ae-lobby-cards { flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
+@media (min-width: 761px) and (min-height: 521px) { .ae-lobby-cards[data-carousel-on] { grid-template-columns: minmax(0, 3.4fr) minmax(0, 1fr); } }
+/* the carousel: three cards in view, the next faded at the right edge (AdventureCarousel.tsx) */
+.ae-carousel { position: relative; min-width: 0; --g: 1.3em; --w: calc((100% - 3 * var(--g)) / (3 + var(--peek))); }
+.ae-carousel-view { position: absolute; inset: -0.6em 0 0 0; padding-top: 0.6em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--w) * var(--peek) - var(--g) * 0.5), rgba(0,0,0,0.15));
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--w) * var(--peek) - var(--g) * 0.5), rgba(0,0,0,0.15)); }
+.ae-carousel-slot { position: absolute; top: 0.6em; bottom: 0; width: var(--w); left: calc(var(--slot) * (var(--w) + var(--g)));
+  display: grid; transition: left var(--turn) cubic-bezier(.3,.7,.2,1), opacity var(--turn) ease; }
+.ae-carousel-slot > * { min-width: 0; min-height: 0; }
+.ae-carousel-arrow { position: absolute; top: 42%; z-index: 3; width: 2.4em; height: 2.4em; border-radius: 50%; display: grid; place-items: center;
+  font: 600 1.5em/1 inherit; color: #f2c86b; background: rgba(12,9,6,0.72); border: 1px solid rgba(242,200,107,0.5); cursor: pointer;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background-color 0.2s ease, transform 0.2s ease; }
+.ae-carousel-arrow:hover, .ae-carousel-arrow:focus-visible { background: rgba(40,30,16,0.9); transform: scale(1.06); outline: none; box-shadow: 0 0 0 2px rgba(242,200,107,0.6); }
+.ae-carousel-prev { left: -1.1em; }
+.ae-carousel-next { right: calc(var(--w) * var(--peek) * 0.5 - 1.2em); }
+.ae-carousel-dots { position: absolute; left: 0; right: 0; bottom: -1.05em; display: flex; justify-content: center; gap: 0.45em; pointer-events: none; }
+.ae-carousel-dots i { width: 0.42em; height: 0.42em; border-radius: 50%; background: rgba(242,200,107,0.28); transition: background-color 0.3s ease; }
+.ae-carousel-dots i[data-on] { background: #f2c86b; }
+@media (prefers-reduced-motion: reduce) { .ae-carousel-slot { transition: none; } }
 .ae-lobby-bottom { flex: none; }
 .ae-lobby-bottom:empty { display: none; }
 .ae-load { display: flex; align-items: center; gap: 0.8em; width: 100%; box-sizing: border-box; text-align: left; border-radius: 999px; padding: 0.5em 1.3em 0.5em 0.55em; cursor: pointer;
@@ -317,7 +337,7 @@ const MENU_SHELL_CSS = `
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 3.4vw, 64px);
     margin-inline: calc(-1 * clamp(16px, 3.4vw, 64px)); padding: 0.35em clamp(16px, 3.4vw, 64px) 0.8em; scrollbar-width: none; }
   .ae-lobby-cards::-webkit-scrollbar { display: none; }
-  .ae-lobby-cards > * { scroll-snap-align: start; }
+  .ae-lobby-cards > *, .ae-lobby-cards > [data-adventure-carousel] > * { scroll-snap-align: start; }
   .ae-lobby-title { font-size: 2em; }
   .ae-load .ae-dim { display: none; }
 }
@@ -1115,7 +1135,9 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
               <LobbySeats lobby={lobby} />
             </div>
             <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
-            <div data-adventure-grid className="ae-lobby-cards" style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
+            <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
+              style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
+              <AdventureCarousel show={together && lobby.pick ? ordered.findIndex((m) => m.id === lobby.pick) : undefined}>
               {ordered.map((m) => (
                 <AdventureCard key={m.id} a={m} badge={badges} busy={!!loadingId} loading={loadingId === m.id}
                   copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined}
@@ -1123,6 +1145,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
                   onContinue={!together && !m.loading && !m.error && hasSave(m.id) ? () => continueGame(m.id) : undefined}
                   {...lobbyCard(m)} />
               ))}
+              </AdventureCarousel>
               <WorkshopCard short={together} onBrowse={() => showToast(WORKSHOP_SOON)} />
             </div>
             <div className="ae-lobby-bottom">

@@ -142,6 +142,20 @@ async function desktop(browser) {
   // the Steam Workshop is the row's last tile (the owner's approved lobby mockups, Dec 2026; round 7 had no Workshop
   // tile): it says it is coming, and its button answers with a notice, never a dead click
   check(!!(await page.$('[data-adventure-grid] > [data-workshop-card]:last-child')), 'the Steam Workshop tile ends the row of cards');
+  // more than three adventures turn in one row (owner, Dec 16 2026): three in view, the next faded at the right edge
+  if (cards.length > 3) {
+    const inView = () => page.$$eval('[data-carousel-slot]', (els) => els.filter((e) => !e.inert)
+      .sort((a, b) => Number(a.dataset.carouselSlot) - Number(b.dataset.carouselSlot))
+      .map((e) => e.querySelector('[data-adventure-card]')?.getAttribute('data-adventure-card')));
+    const before = await inView();
+    check(before.length === 3, `three adventures in view, the next one faded (${before.length})`);
+    await page.click('[data-carousel-next]');
+    await page.waitForTimeout(1500);
+    const after = await inView();
+    check(after.length === 3 && after[0] === before[1], 'the next arrow turns the row one card on', `${before} → ${after}`);
+    await page.click('[data-carousel-prev]');
+    await page.waitForTimeout(1500);
+  }
   await page.click('[data-workshop-browse]');
   await page.waitForTimeout(300);
   const toast = await page.$eval('[data-lobby-toast]', (e) => e.textContent).catch(() => '');
