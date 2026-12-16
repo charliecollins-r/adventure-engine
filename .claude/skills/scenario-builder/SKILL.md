@@ -361,7 +361,7 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
 - **Movement**: a sprite moving along a path (`move` `{to, seconds, delay}`, `spin` for a tumble, `bob` for floating), `particles` (rain, smoke, sparks, falling leaves, stars) and a `shake` on the impact. One moving thing is enough.
 - **Sound**: 2-4 stand-in sounds from `tools/sfx.py` (`throb`/`hum` for an engine drone, `wind`, `slam` for the crash, `distant()` for far off), placed on the timeline with `sounds` `{file, delay}`, and **an impact cue** at the climax (a `slam` with a `shake`, or `transition: "flash"`). The game's theme may start under it (`music`).
 - **Text**: at most a line or two: place and year, and one sentence ("Maya Mountains, British Honduras. 1953."). `style: "card"` for a centred card, or narration over the picture. No voice needed; voice it later only if the game is voiced.
-- **The landing**: the last beat's `background` is the first room's own painting and its `transition` is `"cut"`, so the intro ends on the picture play starts on; keep `setting.wake` short (`hold_seconds` 0, `fade_seconds` about 0.8) so the wake-up reads as a blink, not a second opening. Set `setting.intro_title: false` and put the title in a beat (`title_card`, `hold` 5) if you want it; otherwise the 5 s title card plays before the intro.
+- **The landing**: the last beat's `background` is the first room's own painting and its `transition` is `"cut"`, so the intro ends on the picture play starts on; the engine then starts the wake-up from the room itself, with no black hold or fade, so the cut is seamless. Set `setting.intro_title: false` and put the title in a beat (`title_card`, `hold` 5) if you want it; otherwise the 5 s title card plays before the intro.
 - **Costs nothing in Gemini**: reuse what exists: a crop or plain copy of a room painting for the sky, the first room itself, a sprite drawn in code on the game's pixel grid (a small plane is a few dozen cells) or a frame of an existing sheet. Pixel-art games keep sprites at the game's whole-number `scale` and leave `camera` zoom alone (a fractional zoom resamples the pixels).
 - **Generated**: the generator writes it (an `intro_scenes()` function beside the rooms), so it is rebuilt with the game; the validator checks every file it names, and `--showcase` prints the row "A short animated opening…" (pass or FAIL, not yet a `--strict` warning).
 
@@ -380,8 +380,7 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
       "effects": [{ "type": "shake", "amount": 8, "until": 0.7 },
                   { "type": "particles", "motion": "rise", "area": [380, 300, 220, 260], "count": 30, "color": [120, 115, 110], "alpha": 0.6 }],
       "hold": 3.5, "tail": 0, "transition": "cut" }
-  ],
-  "wake": { "hold_seconds": 0, "fade_seconds": 0.8 }
+  ]
 }
 ```
 

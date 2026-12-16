@@ -775,15 +775,19 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     return () => clearTimeout(timer);
   }, [eyeOpen, standingUp, engine, bump, standupSet, standupDelayMs]);
 
+  // An intro whose last scene cuts (transition "cut") lands on the first room's own picture: the wake-up then starts
+  // from the room, not from black (no hold, no fade), so the cut is seamless. A prologue comes between them otherwise.
+  const introScenes = scenario.setting.intro_scenes;
+  const introCuts = !!introScenes?.length && introScenes[introScenes.length - 1].transition === 'cut' && !scenario.setting.prologue;
+  const wakeHoldMs = introCuts ? 0 : (wake?.hold_seconds ?? 0.2) * 1000;
   // The wake-up opens on pure black: its first line (the narration's text) waits until the narrator starts speaking
   // (wake.voice_delay), or at least until the black hold ends, so no subtitle floats over the black on its own.
   const [wakeTextReady, setWakeTextReady] = useState(false);
   useEffect(() => {
     if (!eyeOpen) { setWakeTextReady(false); return; }
-    const holdMs = (wake?.hold_seconds ?? 0.2) * 1000;
-    const t = window.setTimeout(() => setWakeTextReady(true), Math.max(holdMs, scenario.setting.sounds?.intro_voice ? voiceDelayMs : 0));
+    const t = window.setTimeout(() => setWakeTextReady(true), Math.max(wakeHoldMs, scenario.setting.sounds?.intro_voice ? voiceDelayMs : 0));
     return () => clearTimeout(t);
-  }, [eyeOpen, wake, voiceDelayMs, scenario]);
+  }, [eyeOpen, wakeHoldMs, voiceDelayMs, scenario]);
   const wakeQuiet = wakeArmed && !skipEyeTransition && !wakeTextReady;
   // The wake-up's black hold (wake.hold_seconds) is the game's first beat: only sound (the music, the room bed). Nothing
   // shows on the picture or around it (no status line, ☰, items, verb nudge, tips) and clicks do nothing, until the
@@ -791,9 +795,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const [wakeHoldDone, setWakeHoldDone] = useState(false);
   useEffect(() => {
     if (!eyeOpen) { setWakeHoldDone(false); return; }
-    const t = window.setTimeout(() => setWakeHoldDone(true), (wake?.hold_seconds ?? 0.2) * 1000);
+    const t = window.setTimeout(() => setWakeHoldDone(true), wakeHoldMs);
     return () => clearTimeout(t);
-  }, [eyeOpen, wake]);
+  }, [eyeOpen, wakeHoldMs]);
   const wakeBlack = wakeArmed && !skipEyeTransition && !stagedIntro && !wakeHoldDone;
   /** The wake-up's fade from black has finished (co-op: the opening isn't over, so no state check, until it has). */
   const [wakeFaded, setWakeFaded] = useState(false);
@@ -3478,7 +3482,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
         {/* Eye-open animation scoped to viewport */}
         {prologueFade && <EyeOpenTransition active durationMs={(engine.getCurrentView().enter_camera?.fade_in ?? 0.9) * 1000} holdMs={(engine.getCurrentView().enter_camera?.hold ?? 0) * 1000} onComplete={endPrologueFade} />}
-        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} onComplete={onWakeFaded} />}
+        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink && !introCuts} holdMs={wakeHoldMs} clear={introCuts} onComplete={onWakeFaded} />}
       </div>
 
     </>
