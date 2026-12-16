@@ -169,12 +169,12 @@
      "attach": [
       {
        "label": "Now: the crock covered as the stone goes back",
-       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/crock-covered.webp",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/now/crock-covered.webp",
        "role": "now"
       },
       {
        "label": "Now: the open cabinet covered",
-       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/cabinet-covered.webp",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/now/cabinet-covered.webp",
        "role": "now"
       }
      ]
@@ -191,7 +191,7 @@
      "attach": [
       {
        "label": "Now: the spring pose",
-       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/spring-pose.webp",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/now/spring-pose.webp",
        "role": "now"
       }
      ]
@@ -215,7 +215,7 @@
       },
       {
        "label": "Now: reading the Almanac from across the room, facing us",
-       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/almanac-from-afar.webp",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/now/almanac-from-afar.webp",
        "role": "now"
       }
      ],
@@ -258,7 +258,7 @@
       },
       {
        "label": "Now: the win card",
-       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/win-card.webp",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/now/win-card.webp",
        "role": "now"
       }
      ],
@@ -344,7 +344,7 @@
      "attach": [
       {
        "label": "Now: the death card",
-       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/death-card.webp",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/now/death-card.webp",
        "role": "now"
       }
      ]
@@ -419,7 +419,7 @@
      "attach": [
       {
        "label": "Now: the first frame",
-       "path": "../../reviews/wren-and-the-frozen-flame/work/shots/opening.webp",
+       "path": "../../reviews/wren-and-the-frozen-flame/work/now/opening.webp",
        "role": "now"
       }
      ]
