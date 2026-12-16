@@ -1,0 +1,145 @@
+{
+  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>",
+  "total_usd_est": 0.843,
+  "pictures": [
+    {
+      "out": "backgrounds/raw/room_a.png",
+      "prompt": "scripts/prompts/room.txt",
+      "refs": [],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "superseded: the first layout, finer than the 320x180 grid"
+    },
+    {
+      "out": "backgrounds/raw/room_b.png",
+      "prompt": "scripts/prompts/room_320.txt",
+      "refs": [
+        "backgrounds/raw/ref_320_grid.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the room on a true 320x180 grid"
+    },
+    {
+      "out": "backgrounds/edits/window_sky_edit.png",
+      "prompt": "scripts/prompts/window_sky_edit.txt",
+      "refs": [
+        "backgrounds/edits/window_sky_mask.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the stormy sky in the window (mask edit, only the masked area merged)"
+    },
+    {
+      "out": "backgrounds/raw/ending.png",
+      "prompt": "scripts/prompts/ending.txt",
+      "refs": [
+        "backgrounds/raw/room_b.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "superseded: its schooner sailed toward the ledge"
+    },
+    {
+      "out": "backgrounds/raw/ending_b.png",
+      "prompt": "scripts/prompts/ending_b.txt",
+      "refs": [
+        "backgrounds/raw/room_b.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the win card (build_room.py turns the ship away from the tower)"
+    },
+    {
+      "out": "sprites/raw/refs/lighthouse-d4fd75bfb5.png",
+      "prompt": "scripts/prompts/tryout_room.txt",
+      "refs": [],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the try-out picture, reference for keeper_side"
+    },
+    {
+      "out": "sprites/raw/keeper_side.png",
+      "prompt": "scripts/prompts/keeper_side.txt",
+      "refs": [
+        "sprites/raw/refs/lighthouse-d4fd75bfb5.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "Amos side-on: idle, walk, talk"
+    },
+    {
+      "out": "sprites/raw/keeper_front_back.png",
+      "prompt": "scripts/prompts/keeper_front_back.txt",
+      "refs": [
+        "sprites/raw/keeper_side.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "Amos facing us and away"
+    },
+    {
+      "out": "sprites/raw/keeper_kneel.png",
+      "prompt": "scripts/prompts/keeper_kneel.txt",
+      "refs": [
+        "sprites/raw/keeper_side.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "superseded by keeper_reach (the kneel never met the dish, tap or box)"
+    },
+    {
+      "out": "sprites/raw/keeper_reach.png",
+      "prompt": "scripts/prompts/keeper_reach.txt",
+      "refs": [
+        "sprites/raw/keeper_side.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Amos stooping and kneeling, a low and a high reach"
+    },
+    {
+      "out": "sprites/raw/cat.png",
+      "prompt": "scripts/prompts/cat.txt",
+      "refs": [
+        "backgrounds/raw/room_b.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "superseded by cat_b (too small to read)"
+    },
+    {
+      "out": "sprites/raw/cat_b.png",
+      "prompt": "scripts/prompts/cat_b.txt",
+      "refs": [
+        "backgrounds/raw/room_b.png"
+      ],
+      "model": "gemini-2.5-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.039,
+      "use": "Commodore: loaf, eyes open and shut, eating, mid-leap"
+    },
+    {
+      "out": "items/raw/items.png",
+      "prompt": "scripts/prompts/items.txt",
+      "refs": [
+        "backgrounds/raw/room_b.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the props and item icons on one sheet"
+    }
+  ]
+}
