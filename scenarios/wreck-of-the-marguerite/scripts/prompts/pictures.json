@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 1.736,
- "count": 28,
+ "total_usd_est": 2.004,
+ "count": 32,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -339,6 +339,58 @@
    "aspect": "4:3",
    "usd_est": 0.039,
    "use": "Sully the shark, the grouper, turtle, ray, the lamp"
+  },
+  {
+   "at": "2026-12-16T21:33:21Z",
+   "out": "backgrounds/edit_raw/promenade_net.png",
+   "prompt": "scripts/prompts/edit_promenade_net.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/refs/promenade-ecd69f5167.png",
+    "backgrounds/edit_raw/refs/refs/promenade_net-132f632ff4.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the porthole with the ghost net cut away (net_cleared, net_drift)"
+  },
+  {
+   "at": "2026-12-16T21:33:29Z",
+   "out": "backgrounds/edit_raw/wireless_card.png",
+   "prompt": "scripts/prompts/edit_wireless_card.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/refs/wireless-1d149fe27b.png",
+    "backgrounds/edit_raw/refs/refs/wireless_card-29b0591e88.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the wireless room wall without its Morse card (card_gone)"
+  },
+  {
+   "at": "2026-12-16T21:33:37Z",
+   "out": "backgrounds/edit_raw/engine_open.png",
+   "prompt": "scripts/prompts/edit_engine_open.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/refs/engine-cb3ccc2c04.png",
+    "backgrounds/edit_raw/refs/refs/engine_open-4290c0dfd0.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open)"
+  },
+  {
+   "at": "2026-12-16T21:33:44Z",
+   "out": "backgrounds/edit_raw/purser_safe.png",
+   "prompt": "scripts/prompts/edit_purser_safe.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/refs/purser-8727cb8cc6.png",
+    "backgrounds/edit_raw/refs/refs/purser_safe-2f23a713c7.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the purser's safe open (safe_open)"
   }
  ]
 }

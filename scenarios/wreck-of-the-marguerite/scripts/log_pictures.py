@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write scripts/prompts/pictures.json from the imagegen logs in every raw folder.
 
-Reads:  backgrounds/raw, sprites/raw, items/raw, closeups/raw imagegen-log.jsonl
+Reads:  backgrounds/raw, backgrounds/edit_raw, sprites/raw, items/raw, closeups/raw imagegen-log.jsonl
 Writes: scripts/prompts/pictures.json (every picture: prompt file, refs, model,
         aspect, cost, use), so any one can be re-made with the command in "about".
 """
@@ -25,9 +25,13 @@ USE = {
     "launch_people": "Teo and Odile, with portraits", "sea_life": "Sully the shark, the grouper, turtle, ray, the lamp",
     "boats": "the liner and the launches for the opening", "items_a": "item icons, sheet A", "items_b": "item icons, sheet B",
     "photo_closeup": "the photograph close-up",
+    "promenade_net": "edit: the porthole with the ghost net cut away (net_cleared, net_drift)",
+    "wireless_card": "edit: the wireless room wall without its Morse card (card_gone)",
+    "engine_open": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open)",
+    "purser_safe": "edit: the purser's safe open (safe_open)",
 }
 pics, total = [], 0.0
-for folder in ["backgrounds/raw", "sprites/raw", "items/raw", "closeups/raw"]:
+for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/raw", "closeups/raw"]:
     log = SCN / folder / "imagegen-log.jsonl"
     if not log.exists():
         continue
@@ -35,9 +39,11 @@ for folder in ["backgrounds/raw", "sprites/raw", "items/raw", "closeups/raw"]:
         e = json.loads(line)
         stem = Path(e["out"]).stem
         p = SCN / "scripts/prompts" / f"{stem}.txt"
+        if not p.exists() and (SCN / "scripts/prompts" / f"edit_{stem}.txt").exists():
+            p = SCN / "scripts/prompts" / f"edit_{stem}.txt"
         pics.append({
             "at": e.get("at"), "out": f"{folder}/{e['out']}",
-            "prompt": f"scripts/prompts/{stem}.txt" if p.exists() else e["prompt"][:400],
+            "prompt": f"scripts/prompts/{p.name}" if p.exists() else e["prompt"][:400],
             "refs": [f"{folder}/refs/{r}" if not r.startswith(("backgrounds", "sprites")) else r for r in e.get("refs", [])],
             "model": e["model"], "aspect": e.get("aspect"), "usd_est": e.get("usd_est", 0),
             "use": USE.get(stem, stem)})

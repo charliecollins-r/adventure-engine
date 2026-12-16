@@ -1,0 +1,13 @@
+{
+  "file": "sprites/hatch_open.png",
+  "frame_width": 58,
+  "frame_height": 109,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    838.0,
+    458.7
+  ]
+}
