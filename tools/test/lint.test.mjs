@@ -709,6 +709,40 @@ test('words vs picture: the hero\'s own deed on a thing ("I close his eyes") mus
   assert.deepEqual(check(sc, { showcase: true }), []);
 });
 
+test('words vs picture: a threat that comes "nearer" must be seen to, room by room or from a clock event', async () => {
+  const { check } = await import('../lint/words-picture.mjs');
+  const sc = clone(BASE);
+  sc.views[0].objects.push('window', 'ship_far', 'ship_near');
+  sc.objects.push(obj('window', [
+    { verb: 'look', when: [{ type: 'flag_is', flag: 'ship_2' }], then: [{ type: 'message', text: 'Her lantern is nearer now.' }] },
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'A lantern, far out on the black water.' }] }]),
+  obj('ship_far', [], { initially_visible: true }), obj('ship_near', []));
+  // Halfmoon round 1: a clock event says the schooner is closer, and the lantern never moves
+  sc.events = [{ id: 'ship_2', trigger: { type: 'time_after', seconds: 120 }, one_shot: true,
+    effects: [{ type: 'set_flag', flag: 'ship_2', value: 'true' }, { type: 'message', text: "The schooner's lantern is closer. She hasn't turned." }] }];
+  const out = check(sc, { showcase: true });
+  assert.ok(has(out, /words vs picture: 2 line.*hall: window look on ship_2 says "is nearer"/), out.join('\n'));
+  assert.ok(has(out, /\(any room\): event ship_2 says "lantern is closer"|\(any room\): event ship_2 says "is closer"/), out.join('\n'));
+  // the picture follows: the near lantern shows on the stage's flag (visible_when), so both lines are true
+  sc.objects.find((o) => o.id === 'ship_near').visible_when = [{ type: 'flag_is', flag: 'ship_2' }];
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  // other approach phrases; "has turned the key" and "she hasn't turned" are not
+  delete sc.objects.find((o) => o.id === 'ship_near').visible_when;
+  for (const t of ['She is coming on fast.', 'The light is getting bigger.', 'The wind has turned.']) {
+    sc.events[0].effects[1].text = t;
+    assert.ok(has(check(sc, { showcase: true }), /event ship_2 says/), t);
+  }
+  sc.objects.find((o) => o.id === 'window').interactions.shift();
+  for (const t of ['Haskell has turned the key twice.', "She hasn't turned.", 'For a closer look, I squint.']) {
+    sc.events[0].effects[1].text = t;
+    assert.deepEqual(check(sc, { showcase: true }), [], t);
+  }
+  // an event that draws itself, or one accepted by id, is fine
+  sc.events[0].effects[1].text = 'She is closer.';
+  sc.metadata.lint = { words_picture: { ship_2: 'the storm hides her' } };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+});
+
 test('vanish: an animated sprite a click hides pops out of existence unless something carries it off', async () => {
   const { check } = await import('../lint/vanish.mjs');
   const sc = clone(BASE);

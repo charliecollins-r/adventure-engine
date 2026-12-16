@@ -16,6 +16,9 @@
 //    it upright", "I scrape the frost off one window", "I tear the poster down"), when that action draws nothing, as
 //    above. The painting still shows the eyes open, the chair on its side: give the thing a state sprite (set_state,
 //    show/hide), or say it without the deed.
+//  - an event that fires in no particular room (a clock, a flag) is read the same way as a reaction: its line says
+//    "nearer", "is coming on", "has turned" and so on, so one of the flags it sets must be read by a picture in some
+//    room (a sprite's visible_when or frame_when, a lighting_variants…), or it must draw or cut away itself.
 // The phrases: metadata.lint.change_words (a list of phrases replaces the default; false turns the check off);
 // metadata.lint.deed_words the same for the deeds. A flag, object or event that is right as it is goes in
 // metadata.lint.words_picture: id -> why.
@@ -40,6 +43,12 @@ export const CHANGE_PHRASES = [
   '(?:opens|opened) (?:its|his|her|their) eyes',
   'no longer (?:lit|glowing|burning|there|locked|moving|breathing|alive|running)',
   '(?:starts|started|begins|began) (?:to glow|glowing|to blink|blinking|flashing|to flash|moving|to move|spinning|to spin)',
+  // approach: a thing that comes nearer must be seen to (Halfmoon round 1: "nearer" three times over a lantern pixel
+  // that never moved; each stage's flag shows the next picture through visible_when)
+  "(?:is|are|she's|he's|it's|they're|she is|he is|it is|they are) (?:still |much |a lot |even )?(?:nearer|closer)",
+  '(?:is|are) (?:still )?coming (?:on|in|nearer|closer|this way|straight)',
+  '(?:getting|gets|grows|growing|grown) (?:bigger|nearer|closer|brighter)',
+  '(?:has|have) (?:turned|come about)(?! (?:the|a|an|my|his|her|its|their|it|them|him|me|us)\\b)',
 ];
 
 // The hero's own deeds on a visible thing (first person, matched case-sensitively on "I"): a verb that changes how the
@@ -171,6 +180,27 @@ export function findings(s, ctx = {}) {
         found.push({ kind: m ? 'reaction' : 'deed', view: v.id, from: a.from, phrase: (m || d)[0], text: l.text });
         flagged.add(l.text);
       }
+    }
+  }
+
+  // 3. events bound to no room (a clock, a flag): their words must show somewhere (any room's pictures read a flag
+  // the event sets, or the event draws or cuts away itself)
+  const anyView = new Set();
+  for (const v of s.views || []) {
+    for (const f of visualFlags(v)) anyView.add(f);
+    for (const id of v.objects || []) if (objs.get(id)) for (const f of visualFlags(objs.get(id))) anyView.add(f);
+  }
+  const drawnAny = (es) => deep(es).some((e) => DRAWS.has(e.type) || CUTS.has(e.type));
+  const bound = new Set((s.views || []).flatMap((v) => eventsIn(v.id)));
+  for (const ev of s.events || []) {
+    if (bound.has(ev) || ok[ev.id] || drawnAny(ev.effects)) continue;
+    const sets = deep(ev.effects).filter((e) => e.type === 'set_flag' && e.flag).map((e) => e.flag);
+    if (sets.some((f) => ok[f] || anyView.has(f) || [...changesWith.get(f) || []].length)) continue;
+    for (const l of lines(ev.effects, [], [])) {
+      const m = l.text.match(re);
+      if (!m) continue;
+      found.push({ kind: 'reaction', view: '(any room)', from: `event ${ev.id}`, phrase: m[0], text: l.text });
+      break;
     }
   }
   return found;
