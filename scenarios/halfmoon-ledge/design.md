@@ -10,7 +10,9 @@ The point of view is Amos's: dry, unhurried, and fed up with the Board. Haskell 
 
 ## The opening cinematic
 
-About 10 s before play (`setting.intro_scenes`, `intro_scenes()` in the generator): the tower stands dark in the sea fog while the schooner, a silhouette with her stern lantern lit, comes on toward the ledge sounding her fog horn; two lines ("The coast of Maine, November 1891." / "The light on Halfmoon Ledge has gone out."); a thunderclap and a white flash; then a cut to the keeper's room as play begins (his idle figure and every sprite the room shows at the start, so the cut changes nothing), and Amos's first voiced line. No new picture: the sea is the win card's own raw turned back an hour in code (`scripts/build_intro.py`), the schooner is cut from it, and the sounds come from `tools/sfx.py` recipes (`make_audio.py`).
+About 10 s before play (`setting.intro_scenes`, `intro_scenes()` in the generator): the tower stands dark in the sea fog while the schooner, a silhouette with her stern lantern lit, comes on toward the ledge sounding her fog horn; two lines ("The coast of Maine, November 1891." / "Halfmoon Ledge Light, dark for the first time in nineteen years."); a thunderclap and a white flash; then a cut to the keeper's room as play begins (his idle figure and every sprite the room shows at the start, so the cut changes nothing), and Amos's first voiced line. No new picture: the sea is the win card's own raw turned back an hour in code (`scripts/build_intro.py`), the schooner is cut from it, and the sounds come from `tools/sfx.py` recipes (`make_audio.py`).
+
+The ending answers it (`setting.cutscenes.lamp_lit`, played 1.4 s after the lamp catches): the same shot with the lamp lit and its beam on the water, the schooner full size and gold in it, going about and running off to the right while her bell rings across the water and the finale plays, then the card.
 
 ## The room
 
