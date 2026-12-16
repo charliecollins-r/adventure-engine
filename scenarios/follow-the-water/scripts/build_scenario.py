@@ -817,7 +817,6 @@ def _plane_scene():
     crash_at = cut + b_show
     return crash_at, {
         'background': 'backgrounds/canopy.webp',
-        'sound': 'audio/intro_flight.mp3',
         'fade_in': 1.2,
         'camera': {'from': {'zoom': 1.4, 'x': -137, 'y': -100}, 'to': {'zoom': 1.45, 'x': -148, 'y': -80}, 'seconds': 8},
         'sprites': [
@@ -828,7 +827,10 @@ def _plane_scene():
              'at': list(b_from), 'move': {'to': list(b_to), 'seconds': b_secs, 'delay': -b_lead},
              'delay': cut, 'until': cut + b_show, 'fade': 0.05},
         ],
-        'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05},
+        # the flight and the crash at half gain: at the intro mixer's 0.9 they were heard at -21 and -19 LUFS, over the
+        # effect range (advkit/audio.py --check reads the intro at its own gains)
+        'sounds': [{'file': 'audio/intro_flight.mp3', 'delay': 0, 'volume': 0.5},
+                   {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5},
                    {'file': 'audio/intro_birds.mp3', 'delay': crash_at + 0.2}],
         'effects': [
             {'type': 'shake', 'amount': 6, 'delay': crash_at, 'until': crash_at + 0.5},

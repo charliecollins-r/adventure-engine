@@ -125,7 +125,6 @@
     "intro_scenes": [
       {
         "background": "backgrounds/canopy.webp",
-        "sound": "audio/intro_flight.mp3",
         "fade_in": 1.2,
         "camera": {
           "from": {
@@ -206,8 +205,14 @@
         ],
         "sounds": [
           {
+            "file": "audio/intro_flight.mp3",
+            "delay": 0,
+            "volume": 0.5
+          },
+          {
             "file": "audio/intro_crash.mp3",
-            "delay": 5.45
+            "delay": 5.45,
+            "volume": 0.5
           },
           {
             "file": "audio/intro_birds.mp3",
