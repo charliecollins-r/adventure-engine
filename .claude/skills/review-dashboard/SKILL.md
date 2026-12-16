@@ -14,6 +14,14 @@ harshly by anti-AI players, so the bar is high and the AI Skeptic is on the pane
 below 9 or not ready is held back only by something the owner must supply (a picture, a recording). Red: anything
 else (an agent fix still open, or a persona not ready for a reason the agent can fix).
 
+**Two gates before people play it (owner, Dec 16 2026).** Every scenario that goes into the menu, new or
+community, gets panel rounds (fixing between them) until it clears the first gate; no one tells the owner it is
+ready before then.
+1. **First look: the panel's average is 8.0 or more** (the mean of the nine scores). Only then does the owner play it
+   for the first time. Report the average at the top of every round.
+2. **Release beyond the owner's circle: as close to 9 as the work allows,** on the green bar above. Until then the
+   scenario is shown only to the owner, their partner and friends.
+
 ## 1. Which game components
 
 The dashboard calls each reviewed thing a **game component** (the owner's name; the data collections keep their old

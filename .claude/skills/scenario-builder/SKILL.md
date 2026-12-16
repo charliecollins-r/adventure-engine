@@ -127,7 +127,7 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 | Keypads | Colour keys (`keys[].color`), the clue a picture to notice | Any |
 | Card | `difficulty_rating` 1 to 3 | Honest |
 
-**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the nine-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the nine-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel). Keep going until the panel's average is at least 8.0: that is the bar before the owner plays it for the first time (and near 9 before anyone outside their circle does).
 
 **Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
 
