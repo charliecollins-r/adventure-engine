@@ -318,6 +318,46 @@
   },
   {
     "do": "note",
+    "text": "Back through the cave twice: running dry on the way never carries her off (the owner's Dec 16 bug: the second crossing landed her at the crash)"
+  },
+  {
+    "do": "interact",
+    "obj": "overhang",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 4000
+  },
+  {
+    "do": "interact",
+    "obj": "passage",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 6000
+  },
+  {
+    "do": "interact",
+    "obj": "overhang",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 4000
+  },
+  {
+    "do": "interact",
+    "obj": "passage",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 6000
+  },
+  {
+    "do": "note",
     "text": "The river"
   },
   {

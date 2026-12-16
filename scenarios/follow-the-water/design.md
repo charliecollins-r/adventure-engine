@@ -96,7 +96,8 @@ lives upstream."
    the far side (`traverse.along` the line, then a path). Up to the ridge.
 7. Ridge → machete on the stump → **ocote**. Back to the fire (the line takes her back across) → ocote in the fire →
    **torch**.
-8. Cave → with the torch and boiled water in the bamboo she goes in; the torch flame leans toward the left passage (air
+8. Cave → with the torch and boiled water in the bamboo she goes in (the water is asked for the first time only;
+   after that she knows the way); the torch flame leans toward the left passage (air
    moving out), the stream runs that way: left → **river**. (Right: a dead end, she comes back.)
 9. River → torch on the driftwood → **fire**; machete on the cane → **green leaves**; leaves on the fire → **white
    smoke**. The launch rounds the bend and idles mid-river, looking. Mirror on the launch → the flash, the horn, it
@@ -108,8 +109,10 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
 
 - **Water** (max 12, starts at 8: she woke thirsty). `cost_per_move` 1 for every walk to another screen (the canopy
   close-up is free). Warnings at 3 and 1. Refills: drink boiled water (to full, repeatable), the water vine (+4,
-  repeatable). On empty: **she collapses and comes to under the Cub's wing** (`set_view` crash, Water 4) with a line
-  saying what to do. Never a death. (Tuned on the route: at max 10, starting at 6, a player who walks the whole map
+  repeatable). On empty: with boiled water on her she sits down and drinks it where she stands; without, **she collapses and
+  comes to where she fell** (Water 4) with a line saying what to do. Never a death, and never moved: until Dec 16 2026 the
+  collapse carried her back to the crash, from the river too, which the owner met as a bug on a second cave crossing
+  (the route now crosses the cave twice more to keep it fixed). (Tuned on the route: at max 10, starting at 6, a player who walks the whole map
   before the first fire collapsed once; at 12/8 the route needs two vine drinks and never runs dry.)
 - **Energy** (max 5, starts at 4). −1 for the hard deeds: the climb up the fig, each crossing of the gully, splitting the
   ocote. Warning at 1. Refill: eat bananas (to full). On empty: she sits down in the leaves till her legs come back

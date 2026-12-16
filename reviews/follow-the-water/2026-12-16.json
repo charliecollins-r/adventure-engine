@@ -1,0 +1,384 @@
+{
+ "scenario": "follow-the-water",
+ "title": "Follow the Water",
+ "date": "2026-12-16",
+ "commit": "4f6a381",
+ "round": 1,
+ "status": "red",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn (no sub-agent tool in this session), on fresh play.cjs and tour.cjs screenshots, the script dump, the audio facts and design.md of 4f6a381",
+ "average": 7.63,
+ "why": "Average 7.63 (1 of 9 ready); under the 8.0 first-look gate. A handsome, well-researched game held back by agent-fixable things: the 'it wants' and 'hundred feet' tics, hints written as orders, a wrong compass line, the launch idling on top of Nell at the climax, a smoke column of loose squares, a cave test played from across the clearing.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 7.8,
+   "potential": 8.6,
+   "ready": false,
+   "verdict": "Nearly: a specific, well-researched survival story with a real voice in Nell and a lovely Don Tito; the writing leans on a few tics and the ending is told more than shown.",
+   "improvements": [
+    {
+     "title": "Cut the 'it wants' tic",
+     "summary": "Things 'want' a spark, a blade, a flame, splitting or lighting about a dozen times.",
+     "where": "crash fire_pit, creek bamboo, fig lianas/vine, ridge stump, river driftwood (build_scenario.py)",
+     "fix": "Rewrite the unvoiced ones in plain words; keep Tito's voiced 'it wants a flame'.",
+     "detail": "Rewrite the unvoiced ones in plain words; keep Tito's voiced 'it wants a flame'.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "'A hundred feet' five times",
+     "summary": "The canopy, the tree, the lianas, the falls and the leaves all measure a hundred feet.",
+     "where": "canopy_hole, big_tree, lianas, far_river, fire_pit green leaves",
+     "fix": "Vary or cut four of them.",
+     "detail": "Vary or cut four of them.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Hints read like orders",
+     "summary": "'Put the tinder in the fire ring.' is a manual, not Nell.",
+     "where": "hints in every view",
+     "fix": "First-person answers: 'I should put the tinder in the fire ring.'",
+     "detail": "First-person answers: 'I should put the tinder in the fire ring.'",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The navy man at an Air Force school",
+     "summary": "The ceiba line credits 'the navy man' at Albrook, where every other lesson is Sergeant Pruitt's.",
+     "where": "ceiba.use_item[liana]",
+     "fix": "'the way Pruitt drilled it into us at Albrook'.",
+     "detail": "'the way Pruitt drilled it into us at Albrook'.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 7.9,
+   "potential": 8.5,
+   "ready": false,
+   "verdict": "Fair, logical and grounded: every puzzle is a real technique and every clue comes before the need; a few lines contradict the picture or each other.",
+   "improvements": [
+    {
+     "title": "The compass lesson points the wrong way",
+     "summary": "With the sun on the right (east), north is ahead, not to the left.",
+     "where": "canopy sun.look (a bonus lesson)",
+     "fix": "'The sun's still low on my right, so that's east, and I'm looking north.'",
+     "detail": "'The sun's still low on my right, so that's east, and I'm looking north.'",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The cave clue is read from across the clearing",
+     "summary": "Nell 'holds the torch up' to the crack from ten paces away.",
+     "where": "cave crack.look (look_range False)",
+     "fix": "Give the crack a look range so she walks up to it first.",
+     "detail": "Give the crack a look range so she walks up to it first.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The energy collapse lands on the main route",
+     "summary": "Splitting the ocote then crossing back drops Energy to zero on the walkthrough's own path.",
+     "where": "ridge stump + gully crossing (meters)",
+     "fix": "Fine as a lesson, but the warning should say what to do before it happens; it does ('Bananas'). Keep, watch in round 2.",
+     "detail": "Fine as a lesson, but the warning should say what to do before it happens; it does ('Bananas'). Keep, watch in round 2.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 7.7,
+   "potential": 8.4,
+   "ready": false,
+   "verdict": "Pretty and never stuck for long: the hints help, the meters never kill; the first minutes ask a lot of walking and reading.",
+   "improvements": [
+    {
+     "title": "Hints are terse instructions",
+     "summary": "Some hints answer without saying why ('Fill the bamboo at the creek.').",
+     "where": "all hint answers",
+     "fix": "Nell's voice, one sentence, with the reason where short.",
+     "detail": "Nell's voice, one sentence, with the reason where short.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Smoke that looks like a glitch",
+     "summary": "The white signal smoke is a few scattered grey squares.",
+     "where": "river particles (smoke drift)",
+     "fix": "Denser, larger, narrower column.",
+     "detail": "Denser, larger, narrower column.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Nell hides behind the boat",
+     "summary": "When the launch idles, it sits on top of Nell at the fire.",
+     "where": "river driftwood walk_to (460,560) vs launch_look at x 470",
+     "fix": "Stand her left of the heap.",
+     "detail": "Stand her left of the heap.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.0,
+   "potential": 8.6,
+   "ready": true,
+   "verdict": "Yes: one generator, documented scripts, proofs in CI, meters, a rope traverse and particles all used as a builder would; card numbers and runbook are honest.",
+   "improvements": [
+    {
+     "title": "The proof and route in CI are new; keep them green",
+     "summary": "Nine screens with meters prove in under a minute.",
+     "where": "ci.yml",
+     "fix": "Done in this round's shared edits.",
+     "detail": "Done in this round's shared edits.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Show more of the engine at the climax",
+     "summary": "The finale is a sequence of lines; a camera_zoom on the launch would show the staging tools.",
+     "where": "river FLASH sequence",
+     "fix": "Optional camera push on the flash.",
+     "detail": "Optional camera push on the flash.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 7.3,
+   "potential": 8.3,
+   "ready": false,
+   "verdict": "One look throughout and the rooms are handsome, but a few sprite stagings break the illusion and the music is a stand-in.",
+   "improvements": [
+    {
+     "title": "The launch covers Nell",
+     "summary": "After the leaves go on, the launch idles straight over her head and shoulders.",
+     "where": "river: driftwood walk_to",
+     "fix": "Move her stand left of the heap (x 300).",
+     "detail": "Move her stand left of the heap (x 300).",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Blocky smoke",
+     "summary": "The signal smoke reads as a few loose squares.",
+     "where": "river particles",
+     "fix": "150 particles, 6-16 px, a narrow column.",
+     "detail": "150 particles, 6-16 px, a narrow column.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "No torch in her hand",
+     "summary": "In the cave she talks about the flame leaning, holding nothing.",
+     "where": "sprites/nell_idle.png",
+     "fix": "A torch-holding idle (owner art ask).",
+     "detail": "A torch-holding idle (owner art ask).",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "prompt": "Edit the attached sprite sheet. Keep EVERYTHING identical (the woman, her clothes, her pose, the size, the pixel grid, the pure #0000FF background) and change ONLY: in her right hand she now holds a short burning stick of resinous pine at shoulder height, a small orange-yellow flame on top, drawn in the same hard-edged pixel art at the same pixel size. No glow, no smoke cloud, no cast shadow, no text, no numbers or labels.",
+     "prompt_label": "Prompt (Gemini edit)",
+     "attach": [
+      {
+       "label": "Nell standing (the idle sheet)",
+       "path": "sprites/nell_idle.png",
+       "role": "attach"
+      }
+     ],
+     "result": "Drop the sheet in the chat; the agent keys it, reads it on the game's grid and swaps Nell's idle set while she holds the torch."
+    },
+    {
+     "title": "Stand-in music",
+     "summary": "Code-made marimba loops in every room.",
+     "where": "audio/music_*.mp3",
+     "fix": "A recorded jungle theme and finale (owner, when budget allows).",
+     "detail": "A recorded jungle theme and finale (owner, when budget allows).",
+     "gain": 0.3,
+     "effort": "L",
+     "needs_owner": true
+    },
+    {
+     "title": "Arrivals on the berry bush",
+     "summary": "Arriving on the ridge she stands in the red bush.",
+     "where": "ridge arrival (800,640)",
+     "fix": "Arrive between the stump and the bush.",
+     "detail": "Arrive between the stump and the bush.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 7.8,
+   "potential": 8.4,
+   "ready": false,
+   "verdict": "An agent with this repo would get most of it right; the build log shows the grid lesson learnt the hard way and now written down. What a first try still misses: hint voice, tics, staging the climax against moving sprites.",
+   "improvements": [
+    {
+     "title": "Stage-check against moving sprites",
+     "summary": "The stand-spot lint checks where she stands, not where a move_object ends.",
+     "where": "tools/lint stand-spot (report only: tools are off limits)",
+     "fix": "Lint: a move_object end box over a stand spot used in the same sequence.",
+     "detail": "Lint: a move_object end box over a stand spot used in the same sequence.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Checklist: first-person hints with answers",
+     "summary": "The checklist says first-person; this game's answers were imperative.",
+     "where": "SKILL.md First-Try Checklist",
+     "fix": "Already a rule; add a validator nudge (report).",
+     "detail": "Already a rule; add a validator nudge (report).",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 7.1,
+   "potential": 8.1,
+   "ready": false,
+   "verdict": "Better than most: specific, researched, a point of view (Pruitt's rules) and Tito feels written by a person. The tells: the 'wants' tic, repeated distances, hint manuals, smoke squares, a hero who holds no torch.",
+   "improvements": [
+    {
+     "title": "The 'wants' tic",
+     "summary": "A dozen objects 'want' things: a generated rhythm.",
+     "where": "see critic",
+     "fix": "Rewrite.",
+     "detail": "Rewrite.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Smoke squares",
+     "summary": "A screenshot of the climax's smoke looks broken.",
+     "where": "river particles",
+     "fix": "Denser column.",
+     "detail": "Denser column.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "A compass that's wrong",
+     "summary": "A survival game that gets north wrong is what gets posted.",
+     "where": "canopy sun.look",
+     "fix": "Fix the directions.",
+     "detail": "Fix the directions.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 7.8,
+   "potential": 8.5,
+   "ready": false,
+   "verdict": "A clear goal (follow the water), a hub with three spokes, a midpoint mentor and a climax that pays off every tool: well built. The middle has a long walk-back loop (ridge → fire → ridge).",
+   "improvements": [
+    {
+     "title": "The ocote walk-back",
+     "summary": "She must cross twice more to light the ocote at her fire.",
+     "where": "ridge → crash → ridge",
+     "fix": "Accept as the meters' tension; Tito says the ocote needs a flame early, so it is set up.",
+     "detail": "Accept as the meters' tension; Tito says the ocote needs a flame early, so it is set up.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Launch and Nell blocking at the payoff",
+     "summary": "The rescue's key shot hides the hero.",
+     "where": "river",
+     "fix": "Re-stage.",
+     "detail": "Re-stage.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 7.3,
+   "potential": 8.3,
+   "ready": false,
+   "verdict": "Strong establishing shots and a real arc from the wreck to the river; the payoff shot is blocked badly and the cave beat is told from too far off.",
+   "improvements": [
+    {
+     "title": "Block the climax",
+     "summary": "The launch idles on the hero; the flash should be a clean two-shot.",
+     "where": "river",
+     "fix": "Nell left of the fire, the launch mid-river right of her.",
+     "detail": "Nell left of the fire, the launch mid-river right of her.",
+     "gain": 0.4,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Walk her to the crack",
+     "summary": "The dead-air test is played from across the clearing.",
+     "where": "cave crack",
+     "fix": "A look range on the crack.",
+     "detail": "A look range on the crack.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The smoke column",
+     "summary": "The smoke is the shot's subject and it reads as noise.",
+     "where": "river particles",
+     "fix": "A dense column.",
+     "detail": "A dense column.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Re-stage the river climax (Nell left of the fire) and thicken the smoke",
+  "Rewrite the tics and the hints in Nell's first person",
+  "Fix the compass lesson; walk her up to the crack"
+ ],
+ "owner_asks": [
+  "Optional: a torch-holding idle for Nell (Gemini edit of sprites/nell_idle.png; prompt in art_sound's card)",
+  "Later, when there is budget: a recorded jungle theme and finale; a voice batch for Nell's looks (RUNBOOK.md)"
+ ]
+}

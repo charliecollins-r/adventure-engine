@@ -236,7 +236,7 @@
       ],
       "hints": [
         {
-          "text": "Water, fire, get found. The creek is left, the fig right, the trail up.",
+          "text": "Water, fire, get found. The creek is to my left, the fig to my right, the trail uphill.",
           "nudge": "Pruitt's rules: water, fire, get found."
         },
         {
@@ -250,7 +250,7 @@
           "nudge": "A bush pilot never flies without a blade."
         },
         {
-          "text": "Termite-nest crumbs in the fire ring, then the lighter.",
+          "text": "I need tinder in the fire ring, termite-nest crumbs from the fig, then the lighter.",
           "when": [
             {
               "type": "has_item",
@@ -265,7 +265,7 @@
           "nudge": "The fire ring is dry. Everything else is wet."
         },
         {
-          "text": "Put the tinder in the fire ring.",
+          "text": "I should put the tinder in the fire ring.",
           "when": [
             {
               "type": "has_item",
@@ -280,7 +280,7 @@
           "nudge": "I have tinder."
         },
         {
-          "text": "Spark the lighter over the tinder in the ring.",
+          "text": "I should spark the lighter over the tinder in the ring.",
           "when": [
             {
               "type": "object_state",
@@ -288,10 +288,10 @@
               "state": "laid"
             }
           ],
-          "nudge": "It's laid; it wants a spark."
+          "nudge": "It's laid. Now a spark."
         },
         {
-          "text": "Stand the creek water in the fire to boil it.",
+          "text": "I should stand the creek water in the fire to boil it.",
           "when": [
             {
               "type": "object_state",
@@ -306,7 +306,7 @@
           "nudge": "I have water to boil."
         },
         {
-          "text": "Hold the ocote in the fire to make a torch.",
+          "text": "I should hold the ocote in the fire to make a torch.",
           "when": [
             {
               "type": "object_state",
@@ -318,10 +318,10 @@
               "item": "ocote"
             }
           ],
-          "nudge": "Ocote wants a flame."
+          "nudge": "Ocote catches from a flame."
         },
         {
-          "text": "Use the boiled water on myself to drink it, or cut the thick vine at the fig with the machete.",
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
           "when": [
             {
               "type": "meter_below",
@@ -332,7 +332,7 @@
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "Cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
           "when": [
             {
               "type": "meter_below",
@@ -491,7 +491,7 @@
       ],
       "hints": [
         {
-          "text": "Cut a bamboo joint with the machete, fill it here, and boil it at the fire.",
+          "text": "I can cut a bamboo joint with the machete, fill it here, and boil it at the fire.",
           "nudge": "The creek's water, the bamboo's a pot."
         },
         {
@@ -505,7 +505,7 @@
           "nudge": "A bush pilot never flies without a blade."
         },
         {
-          "text": "Fill the bamboo at the creek.",
+          "text": "I should fill the bamboo at the creek.",
           "when": [
             {
               "type": "has_item",
@@ -515,7 +515,7 @@
           "nudge": "An empty pot, and a creek."
         },
         {
-          "text": "Cut some bananas with the machete. The monkey trades for food.",
+          "text": "I should cut some bananas with the machete. That monkey will trade for food.",
           "when": [
             {
               "type": "object_state",
@@ -530,7 +530,7 @@
           "nudge": "Someone at the fig likes fruit."
         },
         {
-          "text": "Use the boiled water on myself to drink it, or cut the thick vine at the fig with the machete.",
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
           "when": [
             {
               "type": "meter_below",
@@ -541,7 +541,7 @@
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "Cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
           "when": [
             {
               "type": "meter_below",
@@ -634,7 +634,7 @@
       ],
       "hints": [
         {
-          "text": "This is a dead end. The river is the goal; the way down is over the ridge.",
+          "text": "No way down here. The river's my goal, and the way to it is over the ridge.",
           "nudge": "The water goes down the quick way. I need the slow one."
         },
         {
@@ -739,7 +739,7 @@
       ],
       "hints": [
         {
-          "text": "Cut the termite nest for tinder and the lianas for rope, both with the machete.",
+          "text": "I can cut the termite nest for tinder and the lianas for rope, both with the machete.",
           "nudge": "This tree has tinder and rope on it."
         },
         {
@@ -753,7 +753,7 @@
           "nudge": "A bush pilot never flies without a blade."
         },
         {
-          "text": "Give the capuchin bananas from the creek.",
+          "text": "I should give the capuchin bananas from the creek.",
           "when": [
             {
               "type": "object_state",
@@ -764,7 +764,7 @@
           "nudge": "Capuchins trade for food."
         },
         {
-          "text": "Take my mirror from the leaves.",
+          "text": "I should pick my mirror up out of the leaves.",
           "when": [
             {
               "type": "object_visible",
@@ -774,7 +774,7 @@
           "nudge": "He dropped it."
         },
         {
-          "text": "Use the boiled water on myself to drink it, or cut the thick vine at the fig with the machete.",
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
           "when": [
             {
               "type": "meter_below",
@@ -785,7 +785,7 @@
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "Cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
           "when": [
             {
               "type": "meter_below",
@@ -946,7 +946,7 @@
       ],
       "hints": [
         {
-          "text": "Talk to Don Tito. He knows this valley.",
+          "text": "I should talk to Don Tito. He knows this valley.",
           "nudge": "Somebody lives here."
         },
         {
@@ -960,7 +960,7 @@
           "nudge": "A bush pilot never flies without a blade."
         },
         {
-          "text": "Tie a liana round the ceiba to make a hand line.",
+          "text": "I should tie a liana round the ceiba for a hand line.",
           "when": [
             {
               "type": "flag_not",
@@ -971,7 +971,7 @@
           "nudge": "The gully needs a line, tied to something rooted."
         },
         {
-          "text": "Cut a liana at the fig with the machete.",
+          "text": "I need a liana: I can cut one at the fig with the machete.",
           "when": [
             {
               "type": "flag_not",
@@ -986,7 +986,7 @@
           "nudge": "Rope grows on the fig."
         },
         {
-          "text": "Use the hand line to cross to the ridge.",
+          "text": "I can use the hand line to cross to the ridge.",
           "when": [
             {
               "type": "flag_is",
@@ -997,7 +997,7 @@
           "nudge": "My line's tied."
         },
         {
-          "text": "Use the boiled water on myself to drink it, or cut the thick vine at the fig with the machete.",
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
           "when": [
             {
               "type": "meter_below",
@@ -1008,7 +1008,7 @@
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "Cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
           "when": [
             {
               "type": "meter_below",
@@ -1071,8 +1071,8 @@
         "stump_chop_down"
       ],
       "character": {
-        "x": 800,
-        "y": 640,
+        "x": 640,
+        "y": 660,
         "facing": "left",
         "sprite_set": "idle",
         "object_id": "nell"
@@ -1128,7 +1128,7 @@
       ],
       "hints": [
         {
-          "text": "Split ocote from the stump with the machete, light it in my fire for a torch, then take the path down to the cave.",
+          "text": "I should split ocote from the stump with the machete and light it in my fire for a torch. The cave is down the far side.",
           "nudge": "The burnt stump is fatwood."
         },
         {
@@ -1142,7 +1142,7 @@
           "nudge": "A bush pilot never flies without a blade."
         },
         {
-          "text": "The path down to the cave is at the back left. Bring a torch and boiled water.",
+          "text": "The path down to the cave is at the back left. I'll want a torch and boiled water.",
           "when": [
             {
               "type": "any_of",
@@ -1161,7 +1161,7 @@
           "nudge": "Over the ridge and down."
         },
         {
-          "text": "Use the boiled water on myself to drink it, or cut the thick vine at the fig with the machete.",
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
           "when": [
             {
               "type": "meter_below",
@@ -1172,7 +1172,7 @@
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "Cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
           "when": [
             {
               "type": "meter_below",
@@ -1279,7 +1279,7 @@
           "nudge": "A bush pilot never flies without a blade."
         },
         {
-          "text": "The torch flame leans into the stream passage. Go in there.",
+          "text": "The torch flame leans into the stream passage. That's my way.",
           "when": [
             {
               "type": "has_item",
@@ -1293,7 +1293,7 @@
           "nudge": "Watch the flame."
         },
         {
-          "text": "Use the boiled water on myself to drink it, or cut the thick vine at the fig with the machete.",
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
           "when": [
             {
               "type": "meter_below",
@@ -1441,14 +1441,14 @@
             "width": 75,
             "height": 470
           },
-          "count": 60,
+          "count": 150,
           "angle": -88,
-          "spread": 8,
-          "speed": 34,
+          "spread": 6,
+          "speed": 30,
           "sway": 10,
           "period": [6, 10],
-          "size": [5, 12],
-          "opacity": 0.7,
+          "size": [6, 16],
+          "opacity": 0.6,
           "color": [
             238,
             238,
@@ -1500,7 +1500,7 @@
       ],
       "hints": [
         {
-          "text": "Light the driftwood with the torch.",
+          "text": "I should light the driftwood with the torch.",
           "when": [
             {
               "type": "object_state",
@@ -1521,7 +1521,7 @@
           "nudge": "A bush pilot never flies without a blade."
         },
         {
-          "text": "Cut green cane leaves and put them on the fire for white smoke.",
+          "text": "Green cane leaves on the fire will make white smoke. The machete cuts them.",
           "when": [
             {
               "type": "object_state",
@@ -1537,7 +1537,7 @@
           "nudge": "White smoke: green leaves on a hot fire."
         },
         {
-          "text": "Use the signal mirror on the launch.",
+          "text": "I should flash the signal mirror at the launch.",
           "when": [
             {
               "type": "flag_is",
@@ -1563,7 +1563,7 @@
           "nudge": "I need my signal mirror."
         },
         {
-          "text": "Use the boiled water on myself to drink it, or cut the thick vine at the fig with the machete.",
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
           "when": [
             {
               "type": "meter_below",
@@ -1574,7 +1574,7 @@
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "Cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
           "when": [
             {
               "type": "meter_below",
@@ -1730,7 +1730,7 @@
         }
       ],
       "fallback": [
-        "It's a pot, and it wants creek water."
+        "It's a pot, and it's empty. Creek water goes in it."
       ]
     },
     {
@@ -1856,7 +1856,7 @@
         }
       ],
       "fallback": [
-        "Fatwood wants a flame."
+        "Fatwood needs a real flame."
       ]
     },
     {
@@ -2095,7 +2095,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's empty. It wants creek water, then a fire."
+              "text": "It's empty. Creek water first, then a fire."
             }
           ]
         },
@@ -2305,7 +2305,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Termite crumbs in the ring with splinters off the broken wing spar on top. It wants a spark."
+              "text": "Termite crumbs in the ring with splinters off the broken wing spar on top. All it needs now is a spark."
             }
           ]
         },
@@ -2596,7 +2596,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Ocote wants a flame, not a spark. First a fire."
+              "text": "Ocote takes a flame, not a spark. First a fire."
             }
           ]
         },
@@ -2607,7 +2607,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Green leaves on this fire would make white smoke, under a hundred feet of canopy. Nobody would ever see it. Smoke needs open sky."
+              "text": "Green leaves on this fire would make white smoke, under a roof of leaves. Nobody would ever see it. Smoke needs open sky."
             }
           ]
         },
@@ -2800,7 +2800,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A hundred feet of hardwood. The machete would bounce."
+              "text": "Ironwood, or near enough. The machete would bounce."
             }
           ]
         }
@@ -2842,7 +2842,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A hundred feet up."
+              "text": "Out of reach, and staying that way."
             }
           ]
         }
@@ -3250,7 +3250,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Too tough to break by hand. It wants a blade."
+              "text": "Too tough to break by hand. That's a job for the machete."
             }
           ]
         },
@@ -3727,7 +3727,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Miles off and a hundred feet down."
+              "text": "Miles off, and a cliff between us."
             }
           ]
         }
@@ -4212,7 +4212,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Lianas, thick as my wrist, hanging straight from the canopy a hundred feet up. The chicleros use them as rope, just as they come."
+              "text": "Lianas, thick as my wrist, hanging straight down from the canopy. The chicleros use them as rope, just as they come."
             }
           ]
         },
@@ -4222,7 +4222,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I hang my weight on one. It doesn't even creak. It wants cutting free."
+              "text": "I hang my weight on one. It doesn't even creak. I'd have to cut it free."
             }
           ]
         },
@@ -4334,7 +4334,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It wants a blade: high first, then low."
+              "text": "Not by hand. With the machete: high first, then low."
             }
           ]
         },
@@ -4989,7 +4989,7 @@
             },
             {
               "type": "message",
-              "text": "The sun's still low, so that's east. North is to my left, then. The coast is east, the river runs north. Good to know which way I'm facing."
+              "text": "The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing."
             }
           ]
         },
@@ -5749,7 +5749,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Ocote wants a real flame, and this is all smoke. I'll light it at my own fire."
+              "text": "Ocote needs a real flame, and this is all smoke. I'll light it at my own fire."
             }
           ]
         },
@@ -5851,7 +5851,7 @@
             },
             {
               "type": "message",
-              "text": "Two turns round the ceiba and a bowline, the way the navy man taught us at Albrook. I throw the coil down the bank. A hand line, down the mud and across."
+              "text": "Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across."
             }
           ]
         },
@@ -5929,8 +5929,8 @@
                   "type": "set_view",
                   "view": "ridge",
                   "at": {
-                    "x": 800,
-                    "y": 640
+                    "x": 640,
+                    "y": 660
                   }
                 }
               ]
@@ -5967,8 +5967,8 @@
                   "type": "set_view",
                   "view": "ridge",
                   "at": {
-                    "x": 800,
-                    "y": 640
+                    "x": 640,
+                    "y": 660
                   }
                 }
               ]
@@ -6101,8 +6101,8 @@
                   "type": "set_view",
                   "view": "ridge",
                   "at": {
-                    "x": 800,
-                    "y": 640
+                    "x": 640,
+                    "y": 660
                   }
                 }
               ]
@@ -6139,8 +6139,8 @@
                   "type": "set_view",
                   "view": "ridge",
                   "at": {
-                    "x": 800,
-                    "y": 640
+                    "x": 640,
+                    "y": 660
                   }
                 }
               ]
@@ -6268,8 +6268,8 @@
                   "type": "set_view",
                   "view": "ridge",
                   "at": {
-                    "x": 800,
-                    "y": 640
+                    "x": 640,
+                    "y": 660
                   }
                 }
               ]
@@ -6306,8 +6306,8 @@
                   "type": "set_view",
                   "view": "ridge",
                   "at": {
-                    "x": 800,
-                    "y": 640
+                    "x": 640,
+                    "y": 660
                   }
                 }
               ]
@@ -6483,7 +6483,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Sticky, and it smells like turpentine. It wants splitting."
+              "text": "Sticky, and it smells like turpentine. The machete will split it."
             }
           ]
         },
@@ -6581,7 +6581,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Sparks bounce off it. Fatwood wants a flame to start, then it won't stop."
+              "text": "Sparks bounce off it. Fatwood needs a flame to start, then it won't stop."
             }
           ]
         }
@@ -7056,6 +7056,11 @@
             {
               "type": "not_has_item",
               "item": "tube_boiled"
+            },
+            {
+              "type": "flag_not",
+              "flag": "cave_known",
+              "value": "true"
             }
           ],
           "then": [
@@ -7071,6 +7076,11 @@
             {
               "type": "not_has_item",
               "item": "tube_boiled"
+            },
+            {
+              "type": "flag_not",
+              "flag": "cave_known",
+              "value": "true"
             }
           ],
           "then": [
@@ -7082,8 +7092,111 @@
         },
         {
           "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "cave_known",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [420, 505],
+                [415, 480]
+              ],
+              "seconds": 1.2,
+              "sprite_set": "walk",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 1.0,
+                  "hold": 2.4,
+                  "fade_back": 1.0
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "river",
+                      "at": {
+                        "x": 220,
+                        "y": 540
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Back into the dark the way I know, the flame leaning ahead of me, out to the river."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "cave_known",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [420, 505],
+                [415, 480]
+              ],
+              "seconds": 1.2,
+              "sprite_set": "walk",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 1.0,
+                  "hold": 2.4,
+                  "fade_back": 1.0
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "river",
+                      "at": {
+                        "x": 220,
+                        "y": 540
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Back into the dark the way I know, the flame leaning ahead of me, out to the river."
+            }
+          ]
+        },
+        {
+          "verb": "move",
           "when": [],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "cave_known",
+              "value": "true"
+            },
             {
               "type": "traverse",
               "path": [
@@ -7127,6 +7240,11 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "cave_known",
+              "value": "true"
+            },
             {
               "type": "traverse",
               "path": [
@@ -7281,7 +7399,7 @@
         "y": 520,
         "facing": "up"
       },
-      "look_range": false
+      "look_range": 170
     },
     {
       "id": "cave_stream",
@@ -7554,7 +7672,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Termite crumbs under the driftwood. It wants a spark."
+              "text": "Termite crumbs under the driftwood, ready for a spark."
             }
           ]
         },
@@ -7590,7 +7708,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dry as old bones. It wants lighting."
+              "text": "Dry as old bones. One flame and it'll go up."
             }
           ]
         },
@@ -9195,28 +9313,50 @@
       ],
       "on_empty": [
         {
-          "type": "visual_cue",
-          "cue": "fade_to_black",
-          "seconds": 0.8,
-          "hold": 1.6,
-          "fade_back": 1.4
-        },
-        {
-          "type": "set_view",
-          "view": "crash",
-          "at": {
-            "x": 470,
-            "y": 560
-          }
-        },
-        {
-          "type": "meter_set",
-          "meter": "water",
-          "amount": 4
-        },
-        {
-          "type": "message",
-          "text": "I came to under the Cub's wing, mouth like sand. I'd walked till I dropped. Drink first, then walk: boiled water, or the vine at the fig."
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "tube_boiled"
+            }
+          ],
+          "then": [
+            {
+              "type": "remove_item",
+              "item": "tube_boiled"
+            },
+            {
+              "type": "add_item",
+              "item": "bamboo_tube"
+            },
+            {
+              "type": "meter_set",
+              "meter": "water",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "My knees go. I sit down where I am and drink the boiled water, all of it. Better. The tube's empty again."
+            }
+          ],
+          "else": [
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.8,
+              "hold": 1.6,
+              "fade_back": 1.4
+            },
+            {
+              "type": "meter_set",
+              "meter": "water",
+              "amount": 4
+            },
+            {
+              "type": "message",
+              "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Drink first, then walk: boiled water, or the vine at the fig."
+            }
+          ]
         }
       ]
     },
