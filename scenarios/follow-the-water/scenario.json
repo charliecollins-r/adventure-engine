@@ -7932,7 +7932,7 @@
                       "type": "move_object",
                       "object": "launch",
                       "path": [
-                        [470, 435]
+                        [505, 435]
                       ],
                       "seconds": 5.0,
                       "facing": "right",
@@ -8357,7 +8357,7 @@
       "name": "Launch",
       "description": "The mission launch, idling in the river.",
       "position": {
-        "x": 470,
+        "x": 505,
         "y": 435
       },
       "size": {
@@ -8490,8 +8490,8 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 480],
-                        [470, 462]
+                        [400, 480],
+                        [505, 462]
                       ],
                       "seconds": 2.2,
                       "sprite_set": "walk",
@@ -8590,7 +8590,7 @@
       "name": "Launch",
       "description": "Launch.",
       "position": {
-        "x": 470,
+        "x": 505,
         "y": 435
       },
       "size": {

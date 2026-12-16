@@ -80,6 +80,8 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - Hints nudge, then answer: one first-person sentence each, the always-true hint first (last match wins), checked along the route with `softlock-search --hint-trail`.
 - Let the aha be the player's: no event that blurts the answer after a miss; the clue is something to notice.
 - Reward the optional: `add_score` with `bonus: true`, `max_bonus` and a `bonus_format` in the story's words, and let the player know they exist before the card (a sound or a line on the first one found).
+- A meter's collapse never moves the hero: no `set_view` in `meters[].on_empty` (she comes to where she fell, or drinks the water she carries), and a gate asked for once (boiled water before the cave) is not asked on every crossing. Follow the Water's collapse carried her from the river back to the crash on a second cave crossing, which the owner met as a bug; its winning route now crosses the cave twice more, so `route-check.mjs` fails if it comes back. Put the walks a player will repeat (back through a door, a second crossing) into `route.json`.
+- A generator's pose table and an object's `walk_to` say the same spot: when a `play_pose` places the hero, the pose's spot wins, so a stand-spot fix made in `walk_to` alone changes nothing (Follow the Water's river kneel stayed under the idling launch for a round).
 
 **Voice and sound on a budget**
 - Never a silent room, and score the climax: music from the first beat, a sound for every deed, the music dropping out or swelling at the payoff (stand-ins from `tools/chiptune.py` and `tools/sfx.py`).
