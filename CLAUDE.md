@@ -85,10 +85,11 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   └── package.json
 ├── desktop/                      ← The desktop app (docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json), with a strict CSP and every permission denied; steam.cjs + preload.cjs: Steam lobbies and P2P (steamworks.js 0.4.0, test app 480) as window.adventureSteam, members only, a guest trusting only the host it joined, every Steam call bounded (20 s) and no IPC answer ever rejecting; tests: `npm test` (plain Node, fakes for Electron and steamworks.js: steam-unit, steam-lifecycle, steam-lobby, steam-p2p, preload-unit; shared steam-harness.cjs; CI runs it) and `xvfb-run -a npm run smoke` (those plus smoke and bridge in real Electron); scripts/package-win.cjs builds dist-desktop/AdventureEngine-win32-x64.zip (Windows x64, from any OS)
 ├── scenarios/
-│   ├── manifest.json             ← The scenario ids the menu lists (the three showcases, Wren, Halfmoon Ledge and the Millpond)
+│   ├── manifest.json             ← The scenario ids the menu lists (the three showcases, Wren, Halfmoon Ledge, the Millpond and Follow the Water)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
 │   ├── tilly-and-the-attic-door/ ← Kids' one-room escape
 │   └── blackmarsh/               ← Pixel-art prison break (generator: scripts/build_scenario.py runs scripts/parts/, one file per room; floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
+│   ├── follow-the-water/         ← Nine-screen jungle survival in 480x270 pixel art (generator: scripts/build_scenario.py; art: build_rooms.py, build_sprites.py, build_floors.py)
 │       (each: scenario.json, design.md, backgrounds/, sprites/, items/, audio/, covers/, scripts/ with make.py + README.md)
 ├── docs/
 │   ├── SCENARIO_SCHEMA.md        ← THE schema spec: full JSON reference, patterns
@@ -276,7 +277,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 
 ## Scenarios
 
-`scenarios/manifest.json` lists the three showcases, Wren and the Frozen Flame, The Light at Halfmoon Ledge and The Moon Fell in the Millpond; the menu shows them on the Play an adventure page with one `AdventureCard` each.
+`scenarios/manifest.json` lists the three showcases, Wren and the Frozen Flame, The Light at Halfmoon Ledge, The Moon Fell in the Millpond and Follow the Water; the menu shows them on the Play an adventure page with one `AdventureCard` each.
 
 | Scenario | Folder | What it is | Built by |
 |----------|--------|-----------|----------|
@@ -286,6 +287,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 | Wren and the Frozen Flame | `scenarios/wren-and-the-frozen-flame/` | Cozy three-room dragon puzzle (15-25 min), the first scenario built outside the project: the owner's partner gave the menu's agent prompt to an agent and barely steered it (Dec 15 2026) | Package as received (its generator, named in `generated_by`, was not included); its card wears "★ First community adventure" (`metadata.highlight`) |
 | The Light at Halfmoon Ledge | `scenarios/halfmoon-ledge/` | Tiny one-room pixel-art puzzle (5-10 min): a lighthouse keeper on the 1890s Maine coast relights the lamp before a schooner hits the ledge; the first scenario whose pictures were all made by the agent itself through the Gemini API (`tools/advkit/imagegen.py`: 13 calls with a try-out and three replaced after round 1, about $0.84, listed in `scripts/prompts/pictures.json`), with 7 voiced payoff lines (383 ElevenLabs credits) (Dec 16 2026) | Generator `scripts/build_scenario.py` |
 | The Moon Fell in the Millpond | `scenarios/moon-in-the-millpond/` | Two-room pixel-art fairy tale (10-20 min): the Moon has fallen into a millpond with the hiccups, a heron claims her as salvage, and Tamsin, the miller's girl, cures her with warm honey, pays his toll in minnows, sneezes the sleeping miller's nightcap off with a heron feather to become a "dreamer", and sings her up (a rhythm widget; the frogs can carry it). Built one-shot and timed by the agent (Dec 16 2026, 50 minutes): 10 Gemini pictures ($0.61), five voiced payoff lines (292 ElevenLabs credits), shows a rhythm puzzle, a wearable nightcap with capped pose twins, items that change, and a moon that rises on screen (`move_object` + `camera_zoom`) | Generator `scripts/build_scenario.py` |
+| Follow the Water | `scenarios/follow-the-water/` | Nine-screen jungle survival (20-30 min), pixel art at 480x270: a 1953 mail pilot crashes in the Maya Mountains and follows the water to a river with real survival methods (termite-nest tinder, a green-bamboo pot, a liana hand line, ocote torches, white smoke and a signal mirror); Water and Energy meters that end in a collapse she recovers from, never a death; two people (Don Tito, a boatman) and a thieving capuchin. Every picture made by the agent through the Gemini API (about $1.90 of a $5 cap, `scripts/prompts/pictures.json`), 18 voiced lines (1,238 ElevenLabs credits) (Dec 16 2026) | Generator `scripts/build_scenario.py` |
 
 **Retired**: the fourteen older design-era scenarios (no art, old verb mappings, never in the menu) were removed in the v0.1.0 tidy-up; they remain in git history before that release. A reference one-room escape for agents lives in `.claude/skills/scenario-builder/examples/snowbound-observatory/`.
 
@@ -293,7 +295,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 
 ## Visual Style
 
-- **New scenarios are VGA pixel art on a 480x270 grid by default (owner, Dec 15 2026; raised from 320x180 on Dec 16 2026, "a little too jank", the '93 look)**: rooms, hero, sprites, portraits and icons on one grid, `setting.pixel_art` 480x270 (sprites at `scale: 2.0`), unless the builder asks for painted art. Halfmoon Ledge and the Millpond stay on the older 320x180. The agent guide's Art Style, ART_GUIDE → Pixel-Art Games → Prompts.
+- **New scenarios are VGA pixel art on a 480x270 grid by default (owner, Dec 15 2026; raised from 320x180 on Dec 16 2026, "a little too jank", the '93 look)**: rooms, hero, sprites, portraits and icons on one grid, `setting.pixel_art` 480x270 (sprites at `scale: 2.0`), unless the builder asks for painted art. Halfmoon Ledge and the Millpond stay on the older 320x180; Follow the Water is on the 480x270 density (Dec 16 2026). The agent guide's Art Style, ART_GUIDE → Pixel-Art Games → Prompts.
 - **Backgrounds** in painterly games (The Harvest, Tilly) are 2D gouache in the style of 1990s Sierra King's Quest V/VI: visible brushstrokes, not photorealistic, 16:9 at 1920x1080, saturated colour even in dark scenes (shadows with blue/purple), one palette per scenario.
 - **Sprites and item icons** are VGA pixel art matching the player character, NOT painterly.
 - **Pixel-art games** (Blackmarsh) are real 1990 VGA pixel art end to end: `setting.pixel_art`, every picture read on its own pixel grid, never averaged or resampled (ART_GUIDE → Pixel-Art Games).
@@ -491,6 +493,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - `clean_player_sprites.py` reads `sprites/source/` (never written); re-run `build_talk_sheet.py` and `build_helmet_anchors.py` after it. Keep originals in `source/` whenever a script edits a sheet.
 - Depth, glows, ropes and worn things are engine features, not baked art: `view.foreground` (the painting in front of sprites), `sprite.glow`, `object.line` + `traverse.along`, `wearable.anchor` (SCENARIO_SCHEMA). The Harvest's morgue rail, override button, grappling line and helmet use them.
 - Pixel art (Blackmarsh): find the picture's own grid with `tools/advkit/pixgrid.py` (Blackmarsh keeps its own `scripts/pixgrid.py`, same functions) and read cell centres. Never average or resample, never use non-integer scaling (no `depth_scale`), and crop edits rather than resizing them.
+- A game's pixel grid follows its anchor room: Gemini 3.1 Flash Image (1376x768 for 16:9) copies the block size of an attached room of its own game, so a room drawn with a 320x180 room attached lands on a 4.3-pixel grid (1376/4.3 = 320) even when asked for 480x270 with a 480 reference beside it (two edits tried, both 4.3). To change the grid, draw a fresh anchor room from text with only a pixel-size reference at the target grid (Blackmarsh's 1920x1080 cell for 480): it came back on 2.865 (1376/2.865 = 480.3 cells), and every room drawn with it attached landed on 2.865 too (ten of ten). Sprite sheets drawn finer than the game reads them (Nell 125-170 drawn blocks tall, read at 87) need no new pictures: read them again at the finer step (Follow the Water, Dec 16 2026).
 - Pixel-art games scale with CSS `zoom`, not `transform: scale()`: real GPUs blur a transformed stage, but headless test browsers render in software and look crisp, so screenshots hide the bug.
 - True-size reference pictures attached to pose prompts are the single biggest fix for sprites that don't fit (agent guide, The Showcase Recipe).
 

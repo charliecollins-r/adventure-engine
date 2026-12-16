@@ -96,17 +96,21 @@ jobs:
       - name: Validate The Moon Fell in the Millpond
         run: node tools/validate-scenario.mjs scenarios/moon-in-the-millpond/scenario.json
 
+      - name: Validate Follow the Water
+        run: node tools/validate-scenario.mjs scenarios/follow-the-water/scenario.json
+
       - name: Validate The Harvest (Act 1)
         run: node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 
       # The winning routes play.cjs plays in a browser, replayed through the
       # engine in Node: a step a player couldn't take, or no win (or for a
       # part of a game, not reaching its "reach" step), fails.
-      - name: Route check (Tilly, Blackmarsh, Halfmoon Ledge, the Millpond, The Harvest's first floor)
+      - name: Route check (Tilly, Blackmarsh, Halfmoon Ledge, the Millpond, Follow the Water, The Harvest's first floor)
         run: |
           node tools/playthrough/route-check.mjs tilly-and-the-attic-door
           node tools/playthrough/route-check.mjs halfmoon-ledge
           node tools/playthrough/route-check.mjs moon-in-the-millpond
+          node tools/playthrough/route-check.mjs follow-the-water
           node tools/playthrough/route-check.mjs blackmarsh
           node tools/playthrough/route-check.mjs the-harvest   # the first floor, wake-up to the vent (a "reach" step, no win yet)
 
@@ -133,6 +137,13 @@ jobs:
         run: |
           python scenarios/moon-in-the-millpond/scripts/make.py check --strict
           python scenarios/moon-in-the-millpond/scripts/make.py prove
+
+      # Nine screens, pictures and voices by the agent; its whole soft-lock
+      # proof (meters on) takes under a minute, so it runs here too.
+      - name: Follow the Water check --strict and proof
+        run: |
+          python scenarios/follow-the-water/scripts/make.py check --strict
+          python scenarios/follow-the-water/scripts/make.py prove
 
       # The Harvest's first floor and opening: no hand edits (the generators'
       # --check), every floor proved, the showcase bar on the first floor
