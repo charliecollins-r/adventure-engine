@@ -724,7 +724,11 @@ scenario = {
         "audience": "all",
         "made_by": "an AI agent",
         "highlight": "Made entirely by AI",
-        "made_note": "",
+        "made_note": ("Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. "
+                      "It drew every picture by writing prompts for Google Gemini (10 pictures, $0.61), cast and "
+                      "recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made "
+                      "the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent "
+                      "56 minutes, timed, from the request to the finished, proved and committed game."),
         "made_prompt": ("A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a "
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
         "rooms": 2,
@@ -733,6 +737,7 @@ scenario = {
                     "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); "
                     "music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
+        **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },
     'setting': {

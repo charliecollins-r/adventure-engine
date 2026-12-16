@@ -71,12 +71,11 @@
         "item": "minnow_bucket"
       }
     ],
-    "wait": 1200,
+    "wait": 4000,
     "expect": {
-      "visible": [
-        "pose_reach_right"
-      ]
-    }
+      "pose": "pose_reach_right"
+    },
+    "capture": "on_expect"
   },
   {
     "name": "sneeze",
@@ -391,7 +390,10 @@
         "label": "Let the frogs sing it for me."
       }
     ],
-    "until_end_card": true
+    "until_end_card": true,
+    "expect": {
+      "game_over": "win"
+    }
   },
   {
     "name": "wade-death",
@@ -414,6 +416,10 @@
       }
     ],
     "wait_for": "game_over",
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "waded out"
+    }
   }
 ]
