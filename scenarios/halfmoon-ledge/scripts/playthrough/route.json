@@ -1,0 +1,110 @@
+[
+  {
+    "do": "note",
+    "text": "The keeper's room: the opening"
+  },
+  {
+    "do": "wait",
+    "ms": 20000
+  },
+  {
+    "do": "interact",
+    "obj": "window",
+    "verb": "look"
+  },
+  {
+    "do": "examine",
+    "item": "wet_matches"
+  },
+  {
+    "do": "interact",
+    "obj": "stove",
+    "verb": "use_item",
+    "item": "wet_matches"
+  },
+  {
+    "do": "interact",
+    "obj": "notice",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "book",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "scissors",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "book",
+    "verb": "use_item",
+    "item": "wick_scissors"
+  },
+  {
+    "do": "interact",
+    "obj": "barrel",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "oil_tap",
+    "verb": "use_item",
+    "item": "oil_key",
+    "wait": 3000
+  },
+  {
+    "do": "interact",
+    "obj": "oil_can_spot",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "oil_tap",
+    "verb": "use_item",
+    "item": "oil_can",
+    "wait": 3500
+  },
+  {
+    "do": "interact",
+    "obj": "cat",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "plate",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "cat",
+    "verb": "use_item",
+    "item": "kipper"
+  },
+  {
+    "do": "interact",
+    "obj": "dish",
+    "verb": "use_item",
+    "item": "kipper",
+    "wait": 5000
+  },
+  {
+    "do": "interact",
+    "obj": "wick_box",
+    "verb": "hand",
+    "wait": 3500
+  },
+  {
+    "do": "interact",
+    "obj": "matches_spot",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "stair",
+    "verb": "move",
+    "wait": 22000
+  }
+]

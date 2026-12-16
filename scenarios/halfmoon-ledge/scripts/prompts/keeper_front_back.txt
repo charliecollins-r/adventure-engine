@@ -1,0 +1,9 @@
+Pixel art character sprite sheet for a 1990 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached character sheet: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: exactly the same old lighthouse keeper as in the attached character sheet, drawn identically: a stocky man in his sixties with a short white beard, a dark navy double-breasted wool peacoat, a knitted grey cap, brown trousers and black boots, full body from cap to boots.
+
+Layout: one horizontal row of 8 frames, evenly spaced, the same size and height in every frame, feet on the same baseline, each figure about 85% of the image height with clear blue space between figures.
+Frames 1 to 4: walking straight TOWARD the viewer, seen from the front: frame 1, the left foot stepping forward, heels apart; frame 2, the feet passing, standing on the left foot; frame 3, the right foot stepping forward; frame 4, the feet passing, standing on the right foot. Arms swing a little opposite the legs.
+Frames 5 to 8: walking straight AWAY from the viewer, seen from the back (we see the back of his coat and cap, no face): frame 5, the left foot stepping forward; frame 6, the feet passing; frame 7, the right foot stepping forward; frame 8, the feet passing.
+
+He is lit like a room at night with a warm oil lamp: warm light from the front, cool blue-violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the man, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.

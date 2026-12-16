@@ -1,0 +1,308 @@
+[
+  {
+    "name": "room-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "room"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "opening-line",
+    "wait": 3600,
+    "effects": [],
+    "settle": 0
+  },
+  {
+    "name": "matches-drying",
+    "effects": [
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "show_object",
+        "object": "matches_wet_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "matches_spot"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      }
+    ],
+    "wait": 2500
+  },
+  {
+    "name": "notice",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "notice",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "NOTICE"
+    }
+  },
+  {
+    "name": "key-found",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors_prop"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "book",
+        "verb": "use_item",
+        "item": "wick_scissors"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "line": "Page fourteen"
+    }
+  },
+  {
+    "name": "kneel-tap",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "oil_key"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "oil_tap",
+        "verb": "use_item",
+        "item": "oil_key"
+      }
+    ],
+    "wait": 600,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "kneel_tap"
+    }
+  },
+  {
+    "name": "padlock-open",
+    "effects": [
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "padlock_open_prop"
+      ]
+    }
+  },
+  {
+    "name": "cat-loaf-closeup",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cat",
+        "verb": "look"
+      }
+    ],
+    "wait": 2000
+  },
+  {
+    "name": "kneel-dish",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "kipper"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "kipper_prop"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "dish",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 600,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "kneel_dish"
+    }
+  },
+  {
+    "name": "cat-eating",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "kipper_prop"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "cat_eating"
+      ]
+    }
+  },
+  {
+    "name": "kneel-box",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wick_box",
+        "verb": "hand"
+      }
+    ],
+    "wait": 600,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "kneel_box"
+    }
+  },
+  {
+    "name": "death",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "barrel",
+        "verb": "use_item",
+        "item": "dry_matches"
+      }
+    ],
+    "wait": 4500,
+    "expect": {
+      "game_over": "lose"
+    },
+    "dark": true
+  },
+  {
+    "name": "lamp-lit",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "lamp_lit",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbing",
+        "value": "true"
+      }
+    ],
+    "wait": 3000
+  },
+  {
+    "name": "win",
+    "kind": "win",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 30000,
+    "expect": {
+      "game_over": "win"
+    }
+  }
+]

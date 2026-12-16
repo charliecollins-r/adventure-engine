@@ -1,0 +1,53 @@
+{
+  "stove_fire": {
+    "name": "Stove fire",
+    "sprite": {
+      "file": "sprites/idle/stove_fire.png",
+      "frame_width": 25,
+      "frame_height": 19,
+      "columns": 8,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      190.5,
+      592.0
+    ]
+  },
+  "lamp_flame": {
+    "name": "Lamp flame",
+    "sprite": {
+      "file": "sprites/idle/lamp_flame.png",
+      "frame_width": 11,
+      "frame_height": 15,
+      "columns": 20,
+      "rows": 1,
+      "frame_rate": 7,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      427.5,
+      428.0
+    ]
+  },
+  "schooner_light": {
+    "name": "Schooner lantern",
+    "sprite": {
+      "file": "sprites/idle/schooner_light.png",
+      "frame_width": 5,
+      "frame_height": 5,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      337.5,
+      344.0
+    ]
+  }
+}

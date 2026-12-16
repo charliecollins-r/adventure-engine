@@ -1,0 +1,13 @@
+{
+  "frame_width": 47,
+  "frame_height": 82,
+  "stride_px": 22.5,
+  "mouth": [
+    24,
+    15
+  ],
+  "kneel": {
+    "frame_width": 45,
+    "frame_height": 71
+  }
+}

@@ -1,0 +1,43 @@
+# The Light at Halfmoon Ledge: build scripts
+
+`scenario.json` is generated: **edit `build_scenario.py`, never the JSON.** It is written with tools/advkit
+(`tools/advkit/README.md`). Blackmarsh's `scenarios/blackmarsh/scripts/README.md` is the full-size example.
+
+Every picture in this game was made by the agent through the Gemini API (`tools/advkit/imagegen.py`): the prompts
+are in `prompts/`, the raw pictures are kept untouched in the `raw/` (and `edits/`) folders, each beside an
+`imagegen-log.jsonl` that records every call and its cost. The scripts below turn the raws into game art on the
+room's own 320x180 pixel grid; nothing is resampled or averaged (`advkit.pixgrid`).
+
+| Command | What it does |
+| --- | --- |
+| `python3 scripts/make.py art` | runs the `ART` scripts in `make.py`, in order: the room, the sprites and icons, the things that move, the floor mask |
+| `python3 scripts/make.py audio` | installs Amos's recorded takes (`voice_takes.json`, `tools/advkit/voice.py`), then the sounds and music from `make_audio.py` |
+| `python3 scripts/make.py scenario` | rebuilds `scenario.json` from `build_scenario.py`, then the cover |
+| `python3 scripts/make.py check` | the validator (0 errors expected) |
+| `python3 scripts/make.py check --strict` | also: this README names every script, and `scenario.json` rebuilt in a temp dir matches the committed one |
+| `python3 scripts/make.py showcase` | the validator's showcase bar and the Showcase Recipe checklist |
+| `python3 scripts/make.py prove` | the soft-lock search to the win (exhaustive in well under a second) |
+| `python3 scripts/make.py runbook` | `RUNBOOK.md` from `runbook.json` (only an optional step is left: the rest of Amos's lines) |
+| `python3 scripts/make.py play [dir]` | with the dev server running: plays `playthrough/route.json`, takes `playthrough/tour.json`, checks the footsteps, lists the audio and every line, writes the walkthrough (`tools/playthrough/README.md`) |
+| `python3 scripts/make.py pack` | `packages/halfmoon-ledge.zip` (`tools/pack-scenario.mjs`, options in `pack.json`) |
+| `python3 scripts/make.py all` | art, audio, scenario, check, prove, runbook |
+
+Every script, what it reads and what it writes:
+
+| Script | Reads | Writes |
+| --- | --- | --- |
+| `prompts/*.txt` | | the Gemini prompts, one per picture (`room_320.txt` the room, `window_sky_edit.txt` its one mask edit, `keeper_*.txt` the keeper's sheets, `cat.txt`, `items.txt`, `ending.txt`); `python3 tools/advkit/imagegen.py make @scripts/prompts/<p>.txt <out> --ref ...` |
+| `build_room.py` | `backgrounds/raw/room_b.png`, `backgrounds/edits/window_sky_edit.png` + `window_sky_mask.png`, `backgrounds/raw/ending.png` | `backgrounds/room.webp` (only the masked sky merged from the edit, read on the room's own grid at 320x180, drawn back 6x), `backgrounds/source/room_low.png` (the 320x180 game pixels the other scripts read), `backgrounds/ending.webp` (the win card's picture) |
+| `build_sprites.py` | `sprites/raw/keeper_side.png`, `keeper_front_back.png`, `keeper_kneel.png`, `cat.png`, `items/raw/items.png` | the keeper's idle, walk, talk and kneel sheets (`sprites/keeper_*.png`, a sidecar `.json` beside each, `sprites/keeper.json` with the stride and mouth), Commodore's loaf and eating loops, the props laid in the room (`sprites/prop_*.png`), and the item icons (`items/*.png`) |
+| `build_idle_life.py` | `backgrounds/source/room_low.png` | `sprites/idle/` (the stove's fire, the reading lamp's flicker, the schooner's lantern on the swell) and `idle_life.json`, which `build_scenario.py` lays over the room |
+| `build_floors.py` | `backgrounds/room.webp` | `backgrounds/floor_masks/room.png` (the floor in magenta, flood-filled from seeds with the furniture boxed out), proved against the traced floor |
+| `lines.py` | | Amos's voiced lines by clip (the opening, the key, the cat, the win), read by `build_scenario.py` and `make_audio.py` |
+| `build_scenario.py` | `lines.py`, the sprites' sidecars, `idle_life.json`, the floor mask, `audio/voice/voices.json` | `scenario.json` (built on `tools/advkit`) |
+| `build_cover.py` | `scenario.json` and its pictures | `covers/cover.webp` (`advkit.cover.room_as_played`); `--spec` for `tools/cover-video.mjs` |
+| `make_audio.py` | `lines.py` | `audio/*.mp3`: the effects (pour, padlock, cat, stairs, the lamp, the blast), chimes, footsteps on boards (`audio/steps/`), the storm bed, the theme; a murmur stand-in in `audio/voice/standin/` for any voiced line not yet recorded |
+| `voice_takes.json` (read by `tools/advkit/voice.py`) | the raw takes in `audio/voice/source/` | `audio/voice/<clip>.mp3` (trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip), which `build_scenario.py` attaches by text |
+| `runbook.json` (read by `tools/advkit/runbook.py`) | the scenario | `RUNBOOK.md`: what is left for a person (nothing required) |
+| `make.py` | | runs the steps above |
+| `playthrough/` | `route.json`, `tour.json` | the winning route and the tour of every state, for the shared `tools/playthrough/` harness |
+
+Install: `pip install -r requirements.txt`, plus ffmpeg, Node 20+ and (for `play`) Playwright with Chromium.
