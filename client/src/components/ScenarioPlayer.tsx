@@ -373,7 +373,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const engineRef = useRef<ScenarioEngine>(null as unknown as ScenarioEngine);
   // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
   if (!engineRef.current) engineRef.current = startSv ? restoredEngine(scenario, startSv.snap)
-    : coopAtStart && !startPw ? new ScenarioEngine(scenario, { begin: false }) : freshEngine(scenario, startPw);
+    : (coopAtStart || scenario.setting.intro_scenes?.length) && !startPw ? new ScenarioEngine(scenario, { begin: false })
+    : freshEngine(scenario, startPw);
   /** Co-op's start gate: 'waiting' until every player is here; 'open' when the game starts with them all (the whole
    *  opening plays on every screen), 'late' for a player who joined a game already under way (no opening). */
   const [coopGate, setCoopGate] = useState<'off' | 'waiting' | 'open' | 'late'>(() => (coopAtStart ? 'waiting' : 'off'));
@@ -743,7 +744,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
   // Without a prologue to play (none, or skipped by ?skipIntro/?view/?dev), the game proper begins now.
   // In co-op it waits for the start gate (openCoopGate).
-  useEffect(() => { if (!prologueActive && !coopGateRef.current.startsWith('w')) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // An opening cinematic (setting.intro_scenes) plays first: the game begins when it ends or is skipped
+  // (handleIntroComplete, skipPrologue), so the first phase's lines, voices and music never play under it.
+  const introHolds = showIntro && !!scenario.setting.intro_scenes?.length;
+  useEffect(() => { if (!prologueActive && !introHolds && !coopGateRef.current.startsWith('w')) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (dev.startView) {
@@ -2279,7 +2283,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   /** The intro cinematic ended: into the prologue's first view (or the wake-up, without a prologue). */
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
-    if (!prologueActive || !prologue) return;
+    if (!prologueActive || !prologue) {
+      engine.beginGame();   // the game proper starts as the cinematic ends (held back at mount, see introHolds)
+      playPendingSounds();
+      bump();
+      return;
+    }
     engine.runEffects([{ type: 'set_view', view: prologue.view, sound: null }]);
     setPrologueEntered(true);
     prevViewRef.current = engine.currentViewId;
@@ -2307,7 +2316,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       setStandingUp(true);
       return;
     }
-    if (!prologueActive) engine.beginGame();
+    if (!prologueActive) { if (!introHolds) engine.beginGame(); }
     else if (!showIntro) handleIntroComplete();
     playPendingSounds();
     bump();
@@ -2315,7 +2324,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   /** Skip the prologue (from the intro's skip button or the title-bar button): straight to the real start and the wake-up. */
   const skipPrologue = useCallback(() => {
     setShowIntro(false);
-    if (!prologueActive) return;
+    if (!prologueActive) { engine.beginGame(); playPendingSounds(); bump(); return; }
     cancelAnimationFrame(rafRef.current);
     walkRef.current = null;
     setPose(null);
@@ -2332,7 +2341,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     setSelectedItem(null);
     startWake();
     bump();
-  }, [engine, prologueActive, scenario, stopVoice, startWake, bump]);
+  }, [engine, prologueActive, scenario, stopVoice, startWake, playPendingSounds, bump]);
   /** A cutscene ended (or was skipped): its `then` effects, and the wake-up if it asked for one. */
   const handleCutsceneEnd = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
