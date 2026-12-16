@@ -5,7 +5,11 @@ Each raw sheet is keyed (pure #0000FF, advkit.sprites.key_blue), cut into figure
 grid whose step makes the figure the size it is in the game, one value per cell at the cell's centre
 (advkit.pixgrid; never averaged, never resampled), so one sprite pixel is one room pixel at `scale: 3.0`.
 
-    sprites/raw/keeper_side.png        idle (front) + four side walk frames   (scripts/prompts/keeper_side.txt)
+    sprites/raw/keeper_side.png        idle (front) + four side walk frames   (scripts/prompts/keeper_side.txt; only the
+                                       idle is used: its strides both had the near leg in front)
+    sprites/raw/keeper_side_walk.png   the side walk: near-leg stride, pass, the same stride with the arms swapped, pass
+                                       (scripts/prompts/keeper_side_walk.txt; refs ref_identity_no_stride.png and
+                                       ref_walk_pose_guide.png in sprites/raw/refs/)
     sprites/raw/keeper_front_back.png  four walking toward us, four away      (scripts/prompts/keeper_front_back.txt)
     sprites/raw/keeper_reach.png       stoop, kneel reaching low, kneel reaching at the waist (prompts/keeper_reach.txt)
     sprites/raw/cat_b.png              Commodore: two loaves, a leap, two crouches at a dish   (prompts/cat_b.txt)
@@ -13,7 +17,8 @@ grid whose step makes the figure the size it is in the game, one value per cell 
 
 Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build_scenario.py reads):
     sprites/keeper_idle.png   2 columns (still, a breath) x 3 rows (down, right, up)
-    sprites/keeper_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
+    sprites/keeper_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2;
+                              the side row's second half is the first with the legs' depth swapped (swap_legs)
     sprites/keeper_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/keeper_reach_low_r.png / _l.png, keeper_reach_high_r.png / _l.png   stoop, then kneel with his hands a
                               forearm ahead (low: the dish; high: the tap, the box), played once (play_pose)
@@ -89,20 +94,119 @@ def breath(cell):
     return out
 
 
+# ── a side walk's far-leg half ───────────────────────────────────────────────────────────────────────────────────
+# Gemini draws the near-leg half of a side walk (the near, lit leg forward; a pass standing on it) and will not draw
+# the far-leg half, whatever the prompt: the leg in front always comes back on top and lit (five tries, Dec 16 2026,
+# and Blackmarsh's four). Side-on, the far-leg half has the SAME silhouette; only the legs' depth differs. So frame
+# 2 is a stride whose arms Gemini did swap, with its legs' shading swapped here (the leg behind takes the lit tones and
+# a dark outline over the other; the leg in front the shaded ones), and frame 3 a pass with the shins and boots swapped
+# (the thigh on top is the swinging near leg's in both passes). Only colours already in the frame are used.
+def lum(px):
+    return px[..., 0] * 0.3 + px[..., 1] * 0.59 + px[..., 2] * 0.11
+
+def classes(cell):
+    rgb = cell[..., :3].astype(int); a = cell[..., 3] > 0
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    brown = a & (r > b + 12) & (r >= g) & (r + g + b > 95) & (r < 150)   # trouser cloth (lit and shaded), not skin
+    navy = a & (b > r + 10)                                        # coat
+    return a, brown, navy
+
+def leg_split(cell):
+    """(hem_y, split_x per row): the line between the back leg (left) and the front leg (right): the middle of the gap
+    between the boots, and above the gap's top a straight line to the middle of the hem (the crotch)."""
+    a, brown, navy = classes(cell)
+    H, W = a.shape
+    rows_brown = [y for y in range(int(H * 0.55), H) if brown[y].sum() >= 4]
+    hem = rows_brown[0]                              # the first row of trousers under the coat
+    # the gap: background pixels enclosed left and right by figure pixels, below the hem; its topmost row
+    gap_y, gap_x = None, None
+    for y in range(hem + 2, H):
+        xs = np.nonzero(a[y])[0]
+        if len(xs) < 2: continue
+        inside = np.nonzero(~a[y, xs[0]:xs[-1] + 1])[0]
+        if len(inside):
+            gap_y, gap_x = y, xs[0] + int(np.median(inside)); break
+    split = {}
+    x = gap_x
+    for y in range(gap_y, H):                       # below the apex: the middle of the gap
+        xs = np.nonzero(a[y])[0]
+        if len(xs) < 2: split[y] = x; continue
+        inside = np.nonzero(~a[y, xs[0]:xs[-1] + 1])[0]
+        if len(inside): x = xs[0] + int(np.median(inside))
+        split[y] = x
+    xs = np.nonzero(a[hem])[0]
+    top_x = (xs[0] + xs[-1]) / 2                   # above it: a straight line up to the middle of the hem (the crotch)
+    for y in range(hem, gap_y):
+        t = (y - hem) / max(1, gap_y - hem)
+        split[y] = int(round(top_x + (gap_x - top_x) * t))
+    return hem, split
+
+def tone_swap(rgb, part, front, back, levels=4, min_gap=1):
+    """The two legs trade lighting: every pixel of `part` (trousers or boots) gets a tone level (luminance quantiles
+    over both legs); the back leg's pixels move up by the gap between the legs' median levels and the front leg's
+    move down by it, each level painted in that level's median colour from the frame. Shapes and shading
+    stay coherent (no speckle) and only colours already in the frame are used."""
+    out = rgb.copy()
+    m = part & (front | back)
+    if m.sum() < 8 or (part & front).sum() < 3 or (part & back).sum() < 3: return out
+    L = lum(rgb.astype(float))
+    edges = np.quantile(L[m], np.linspace(0, 1, levels + 1)[1:-1])
+    lev = np.digitize(L, edges)
+    colour = [np.median(rgb[m & (lev == k)], 0) if (m & (lev == k)).any() else None for k in range(levels)]
+    gap = int(round(np.median(lev[part & front]) - np.median(lev[part & back])))
+    gap = max(gap, min_gap)
+    for sel, d in ((part & back, gap), (part & front, -gap)):
+        for y, x in zip(*np.nonzero(sel)):
+            k = int(np.clip(lev[y, x] + d, 0, levels - 1))
+            if colour[k] is not None: out[y, x] = colour[k]
+    return out
+
+def swap_legs(cell, kind='contact'):
+    """The same pose with the other leg nearer: the leg on the right (in front) takes the back leg's shading and the
+    leg on the left (behind) the front leg's lit shading; trousers and boots separately, outlines kept."""
+    out = cell.copy()
+    a, brown, navy = classes(cell)
+    hem, split = leg_split(cell)
+    H, W = a.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    sx = np.array([split.get(y, 10**6 if y < hem else 0) for y in range(H)])[:, None]
+    gap_top = min([y for y in split if y >= hem and not a[y, split[y]]] or [H])
+    top = hem if kind == 'contact' else gap_top - (gap_top - hem) // 3
+    # contact: the whole legs trade places. pass: the thigh on top belongs to the swinging leg, which is the near
+    # leg in both passes, so only the shins and boots trade (the planted one darker, the lifted one lit)
+    legs = a & (yy >= top)
+    front, back = legs & (xx > sx), legs & (xx < sx)
+    rgb = cell[..., :3]
+    boot = legs & ~brown & (lum(rgb.astype(float)) > 30)   # boot leather (not the near-black outline)
+    res = tone_swap(rgb, brown, front, back, levels=5, min_gap=2)
+    res = tone_swap(res, boot, front, back, levels=3)
+    # the near leg is now the one behind: its front edge is drawn over the far leg, as a dark outline from the
+    # crotch down to the gap between the boots (where there is trouser on both sides of the line)
+    for y in range(hem + 1, gap_top if kind == 'contact' else hem):
+        x = split[y]
+        if brown[y, x] or brown[y, x - 1]:
+            res[y, x] = OUTLINE
+    out[..., :3] = res
+    return out, (hem, split)
+
+
 def save(cells, name, **kw):
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 
 # ── the keeper ──────────────────────────────────────────────────────────────────────────────────────────────────
-side_rgb, side = figures('sprites/raw/keeper_side.png')            # idle front, then strides and passes facing right
+side_rgb, side = figures('sprites/raw/keeper_side.png')            # idle front (its four walk frames are not used)
 fb_rgb, fb = figures('sprites/raw/keeper_front_back.png')          # 4 toward us (the third is turned: skipped), 4 away
-assert len(side) == 5 and len(fb) == 8, (len(side), len(fb))
+sw_rgb, sw = figures('sprites/raw/keeper_side_walk.png')           # near stride, pass, stride (arms swapped), pass
+assert len(side) == 5 and len(fb) == 8 and len(sw) == 4, (len(side), len(fb), len(sw))
 k_side = h(side[0]) / HERO_H                                       # raw pixels per game pixel on each sheet
 k_fb = float(np.median([h(p) for p in fb])) / HERO_H
+k_sw = k_side * float(np.median([h(p) for p in sw])) / float(np.median([h(p) for p in side[1:]]))  # as tall as before
 idle_front = read(side_rgb, side[0], k_side)
-walk_r = [read(side_rgb, side[i], k_side) for i in (1, 2, 3, 2)]  # stride, pass, stride, pass (the legs look alike)
+A, B, C, D = [read(sw_rgb, p, k_sw) for p in sw]
+walk_r = [A, B, swap_legs(C)[0], swap_legs(D, 'pass')[0]]          # near stride, pass on near, far stride, pass on far
 walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 3, 1)]         # toward us
-walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 6, 7)]         # away
+walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 7, 6)]         # away: right boot lifting, pass, left, pass
 stand_r, stand_u = walk_r[1], walk_u[1]                            # standing side-on and from behind: the passes
 
 # talking: a dark mouth drawn on the front idle frame's grid, under the moustache (the beard's top middle)

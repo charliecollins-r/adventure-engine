@@ -159,6 +159,10 @@ The sheet order is `base, base, breath, base, base, breath, base, look, look, lo
 
 **Keep every frame's feet on the bottom row of its cell.** The engine anchors sprites at bottom-centre, so a frame whose figure ends higher up floats. The camera-facing rows of the idle and walk sheets once ended 120 px early (he hovered about 42 screen pixels whenever he faced the camera); check with `Image.getbbox()` per frame that the bottom is within a few pixels of the frame height. The character's shadow is one global `character.shadow` with `offset_y: -5`, so its dark centre sits just above the soles; avoid per-view shadow overrides.
 
+### Walk cycles: name legs by depth, and make the far-leg half in code
+
+In a side view Gemini always draws the leg in front as the near, lit leg, however the prompt names it ("left", "right", "far", or an edit asking to swap them): every stride comes back with the same leg forward, so only one leg ever seems to walk. A prompt can't fix this. Ask for the half it draws well, one sheet of near-leg stride, pass, the same stride with the near arm forward, pass, with an identity sheet (the hero standing, no strides) and a pose guide (mannequins, near limbs orange, far limbs purple) attached. Then make the far-leg frames by swapping the two legs' tone levels in code. Method and code: the agent guide, "Walking: the standard method"; `scenarios/halfmoon-ledge/scripts/build_sprites.py` (`swap_legs`) and `make_walk_pose_guide.py`.
+
 ### Cleaning up the player's sheets (halo, specks, hops, sliding feet)
 
 Keyed frames look fine on the sheet and janky in motion. `scenarios/the-harvest/scripts/clean_player_sprites.py` fixes the player's sheets in one pass. It reads the sheets as made, in `sprites/source/`, which it never writes, and writes `sprites/character_{walk,idle,standup,rope}.png`. Then re-run `build_talk_sheet.py` and `build_helmet_anchors.py`, which are built from them. If you rebuild the idle with `build_player_idle.py`, copy its output into `sprites/source/` first. What it does, and why:

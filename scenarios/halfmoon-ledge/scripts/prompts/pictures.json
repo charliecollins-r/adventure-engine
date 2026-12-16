@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>",
-  "total_usd_est": 0.843,
+  "total_usd_est": 0.91,
   "pictures": [
     {
       "out": "backgrounds/raw/room_a.png",
@@ -140,6 +140,18 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "the props and item icons on one sheet"
+    },
+    {
+      "out": "sprites/raw/keeper_side_walk.png",
+      "prompt": "scripts/prompts/keeper_side_walk.txt",
+      "refs": [
+        "sprites/raw/refs/ref_identity_no_stride.png",
+        "sprites/raw/refs/ref_walk_pose_guide.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "the side walk: near-leg stride, pass, the same stride with the arms swapped, pass; the far-leg half is made in code (build_sprites.py swap_legs)"
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
-  "frame_width": 47,
+  "frame_width": 44,
   "frame_height": 82,
-  "stride_px": 22.5,
+  "stride_px": 20.5,
   "mouth": [
-    24,
+    23,
     15
   ],
   "reach": {

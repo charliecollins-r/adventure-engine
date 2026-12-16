@@ -4743,7 +4743,7 @@
     "sprite_sets": {
       "idle": {
         "file": "sprites/keeper_idle.png",
-        "frame_width": 47,
+        "frame_width": 44,
         "frame_height": 82,
         "columns": 2,
         "rows": 3,
@@ -4758,22 +4758,22 @@
       },
       "walk": {
         "file": "sprites/keeper_walk.png",
-        "frame_width": 47,
+        "frame_width": 44,
         "frame_height": 82,
         "columns": 4,
         "rows": 3,
-        "frame_rate": 3.6,
+        "frame_rate": 3.9,
         "scale": 3.0,
         "directions": [
           "right",
           "down",
           "up"
         ],
-        "walk_stride": 67.5
+        "walk_stride": 61.5
       },
       "talk": {
         "file": "sprites/keeper_talk.png",
-        "frame_width": 47,
+        "frame_width": 44,
         "frame_height": 82,
         "columns": 3,
         "rows": 1,
@@ -4784,7 +4784,7 @@
         ]
       }
     },
-    "frame_width": 47,
+    "frame_width": 44,
     "frame_height": 82,
     "scale": 3.0,
     "shadow": {
