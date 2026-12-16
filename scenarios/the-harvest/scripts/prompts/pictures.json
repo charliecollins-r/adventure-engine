@@ -1,0 +1,73 @@
+{
+ "about": "Every picture the agent made for The Harvest through the Gemini API, in order: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 scripts/build_maze_art.py make <name> (cap $3.00 for the maze revamp).",
+ "total_usd_est": 0.335,
+ "pictures": [
+  {
+   "name": "root",
+   "out": "backgrounds/edit_raw/maze_siphon_root_edit.webp",
+   "prompt": "scripts/prompts/maze_siphon_root.txt",
+   "refs": [
+    "backgrounds/maze/maze_seam.webp",
+    "backgrounds/edit_masks/maze_siphon_root_masked.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the Siphon Root: maze_seam.webp with a glowing nerve trunk out through the crack (mask-merged)"
+  },
+  {
+   "name": "doors",
+   "out": "backgrounds/edit_raw/airlock_bay_doors_open_pod.webp",
+   "prompt": "scripts/prompts/maze_airlock_doors.txt",
+   "refs": [
+    "backgrounds/act1_airlock_bay.webp",
+    "backgrounds/edit_masks/act1_airlock_bay_doors_masked.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the Airlock Bay with its blast doors open and the drop pod in the chamber (cut as a sprite)"
+  },
+  {
+   "name": "earth",
+   "out": "backgrounds/edit_raw/earth_siphon_dark_edit.webp",
+   "prompt": "scripts/prompts/maze_earth_dark.txt",
+   "refs": [
+    "closeups/earth_siphon.webp",
+    "backgrounds/edit_masks/earth_siphon_dark_masked.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Earth with the siphon beams dead (mask-merged; the changed region also as a fade-in overlay)"
+  },
+  {
+   "name": "sheet",
+   "out": "sprites/raw/maze_sheet.png",
+   "prompt": "scripts/prompts/maze_sprite_sheet.txt",
+   "refs": [
+    "backgrounds/edit_raw/airlock_pod_crop.png",
+    "sprites/raw/vesk_larvae.png",
+    "items/raw/item_queen_egg.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "blue-key sheet: the drop pod shut and open, the brood swarm (4 frames), the multitool jammed"
+  },
+  {
+   "name": "icons",
+   "out": "items/raw/maze_icons.png",
+   "prompt": "scripts/prompts/maze_item_icons.txt",
+   "refs": [
+    "items/raw/item_call_stone.png",
+    "items/raw/item_lung_sac.png",
+    "sprites/raw/maze_sheet.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "blue-key icon sheet: choir_access_chip and choir_multitool"
+  }
+ ]
+}

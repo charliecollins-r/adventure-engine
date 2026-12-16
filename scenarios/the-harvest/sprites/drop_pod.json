@@ -1,0 +1,10 @@
+{
+  "file": "sprites/drop_pod.png",
+  "frame_width": 338,
+  "frame_height": 397,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 0.3651,
+  "note": "frame 0 shut, frame 1 hatch open (the body in the same place; the hatch swings right)"
+}
