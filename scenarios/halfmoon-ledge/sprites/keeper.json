@@ -6,8 +6,18 @@
     24,
     15
   ],
-  "kneel": {
-    "frame_width": 45,
-    "frame_height": 71
+  "reach": {
+    "low": {
+      "frame_width": 52,
+      "frame_height": 72,
+      "hand_dx": 70,
+      "hand_dy": 80
+    },
+    "high": {
+      "frame_width": 46,
+      "frame_height": 72,
+      "hand_dx": 62,
+      "hand_dy": 121
+    }
   }
 }

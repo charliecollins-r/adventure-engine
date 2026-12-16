@@ -49,5 +49,73 @@
       337.5,
       344.0
     ]
+  },
+  "schooner_light_1": {
+    "name": "Schooner",
+    "sprite": {
+      "file": "sprites/idle/schooner_light_1.png",
+      "frame_width": 5,
+      "frame_height": 7,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      331.5,
+      364.0
+    ]
+  },
+  "schooner_light_2": {
+    "name": "Schooner",
+    "sprite": {
+      "file": "sprites/idle/schooner_light_2.png",
+      "frame_width": 9,
+      "frame_height": 9,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      331.5,
+      380.0
+    ]
+  },
+  "schooner_light_3": {
+    "name": "Schooner",
+    "sprite": {
+      "file": "sprites/idle/schooner_light_3.png",
+      "frame_width": 15,
+      "frame_height": 14,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      331.5,
+      408.0
+    ]
+  },
+  "beam": {
+    "name": "The beam on the window",
+    "sprite": {
+      "file": "sprites/idle/beam.png",
+      "frame_width": 36,
+      "frame_height": 60,
+      "columns": 20,
+      "rows": 1,
+      "frame_rate": 6,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      333.0,
+      408.0
+    ]
   }
 }
