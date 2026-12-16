@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Follow the Water: the floor mask of every walking room (CLAUDE.md rule 16).
+
+A jungle floor is leaf litter, ferns and roots in a dozen colours, so a colour flood fill leaks up every trunk. The
+masks are drawn here instead, by the agent, as polygons round the open ground each painting shows (read off a
+960x720 grid over the painting), minus EXCLUDE: things standing on the ground, from their top down to their base
+(she is always drawn over the painting, so she must never stand where the fire ring, the tin or the stump should
+hide her). Each mask is the painting with its floor pure magenta, backgrounds/floor_masks/<room>.png
+(advkit.floors.save_floor_mask): the same file an owner would paint. build_scenario.py traces each walk_area from
+it (advkit.floors.walk_area_from_mask) and this script proves that floor against it.
+
+    python3 scenarios/follow-the-water/scripts/build_floors.py
+    node tools/preview-hotspots.mjs scenarios/follow-the-water/scenario.json <room> --check \
+        --mask scenarios/follow-the-water/backgrounds/floor_masks/<room>.png --clean --ghosts
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+def _engine_root():
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import numpy as np
+import cv2
+from advkit import floors
+
+INSET = (22, 14)
+# the open ground of each painting (960x720 units), and what stands on it
+FLOORS = {
+    'crash': ([(120, 595), (170, 545), (300, 520), (410, 505), (445, 450), (520, 445), (560, 460), (595, 500),
+               (700, 505), (770, 530), (790, 575), (720, 615), (560, 632), (430, 632), (300, 628), (150, 622)],
+              [[598, 440, 95, 55],               # the fire ring of stones, top to base
+               [250, 585, 180, 100]]),           # the open survival tin
+    'creek': ([(150, 580), (260, 535), (420, 527), (600, 527), (700, 545), (790, 580), (760, 632), (600, 642),
+               (320, 642), (160, 632)], []),
+    'falls': ([(470, 475), (560, 455), (650, 445), (750, 445), (800, 505), (860, 545), (840, 585), (720, 575),
+               (620, 560), (520, 548), (460, 520)], []),
+    'fig': ([(100, 575), (250, 545), (400, 495), (640, 495), (720, 520), (800, 545), (790, 600), (740, 632),
+             (500, 640), (250, 640), (120, 620)], []),
+    'trail': ([(215, 495), (270, 467), (350, 451), (430, 443), (480, 448), (470, 480), (445, 533), (420, 587),
+               (330, 607), (230, 593), (205, 547)],
+              [[295, 470, 95, 70]]),             # Tito's smudge fire
+    'ridge': ([(100, 467), (240, 447), (420, 460), (620, 507), (690, 507), (720, 560), (800, 600), (900, 640),
+               (920, 687), (700, 693), (450, 687), (240, 667), (130, 600)],
+              [[460, 250, 140, 280]]),           # the ocote stump, down to its roots
+    'cave': ([(280, 513), (360, 493), (480, 487), (600, 500), (640, 527), (620, 573), (560, 607), (470, 627),
+              (350, 620), (290, 587), (260, 547)], []),
+    'river': ([(150, 487), (300, 467), (420, 460), (640, 467), (740, 493), (790, 533), (780, 600), (600, 640),
+               (300, 640), (190, 600), (150, 533)],
+              [[425, 400, 215, 190]]),           # the driftwood heap
+}
+
+
+def mask_for(room):
+    poly, exclude = FLOORS[room]
+    m = np.zeros((720, 960), np.uint8)
+    cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
+    for x, y, w, h in exclude:
+        m[y:y + h, x:x + w] = 0
+    return m.astype(bool)
+
+
+if __name__ == '__main__':
+    os.makedirs(os.path.join(SCN, 'backgrounds', 'floor_masks'), exist_ok=True)
+    for room in FLOORS:
+        out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{room}.png')
+        floors.save_floor_mask(mask_for(room), os.path.join(SCN, 'backgrounds', f'{room}.webp'), out)
+        area = floors.walk_area_from_mask(out, inset=INSET)
+        bad = floors.check_floor(area['floor'], out, inset=10)
+        if bad:
+            sys.exit(f'{room}: the floor leaves the mask: {bad[:5]}')
+        print(f'{room}: {len(area["floor"])} points' + (f', {len(area["blocked"])} blocked' if 'blocked' in area else ''))

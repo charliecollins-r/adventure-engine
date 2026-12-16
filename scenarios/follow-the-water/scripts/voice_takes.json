@@ -1,0 +1,127 @@
+{
+  "_note": "Dec 16 2026, Eleven v4, one generation per take, never retried. Nell: library voice 'Heather Arrington' (plP9aw1rizYgjFfuvLQ7), one take of nine lines with a performance tag each (551 credits), cut in its pauses (ffmpeg silencedetect; every cut sits at a paragraph pause, checked against each line's sentence pauses). Don Tito: 'Luis - Narrator' (pHTIXPU0D9wgfJsumeMt), one take of his greeting and seven answers (549 credits), cut the same way. The boatman: 'Ernesto' (ZwLTvq6uCfb4W00YFl7F), one line (43 credits), shouted across water (fx). Casting tests (an s/sh/th/r line each, kept as test_*.mp3): Heather 35, Luis 36, Ernesto 24. Total 1,238 credits. Unvoiced on purpose (budget): Tito's two optional answers (the monkey, walking her out), his item answers, the hero's other lines.",
+  "target_lufs": -16,
+  "takes": [
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "intro_1",
+      "text": "Still here. The Cub's in the trees and I'm under her wing, and nothing's broken that I can feel.",
+      "end": 7.29
+    },
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "intro_2",
+      "text": "Nobody knows where I came down. The mail isn't missed till Thursday.",
+      "start": 7.77,
+      "end": 12.0
+    },
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "intro_3",
+      "text": "Pruitt's rules, then. Water, fire, get found. And when you're lost, follow the water downhill.",
+      "start": 12.34,
+      "end": 18.88
+    },
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "fire_lit",
+      "text": "I spin the wheel over the crumbs. Three sparks, a thread of smoke, and I blow on it like Pruitt taught us. It takes. Fire!",
+      "start": 19.2,
+      "end": 25.55
+    },
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "mirror_back",
+      "text": "My signal mirror. Polished steel with a sighting hole in the middle. On a sunny day it can be seen ten miles off.",
+      "start": 25.75,
+      "end": 34.19
+    },
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "smoke",
+      "text": "Green leaves on a hot fire. White smoke, straight up. Somebody look this way.",
+      "start": 34.38,
+      "end": 39.42
+    },
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "launch",
+      "text": "An engine. A launch, coming round the bend. He's slowing. He's looking at the smoke, not at me.",
+      "start": 39.6,
+      "end": 45.37
+    },
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "flash",
+      "text": "Arm out, two fingers in a V, the launch between them. Tilt the mirror till the spot of light sits on him.",
+      "start": 45.51,
+      "end": 51.45
+    },
+    {
+      "take": "audio/voice/source/take_nell.mp3",
+      "clip": "win",
+      "text": "Water, fire, get found. Sergeant Pruitt would have given me a passing grade, and a lecture about the lighter.",
+      "start": 51.66
+    },
+    {
+      "take": "audio/voice/source/take_tito.mp3",
+      "clip": "tito_hello",
+      "text": "¿Qué tal, señora? Sit, sit.",
+      "end": 2.31
+    },
+    {
+      "take": "audio/voice/source/take_tito.mp3",
+      "clip": "tito_river",
+      "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks.",
+      "start": 2.67,
+      "end": 14.21
+    },
+    {
+      "take": "audio/voice/source/take_tito.mp3",
+      "clip": "tito_ocote",
+      "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start.",
+      "start": 14.54,
+      "end": 21.82
+    },
+    {
+      "take": "audio/voice/source/take_tito.mp3",
+      "clip": "tito_fire",
+      "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire.",
+      "start": 22.2,
+      "end": 31.91
+    },
+    {
+      "take": "audio/voice/source/take_tito.mp3",
+      "clip": "tito_water",
+      "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning.",
+      "start": 32.13,
+      "end": 39.1
+    },
+    {
+      "take": "audio/voice/source/take_tito.mp3",
+      "clip": "tito_gully",
+      "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle.",
+      "start": 39.33,
+      "end": 49.89
+    },
+    {
+      "take": "audio/voice/source/take_tito.mp3",
+      "clip": "tito_rescue",
+      "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.",
+      "start": 50.03,
+      "end": 60.79
+    },
+    {
+      "take": "audio/voice/source/take_tito.mp3",
+      "clip": "tito_bye",
+      "text": "Go with God, and with water.",
+      "start": 61.08
+    },
+    {
+      "take": "audio/voice/source/take_boatman.mp3",
+      "clip": "boatman",
+      "text": "¡Ey! ¡La señora del humo! Hold on, I'm coming in!",
+      "fx": "highpass=f=250,lowpass=f=5000,aecho=0.8:0.6:120:0.25"
+    }
+  ]
+}

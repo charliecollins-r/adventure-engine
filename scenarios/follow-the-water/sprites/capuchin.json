@@ -1,0 +1,9 @@
+{
+  "file": "sprites/capuchin.png",
+  "frame_width": 40,
+  "frame_height": 25,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0
+}

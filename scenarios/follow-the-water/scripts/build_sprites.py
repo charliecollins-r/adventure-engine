@@ -1,0 +1,444 @@
+#!/usr/bin/env python3
+"""Follow the Water: every sprite and icon, from Gemini's raw sheets to the game's 480x270 pixel grid.
+
+Each raw sheet is keyed, cut into figures (connected pieces) and READ on a grid whose step makes the figure the size it
+is in the game, one value per cell at the cell's centre (advkit.pixgrid; never averaged, never resampled), so one
+sprite pixel is one room pixel at `scale: 2.0`.
+
+The sheets were drawn finer than the game reads them (Nell is 125-170 drawn blocks tall; the game reads 87), so when
+the game moved from 320x180 to 480x270 (Dec 16 2026) the same sheets were read again at the finer step: no new
+pictures.
+
+    sprites/raw/nell_model.png       front, side and back, standing (scripts/prompts/nell_model.txt): the idle frames
+                                     and the identity reference for every other sheet of her
+    sprites/raw/nell_side_walk.png   near-leg stride, pass, the same stride with the near arm forward, pass
+                                     (prompts/nell_side_walk.txt; refs nell_model.png and ref_pose_guide.png, which
+                                     scripts/pose_guide.py draws). Frames 3 and 4 become the far-leg frames here, by
+                                     swapping the legs' tones (swap_legs: the method from Halfmoon Ledge's walk fix,
+                                     copied into this script, not imported)
+    sprites/raw/nell_front_back.png  four toward us, three away (prompts/nell_front_back.txt)
+    sprites/raw/nell_poses.png       kneel-reach, machete up, machete down, reach high, rope grip, mirror aimed,
+                                     drinking, sitting, torch held (prompts/nell_poses.txt)
+    sprites/raw/tito.png             Don Tito sitting (still, still, talking, pointing) + his portrait (prompts/tito.txt)
+    sprites/raw/capuchin.png         the capuchin: with the mirror, begging twice, eating, sitting twice
+    sprites/raw/launch.png           the launch: under way, the boatman looking, waving (prompts/launch.txt)
+    items/raw/items.png              twelve objects in three rows of four (prompts/items.txt)
+
+The sheets from gemini-2.5-flash-image came back on a steel-blue gradient instead of #0000FF: they are keyed by
+their distance from the background as it is near each pixel (a coarse median of the sheet), `key_gradient`.
+
+Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build_scenario.py reads):
+    sprites/nell_idle.png   2 columns (still, a breath) x 3 rows (down, right, up)
+    sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
+    sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
+    sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose and the rope traverse)
+    sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
+    sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
+    sprites/tito.png (sitting, now and then a look), portraits/tito.png
+    sprites/capuchin.png (with the mirror), capuchin_eat.png
+    sprites/launch.png, launch_look.png, launch_wave.png
+    sprites/prop_mirror.png   the mirror falling and in the leaves, read from its icon's art
+    items/<item>.png        inventory icons, on their own grid, drawn 5x
+    sprites/nell.json       frame size, stride, mouth point and the poses' hand points
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+def _engine_root():
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+from advkit import pixgrid as P, sprites as S
+
+os.chdir(SCN)
+HERO_H = 87          # Nell standing, in game pixels (a third of the 270-pixel picture: outdoor rooms with deep floors)
+SCALE = 2.0
+OUTLINE = (24, 20, 30)
+
+
+def key_gradient(path, thresh=48):
+    """(rgb, mask) for a sheet on an uneven blue screen: the background near each pixel is the median of the sheet in
+    a coarse window (the figures are small next to it); a pixel is figure when it is far from that colour."""
+    rgb = S.load_rgb(path)
+    small = rgb[::8, ::8].astype(float)
+    bg = np.stack([ndimage.median_filter(small[..., c], size=25, mode='nearest') for c in range(3)], -1)
+    bg = np.repeat(np.repeat(bg, 8, 0), 8, 1)[:rgb.shape[0], :rgb.shape[1]]
+    d = np.sqrt(((rgb - bg) ** 2).sum(2))
+    mask = d > thresh
+    mask = ndimage.binary_opening(mask, iterations=1)
+    return rgb, mask
+
+
+def figures(path, min_px=4000, row_height=None, gradient=False, group=0):
+    rgb, mask = key_gradient(path) if gradient else S.keyed(path)
+    return rgb, S.components(mask, min_px, row_height, group)
+
+
+def fringe(cell):
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    al = c[..., 3] > 0
+    blue = al & (rgb[..., 2] - rgb[..., :2].max(2) > 45) & (rgb[..., 2] > 90)
+    edge = al & ndimage.binary_dilation(~al, iterations=1)
+    blue |= edge & (rgb[..., 2] - rgb[..., :2].max(2) > 22)          # the blue screen's blend on the outline
+    c[blue, :3] = OUTLINE
+    return c
+
+
+def read(rgb, piece, step):
+    sl, own = piece
+    own = ndimage.binary_fill_holes(own)
+    crop = S.rgba(rgb, sl, own)
+    g = P.grid_of(rgb.astype(np.uint8), step)
+    return fringe(S.crop_to_content(P.cells(crop, g, off=(sl[0].start, sl[1].start))))
+
+
+def h(piece):
+    return piece[0][0].stop - piece[0][0].start
+
+
+def breath(cell):
+    cell = np.concatenate([np.zeros((1,) + cell.shape[1:], np.uint8), cell])
+    al = cell[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    top, cut = ys[0], ys[0] + int((ys[-1] - ys[0]) * 0.55)
+    out = cell.copy()
+    out[top - 1:cut] = cell[top:cut + 1]
+    return out
+
+
+# ── a side walk's far-leg half (Halfmoon Ledge's method, copied) ────────────────────────────────────────────────────
+# Gemini draws the near-leg half of a side walk and will not draw the far-leg half: the leg in front always comes back
+# on top and lit. Side-on, the far-leg half has the SAME silhouette; only the legs' depth differs. So frame 3 (the
+# stride with the near arm forward) gets its legs' shading swapped, and frame 4 (a pass) its shins and boots swapped.
+def lum(px):
+    return px[..., 0] * 0.3 + px[..., 1] * 0.59 + px[..., 2] * 0.11
+
+
+def classes(cell):
+    """Nell's trousers are olive green: green leads blue, and red is not far behind (not the leaves of a plant)."""
+    rgb = cell[..., :3].astype(int); a = cell[..., 3] > 0
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    olive = a & (g > b + 6) & (g >= r) & (r + g + b > 70) & (r + g + b < 420)
+    return a, olive
+
+
+def leg_split(cell):
+    a, cloth = classes(cell)
+    H, W = a.shape
+    rows = [y for y in range(int(H * 0.5), H) if cloth[y].sum() >= 4]
+    hem = rows[0]
+    gap_y, gap_x = None, None
+    for y in range(hem + 2, H):
+        xs = np.nonzero(a[y])[0]
+        if len(xs) < 2: continue
+        inside = np.nonzero(~a[y, xs[0]:xs[-1] + 1])[0]
+        if len(inside):
+            gap_y, gap_x = y, xs[0] + int(np.median(inside)); break
+    split = {}
+    x = gap_x
+    for y in range(gap_y, H):
+        xs = np.nonzero(a[y])[0]
+        if len(xs) < 2: split[y] = x; continue
+        inside = np.nonzero(~a[y, xs[0]:xs[-1] + 1])[0]
+        if len(inside): x = xs[0] + int(np.median(inside))
+        split[y] = x
+    xs = np.nonzero(a[hem])[0]
+    top_x = (xs[0] + xs[-1]) / 2
+    for y in range(hem, gap_y):
+        t = (y - hem) / max(1, gap_y - hem)
+        split[y] = int(round(top_x + (gap_x - top_x) * t))
+    return hem, split
+
+
+def tone_swap(rgb, part, front, back, levels=4, min_gap=1):
+    out = rgb.copy()
+    m = part & (front | back)
+    if m.sum() < 8 or (part & front).sum() < 3 or (part & back).sum() < 3: return out
+    L = lum(rgb.astype(float))
+    edges = np.quantile(L[m], np.linspace(0, 1, levels + 1)[1:-1])
+    lev = np.digitize(L, edges)
+    colour = [np.median(rgb[m & (lev == k)], 0) if (m & (lev == k)).any() else None for k in range(levels)]
+    gap = max(int(round(np.median(lev[part & front]) - np.median(lev[part & back]))), min_gap)
+    for sel, d in ((part & back, gap), (part & front, -gap)):
+        for y, x in zip(*np.nonzero(sel)):
+            k = int(np.clip(lev[y, x] + d, 0, levels - 1))
+            if colour[k] is not None: out[y, x] = colour[k]
+    return out
+
+
+def swap_legs(cell, kind='contact'):
+    out = cell.copy()
+    a, cloth = classes(cell)
+    hem, split = leg_split(cell)
+    H, W = a.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    sx = np.array([split.get(y, 10**6 if y < hem else 0) for y in range(H)])[:, None]
+    gap_top = min([y for y in split if y >= hem and not a[y, split[y]]] or [H])
+    top = hem if kind == 'contact' else gap_top - (gap_top - hem) // 3
+    legs = a & (yy >= top)
+    front, back = legs & (xx > sx), legs & (xx < sx)
+    rgb = cell[..., :3]
+    boot = legs & ~cloth & (lum(rgb.astype(float)) > 30)
+    res = tone_swap(rgb, cloth, front, back, levels=5, min_gap=2)
+    res = tone_swap(res, boot, front, back, levels=3)
+    for y in range(hem + 1, gap_top if kind == 'contact' else hem):
+        x = split[y]
+        if cloth[y, x] or cloth[y, x - 1]:
+            res[y, x] = OUTLINE
+    out[..., :3] = res
+    return out
+
+
+def save(cells, name, **kw):
+    return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
+
+
+def head_width(rgba):
+    al = rgba[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    top = al[ys[0]:ys[0] + max(2, int((ys[-1] - ys[0]) * 0.12))]
+    return max(int(np.ptp(np.nonzero(r)[0])) + 1 for r in top if r.any())
+
+
+# ── Nell ────────────────────────────────────────────────────────────────────────────────────────────────────────
+md_rgb, md = figures('sprites/raw/nell_model.png')
+sw_rgb, sw = figures('sprites/raw/nell_side_walk.png')
+fb_rgb, fb = figures('sprites/raw/nell_front_back.png')
+assert len(md) == 3 and len(sw) == 4 and len(fb) == 7, (len(md), len(sw), len(fb))
+k_md = h(md[0]) / HERO_H
+k_sw = k_md * float(np.median([h(p) for p in sw])) / h(md[1])     # walking as tall as she stands side-on
+k_fb = k_md * float(np.median([h(p) for p in fb])) / h(md[0])
+idle_front, idle_side, idle_back = [read(md_rgb, p, k) for p, k in zip(md, (k_md, k_md, k_md))]
+A, B, C, D = [read(sw_rgb, p, k_sw) for p in sw]
+walk_r = [A, B, swap_legs(C), swap_legs(D, 'pass')]
+walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 2, 3)]
+walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 6, 5)]
+
+
+def mouth_at(cell):
+    """The middle of her mouth on the front idle frame: skin pixels of the face, about 80% of the way down it."""
+    rgb = cell[..., :3].astype(int); a = cell[..., 3] > 0
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    skin = a & (r > 150) & (r > g + 25) & (g > b + 5)
+    H = cell.shape[0]
+    rows = [y for y in range(int(H * 0.25)) if skin[y].sum() >= 3]
+    face_top, face_bot = rows[0], rows[-1]
+    y = face_top + int(round((face_bot - face_top) * 0.78))
+    xs = np.nonzero(skin[y])[0]
+    return int(round(xs.mean())), y
+
+
+all_cells, W, H = S.cells([idle_front, breath(idle_front), idle_side, breath(idle_side), idle_back, breath(idle_back),
+                           *walk_r, *walk_d, *walk_u], anchor='head', pad=1)
+idle = [all_cells[0:2], all_cells[2:4], all_cells[4:6]]
+walk = [all_cells[6:10], all_cells[10:14], all_cells[14:18]]
+MOUTH = mouth_at(idle[0][0])
+
+
+def talk_frame(cell, w, hgt):
+    out = cell.copy()
+    if w:
+        x, y = MOUTH
+        out[y:y + hgt, x - w // 2:x - w // 2 + w, :3] = (92, 34, 34)
+    return out
+
+
+talk = [[talk_frame(idle[0][0], 0, 0), talk_frame(idle[0][0], 3, 1), talk_frame(idle[0][0], 3, 2)]]
+save(idle, 'nell_idle', frame_rate=2, directions=['down', 'right', 'up'])
+save(walk, 'nell_walk', frame_rate=0, directions=['right', 'down', 'up'])
+save(talk, 'nell_talk', frame_rate=0, directions=['down'])
+from advkit import walk as walkkit
+stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scale=1.0), 1)
+
+# poses: read at the step that makes her head the width it is on the model sheet's side frame
+ps_rgb, ps = figures('sprites/raw/nell_poses.png', row_height=330)
+assert len(ps) == 9, len(ps)
+POSE_NAMES = ['kneel', 'chop_up', 'chop_down', 'reach_high', 'rope', 'mirror', 'drink', 'sit', 'torch']
+# one step for the whole sheet (Gemini drew the nine at one scale): her standing height in the three upright poses
+k_ps = float(np.median([h(ps[i]) for i in (5, 6, 8)])) / HERO_H
+USED_POSES = {'kneel', 'chop_up', 'chop_down', 'rope', 'mirror'}
+POSES = {}
+for name, piece in zip(POSE_NAMES, ps):
+    cell = read(ps_rgb, piece, k_ps)
+    if name == 'rope':                       # the rope's loose tail behind her: the gully's line is drawn by the engine
+        al = cell[..., 3] > 0
+        xs = np.nonzero(al[: int(cell.shape[0] * 0.3)].any(0))[0]
+        cell[:, : max(0, xs[0] - 3)] = 0
+        cell = S.crop_to_content(cell)
+    (cr,), PW, PH = S.cells([cell], anchor='feet', pad=1)
+    if name in USED_POSES:                    # the sheet has nine; the game plays these (build_scenario.py POSED)
+        save([cr], f'nell_{name}_r', frame_rate=0)
+        if name in ('chop_up', 'chop_down'):
+            save([S.mirror(cr)], f'nell_{name}_l', frame_rate=0)
+    POSES[name] = {'frame_width': PW, 'frame_height': PH}
+
+# ── Don Tito ────────────────────────────────────────────────────────────────────────────────────────────────────
+tt_rgb, tt_mask = key_gradient('sprites/raw/tito.png')
+# the four seated frames share a plank: cut the sheet at the gaps between his feet (columns with little figure)
+tt = sorted(S.components(tt_mask, 3000), key=lambda p: p[0][1].start)
+assert len(tt) == 2, len(tt)                 # the four seated frames joined by the plank, and the portrait
+(sl_s, own_s), portrait = tt
+# the plank: rows where the figure runs nearly the whole joined width. Without them the four figures fall apart at
+# the columns between them; each keeps the plank only under its own body (it reads as the platform's edge)
+rows = own_s.sum(1) > 0.8 * own_s.shape[1]
+body = own_s.copy(); body[rows] = False
+pieces = S.components(body, 1500)              # torsos above the plank, legs below it
+plank_top = int(np.nonzero(rows)[0][0])
+torsos = [p for p in pieces if p[0][0].start < plank_top]
+while len(torsos) < 4:                        # two that touch (an elbow on the next man's rope coil): grow each
+    wide = max(torsos, key=lambda p: p[0][1].stop - p[0][1].start)   # from its own hat, pixel by pixel inside
+    torsos.remove(wide)                                               # the shape, so a pixel joins the nearer man
+    m = np.zeros_like(own_s); m[wide[0]] = wide[1]
+    hats, _ = ndimage.label(m & (np.arange(m.shape[0])[:, None] < wide[0][0].start + 40))
+    sizes = ndimage.sum(hats > 0, hats, range(1, hats.max() + 1))
+    keep = np.argsort(sizes)[-2:] + 1                                 # the two hats (not a pointing finger)
+    lab = np.where(np.isin(hats, keep), np.searchsorted(np.sort(keep), hats) + 1, 0)
+    while True:
+        grown = ndimage.grey_dilation(lab, size=3) * (m & (lab == 0))
+        if not grown.any(): break
+        lab = np.where(lab == 0, grown, lab)
+    for i in range(1, lab.max() + 1):
+        torsos += S.components(lab == i, 1500)
+legs = [p for p in pieces if p[0][0].start >= plank_top]
+assert len(torsos) == 4, (len(torsos), len(legs))
+cx = lambda p: (p[0][1].start + p[0][1].stop) / 2
+plank = np.zeros_like(own_s); plank[rows] = own_s[rows]
+seated = []
+for t in sorted(torsos, key=cx):
+    sub = np.zeros_like(own_s)
+    sub[t[0]] |= t[1]
+    for l in legs:                            # each pair of legs goes with the torso above it
+        if min(torsos, key=lambda q: abs(cx(q) - cx(l))) is t:
+            sub[l[0]] |= l[1]
+    xs = np.nonzero(sub.any(0))[0]
+    sub[:, xs[0]:xs[-1] + 1] |= plank[:, xs[0]:xs[-1] + 1]
+    filled = ndimage.binary_fill_holes(sub)
+    holes, nh = ndimage.label(filled & ~sub)
+    for j in range(1, nh + 1):               # only small holes are filled (a big one is blue between arm and plank)
+        if (holes == j).sum() > 150: filled[holes == j] = False
+    seated.append((sl_s, filled))
+TITO_H = 60                                  # sitting, hat to heel: a seated man about 2/3 of standing height
+tito_cells = []
+for sl, own in seated[:4]:
+    crop = S.rgba(tt_rgb, sl, own)
+    hh = np.nonzero((own).any(1))[0]
+    k = (hh[-1] - hh[0] + 1) / TITO_H
+    g = P.grid_of(tt_rgb.astype(np.uint8), k)
+    tito_cells.append(fringe(S.crop_to_content(P.cells(crop, g, off=(sl[0].start, sl[1].start)))))
+tc, TW, TH = S.cells(tito_cells, anchor='feet', pad=1)
+# his third frame (talking) came out touching the next man's rope coil, so his mouth is drawn on the first, under the
+# grey moustache, like Nell's
+save([tc[0], tc[0], tc[0], tc[1]], 'tito', frame_rate=1)
+sl, own = portrait
+pk = (sl[0].stop - sl[0].start) / 66
+pc = read(tt_rgb, portrait, pk)
+os.makedirs('portraits', exist_ok=True)
+Image.fromarray(np.repeat(np.repeat(pc, 3, 0), 3, 1), 'RGBA').save('portraits/tito.png')
+
+# ── the capuchin ────────────────────────────────────────────────────────────────────────────────────────────────
+cp_rgb, cp = figures('sprites/raw/capuchin.png', 2500, gradient=True, group=4)
+assert len(cp) == 6, len(cp)
+CAP_H = 24
+cap = []
+for p in cp:
+    al = p[1]
+    hh = np.nonzero(al.any(1))[0]
+    cap.append(read(cp_rgb, p, (hh[-1] - hh[0] + 1) / CAP_H))
+cc, CW, CH = S.cells(cap, anchor='feet', pad=1)
+save([cc[0], cc[0], cc[0], cc[0], cc[0], cc[5]], 'capuchin', frame_rate=2)       # with the mirror, now and then a look
+save([cc[3], cc[3], cc[4], cc[3]], 'capuchin_eat', frame_rate=2)
+
+# ── the launch ──────────────────────────────────────────────────────────────────────────────────────────────────
+ln_rgb, ln = figures('sprites/raw/launch.png', 6000, gradient=True, group=6)
+assert len(ln) == 3, len(ln)
+LAUNCH_W = 96
+lc = [read(ln_rgb, p, (p[0][1].stop - p[0][1].start) / LAUNCH_W) for p in ln]
+lcc, LW, LH = S.cells(lc, anchor='feet', pad=1)
+save([lcc[0]], 'launch', frame_rate=0)
+save([lcc[1]], 'launch_look', frame_rate=0)
+save([lcc[2]], 'launch_wave', frame_rate=0)
+
+# ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
+it_rgb, its = figures('items/raw/items.png', 1500, row_height=280, gradient=True, group=10)
+NAMES = ['lighter', 'machete', 'tinder', 'bamboo_tube', 'tube_creek', 'tube_boiled', 'bananas', 'mirror',
+         'liana', 'ocote', 'torch', 'green_leaves']
+assert len(its) == len(NAMES), len(its)
+ICON_CELLS = 30
+art = {}
+for (sl, own), name in zip(its, NAMES):
+    crop = S.rgba(it_rgb, sl, own)
+    art[name] = crop
+    step = max(own.shape) / ICON_CELLS
+    g = P.grid_of(it_rgb.astype(np.uint8), step)
+    cell = fringe(S.crop_to_content(P.cells(crop, g, off=(sl[0].start, sl[1].start))))
+    side_ = max(cell.shape[:2]) + 2
+    sq = np.zeros((side_, side_, 4), np.uint8)
+    S.paste(sq, cell, (side_ - cell.shape[1]) // 2, (side_ - cell.shape[0]) // 2)
+    k = max(1, 200 // side_)
+    Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
+
+
+def small(name, cells_wide):
+    crop = art[name]
+    al = crop[..., 3] > 0
+    xs = np.nonzero(al.any(0))[0]
+    g = P.grid_of(crop[..., :3], (np.ptp(xs) + 1) / cells_wide)
+    return fringe(S.crop_to_content(P.cells(crop, g)))
+
+
+save([small('mirror', 9)], 'prop_mirror', frame_rate=0)
+
+# ── fire, drawn here pixel by pixel on the game grid ─────────────────────────────────────────────────────────────
+FIRE_PIX = {'y': (255, 236, 120), 'o': (255, 160, 40), 'r': (214, 70, 30), 'd': (120, 40, 26), 'w': (255, 252, 214),
+            'l': (88, 58, 36), 'L': (56, 36, 24)}
+FIRE = [
+    ['....o....', '...oyo...', '..oyyo...', '..oywyo..', '.royyyor.', '.roywyor.', 'LllrrrllL', '.LLlllLL.'],
+    ['...o.....', '...oo.o..', '..oyyoo..', '.roywyo..', '.royyyor.', 'rroyyyorr', 'LllrrrllL', '.LLlllLL.'],
+    ['.....o...', '..o.oyo..', '..oyyyo..', '..oywyor.', '.royywor.', '.royyyor.', 'LllrrrllL', '.LLlllLL.'],
+    ['....o....', '...oyo.o.', '..oyyyoo.', '.royywyo.', '.roywyyor', '.rooyyor.', 'LllrrrllL', '.LLlllLL.'],
+]
+
+
+def pix(rows, pal, k=1):
+    a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != '.':
+                a[y, x] = (*pal[ch], 255)
+    return np.repeat(np.repeat(a, k, 0), k, 1) if k > 1 else a
+
+
+save([pix(f, FIRE_PIX, 2) for f in FIRE], 'fire', frame_rate=8)
+save([pix(f, FIRE_PIX, 3) for f in FIRE], 'fire_big', frame_rate=8)
+
+# ── the jungle's small life, drawn here pixel by pixel: two butterflies resting on flowers, a tree frog that blinks ──
+WINGS = [  # open, half raised, closed (the underside), half
+    ['kk.......kk', 'kBBk...kBBk', 'kBBBk.kBBBk', 'kbBBBkBBBbk', '.kbBBkBBbk.', '..kbbkbbk..', '...kk.kk...'],
+    ['...........', '..kk...kk..', '..kBk.kBk..', '..kBBkBBk..', '..kbBkBbk..', '...kbkbk...', '....k.k....'],
+    ['...........', '.....kk....', '....knNk...', '....knnk...', '....kNnk...', '.....kk....', '.....k.....'],
+]
+FLAP = [0, 0, 0, 0, 1, 2, 2, 1]
+for name, blue, dark in (('morpho', (70, 150, 255), (28, 60, 160)), ('sulphur', (250, 222, 70), (196, 150, 30))):
+    pal = {'k': OUTLINE, 'B': blue, 'b': dark, 'n': (128, 86, 52), 'N': (84, 56, 36)}
+    save([pix(WINGS[i], pal) for i in FLAP], name, frame_rate=5)
+FROG = [['.kR...Rk.', 'kRRkkkRRk', 'kGGGGGGGk', 'kgGGyGGgk', 'okgGGGgko', 'oo.kkk.oo'],
+        ['.kg...gk.', 'kggkkkggk', 'kGGGGGGGk', 'kgGGyGGgk', 'okgGGGgko', 'oo.kkk.oo']]
+FROG_PIX = {'k': OUTLINE, 'R': (226, 44, 30), 'G': (92, 192, 64), 'g': (44, 122, 44), 'y': (232, 212, 92),
+            'o': (236, 132, 40)}
+save([pix(FROG[0], FROG_PIX)] * 7 + [pix(FROG[1], FROG_PIX)], 'frog', frame_rate=3)
+
+meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
+        'tito': [TW, TH], 'capuchin': [CW, CH], 'launch': [LW, LH]}
+json.dump(meta, open('sprites/nell.json', 'w'), indent=2)
+print(f'nell {W}x{H} (k {k_md:.2f}/{k_sw:.2f}/{k_fb:.2f}), stride {stride_px}, mouth {MOUTH}; tito {TW}x{TH}; '
+      f'capuchin {CW}x{CH}; launch {LW}x{LH}; {len(art)} icons')

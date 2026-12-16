@@ -1,0 +1,1193 @@
+#!/usr/bin/env python3
+"""Follow the Water: the generator. scenario.json is written from this file and nothing else (edit here, never the
+JSON; `make.py check --strict` fails on drift).
+
+    python3 scenarios/follow-the-water/scripts/build_scenario.py [out.json]
+
+March 1953. Nell Ferris, a mail pilot, has put her Piper Super Cub into the canopy of a valley in the Maya Mountains.
+Nine screens of jungle, left, right or up from the crash: she makes fire, boils water in green bamboo, gets her signal
+mirror back from a capuchin, crosses a gully on a liana hand line, makes a fatwood torch, follows the stream through
+a cave and signals a launch from the gravel bar of the river. Two meters (Water and Energy) wear down as she travels;
+running dry is a collapse she wakes from, never a death. design.md has the plan and the real technique behind each
+puzzle.
+
+Reads: sprites/*.json (build_sprites.py), backgrounds/floor_masks/*.png (build_floors.py), audio/ (make_audio.py),
+audio/voice/voices.json (recorded takes, by exact text), scripts/lines.py.
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+def _engine_root():
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import json
+from advkit.scenario import *
+from advkit.scenario import NAV_COLOR
+from advkit import voice as voicekit, floors, walk
+from lines import (OPENING, SMOKE_LINE, LAUNCH_LINE, FLASH_LINE, BOATMAN_LINE, WIN_LINE, STANDIN_DIR, VOICE_PLAN)
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'scenario.json')
+VOICE_MAP = os.path.join(SCN, 'audio', 'voice', 'voices.json')
+VOICES = json.load(open(VOICE_MAP, encoding='utf-8')) if os.path.exists(VOICE_MAP) else {}
+
+
+def have(rel):
+    return os.path.exists(os.path.join(SCN, rel))
+
+
+def SFX(name):
+    rel = f'audio/{name}.mp3'
+    return [SOUND(rel)] if have(rel) else []
+
+
+def V(clip, text):
+    if text in VOICES:
+        return VOICES[text]
+    rel = f'{STANDIN_DIR}/{clip}.mp3'
+    return rel if have(rel) else None
+
+
+def SAY(text, clip=None, lock=False, **kw):
+    v = V(clip, text) if clip else None
+    d = M(text, voice=v, **kw) if v else M(text, **kw)
+    if lock:
+        d['lock_input'] = True
+    return d
+
+
+def TITO(text):
+    return M(text, speaker='tito')
+
+
+def S(name, **kw):
+    return sheet(f'sprites/{name}.png', root=SCN, **kw)
+
+
+NELL = json.load(open(os.path.join(SCN, 'sprites', 'nell.json'), encoding='utf-8'))
+STRIDE = NELL['stride_px'] * json.load(open(os.path.join(SCN, 'sprites', 'nell_walk.json')))['scale']   # sheet px x the set's scale
+PACE = walk.numbers(STRIDE, columns=4, seconds_across=7.0)
+STEPS = [f'audio/steps/leaf_step_{i}.mp3' for i in range(1, 7)]
+IDLE = S('nell_idle', talk='talk')
+character = {
+    'name': 'Nell',
+    'sprite_sets': {
+        'idle': IDLE,
+        'walk': S('nell_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE),
+        'talk': S('nell_talk'),
+        'rope': S('nell_rope_r', directions=['right']),
+    },
+    'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
+    'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
+    'walk_speed': PACE['walk_speed'],
+    'lip_sync': 'always',
+    'talk_facing': 'camera',
+    **({'footsteps': {'sounds': STEPS, 'volume': 0.35}} if all(have(s) for s in STEPS) else {}),
+}
+
+# ── state ────────────────────────────────────────────────────────────────────────────────────────────────────────
+pit_bare, pit_laid, pit_lit = ST('fire_pit', 'bare'), ST('fire_pit', 'laid'), ST('fire_pit', 'lit')
+drift_bare, drift_laid, drift_lit = ST('driftwood', 'bare'), ST('driftwood', 'laid'), ST('driftwood', 'lit')
+monkey_has_mirror = ST('capuchin', 'mirror')
+ANY_TUBE = ANY(HAS('bamboo_tube'), HAS('tube_creek'), HAS('tube_boiled'))
+NO_TUBE = [NHAS('bamboo_tube'), NHAS('tube_creek'), NHAS('tube_boiled')]
+GLOW = {'color': [255, 170, 70], 'radius': 10, 'period': 1.4, 'brightness': 1.35, 'low': 0.45}
+TIRED = 'energy'
+
+
+def ENERGY(n=-1):
+    return {'type': 'meter_add', 'meter': 'energy', 'amount': n}
+
+
+def WATER(n):
+    return {'type': 'meter_add', 'meter': 'water', 'amount': n}
+
+
+def FULL(meter):
+    return {'type': 'meter_set', 'meter': meter, 'value': 'max'}
+
+
+# Pruitt's lessons (bonus points, setting.max_bonus): five real tricks off the path, each said once
+def LESSON(text, id):
+    return [SCORE(id, 1, bonus=True), SAY(text)]
+
+
+EXIT_LOOKS = {
+    'to_creek': "A muddy path, and the sound of running water at the end of it.",
+    'to_fig': "A path toward a fig tree taller than anything else around.",
+    'to_trail': "A game trail climbing uphill. Something walks it often enough to have worn steps in the clay.",
+    'creek_to_falls': "The path follows the creek downstream, toward a roar.",
+    'creek_to_crash': "Back toward the Cub.",
+    'falls_to_creek': "The path back upstream along the creek.",
+    'fig_to_crash': "Back toward the Cub.",
+    'trail_to_crash': "The trail back down to the crash.",
+    'ridge_to_cave': "A path dropping off the far side of the ridge, toward a cliff.",
+    'ridge_to_trail': "Back to my hand line over the gully.",
+    'cave_to_ridge': "The path back up to the ridge.",
+}
+
+
+def exit_obj(id, name, desc, box, walk_to, then, when_blocked=None):
+    """A way out: Move (and Hand) walks there; `when_blocked` = [(conditions, line)] said instead while they hold."""
+    acts = [I('look', SAY(EXIT_LOOKS[id]))]
+    for cond, line in (when_blocked or []):
+        acts += [I('move', SAY(line), cond), I('hand', SAY(line), cond)]
+    acts += [I('move', then), I('hand', then)]
+    return obj(id, name, desc, *box, acts, walk_to=walk_to, color=NAV_COLOR)
+
+
+CRITTER_NAMES = {'morpho': 'Blue morpho', 'sulphur': 'Yellow butterfly', 'frog': 'Tree frog'}
+
+
+def life(room, *spots):
+    """Small life drawn in code (build_sprites.py): butterflies resting on the flowers, a tree frog that blinks."""
+    return [prop(f'{room}_{kind}', CRITTER_NAMES[kind], x, y, S(kind, pass_through=True)) for kind, x, y in spots]
+
+
+def pose_prop(id, name, at, set_name, side='r'):
+    return prop(id, name, *at, S(f'nell_{set_name}_{side}', pass_through=True), visible=False)
+
+
+# ── the hero herself (character.object_id): eat and drink by using the thing on her ────────────────────────────────
+DRINK = [REM('tube_boiled'), ADD('bamboo_tube'), FULL('water'),
+         SAY("Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another.")]
+nell = obj('nell', 'Nell', 'Me.', 0, 0, 1, 1, [
+    I('look', SAY("Scraped, sunburned, all my fingers and toes. The Cub came off worse.")),
+    I('hand', SAY("Nothing broken. I checked twice.")),
+    I('talk', SAY("Talking to myself already. Pruitt said that's fine, as long as I keep listening.")),
+    U('tube_boiled', DRINK),
+    U('tube_creek', SAY("Not raw. Giardia, leptospirosis, and whatever died upstream. It gets boiled first.")),
+    U('bamboo_tube', SAY("It's empty. It wants creek water, then a fire.")),
+    U('bananas', [REM('bananas'), FULL('energy'),
+                  SAY("Small, sweet, a little starchy. Wild bananas: the one thing in here I know is safe to eat.")]),
+    U('lighter', SAY("Out of fuel. The wheel still sparks, which is something.")),
+    U('machete', SAY("I'll keep it for the forest.")),
+], color='transparent', label='', walk_to=False, look_range=False)
+
+# ── the crash (the hub): left to the creek, right to the fig, up to the trail ───────────────────────────────────────
+CRASH_START = (470, 560)
+FIRE_SPOT = (575, 495)          # kneeling left of the ring, her hands on its stones
+crash_objs = [
+    obj('cub', 'The Cub', 'My Piper Super Cub, nose down in the ferns.', 85, 130, 385, 370, [
+        I('look', SAY("N-1153, Flores to the coast with the mail. One wing's folded up like a newspaper and the prop's "
+                      "in the dirt. She won't fly again, but she got me down alive."), [F('machete_taken')]),
+        I('look', SAY("My Cub. One wing folded, the prop in the dirt. My machete's still strapped behind the seat, "
+                      "where every bush pilot down here keeps one.")),
+        I('hand', SAY("The radio's smashed and the fuel's gone into the ferns. There's nothing more in her I can use."),
+          [F('machete_taken')]),
+        I('hand', [ADD('machete'), SF('machete_taken'), SCORE('machete', 1),
+                   SAY("I unbuckle the machete from behind the seat, scabbard and all. Now I can work.")]),
+        I('talk', SAY("Thanks, old girl.")),
+        U('lighter', SAY("The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane.")),
+    ], walk_to=(340, 530, 'left')),
+    obj('fire_pit', 'Fire ring', 'A ring of stones on dry ground at the foot of the big tree.', 605, 440, 85, 55, [
+        I('look', SAY("A ring of stones I set out on the dry ground under the big tree's roots, out of the drip. It "
+                      "burns now. Nothing in the jungle smells as good."), [pit_lit]),
+        I('look', SAY("Termite crumbs in the ring with splinters off the broken wing spar on top. It wants a spark."),
+          [pit_laid]),
+        I('look', SAY("A ring of stones on dry ground, sheltered by the roots. Everything else in this forest is wet "
+                      "through. What I need is tinder dry enough to take a spark.")),
+        I('hand', SAY("Warm. I keep it fed with splinters off the spar."), [pit_lit]),
+        I('hand', SAY("It's laid. Now a spark.")),
+        U('tinder', [REM('tinder'), SS('fire_pit', 'laid'),
+                     SAY("I heap the termite crumbs in the ring and lay splinters from the broken wing spar over them. "
+                         "Spruce, dry inside.")], [pit_bare]),
+        U('tinder', SAY("There's tinder in the ring already."), [pit_laid]),
+        U('lighter', [SS('fire_pit', 'lit'), SHOW('crash_fire'), SCORE('fire', 3), *SFX('fire_catch'),
+                      SAY("I spin the wheel over the crumbs. Three sparks, a thread of smoke, and I blow on it like "
+                          "Pruitt taught us. It takes. Fire!")], [pit_laid]),
+        U('lighter', SAY("I spin the wheel over the stones. Sparks, and they die on the wet litter. A spark needs "
+                         "tinder fine as dust to catch."), [pit_bare]),
+        U('tube_creek', [REM('tube_creek'), ADD('tube_boiled'), SCORE('boiled', 2), *SFX('boil'),
+                         SAY("I stand the green bamboo in the coals. The water keeps the cane from burning while it "
+                             "boils. A rolling boil, then I let it cool. Safe to drink.")], [pit_lit]),
+        U('tube_creek', SAY("No fire yet to boil it on."), [pit_bare]),
+        U('tube_creek', SAY("It's laid, not lit. A spark first.")),
+        U('bamboo_tube', SAY("The tube's empty. Creek water first, then the fire."), [pit_lit]),
+        U('ocote', [REM('ocote'), ADD('torch'), SCORE('torch', 2), *SFX('fire_catch'),
+                    SAY("I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black "
+                        "curl of smoke. A torch that will burn for an hour.")], [pit_lit]),
+        U('ocote', SAY("Ocote wants a flame, not a spark. First a fire.")),
+        U('green_leaves', SAY("Green leaves on this fire would make white smoke, under a hundred feet of canopy. "
+                              "Nobody would ever see it. Smoke needs open sky.")),
+        U('bananas', SAY("Roasted bananas. Later. They're fine raw.")),
+        U('torch', SAY("It's lit already.")),
+        U('liana', SAY("Burning good rope? No.")),
+    ], walk_to=(*FIRE_SPOT, 'right'), look_range=False, state='bare'),
+    prop('crash_fire', 'The fire', 648, 482, S('fire', pass_through=True, glow=GLOW), visible=False),
+    obj('tin', 'Survival tin', 'My survival tin, pried open.', 255, 590, 170, 90, [
+        I('look', SAY("My survival tin, pried open and empty. The signal mirror's gone and the chocolate with it. "
+                      "Small muddy hand prints on the lid. Not a thief who wears shoes."), [NF('mirror_taken')]),
+        I('look', SAY("Empty. I have the mirror back, and the monkey has my chocolate for good.")),
+        I('hand', SAY("Nothing left in it but the smell of chocolate.")),
+    ], walk_to=(450, 600, 'left')),
+    obj('big_tree', 'Big tree', 'A giant tree with plank buttress roots.', 560, 0, 240, 430, [
+        I('look', SAY("A giant with buttress roots taller than I am. The ground under them is the only dry ground "
+                      "in this clearing.")),
+        I('hand', SAY("Smooth, hard bark. Nothing to climb on.")),
+        U('machete', SAY("A hundred feet of hardwood. The machete would bounce.")),
+    ], look_range=False),
+    obj('canopy_hole', 'Hole in the canopy', 'The hole my wing tore in the canopy.', 320, 0, 230, 190, [
+        I('look', SAY("The hole I tore in the canopy. A slot of sky, no wider than the Cub. Nobody will see it from "
+                      "the air unless they fly right over.")),
+        I('hand', SAY("A hundred feet up.")),
+    ], look_range=False),
+    exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 470, 100, 230),
+             (150, 590, 'left'), [VIEW('creek', at=(780, 600))]),
+    exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (840, 380, 120, 200),
+             (770, 560, 'right'), [VIEW('fig', at=(150, 590))]),
+    exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
+             (465, 465, 'up'), [VIEW('trail', at=(300, 590))]),
+]
+
+# ── the creek: water (to boil), the bamboo pot, bananas; left to the falls ──────────────────────────────────────────
+creek_objs = [
+    obj('creek_water', 'The creek', 'Clear water over stones, running left.', 250, 400, 520, 120, [
+        I('look', LESSON("Clear and cold, and full of things I can't see. And leeches in the still water by the "
+                         "stones: a pinch of salt or a flame takes them off, never a pull.", 'lesson_leeches')),
+        I('hand', SAY("It's clear and it's cold and I want it badly. Not raw. Pruitt's rule: boil it or go "
+                      "without.")),
+        U('bamboo_tube', [REM('bamboo_tube'), ADD('tube_creek'), *SFX('splash'),
+                          SAY("I fill the bamboo at the riffle, where the water runs fastest.")]),
+        U('tube_creek', SAY("It's full.")),
+        U('tube_boiled', SAY("That's boiled. I'm not mixing it with raw.")),
+        U('lighter', SAY("Sparks over water. Useful as a joke.")),
+    ], walk_to=(480, 570, 'up')),
+    obj('bamboo', 'Green bamboo', 'A clump of thick green bamboo.', 400, 0, 170, 390, [
+        I('look', SAY("Green bamboo, thick as my arm. Each joint is closed at the node: cut one below the node and "
+                      "it's a pot. Green, it won't burn through while the water in it boils.")),
+        I('hand', SAY("Too tough to break by hand. It wants a blade.")),
+        U('machete', SAY("One pot is plenty."), [ANY_TUBE]),
+        U('machete', [ADD('bamboo_tube'), *SFX('chop'),
+                      SAY("Two cuts: one below a node, one a joint above it. A green bamboo pot with its own "
+                          "bottom.")]),
+        U('lighter', SAY("Green bamboo burns with a bang when the air in the joints heats up. Not that.")),
+    ], walk_to=(470, 560, 'up')),
+    obj('bananas_plant', 'Wild bananas', 'Wild banana plants with a bunch of small fruit.', 740, 260, 80, 100, [
+        I('look', SAY("Wild bananas, small and freckled. Food I can name. The bunch is barely touched.")),
+        I('hand', SAY("The stalk's as tough as rope. I'd need the machete."), [NHAS('machete')]),
+        I('hand', SAY("I have some already. They'll keep on the plant.")),
+        U('machete', SAY("I have some already. They'll keep on the plant."), [HAS('bananas')]),
+        U('machete', [ADD('bananas'), *SFX('chop'),
+                      SAY("One swipe and a hand of bananas drops into my arm.")]),
+    ], walk_to=(700, 570, 'up')),
+    obj('banana_leaves', 'Banana leaves', 'Huge torn banana leaves.', 780, 20, 180, 360, [
+        I('look', SAY("Leaves big enough to sleep under. If it rains tonight, I'll be glad of them.")),
+        I('hand', SAY("Not tonight's problem.")),
+    ], look_range=False),
+    exit_obj('creek_to_falls', 'Downstream', 'The path follows the creek downstream.', (0, 380, 110, 180),
+             (170, 585, 'left'), [VIEW('falls', at=(780, 530))]),
+    exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (880, 470, 80, 230),
+             (790, 600, 'right'), [VIEW('crash', at=(160, 590))]),
+]
+
+# ── the falls: the dead end that shows the goal ──────────────────────────────────────────────────────────────────
+falls_objs = [
+    obj('far_river', 'The river', 'A brown river far down the valley.', 150, 180, 300, 140, [
+        I('look', LESSON("A river, way down there, brown and wide. Follow the water: I was right. But not over a "
+                         "cliff. Water finds the quick way down; I need the slow one.", 'lesson_falls')),
+        I('hand', SAY("Miles off and a hundred feet down.")),
+    ], walk_to=(560, 500, 'left'), look_range=False),
+    obj('waterfall', 'The falls', 'The creek pouring over the edge.', 330, 430, 100, 290, [
+        I('look', SAY("The creek goes over in one jump into the spray. There's no way down beside it, just black "
+                      "rock and air.")),
+        I('hand', SAY("I'm not going near that lip. The moss on it is wet as soap.")),
+        I('move', SAY("Climb down a waterfall? I'm a pilot, not a salmon.")),
+        U('liana', SAY("One liana won't reach the bottom. And I'd be swinging in the spray.")),
+        U('bamboo_tube', SAY("I'll fill it at the creek, where I don't have to lean over a drop.")),
+    ], look_range=False),
+    obj('rainbow', 'Rainbow', 'A rainbow in the spray.', 300, 200, 190, 200, [
+        I('look', SAY("A rainbow, put there for nobody. I'll take it.")),
+        I('hand', SAY("If only.")),
+    ], look_range=False),
+    exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (880, 360, 80, 220),
+             (830, 540, 'right'), [VIEW('creek', at=(180, 590))]),
+]
+
+# ── the fig: tinder, rope, water on the go, the capuchin with my mirror ─────────────────────────────────────────────
+TRADE = [REM('bananas'), SS('capuchin', 'eating'), HIDE('capuchin'), SHOW('capuchin_eat'), SHOW('mirror_drop'),
+         *SFX('monkey'),
+         MOVE_OBJ('mirror_drop', [(330, 590)], 0.8, then=[HIDE('mirror_drop'), SHOW('mirror_ground')]),
+         SAY("I hold up a banana. He drops the mirror like it bit him and snatches the banana out of my hand. Fair "
+             "trade, as far as he's concerned.")]
+fig_objs = [
+    obj('fig_tree', 'Strangler fig', 'A giant strangler fig: a hollow lattice of roots.', 370, 0, 300, 450, [
+        I('look', SAY("A strangler fig. It grew down around another tree and the tree inside rotted away, so the "
+                      "trunk is a hollow lattice. A ladder, nearly. From the top I could see where I am.")),
+        I('move', SAY("Not with my legs like this. I need to eat something first."),
+          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}]),
+        I('move', [ENERGY(-1), VIEW('canopy'), SAY("Up the inside of the lattice, root over root. My arms will "
+                                                    "remember this tomorrow.")]),
+        I('hand', SAY("Not with my legs like this. I need to eat something first."),
+          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}]),
+        I('hand', [ENERGY(-1), VIEW('canopy'), SAY("Up the inside of the lattice, root over root. My arms will "
+                                                    "remember this tomorrow.")]),
+        U('machete', SAY("It's held up this forest for three hundred years. I'll leave it be.")),
+    ], walk_to=(520, 520, 'up'), look_range=False),
+    obj('termite_nest', 'Termite nest', 'A big brown termite nest on the trunk.', 525, 150, 60, 90, [
+        I('look', SAY("A termite nest, the size of a pumpkin. They build it out of chewed wood, and the inside "
+                      "stays dry in a downpour. Crumble that and it takes a spark like nothing else.")),
+        I('hand', SAY("The crust is hard as fired clay. A blade would open it.")),
+        U('machete', SAY("I've a pocketful of crumbs already."), [HAS('tinder')]),
+        U('machete', [ADD('tinder'), *SFX('chop'),
+                      SAY("I hack a corner off the nest. Inside it's dry, brown, crumbly as old cork. I scoop a "
+                          "double handful into my pocket while the termites come out to complain.")]),
+        U('lighter', SAY("Sparks on the crust do nothing. It's the crumbs inside that catch.")),
+    ], walk_to=(540, 520, 'up')),
+    obj('lianas', 'Lianas', 'Woody lianas hanging from the canopy.', 660, 40, 120, 480, [
+        I('look', SAY("Lianas, thick as my wrist, hanging straight from the canopy a hundred feet up. The "
+                      "chicleros use them as rope, just as they come.")),
+        I('hand', SAY("I hang my weight on one. It doesn't even creak. It wants cutting free.")),
+        U('machete', SAY("I've one coil already. That's enough rope for anything I can think of."),
+          [ANY(HAS('liana'), F('line_tied'))]),
+        U('machete', [ADD('liana'), *SFX('chop'),
+                      SAY("I cut one as high as I can reach and pull. Thirty feet of tough, springy vine comes down "
+                          "in loops. I coil it over my shoulder.")]),
+    ], walk_to=(700, 580, 'up')),
+    obj('water_vine', 'Thick vine', 'A thick climbing vine coiled up a small tree.', 90, 100, 80, 340, [
+        I('look', SAY("A water vine, as thick as my arm. Cut it right and it runs with clear water. Cut it wrong "
+                      "and it all drains back up.")),
+        I('hand', SAY("It wants a blade: high first, then low.")),
+        U('machete', [*LESSON("Cut high first, then low, or the water runs back up the vine. It runs clear and "
+                              "tastes of nothing: that's good. Milky sap would be poison.", 'lesson_vine'),
+                      WATER(4), SF('vine_drunk'), SAY("I hold the cut end over my mouth and drink.")],
+          [NF('vine_drunk')]),
+        U('machete', [WATER(4), SAY("Another length, high then low. It runs clear, and I drink it all.")]),
+        U('bamboo_tube', SAY("It drips slow. I'll drink it straight from the cut and save the tube for the creek.")),
+    ], walk_to=(190, 590, 'left')),
+    obj('branch', 'Low branch', 'A low branch of the fig, in the sun.', 260, 250, 200, 50, [
+        I('look', SAY("A low branch of the fig, in a shaft of sun.")),
+        I('hand', SAY("Out of my reach, and the monkey likes it that way.")),
+    ], look_range=False),
+    obj('capuchin', 'Capuchin', 'A white-faced capuchin on the branch.', 300, 215, 90, 60, [
+        I('look', SAY("A white-faced capuchin with my signal mirror, flashing it at the sun. He's the thief: the "
+                      "hand prints on my tin were his. Capuchins will trade, if you've got food."), [monkey_has_mirror]),
+        I('look', SAY("Busy with his banana. He's forgotten I exist.")),
+        I('talk', [*SFX('monkey'), SAY("Give that back, you little burglar. He tilts the mirror and flashes me in the eye.")]),
+        I('hand', [*SFX('monkey'), SAY("He's out of reach, and capuchins bite. Hard.")]),
+        U('bananas', TRADE, [monkey_has_mirror]),
+        U('bananas', SAY("He's got one. Greedy, but not that greedy.")),
+        U('machete', SAY("No. He has my mirror and I have a blade, and I'd still lose.")),
+        U('lighter', SAY("Shiny, yes, but it's my only lighter. He'd never give it back either.")),
+        U('liana', SAY("Lasso a monkey? He'd laugh at me. They do laugh.")),
+        U('tinder', SAY("He doesn't even look. Crumbs are no use to a monkey.")),
+    ], walk_to=(420, 560, 'left'), look_range=False,
+        sprite=S('capuchin', pass_through=False)),
+    prop('capuchin_eat', 'Capuchin', 345, 270, S('capuchin_eat', pass_through=True), visible=False),
+    prop('mirror_drop', 'Mirror', 340, 262, S('prop_mirror', pass_through=True), visible=False),
+    obj('mirror_ground', 'Signal mirror', 'My signal mirror, in the leaves.', 330, 592, 70, 40, [
+        I('look', SAY("My signal mirror, face up in the leaves.")),
+        I('hand', [ADD('mirror'), SF('mirror_taken'), HIDE('mirror_ground'), SCORE('mirror', 3),
+                   SAY("My signal mirror. Polished steel with a sighting hole in the middle. On a sunny day it can be "
+                       "seen ten miles off.")]),
+    ], walk_to=(390, 595, 'left'), visible=False, look_range=False, sprite=S('prop_mirror')),
+    exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 470, 80, 230),
+             (130, 600, 'left'), [VIEW('crash', at=(760, 580))]),
+]
+# the capuchin's sprite object stands on the branch (bottom-centre at the branch's top)
+for o in fig_objs:
+    if o['id'] == 'capuchin':
+        o['position'] = {'x': 345, 'y': 270}
+        o['initial_state'] = 'mirror'
+
+# ── the canopy: a close-up from the top of the fig ───────────────────────────────────────────────────────────────
+canopy_objs = [
+    obj('sun', 'Sun', 'The morning sun, low in the east.', 840, 120, 100, 70, [
+        I('look', LESSON("The sun's still low, so that's east. North is to my left, then. The coast is east, the "
+                         "river runs north. Good to know which way I'm facing.", 'lesson_sun')),
+        U('mirror', SAY("I practice: sun on the mirror, the spot on a treetop, sighting through the hole. Easy up "
+                        "here. Now I need someone to aim at.")),
+    ], look_range=False),
+    obj('burnt_ridge', 'Burnt ridge', 'A ridge with black, burnt pines on it.', 0, 150, 410, 250, [
+        I('look', SAY("A ridge to the north with black dead pines on it: lightning, years ago. The creek bends "
+                      "toward it and disappears into the hill beneath it. Water that goes into a hill comes out "
+                      "somewhere lower.")),
+    ], look_range=False),
+    obj('silver_river', 'The river', 'A thin silver line at the horizon.', 0, 160, 360, 35, [
+        I('look', SAY("The river, beyond the ridge, shining. Over the ridge, then, and down the other side.")),
+    ], look_range=False),
+    obj('camp_smoke', 'Smoke', 'A thread of smoke rising from the trees.', 700, 40, 70, 340, [
+        I('look', SAY("Smoke, straight up out of the trees, just uphill from the clearing. Somebody's camp. "
+                      "Somebody alive.")),
+    ], look_range=False),
+    obj('far_falls', 'The falls', 'Spray rising from a cliff.', 440, 195, 90, 80, [
+        I('look', SAY("The spray of the falls, west of the crash. That's the creek going over the edge.")),
+    ], look_range=False),
+]
+
+# ── the trail: Don Tito's camp and the gully ─────────────────────────────────────────────────────────────────────
+LINE_FROM, LINE_TO = (535, 430), (720, 400)
+CROSS = [ENERGY(-1),
+         TRAVERSE([(480, 455), (560, 520), (620, 545), (680, 480), (720, 415)], 3.4, 'rope', hide_at_end=True,
+                  then=[VIEW('ridge', at=(800, 640))]),
+         SAY("Hand over hand down the mud, across the stream on the stones, and up the roots on the far side.")]
+ASK = lambda label, answer, when=None: CH(label, list(answer), when=when)
+TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
+    ASK('"Which way to the river?"', [SF('asked_river'), SEQ(BEAT(TITO("Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and "
+             "out again by the river. Take a light. And take water: the dark is longer than it looks.")),
+        BEAT(TITO("For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame "
+             "to start."), after_voice=True))]),
+    ASK('"How do you make fire when everything is wet?"', [SF('asked_fire'),
+        TITO("The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the "
+             "mosquitoes. With one good spark it is fire.")]),
+    ASK('"Is the creek water safe?"', [SF('asked_water'),
+        TITO("Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo "
+             "from burning.")]),
+    ASK('"How do I get across the gully?"', [SF('asked_gully'),
+        TITO("Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend "
+             "you mine, but my mules come Thursday and I need it to tie the chicle.")]),
+    ASK('"Will anyone come looking for me?"', [SF('asked_rescue'),
+        TITO("The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they "
+             "stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.")]),
+    ASK('"A monkey stole my signal mirror."', [SF('asked_monkey'),
+        TITO("Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding."),
+    ], when=[monkey_has_mirror]),
+    ASK('"Can you walk me out?"', [
+        TITO("My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are "
+             "only early.")]),
+    CH('"Thank you, Don Tito."', [TITO("Go with God, and with water.")]),
+], speaker='tito')
+trail_objs = [
+    obj('tito', 'Don Tito', 'An old man in a straw hat, sitting on the edge of his shelter.', 145, 340, 115, 125, [
+        I('look', SAY("An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they "
+                      "tap the sapodilla trees for chewing gum, months at a time out here.")),
+        I('talk', [SF('met_tito'), SAY("Hello! I came down in a plane, the yellow one in the trees. Nell Ferris."),
+                   TITO_TALK], [NF('met_tito')]),
+        I('talk', TITO_TALK),
+        I('hand', SAY("I shake his hand. It's like shaking a tree root.")),
+        U('bananas', TITO("Thank you, no. I have more than the monkeys.")),
+        U('mirror', TITO("Ah, you got it back. Good. Keep it in your pocket, not in the sun.")),
+        U('machete', TITO("A good machete. Keep it sharp, keep it dry.")),
+        U('liana', TITO("Good bejuco. Round the ceiba, two turns, and a knot that does not slip.")),
+        U('ocote', TITO("Good ocote. That will burn all day.")),
+        U('torch', TITO("Now you can see in the dark. Go well.")),
+        U('lighter', TITO("No gas? Then you need comején. The termite house.")),
+        U('tube_creek', TITO("Not on my smudge, señora. It smokes, it does not boil. Make your own fire.")),
+    ], walk_to=(255, 525, 'left'), talk_range=90,
+        fallbacks={'use_item': ["He looks at the {item} politely and shakes his head."]}),
+    prop('tito_sprite', 'Don Tito', 200, 465, S('tito', pass_through=True, filter='brightness(0.5) saturate(0.9)')),
+    obj('champa', 'Shelter', 'A palm-thatch shelter on stilts.', 80, 110, 320, 200, [
+        I('look', LESSON("His shelter stands on poles, a yard off the ground: snakes, ants and floods go under "
+                         "it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the "
+                         "ground.", 'lesson_shelter')),
+        I('hand', SAY("It's his house. I'm not going to rummage in it.")),
+    ], look_range=False),
+    obj('smudge', 'Smudge fire', 'A smoldering smudge in front of the shelter.', 300, 475, 80, 60, [
+        I('look', SAY("A smudge: termite nest smoldering on three logs, more smoke than fire. It keeps the "
+                      "mosquitoes off. It wouldn't boil an egg.")),
+        I('hand', SAY("Warm, smoky, and his.")),
+        U('tube_creek', SAY("It's a smudge, all smoke and no flame. I'd be waiting till Thursday.")),
+        U('ocote', SAY("Ocote wants a real flame, and this is all smoke. I'll light it at my own fire.")),
+        U('tinder', SAY("That's what he burns already. I'll keep mine.")),
+    ], walk_to=(410, 520, 'left')),
+    obj('ceiba', 'Ceiba', 'A huge pale ceiba at the lip of the gully.', 400, 0, 170, 440, [
+        I('look', SAY("A ceiba, smooth and gray, with buttresses like walls. My hand line is tied round it, two "
+                      "turns and a bowline."), [F('line_tied')]),
+        I('look', SAY("A ceiba right at the lip of the gully, roots like walls. Nothing in this forest is more "
+                      "firmly planted.")),
+        I('hand', SAY("Smooth and cool. Strong enough to hang the Cub from.")),
+        U('liana', [REM('liana'), SF('line_tied'), SHOW('hand_line'), SCORE('line', 2),
+                    SAY("Two turns round the ceiba and a bowline, the way the navy man taught us at Albrook. I throw "
+                        "the coil down the bank. A hand line, down the mud and across.")]),
+        U('machete', SAY("No. That tree is my anchor.")),
+    ], walk_to=(455, 460, 'right'), look_range=False),
+    obj('hand_line', 'Hand line', 'My liana hand line, tied round the ceiba.', 535, 380, 190, 80, [
+        I('look', SAY("My hand line, tied round the ceiba and down across the gully.")),
+        I('move', CROSS), I('hand', CROSS),
+        U('machete', SAY("Cut my own line? Not while I need it.")),
+    ], walk_to=(460, 460, 'right'), visible=False, look_range=False,
+        line={'from': list(LINE_FROM), 'to': list(LINE_TO), 'sag': 46, 'width': 3, 'color': [92, 74, 40],
+              'twist': [70, 92, 40]}),
+    obj('gully', 'Gully', 'A steep, muddy gully with a stream at the bottom.', 470, 400, 260, 280, [
+        I('look', SAY("Ten feet of red mud, near enough straight down, and a stream at the bottom. I could get "
+                      "down it. I'd never get back up.")),
+        I('move', SAY("Slide down the mud? Without a line I'd be at the bottom till the rainy season ends."),
+          [NF('line_tied')]),
+        I('hand', SAY("Slick as soap. Not without a line."), [NF('line_tied')]),
+        I('move', CROSS), I('hand', CROSS),
+        U('liana', SAY("Tied to what? It needs an anchor at the top. Something rooted.")),
+        U('bamboo_tube', SAY("I'll fill it at the creek by the crash. That stream is half mud.")),
+    ], walk_to=(460, 470, 'right'), look_range=False),
+    obj('far_trail', 'Trail beyond', 'The trail climbing beyond the gully.', 780, 140, 170, 260, [
+        I('look', SAY("Beyond the gully the trail climbs toward the sunny ridge.")),
+        I('move', SAY("The gully's in the way. Ten feet of mud down, ten up."), [NF('line_tied')]),
+        I('hand', SAY("The gully's in the way. Ten feet of mud down, ten up."), [NF('line_tied')]),
+        I('move', CROSS), I('hand', CROSS),
+    ], walk_to=(460, 460, 'right'), look_range=False, color=NAV_COLOR),
+    exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (160, 650, 280, 70),
+             (300, 600, 'down'), [VIEW('crash', at=(465, 470))]),
+]
+
+# ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
+BERRY_DEATH = SEQ(
+    BEAT(SAY("I eat a handful. Sweet, then bitter. Then my tongue goes numb."), CUE('red_pulse', seconds=1.2)),
+    BEAT(DIE("Pretty Berries", "I broke Pruitt's first rule of food: never eat what you can't name. There were wild "
+                               "bananas by the creek, and I knew their name.",
+             **({'sound': 'audio/death.mp3'} if have('audio/death.mp3') else {})), wait=3.4),
+    in_view=False)
+ridge_objs = [
+    obj('stump', 'Burnt stump', 'A charred pine stump, its heart glistening with resin.', 460, 250, 140, 280, [
+        I('look', SAY("A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. "
+                      "Every market from here to Guatemala City sells it for kindling.")),
+        I('hand', SAY("Sticky, and it smells like turpentine. It wants splitting.")),
+        U('machete', SAY("I have a good stick of it already."), [ANY(HAS('ocote'), HAS('torch'))]),
+        U('machete', SAY("My arms are lead. Something to eat first."),
+          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}]),
+        U('machete', [ADD('ocote'), ENERGY(-1), *SFX('chop'),
+                      SAY("Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky. That "
+                          "will burn.")]),
+        U('lighter', SAY("Sparks bounce off it. Fatwood wants a flame to start, then it won't stop.")),
+    ], walk_to=(640, 525, 'left')),
+    obj('berries', 'Red berries', 'A bush hung with shiny red berries.', 690, 360, 270, 190, [
+        I('look', SAY("Shiny red berries, and plenty of them. I don't know what they are. That's all I need to "
+                      "know about them.")),
+        I('hand', [SF('berries_warned'),
+                   SAY("I've got a handful halfway to my mouth before I remember: never eat what you can't name. "
+                       "The birds haven't touched them, either.")], [NF('berries_warned')]),
+        I('hand', BERRY_DEATH),
+        U('bamboo_tube', SAY("I'm not collecting them for later either.")),
+    ], walk_to=(680, 585, 'right'), look_range=False),
+    obj('dead_pines', 'Burnt pines', 'Tall, black, dead pines.', 0, 0, 960, 220, [
+        I('look', SAY("Old pines, killed by lightning years ago and still standing. From the top of the fig they "
+                      "looked like burnt matches.")),
+        I('hand', SAY("Charcoal to the core, and a long way up.")),
+    ], look_range=False),
+    obj('valley', 'The valley', 'Blue hills to the north.', 470, 235, 300, 60, [
+        I('look', SAY("Blue hills, one behind the other. Somewhere at their feet is the river.")),
+    ], look_range=False),
+    exit_obj('ridge_to_cave', 'Path down', 'A path down the far side of the ridge, toward a cliff.',
+             (80, 380, 170, 90), (180, 475, 'left'), [VIEW('cave', at=(290, 570))]),
+    exit_obj('ridge_to_trail', 'Back to the gully', 'The path back to the hand line.', (840, 610, 120, 110),
+             (860, 650, 'down'),
+             [ENERGY(-1), VIEW('trail', at=(460, 470)),
+              SAY("Back down my line, across the stream, and up to Tito's side.")]),
+]
+
+# ── the cave: light, water, and the draft ────────────────────────────────────────────────────────────────────────
+INTO_CAVE = [
+             TRAVERSE([(420, 505), (415, 480)], 1.2, 'walk', hide_at_end=True,
+                      then=[CUE('fade_to_black', seconds=1.0, hold=2.4, fade_back=1.0),
+                            DELAY(1.2, [VIEW('river', at=(220, 540))])]),
+             SAY("Into the dark with the stream at my feet. The flame leans ahead of me the whole way, and the "
+                 "water talks to itself. Then daylight, and a sound like wind: a big river.")]
+cave_objs = [
+    obj('passage', 'Stream passage', 'A wide, low black opening that the stream runs into.', 340, 355, 140, 110, [
+        I('look', SAY("Where the stream goes in. I hold the torch up: the flame leans into the dark, hard. The air "
+                      "is going somewhere, and so is the water."), [HAS('torch')]),
+        I('look', SAY("The stream runs into a low black opening. Black as the inside of a boot.")),
+        I('move', SAY("Not without a light. I'd be crawling blind beside running water."), [NHAS('torch')]),
+        I('hand', SAY("Not without a light. I'd be crawling blind beside running water."), [NHAS('torch')]),
+        I('move', SAY("Not without water I trust. Tito said the dark is longer than it looks. Boiled water in the "
+                      "bamboo first."), [NHAS('tube_boiled')]),
+        I('hand', SAY("Not without water I trust. Tito said the dark is longer than it looks. Boiled water in the "
+                      "bamboo first."), [NHAS('tube_boiled')]),
+        I('move', INTO_CAVE), I('hand', INTO_CAVE),
+        U('torch', SAY("I hold the torch at the opening. The flame bends inward, toward the dark. Moving air: "
+                       "there's another way out at the other end.")),
+    ], walk_to=(420, 505, 'up'), look_range=False, color=NAV_COLOR),
+    obj('crack', 'Narrow crack', 'A narrow, tall, dry crack in the rock.', 575, 250, 50, 200, [
+        I('look', SAY("A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead "
+                      "end."), [HAS('torch')]),
+        I('look', SAY("A narrow, dry crack going back into the rock.")),
+        I('move', SAY("I take three steps in. The flame stands up straight and the walls close in. Dead air, dead "
+                      "end. Back out."), [HAS('torch')]),
+        I('move', SAY("Into a crack in the dark? Not without a light.")),
+        I('hand', SAY("Dry rock, cool and still.")),
+        U('torch', SAY("The flame stands straight up. No draft: it goes nowhere.")),
+    ], walk_to=(590, 520, 'up'), look_range=False),
+    obj('cave_stream', 'The stream', 'The stream running into the cave.', 600, 530, 200, 85, [
+        I('look', SAY("My creek, or its cousin, running into the hill. Follow the water.")),
+        I('hand', SAY("Cold. Not raw, Nell.")),
+        U('bamboo_tube', [REM('bamboo_tube'), ADD('tube_creek'), *SFX('splash'),
+                          SAY("I fill the bamboo. It'll need boiling, same as the other.")]),
+    ], walk_to=(590, 580, 'right'), look_range=False),
+    obj('stalactites', 'Stalactites', 'Stone teeth hanging from the arch.', 330, 80, 310, 190, [
+        I('look', SAY("Limestone teeth over the mouth, dripping. This whole hill is limestone, hollow as a "
+                      "sponge.")),
+    ], look_range=False),
+    exit_obj('cave_to_ridge', 'Back up to the ridge', 'The path back up to the ridge.', (0, 520, 120, 180),
+             (285, 570, 'left'), [VIEW('ridge', at=(200, 480))]),
+]
+
+# ── the river: the signal and the rescue ─────────────────────────────────────────────────────────────────────────
+LAUNCH_IN = [SHOW('launch'), *SFX('engine'),
+             MOVE_OBJ('launch', [(470, 435)], 5.0, facing='right',
+                      then=[HIDE('launch'), SHOW('launch_look'), SF('launch_here')])]
+SMOKE = [REM('green_leaves'), SF('smoke'), SCORE('smoke', 1), *SFX('smoke_hiss'),
+         SEQ(BEAT(SAY(SMOKE_LINE, 'smoke')),
+             BEAT(*LAUNCH_IN, after_voice=True, wait=2.5),
+             BEAT(SAY(LAUNCH_LINE, 'launch'), wait=4.0), in_view=False)]
+WIN_CARD = WIN('Follow the Water', WIN_LINE, image='backgrounds/win.webp', celebrate=False,
+               epilogue=[{'when': [F('met_tito')], 'text': "On Thursday a mule train came out of the hills with "
+                                                           "Don Tito walking at its head. He had my plane's number "
+                                                           "written on his hand."},
+                         {'when': [NF('met_tito')], 'text': "Somewhere up that trail, a man had been boiling "
+                                                            "coffee the whole time. I'd have liked to meet him."},
+                         {'text': "The mail went out on Friday. All of it."}],
+               **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
+               **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
+FLASH = [SF('flashed'), SCORE('flash', 2),
+         SEQ(BEAT(SAY(FLASH_LINE, 'flash')),
+             BEAT(CUE('flash', seconds=0.6, color=[255, 250, 220]), *SFX('horn'), HIDE('launch_look'),
+                  SHOW('launch_wave'), after_voice=True),
+             BEAT(SAY(BOATMAN_LINE, 'boatman', speaker='boatman'), wait=1.0),
+             BEAT(TRAVERSE([(380, 480), (470, 462)], 2.2, 'walk', from_here=True, hide_at_end=True), after_voice=True,
+                  wait=0.6),
+             BEAT(WIN_CARD, wait=2.6), in_view=False)]
+river_objs = [
+    obj('driftwood', 'Driftwood', 'A heap of bleached driftwood on the bar.', 420, 415, 220, 170, [
+        I('look', SAY("My signal fire, burning high on the open bar."), [drift_lit]),
+        I('look', SAY("Termite crumbs under the driftwood. It wants a spark."), [drift_laid]),
+        I('look', SAY("Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, "
+                      "a fire would be seen from the river.")),
+        I('hand', SAY("Hot. I keep my distance."), [drift_lit]),
+        I('hand', SAY("Dry as old bones. It wants lighting.")),
+        U('torch', [SS('driftwood', 'lit'), SHOW('signal_fire'), SCORE('signal_fire', 2), *SFX('fire_catch'),
+                    SAY("I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.")],
+          [ANY(drift_bare, drift_laid)]),
+        U('tinder', [REM('tinder'), SS('driftwood', 'laid'),
+                     SAY("I pack the termite crumbs under the driftwood.")], [drift_bare]),
+        U('lighter', [SS('driftwood', 'lit'), SHOW('signal_fire'), SCORE('signal_fire', 2), *SFX('fire_catch'),
+                      SAY("Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the "
+                          "open bar.")], [drift_laid]),
+        U('lighter', SAY("Sparks on bare driftwood die where they land. It needs tinder, or a flame."), [drift_bare]),
+        U('green_leaves', SMOKE, [drift_lit, NF('smoke')]),
+        U('green_leaves', SAY("Green leaves on cold wood just makes a pile. The fire first."), [drift_bare]),
+        U('green_leaves', SAY("Light it first."), [drift_laid]),
+        U('tube_creek', [REM('tube_creek'), ADD('tube_boiled'), *SFX('boil'),
+                         SAY("I stand the bamboo at the edge of the fire till it boils.")], [drift_lit]),
+        U('mirror', SAY("Flashing the fire? I need something to aim at.")),
+    ], walk_to=(460, 560, 'right'), look_range=False, state='bare'),
+    prop('signal_fire', 'Signal fire', 530, 525, S('fire_big', pass_through=True, glow=GLOW), visible=False),
+    obj('cane', 'Wild cane', 'A tall clump of green wild cane.', 740, 30, 220, 520, [
+        I('look', SAY("Wild cane, green and full of sap. Green leaves on a hot fire make thick white smoke, the "
+                      "kind you can see for miles against the trees.")),
+        I('hand', SAY("The leaves have edges like paper cuts. The machete, then.")),
+        U('machete', SAY("I've an armful already."), [HAS('green_leaves')]),
+        U('machete', SAY("The smoke's going up. I don't need more."), [F('smoke')]),
+        U('machete', [ADD('green_leaves'), *SFX('chop'),
+                      SAY("I cut an armful of the green leaves. They're heavy with sap.")]),
+    ], walk_to=(760, 580, 'right'), look_range=False),
+    obj('river_water', 'The river', 'A wide, brown, slow river.', 170, 300, 600, 150, [
+        I('look', SAY("The launch, idling out there, the boatman standing, looking at my smoke."),
+          [F('launch_here'), NF('flashed')]),
+        I('look', SAY("The river. Brown, wide and slow, going north to the sea. People live on rivers.")),
+        I('hand', SAY("Too fast and too deep to swim, and there are crocodiles in these rivers.")),
+        U('mirror', SAY("Nothing out there to aim at but water."), [NF('launch_here')]),
+        U('bamboo_tube', SAY("River water's worse than the creek's. My tube's for clear water.")),
+    ], look_range=False),
+    obj('launch', 'Launch', 'A river launch.', 220, 420, 200, 120, [
+        I('look', SAY("A launch coming up the river.")),
+    ], visible=False, look_range=False, sprite=S('launch', pass_through=True)),
+    obj('launch_look', 'Launch', 'The mission launch, idling in the river.', 470, 440, 200, 120, [
+        I('look', SAY("The launch, idling mid-river. The boatman's standing under the awning, shading his eyes, "
+                      "looking at the smoke and not at me. Against the bright gravel I'm nothing.")),
+        I('talk', SAY("I shout until my throat hurts. The engine's louder than I am.")),
+        I('hand', SAY("I wave both arms over my head. He's looking at the smoke. I'm a speck on a bright bar.")),
+        U('mirror', FLASH, [NF('flashed')]),
+        U('torch', SAY("I wave the torch. In daylight it's a smudge.")),
+        U('lighter', SAY("A spark, at three hundred yards. Even I'm laughing.")),
+    ], visible=False, look_range=False, sprite=S('launch_look', pass_through=False)),
+    prop('launch_wave', 'Launch', 470, 435, S('launch_wave', pass_through=True), visible=False),
+    obj('overhang', 'Stream outlet', 'Where the stream comes out from under the rock.', 0, 330, 120, 200, [
+        I('look', SAY("Where the stream and I came out of the hill.")),
+        I('move', [VIEW('cave', at=(450, 540)),
+                   SAY("Back up through the dark, the flame leaning behind me now.")]),
+        I('hand', [VIEW('cave', at=(450, 540)),
+                   SAY("Back up through the dark, the flame leaning behind me now.")]),
+    ], walk_to=(190, 530, 'left'), look_range=False, color=NAV_COLOR),
+]
+for o in river_objs:
+    if o['id'] in ('launch', 'launch_look'):
+        o['position'] = {'x': 220 if o['id'] == 'launch' else 470, 'y': 435}
+
+LIFE = {
+    'crash': life('crash', ('morpho', 590, 292), ('sulphur', 802, 318)),
+    'creek': life('creek', ('morpho', 592, 285), ('frog', 205, 332)),
+    'falls': life('falls', ('morpho', 588, 292), ('sulphur', 742, 590)),
+    'fig': life('fig', ('morpho', 300, 378), ('sulphur', 800, 318)),
+    'trail': life('trail', ('morpho', 510, 280), ('sulphur', 790, 318)),
+    'ridge': life('ridge', ('sulphur', 760, 420), ('morpho', 300, 520)),
+    'cave': life('cave', ('frog', 690, 440), ('morpho', 790, 312)),
+    'river': life('river', ('morpho', 632, 278), ('frog', 162, 440)),
+}
+for room, objs in (('crash', crash_objs), ('creek', creek_objs), ('falls', falls_objs), ('fig', fig_objs),
+                   ('trail', trail_objs), ('ridge', ridge_objs), ('cave', cave_objs), ('river', river_objs)):
+    objs += LIFE[room]
+
+objects = [nell, *crash_objs, *creek_objs, *falls_objs, *fig_objs, *canopy_objs, *trail_objs, *ridge_objs,
+           *cave_objs, *river_objs]
+
+# ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────
+ITEM_FALLBACK = {
+    'lighter': "Sparks won't do anything there.",
+    'machete': "Not everything needs chopping.",
+    'tinder': "The crumbs are for a fire.",
+    'bamboo_tube': "It's a pot, and it wants creek water.",
+    'tube_creek': "That water's for boiling, not pouring around.",
+    'tube_boiled': "Boiled water's for drinking. Me, not that.",
+    'bananas': "Bananas are for eating, or for trading with a monkey.",
+    'mirror': "The mirror's for signalling. There's nobody there to signal.",
+    'liana': "Good rope. It needs something strong to tie to.",
+    'ocote': "Fatwood wants a flame.",
+    'torch': "The torch is for lighting the way, or lighting a fire.",
+    'green_leaves': "Green leaves are for smoke, on a fire, under open sky.",
+}
+items = [
+    pocket('lighter', 'Lighter', 'My Zippo, out of fuel.', 'lighter',
+           "My Zippo. Bone dry since Tuesday. The flint still throws a spark, if I give it something fine enough to catch."),
+    pocket('machete', 'Machete', 'A twenty-inch machete.', 'machete',
+           "Twenty inches of Collins steel. Every bush pilot down here carries one behind the seat."),
+    pocket('tinder', 'Termite crumbs', 'Dry crumbs from a termite nest.', 'tinder',
+           "Dry, crumbly, fine as sawdust. Termite nest: the tinder that's dry when nothing else is."),
+    pocket('bamboo_tube', 'Bamboo tube', 'A green bamboo pot, empty.', 'bamboo_tube',
+           "One joint of green bamboo, the node for a bottom. A pot that won't burn while there's water in it."),
+    pocket('tube_creek', 'Creek water', 'Clear and cold, and not safe until it has boiled.', 'tube_creek',
+           "Creek water. Clear, cold, and not to be trusted until it's boiled."),
+    pocket('tube_boiled', 'Boiled water', 'Safe to drink once it cools, and it travels.', 'tube_boiled',
+           "Boiled and cooling. Safe to drink, and safe to carry."),
+    pocket('bananas', 'Bananas', 'A hand of small wild bananas.', 'bananas',
+           "Small wild bananas, freckled and sweet. Food I can name."),
+    pocket('mirror', 'Signal mirror', 'A steel signal mirror with a sighting hole.', 'mirror',
+           "Polished steel with a hole in the middle to sight through. Arm out, fingers in a V, and put the light "
+           "where you're aiming."),
+    pocket('liana', 'Liana', 'A coil of woody liana.', 'liana',
+           "Thirty feet of liana, tough and springy. The chicleros call it bejuco and use it as rope."),
+    pocket('ocote', 'Ocote', 'A stick of resinous pine heartwood.', 'ocote',
+           "Fat pine, heavy with resin. It wants a flame to start and won't go out in the rain."),
+    pocket('torch', 'Torch', 'A burning stick of ocote.', 'torch',
+           "Burning ocote, bright and smoky. It'll go for an hour."),
+    pocket('green_leaves', 'Green leaves', 'An armful of green cane leaves.', 'green_leaves',
+           "Green leaves, heavy with sap. On a hot fire they'll smoke white."),
+]
+for it in items:
+    it['icon_file'] = f'items/{it["id"]}.png'
+    it.pop('icon', None)
+    it['fallback'] = [ITEM_FALLBACK[it['id']]]
+
+COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
+    ('lighter', 'tinder', "Not in my pocket. Tinder goes in a fire ring, on dry ground."),
+    ('lighter', 'ocote', "Sparks bounce off it. Fatwood needs a flame to get going."),
+    ('lighter', 'green_leaves', "Green leaves don't burn. They smoke, once a fire's hot."),
+    ('machete', 'ocote', "It's split already."),
+    ('machete', 'bamboo_tube', "It's cut. One more cut and it's a pipe instead of a pot."),
+    ('liana', 'machete', "Cut good rope shorter? It'll want all its length."),
+    ('torch', 'green_leaves', "That'd just put the torch out."),
+    ('torch', 'tube_creek', "A torch won't boil water. It needs to sit in coals."),
+    ('tinder', 'ocote', "Both of them for a fire, but neither one lights the other."),
+    ('mirror', 'torch', "A mirror signals with the sun, not a torch."),
+    ('bananas', 'machete', "They peel fine by hand."),
+]]
+
+# ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────
+opening = SEQ(
+    BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=2.2),
+    *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.4) for c, t in OPENING[1:]],
+    BEAT(SAY("First things first: the machete behind my seat."), after_voice=True, wait=0.5))
+
+# ── meters: water and energy (never a death) ─────────────────────────────────────────────────────────────────────
+meters = [
+    {'id': 'water', 'label': 'Water', 'max': 12, 'initial': 8, 'cost_per_move': 1, 'color': '#5ab4e6',
+     'warnings': [{'at': 3, 'message': "My mouth is dry as paper. Water soon: boiled, or the vine at the fig.",
+                   **({'sound': 'audio/thirst.mp3'} if have('audio/thirst.mp3') else {})},
+                  {'at': 1, 'message': "My head's pounding. I need to drink, now."}],
+     'on_empty': [CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4),
+                  VIEW('crash', at=CRASH_START), {'type': 'meter_set', 'meter': 'water', 'amount': 4},
+                  SAY("I came to under the Cub's wing, mouth like sand. I'd walked till I dropped. Drink first, "
+                      "then walk: boiled water, or the vine at the fig.")]},
+    {'id': 'energy', 'label': 'Energy', 'max': 5, 'initial': 4, 'color': '#e6b85a',
+     'warnings': [{'at': 1, 'message': "I'm running on nothing. Bananas: food I can name."}],
+     'on_empty': [CUE('dim', seconds=1.5), {'type': 'meter_set', 'meter': 'energy', 'amount': 2},
+                  SAY("My legs give out and I sit down hard in the leaves. Ten minutes, and I can stand again. "
+                      "I need to eat.")]},
+]
+
+SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
+
+# ── hints (the LAST matching one shows: least to most specific) ─────────────────────────────────────────────────
+H_MACHETE = H("My machete is strapped behind the Cub's seat.", [NHAS('machete')],
+              nudge="A bush pilot never flies without a blade.")
+H_DRINK = H("Use the boiled water on myself to drink it, or cut the thick vine at the fig with the machete.",
+            [{'type': 'meter_below', 'meter': 'water', 'value': 4}], nudge="I'm thirsty. I should drink before I walk.")
+H_EAT = H("Cut bananas at the creek with the machete, then use them on myself.",
+          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}], nudge="I'm worn out. Food I can name.")
+GLOBAL_HINTS = [H_MACHETE]
+hints = {
+    'crash': [
+        H("Water, fire, get found. The creek is left, the fig right, the trail up.",
+          nudge="Pruitt's rules: water, fire, get found."),
+        H("Termite-nest crumbs in the fire ring, then the lighter.", [HAS('machete'), pit_bare],
+          nudge="The fire ring is dry. Everything else is wet."),
+        H("Put the tinder in the fire ring.", [HAS('tinder'), pit_bare], nudge="I have tinder."),
+        H("Spark the lighter over the tinder in the ring.", [pit_laid], nudge="It's laid; it wants a spark."),
+        H("Stand the creek water in the fire to boil it.", [pit_lit, HAS('tube_creek')], nudge="I have water to boil."),
+        H("Hold the ocote in the fire to make a torch.", [pit_lit, HAS('ocote')], nudge="Ocote wants a flame."),
+        H_MACHETE, H_DRINK, H_EAT,
+    ],
+    'creek': [
+        H("Cut a bamboo joint with the machete, fill it here, and boil it at the fire.",
+          nudge="The creek's water, the bamboo's a pot."),
+        H("Fill the bamboo at the creek.", [HAS('bamboo_tube')], nudge="An empty pot, and a creek."),
+        H("Cut some bananas with the machete. The monkey trades for food.", [monkey_has_mirror, NHAS('bananas')],
+          nudge="Someone at the fig likes fruit."),
+        H_MACHETE, H_DRINK, H_EAT,
+    ],
+    'falls': [H("This is a dead end. The river is the goal; the way down is over the ridge.",
+                nudge="The water goes down the quick way. I need the slow one.")],
+    'fig': [
+        H("Cut the termite nest for tinder and the lianas for rope, both with the machete.",
+          nudge="This tree has tinder and rope on it."),
+        H("Give the capuchin bananas from the creek.", [monkey_has_mirror],
+          nudge="Capuchins trade for food."),
+        H("Take my mirror from the leaves.", [SHOWN('mirror_ground')], nudge="He dropped it."),
+        H_MACHETE, H_DRINK, H_EAT,
+    ],
+    'canopy': [H("The creek goes into the hill under the burnt ridge, and the river is beyond it. Smoke uphill "
+                 "means somebody's camp.", nudge="From up here I can see the way.")],
+    'trail': [
+        H("Talk to Don Tito. He knows this valley.", nudge="Somebody lives here."),
+        H("Tie a liana round the ceiba to make a hand line.", [NF('line_tied')],
+          nudge="The gully needs a line, tied to something rooted."),
+        H("Cut a liana at the fig with the machete.", [NF('line_tied'), NHAS('liana')],
+          nudge="Rope grows on the fig."),
+        H("Use the hand line to cross to the ridge.", [F('line_tied')], nudge="My line's tied."),
+        H_DRINK, H_EAT,
+    ],
+    'ridge': [
+        H("Split ocote from the stump with the machete, light it in my fire for a torch, then take the path down "
+          "to the cave.", nudge="The burnt stump is fatwood."),
+        H("The path down to the cave is at the back left. Bring a torch and boiled water.",
+          [ANY(HAS('ocote'), HAS('torch'))], nudge="Over the ridge and down."),
+        H_DRINK, H_EAT,
+    ],
+    'cave': [
+        H("I need a lit torch and boiled water in the bamboo to go in.", nudge="Light and water."),
+        H("The torch flame leans into the stream passage. Go in there.", [HAS('torch'), HAS('tube_boiled')],
+          nudge="Watch the flame."),
+        H_DRINK,
+    ],
+    'river': [
+        H("Light the driftwood with the torch.", [drift_bare], nudge="A fire on the open bar would be seen."),
+        H("Cut green cane leaves and put them on the fire for white smoke.", [drift_lit, NF('smoke')],
+          nudge="White smoke: green leaves on a hot fire."),
+        H("Use the signal mirror on the launch.", [F('launch_here')], nudge="He has to see me, not only the smoke."),
+        H("My mirror is with the capuchin at the fig. Bananas from the creek will buy it back.",
+          [F('launch_here'), NHAS('mirror')], nudge="I need my signal mirror."),
+        H_DRINK, H_EAT,
+    ],
+}
+
+# ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
+def area(room):
+    return floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds', 'floor_masks', f'{room}.png'), inset=(22, 14))
+
+
+def motes(region, count=8, color=(255, 240, 190), opacity=0.35, **kw):
+    return {'kind': 'drift', 'region': region, 'count': count, 'angle': 80, 'spread': 30, 'speed': 6, 'sway': 4,
+            'period': [6, 11], 'size': [1, 2], 'opacity': opacity, 'color': list(color), **kw}
+
+
+def view(id, name, objs, char_at, particles=(), extra=None, walking=True):
+    v = {'id': id, 'name': name, 'background_key': id, 'background_file': f'backgrounds/{id}.webp',
+         'objects': [o['id'] for o in objs] + (['nell'] if walking else [])}
+    if walking:
+        v['character'] = {'x': char_at[0], 'y': char_at[1], 'facing': char_at[2], 'sprite_set': 'idle',
+                          'object_id': 'nell'}
+        v['walk_area'] = area(id)
+    if particles:
+        v['particles'] = list(particles)
+    hs = [h for h in hints.get(id, []) if h is not H_MACHETE]
+    v['hints'] = hs[:1] + [H_MACHETE] + hs[1:]
+    if extra:
+        v.update(extra)
+    return v
+
+
+SHAFT = [[330, 0], [560, 0], [520, 400], [400, 400]]
+views = [
+    view('crash', 'The Crash', crash_objs, (*CRASH_START, 'right'), [motes(SHAFT, 10, opacity=0.4)],
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12)]},
+          'lighting_variants': [{'when': [pit_lit], 'lighting': {'flicker': True, 'lights': [
+              light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12),
+              light(0.675, 0.65, 0.12, [255, 150, 60], 1.2, 0.25, 0.22)]}}]}),
+    view('creek', 'The Creek', creek_objs, (780, 600, 'left'),
+         [motes([[300, 0], [640, 0], [600, 380], [340, 380]], 8),
+          {'kind': 'twinkle', 'region': {'x': 250, 'y': 400, 'width': 520, 'height': 120}, 'anchor': 'bright',
+           'threshold': 150, 'count': 8, 'color': [230, 250, 255], 'opacity': 0.7}],
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.5, 0.2, 0.22, [255, 236, 170], 0.18, 0.12, 0.12)]}}),
+    view('falls', 'The Falls', falls_objs, (780, 530, 'left'),
+         [{'kind': 'drift', 'region': {'x': 320, 'y': 420, 'width': 120, 'height': 300}, 'count': 14, 'angle': -80,
+           'spread': 30, 'speed': 18, 'sway': 6, 'period': [2, 4], 'size': [1, 2], 'opacity': 0.5,
+           'color': [235, 245, 250]}],
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.36, 0.12, 0.3, [255, 240, 180], 0.16, 0.12, 0.12)]}}),
+    view('fig', 'The Strangler Fig', fig_objs, (150, 590, 'right'), [motes([[330, 0], [470, 0], [420, 330], [300, 330]], 8)],
+         {'sprite_filter': 'brightness(0.8)',
+          'ambient_lighting': {'flicker': False, 'lights': [light(0.42, 0.15, 0.22, [255, 236, 170], 0.2, 0.12, 0.12)]}}),
+    view('canopy', 'Top of the Fig', canopy_objs, None, [motes({'x': 0, 'y': 0, 'width': 960, 'height': 300}, 5,
+                                                              color=(255, 255, 255), opacity=0.25)],
+         {'back_label': 'Climb down', 'camera_drift': {'zoom': 1.04, 'seconds': 18, 'pan': [-10, 4]}},
+         walking=False),
+    view('trail', "Don Tito's Camp", trail_objs, (300, 590, 'up'),
+         [{'kind': 'drift', 'region': {'x': 310, 'y': 300, 'width': 70, 'height': 180}, 'count': 10, 'angle': -90,
+           'spread': 10, 'speed': 10, 'sway': 5, 'period': [5, 8], 'size': [2, 4], 'opacity': 0.35,
+           'color': [200, 210, 220]}],
+         {'sprite_filter': 'brightness(0.85)',
+          'ambient_lighting': {'flicker': False, 'lights': [light(0.7, 0.12, 0.25, [255, 236, 170], 0.17, 0.12, 0.12),
+                                                             light(0.36, 0.68, 0.08, [255, 150, 70], 0.9, 0.25, 0.12)]}}),
+    view('ridge', 'The Burnt Ridge', ridge_objs, (800, 640, 'left'),
+         [motes({'x': 200, 'y': 250, 'width': 600, 'height': 300}, 6, color=(255, 250, 220), opacity=0.3)],
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.6, 0.15, 0.35, [255, 245, 200], 0.15, 0.1, 0.1)]}}),
+    view('cave', 'The Cave Mouth', cave_objs, (290, 570, 'right'),
+         [{'kind': 'drift', 'region': {'x': 330, 'y': 170, 'width': 310, 'height': 330}, 'count': 5, 'angle': 90,
+           'spread': 2, 'speed': 90, 'sway': 0, 'period': [1.5, 3], 'size': 1, 'opacity': 0.5,
+           'color': [200, 220, 240]}],
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.5, 0.75, 0.3, [200, 230, 180], 0.2, 0.05, 0.1)]},
+          'lighting_variants': [{'when': [HAS('torch')], 'lighting': {'flicker': True, 'lights': [
+              light(0.5, 0.75, 0.3, [200, 230, 180], 0.2, 0.05, 0.1),
+              light(0.49, 0.55, 0.2, [255, 160, 70], 1.4, 0.25, 0.18)]}}]}),
+    view('river', 'The River', river_objs, (220, 540, 'right'),
+         [{'kind': 'twinkle', 'region': {'x': 170, 'y': 300, 'width': 600, 'height': 150}, 'anchor': 'bright',
+           'threshold': 160, 'count': 14, 'color': [255, 250, 220], 'opacity': 0.8},
+          {'kind': 'drift', 'region': {'x': 495, 'y': 40, 'width': 75, 'height': 470}, 'count': 60, 'angle': -88,
+           'spread': 8, 'speed': 34, 'sway': 10, 'period': [6, 10], 'size': [5, 12], 'opacity': 0.7,
+           'color': [238, 238, 234], 'when': [F('smoke')], 'first': 0},
+          {'kind': 'drift', 'region': {'x': 495, 'y': 330, 'width': 80, 'height': 190}, 'count': 8, 'angle': -90,
+           'spread': 10, 'speed': 16, 'sway': 4, 'period': [3, 5], 'size': [2, 4], 'opacity': 0.35,
+           'color': [190, 190, 190], 'when': [drift_lit, NF('smoke')]}],
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.55, 0.35, 0.2, [255, 236, 170], 0.18, 0.12, 0.12)]},
+          'lighting_variants': [{'when': [drift_lit], 'lighting': {'flicker': True, 'lights': [
+              light(0.55, 0.35, 0.2, [255, 236, 170], 0.18, 0.12, 0.12),
+              light(0.55, 0.7, 0.14, [255, 150, 60], 1.2, 0.25, 0.2)]}}]}),
+]
+
+scenario = {
+    'schema_version': '1.0',
+    'metadata': {
+        'id': 'follow-the-water',
+        'title': 'Follow the Water',
+        'description': ("March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley "
+                        "in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty "
+                        "lighter, and an Air Force survival course in her head: water, fire, get found. Nine screens "
+                        "of jungle, a chicle tapper, a thieving capuchin, and a river somewhere downhill."),
+        'tagline': "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",
+        'difficulty': 'easy',
+        'estimated_minutes': 25,
+        'difficulty_rating': 4,
+        'play_time': '20-30 min',
+        'tags': ['theme: jungle survival', 'theme: 1950s aviation', 'style: pixel art', 'feature: survival meters',
+                 'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
+                 'feature: camera drift', 'cozy'],
+        'version': '1.0',
+        'lint': {'locale': 'en-US', 'no_portrait': ['boatman'],
+                 'pose_fit': {k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel')},
+                 'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach'},
+                 'voice_pending': {'hero': "the opening, the fire, the mirror, the climax and the win are voiced "
+                                           "(1,238 credits, the whole budget); her other lines are subtitles",
+                                   'tito': "his greeting and six answers are voiced; the rest are subtitles",
+                                   'catch-alls': "the catch-alls are subtitles"}},
+        'generated_by': 'scripts/build_scenario.py',
+        'audience': 'all',
+        'made_by': 'an AI agent',
+        'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the code, the "
+                      "prompts for every picture (made through the Gemini API), and the music and sounds in code."),
+        'made_prompt': ("You start in one area and can go left, right or up; open-world travel like the desert in a "
+                        "classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods."),
+        'rooms': 9,
+        'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
+                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
+        **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
+        **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
+    },
+    'setting': {
+        'initial_view': 'crash',
+        'ambient_text': 'A clearing torn in the rainforest canopy by a crashed plane, on a steamy morning.',
+        'pixel_art': {'width': 480, 'height': 270},
+        'subtitle_style': 'box',
+        'exit_hints': True,
+        'speakers': {'tito': {'name': 'Don Tito', 'portrait': {'image': 'portraits/tito.png', 'name': 'Don Tito'}},
+                     'boatman': {'name': 'The boatman'}},
+        'fallbacks': {
+            'look': ["Green, and more green, and something calling in it.", "Leaves. A whole world of leaves."],
+            'hand': ["I'll leave that be. In the jungle, what you touch touches back.",
+                     "Not that. I want my hands for the things that matter."],
+            'talk': ["The jungle doesn't answer. Something in it might."],
+            'move': ["That's not going anywhere, and neither am I that way."],
+            'use_item': ["The {item} won't help there.", "That's no use for the {item}."],
+            'combine': ["Those two don't go together."],
+            'empty': {'look': ["Ferns, leaf litter, a beetle the size of my thumb."],
+                      'hand': ["Leaf litter, wet through."]},
+            'self': {'look': ["Nell Ferris, thirty-four, mail pilot. Scraped, sunburned, alive."]},
+        },
+        'max_score': 20,
+        'max_bonus': 5,
+        'bonus_format': "Pruitt's lessons remembered: {bonus} of {max_bonus}",
+        'bonus_none': "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",
+        'verb_nudge': True,
+        'item_tab_pulse': True,
+        'wake': {'hold_seconds': 0.6, 'fade_seconds': 2.2},
+        'item_tip': "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink.",
+        **({'sounds': SOUNDS} if SOUNDS else {}),
+        **({'ambient_audio': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
+        **({'music': 'audio/music_jungle.mp3', 'music_volume': 0.28} if have('audio/music_jungle.mp3') else {}),
+        'music_variants': [*([{'when': [F('smoke')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else []),
+                           *([{'when': [INV('cave')], 'music': 'audio/music_cave.mp3'}] if have('audio/music_cave.mp3') else [])],
+    },
+    'views': views,
+    'items': items,
+    'combinations': COMBOS,
+    'objects': objects,
+    'character': character,
+    'meters': meters,
+    'events': [{'id': 'through_the_cave', 'trigger': {'type': 'condition', 'conditions': [{'type': 'view_is', 'view': 'river'}]},
+                'one_shot': True, 'effects': [SCORE('cave', 2)]}],
+    'phases': [{'id': 'start', 'name': 'The crash', 'on_enter': [ADD('lighter'), opening]}],
+}
+
+# a view's own bed where it has one (make_audio.py): the creek and falls run water, the cave drips, the river flows
+for v in views:
+    bed = f'audio/ambient_{v["id"]}.mp3'
+    if have(bed):
+        v['ambient_audio'] = bed
+
+
+# ── stand spots on the floor: every walk_to, arrival and start spot is moved onto its room's traced floor (the floor
+# is traced from the painting's mask, so a spot picked by eye can sit a few units off it); moves over 40 units print
+def _inside(poly, x, y):
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def _snap(poly, x, y, margin=10):
+    """The nearest spot to (x, y) with the floor all round it (margin units each way)."""
+    ok = lambda qx, qy: all(_inside(poly, qx + ax, qy + ay)
+                            for ax, ay in ((0, 0), (margin, 0), (-margin, 0), (0, margin), (0, -margin)))
+    if _inside(poly, x, y):
+        return x, y
+    best = None
+    for dx in range(-240, 241, 4):
+        for dy in range(-240, 241, 4):
+            d = dx * dx + dy * dy
+            if (best is None or d < best[0]) and ok(x + dx, y + dy):
+                best = (d, x + dx, y + dy)
+    return (best[1], best[2]) if best else (x, y)
+
+
+def snap_to_floors(scenario):
+    floor = {v['id']: v['walk_area']['floor'] for v in scenario['views'] if 'walk_area' in v}
+    where = {oid: v['id'] for v in scenario['views'] for oid in v['objects'] if oid != 'nell'}
+    moved = []
+    def fix(room, d, label):
+        if room not in floor:
+            return
+        x, y = d['x'], d['y']
+        nx, ny = _snap(floor[room], x, y)
+        if (nx, ny) != (x, y):
+            d['x'], d['y'] = nx, ny
+            if abs(nx - x) + abs(ny - y) > 40:
+                moved.append(f'{label} ({x},{y})->({nx},{ny})')
+    for v in scenario['views']:
+        if 'character' in v:
+            fix(v['id'], v['character'], f'{v["id"]} start')
+    for o in scenario['objects']:
+        if o.get('walk_to') and o['id'] in where:
+            fix(where[o['id']], o['walk_to'], o['id'])
+    def walk(n, label):
+        if isinstance(n, dict):
+            if n.get('type') == 'set_view' and n.get('at'):
+                d = {'x': n['at'][0], 'y': n['at'][1]} if isinstance(n['at'], list) else n['at']
+                fix(n['view'], d, f'{label} -> {n["view"]}')
+                n['at'] = [d['x'], d['y']] if isinstance(n['at'], list) else d
+            for x in n.values():
+                walk(x, label)
+        elif isinstance(n, list):
+            for x in n:
+                walk(x, label)
+    for o in scenario['objects']:
+        walk(o.get('interactions'), o['id'])
+    walk(scenario['meters'], 'meters')
+    for m in moved:
+        print('  stand spot moved far:', m)
+
+
+# ── poses: the deed on her own body (a kneel at a fire, two strokes of the machete, the mirror held up). The deed's
+# state changes ride the pose's last step (they land as the blade comes down); the words are said beside it.
+POSED = {
+    'fire_pit': ('kneel', (575, 495, 'right')),
+    'creek_water': ('kneel', (470, 550, 'right')),
+    'bamboo': ('chop', (390, 550, 'right')),
+    'bananas_plant': ('chop', (700, 560, 'right')),
+    'lianas': ('chop', (640, 560, 'right')),
+    'water_vine': ('chop', (200, 580, 'left')),
+    'stump': ('chop', (640, 525, 'left')),
+    'cane': ('chop', (720, 560, 'right')),
+    'driftwood': ('kneel', (405, 540, 'right')),
+    'launch_look': ('mirror', (330, 600, 'right')),
+}
+WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
+DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object'}
+
+
+def pose_props(scenario):
+    """Pose sprites stand where she stands for the thing (its walk_to, already on the floor); one set per object."""
+    views_of = {oid: v for v in scenario['views'] for oid in v['objects']}
+    out = []
+    for oid, (kind, _) in POSED.items():
+        o = next(x for x in scenario['objects'] if x['id'] == oid)
+        side = 'l' if o['walk_to'].get('facing') == 'left' else 'r'
+        names = ['chop_up', 'chop_down'] if kind == 'chop' else [kind]
+        for n in names:
+            pid = f'{oid}_{n}'
+            out.append(pid)
+            scenario['objects'].append(prop(pid, 'Nell', o['walk_to']['x'], o['walk_to']['y'],
+                                            S(f'nell_{n}_{side}', pass_through=True), visible=False))
+            views_of[oid]['objects'].append(pid)
+        for it in o['interactions']:
+            then = it['then'] if isinstance(it['then'], list) else [it['then']]
+            if it.get('verb') != 'use_item' or not any(e.get('type') in DEEDS for e in then):
+                continue
+            words = [e for e in then if e.get('type') in WORDS]
+            sounds = [e['sound'] for e in then if e.get('type') == 'play_sound']
+            deeds = [e for e in then if e.get('type') not in WORDS and e.get('type') != 'play_sound']
+            snd = sounds[0] if sounds else None
+            if kind == 'chop':
+                steps = [pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_chop_down', 0.35, sound=snd),
+                         pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_chop_down', 0.45, sound=snd, effects=deeds)]
+            else:
+                steps = [pose_step(f'{oid}_{kind}', 2.6 if kind == 'mirror' else 1.6, sound=snd, effects=deeds)]
+            it['then'] = [play_pose(steps=steps), *words]
+    return out
+
+
+if __name__ == '__main__':
+    for oid, (_, (x, y, facing)) in POSED.items():
+        next(o for o in objects if o['id'] == oid)['walk_to'] = {'x': x, 'y': y, 'facing': facing}
+    snap_to_floors(scenario)
+    pose_props(scenario)
+    check_score(scenario)
+    # every object is in exactly one view, except the hero herself (character.object_id), who is in every walking one
+    seen = {}
+    for v in views:
+        for oid in v['objects']:
+            if oid != 'nell':
+                assert oid not in seen, f'{oid} in {seen[oid]} and {v["id"]}'
+                seen[oid] = v['id']
+    missing = {o['id'] for o in scenario['objects']} - set(seen) - {'nell'}
+    assert not missing, f'objects in no view: {missing}'
+    voicekit.attach(scenario, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
+    write_json(scenario, OUT)
+    chars = {}
+    for rank, who, clip, text in VOICE_PLAN:
+        chars[rank] = chars.get(rank, 0) + len(text)
+    print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(objects)} objects, {len(items)} items; "
+          f"voice plan by rank (characters): {chars}")

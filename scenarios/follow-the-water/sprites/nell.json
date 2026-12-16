@@ -1,0 +1,59 @@
+{
+  "frame_width": 45,
+  "frame_height": 89,
+  "stride_px": 23.5,
+  "mouth": [
+    22,
+    18
+  ],
+  "poses": {
+    "kneel": {
+      "frame_width": 64,
+      "frame_height": 61
+    },
+    "chop_up": {
+      "frame_width": 73,
+      "frame_height": 90
+    },
+    "chop_down": {
+      "frame_width": 106,
+      "frame_height": 84
+    },
+    "reach_high": {
+      "frame_width": 45,
+      "frame_height": 92
+    },
+    "rope": {
+      "frame_width": 98,
+      "frame_height": 81
+    },
+    "mirror": {
+      "frame_width": 73,
+      "frame_height": 84
+    },
+    "drink": {
+      "frame_width": 37,
+      "frame_height": 88
+    },
+    "sit": {
+      "frame_width": 75,
+      "frame_height": 56
+    },
+    "torch": {
+      "frame_width": 74,
+      "frame_height": 87
+    }
+  },
+  "tito": [
+    57,
+    61
+  ],
+  "capuchin": [
+    40,
+    25
+  ],
+  "launch": [
+    100,
+    45
+  ]
+}
