@@ -89,6 +89,11 @@ def boom(secs=2.6):
     roar = sfx.noise(secs, 300, 3000) * np.clip(tt / 0.1, 0, 1) * np.exp(-tt / 1.2) * 0.5
     return sfx.norm(blast + roar)
 
+def hiss(secs=0.9):
+    """The last of the steam off a matchbox on hot iron: a soft hiss that thins out and stops."""
+    tt = sfx.t(secs)
+    return sfx.norm(sfx.noise(secs, 2500, 9000) * np.clip(tt / 0.04, 0, 1) * np.exp(-tt / 0.3))
+
 def thump(secs=0.6):
     """A heavy cat landing on floorboards."""
     tt = sfx.t(secs)
@@ -112,6 +117,7 @@ sfx.save(thump(), os.path.join(A, 'cat_thump.mp3'), lufs=-19)
 sfx.save(iron_steps(), os.path.join(A, 'stair_climb.mp3'), lufs=-21)
 sfx.save(whoomph(), os.path.join(A, 'lamp_lit.mp3'), lufs=-20)
 sfx.save(boom(), os.path.join(A, 'boom.mp3'), lufs=-17)
+sfx.save(hiss(), os.path.join(A, 'hiss.mp3'), lufs=-22)
 
 # the chimes (setting.sounds): a pickup, a combine, a point scored, the win, a death
 sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
@@ -124,14 +130,13 @@ sfx.save(sfx.brass([440.0, 392.0, 349.2, 293.7], step=0.22, hold=0.9, vib=0.02),
 for i in range(1, 7):
     sfx.save_short(sfx.footstep('wood', variant=i), os.path.join(A, 'steps', f'wood_step_{i}.mp3'), lufs=-24)
 
-# the room bed (a 48 s loop): rain on the window, the wind round the tower, the sea on the ledge, the stove, and
-# thunder twice, far off
+# the room bed (a 48 s loop): rain on the window, the wind round the tower, the sea on the ledge, the stove. No thunder:
+# the lightning in the window (view.particles) comes at random, and a rumble in a loop can't follow it
 L = 48
 tt = sfx.t(L)
 rain = sfx.noise(L, 1500, 7000) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.37 * tt)) * 0.35
 sea = sfx.noise(L, 40, 420, 'brown') * (0.45 + 0.55 * np.sin(2 * np.pi * tt / 8.0) ** 2) * 0.9
-bed = sfx.bed(L, [rain, sfx.wind(L, 120, 900) * 0.8, sea, crackle(L) * 0.25,
-                  sfx.at(rumble(3.5, 1), 11.0, L, gain=0.7), sfx.at(rumble(4.0, 2), 33.5, L, gain=0.5)])
+bed = sfx.bed(L, [rain, sfx.wind(L, 120, 900) * 0.8, sea, crackle(L) * 0.25])
 sfx.save(bed, os.path.join(A, 'ambient_room.mp3'), lufs=-30, loop=True)
 
 def murmur(text, seed=0):
@@ -173,4 +178,18 @@ song = {
     ],
 }
 secs = chiptune.write(song, os.path.join(A, 'music_room.mp3'))
-print(f"wrote audio/: effects, chimes, footsteps, ambient_room, music_room ({secs:.1f} s)")
+
+# the finale (a stand-in): the shanty's tune moved to D major, slower, harmonica over a held pad, ending on a long D
+# chord. It swells in as the lamp catches (setting.music_variants on lamp_lit) and carries on under the card.
+finale = {
+    'tempo': 66, 'loop': False, 'loudness': -22,
+    'tracks': [
+        {'voice': 'pad', 'volume': 0.3,
+         'notes': 'D3+F#3+A3:8 | G2+B2+D3:4 A2+C#3+E3:4 | D3+F#3+A3:4 G2+B2+D3:4 | D3+F#3+A3+D4:8'},
+        {'voice': 'bass', 'volume': 0.55, 'notes': 'D2:8 | G1:4 A1:4 | D2:4 G1:4 | D2:8'},
+        {'voice': 'harmonica', 'volume': 0.42,
+         'notes': 'r:2 A4:1 D5:1 E5:1 F#5:3 | E5:1 D5:1 C#5:2 D5:2 A4:2 | B4:2 A4:1 G4:1 F#4:2 E4:2 | D4:8'},
+    ],
+}
+fsecs = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
+print(f"wrote audio/: effects, chimes, footsteps, ambient_room, music_room ({secs:.1f} s), music_finale ({fsecs:.1f} s)")
