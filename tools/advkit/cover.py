@@ -62,7 +62,14 @@ def collage(panels, out, size=None, slant=None, bg=(10, 9, 7), quality=92, layou
     band's centre (cy defaults to the room's middle, zoom to 1: the whole width of the room; a room too short for its
     band at that zoom is zoomed in until it fills it). nearest: pixel art
     (scale nearest-neighbour; pick a width and zoom that keep its grid whole, e.g. 1440 for a 480-wide game drawn
-    1920 wide)."""
+    1920 wide).
+
+    layout "card" (the cover the Play page's cards show today, size 686x1384 by default): ONE room, no cuts. A tall
+    slice of it, centred on the panel's cx (room pixels), fills the card's top `CARD_ROOM_SHARE` and fades into `bg`
+    under the card's title, chips and buttons. A room 1080 tall (room_as_played at zoom 2) is drawn at its own size,
+    so pixel art keeps its grid; panel (room, cx) or (room, cx, cy, zoom) as in "stack" (cy unused)."""
+    if layout == "card":
+        return _card(panels, out, size or CARD_SIZE, bg, quality, nearest)
     if layout == "stack":
         return _stack(panels, out, size or (1080, 1728), 70 if slant is None else slant, bg, quality, nearest)
     W, H = size or (1920, 1080)
@@ -84,6 +91,38 @@ def collage(panels, out, size=None, slant=None, bg=(10, 9, 7), quality=92, layou
         top, bot = (x + slant / 2, 0), (x - slant / 2, H)
         d.line([top, bot], fill=bg, width=14)
         d.line([top, bot], fill=GOLD, width=4)
+    if out:
+        canvas.save(out, quality=quality)
+    return canvas
+
+
+CARD_SIZE = (686, 1384)   # the card's shape (about 1:2); a 1080-tall room fills its top 78% unscaled
+CARD_ROOM_SHARE = 1080 / 1384
+CARD_FADE = 0.16          # the share of the room's slice that fades into the card's dark
+
+
+def _card(panels, out, size, bg, quality, nearest):
+    if len(panels) != 1:
+        raise ValueError(f"the card layout shows one room, got {len(panels)} panels")
+    p = panels[0]
+    room, cx = p[0], p[1]
+    zoom = p[3] if len(p) > 3 and p[3] is not None else 1.0
+    W, H = size
+    band = round(H * CARD_ROOM_SHARE)
+    k = band * zoom / room.height
+    rw, rh = round(room.width * k), round(room.height * k)
+    if rw < W:
+        raise ValueError(f"the room is {rw} px wide at this zoom, the card {W}: zoom in or make the card narrower")
+    scaled = room if (rw, rh) == room.size else room.resize((rw, rh), Image.NEAREST if nearest else Image.LANCZOS)
+    x0 = min(rw - W, max(0, round(cx * k - W / 2)))                    # never past the room's sides
+    y0 = rh - band                                                     # zoomed in: keep the floor, crop the ceiling
+    canvas = Image.new('RGB', (W, H), bg)
+    canvas.paste(scaled.crop((x0, y0, x0 + W, y0 + band)), (0, 0))
+    fade = max(1, round(band * CARD_FADE))
+    t = np.clip((np.arange(H) - (band - fade)) / max(1, fade - 1), 0, 1)[:, None, None]   # dark by the slice's last row
+    a = np.asarray(canvas, dtype=np.float32)
+    a = a * (1 - t) + np.array(bg, dtype=np.float32) * t
+    canvas = Image.fromarray(np.round(a).astype(np.uint8))
     if out:
         canvas.save(out, quality=quality)
     return canvas
@@ -139,7 +178,7 @@ def _panel(img, p):
 def _collage_args(spec, pixel=False):
     layout = spec.get("layout", "row")
     return dict(layout=layout, size=tuple(spec["size"]) if spec.get("size") else None, slant=spec.get("slant"),
-                nearest=pixel and layout == "stack")
+                nearest=pixel and layout in ("stack", "card"))
 
 
 # ── The room as the game draws it ─────────────────────────────────────────────────────────────────────────────────
@@ -512,7 +551,7 @@ def loop_frames(frames, fps, fade):
         yield a
 
 
-def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=960, pixel=False, crf=(23, 33)):
+def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=None, pixel=False, crf=(23, 33)):
     """The hover loop: frame_dirs[i] holds panel i's filmed frames (sorted PNG/JPEG, 1920x1080, from
     tools/cover-video.mjs). Each frame is cut on the same slant and layout as the still, looped seamlessly (loop_frames), scaled
     to `width` (the still's shape) and written as out_base.mp4 (H.264, muted, faststart) and out_base.webm (VP9). Needs ffmpeg."""
@@ -529,6 +568,8 @@ def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=960, pixel=
             img = collage(panels, None, **_collage_args(spec, pixel))
             img.save(path)
             cut.append(path)
+        width = width or (img.width if spec.get("layout") == "card" else 960)   # a card: its own width, pixels whole
+        width -= width % 2
         h = round(width * img.height / img.width / 2) * 2
         looped = os.path.join(tmp, "l%05d.png")
         for i, img in enumerate(loop_frames(cut, fps, fade)):

@@ -46,7 +46,7 @@ frame size or position they print changed.
 
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `build_cover.py` | `backgrounds/attic.webp`, `sprites/tilly_idle.png` | `covers/cover.webp` (the Community card's cover: the attic with Tilly at her start spot; `tools/advkit/cover.py`) |
+| `build_cover.py` | `scenario.json` and its pictures | `covers/cover.webp` (the card's cover: the attic with Tilly at her start spot; `tools/advkit/cover.py` `layout: "card"`) |
 | `build_paint_edits.py` | `backgrounds/source/attic_original.webp`, `backgrounds/edit_raw/` | `backgrounds/attic.webp` (yo-yo, magnet and glint painted out; the lock panel's second yellow and blue recoloured pink and teal with `advkit.edits.recolour_dot`, so each colour is on the wall once, as on the keypad) and the state sprites cut from the owner's edits: `yoyo_on_horse`, `door_open`, `magnet_on_shelf`, `key_glint`, `chest_open`, `pepper_gone` (all advkit: `merge_edit(align=True)` lines each edit up, `state_sprite` cuts what changed) |
 | `build_floor.py` | `backgrounds/attic.webp` | `backgrounds/floor_masks/attic.png` (the open floor in magenta, flood-filled from seed points with `advkit.floors.floor_mask_from_painting`; walls, the crack and the furniture cut out top to base). `build_scenario.py` traces the `walk_area` from it (`walk_area_from_mask`, 14 units in); `make.py check` proves it with `preview-hotspots.mjs --check --mask` |
 | `build_chest_lift.py` | `sprites/chest_open.png` | `sprites/chest_lift.png`: the lid pops open in a puff of light (3 frames, played once: a bright puff, a fading glow, the open chest), so the shut and open lids are never seen through each other |

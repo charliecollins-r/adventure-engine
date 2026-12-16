@@ -182,6 +182,36 @@ class Loop(unittest.TestCase):
         img = cover.collage([(room, 960)] * 3, None, layout="stack", size=(1440, 2100), nearest=True)
         self.assertEqual(img.size, (1440, 2100))
 
+    def test_collage_card_one_room_fading_into_the_dark(self):
+        room = Image.new("RGB", (1920, 1080), (200, 0, 0))
+        room.paste((0, 200, 0), (1000, 0, 1920, 1080))                 # the right part green
+        bg = (12, 9, 6)
+        img = cover.collage([(room, 1300)], None, layout="card", bg=bg)
+        self.assertEqual(img.size, cover.CARD_SIZE)
+        W, H = img.size
+        a = np.asarray(img).astype(int)
+        # unscaled: x 957..1643 of the room, so the green starts 43 px in; the room keeps its pixels up top
+        self.assertEqual(tuple(a[10, 30]), (200, 0, 0))
+        self.assertEqual(tuple(a[10, 60]), (0, 200, 0))
+        self.assertEqual(tuple(a[H - 1, W // 2]), bg)                   # the card's foot is the dark
+        self.assertEqual(tuple(a[1079, 60]), bg)                         # the room's last row has faded out
+        self.assertLess(a[1000, 60, 1], 200)                             # fading on the way
+        # a centre past the edge stays inside the room
+        edge = np.asarray(cover.collage([(room, 1919)], None, layout="card")).astype(int)
+        self.assertEqual(tuple(edge[10, W - 1]), (0, 200, 0))
+        with self.assertRaises(ValueError):
+            cover.collage([(room, 960)] * 2, None, layout="card")
+
+    def test_card_spec_builds_the_still(self):
+        with tempfile.TemporaryDirectory() as d:
+            import json
+            with open(os.path.join(d, "scenario.json"), "w") as f:
+                json.dump(scenario(d), f)
+            spec = {"still": "covers/cover.webp", "layout": "card", "panels": [{"view": "room", "centre": 960, "hero": True}]}
+            img = cover.build_cover(spec, d)
+            self.assertEqual(img.size, cover.CARD_SIZE)
+            self.assertTrue(os.path.exists(os.path.join(d, "covers", "cover.webp")))
+
 
 if __name__ == "__main__":
     unittest.main()

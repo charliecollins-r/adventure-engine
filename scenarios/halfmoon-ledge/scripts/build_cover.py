@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The Light at Halfmoon Ledge: the card's cover, the room as the game starts with the hero on his spot and every sprite that shows
-(advkit.cover.room_as_played), so it never gives away which things are pickups. Writes covers/cover.webp
-(metadata.cover; make.py scenario runs it). `--spec` prints the panel for tools/cover-video.mjs, which films it live
-for the hover loop (covers/cover_live.mp4/.webm; then add metadata.cover_video in build_scenario.py).
-"""
+"""The card's cover: the lamp room with the keeper on his spot, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
+(centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
+Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
+hover loop (covers/cover_live.mp4/.webm, metadata.cover_video)."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
@@ -24,7 +24,8 @@ from advkit.cover import cover_main
 SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
-    "panels": [{"view": "room", "centre": 960, "hero": True}],   # one panel: the whole room
+    "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
+    "panels": [{"view": "room", "centre": 660, "hero": True}],   # the lamp room with the keeper on his spot
 }
 
 if __name__ == '__main__':

@@ -34,7 +34,7 @@ Every script, what it reads and what it writes:
 | `build_floors.py` | `backgrounds/room.webp` | `backgrounds/floor_masks/room.png` (the floor in magenta, flood-filled from seeds with the furniture boxed out), proved against the traced floor |
 | `lines.py` | | Amos's voiced lines by clip (the opening, the key, the cat, the win), read by `build_scenario.py` and `make_audio.py` |
 | `build_scenario.py` | `lines.py`, the sprites' sidecars, `idle_life.json`, the floor mask, `audio/voice/voices.json` | `scenario.json` (built on `tools/advkit`) |
-| `build_cover.py` | `scenario.json` and its pictures | `covers/cover.webp` (`advkit.cover.room_as_played`); `--spec` for `tools/cover-video.mjs` |
+| `build_cover.py` | `scenario.json` and its pictures | `covers/cover.webp` (the card's cover: the first room as the game starts, `advkit.cover` `layout: "card"`); `--spec` for `tools/cover-video.mjs` |
 | `make_audio.py` | `lines.py` | `audio/*.mp3`: the effects (pour, padlock, cat, the matchbox's hiss, stairs, the lamp, the blast), chimes, footsteps on boards (`audio/steps/`), the storm bed (no thunder), the theme and the D-major finale; a murmur stand-in in `audio/voice/standin/` for any voiced line not yet recorded |
 | `voice_takes.json` (read by `tools/advkit/voice.py`) | the raw takes in `audio/voice/source/` | `audio/voice/<clip>.mp3` (trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip), which `build_scenario.py` attaches by text |
 | `runbook.json` (read by `tools/advkit/runbook.py`) | the scenario | `RUNBOOK.md`: what is left for a person (nothing required) |

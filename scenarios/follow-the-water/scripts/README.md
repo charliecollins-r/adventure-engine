@@ -33,7 +33,7 @@ Every script, what it reads and what it writes:
 | `build_floors.py` | the room paintings | `backgrounds/floor_masks/<room>.png` (each room's open ground in magenta, drawn as polygons minus what stands on it), proved against the traced floor |
 | `lines.py` | | the hero's and the boatman's key lines by clip (the opening, the climax, the win), the cast notes and the ranked voice plan, read by `build_scenario.py` and `make_audio.py` (Tito's lines are written where he says them, in `build_scenario.py`) |
 | `build_scenario.py` | `lines.py`, `sprites/*.json`, the floor masks, `audio/voice/voices.json` | `scenario.json` (built on `tools/advkit`): rooms, objects, items, the meters, hints, poses on the hero's spot, stand spots snapped onto the floors |
-| `build_cover.py` | `scenario.json` and its pictures | `covers/cover.webp` (the crash, the fig and the river as played, `advkit.cover`); `--spec` for `tools/cover-video.mjs` |
+| `build_cover.py` | `scenario.json` and its pictures | `covers/cover.webp` (the card's cover: the crash as the game starts, `advkit.cover` `layout: "card"`); `--spec` for `tools/cover-video.mjs` |
 | `make_audio.py` | `lines.py` | `audio/*.mp3`: effects, chimes, footsteps (`audio/steps/`), room beds, the jungle, cave and finale music, and stand-in murmurs for lines with no recording |
 | `voice_takes.json` (read by `tools/advkit/voice.py`) | the raw takes in `audio/voice/source/` | `audio/voice/<clip>.mp3` (cut at the word timings, trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip), which `build_scenario.py` attaches by text |
 | `runbook.json` (read by `tools/advkit/runbook.py`) | `scenario.json` | `RUNBOOK.md`: Nell's and Tito's silent lines, for a later voice budget |
