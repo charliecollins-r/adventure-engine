@@ -196,7 +196,8 @@ export interface EndScreenProps {
   scenarioId: string;
   /** The score line ("Score: 7 of 20"), or null when the scenario keeps no score. */
   scoreLine: string | null;
-  /** The bonus line ("Secret giggles: 2 of 6", setting.bonus_format), under the score; null when there is none. */
+  /** The bonus line ("Secret giggles: 2 of 6", setting.bonus_format), under the score on the win card only (a death
+   *  card never shows it); null when there is none. */
   bonusLine?: string | null;
   /** Full-screen play: the death card's text grows with the picture's scale. */
   fullscreen: boolean;
@@ -254,7 +255,7 @@ function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit
   );
 }
 
-function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit, exitLabel }: EndScreenProps) {
+function DeathScreen({ result, scenarioId, scoreLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit, exitLabel }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());   // a joke death may opt in
   return (
     <div data-game-over="death" style={{ ...deathStyles.overlay, ...(result.image ? { background: '#000' } : {}) }}>
@@ -268,7 +269,6 @@ function DeathScreen({ result, scenarioId, scoreLine, bonusLine, fullscreen, sta
       <div style={deathStyles.title}>{result.title ?? 'Game Over'}</div>
       <div style={{ ...deathStyles.text, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{result.text}</div>
       {scoreLine && <div data-end-score style={deathStyles.score}>{scoreLine}</div>}
-      {bonusLine && <div data-end-bonus style={deathStyles.score}>{bonusLine}</div>}
       <div style={{ display: 'flex', gap: '16px' }}>
         {checkpointLabel && onCheckpoint && (
           <button style={{ ...deathStyles.button, borderColor: '#c0a030' }} onClick={onCheckpoint} data-checkpoint autoFocus>

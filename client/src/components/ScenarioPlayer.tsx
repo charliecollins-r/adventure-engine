@@ -31,7 +31,7 @@ import { VerbNudge } from './VerbNudge';
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
-import { bonusLine } from '../scoreLines';
+import { endBonusLine } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
 import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
@@ -2434,8 +2434,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     return fmt.replace(/\{score\}/g, String(engine.getScore())).replace(/\{max\}/g, String(max ?? ''));
   };
   // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of
-  // it; none found: setting.bonus_none, or no line (scoreLines.ts)
-  const bonusText = (): string | null => bonusLine(scenario.setting, engine.getBonus());
+  // it; none found: setting.bonus_none, or no line (scoreLines.ts); on the win card only
+  const bonusText = (won: boolean): string | null => endBonusLine(scenario.setting, engine.getBonus(), won);
   // item_tip `{text, voice}`: said out loud as it shows (once)
   const itemTipVoice = typeof scenario.setting.item_tip === 'object' && scenario.setting.item_tip ? scenario.setting.item_tip.voice : undefined;
   useEffect(() => {
@@ -3147,7 +3147,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           result={gameOverResult}
           scenarioId={scenario.metadata.id}
           scoreLine={(scenario.setting.max_score || engine.getScore() > 0) ? scoreText() : null}
-          bonusLine={bonusText()}
+          bonusLine={bonusText(gameOverResult.won)}
           fullscreen={fullscreen}
           stageScale={stageScale}
           checkpointLabel={engine.getCheckpoint()?.label ?? null}

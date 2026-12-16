@@ -11,3 +11,9 @@ export function bonusLine(setting: Pick<Setting, 'max_bonus' | 'bonus_format' | 
   const fmt = setting.bonus_format ?? (max ? 'Bonus: {bonus} of {max_bonus}' : 'Bonus: {bonus}');
   return fmt.replace(/\{bonus\}/g, String(bonus)).replace(/\{max_bonus\}/g, String(max ?? ''));
 }
+
+/** The bonus line for an end card: the win card only. A death or a lose card never shows it (Tilly's "Secret giggles"
+ *  line once sat under a game over). */
+export function endBonusLine(setting: Pick<Setting, 'max_bonus' | 'bonus_format' | 'bonus_none'>, bonus: number, won: boolean): string | null {
+  return won ? bonusLine(setting, bonus) : null;
+}
