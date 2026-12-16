@@ -8,7 +8,7 @@ Nothing is waiting on the owner: every picture in this game was made by the agen
 
 Only the opening, the key, the cat and the win are voiced (a budget of about 500 credits); every other line is read on screen. Voicing them would make the whole room speak.
 
-**179 lines, one take each. Prompt:**
+**178 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his sixties: gravelly, dry, unhurried, a Down East drawl, wry under pressure (the voice of the recorded lines, scripts/voice_takes.json). One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -46,7 +46,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 31. [dry, unhurried] I can count her sails now. She can't see the rock under her, and she can't see me.
 32. [dry, unhurried] Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.
 33. [dry, unhurried] Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.
-34. [dry, unhurried] She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is just a darker piece of the dark.
+34. [dry, unhurried] She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.
 35. [dry, unhurried] Rain on the glass, cold enough to ache. Opening it won't light anything.
 36. [dry, unhurried] I could shout. She'd hear the sea and nothing else.
 37. [dry, unhurried] Hold them out in the rain? They're wet enough already.
@@ -173,25 +173,24 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 158. [dry, unhurried] Wick and oil, and nothing to light them with. Dry matches first.
 159. [dry, unhurried] Ninety-one steps, and she's nearer with every one.
 160. [dry, unhurried] Up I go. I stop at the fortieth step to let my knees catch up.
-161. [dry, unhurried] Light spills down the stair. Out on the water, the beam finds her.
-162. [dry, unhurried] Cold iron. It'll be colder at the top.
-163. [dry, unhurried] Not down here. The match is for the lamp.
-164. [dry, unhurried] Wet at the bottom, wet at the top. The stairs don't dry anything.
-165. [dry, unhurried] The tower's never had a lock. Nobody's ever wanted in.
-166. [dry, unhurried] An empty can up those stairs is just exercise.
-167. [dry, unhurried] Up there is where it goes. With a wick and a match.
-168. [dry, unhurried] He'd follow it up. I'd rather he followed it to his dish.
-169. [dry, unhurried] Up there is where it goes, with oil and a match.
-170. [dry, unhurried] My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's where the matches got their soaking.
-171. [dry, unhurried] Nothing on it. Everything that hangs there ends up wet.
-172. [dry, unhurried] Back under the leak? That's how they got this way.
-173. [dry, unhurried] The schooner's lantern is nearer. She hasn't turned.
-174. [dry, unhurried] Closer. I can see her hull now, and her lantern swinging as she rolls.
-175. [dry, unhurried] Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos.
-176. [dry, unhurried] I can see her sails now. The can's still empty, and she's still coming.
-177. [dry, unhurried] Near enough to hit the ledge before I've a dry match to strike.
-178. [dry, unhurried] She's right on the ledge's edge. Wick, oil, match: up the stairs, Amos.
-179. [dry, unhurried] The matches first. Soaked through, the lot of them.
+161. [dry, unhurried] Cold iron. It'll be colder at the top.
+162. [dry, unhurried] Not down here. The match is for the lamp.
+163. [dry, unhurried] Wet at the bottom, wet at the top. The stairs don't dry anything.
+164. [dry, unhurried] The tower's never had a lock. Nobody's ever wanted in.
+165. [dry, unhurried] An empty can up those stairs is just exercise.
+166. [dry, unhurried] Up there is where it goes. With a wick and a match.
+167. [dry, unhurried] He'd follow it up. I'd rather he followed it to his dish.
+168. [dry, unhurried] Up there is where it goes, with oil and a match.
+169. [dry, unhurried] My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's where the matches got their soaking.
+170. [dry, unhurried] Nothing on it. Everything that hangs there ends up wet.
+171. [dry, unhurried] Back under the leak? That's how they got this way.
+172. [dry, unhurried] The schooner's lantern is nearer. She hasn't turned.
+173. [dry, unhurried] Closer. I can see her hull now, and her lantern swinging as she rolls.
+174. [dry, unhurried] Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos.
+175. [dry, unhurried] I can see her sails now. The can's still empty, and she's still coming.
+176. [dry, unhurried] Near enough to hit the ledge before I've a dry match to strike.
+177. [dry, unhurried] She's right on the ledge's edge. Wick, oil, match: up the stairs, Amos.
+178. [dry, unhurried] The matches first. Soaked through, the lot of them.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -366,7 +365,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
  {
   "take": "audio/voice/source/hero_v2/she_s_still_coming.mp3",
   "clip": "she_s_still_coming",
-  "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is just a darker piece of the dark."
+  "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge."
  },
  {
   "take": "audio/voice/source/hero_v2/rain_on_the_glass.mp3",
@@ -997,11 +996,6 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "take": "audio/voice/source/hero_v2/up_i_go_i.mp3",
   "clip": "up_i_go_i",
   "text": "Up I go. I stop at the fortieth step to let my knees catch up."
- },
- {
-  "take": "audio/voice/source/hero_v2/light_spills_down_the.mp3",
-  "clip": "light_spills_down_the",
-  "text": "Light spills down the stair. Out on the water, the beam finds her."
  },
  {
   "take": "audio/voice/source/hero_v2/cold_iron_it_ll.mp3",

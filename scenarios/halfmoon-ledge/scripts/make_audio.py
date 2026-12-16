@@ -140,7 +140,19 @@ def thunderclap(secs=3.6):
     return sfx.norm(crack + rumble(secs, seed=7))
 
 sfx.save(foghorn(), os.path.join(A, 'intro_foghorn.mp3'), lufs=-20)
-sfx.save(thunderclap(), os.path.join(A, 'intro_thunder.mp3'), lufs=-17)
+
+# the payoff (setting.cutscenes.lamp_lit): the schooner's bell as she goes about (the card: "I heard her bell"), a
+# ship's bell rung in pairs, far off across the water
+def ship_bell(pairs=2):
+    strike = sfx.tone([523.0, 1243.0, 1660.0, 2350.0], 2.2, [0.9, 0.5, 0.35, 0.2], [1.0, 0.45, 0.3, 0.15])
+    out = np.zeros(int((pairs * 1.1 + 2.4) * SR))
+    for i in range(pairs):
+        for j, g in ((0, 1.0), (0.32, 0.85)):
+            s = int((i * 1.1 + j) * SR)
+            out[s:s + len(strike)] += strike * g
+    return sfx.norm(sfx.distant(out))
+sfx.save(ship_bell(), os.path.join(A, 'ship_bell.mp3'), lufs=-23)
+sfx.save(thunderclap(), os.path.join(A, 'intro_thunder.mp3'), lufs=-23)
 
 # the chimes (setting.sounds): a pickup, a combine, a point scored, the win, a death
 sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)

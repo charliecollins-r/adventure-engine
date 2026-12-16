@@ -113,7 +113,8 @@ def play(out=None):
     run(['node', os.path.join(pt, 'intro.cjs'), os.path.join(out, 'intro')])
     run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), os.path.join(pt, 'route.json')])
     run(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(out, 'tour'), os.path.join(pt, 'tour.json')])
-    run(['node', 'tools/playthrough/footsteps.cjs', ID, 'room', os.path.join(out, 'footsteps')])
+    # --settle: wait out the opening cinematic (about 10 s) before walking; the tool skips the lines after it
+    run(['node', 'tools/playthrough/footsteps.cjs', ID, 'room', os.path.join(out, 'footsteps'), '--settle', '12000'])
     run([sys.executable, 'tools/playthrough/audio_facts.py', ID, os.path.join(out, 'audio.md')])
     run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     run([sys.executable, 'tools/playthrough/walkthrough.py', ID, os.path.join(out, 'play', 'log.md')])

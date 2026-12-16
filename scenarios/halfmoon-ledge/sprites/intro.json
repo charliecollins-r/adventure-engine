@@ -1,14 +1,24 @@
 {
   "schooner": {
     "file": "sprites/intro_schooner.png",
-    "frame_width": 210,
-    "frame_height": 282,
+    "frame_width": 35,
+    "frame_height": 47,
     "columns": 2,
     "source": [
       213,
       41,
       281,
       134
+    ]
+  },
+  "schooner_lit": {
+    "file": "sprites/intro_schooner_lit.png",
+    "frame_width": 69,
+    "frame_height": 94,
+    "columns": 1,
+    "at": [
+      742,
+      540
     ]
   }
 }

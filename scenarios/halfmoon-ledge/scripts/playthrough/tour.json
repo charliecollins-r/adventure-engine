@@ -838,13 +838,16 @@
         "verb": "move"
       }
     ],
-    "wait": 7900,
+    "wait": 9000,
     "expect": {
-      "line": "Light spills down the stair"
-    }
+      "visible": [
+        "beam"
+      ]
+    },
+    "capture": "on_expect"
   },
   {
-    "name": "climax-ship",
+    "name": "climax-outside",
     "effects": [
       {
         "type": "set_flag",
@@ -994,10 +997,8 @@
         "verb": "move"
       }
     ],
-    "wait": 7900,
-    "expect": {
-      "line": "Light spills down the stair"
-    }
+    "wait": 10400,
+    "dark": false
   },
   {
     "name": "win",

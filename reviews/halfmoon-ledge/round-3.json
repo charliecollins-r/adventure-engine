@@ -1,0 +1,280 @@
+{
+  "scenario": "halfmoon-ledge",
+  "title": "The Light at Halfmoon Ledge",
+  "date": "2026-12-16",
+  "commit": "7dd953e",
+  "round": 3,
+  "status": "red",
+  "bar": "green = all nine personas ready and every score 9 or more",
+  "reviewers": "one reviewer playing each of the nine personas in turn (no sub-agents were available to this run), on a fresh playthrough, tour, intro shots, script dump and audio facts",
+  "average": 8.38,
+  "why": "Average up from 8.08; no persona under 7.9. Held back by one thing most personas name: the opening now shows the ship and the dark tower, and the ending doesn't answer that shot (the turn happens in a small window under a subtitle). Also: the drying matchbox is hidden behind Amos, and the music is a stand-in.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.4,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Better than round 2, and recommendable as a ten-minute free game. The new opening gives the place, the year and the dark tower before Amos says a word, and the ending no longer repeats itself. The writing still carries it (Haskell's nail, the cat who 'becomes heavier'). What stops a 9: the climax still happens as a line over a small window while the room stays empty, and the opening's second card ('The light on Halfmoon Ledge has gone out') is said again by Amos two seconds later.",
+      "improvements": [
+        {
+          "title": "Cut outside for the payoff, rhyming with the opening",
+          "detail": "The opening now shows the tower dark and the schooner closing in; the ending should answer it with the same shot: the lamp lit, the beam on the water, the schooner going about. Today the payoff is a streak in a small window and one subtitle.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The ending doesn't answer the new opening shot.",
+          "where": "CLIMAX in scripts/build_scenario.py; setting.cutscenes",
+          "fix": "A play_cutscene after the lamp catches: the intro's sea picture with the lamp lit and the beam (build_intro.py, a second background), the schooner sprite turning (flip) and running off, the finale music on; then the card.",
+          "attach": []
+        },
+        {
+          "title": "Don't say 'the light is out' twice in the first ten seconds",
+          "detail": "The intro's second line is 'The light on Halfmoon Ledge has gone out.' and Amos's second voiced line is 'And the light's out up top.' The intro can say something the voice doesn't: how long the light has burned.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The intro's second line repeats Amos's.",
+          "where": "intro_scenes() lines in scripts/build_scenario.py",
+          "fix": "Change the intro's second line, e.g. 'Halfmoon Ledge Light, dark for the first time in nineteen years.' (the stair Look's nineteen years).",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Fair and well clued: the notice points at the book, the book Look and Hand both carry the fold, the first match near the oil only warns, and every natural item try I made has its own answer. The opening shows the stakes without solving anything. Still small: the drying matchbox on the stove sits behind Amos when he stands at the stove, so 'stopped steaming' is read, not seen.",
+      "improvements": [
+        {
+          "title": "Let the player see the matches dry",
+          "detail": "tour/matches-drying.png: Amos stands at STOVE_FLANK (274, 690), and his body covers the stove top where the matchbox and its steam are. The line says it stopped steaming; the player never saw it steam.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Amos covers the drying matchbox.",
+          "where": "STOVE_FLANK in scripts/build_scenario.py",
+          "fix": "Stand him a step further right of the stove (about x 330) so the stove top, the matchbox and the steam are clear; check with preview-hotspots --stands and a tour shot.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "I knew what had happened before I could click anything: a ship heading for rocks and a dark lighthouse. That made the three things he asks for feel urgent. Hints were there when I wanted them. I'd still like to SEE the ship turn away at the end; the little window is easy to miss while the subtitle is up.",
+      "improvements": [
+        {
+          "title": "Show the schooner turn away, big",
+          "detail": "climax-ship.png: the turn happens inside the small window while the subtitle sits over the floor. The opening showed the schooner large; the ending can too.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The schooner's turn is tiny.",
+          "where": "CLIMAX",
+          "fix": "The exterior payoff cutscene (critic's first item) covers this.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "A clean package: one generator, make.py check --strict passes, the opening is generated by intro_scenes() and its pictures by a new build_intro.py from the card's own raw, with no new Gemini call. The intro test (playthrough/intro.cjs) checks the sounds, the skip and that nothing plays under it. One trap I hit: make.py play's footsteps step now walks during the intro and finds no steps (the hero can't move yet).",
+      "improvements": [
+        {
+          "title": "Make the footsteps check wait out the opening",
+          "detail": "make.py play fails at footsteps.cjs: 'no footsteps at all: the hero never walked'. The intro now plays first and the tool starts clicking while it runs.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "make.py play fails on footsteps after the intro landed.",
+          "where": "scripts/make.py play()",
+          "fix": "Pass --settle 12000 (or teach tools/playthrough/footsteps.cjs to skip the intro like play.cjs).",
+          "attach": []
+        },
+        {
+          "title": "Master the intro's thunder to the loudness table",
+          "detail": "validate --showcase: audio/intro_thunder.mp3 is an effect heard at -16.5 LUFS, outside the table.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The thunderclap is too loud for the table.",
+          "where": "scripts/make_audio.py",
+          "fix": "Save it about 6 dB lower.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.2,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "The look holds: the intro sea is the card's picture on the same 320x180 grid, the schooner a dark silhouette with one warm lantern, the fog dithered rather than blurred, and the cut into the room changes nothing on screen. The beam, the stencil and the rail fixes from round 2 read. Left: the drying matchbox and its steam are behind Amos at the stove; the payoff is small; and the music is still a chiptune stand-in under a real-sounding storm.",
+      "improvements": [
+        {
+          "title": "Clear the stove top while the matches dry",
+          "detail": "Same as the veteran's: Amos's body covers the matchbox and the steam particles.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Amos covers the matchbox.",
+          "where": "STOVE_FLANK",
+          "fix": "Move his stove spot right of the stove.",
+          "attach": []
+        },
+        {
+          "title": "Give the payoff a full-screen shot",
+          "detail": "The beam and the turn are 30 game pixels in the window. An exterior shot (the intro picture, lit) would let the art land.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The climax is small.",
+          "where": "CLIMAX",
+          "fix": "The exterior payoff cutscene.",
+          "attach": []
+        },
+        {
+          "title": "Owner ask: a recorded room theme and finale cue",
+          "detail": "audio/music_room.mp3 and audio/music_finale.mp3 are chiptune stand-ins from tools/chiptune.py. In a one-room game the music carries most of the mood; a real recording helps more than anything else in the soundtrack.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "The music is a code-made stand-in.",
+          "where": "audio/music_room.mp3 (setting.music), audio/music_finale.mp3 (music_variants on lamp_lit)",
+          "fix": "Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.3,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "As a next-job read: the opening was buildable from the guide's Opening Cinematic section, and the trick that made it cheap (turning the win card's raw back an hour in code) is worth writing down. Two places the docs let me down: the intro drew sprites smoothed until the player was fixed mid-run (I'd have shipped 6x copies), and the footsteps tool doesn't know about intros. The guide should say 'reuse the card's raw for the opening' as a pattern.",
+      "improvements": [
+        {
+          "title": "Write the opening pattern into the agent guide",
+          "detail": "Halfmoon's intro reuses the win card's raw (beam removed by row-rank matching, lamp darkened, fog dithered, the ship cut out as the moving sprite) and lands on the room's own objects. A one-room game's agent would copy this.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The cheapest opening trick isn't written down.",
+          "where": ".claude/skills/scenario-builder/SKILL.md → The Opening Cinematic (shared: the docs agent)",
+          "fix": "Add a bullet: 'the ending picture, turned back in time, is often the opening's establishing shot'; land on the room by listing the objects visible at start (build_scenario.py _landing).",
+          "attach": []
+        },
+        {
+          "title": "footsteps.cjs should wait for the intro",
+          "detail": "tools/playthrough/footsteps.cjs starts walking while setting.intro_scenes plays.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A shared tool trips on every game with an opening.",
+          "where": "tools/playthrough/footsteps.cjs (shared tools owner)",
+          "fix": "Load with the intro skipped (as play.cjs does) or wait until [data-intro-cinematic] is gone.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.9,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "Harder to dismiss than in round 2. The stencil is on the butt, the sails show, the cat is one cat. The opening is the strongest anti-AI argument so far: it is obviously the same tower and sea as the card, a deliberate rhyme rather than a stock establishing shot. My tells: subtitles that narrate what the picture could show ('Light spills down the stair. Out on the water, the beam finds her.' over an empty room), a few stock phrases ('a darker piece of the dark'), and a finale that cuts to a card instead of showing the thing the whole game was about.",
+      "improvements": [
+        {
+          "title": "Show the light finding her instead of narrating it",
+          "detail": "LIGHT_FALLS narrates a shot the game doesn't show.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The climax is told over an empty room.",
+          "where": "CLIMAX",
+          "fix": "The exterior payoff cutscene; keep the room line only if it says what the room shows.",
+          "attach": []
+        },
+        {
+          "title": "Trim one stock phrase",
+          "detail": "'From out there this tower is just a darker piece of the dark' is the kind of line generators like.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "One stock line in the window Look.",
+          "where": "window.look (unvoiced)",
+          "fix": "Something concrete: 'From out there this tower is a rock with no light on it, same as the ledge.'",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.4,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "The opening fixes round 2's biggest setup gap: the player now sees the threat and the dark lamp before the goal is spoken, so the three-item goal is motivated. The loop is tight and every step pays off with a line, a point or a pose. The end still promises more than it delivers: the whole game is about that ship, and the resolution is a subtitle.",
+      "improvements": [
+        {
+          "title": "Pay off the opening's promise with a matching shot",
+          "detail": "Setup in the opening (ship, dark tower) needs a visible payoff in the same frame.",
+          "gain": 0.35,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The ending doesn't show the promised moment.",
+          "where": "CLIMAX",
+          "fix": "The exterior payoff cutscene, then the card.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.4,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Round 2's establishing-shot note is done well: the fog, the slow schooner, the horn and a thunder flash into a hard cut to the room is real film grammar, and the room cut is seamless. The bookend is missing: the last shot should be the first shot answered (lamp lit, beam out, the schooner going about), held a beat, then the card. Inside the room the climax is a flash and a line over an empty set.",
+      "improvements": [
+        {
+          "title": "Bookend: answer the opening shot at the payoff",
+          "detail": "Same frame as the opening, lit; the schooner turns and runs; finale music; then the card.",
+          "gain": 0.45,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "No bookend to the opening.",
+          "where": "CLIMAX; setting.cutscenes",
+          "fix": "play_cutscene from the climax, then WIN.",
+          "attach": []
+        },
+        {
+          "title": "Get Amos off the stove top at the stove",
+          "detail": "Blocking: at the stove he masks the drying matchbox, the one thing the scene is about.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Blocking covers the subject.",
+          "where": "STOVE_FLANK",
+          "fix": "Move the spot.",
+          "attach": []
+        }
+      ]
+    }
+  ],
+  "next": [
+    "An exterior payoff cutscene that answers the opening: the same sea, the lamp lit, the beam out, the schooner going about, then the card",
+    "Move Amos's stove spot so the drying matchbox and its steam show",
+    "The opening pattern (the card's raw turned back in time, landing on the room's own objects) into the agent guide; footsteps.cjs to wait out intros"
+  ],
+  "owner_asks": [
+    "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
+    "Owner ask (optional, needs ElevenLabs credits): voice the warnings and the stair lines: RUNBOOK.md step 1 has the full prompt and every line; record only the lines it lists under the warnings and the climb first. Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs and attaches them by exact text."
+  ]
+}

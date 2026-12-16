@@ -190,7 +190,6 @@
     "intro_scenes": [
       {
         "background": "backgrounds/attic.webp",
-        "loop": "audio/attic_rain.mp3",
         "fade_in": 1.5,
         "camera": {
           "from": {
@@ -384,8 +383,14 @@
         ],
         "sounds": [
           {
+            "file": "audio/attic_rain.mp3",
+            "loop": true,
+            "volume": 0.3
+          },
+          {
             "file": "audio/sfx/lock_click.mp3",
-            "cue": "line:2"
+            "cue": "line:2",
+            "volume": 0.4
           },
           {
             "file": "audio/sfx/sparkle.mp3",
@@ -416,7 +421,6 @@
       },
       {
         "background": "backgrounds/attic.webp",
-        "loop": "audio/attic_rain.mp3",
         "camera": {
           "from": {
             "zoom": 1.8,
@@ -589,6 +593,11 @@
           }
         ],
         "sounds": [
+          {
+            "file": "audio/attic_rain.mp3",
+            "loop": true,
+            "volume": 0.3
+          },
           {
             "file": "audio/steps/wood_step_1.mp3",
             "delay": 0.15,

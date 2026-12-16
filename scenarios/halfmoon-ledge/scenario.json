@@ -101,10 +101,10 @@
         "sprites": [
           {
             "file": "sprites/intro_schooner.png",
-            "frame_width": 210,
-            "frame_height": 282,
+            "frame_width": 35,
+            "frame_height": 47,
             "columns": 2,
-            "scale": 0.5,
+            "scale": 3.0,
             "frame_rate": 1.5,
             "at": [1010, 512],
             "move": {
@@ -155,7 +155,7 @@
             "pause": 0.6
           },
           {
-            "text": "The light on Halfmoon Ledge has gone out.",
+            "text": "Halfmoon Ledge Light, dark for the first time in nineteen years.",
             "pause": 0.3
           }
         ],
@@ -169,47 +169,47 @@
         "fade_in": 0.5,
         "sprites": [
           {
-            "file": "sprites/intro6/schooner_light.png",
-            "frame_width": 30,
-            "frame_height": 30,
+            "file": "sprites/idle/schooner_light.png",
+            "frame_width": 5,
+            "frame_height": 5,
             "columns": 12,
             "frame_rate": 3,
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [337.5, 344.0]
           },
           {
-            "file": "sprites/intro6/lamp_flame.png",
-            "frame_width": 66,
-            "frame_height": 90,
+            "file": "sprites/idle/lamp_flame.png",
+            "frame_width": 11,
+            "frame_height": 15,
             "columns": 20,
             "frame_rate": 7,
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [427.5, 428.0]
           },
           {
-            "file": "sprites/intro6/prop_scissors.png",
-            "frame_width": 60,
-            "frame_height": 30,
+            "file": "sprites/prop_scissors.png",
+            "frame_width": 10,
+            "frame_height": 5,
             "columns": 1,
             "frame_rate": 0,
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [381, 452],
             "filter": "brightness(0.72) saturate(0.9)"
           },
           {
-            "file": "sprites/intro6/prop_kipper.png",
-            "frame_width": 54,
-            "frame_height": 24,
+            "file": "sprites/prop_kipper.png",
+            "frame_width": 9,
+            "frame_height": 4,
             "columns": 1,
             "frame_rate": 0,
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [570, 458],
             "filter": "brightness(0.72) saturate(0.9)"
           },
           {
-            "file": "sprites/intro6/cat_loaf.png",
-            "frame_width": 150,
-            "frame_height": 84,
+            "file": "sprites/cat_loaf.png",
+            "frame_width": 25,
+            "frame_height": 14,
             "columns": 2,
             "frame_rate": 2,
             "frames": [
@@ -226,49 +226,50 @@
               1,
               0
             ],
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [641, 530],
             "filter": "brightness(0.72) saturate(0.9)"
           },
           {
-            "file": "sprites/intro6/stove_fire.png",
-            "frame_width": 150,
-            "frame_height": 114,
+            "file": "sprites/idle/stove_fire.png",
+            "frame_width": 25,
+            "frame_height": 19,
             "columns": 8,
             "frame_rate": 4,
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [190.5, 592.0]
           },
           {
-            "file": "sprites/intro6/prop_padlock.png",
-            "frame_width": 30,
-            "frame_height": 36,
+            "file": "sprites/prop_padlock.png",
+            "frame_width": 5,
+            "frame_height": 6,
             "columns": 1,
             "frame_rate": 0,
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [713, 600],
             "filter": "brightness(0.72) saturate(0.9)"
           },
           {
-            "file": "sprites/intro6/prop_oil_can.png",
-            "frame_width": 78,
-            "frame_height": 78,
+            "file": "sprites/prop_oil_can.png",
+            "frame_width": 13,
+            "frame_height": 13,
             "columns": 1,
             "frame_rate": 0,
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [420, 624],
             "filter": "brightness(0.72) saturate(0.9)"
           },
           {
-            "file": "sprites/intro6/keeper_idle.png",
-            "frame_width": 264,
-            "frame_height": 492,
+            "file": "sprites/keeper_idle.png",
+            "frame_width": 44,
+            "frame_height": 82,
             "columns": 2,
+            "rows": 3,
             "frame_rate": 0,
             "frames": [
               0
             ],
-            "scale": 0.5,
+            "scale": 3.0,
             "at": [262, 690],
             "filter": "brightness(0.72) saturate(0.9)"
           }
@@ -279,6 +280,70 @@
       }
     ],
     "intro_title": false,
+    "cutscenes": {
+      "lamp_lit": [
+        {
+          "background": "backgrounds/intro_sea_lit.webp",
+          "loop": "audio/ambient_room.mp3",
+          "fade_in": 0.6,
+          "sprites": [
+            {
+              "file": "sprites/intro_schooner_lit.png",
+              "frame_width": 69,
+              "frame_height": 94,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 3.0,
+              "at": [742, 540],
+              "bob": {
+                "amount": 3,
+                "period": 2.4
+              },
+              "move": {
+                "to": [972, 546],
+                "seconds": 6.0,
+                "delay": 0.6
+              },
+              "until": 5.4,
+              "fade": 1.0
+            }
+          ],
+          "music": "audio/music_finale.mp3",
+          "music_loop": false,
+          "music_volume": 0.35,
+          "sounds": [
+            {
+              "file": "audio/ship_bell.mp3",
+              "delay": 1.2
+            }
+          ],
+          "effects": [
+            {
+              "type": "particles",
+              "motion": "fall",
+              "area": [
+                0,
+                0,
+                960,
+                720
+              ],
+              "count": 50,
+              "size": 3,
+              "color": [
+                170,
+                196,
+                214
+              ],
+              "alpha": 0.3,
+              "speed": 520
+            }
+          ],
+          "hold": 6.2,
+          "tail": 0,
+          "transition": "fade"
+        }
+      ]
+    },
     "item_tip": "My pockets are on the right: click an item, then the thing to use it on.",
     "sounds": {
       "item_pickup": "audio/item_pickup.mp3",
@@ -1063,7 +1128,7 @@
           "then": [
             {
               "type": "message",
-              "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is just a darker piece of the dark."
+              "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge."
             }
           ]
         },
@@ -1413,7 +1478,7 @@
         }
       ],
       "walk_to": {
-        "x": 274,
+        "x": 330,
         "y": 690,
         "facing": "left"
       }
@@ -1513,7 +1578,7 @@
         }
       ],
       "walk_to": {
-        "x": 274,
+        "x": 330,
         "y": 690,
         "facing": "left"
       },
@@ -3875,54 +3940,51 @@
                               ]
                             },
                             {
-                              "wait": 0.6,
+                              "wait": 1.4,
                               "effects": [
                                 {
-                                  "type": "message",
-                                  "text": "Light spills down the stair. Out on the water, the beam finds her."
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 4.0,
-                              "effects": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "The Light at Halfmoon Ledge",
-                                  "reason": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
-                                  "image": "backgrounds/ending.webp",
-                                  "celebrate": false,
-                                  "epilogue": [
+                                  "type": "play_cutscene",
+                                  "cutscene": "lamp_lit",
+                                  "then": [
                                     {
-                                      "when": [
+                                      "type": "game_over",
+                                      "result": "win",
+                                      "title": "The Light at Halfmoon Ledge",
+                                      "reason": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
+                                      "image": "backgrounds/ending.webp",
+                                      "celebrate": false,
+                                      "epilogue": [
                                         {
-                                          "type": "flag_is",
-                                          "flag": "schooner_3",
-                                          "value": "true"
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "schooner_3",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "She came near enough that I heard her bell as she went about."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "schooner_3",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "She never knew how near she came."
+                                        },
+                                        {
+                                          "text": "I wrote my brother that night too, about the Mary Pell's cat and a schooner that turned. That letter I finished."
+                                        },
+                                        {
+                                          "text": "Commodore was back on the wick box by midnight."
                                         }
                                       ],
-                                      "text": "She came near enough that I heard her bell as she went about."
-                                    },
-                                    {
-                                      "when": [
-                                        {
-                                          "type": "flag_not",
-                                          "flag": "schooner_3",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "text": "She never knew how near she came."
-                                    },
-                                    {
-                                      "text": "I wrote my brother that night too, about the Mary Pell's cat and a schooner that turned. That letter I finished."
-                                    },
-                                    {
-                                      "text": "Commodore was back on the wick box by midnight."
+                                      "voice": "audio/voice/win.mp3",
+                                      "sound": "audio/win.mp3"
                                     }
-                                  ],
-                                  "voice": "audio/voice/win.mp3",
-                                  "sound": "audio/win.mp3"
+                                  ]
                                 }
                               ]
                             }

@@ -1036,9 +1036,11 @@ _IDLE = character["sprite_sets"]["idle"]
 _START = (488, 640)                                      # the attic's character spot
 _WALK_FROM, _WALK_S = 100, 3.0                           # 388 units in 3 s: her walk_speed (130), so the feet hold
 _STEP = 3 / _WALK["frame_rate"]                          # a footfall every 3 frames (plants on 0 and 3)
+# The rain bed under the opening: a looped `sounds` entry, so it carries its own volume (a scene's `loop` plays at the
+# intro mixer's 0.7, about -23.5 LUFS as heard: too hot for a bed, whose range is -40 to -28). 0.3 lands it near -31.
+_INTRO_RAIN = {"file": "audio/attic_rain.mp3", "loop": True, "volume": 0.3}
 INTRO = [{
     "background": "backgrounds/attic.webp",
-    "loop": "audio/attic_rain.mp3",
     "fade_in": 1.5,
     "camera": {"from": {"zoom": 2.0, "x": 240, "y": -180}, "to": _DOOR_SHOT, "seconds": 4.5},
     "ambient_lighting": attic["ambient_lighting"],
@@ -1050,7 +1052,8 @@ INTRO = [{
         {"type": "particles", "motion": "twinkle", "area": [470, 322, 40, 96], "count": 9, "color": [255, 238, 170],
          "size": 2.2, "alpha": 0.8, "cue": "line:2", "delay": 0.25},       # the colour buttons twinkle: a puzzle
     ],
-    "sounds": [{"file": "audio/sfx/lock_click.mp3", "cue": "line:2"},
+    "sounds": [_INTRO_RAIN,
+               {"file": "audio/sfx/lock_click.mp3", "cue": "line:2", "volume": 0.4},   # heard ~-25, mid effect range
                {"file": "audio/sfx/sparkle.mp3", "cue": "line:2", "delay": 0.35, "volume": 0.7},
                {"file": "audio/sfx/stair_creak.mp3", "cue": "line:2", "delay": 1.5, "volume": 0.6}],
     "lines": [{"text": "A rainy evening at Grandpa's house.", "pause": 1.0},
@@ -1058,7 +1061,6 @@ INTRO = [{
     "hold": 8, "tail": 0.4, "transition": "cut",
 }, {
     "background": "backgrounds/attic.webp",
-    "loop": "audio/attic_rain.mp3",
     "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8},
     "ambient_lighting": attic["ambient_lighting"],
     "sprites": _ROOM_SPRITES + [
@@ -1070,7 +1072,7 @@ INTRO = [{
          "columns": _IDLE["columns"], "frames": [0], "frame_rate": 0, "scale": _IDLE["scale"],
          "at": list(_START), "delay": _WALK_S, "fade": 0.05},
     ],
-    "sounds": [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(0.15 + i * _STEP, 2), "volume": 0.8}
+    "sounds": [_INTRO_RAIN] + [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(0.15 + i * _STEP, 2), "volume": 0.8}
                for i in range(int(_WALK_S / _STEP))],
     "hold": 3.8, "tail": 0, "transition": "cut",
 }]

@@ -161,14 +161,14 @@ def RUN_OFF():
     return IF([F('schooner_3')], run('ship_away_3', 22, 12),
               [IF([F('schooner_2')], run('ship_away_2', 20, 10), [IF([F('schooner_1')], stage1, lantern)])])
 WINDOW_LIT = "The beam is on the water. Out on the swell, her lantern is swinging away to port."
-# the room's own beat, seen from the foot of the tower: the card says where she went (no line said twice)
-LIGHT_FALLS = "Light spills down the stair. Out on the water, the beam finds her."
+# the payoff, bookending the opening: a beat in the room (the flash, the beam in the window), then the opening's own
+# shot answered (setting.cutscenes.lamp_lit: the lamp lit, the beam out, the schooner going about under it, her bell),
+# then the card. No line over it: the picture says it, and the card tells it.
 CLIMAX = SEQ(
     BEAT(SF('lamp_lit'), SCORE('lamp_lit', 3), *SFX('lamp_lit'), CUE('flash', seconds=0.8, color=[255, 230, 160]),
          RUN_OFF()),
-    BEAT(SAY(LIGHT_FALLS), wait=0.6),
-    # the card once the line is read and she has gone about (about 3 s of her running off, not a dead hold)
-    BEAT(WIN_CARD, wait=4.0), in_view=False)
+    BEAT(CUTSCENE('lamp_lit', then=[WIN_CARD]) if have('backgrounds/intro_sea_lit.webp') else WIN_CARD, wait=1.4),
+    in_view=False)
 # up the painted spiral: round its outside, behind the column and up through the hatch, where the ceiling (a
 # foreground cut from the painting while he climbs) covers him
 # on the treads: up the lower flight on the right, behind its outer rail (sprites/idle/stair_rail.png, cut from the
@@ -215,9 +215,9 @@ FIRE_DEATH = SEQ(
 TAKE_MATCHES = [ADD('dry_matches'), SF('matches_taken'), HIDE('matches_prop'), HIDE('matches_spot'), SCORE('matches', 3),
                 SAY("Dry matches. One strike's all I'll need, and I've got a dozen.")]
 # beside the window: from here his head is clear of the glass (the schooner's stages). At the stove he stands on its
-# right flank, a step further right, so his body is clear of the firebox and of the matchbox on the stove top.
+# right, past its flank, so the stove top, the drying matchbox and its steam are in view while he waits.
 BESIDE_WINDOW = (262, 690)
-STOVE_FLANK = (274, 690)
+STOVE_FLANK = (330, 690)
 
 # ── the things in it ─────────────────────────────────────────────────────────────────────────────────────────────
 objects = [
@@ -230,7 +230,7 @@ objects = [
         I('look', SAY("Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge."),
           [F('schooner_1')]),
         I('look', SAY("She's still coming. A schooner's lantern, past the ledge, holding course for my light. "
-                      "From out there this tower is just a darker piece of the dark.")),
+                      "From out there this tower is a rock with no light on it, same as the ledge.")),
         I('hand', SAY("Rain on the glass, cold enough to ache. Opening it won't light anything.")),
         I('talk', SAY("I could shout. She'd hear the sea and nothing else.")),
     ], walk_to=(*BESIDE_WINDOW, 'up'), look_range=40),
@@ -599,14 +599,12 @@ events = [
 # dark, sea fog over the horizon, the schooner cut out): the tower stands dark while the schooner, a silhouette with her
 # stern lantern lit, comes on toward the ledge out of the fog, sounding her horn. Thunder, a flash, and a cut to the
 # room as play begins: his idle figure and every sprite the room shows at the start, so nothing pops at the cut.
-# Every intro sheet is drawn at 6x (one sheet pixel per canvas pixel at `scale` 0.5): the intro's canvas smooths a
-# scaled sprite, which would blur the pixel art. The landing's figures are copied from the room's own objects
-# (_landing), so the cut into play changes nothing on screen.
+# The landing's figures are the room's own objects (_landing), so the cut into play changes nothing on screen.
 INTRO_ART = json.load(open(os.path.join(SCN, 'sprites/intro.json'), encoding='utf-8')) if have('sprites/intro.json') else {}
 def _isheet(name, **kw):
     a = INTRO_ART[name]
     return {'file': a['file'], 'frame_width': a['frame_width'], 'frame_height': a['frame_height'],
-            'columns': a['columns'], 'scale': 0.5, **kw}
+            'columns': a['columns'], 'scale': 3.0, **kw}
 def _shown_at_start(o):
     """A sprite the room shows as play begins: visible, and its visible_when true with every flag unset."""
     if 'sprite' not in o or o.get('initially_visible') is False:
@@ -614,21 +612,14 @@ def _shown_at_start(o):
     return all(c['type'] == 'flag_not' for c in o.get('visible_when', []))
 
 def _landing(sp, at, frames=None):
-    """An intro sprite that draws exactly as the room draws `sp`: its first row copied at 6x with hard pixels
-    (sprites/intro6/), shown at scale 0.5, with the room's sprite filter unless the sprite has its own."""
-    from PIL import Image
-    src = os.path.join(SCN, sp['file'])
-    dst = os.path.join(SCN, 'sprites', 'intro6', os.path.basename(sp['file']))
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    fw, fh, cols = sp['frame_width'], sp['frame_height'], sp.get('columns', 1)
-    im = Image.open(src).convert('RGBA').crop((0, 0, fw * cols, fh))
-    im.resize((im.width * 6, im.height * 6), Image.NEAREST).save(dst)
-    k = sp.get('scale', 3.0) / 3.0
+    """An intro sprite that draws exactly as the room draws `sp`: its sheet, size and frames, with the room's
+    sprite filter unless the sprite has its own (the intro draws pixel art nearest-neighbour, like the rooms)."""
     filt = SPRITE_FILTER if sp.get('filter') is None else sp['filter']
-    return {'file': os.path.relpath(dst, SCN), 'frame_width': fw * 6, 'frame_height': fh * 6, 'columns': cols,
-            'frame_rate': sp.get('frame_rate', 0) if frames is None else 0,
-            **({'frames': frames} if frames else {'frames': sp['sequence']} if sp.get('sequence') else {}),
-            'scale': 0.5 * k, 'at': at, **({'filter': filt} if filt and filt != 'none' else {})}
+    seq = frames or sp.get('sequence')
+    return {'file': sp['file'], 'frame_width': sp['frame_width'], 'frame_height': sp['frame_height'],
+            'columns': sp.get('columns', 1), **({'rows': sp['rows']} if sp.get('rows', 1) > 1 else {}),
+            'frame_rate': 0 if frames else sp.get('frame_rate', 0), **({'frames': seq} if seq else {}),
+            'scale': sp.get('scale', 3.0), 'at': at, **({'filter': filt} if filt and filt != 'none' else {})}
 
 def intro_scenes():
     if not INTRO_ART or not have('backgrounds/intro_sea.webp'):
@@ -643,7 +634,7 @@ def intro_scenes():
            'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 70, 'size': 3,
                         'color': [170, 196, 214], 'alpha': 0.4, 'speed': 520}],
            'lines': [{'text': 'The coast of Maine, November 1891.', 'pause': 0.6},
-                     {'text': 'The light on Halfmoon Ledge has gone out.', 'pause': 0.3}],
+                     {'text': 'Halfmoon Ledge Light, dark for the first time in nineteen years.', 'pause': 0.3}],
            'hold': 8.0, 'tail': 0.1, 'transition': 'flash'}
     figures = sorted((o for o in objects if _shown_at_start(o)), key=lambda o: o['position']['y'])
     room = {'background': PAINTING,
@@ -654,6 +645,26 @@ def intro_scenes():
             'hold': 1.6, 'tail': 0, 'transition': 'cut'}
     return [sea, room]
 INTRO = intro_scenes()
+
+def payoff_cutscene():
+    """setting.cutscenes.lamp_lit: the opening's shot answered. The lamp lit and its beam on the water
+    (backgrounds/intro_sea_lit.webp), the schooner full size in it, gold in the light, going about and running off to
+    the right, her bell; the finale under it."""
+    if 'schooner_lit' not in INTRO_ART or not have('backgrounds/intro_sea_lit.webp'):
+        return {}
+    a = INTRO_ART['schooner_lit']
+    ship = {'file': a['file'], 'frame_width': a['frame_width'], 'frame_height': a['frame_height'], 'columns': 1,
+            'frame_rate': 0, 'scale': 3.0, 'at': a['at'], 'bob': {'amount': 3, 'period': 2.4},
+            'move': {'to': [a['at'][0] + 230, a['at'][1] + 6], 'seconds': 6.0, 'delay': 0.6}, 'until': 5.4, 'fade': 1.0}
+    return {'lamp_lit': [{'background': 'backgrounds/intro_sea_lit.webp', 'loop': 'audio/ambient_room.mp3',
+                          'fade_in': 0.6, 'sprites': [ship],
+                          **({'music': 'audio/music_finale.mp3', 'music_loop': False, 'music_volume': 0.35}
+                             if have('audio/music_finale.mp3') else {}),
+                          **({'sounds': [{'file': 'audio/ship_bell.mp3', 'delay': 1.2}]} if have('audio/ship_bell.mp3') else {}),
+                          'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 50,
+                                       'size': 3, 'color': [170, 196, 214], 'alpha': 0.3, 'speed': 520}],
+                          'hold': 6.2, 'tail': 0, 'transition': 'fade'}]}
+CUTSCENES = payoff_cutscene()
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
 
@@ -741,6 +752,7 @@ scenario = {
         'item_tab_pulse': True,
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 2.0},
         **({'intro_scenes': INTRO, 'intro_title': False} if INTRO else {}),
+        **({'cutscenes': CUTSCENES} if CUTSCENES else {}),
         'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_room.mp3'} if have('audio/ambient_room.mp3') else {}),
