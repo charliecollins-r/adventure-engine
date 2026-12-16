@@ -20,6 +20,7 @@
                                from audio/voice/floor_crack_3.mp3, dulled and repeated down the gap)
   audio/sfx/cat_snore.mp3      Biscuit's tiny snore, the "whisper" Tilly hears from Mr. Buttons (round 17)
   audio/sfx/giggle.mp3         a little three-note twinkle as a secret giggle is found (round 17)
+  audio/sfx/lock_click.mp3     Grandpa's lock clicking shut on the round door, in the opening cinematic
   audio/steps/wood_step_1..6.mp3  her footsteps on the bare floorboards (about -24 LUFS while they play)
 Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
 import os, sys
@@ -181,3 +182,10 @@ out(place(2.6, [(0.05, snore()), (1.35, snore() * 0.8)]), 'cat_snore', lufs=-22)
 
 # a secret giggle found: three quick high bell notes, up and back, softer than the scoring sparkle
 out(place(0.9, [(0.0, bell(2349) * 0.7), (0.08, bell(3136) * 0.8), (0.16, bell(2637) * 0.6)]), 'giggle', lufs=-22)
+
+# The opening cinematic (Dec 16 2026): Grandpa's lock clicking shut on the round door, a small brass latch: a dry
+# wooden tick, then the bolt's two bright clacks. Made last, with its own seed, so every effect above keeps its noise.
+rng = np.random.default_rng(16)
+tick = band(rng.standard_normal(int(0.05 * SR)), 900, 5000) * decay(0.05, 0.008)
+out(place(0.7, [(0.0, tick * 0.6), (0.07, knock(0.18) * 0.7), (0.08, bar(1700, 0.35, 0.05) * 0.5),
+                (0.21, knock(0.2)), (0.22, bar(1450, 0.45, 0.07) * 0.6)]), 'lock_click', lufs=-18, short=True)

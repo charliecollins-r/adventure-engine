@@ -367,7 +367,7 @@ Each is reviewed by the seven-persona panel (the AI Skeptic joined Dec 10 2026; 
 **Tilly and the Attic Door** (`scenarios/tilly-and-the-attic-door/`): a complete kids' one-room escape.
 - **The puzzle:** a magnet and yo-yo fish a key out of a floor crack, the key opens the toy chest, and Grandpa's drawing gives the colour code for the round door.
 - **Built by** an agent from one prompt, then polished with the owner.
-- **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
+- **Presentation:** a 12 s opening cinematic (rain at the window, Grandpa's lock clicking shut, Tilly walking in; `setting.intro_scenes` from the attic painting and its sprites, cut onto the room), then the spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
 - **Walking (Dec 2026):** on Gus's method: a six-frame cycle from four raw frames, feet planting on frames 0 and 3, `walk_speed` 130, `frame_rate` 7.5 (52 units a step, her art's own stride); `tools/playthrough/footsteps.cjs`: 48 of 48 steps on a plant frame.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
 - **Panel round 11 (Dec 2026):** red, average 7.78 (Critic 7.8, Veteran 8.1, Casual 8.3, Builder 7.9, Art and Sound 7.8, AI Agent 6.8); its fixes are in docs/HISTORY.md.

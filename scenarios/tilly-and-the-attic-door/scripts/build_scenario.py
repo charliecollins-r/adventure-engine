@@ -1009,6 +1009,74 @@ character = {
     "footsteps": {"sounds": [f"audio/steps/wood_step_{i}.mp3" for i in range(1, 7)], "volume": 0.35},
 }
 
+# ── the opening cinematic (setting.intro_scenes, about 12 s; owner, Dec 16 2026: every game opens on what happened) ──
+# Gentle, for a young child: no Gemini picture, only the attic painting and the room's own sprites. Shot 1 starts on
+# the round window, rain falling outside, and pans down to the round door as Grandpa's lock clicks shut (a tiny shake,
+# a twinkle on the colour buttons) and his steps creak off down the stairs. Shot 2 continues from that framing (a cut
+# on the same picture): the camera pulls back to the whole attic as Tilly walks in from the stairs on the left, at her
+# own pace and step sounds, and stops where play starts her (attic's character spot), facing us. It lands on the
+# attic with transition "cut", so the room and her spoken opening start from the same picture. Sounds: the attic's
+# rain, lock_click and the stair creak (make_sfx.py), the sparkle, her wood steps. The card already named the game,
+# so no title card. Her lines say the premise (the puzzle, the cocoa): the intro only shows the door being locked.
+_ROOM_SPRITES = []      # the attic's sprites as play starts, so the cut to the room changes nothing
+for _oid in ("window_rain", "yoyo_on_horse", "magnet_on_shelf", "key_glint", "biscuit_loaf"):
+    _o = next(o for o in objects if o["id"] == _oid)
+    _sp = _o["sprite"]
+    _s = {"file": _sp["file"], "frame_width": _sp["frame_width"], "frame_height": _sp["frame_height"],
+          "columns": _sp.get("columns", 1), "frame_rate": _sp.get("frame_rate", 0), "scale": _sp["scale"],
+          "at": [_o["position"]["x"], _o["position"]["y"]]}
+    if _sp.get("sequence"):
+        _s["frames"] = _sp["sequence"]
+    if _sp.get("filter"):
+        _s["filter"] = _sp["filter"]
+    _ROOM_SPRITES.append(_s)
+_DOOR_SHOT = {"zoom": 1.8, "x": -64, "y": 10}            # the round door and its colour buttons (centre ~416, 370)
+_WALK = character["sprite_sets"]["walk"]
+_IDLE = character["sprite_sets"]["idle"]
+_START = (488, 640)                                      # the attic's character spot
+_WALK_FROM, _WALK_S = 100, 3.0                           # 388 units in 3 s: her walk_speed (130), so the feet hold
+_STEP = 3 / _WALK["frame_rate"]                          # a footfall every 3 frames (plants on 0 and 3)
+INTRO = [{
+    "background": "backgrounds/attic.webp",
+    "loop": "audio/attic_rain.mp3",
+    "fade_in": 1.5,
+    "camera": {"from": {"zoom": 2.0, "x": 240, "y": -180}, "to": _DOOR_SHOT, "seconds": 4.5},
+    "ambient_lighting": attic["ambient_lighting"],
+    "sprites": _ROOM_SPRITES,
+    "effects": [
+        {"type": "particles", "motion": "fall", "area": [792, 92, 84, 120], "count": 26, "color": [200, 215, 245],
+         "size": 1.4, "alpha": 0.55, "speed": 140},                          # rain past the round window
+        {"type": "shake", "amount": 2, "cue": "line:2", "delay": 0.05, "until": 0.3},   # the lock: a tiny jolt
+        {"type": "particles", "motion": "twinkle", "area": [470, 322, 40, 96], "count": 9, "color": [255, 238, 170],
+         "size": 2.2, "alpha": 0.8, "cue": "line:2", "delay": 0.25},       # the colour buttons twinkle: a puzzle
+    ],
+    "sounds": [{"file": "audio/sfx/lock_click.mp3", "cue": "line:2"},
+               {"file": "audio/sfx/sparkle.mp3", "cue": "line:2", "delay": 0.35, "volume": 0.7},
+               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:2", "delay": 1.5, "volume": 0.6}],
+    "lines": [{"text": "A rainy evening at Grandpa's house.", "pause": 1.0},
+              {"text": "Click! Grandpa locks the round door and creaks off downstairs.", "pause": 0.6}],
+    "hold": 8, "tail": 0.4, "transition": "cut",
+}, {
+    "background": "backgrounds/attic.webp",
+    "loop": "audio/attic_rain.mp3",
+    "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8},
+    "ambient_lighting": attic["ambient_lighting"],
+    "sprites": _ROOM_SPRITES + [
+        {"file": _WALK["file"], "frame_width": _WALK["frame_width"], "frame_height": _WALK["frame_height"],
+         "columns": _WALK["columns"], "frame_rate": _WALK["frame_rate"], "scale": _WALK["scale"],
+         "at": [_WALK_FROM, _START[1]], "move": {"to": list(_START), "seconds": _WALK_S},
+         "until": _WALK_S, "fade": 0.05},
+        {"file": _IDLE["file"], "frame_width": _IDLE["frame_width"], "frame_height": _IDLE["frame_height"],
+         "columns": _IDLE["columns"], "frames": [0], "frame_rate": 0, "scale": _IDLE["scale"],
+         "at": list(_START), "delay": _WALK_S, "fade": 0.05},
+    ],
+    "sounds": [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(0.15 + i * _STEP, 2), "volume": 0.8}
+               for i in range(int(_WALK_S / _STEP))],
+    "hold": 3.8, "tail": 0, "transition": "cut",
+}]
+setting["intro_title"] = False      # the card already named the game: the intro opens on the rain
+setting["intro_scenes"] = INTRO
+
 # The opening is the room itself: her three intro lines, voiced, one sequence beat by beat. The first two hold clicks
 # (the premise must be heard); the third plays while she can already click.
 phases = [{
