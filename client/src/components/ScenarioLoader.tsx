@@ -823,16 +823,10 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
     onDrop: (e: React.DragEvent) => { e.preventDefault(); dragDepth.current = 0; setDragging(false); void openFile(e.dataTransfer.files?.[0]); },
   };
 
-  // finished adventures before ones still being built (round 7: a stranger's first card, and the Play button that takes
-  // the focus, was the unfinished flagship); the first finished Showcase adventure leads, else the first finished one
-  // finished Showcase adventures, other finished ones, Showcase adventures still being built, then the rest (round 8: a
-  // builder's fresh stub went in front of the flagship)
-  const rank = (m: ScenarioMeta) => (underConstruction(m) ? 2 : 0) + (m.showcase ? 0 : 1);
-  const sorted = metas.map((m, k) => ({ m, k })).sort((a, b) => rank(a.m) - rank(b.m) || a.k - b.k).map((x) => x.m);
-  const finished = sorted.filter((m) => !underConstruction(m));
-  const featured = finished.find((m) => m.showcase) ?? finished[0] ?? sorted[0];
-  const others = sorted.filter((m) => m !== featured);
-  // every adventure as an equal card, the featured one first (a Showcase adventure only gets a badge)
+  // the order is scenarios/manifest.json's, the owner's curated order (Dec 16 2026: "put our strengths forward":
+  // Tilly, Follow the Water, Blackmarsh, The Harvest...); a package opened from a file or a fresh stub joins at the end
+  const featured = metas[0];
+  const others = metas.slice(1);
   const ordered = featured ? [featured, ...others] : metas;
   // the ★ Showcase badge only means something beside adventures that aren't (a package, later the Workshop); round 7
   const badges = metas.some((m) => !m.showcase);
