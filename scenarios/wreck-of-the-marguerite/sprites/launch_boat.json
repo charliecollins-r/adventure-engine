@@ -1,0 +1,9 @@
+{
+  "file": "sprites/launch_boat.png",
+  "frame_width": 60,
+  "frame_height": 28,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0
+}

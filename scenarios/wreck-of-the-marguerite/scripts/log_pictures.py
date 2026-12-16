@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Write scripts/prompts/pictures.json from the imagegen logs in every raw folder.
+
+Reads:  backgrounds/raw, sprites/raw, items/raw, closeups/raw imagegen-log.jsonl
+Writes: scripts/prompts/pictures.json (every picture: prompt file, refs, model,
+        aspect, cost, use), so any one can be re-made with the command in "about".
+"""
+import json
+from pathlib import Path
+
+SCN = Path(__file__).resolve().parents[1]
+USE = {
+    "bow": "the bow on the sand: the style anchor (Blackmarsh's 480 grid attached for pixel size only)",
+    "launch": "the salvage launch on the surface: the first room and the hub up top",
+    "descent": "the shot line down through blue water", "promenade": "the promenade deck, the netted porthole",
+    "funnel": "the fallen funnel", "stern": "the stern, the screws and the charge",
+    "staircase": "the grand staircase", "ballroom": "the ballroom", "dining": "the dining saloon",
+    "galley": "the galley", "music": "the music salon and the dictating machine",
+    "purser": "the purser's office and the safe", "cabin14": "cabin 14", "wireless": "the wireless room",
+    "bridge": "the bridge", "hold": "the cargo hold and the motor car", "engine": "the engine room",
+    "boiler": "the boiler room and the air pocket", "intro_sea": "the opening: the sea over the wreck",
+    "win": "the ending: the launch at sunset",
+    "ida_model": "Ida's model sheet in the diving dress", "ida_side_walk": "Ida's side walk",
+    "ida_front_back": "Ida's walk toward and away", "ida_poses": "Ida's poses (kneel, pry, hammer, reach, rope, spanner, float, swim)",
+    "launch_people": "Teo and Odile, with portraits", "sea_life": "Sully the shark, the grouper, turtle, ray, the lamp",
+    "boats": "the liner and the launches for the opening", "items_a": "item icons, sheet A", "items_b": "item icons, sheet B",
+    "photo_closeup": "the photograph close-up",
+}
+pics, total = [], 0.0
+for folder in ["backgrounds/raw", "sprites/raw", "items/raw", "closeups/raw"]:
+    log = SCN / folder / "imagegen-log.jsonl"
+    if not log.exists():
+        continue
+    for line in log.read_text().splitlines():
+        e = json.loads(line)
+        stem = Path(e["out"]).stem
+        p = SCN / "scripts/prompts" / f"{stem}.txt"
+        pics.append({
+            "at": e.get("at"), "out": f"{folder}/{e['out']}",
+            "prompt": f"scripts/prompts/{stem}.txt" if p.exists() else e["prompt"][:400],
+            "refs": [f"{folder}/refs/{r}" if not r.startswith(("backgrounds", "sprites")) else r for r in e.get("refs", [])],
+            "model": e["model"], "aspect": e.get("aspect"), "usd_est": e.get("usd_est", 0),
+            "use": USE.get(stem, stem)})
+        total += e.get("usd_est", 0)
+pics.sort(key=lambda p: p["at"] or "")
+out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
+       "total_usd_est": round(total, 3), "count": len(pics), "pictures": pics}
+(SCN / "scripts/prompts/pictures.json").write_text(json.dumps(out, indent=1) + "\n")
+print(f"pictures.json: {len(pics)} pictures, ${total:.2f}")

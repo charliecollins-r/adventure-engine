@@ -1,0 +1,14 @@
+{
+  "file": "sprites/ida_swim.png",
+  "frame_width": 150,
+  "frame_height": 108,
+  "columns": 2,
+  "rows": 3,
+  "frame_rate": 2.5,
+  "scale": 2.0,
+  "directions": [
+    "right",
+    "down",
+    "up"
+  ]
+}

@@ -1,0 +1,11 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Two people on a small boat in 1922, on a sunny tropical morning.
+Teo: a stocky Hungarian salvage diver in his sixties, a short grey beard, a weathered tanned face, a flat grey wool cap, a navy-and-white striped sailor's jersey with the sleeves pushed up over thick forearms, dark canvas trousers, bare feet.
+Odile: a slim French schoolteacher of twenty-eight, dark hair in a short bob under a small straw cloche hat, a white high-collared blouse, a long navy-blue skirt, a thin gold chain at her throat, a serious, gentle face.
+
+Layout: two rows of four, evenly spaced on a grid, each figure in its own cell with wide clear blue space around it; the full-body figures all at the same scale, about 80% of their cell's height:
+Row 1: frame 1, Teo standing side-on facing LEFT, both hands on a big crank handle (the handle NOT drawn) at chest height, pushing it down, leaning in; frame 2, the same, his hands up high at shoulder height, pulling the crank up; frame 3, Teo standing facing the viewer, one hand raised a little, talking, mouth open; frame 4, a bigger head-and-shoulders portrait of Teo facing the viewer, a wry half smile, about twice the size of the other frames.
+Row 2: frame 5, Odile sitting on a low bench (the bench NOT drawn), facing the viewer, turned a little to the RIGHT, hands folded in her lap; frame 6, the same, holding an old cloth rag doll with yarn hair against her chest with both arms, eyes closed; frame 7, Odile standing side-on facing LEFT, bending a little, turning a small crank with her near hand; frame 8, a bigger head-and-shoulders portrait of Odile facing the viewer, solemn and hopeful, about twice the size of the other frames.
+
+Lit like the attached room: warm golden sunlight from the upper left, teal and blue-violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, no shadow, no floor, no scenery. No text, no letters, numbers or labels.

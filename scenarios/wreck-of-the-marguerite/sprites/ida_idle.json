@@ -1,0 +1,14 @@
+{
+  "file": "sprites/ida_idle.png",
+  "frame_width": 51,
+  "frame_height": 94,
+  "columns": 2,
+  "rows": 3,
+  "frame_rate": 1.5,
+  "scale": 2.0,
+  "directions": [
+    "down",
+    "right",
+    "up"
+  ]
+}

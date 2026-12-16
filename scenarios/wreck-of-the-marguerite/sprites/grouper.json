@@ -1,0 +1,9 @@
+{
+  "file": "sprites/grouper.png",
+  "frame_width": 119,
+  "frame_height": 67,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1.2,
+  "scale": 2.0
+}
