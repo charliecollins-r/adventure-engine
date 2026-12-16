@@ -47,52 +47,6 @@
         "capped": false
       }
     },
-    "71ddee6bb0bf3e4a": {
-      "label": "5: shower-day night → 0: drop day, Dunleavy paid",
-      "goal": "skip:0",
-      "proved": "2026-12-11T03:02:24.191Z",
-      "parts": {
-        "logic": "85feef784d48fa3e",
-        "engine": "31589b0176a7cd6b",
-        "tool": "3e5af28d22a9c137",
-        "options": "93561d057a936df8",
-        "start": "34e2504d01faa7e7",
-        "goal": "skip:19156b50aa224ad9"
-      },
-      "result": {
-        "states": 219188,
-        "shortest": 7,
-        "seconds": 193.945,
-        "locked": 0,
-        "deaths": 14,
-        "transitions": 1030472,
-        "canWin": true,
-        "capped": false
-      }
-    },
-    "e63cd8085284d286": {
-      "label": "0: drop day, Dunleavy paid → win",
-      "goal": "win",
-      "proved": "2026-12-11T03:03:53.495Z",
-      "parts": {
-        "logic": "85feef784d48fa3e",
-        "engine": "31589b0176a7cd6b",
-        "tool": "3e5af28d22a9c137",
-        "options": "93561d057a936df8",
-        "start": "19156b50aa224ad9",
-        "goal": "win"
-      },
-      "result": {
-        "states": 83729,
-        "shortest": 20,
-        "seconds": 86.161,
-        "locked": 0,
-        "deaths": 5,
-        "transitions": 407932,
-        "canWin": true,
-        "capped": false
-      }
-    },
     "573a020741923411": {
       "label": "2: kite read → 1: plan sent",
       "goal": "skip:1",
@@ -135,6 +89,52 @@
         "locked": 0,
         "deaths": 14,
         "transitions": 28445352,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "e62c26f4b78f80f2": {
+      "label": "5: shower-day night → 0: drop day, Dunleavy paid",
+      "goal": "skip:0",
+      "proved": "2026-12-16T17:18:50.728Z",
+      "parts": {
+        "logic": "cf3de2722bc6c31a",
+        "engine": "289f98c269532372",
+        "tool": "325f8c7a96d7ccf4",
+        "options": "93561d057a936df8",
+        "start": "34e2504d01faa7e7",
+        "goal": "skip:19156b50aa224ad9"
+      },
+      "result": {
+        "states": 382080,
+        "shortest": 7,
+        "seconds": 309.738,
+        "locked": 0,
+        "deaths": 14,
+        "transitions": 1741090,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "e1ab524e3a1a1db3": {
+      "label": "0: drop day, Dunleavy paid → win",
+      "goal": "win",
+      "proved": "2026-12-16T17:20:45.139Z",
+      "parts": {
+        "logic": "cf3de2722bc6c31a",
+        "engine": "289f98c269532372",
+        "tool": "325f8c7a96d7ccf4",
+        "options": "93561d057a936df8",
+        "start": "19156b50aa224ad9",
+        "goal": "win"
+      },
+      "result": {
+        "states": 135505,
+        "shortest": 20,
+        "seconds": 111.171,
+        "locked": 0,
+        "deaths": 5,
+        "transitions": 630848,
         "canWin": true,
         "capped": false
       }
