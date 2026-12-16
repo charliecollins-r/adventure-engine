@@ -728,7 +728,7 @@ scenario = {
                       "It drew every picture by writing prompts for Google Gemini (10 pictures, $0.61), cast and "
                       "recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made "
                       "the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent "
-                      "56 minutes, timed, from the request to the finished, proved and committed game."),
+                      "50 minutes, timed, from the request to the finished, proved and committed game."),
         "made_prompt": ("A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a "
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
         "rooms": 2,
