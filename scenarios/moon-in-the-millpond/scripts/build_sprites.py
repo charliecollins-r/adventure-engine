@@ -22,6 +22,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/tamsin_crouch_l.png, tamsin_reach_r.png/_l.png, tamsin_sing_cap.png   her poses (play_pose)
     sprites/moon.png (4 faces), frog.png, heron_preen.png, miller.png (+ miller_sneeze.png, miller_bare.png)
     sprites/prop_*.png       the loaf, the grater, the sieve, the honey jar and the ladle in the rooms
+    sprites/held_*.png       the bucket, the minnow bucket, the feather and the honey ladle in her hands during a pose
     sprites/nightcap_worn.png the nightcap as she wears it (a wearable on her head anchor)
     items/<item>.png         inventory icons
     sprites/tamsin.json      frame size, stride, mouth, each pose's hand offset (for spot() in the generator)
@@ -256,7 +257,12 @@ k_heron = float(np.median([h(p) for p in top[:2]])) / 60        # standing, he i
 herons = [S.mirror(read(hm_rgb, p, k_heron)) for p in sorted(top, key=lambda p: p[0][1].start)]   # drawn facing right: he faces left, his beak over the bank (HERON_HANDS)
 hc, _, _ = S.cells(herons, anchor='feet', pad=0)
 # the preening frame (head in a dark wing) read as a black blob at game size (panel round 1): a rare beak clack instead
-save([[hc[0], hc[0], hc[0], hc[0], hc[1], hc[0]]], 'heron_preen', frame_rate=2)
+# the clack: only his head and beak change (round 3: the talking drawing's body stood differently, so his leg jumped);
+# frame 0 below the neck, the talking frame's head above it
+clack = hc[0].copy()
+NECK = int(clack.shape[0] * 0.3)
+clack[:NECK] = hc[1][:NECK]
+save([[hc[0], hc[0], hc[0], hc[0], clack, hc[0]]], 'heron_preen', frame_rate=2)
 # the miller's four frames: the pieces in each quarter of the bottom row (the sneeze's cap is a piece of its own)
 quarter = hm_rgb.shape[1] / 4
 men = []
@@ -310,7 +316,10 @@ def small(name, cells_wide=None, cells_high=None):
 
 PROPS = {'prop_loaf': small('stale_loaf', cells_wide=16), 'prop_grater': small('grater', cells_high=12),
          'prop_sieve': small('sieve', cells_wide=20), 'prop_honey': small('honey_hard', cells_high=12),
-         'prop_ladle': small('ladle', cells_wide=21)}
+         'prop_ladle': small('ladle', cells_wide=21),
+         # what she holds while a pose plays (play_pose `also`): the thing the line says she uses, in her hands
+         'held_bucket': small('bucket', cells_wide=18), 'held_minnow_bucket': small('minnow_bucket', cells_wide=18),
+         'held_feather': small('heron_feather', cells_wide=18), 'held_ladle': small('honey_ladle', cells_wide=21)}
 for name, img in PROPS.items():
     save([img], name, frame_rate=0)
 # the nightcap as she wears it: the icon's cap, 27 game pixels across, pom-pom to the back of her head

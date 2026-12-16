@@ -1,0 +1,244 @@
+{
+ "scenario": "moon-in-the-millpond",
+ "title": "The Moon Fell in the Millpond",
+ "date": "2026-12-16",
+ "commit": "56a43cf",
+ "round": 3,
+ "status": "red",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn on fresh play (41 steps, win), tour (16 stops), intro frames and script of 56a43cf",
+ "average": 8.3,
+ "why": "Average 8.3 (7 of 9 ready). The 480x270 redraw and the ten-second opening lifted every persona; the first-look gate is passed. Held under 9 by the stand-in music, five voiced lines, the small song panel (engine), the card badge and a handful of staging beats the agent can do (the cap's flight, Hob's mumbles, the song's lines, the heron's clack, held props).",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 8.4,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Yes. The redraw makes the fable look like the thing it always read like: a lamp-lit mill, a Moon with a face worth curing, a heron with a magistrate's posture. The new opening sets up the joke before the first click.",
+   "improvements": [
+    {
+     "title": "A second Hob line after the cap",
+     "summary": "Bare-headed Hob still has one sleep line; he was the funniest voice in the mill.",
+     "where": "miller_bare.talk",
+     "fix": "Three random mumbles in his sleep-talk voice (unvoiced, his own words).",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Three random mumbles in his sleep-talk voice (unvoiced, his own words)."
+    },
+    {
+     "title": "Show the catch, not tell it",
+     "summary": "'Off flies the nightcap, and I catch it' is told over a cut: the cap is just in the pocket.",
+     "where": "SNEEZE",
+     "fix": "The cap flies from Hob's head into her hands (move_object), then the line.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "The cap flies from Hob's head into her hands (move_object), then the line."
+    }
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 8.4,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Ready. Fair, short, every puzzle clued in the world (the set honey, the toll, the dreamer). The 480 art reads cleaner: the shallows, the sieve and the jar are findable at a glance.",
+   "improvements": [
+    {
+     "title": "Failing the song speaks the widget's defaults",
+     "summary": "The rhythm panel's lines are neutral ('Your turn', 'Not quite'): the Moon should coach it.",
+     "where": "rising_song config",
+     "fix": "config.lines in the Moon's voice ('Hold that one longer, like a yawn').",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "config.lines in the Moon's voice ('Hold that one longer, like a yawn')."
+    },
+    {
+     "title": "Hands that hold nothing",
+     "summary": "She crouches to fill the bucket, sieves, ladles, tickles Hob: the poses are empty-handed.",
+     "where": "play_pose",
+     "fix": "Show the thing in her hands while the pose plays (`also`).",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Show the thing in her hands while the pose plays (`also`)."
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 8.3,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Yes: cosy, funny, never stuck for long, and the opening tells me exactly what happened. The song panel is still small on a laptop.",
+   "improvements": [
+    {
+     "title": "The song panel is tiny",
+     "summary": "The rhythm overlay sits small in the middle of a big screen.",
+     "where": "RhythmWidget.tsx (engine)",
+     "fix": "Scale the overlay with the stage (shared engine work).",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Scale the overlay with the stage (shared engine work)."
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.4,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Ready. One generator, ten pictures in one manifest with their prompts and costs, floors from masks, sprites read on their own grid, intro in the generator. The redraw shows the pipeline is repeatable.",
+   "improvements": [
+    {
+     "title": "Name the hand points in the sidecar",
+     "summary": "The new crouch hands moved; spots follow from tamsin.json's hands, which is right, but say so where the spots are declared.",
+     "where": "build_scenario.py spot()",
+     "fix": "A comment that the spots are computed from the sheet's hand points.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "A comment that the spots are computed from the sheet's hand points."
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 8.2,
+   "potential": 8.8,
+   "ready": false,
+   "verdict": "Much closer: one grid, one palette, the hero at the house style's density, the Moon's face expressive. Held back by the heron's clack frame (his leg moves with the beak) and stand-in music; the intro's hiccups are louder than the room effects.",
+   "improvements": [
+    {
+     "title": "The heron's clack frame moves his leg",
+     "summary": "The clack frame is a different drawing, so his whole body jumps.",
+     "where": "build_sprites.py heron",
+     "fix": "Make the clack frame the preen frame with only the neck from the talking frame.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Make the clack frame the preen frame with only the neck from the talking frame."
+    },
+    {
+     "title": "Intro hiccups off the table",
+     "summary": "The intro's one-shots play at 0.9 and land above the effects row.",
+     "where": "INTRO_SCENES sounds",
+     "fix": "Give the hiccups and the sploosh their own volume.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Give the hiccups and the sploosh their own volume."
+    },
+    {
+     "title": "A recorded theme",
+     "summary": "The chiptune stand-in carries the mood but not a lullaby's warmth.",
+     "where": "audio/music_*.mp3",
+     "fix": "A recorded lullaby from the owner.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "A recorded lullaby from the owner."
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 8.2,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "Ready. The redraw was done from the guide in about an hour for $0.67 with one re-prompt: the grid lesson (draw a fresh anchor from a pixel-size reference) carries. What tripped it: an eight-frame row at 45% height (Gemini drew 3 + overlapping 6), mirrored animals, and the cap twins cut at the top.",
+   "improvements": [
+    {
+     "title": "Checklist lines for this round",
+     "summary": "Two-row sheets, mirror-in-code for facing, cap lift > pivot.",
+     "where": "agent guide (shared)",
+     "fix": "Report the lessons to the guide's owner.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Report the lessons to the guide's owner."
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 8.0,
+   "potential": 8.6,
+   "ready": false,
+   "verdict": "Closer. The new pictures look made for this game rather than borrowed, and the faces have personality. Still: five voiced lines in a talky game, and the card's 'Made entirely by AI' badge invites the dismissal it fears.",
+   "improvements": [
+    {
+     "title": "The badge",
+     "summary": "The highlight sells the method rather than the game.",
+     "where": "metadata.highlight",
+     "fix": "Owner's call: keep, reword or drop.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "Owner's call: keep, reword or drop."
+    },
+    {
+     "title": "Only five voiced lines",
+     "summary": "The Moon and the heron are silent in most scenes.",
+     "where": "voices",
+     "fix": "A small voice batch (owner's budget).",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "A small voice batch (owner's budget)."
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 8.3,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "Ready. Setup and payoff are tight (the toll, the feather, the dreamer); the opening now plants the hiccups and the fall before the first click. The frogs' shortcut still undercuts the song for a player who finds them first.",
+   "improvements": [
+    {
+     "title": "The frogs' shortcut",
+     "summary": "Nodding to the frogs skips the only skill moment.",
+     "where": "reeds",
+     "fix": "Keep it as the kindness option (it is), but let the card say who sang.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Keep it as the kindness option (it is), but let the card say who sang."
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.5,
+   "potential": 8.9,
+   "ready": true,
+   "verdict": "Ready. A real opening: the Moon leaning down, the hiccup, the tumble and the splash, then a cut to the same frame playable. The rise at the end is framed and paced.",
+   "improvements": [
+    {
+     "title": "Hold the sneeze",
+     "summary": "The sneeze frame and the cap vanish in one beat.",
+     "where": "SNEEZE",
+     "fix": "Give the sneeze its frame, then the cap's flight.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Give the sneeze its frame, then the cap's flight."
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Agent: the cap's flight, Hob's mumbles, the song's lines, the heron's clack frame, props in her hands, the intro's loudness",
+  "Engine (shared): a larger rhythm overlay"
+ ],
+ "owner_asks": [
+  "Optional: a recorded lullaby",
+  "Keep, reword or drop the card's 'Made entirely by AI' highlight",
+  "A voice batch of about 400 credits for the Moon's and the heron's main lines"
+ ]
+}

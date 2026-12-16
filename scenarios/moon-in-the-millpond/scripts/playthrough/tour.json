@@ -20,6 +20,31 @@
     "wait": 1500
   },
   {
+    "name": "fill-bucket",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "shallows",
+        "verb": "use_item",
+        "item": "bucket"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "visible": [
+        "pose_crouch_left"
+      ]
+    },
+    "capture": "on_expect"
+  },
+  {
     "name": "crumbs-in",
     "effects": [
       {
@@ -48,6 +73,48 @@
         "verb": "look"
       }
     ]
+  },
+  {
+    "name": "sieve-minnow",
+    "effects": [
+      {
+        "type": "remove_item",
+        "item": "bucket"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crumbs_in",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "water_bucket"
+      },
+      {
+        "type": "add_item",
+        "item": "sieve"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "shallows",
+        "verb": "use_item",
+        "item": "sieve"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "visible": [
+        "pose_crouch_left"
+      ]
+    },
+    "capture": "on_expect"
   },
   {
     "name": "heron-receipt",
@@ -86,6 +153,40 @@
     "capture": "on_expect"
   },
   {
+    "name": "feather-reach",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "heron_feather"
+      },
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "miller",
+        "verb": "use_item",
+        "item": "heron_feather"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "visible": [
+        "hob_reach"
+      ]
+    },
+    "capture": "on_expect"
+  },
+  {
     "name": "sneeze",
     "effects": [
       {
@@ -111,12 +212,41 @@
         "item": "heron_feather"
       }
     ],
-    "wait": 2200,
+    "wait": 2600,
     "expect": {
       "visible": [
-        "miller_sneeze"
+        "miller_bare"
       ]
     }
+  },
+  {
+    "name": "hearth-honey",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "honey_hard"
+      },
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "hearth",
+        "verb": "use_item",
+        "item": "honey_hard"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "visible": [
+        "hearth_crouch"
+      ]
+    },
+    "capture": "on_expect"
   },
   {
     "name": "nightcap-on",

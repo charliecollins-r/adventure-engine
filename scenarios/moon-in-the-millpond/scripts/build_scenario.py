@@ -167,14 +167,27 @@ def spot(target, kind, facing):
     return (round(target[0] + (dx if facing == 'left' else -dx)), round(target[1] + dy))
 
 
-def POSE(kind, side, seconds, then=(), sound=None):
-    """play_pose with the pose she is dressed for: the nightcap's twin while she wears it."""
-    plain = play_pose(f'pose_{kind}_{side}', seconds, then=list(then), sound=sound)
-    capped = play_pose(f'pose_{kind}_cap_{side}', seconds, then=list(then), sound=sound)
+def POSE(kind, side, seconds, then=(), sound=None, also=()):
+    """play_pose with the pose she is dressed for: the nightcap's twin while she wears it. `also`: what she holds."""
+    plain = play_pose(f'pose_{kind}_{side}', seconds, then=list(then), sound=sound, also=list(also))
+    capped = play_pose(f'pose_{kind}_cap_{side}', seconds, then=list(then), sound=sound, also=list(also))
     return IF([F('cap_on')], [capped], [plain])
 
 
 POSE_OBJECTS = []
+HELD = []
+UY = 720 / 270                                          # screen units per game pixel, down
+
+
+def held(sprite, hands, room):
+    """The thing she holds during a pose (play_pose `also`), centred on her hands and drawn over her: the line says she
+    uses it, so the picture shows it in her hands. Returns its object id."""
+    oid = f'{sprite}_{room}'
+    if not any(h['id'] == oid for h in HELD):
+        meta = json.load(open(os.path.join(SCN, 'sprites', f'{sprite}.json'), encoding='utf-8'))
+        x, y = hands[0], round(hands[1] + meta['frame_height'] * UY / 2)
+        HELD.append(prop(oid, 'Tamsin', x, y, S(sprite, pass_through=True), visible=False, layer='front'))
+    return oid
 
 
 def poses_at(kind, side, at):
@@ -246,6 +259,11 @@ SONG = {'id': 'rising_song', 'widget_type': 'rhythm', 'presentation': 'overlay',
                                                           'tap for a short one.',
                    'phrases': ['LSS', 'SLSL', 'LLSS'], 'beat_ms': 650, 'long_ms': 300, 'max_errors': 9,
                    'slow_after': 1, 'slow_factor': 1.4, 'hint_when': [F('heard_tune')],
+                   # the widget's words in the Moon's and Tamsin's voices (round 3)
+                   'lines': {'start': 'Listen', 'call': 'The Moon hums...', 'your_turn': 'Your turn. Hum it back.',
+                             'good': 'Lovely, dear.', 'wanted_long': 'Hold that one longer, like a yawn.',
+                             'wanted_short': 'Shorter, dear. Like a hiccup.', 'off_beat': 'A touch late.',
+                             'solved': 'That\'s the Rising Song.', 'failed': 'I\'ve lost the tune.'},
                    **({'long_sound': 'audio/hum_long.mp3', 'short_sound': 'audio/hum_short.mp3'}
                       if have('audio/hum_long.mp3') else {})},
         'on_solve': [SF('song_solo'), SCORE('b_song', 2, bonus=True),
@@ -293,7 +311,7 @@ pond_objects = [
                        "palm."), *SFX('hic')]),
         I('move', SAY("Push the Moon? She's bigger than the mill, and she's sitting down.")),
         U('honey_ladle', [REM('honey_ladle'), SF('hiccups_cured'), SCORE('cured', 3),
-                          POSE('reach', 'left', 1.6, then=[*SFX('slurp'), MOON(HONEY_CURED, 'honey_cured')])]),
+                          POSE('reach', 'left', 1.6, also=[held('held_ladle', MOON_HANDS, 'pond')], then=[*SFX('slurp'), MOON(HONEY_CURED, 'honey_cured')])]),
         U('honey_runny', MOON("Oh, not the whole jar, dear, I'd be sticky till Tuesday. A spoonful.")),
         U('honey_hard', MOON("That honey's set like a stone. I'd break a tooth, and I've only the two.")),
         U('ladle', MOON("An empty spoon. Very kind. Hic. Is there to be anything on it?")),
@@ -311,7 +329,7 @@ pond_objects = [
         I('hand', SAY("Cold as anything. The minnows dart away from my fingers.")),
         I('move', WADE_WARNING, [NF('wade_warned')]),
         I('move', WADE_DEATH),
-        U('bucket', [POSE('crouch', 'left', 1.4, sound='audio/fill.mp3' if have('audio/fill.mp3') else None,
+        U('bucket', [POSE('crouch', 'left', 1.4, also=[held('held_bucket', SHALLOWS_HANDS, 'pond')], sound='audio/fill.mp3' if have('audio/fill.mp3') else None,
                           then=[TRANSFORM('bucket', 'water_bucket'), SCORE('water', 1),
                                 SAY("A bucket of pond water, full of moonlight.")])]),
         U('breadcrumbs', [REM('breadcrumbs'), SF('crumbs_in'), SCORE('crumbs', 1),
@@ -322,7 +340,8 @@ pond_objects = [
         U('sieve', SAY("I could scoop one up, but it would flop about and die before I got it anywhere. It needs "
                        "water to ride in."), [NHAS('water_bucket')]),
         U('sieve', [SCORE('minnow', 2),
-                    POSE('crouch', 'left', 1.6, then=[TRANSFORM('water_bucket', 'minnow_bucket'), *SFX('splash_small'),
+                    POSE('crouch', 'left', 1.6, also=[held('prop_sieve', SHALLOWS_HANDS, 'pond')],
+                         then=[TRANSFORM('water_bucket', 'minnow_bucket'), *SFX('splash_small'),
                          SAY("Got one! A minnow in the sieve, and into the bucket with him. He swims round and round, "
                              "furious.")])]),
         U('water_bucket', SAY("It's already full.")),
@@ -344,7 +363,8 @@ pond_objects = [
         I('hand', [*SFX('clack'), HERON("Hands off the magistrate, madam.")]),
         U('minnow_bucket', [TRANSFORM('minnow_bucket', 'bucket'), ADD('heron_feather'), SF('toll_paid'),
                             SCORE('toll', 3), *SFX('gulp'),
-                            POSE('reach', 'right', 1.2, then=[HERON(RECEIPT, 'receipt'),
+                            POSE('reach', 'right', 1.2, also=[held('held_minnow_bucket', HERON_HANDS, 'pond')],
+                                 then=[HERON(RECEIPT, 'receipt'),
                                  SAY("He swallows the minnow, plucks a grey feather from his own chest and hands it "
                                      "down to me.")])], [NF('toll_paid')]),
         U('minnow_bucket', HERON("The account is settled, madam. I don't take tips.")),
@@ -431,6 +451,9 @@ FROG_INTRO = MOON_SPRITE('frog', [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0
                          filter='brightness(0.8) saturate(0.85) hue-rotate(-8deg)')
 
 
+HIC_V = 0.32
+
+
 def INTRO_SOUND(name, delay, volume=None):
     rel = f'audio/{name}.mp3'
     return [{'file': rel, 'delay': delay, **({'volume': volume} if volume else {})}] if have(rel) else []
@@ -460,8 +483,10 @@ INTRO_SCENES = [{
          'delay': SPLASH, 'until': SPLASH + 0.6},
         {'type': 'shake', 'amount': 6, 'delay': SPLASH, 'until': SPLASH + 0.4},
     ],
-    'sounds': [*INTRO_SOUND('hic', 1.5), *INTRO_SOUND('hic', 3.5), *INTRO_SOUND('hic', 6.0), *INTRO_SOUND('hic', FALL),
-               *INTRO_SOUND('sploosh', SPLASH), *INTRO_SOUND('hic', SPLASH + 1.6)],
+    # the intro's own mixer plays one-shots at 0.9; these volumes land them on the effects' row of the loudness table
+    'sounds': [*INTRO_SOUND('hic', 1.5, HIC_V), *INTRO_SOUND('hic', 3.5, HIC_V), *INTRO_SOUND('hic', 6.0, HIC_V),
+               *INTRO_SOUND('hic', FALL, HIC_V), *INTRO_SOUND('sploosh', SPLASH, 0.45),
+               *INTRO_SOUND('hic', SPLASH + 1.6, HIC_V)],
     'lines': [{'text': "Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...", 'pause': 2.0},
               {'text': "...and in she goes.", 'pause': 0.4}],
     'fade_in': 1.5,
@@ -478,18 +503,23 @@ HOB_HANDS = (296, 384)                                  # Mister Hob's nose
 HOB_SPOT = spot(HOB_HANDS, 'reach', 'left')
 MIRROR_SPOT = (692, 600)
 HOB_LIT = 'brightness(0.55) saturate(0.9)'
+CAP_THROWN = (238, 318)                                 # the cap in the sneeze frame, above his head (feet anchor)
+CAP_CAUGHT = (HOB_SPOT[0] - 14, HOB_SPOT[1] - 150)      # at her chest where she stands after the reach
 # no glow on pickups (owner, Dec 16 2026): a pickup reads by its size, contrast and its Look line
 
 SNEEZE = [SF('cap_taken'), SCORE('nightcap', 3), HIDE('miller'), SHOW('miller_sneeze'), *SFX('sneeze'),
           HOB("Ah... ah... AH-CHOO!", portrait={"image": "portraits/miller_sneeze.png", "name": "Mister Hob"}),
-          DELAY(0.9, [HIDE('miller_sneeze'), SHOW('miller_bare'), ADD('nightcap'),
-                      SAY("Off flies the nightcap, and I catch it. He snores on, bald as an egg.")])]
+          # the cap flies from where the sneeze frame throws it into her hands (round 3: show the catch, not tell it)
+          DELAY(0.9, [HIDE('miller_sneeze'), SHOW('miller_bare'), SHOW('cap_flight'),
+                      MOVE_OBJ('cap_flight', [CAP_THROWN, (300, 262), CAP_CAUGHT], 0.7, hide_at_end=True, fade_out=0.1),
+                      DELAY(0.7, [ADD('nightcap'),
+                                  SAY("Off flies the nightcap, and I catch it. He snores on, bald as an egg.")])])]
 
 mill_objects = [
     obj('hearth', 'Hearth', 'The hearth.', 0, 225, 202, 375, [
         I('look', SAY("The hearth. Mister Hob banks the embers before he sleeps. They'll glow till morning.")),
         I('hand', SAY("Warm. Lovely and warm, after the pond.")),
-        U('honey_hard', [SCORE('honey', 2), play_pose('hearth_crouch', 2.0, then=[
+        U('honey_hard', [SCORE('honey', 2), play_pose('hearth_crouch', 2.0, also=[held('prop_honey', HEARTH_HANDS, 'mill')], then=[
             TRANSFORM('honey_hard', 'honey_runny'),
             SAY("I set the jar by the embers. The honey slumps, then runs, gold as a sunset.")])]),
         U('honey_runny', SAY("Any warmer and it'll boil.")),
@@ -514,15 +544,19 @@ mill_objects = [
                    'speaker': 'Mister Hob'}),
         I('hand', [*SFX('snore'), SAY("I tug at the nightcap. He holds on tighter, and snores louder.")]),
         I('move', SAY("Wake him? Mister Hob, woken at midnight? I'd rather wade the pond.")),
-        U('heron_feather', [play_pose('hob_reach', 1.4, then=SNEEZE)]),
+        U('heron_feather', [play_pose('hob_reach', 1.4, also=[held('held_feather', HOB_HANDS, 'mill')], then=SNEEZE)]),
         U('stale_loaf', SAY("He'd only snore crumbs at me.")),
         U('ladle', SAY("Spoon-feed him in his sleep? He'd sleep through that too.")),
     ], sprite=S('miller', filter=HOB_LIT, **({'frame_sounds': {'2': 'audio/snore.mp3'}} if have('audio/snore.mp3') else {})),
         walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob', look_range=False, talk_range=False),
+    prop('cap_flight', 'Nightcap', *CAP_THROWN, S('nightcap_worn', pass_through=True, filter=HOB_LIT), visible=False),
     prop('miller_sneeze', 'Mister Hob sneezing', 282, 490, S('miller_sneeze', pass_through=True, filter=HOB_LIT), visible=False),
     obj('miller_bare', 'Mister Hob', 'Mister Hob, asleep, bare-headed.', 282, 490, 130, 150, [
         I('look', SAY("Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap.")),
-        I('talk', HOB("Mm... cold head... mm...")),
+        I('talk', {**RANDOM("Mm... cold head... mm...",
+                            "Who's had my cap... the heron, I'll be bound... thieving bird...",
+                            "Sing up, Tam... can't hear you... sing up..."),
+                   'speaker': 'Mister Hob'}),
         I('hand', [*SFX('snore'), SAY("I pat his bald head. He snores on, smacking his lips.")]),
         U('nightcap', SAY("I'll give it back in the morning. He won't wake for it now.")),
     ], sprite=S('miller_bare', filter=HOB_LIT), visible=False, walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob',
@@ -592,6 +626,9 @@ _capped_local(None)
 
 # the singing pose at the pond: she sings with her eyes shut while the widget is open
 pond_objects += POSE_OBJECTS
+# what she holds in her poses: drawn over her only while the pose plays
+pond_objects += [h for h in HELD if h['id'].endswith('_pond')]
+mill_objects += [h for h in HELD if h['id'].endswith('_mill')]
 
 # What the player will try with each item on each thing (first match wins: these go after the interactions above,
 # so they never shadow one; a pair already answered above is skipped).

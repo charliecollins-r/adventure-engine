@@ -108,7 +108,8 @@ def play(out=None):
     pt = os.path.join(SCRIPTS, 'playthrough')
     run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), os.path.join(pt, 'route.json')])
     run(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(out, 'tour'), os.path.join(pt, 'tour.json')])
-    run(['node', 'tools/playthrough/footsteps.cjs', ID, 'pond', os.path.join(out, 'footsteps')])
+    run(['node', 'tools/playthrough/footsteps.cjs', ID, 'pond', os.path.join(out, 'footsteps'),
+         '--settle', '15000'])   # past the ten-second opening (the game begins when it ends)
     run([sys.executable, 'tools/playthrough/audio_facts.py', ID, os.path.join(out, 'audio.md')])
     run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     run([sys.executable, 'tools/playthrough/walkthrough.py', ID, os.path.join(out, 'play', 'log.md')])

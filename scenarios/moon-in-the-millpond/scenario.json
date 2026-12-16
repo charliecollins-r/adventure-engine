@@ -344,27 +344,33 @@
         "sounds": [
           {
             "file": "audio/hic.mp3",
-            "delay": 1.5
+            "delay": 1.5,
+            "volume": 0.32
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 3.5
+            "delay": 3.5,
+            "volume": 0.32
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 6.0
+            "delay": 6.0,
+            "volume": 0.32
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 7.4
+            "delay": 7.4,
+            "volume": 0.32
           },
           {
             "file": "audio/sploosh.mp3",
-            "delay": 8.5
+            "delay": 8.5,
+            "volume": 0.45
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 10.1
+            "delay": 10.1,
+            "volume": 0.32
           }
         ],
         "lines": [
@@ -433,7 +439,11 @@
         "pose_reach_cap_left",
         "pose_reach_right",
         "pose_reach_cap_right",
-        "pose_sing"
+        "pose_sing",
+        "held_ladle_pond",
+        "held_bucket_pond",
+        "prop_sieve_pond",
+        "held_minnow_bucket_pond"
       ],
       "character": {
         "x": 760,
@@ -814,6 +824,7 @@
         "grater",
         "window",
         "miller",
+        "cap_flight",
         "miller_sneeze",
         "miller_bare",
         "millstones",
@@ -829,6 +840,8 @@
         "hearth_crouch_cap",
         "hob_reach",
         "hob_reach_cap",
+        "prop_honey_mill",
+        "held_feather_mill",
         "hearth_flames",
         "hearth_coals"
       ],
@@ -1931,6 +1944,9 @@
                   "type": "play_pose",
                   "object": "pose_reach_cap_left",
                   "seconds": 1.6,
+                  "also": [
+                    "held_ladle_pond"
+                  ],
                   "then": [
                     {
                       "type": "play_sound",
@@ -1950,6 +1966,9 @@
                   "type": "play_pose",
                   "object": "pose_reach_left",
                   "seconds": 1.6,
+                  "also": [
+                    "held_ladle_pond"
+                  ],
                   "then": [
                     {
                       "type": "play_sound",
@@ -2259,6 +2278,9 @@
                       "sound": "audio/fill.mp3"
                     }
                   ],
+                  "also": [
+                    "held_bucket_pond"
+                  ],
                   "then": [
                     {
                       "type": "transform_item",
@@ -2286,6 +2308,9 @@
                       "seconds": 1.4,
                       "sound": "audio/fill.mp3"
                     }
+                  ],
+                  "also": [
+                    "held_bucket_pond"
                   ],
                   "then": [
                     {
@@ -2430,6 +2455,9 @@
                   "type": "play_pose",
                   "object": "pose_crouch_cap_left",
                   "seconds": 1.6,
+                  "also": [
+                    "prop_sieve_pond"
+                  ],
                   "then": [
                     {
                       "type": "transform_item",
@@ -2452,6 +2480,9 @@
                   "type": "play_pose",
                   "object": "pose_crouch_left",
                   "seconds": 1.6,
+                  "also": [
+                    "prop_sieve_pond"
+                  ],
                   "then": [
                     {
                       "type": "transform_item",
@@ -2680,6 +2711,9 @@
                   "type": "play_pose",
                   "object": "pose_reach_cap_right",
                   "seconds": 1.2,
+                  "also": [
+                    "held_minnow_bucket_pond"
+                  ],
                   "then": [
                     {
                       "type": "message",
@@ -2699,6 +2733,9 @@
                   "type": "play_pose",
                   "object": "pose_reach_right",
                   "seconds": 1.2,
+                  "also": [
+                    "held_minnow_bucket_pond"
+                  ],
                   "then": [
                     {
                       "type": "message",
@@ -3771,6 +3808,126 @@
       "initially_visible": false
     },
     {
+      "id": "held_ladle_pond",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 300,
+        "y": 470
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/held_ladle.png",
+        "frame_width": 21,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "held_bucket_pond",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 480,
+        "y": 563
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/held_bucket.png",
+        "frame_width": 18,
+        "frame_height": 17,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "prop_sieve_pond",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 480,
+        "y": 559
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_sieve.png",
+        "frame_width": 20,
+        "frame_height": 14,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "held_minnow_bucket_pond",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 470,
+        "y": 444
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/held_minnow_bucket.png",
+        "frame_width": 18,
+        "frame_height": 18,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
       "id": "hearth",
       "name": "Hearth",
       "description": "The hearth.",
@@ -3833,6 +3990,9 @@
                   "type": "play_pose",
                   "object": "hearth_crouch_cap",
                   "seconds": 2.0,
+                  "also": [
+                    "prop_honey_mill"
+                  ],
                   "then": [
                     {
                       "type": "transform_item",
@@ -3851,6 +4011,9 @@
                   "type": "play_pose",
                   "object": "hearth_crouch",
                   "seconds": 2.0,
+                  "also": [
+                    "prop_honey_mill"
+                  ],
                   "then": [
                     {
                       "type": "transform_item",
@@ -4121,6 +4284,9 @@
                   "type": "play_pose",
                   "object": "hob_reach_cap",
                   "seconds": 1.4,
+                  "also": [
+                    "held_feather_mill"
+                  ],
                   "then": [
                     {
                       "type": "set_flag",
@@ -4166,12 +4332,34 @@
                           "object": "miller_bare"
                         },
                         {
-                          "type": "add_item",
-                          "item": "nightcap"
+                          "type": "show_object",
+                          "object": "cap_flight"
                         },
                         {
-                          "type": "message",
-                          "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                          "type": "move_object",
+                          "object": "cap_flight",
+                          "path": [
+                            [238, 318],
+                            [300, 262],
+                            [356, 479]
+                          ],
+                          "seconds": 0.7,
+                          "hide_at_end": true,
+                          "fade_out": 0.1
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.7,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "nightcap"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                            }
+                          ]
                         }
                       ]
                     }
@@ -4183,6 +4371,9 @@
                   "type": "play_pose",
                   "object": "hob_reach",
                   "seconds": 1.4,
+                  "also": [
+                    "held_feather_mill"
+                  ],
                   "then": [
                     {
                       "type": "set_flag",
@@ -4228,12 +4419,34 @@
                           "object": "miller_bare"
                         },
                         {
-                          "type": "add_item",
-                          "item": "nightcap"
+                          "type": "show_object",
+                          "object": "cap_flight"
                         },
                         {
-                          "type": "message",
-                          "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                          "type": "move_object",
+                          "object": "cap_flight",
+                          "path": [
+                            [238, 318],
+                            [300, 262],
+                            [356, 479]
+                          ],
+                          "seconds": 0.7,
+                          "hide_at_end": true,
+                          "fade_out": 0.1
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.7,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "nightcap"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                            }
+                          ]
                         }
                       ]
                     }
@@ -4287,6 +4500,36 @@
       "name_in_line": "Mister Hob",
       "look_range": false,
       "talk_range": false
+    },
+    {
+      "id": "cap_flight",
+      "name": "Nightcap",
+      "description": "Nightcap.",
+      "position": {
+        "x": 238,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nightcap_worn.png",
+        "frame_width": 27,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "brightness(0.55) saturate(0.9)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "miller_sneeze",
@@ -4352,8 +4595,12 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Mm... cold head... mm...",
+              "type": "random_message",
+              "messages": [
+                "Mm... cold head... mm...",
+                "Who's had my cap... the heron, I'll be bound... thieving bird...",
+                "Sing up, Tam... can't hear you... sing up..."
+              ],
               "speaker": "Mister Hob"
             }
           ]
@@ -5090,6 +5337,66 @@
       "initially_visible": false
     },
     {
+      "id": "prop_honey_mill",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 120,
+        "y": 556
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_honey.png",
+        "frame_width": 10,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "held_feather_mill",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 296,
+        "y": 400
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/held_feather.png",
+        "frame_width": 18,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
       "id": "hearth_flames",
       "name": "Hearth fire",
       "description": "Hearth fire.",
@@ -5187,6 +5494,17 @@
             "value": "true"
           }
         ],
+        "lines": {
+          "start": "Listen",
+          "call": "The Moon hums...",
+          "your_turn": "Your turn. Hum it back.",
+          "good": "Lovely, dear.",
+          "wanted_long": "Hold that one longer, like a yawn.",
+          "wanted_short": "Shorter, dear. Like a hiccup.",
+          "off_beat": "A touch late.",
+          "solved": "That's the Rising Song.",
+          "failed": "I've lost the tune."
+        },
         "long_sound": "audio/hum_long.mp3",
         "short_sound": "audio/hum_short.mp3"
       },
