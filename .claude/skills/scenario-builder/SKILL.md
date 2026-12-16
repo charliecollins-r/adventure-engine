@@ -460,11 +460,11 @@ An agent with a Gemini API key makes every picture itself, so the human only jud
 
 ### Art Style
 
-**Every new scenario is low-resolution 1990 pixel art, unless the builder asks for painted art** (owner, Dec 15 2026). Rooms, the hero, every sprite, portrait and item icon are real VGA-era pixel art on one shared grid: big, visible pixels, a limited palette, dithered shading and crisp dark outlines, like a point-and-click adventure on a 1990 PC screen. Blackmarsh is the worked example (on a finer 480x270 grid); new games default to chunkier pixels still:
+**Every new scenario is VGA pixel art on a 480x270 grid, unless the builder asks for painted art** (owner, Dec 15 2026; the grid raised from 320x180 on Dec 16 2026: "a little too jank looking", go to the '93 look). Rooms, the hero, every sprite, portrait and item icon are real VGA-era pixel art on one shared grid: visible square pixels, a limited palette, dithered shading and crisp dark outlines, like a point-and-click adventure on a 1993 PC screen. Blackmarsh is the worked example (480x270); Halfmoon Ledge and The Moon Fell in the Millpond were built on the older, chunkier 320x180:
 
-- **`setting.pixel_art: {"width": 320, "height": 180}`**: 320x180 game pixels, each drawn as a 3x3 block on the 960x540 stage. Sprites at **`scale: 3.0`** (one sprite pixel per game pixel). Use 480x270 at `scale: 2.0` only when the game needs finer detail (many people in one room, small clues the player must read).
-- **The hero is about 80 game pixels tall** (44% of the picture's height). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
-- **Pictures arrive at 16:9, 1920x1080**; the scripts read each on its own pixel grid down to 320x180 (`advkit.pixgrid`, never averaged) and save it back up with nearest-neighbour.
+- **`setting.pixel_art: {"width": 480, "height": 270}`**: 480x270 game pixels, each drawn as a 2x2 block on the 960x540 stage. Sprites at **`scale: 2.0`** (one sprite pixel per game pixel). Use 320x180 at `scale: 3.0` only when the builder asks for a deliberately chunkier, earlier look.
+- **The hero is about 120 game pixels tall** (44% of the picture's height). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
+- **Pictures arrive at 16:9, 1920x1080**; the scripts read each on its own pixel grid down to 480x270 (`advkit.pixgrid`, never averaged) and save it back up with nearest-neighbour.
 - **Saturated colour even in dark scenes** (shadows lean blue and purple), and one palette across every room.
 - **No `depth_scale`** (non-integer scaling drops pixel rows) and **no `sprite_grain`**.
 - **Prove it by numbers**: `python3 tools/check-pixel-art.py scenario.json` (every picture in whole, flat game pixels).
@@ -477,7 +477,7 @@ Every room prompt has three parts. Use this EXACT structure.
 
 **Opening** (paste verbatim at the start of every room prompt):
 ```
-Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 ```
 
 **Middle** (your scene-specific description):
@@ -493,13 +493,13 @@ Seen straight on from a little above eye height, with the floor clear and open w
 
 Sprites, poses and item icons open with this instead, and attach the room as the pixel-size reference (the rest of the sprite template, the blue background and the keying, is in ART_GUIDE → Sprite and Item Prompts):
 ```
-Pixel art [character sprite sheet | prop sprite | inventory item] for a 1990 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+Pixel art [character sprite sheet | prop sprite | inventory item] for a 1993 VGA point-and-click adventure game, drawn with the same hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
 ```
 
 ### Prompt Tips That Actually Work
 
 - **Never number the features in a room prompt** ("1) a bunk 2) a shelf"): Gemini paints the numbers onto the wall as labels. Write each feature as its own sentence, and say: "Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture." Sprite sheets that list their frames need the same sentence.
-- **If it comes back smooth, painterly or too finely pixelled, re-prompt** ("chunky low-resolution pixels, every pixel a clearly visible 6x6 block, like a 320x180 screen"); never pixelate a smooth picture in code: averaging makes mush, not pixel art.
+- **If it comes back smooth, painterly or too finely pixelled, re-prompt** ("hard square pixels, every pixel a clearly visible 4x4 block, like a 480x270 screen"); never pixelate a smooth picture in code: averaging makes mush, not pixel art.
 - **A picture on a different pixel grid from the rooms is a re-prompt** (ART_GUIDE → Pixel-Art Games): its pixels would be a different size from everything around it.
 - If results are too bright or friendly, add: "dark atmosphere, muted colours, unsettling"
 - If the aspect ratio is wrong, repeat "16:9, 1920x1080"
@@ -510,7 +510,7 @@ Pixel art [character sprite sheet | prop sprite | inventory item] for a 1990 VGA
 ### Example Prompt (complete, ready to paste)
 
 ```
-Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 
 Interior of a lighthouse keeper's quarters: a round stone room at the top of the tower. A brass telescope on a tripod
 points at a rain-streaked window, from about 60% to 80% across, the window from about 15% to 50% down. A roll-top desk

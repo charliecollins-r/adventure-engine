@@ -63,7 +63,7 @@ scenarios/my-scenario/
     └── rusty_key.png      #   326x273 transparent PNG
 ```
 
-Making the art (prompts, blue-screen keying, sizing, placement, icons, checking it in-game) is covered step by step in **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)**. New adventures are low-resolution 1990 pixel art throughout (rooms, characters, icons on one pixel grid) unless you choose painted rooms.
+Making the art (prompts, blue-screen keying, sizing, placement, icons, checking it in-game) is covered step by step in **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)**. New adventures are VGA pixel art throughout, on a 480x270 grid like a 1993 adventure (rooms, characters, icons on one pixel grid), unless you choose painted rooms.
 
 The engine discovers your scenario by its folder name and reads `scenario.json` from it. The engine itself needs no build step and no compilation: change `scenario.json`, refresh the browser, see the change.
 
@@ -2418,7 +2418,7 @@ The Adventure Engine's default look is **1990 VGA pixel art**: rooms, characters
 
 ### Style Guidelines
 
-- **Low-resolution pixel art**: `setting.pixel_art: {"width": 320, "height": 180}`, each game pixel a 3x3 block on screen, sprites at `scale: 3.0` (480x270 at `scale: 2.0` if you need finer detail)
+- **VGA pixel art**: `setting.pixel_art: {"width": 480, "height": 270}`, each game pixel a 2x2 block on screen, sprites at `scale: 2.0` (320x180 at `scale: 3.0` for a deliberately chunkier, earlier look)
 - A limited palette, flat colour with dithered shading, crisp dark outlines; NOT painterly, NOT 3D rendered
 - **16:9 pictures, 1920x1080**, read on their own pixel grid down to the game size (`tools/advkit/pixgrid.py`) and drawn back up with hard pixels
 - **Saturated colours** even in dark scenes: shadows have visible blue/purple
@@ -2430,7 +2430,7 @@ For generating backgrounds with Google Gemini (Nano Banana), every prompt should
 
 **Opening:**
 ```
-Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 ```
 
 **Middle:**

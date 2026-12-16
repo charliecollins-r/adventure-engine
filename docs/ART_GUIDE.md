@@ -6,7 +6,7 @@ The engine renders two kinds of art on top of each other: backgrounds, and sprit
 
 | Art style | Backgrounds | Hero, sprites, poses and item icons | Example |
 |-----------|-------------|-------------------------------------|---------|
-| **Pixel-art game (the default)** | Real low-resolution pixel art (`setting.pixel_art`, 320x180 for new games) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)) | Blackmarsh (480x270) |
+| **Pixel-art game (the default)** | Real low-resolution pixel art (`setting.pixel_art`, 480x270 for new games) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)) | Blackmarsh (480x270) |
 | **Sierra painted (VGA sprites on gouache)** | 2D gouache, visible brushstrokes (Sierra *King's Quest V/VI* backdrops) | **VGA pixel art**: hand-placed pixels, limited palette, crisp dark outlines, stepped shading. A smoothly painted prop next to a pixel-art hero looks pasted in | The Harvest |
 | **Storybook (painted sprites)** | 2D gouache | **The room's own gouache**: hero, creatures, poses and props painted in the same brushwork, with the approved room attached to every prompt as the style reference (agent guide → 3. Style: Match the Room) | Tilly and the Attic Door |
 
@@ -569,10 +569,10 @@ A game drawn as real low-resolution pixel art (Blackmarsh: a 1990 VGA look) has 
 
 ### Prompts for a pixel-art game
 
-Every room prompt opens with this (for a 480x270 game, write "480x270 pixels", "4 times" and "4x4 block"):
+Every room prompt opens with this (for a chunkier 320x180 game, write "320x180 pixels", "6 times" and "6x6 block"):
 
 ```
-Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 ```
 
 then places every feature as frame fractions, as for any room ([Background Prompts](#background-prompts) → Rules that matter), and closes with:
@@ -584,10 +584,10 @@ Seen straight on from a little above eye height, with the floor clear and open w
 Every sprite sheet, pose, portrait and item icon opens with this, attaches the approved room as the pixel-size reference (and a true-size reference for a pose), and goes on as the [sprite template](#the-template) does from "Subject:", ending on the flat pure-blue background:
 
 ```
-Pixel art [character sprite sheet | prop sprite | inventory item] for a 1990 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+Pixel art [character sprite sheet | prop sprite | inventory item] for a 1993 VGA point-and-click adventure game, drawn with the same hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
 ```
 
-If a picture comes back smooth, painterly or more finely pixelled than the rooms, re-prompt ("chunky low-resolution pixels, every pixel a clearly visible 6x6 block, like a 320x180 screen"); never pixelate it in code.
+If a picture comes back smooth, painterly or more finely pixelled than the rooms, re-prompt ("hard square pixels, every pixel a clearly visible 4x4 block, like a 480x270 screen"); never pixelate it in code.
 
 ## Cover Pictures
 
