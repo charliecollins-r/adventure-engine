@@ -458,7 +458,7 @@ Never write "the file I sent you", "the picture from Step N" or "attach what it 
 
 **How to ask.** Send one prompt at a time, numbered and copy-ready. Say exactly what to attach ("attach `backgrounds/attic.webp` as the style reference", "attach the mask I just sent") and what to do with the result ("download it and drop it in this chat"). After each picture arrives, install it, fit or refit the hotspots, and show a screenshot from the game before moving on.
 
-**Every sprite prompt** (characters, creatures, items) attaches an approved room painting as a style reference and ends like this:
+**Every sprite prompt** (characters, creatures, items) attaches an approved room as the style reference. In a pixel-art game (the default) use the house style's sprite template (Gemini Prompt Formula, below). In a painted game it ends like this:
 
 > Use the attached painting ONLY as a style reference: match its brushwork, outline and light. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. Exactly N frames in ONE row, evenly spaced with clear blue gaps between them; the subject is the same size and in the same place in every frame (only the described part changes). 16:9.
 
@@ -496,68 +496,82 @@ An agent with a Gemini API key makes every picture itself, so the human only jud
 
 ### Art Style
 
-**Every new scenario is VGA pixel art on a 480x270 grid, unless the builder asks for painted art** (owner, Dec 15 2026; the grid raised from 320x180 on Dec 16 2026: "a little too jank looking", go to the '93 look). Rooms, the hero, every sprite, portrait and item icon are real VGA-era pixel art on one shared grid: visible square pixels, a limited palette, dithered shading and crisp dark outlines, like a point-and-click adventure on a 1993 PC screen. Blackmarsh is the worked example (480x270); Halfmoon Ledge and The Moon Fell in the Millpond were built on the older, chunkier 320x180:
+**Every new scenario is VGA pixel art on a 480x270 grid in the house style, unless the builder asks for painted art** (owner, Dec 15 2026; the grid raised from 320x180 on Dec 16 2026: "a little too jank looking", go to the '93 look). The house style is **Follow the Water's** (`scenarios/follow-the-water/`), which the owner called "absolutely perfect": a 1993 VGA adventure screen with flat colour areas, dithered shading and crisp dark outlines, saturated colour even in the shade (teal and blue-violet shadows, one warm light, one or two small accents), a dark framing foreground, a lit middle stage and a clear floor. The hero, every sprite, portrait and icon are drawn in the same pixels and lit by the same light, so they sit in the room like part of the painting. **The full recipe, the templates with their slots, the build scripts and the mistakes to avoid are in `docs/ART_GUIDE.md` → "The House Style (Follow the Water)"**: read it before the first picture. In short:
 
-- **`setting.pixel_art: {"width": 480, "height": 270}`**: 480x270 game pixels, each drawn as a 2x2 block on the 960x540 stage. Sprites at **`scale: 2.0`** (one sprite pixel per game pixel). Use 320x180 at `scale: 3.0` only when the builder asks for a deliberately chunkier, earlier look.
-- **The hero is about 120 game pixels tall** (44% of the picture's height). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
-- **Pictures arrive at 16:9, 1920x1080**; the scripts read each on its own pixel grid down to 480x270 (`advkit.pixgrid`, never averaged) and save it back up with nearest-neighbour.
-- **Saturated colour even in dark scenes** (shadows lean blue and purple), and one palette across every room.
+- **`setting.pixel_art: {"width": 480, "height": 270}`**, sprites at **`scale: 2.0`** (one sprite pixel per game pixel). Use 320x180 at `scale: 3.0` only when the builder asks for a chunkier, earlier look (Halfmoon Ledge, the Millpond).
+- **Make the pictures in this order, each attaching the one before:**
+  1. **The anchor room** (the hub) from text, with **only** a pixel-size reference attached: a 480x270 room of another game (`scenarios/blackmarsh/backgrounds/cell_day.webp`).
+  2. **Every other room** with the anchor attached.
+  3. **The hero's model sheet** with the anchor attached.
+  4. **Walk and pose sheets** with the model sheet attached (plus a pose guide or a true-size reference).
+  5. **NPCs, creatures and props**, and **every item icon on one sheet**, with the anchor attached, on the cheap model.
+  6. **The win picture** with the room it shows.
+  A room drawn with another room of the same game attached copies its pixel grid, so **a grid is set (or changed) only by a fresh anchor from text**, never by an edit.
+- **The hero is 87-120 game pixels tall**: about a third of the picture outdoors with deep floors (Follow the Water's Nell, 87), 44% indoors (Blackmarsh's Gus, 120). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
+- **The scripts read every picture on its own grid** (`advkit.pixgrid`; never averaged, resampled or palette-cut): rooms (Gemini 3.1 Flash Image returns 1376x768, a 2.865-pixel grid) down to 480x270 and back up 4x with nearest-neighbour; each sprite at the step that makes it its game height (`grid_of(sheet, drawn_height / hero_height)`).
 - **No `depth_scale`** (non-integer scaling drops pixel rows) and **no `sprite_grain`**.
-- **Prove it by numbers**: `python3 tools/check-pixel-art.py scenario.json` (every picture in whole, flat game pixels).
+- **Prove it by numbers**: `python3 tools/check-pixel-art.py scenario.json`, and `advkit.pixgrid.same_grid(new_room, anchor)` before installing each room.
 
 The painted styles stay available when the builder asks for them: Sierra gouache rooms with pixel-art sprites (The Harvest) and a storybook painted in gouache throughout (Tilly). Their templates are in `docs/ART_GUIDE.md`.
 
 ### Gemini Prompt Formula
 
-Every room prompt has three parts. Use this EXACT structure.
+Every prompt is a style paragraph, the scene, and a closing. Copy them as they are and fill each `{{SLOT}}`: the slots are the only words that change between themes (ART_GUIDE → The House Style has Follow the Water's words for each slot and a second theme filled in).
 
-**Opening** (paste verbatim at the start of every room prompt):
+**The anchor room** opens with this (attach only the pixel-size reference):
 ```
-Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
-```
-
-**Middle** (your scene-specific description):
-- Be EXTREMELY specific about what's visible: doors, passages, exits, objects
-- Place every feature as frame fractions ("from about 20% to 45% across, its top about 63% down")
-- Name the light's direction and colour temperature
-- Name the palette explicitly (e.g., "amber lamplight, teal walls, green floor glow")
-
-**Closing** (paste verbatim at the end, with the palette filled in):
-```
-Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: [name the palette]. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block, exactly the size of the pixel blocks in the attached picture (use the attached picture ONLY for that pixel size: do NOT copy its room, objects or colours). A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 ```
 
-Sprites, poses and item icons open with this instead, and attach the room as the pixel-size reference (the rest of the sprite template, the blue background and the keying, is in ART_GUIDE → Sprite and Item Prompts):
+**Every other room** opens with this (attach the anchor room):
 ```
-Pixel art [character sprite sheet | prop sprite | inventory item] for a 1993 VGA point-and-click adventure game, drawn with the same hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, the same game as the attached picture: drawn at a resolution of 480x270 pixels and scaled up with hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width). Finer, more detailed pixel art, like a 1993 VGA adventure. Match the attached picture's palette, outlines, dithering, light and level of detail exactly, so the two pictures sit side by side as rooms of one game: {{SETTING}}, {{PALETTE}}. Do NOT copy the attached picture's {{ANCHOR LANDMARKS}} or layout: it is a different place in the same {{WORLD}}. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic. 16:9.
+```
+
+**The scene** (your own words):
+- Be EXTREMELY specific about what's visible: doors, passages, exits, objects; every exit clearly a way out.
+- Place every feature by its hotspot as frame fractions ("from about 20% to 45% across, its top about 63% down"), one sentence each, never numbered.
+- Name the light's source and direction ("a shaft of hazy sunlight falls through the hole in the canopy").
+- End on the open floor: "open, flat {{ground}} from about 66% down to the bottom, across most of the width, clear where a person would stand".
+
+**Closing** (every room; the anchor also repeats "Saturated colours even in the shadows: {{PALETTE}}." before "No people"):
+```
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.
+```
+
+**Sprites, poses, portraits and item icons** open with this (attach the anchor room; a hero sheet after the model sheet attaches the model sheet and says "exactly the same {{person}} as in the attached model sheet, drawn identically and at the same size"):
+```
+Pixel art {{character model sheet | character sprite sheet | sprite sheet | inventory items}} for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached {{SETTING WORD}} room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+```
+then **Subject:** (every colour and garment named), **Layout:** ("one horizontal row of N frames, evenly spaced, the same size and height in every frame, feet on the same baseline, each figure about 85% of the image height with clear blue space between figures", each frame in its own sentence), and this closing:
+```
+{{He | She | It}} is lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on {{him | her | it}}, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.
 ```
 
 ### Prompt Tips That Actually Work
 
 - **Never number the features in a room prompt** ("1) a bunk 2) a shelf"): Gemini paints the numbers onto the wall as labels. Write each feature as its own sentence, and say: "Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture." Sprite sheets that list their frames need the same sentence.
-- **If it comes back smooth, painterly or too finely pixelled, re-prompt** ("hard square pixels, every pixel a clearly visible 4x4 block, like a 480x270 screen"); never pixelate a smooth picture in code: averaging makes mush, not pixel art.
+- **If it comes back smooth or painterly, re-prompt** ("hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width)"); never pixelate a smooth picture in code: averaging makes mush, not pixel art.
 - **A picture on a different pixel grid from the rooms is a re-prompt** (ART_GUIDE → Pixel-Art Games): its pixels would be a different size from everything around it.
 - If results are too bright or friendly, add: "dark atmosphere, muted colours, unsettling"
 - If the aspect ratio is wrong, repeat "16:9, 1920x1080"
 - **Painted words are the AI tell skeptics find first.** Gemini fills signs, screens and labels with readable English ("CONTAINMENT BREACH - LEVEL RED" on an alien ship) or near-letters. Every prompt says "no letters, words, numbers or symbols that look like writing anywhere: screens show abstract shapes and light", and every installed picture is checked by eye at 2x on every screen, sign and label before it goes in (OCR and edge heuristics were tried on The Harvest's paintings and flagged clean rooms as often as lettered ones). A screen that must say something gets a glyph sheet attached to the prompt.
 - Describe ALL doors, passages and exits explicitly: the player needs visual navigation cues
-- Name one palette across all prompts for the same scenario (e.g., "teal and amber" for every room)
+- Name one palette across all prompts for the same scenario, word for word in every prompt: one warm light, coloured shadows (teal, blue-violet), one or two small saturated accents
 
 ### Example Prompt (complete, ready to paste)
 
-```
-Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+A second room of a haunted-lighthouse game, the anchor (the lamp room) attached:
 
-Interior of a lighthouse keeper's quarters: a round stone room at the top of the tower. A brass telescope on a tripod
-points at a rain-streaked window, from about 60% to 80% across, the window from about 15% to 50% down. A roll-top desk
-with charts and logbooks stands against the left wall, its top about 60% down, from about 10% to 35% across, an oil
-lamp burning on it. A spiral staircase goes down through a round hole in the floor at the lower right, from about 70%
-to 90% across and 75% to 95% down. A locked medicine cabinet hangs on the wall between them. Rain hammers the window.
-
-Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated
-colours even in the shadows: warm amber lamplight against cold blue-grey stone, green-blue glints in the rain on the
-glass. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
 ```
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, the same game as the attached picture: drawn at a resolution of 480x270 pixels and scaled up with hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width). Finer, more detailed pixel art, like a 1993 VGA adventure. Match the attached picture's palette, outlines, dithering, light and level of detail exactly, so the two pictures sit side by side as rooms of one game: a weathered granite lighthouse on the 1890s Maine coast, slate blues and sea greens, blue-violet shadows, warm amber lamplight, the red of the keeper's door as an accent. Do NOT copy the attached picture's lantern, lens or layout: it is a different place in the same lighthouse. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic. 16:9.
+
+The keeper's quarters: a round stone room in the tower, at night in a storm. A brass telescope on a tripod points at a rain-streaked window, from about 60% to 80% across, the window from about 15% to 50% down. A roll-top desk with charts and logbooks stands against the left wall, its top about 60% down, from about 10% to 35% across, an oil lamp burning on it and lighting the room from the left. A spiral staircase goes down through a round hole in the floor at the lower right, from about 70% to 90% across and 75% to 95% down, clearly the way down. A locked medicine cabinet hangs on the wall between the desk and the window. The floor is open, worn wooden planks from about 66% down to the bottom, across the middle of the width, clear where a person would stand.
+
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.
+```
+
+Follow the Water's own prompts (`scenarios/follow-the-water/scripts/prompts/`) are the jungle version of every template, with `pictures.json` saying what each attached.
 
 ### Rooms That Belong Together (the vent-maze recipe)
 
@@ -608,9 +622,11 @@ Then **reconcile the painted facts**: list every countable or coloured thing the
 
 ### Style: Match the Room
 
-Sprites must look like they belong in the room, and **every sprite matches the hero's fidelity**. Which fidelity depends on the game's art style, picked once and written at the top of `design.md` (ART_GUIDE's opening table). **The default is a pixel-art game** (Blackmarsh): the hero, every sprite, pose, portrait and icon is pixel art with the **same pixel size as the rooms**, read on the rooms' own grid (ART_GUIDE → Pixel-Art Games). Attach the room painting to every sprite prompt as the pixel-size reference, and a true-size reference picture for every pose. The most common reason a sprite gets rejected is a mismatch: too painterly, or pixels finer or coarser than the room's. Only when the builder asks for painted art: a **Sierra-painted** game (The Harvest) uses VGA pixel-art sprites and icons against gouache rooms; a **storybook** game (Tilly) paints the hero, creatures, poses and icons **in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2). The full prompt templates, the exact prompts that shipped, and the fix-up recipes are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
+Sprites must look like they belong in the room, and **every sprite matches the hero's fidelity**. Which fidelity depends on the game's art style, picked once and written at the top of `design.md` (ART_GUIDE's opening table). **The default is a pixel-art game** (Blackmarsh): the hero, every sprite, pose, portrait and icon is pixel art with the **same pixel size as the rooms**, read on the rooms' own grid (ART_GUIDE → Pixel-Art Games). Make them in the house style's order (section 2, Art Style): the hero's model sheet with the anchor room attached, then every other sheet of the hero with the model sheet attached (and a true-size reference for a pose), each sheet lit like the room ("lit like the attached room: {{LIGHT}}"); the build script reads each figure at the step that makes it its game height (ART_GUIDE → The House Style → How the build scripts read the pictures). The most common reason a sprite gets rejected is a mismatch: too painterly, or pixels finer or coarser than the room's. Only when the builder asks for painted art: a **Sierra-painted** game (The Harvest) uses VGA pixel-art sprites and icons against gouache rooms; a **storybook** game (Tilly) paints the hero, creatures, poses and icons **in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2). The full prompt templates, the exact prompts that shipped, and the fix-up recipes are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
 
 ### Blue Chroma-Key Workflow
+
+(For a painted game. In a pixel-art game the build script keys the sheet and reads each figure on its grid instead: ART_GUIDE → The House Style.)
 
 **Step 1 — Generate on pure blue.** End every sprite/item prompt with:
 ```
