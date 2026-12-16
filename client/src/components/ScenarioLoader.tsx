@@ -152,7 +152,7 @@ BUILD
    Tell me in plain words what the checks proved. Then ask me to play it and tell you what felt off.
 
 ART (if I have an image tool)
-5. First show me the whole art list (the guide's "The Art List" section): room paintings, close-ups, every object that visibly changes (things I take from a painted spot, doors and lids that open), the hero and anything alive (idle, walk and talking sheets, and a pose for every physical interaction: sitting, riding, tugging), and item icons. Make a true-size reference picture for every pose (The Showcase Recipe). Then give me the image prompts one at a time, numbered, each in a copy-ready block, using the guide's prompt template. Unless I ask for painted art, everything is low-resolution 1990 pixel art on one pixel grid (the guide's Art Style): 16:9 backgrounds, sprites and item icons with the rooms' own pixel size on a flat pure-blue #0000FF background. Say exactly what to do: "Paste this into Gemini, download the picture, and drop it in this chat" (or save it as scenarios/<id>/backgrounds/<name>.webp if you can't receive images). After each one arrives: install it, refit every hotspot to the painting with node tools/preview-hotspots.mjs, key and trim sprites as the guide says, and show me a screenshot. For a painting edit, make the magenta mask yourself and send it to me as a file with its prompt.
+5. First show me the whole art list (the guide's "The Art List" section): room paintings, close-ups, every object that visibly changes (things I take from a painted spot, doors and lids that open), the hero and anything alive (idle, walk and talking sheets, and a pose for every physical interaction: sitting, riding, tugging), and item icons. Make a true-size reference picture for every pose (The Showcase Recipe). Then give me the image prompts one at a time, numbered, each in a copy-ready block, using the guide's prompt template. Unless I ask for painted art, everything is VGA pixel art on a 480x270 grid, like a 1993 adventure, on one pixel grid (the guide's Art Style): 16:9 backgrounds, sprites and item icons with the rooms' own pixel size on a flat pure-blue #0000FF background. Say exactly what to do: "Paste this into Gemini, download the picture, and drop it in this chat" (or save it as scenarios/<id>/backgrounds/<name>.webp if you can't receive images). After each one arrives: install it, refit every hotspot to the painting with node tools/preview-hotspots.mjs, key and trim sprites as the guide says, and show me a screenshot. For a painting edit, make the magenta mask yourself and send it to me as a file with its prompt.
 6. Never ship a still, silent room (Ground Rule 13): add room sound, music, footsteps, a light that breathes and at least two things that move. Ask me for sprite art for anything alive (a pet, the hero). Credit every sound you didn't make. Open with the hero speaking in the room itself, not a text box, and land the ending (Ground Rule 15).
 
 VOICES AND SOUND
@@ -523,6 +523,7 @@ const styles: Record<string, CSSProperties> = {
   tab: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'transparent', border: '1px solid transparent', borderBottom: 'none', borderRadius: '6px 6px 0 0', padding: '9px 16px', cursor: 'pointer', marginBottom: '-1px' },
   startHere: { marginLeft: '10px', fontSize: '10px', letterSpacing: '1.5px', color: '#1a1408', background: '#f0d27a', borderRadius: '999px', padding: '2px 8px', verticalAlign: '1px' },
   tabOn: { color: '#f0d27a', background: 'rgba(10,9,7,0.85)', borderColor: 'rgba(217,181,74,0.55)', borderBottomColor: 'rgba(10,9,7,0.85)' },
+  galleryScroll: { flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', margin: '0 -6px', padding: '0 6px', scrollbarColor: 'rgba(242,200,107,0.4) transparent' },
   threeCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '16px', alignItems: 'start' },
   pageArt: { position: 'fixed', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9)' },
   pageShade: { position: 'fixed', inset: 0, background: 'linear-gradient(90deg, rgba(5,5,4,0.92) 0%, rgba(5,5,4,0.7) 45%, rgba(5,5,4,0.35) 100%)' },
@@ -1216,9 +1217,12 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
             {/* each tab fills the screen: laid out, then scaled up (or down) until it fills the height; a phone scrolls */}
             {/* body text (14 px) never under 13 px nor over about 20 px: below that a laptop tab scrolls instead of shrinking
                 to fine print, above it a big screen leaves the panels taller rather than billboard type (round 7) */}
-            <FitBox key={buildTab} max={narrow ? 1 : 1.45} min={narrow ? 1 : 0.93}>
+            {/* the gallery is long: it scrolls inside its tab at full size rather than shrinking to fit (the owner, Dec 16 2026) */}
+            {buildTab === 'see' && (
+              <div data-gallery-scroll style={styles.galleryScroll}><SeeItInAction zoom={narrow ? 1 : headZoom} /></div>
+            )}
+            {buildTab !== 'see' && <FitBox key={buildTab} max={narrow ? 1 : 1.45} min={narrow ? 1 : 0.93}>
               {buildTab === 'make' && <BuildMatrix />}
-              {buildTab === 'see' && <SeeItInAction />}
               {buildTab === 'ways' && (
                 <div data-build-routes style={buildCols}>
                   <div data-route="agent" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>
@@ -1332,7 +1336,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
                   </div>
                 </div>
               )}
-            </FitBox>
+            </FitBox>}
           </div>
           {promptOpen && <PromptDialog narrow={narrow} copied={copied} onCopy={copyPrompt} onClose={() => setPromptOpen(false)} />}
         </div>

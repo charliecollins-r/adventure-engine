@@ -1,29 +1,49 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
+import { DISPLAY, UI, INK, DIM, GOLD } from './menuStyle';
+import { Demo, DEMO_CSS } from './BuildDemos';
 
 /**
- * The Build page's clips: each building block filmed live in one of the showcases (tools/make-build-clips.mjs writes
- * client/public/menu/clips/ and its index.json), so a builder sees what an effect does before reading its JSON. The
- * capability map (BuildMatrix.tsx) shows one on hover of a chip or a block; the "See it in action" tab shows them all.
- * Muted, looped, lazy: a poster first, the video only when it is on screen or hovered; under reduced motion the poster
- * alone.
+ * The Build page's "See it in action" gallery: one tile per capability a builder can use, taken from the adventures we
+ * ship (tools/make-build-clips.mjs writes client/public/menu/clips/ and its index.json). A tile is a clip filmed live
+ * in a game, a still for a feature whose picture says it all, or a small animated diagram (BuildDemos.tsx) where a
+ * drawing explains it better than footage. Each names its game and room, says in one line what it does, shows the JSON
+ * that makes it (read from that scenario.json) and links its SCENARIO_SCHEMA section in the guide reader. A tile opens
+ * large (Esc closes, arrow keys step). The capability map (BuildMatrix.tsx) previews the clips on hover of a chip or a
+ * block. Muted, looped, lazy: a poster first, the video only when it is on screen or hovered; under reduced motion the
+ * poster alone.
  */
 export type Clip = {
   key: string; keys: string[]; title: string; what: string;
   scenario: string; showcase: string; room: string;
-  webm: string; mp4: string; poster: string;
+  webm?: string; mp4?: string; poster?: string;
+  family?: string; kind?: 'clip' | 'still' | 'demo'; demo?: string; doc?: string | null;
+  snippet?: { text: string; from: string; note?: boolean };
+  icons?: { id: string; name: string; src: string }[];
+  data?: Record<string, unknown>;
 };
+type Family = { id: string; name: string };
+type Gallery = { families: Family[]; tiles: Clip[] };
 
-let loading: Promise<Clip[]> | null = null;
-/** The clips' index, fetched once per page. Empty until it arrives, and if it can't (the clips are optional). */
-export function useClips(): Clip[] {
-  const [clips, setClips] = useState<Clip[]>([]);
+let loading: Promise<Gallery> | null = null;
+/** The gallery's index, fetched once per page. Empty until it arrives, and if it can't (the gallery is optional). */
+function useGallery(): Gallery {
+  const [g, setG] = useState<Gallery>({ families: [], tiles: [] });
   useEffect(() => {
     let live = true;
-    loading ??= fetch('/menu/clips/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    loading.then((c) => { if (live && Array.isArray(c)) setClips(c); });
+    loading ??= fetch('/menu/clips/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => [])
+      // the first index was a bare list of clips
+      .then((j) => (Array.isArray(j) ? { families: [], tiles: j } : { families: j.families ?? [], tiles: j.tiles ?? [] }));
+    loading.then((x) => { if (live) setG(x); });
     return () => { live = false; };
   }, []);
-  return clips;
+  return g;
+}
+
+/** The filmed clips (for the capability map's previews). */
+export function useClips(): Clip[] {
+  const g = useGallery();
+  return useMemo(() => g.tiles.filter((t) => (t.kind ?? 'clip') === 'clip' && t.webm), [g]);
 }
 
 /** The first clip that shows one of these keys (an effect, a condition, a JSON field), in the keys' order. */
@@ -43,13 +63,21 @@ export function ClipVideo({ clip, play, style }: { clip: Clip; play: boolean; st
     if (play) { v.play().catch(() => { /* autoplay refused: the poster stays */ }); } else v.pause();
   }, [play, clip.key]);
   const box: CSSProperties = { display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', background: '#0a0907', borderRadius: '4px', ...style };
-  if (still) return <img data-clip-poster={clip.key} src={clip.poster} alt={`${clip.title}, in ${clip.showcase}`} style={box} />;
+  if (still || !clip.webm) return <img data-clip-poster={clip.key} src={clip.poster} alt={`${clip.title}, in ${clip.showcase}`} style={box} />;
   return (
     <video ref={ref} data-clip={clip.key} key={clip.key} muted loop playsInline preload="none" poster={clip.poster} aria-label={`${clip.title}, in ${clip.showcase}`} style={box}>
       <source src={clip.webm} type="video/webm" />
       <source src={clip.mp4} type="video/mp4" />
     </video>
   );
+}
+
+/** Whatever shows the tile: its clip, its still, or its diagram. */
+function Media({ t, play, big }: { t: Clip; play: boolean; big?: boolean }) {
+  const kind = t.kind ?? 'clip';
+  if (kind === 'demo') return <Demo tile={t} play={play} />;
+  if (kind === 'still') return <img data-clip-still={t.key} src={t.poster} alt={`${t.title}, in ${t.showcase}`} loading={big ? 'eager' : 'lazy'} style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', background: '#0a0907', borderRadius: '4px' }} />;
+  return <ClipVideo clip={t} play={play} />;
 }
 
 /** Plays while at least half of it is on screen, so a page of tiles only runs what you can see. */
@@ -65,48 +93,191 @@ function useOnScreen<T extends Element>(): [RefObject<T | null>, boolean] {
   return [ref, on];
 }
 
-function Tile({ clip }: { clip: Clip }) {
-  const [ref, on] = useOnScreen<HTMLDivElement>();
+// the families' colours: the menu's warm family (the capability map's five, and two more in the same key)
+const FAMILY_COLOR: Record<string, string> = {
+  world: '#b3c48e', people: '#c3a8d6', story: '#d9a7a0', puzzles: '#d9c79c', danger: '#e0907a', look: '#f0c95a', help: '#a9c7bd',
+};
+const colorOf = (t: Clip) => FAMILY_COLOR[t.family ?? ''] ?? GOLD;
+const KIND_LABEL: Record<string, string> = { clip: '▶ Filmed', still: '◼ Still', demo: '✦ Diagram' };
+const docHref = (slug?: string | null) => (slug ? `/?docs=schema#${slug}` : '/?docs=builder');
+
+function Tile({ t, onOpen }: { t: Clip; onOpen: (t: Clip, el: HTMLElement) => void }) {
+  const [ref, on] = useOnScreen<HTMLButtonElement>();
+  const [hover, setHover] = useState(false);
+  const c = colorOf(t);
+  const lines = (t.snippet?.text ?? '').split('\n');
   return (
-    <div ref={ref} data-clip-tile={clip.key} data-clip-effect={clip.keys[0]} style={s.tile}>
-      <ClipVideo clip={clip} play={on} />
+    <button ref={ref} data-clip-tile={t.key} data-clip-effect={t.keys[0]} data-tile-kind={t.kind ?? 'clip'} data-family={t.family}
+      className="bg-tile" style={{ ...s.tile, ['--fam' as string]: c }} onClick={(e) => onOpen(t, e.currentTarget)}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}
+      aria-label={`${t.title}: ${t.what} Open it large.`}>
+      <div style={s.mediaBox}>
+        <Media t={t} play={on || hover} />
+        <span style={{ ...s.kind, color: c }}>{KIND_LABEL[t.kind ?? 'clip']}</span>
+      </div>
       <div style={s.cap}>
-        <div style={s.head}><span style={s.title}>{clip.title}</span><code style={s.code}>{clip.keys[0]}</code></div>
-        <div style={s.what}>{clip.what}</div>
-        <div style={s.where}>{clip.showcase} · {clip.room}</div>
+        <div style={s.head}><span style={s.title}>{t.title}</span><code style={{ ...s.code, borderColor: `${c}88` }}>{t.keys[0]}</code></div>
+        <div style={s.what}>{t.what}</div>
+        {t.snippet && <pre data-tile-snippet style={s.snipMini}>{lines.slice(0, 4).join('\n')}{lines.length > 4 ? '\n…' : ''}</pre>}
+        <div style={s.where}>{t.kind === 'demo' ? `From ${t.snippet?.from ?? t.showcase}` : `${t.showcase} · ${t.room}`}</div>
+      </div>
+    </button>
+  );
+}
+
+/** A tile opened large: the clip playing, the whole snippet, the schema link. Esc closes, ← → step. */
+function Opened({ t, list, onGo, onClose }: { t: Clip; list: Clip[]; onGo: (t: Clip) => void; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const i = list.findIndex((x) => x.key === t.key);
+  const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+  useEffect(() => { closeRef.current?.focus(); }, []);
+  const onKey = (e: ReactKeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
+    if (e.key === 'ArrowRight' && list.length > 1) { e.preventDefault(); onGo(next); }
+    if (e.key === 'ArrowLeft' && list.length > 1) { e.preventDefault(); onGo(prev); }
+    if (e.key === 'Tab') {   // keep the keyboard inside the dialog
+      const f = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('button, a[href]') ?? []);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  };
+  const c = colorOf(t);
+  return (
+    <div data-tile-open={t.key} style={s.backdrop} onKeyDown={onKey} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="bg-open-title" className="ae-glass" style={{ ...s.panel, borderColor: `${c}66` }}>
+        <div style={s.openMedia}>
+          <Media t={t} play big />
+          <div style={s.openNav}>
+            <button className="ae-round" data-open-prev aria-label={`Previous: ${prev.title}`} onClick={() => onGo(prev)}>‹</button>
+            <span style={s.openCount}>{i + 1} of {list.length}</span>
+            <button className="ae-round" data-open-next aria-label={`Next: ${next.title}`} onClick={() => onGo(next)}>›</button>
+          </div>
+        </div>
+        <div style={s.openText}>
+          <div style={s.openTop}>
+            <span style={{ ...s.openFamily, color: c }}>{KIND_LABEL[t.kind ?? 'clip']}</span>
+            <button ref={closeRef} className="ae-round" data-open-close aria-label="Close" onClick={onClose}>✕</button>
+          </div>
+          <h3 id="bg-open-title" style={s.openTitle}>{t.title}</h3>
+          <p style={s.openWhat}>{t.what}</p>
+          <div style={s.keyRow}>{t.keys.map((k) => <code key={k} style={{ ...s.code, borderColor: `${c}88` }}>{k}</code>)}</div>
+          <div style={s.openWhere}>{t.kind === 'demo' ? 'Drawn from' : t.kind === 'still' ? 'Seen in' : 'Filmed in'} {t.kind === 'demo' ? t.snippet?.from : `${t.showcase} · ${t.room}`}</div>
+          {t.snippet && (
+            <>
+              <div style={s.snipHead}>{t.snippet.note ? 'In scenario.json, for example' : 'The JSON that makes it'}</div>
+              <pre data-open-snippet style={s.snipFull}>{t.snippet.text}</pre>
+            </>
+          )}
+          <a data-open-doc className="ae-ghost" style={s.docLink} href={docHref(t.doc)} target="_blank" rel="noopener">{t.doc ? 'Read it in the schema guide ↗' : 'Read the builder\'s guide ↗'}</a>
+        </div>
       </div>
     </div>
   );
 }
 
-/** The "See it in action" tab: every clip as a tile, each one naming its effect, its game and its room. */
-export function SeeItInAction() {
-  const clips = useClips();
+/** The "See it in action" tab: every tile, by family, with a filter and a search. It scrolls inside its tab. */
+export function SeeItInAction({ zoom = 1 }: { zoom?: number }) {
+  const { families, tiles } = useGallery();
+  const [family, setFamily] = useState('all');
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<Clip | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const q = query.trim().toLowerCase();
+  const shown = useMemo(() => tiles.filter((t) => (family === 'all' || t.family === family)
+    && (!q || [t.title, t.what, t.showcase, t.room, ...t.keys].some((x) => x.toLowerCase().includes(q)))), [tiles, family, q]);
+  const fams = families.length ? families : [{ id: '', name: '' }];
+  const games = new Set(tiles.map((t) => t.showcase)).size;
+  const count = (id: string) => tiles.filter((t) => t.family === id).length;
+  const close = () => { setOpen(null); opener.current?.focus(); };
+
   return (
-    <div data-see-it style={s.outer}>
+    <div data-see-it style={{ ...s.outer, zoom } as CSSProperties}>
+      <style>{CSS}{DEMO_CSS}</style>
       <div style={s.intro}>
         <span style={s.kicker}>See it in action</span>
-        <span style={s.lead}>Each building block, filmed in one of the three games. Everything you see is a line or two of scenario.json.</span>
+        <span style={s.lead}>{tiles.length ? `${tiles.length} things you can build, shown in our ${games} games. Each is a few lines of scenario.json: open a tile for its JSON.` : 'Each building block, shown in our games.'}</span>
       </div>
-      {clips.length === 0
-        ? <div style={s.lead}>The clips are on their way: they are made by tools/make-build-clips.mjs.</div>
-        : <div data-clip-grid style={s.grid}>{clips.map((c) => <Tile key={c.key} clip={c} />)}</div>}
+      <div data-gallery-filter style={s.filterRow} role="toolbar" aria-label="Show a family of features">
+        <button className="bg-fam" aria-pressed={family === 'all'} data-family-filter="all" onClick={() => setFamily('all')} style={{ ...s.fam, ['--fam' as string]: GOLD }}>All <span style={s.famN}>{tiles.length}</span></button>
+        {families.map((f) => (
+          <button key={f.id} className="bg-fam" aria-pressed={family === f.id} data-family-filter={f.id} onClick={() => setFamily(f.id)} style={{ ...s.fam, ['--fam' as string]: FAMILY_COLOR[f.id] ?? GOLD }}>
+            {f.name} <span style={s.famN}>{count(f.id)}</span>
+          </button>
+        ))}
+        <input data-gallery-search type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: patrol, voice, cat…" aria-label="Search the features" style={s.search} />
+      </div>
+      {tiles.length === 0 && <div style={s.lead}>The gallery is on its way: it is made by tools/make-build-clips.mjs.</div>}
+      {tiles.length > 0 && shown.length === 0 && <div data-gallery-empty style={s.lead}>Nothing matches “{query}”. Try a feature's name, like keypad or meter.</div>}
+      {fams.map((f) => {
+        const group = families.length ? shown.filter((t) => t.family === f.id) : shown;
+        if (!group.length) return null;
+        return (
+          <section key={f.id || 'all'} data-gallery-family={f.id} style={s.section}>
+            {families.length > 0 && (family === 'all' || q) && <h3 style={{ ...s.famHead, color: FAMILY_COLOR[f.id] ?? GOLD }}><span style={{ ...s.famBar, background: FAMILY_COLOR[f.id] ?? GOLD }} />{f.name}</h3>}
+            <div data-clip-grid style={s.grid}>
+              {group.map((t) => <Tile key={t.key} t={t} onOpen={(x, el) => { opener.current = el; setOpen(x); }} />)}
+            </div>
+          </section>
+        );
+      })}
+      {/* over the whole page, outside the tab's zoom */}
+      {open && createPortal(<Opened t={open} list={shown.length ? shown : tiles} onGo={setOpen} onClose={close} />, document.body)}
     </div>
   );
 }
 
 const MONO = 'ui-monospace, Menlo, monospace';
+const CSS = `
+.bg-tile { all: unset; box-sizing: border-box; cursor: pointer; transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+.bg-tile:hover, .bg-tile:focus-visible { transform: translateY(-2px); border-color: var(--fam) !important; box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 0 1px var(--fam); background-color: rgba(30,24,16,0.86) !important; }
+.bg-tile:focus-visible { outline: 2px solid #fff1c8; outline-offset: 2px; }
+.bg-fam { cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+.bg-fam:hover, .bg-fam:focus-visible { border-color: var(--fam) !important; color: ${INK} !important; outline: none; }
+.bg-fam[aria-pressed="true"] { background: var(--fam) !important; border-color: var(--fam) !important; color: #1a1208 !important; }
+[data-gallery-search]:focus { outline: none; border-color: ${GOLD} !important; }
+[data-tile-open] { animation: bg-in 0.18s ease-out; }
+@keyframes bg-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bg-tile, .bg-fam { transition: none; } .bg-tile:hover, .bg-tile:focus-visible { transform: none; } [data-tile-open] { animation: none; } }
+@media (max-width: 760px) { [data-tile-open] [role="dialog"] { flex-direction: column !important; max-height: calc(100% - 16px) !important; overflow-y: auto !important; } [data-tile-open] [role="dialog"] > div { flex: none !important; width: 100% !important; } }
+`;
 const s: Record<string, CSSProperties> = {
-  outer: { display: 'flex', flexDirection: 'column', gap: '14px', padding: '4px 2px 10px' },
-  intro: { display: 'flex', alignItems: 'baseline', gap: '14px', flexWrap: 'wrap' },
-  kicker: { fontSize: '24px', color: '#f0d27a', letterSpacing: '0.5px' },
-  lead: { fontSize: '15px', color: '#e2d6b8' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '14px' },
-  tile: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px', background: 'rgba(10,8,5,0.78)', border: '1px solid rgba(201,165,90,0.45)', borderRadius: '6px' },
-  cap: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '0 2px 2px' },
+  outer: { display: 'flex', flexDirection: 'column', gap: '14px', padding: '4px 2px 24px', fontFamily: UI, color: INK },
+  intro: { display: 'flex', alignItems: 'baseline', gap: '6px 14px', flexWrap: 'wrap' },
+  kicker: { fontFamily: DISPLAY, fontWeight: 700, fontSize: '26px', color: '#f0d27a', letterSpacing: '-0.01em' },
+  lead: { fontSize: '15px', color: '#e2d6b8', lineHeight: 1.45 },
+  filterRow: { display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' },
+  fam: { fontFamily: UI, fontSize: '13px', fontWeight: 600, color: '#e2d6b8', background: 'rgba(10,8,5,0.6)', border: '1px solid rgba(255,240,210,0.2)', borderRadius: '999px', padding: '5px 12px', display: 'inline-flex', alignItems: 'center', gap: '6px' },
+  famN: { fontSize: '11px', fontWeight: 700, opacity: 0.7 },
+  search: { marginLeft: 'auto', minWidth: 0, flex: '0 1 240px', fontFamily: UI, fontSize: '13.5px', color: INK, background: 'rgba(10,8,5,0.7)', border: '1px solid rgba(255,240,210,0.22)', borderRadius: '999px', padding: '6px 14px' },
+  section: { display: 'flex', flexDirection: 'column', gap: '10px' },
+  famHead: { display: 'flex', alignItems: 'center', gap: '9px', margin: '6px 0 0', fontFamily: UI, fontSize: '12px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase' },
+  famBar: { width: '3px', height: '13px', borderRadius: '2px' },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(270px, 100%), 1fr))', gap: '14px' },
+  tile: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px', background: 'rgba(10,8,5,0.78)', border: '1px solid rgba(201,165,90,0.32)', borderRadius: '8px', textAlign: 'left', color: INK, fontFamily: UI, minWidth: 0 },
+  mediaBox: { position: 'relative' },
+  kind: { position: 'absolute', left: '6px', top: '6px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.5px', background: 'rgba(8,6,4,0.78)', borderRadius: '999px', padding: '2px 8px', pointerEvents: 'none' },
+  cap: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '0 2px 2px', minWidth: 0 },
   head: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' },
-  title: { fontSize: '16px', color: '#f4e6c0' },
+  title: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '17px', color: '#f4e6c0', lineHeight: 1.2 },
   code: { fontFamily: MONO, fontSize: '11.5px', color: '#f0e2b8', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(201,165,90,0.4)', borderRadius: '4px', padding: '1px 6px' },
-  what: { fontSize: '13.5px', color: '#d8cba8', lineHeight: 1.4 },
-  where: { fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', color: '#9a8a68', textTransform: 'uppercase' },
+  what: { fontSize: '13.5px', color: '#d8cba8', lineHeight: 1.42 },
+  snipMini: { margin: 0, fontFamily: MONO, fontSize: '10.5px', lineHeight: 1.4, color: '#bfb08c', background: 'rgba(0,0,0,0.42)', borderRadius: '4px', padding: '6px 8px', overflow: 'hidden', whiteSpace: 'pre', maxHeight: '6.6em', maskImage: 'linear-gradient(90deg, #000 80%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 80%, transparent)' },
+  where: { fontSize: '11px', fontWeight: 600, letterSpacing: '1px', color: '#9a8a68', textTransform: 'uppercase' },
+  backdrop: { position: 'fixed', inset: 0, zIndex: 60, fontFamily: UI, color: INK, display: 'grid', placeItems: 'center', padding: '16px', background: 'rgba(4,3,2,0.78)', boxSizing: 'border-box' },
+  panel: { display: 'flex', gap: '20px', width: 'min(1240px, 100%)', maxHeight: 'calc(100vh - 32px)', boxSizing: 'border-box', padding: '18px', borderRadius: '16px', border: '1px solid', background: 'rgba(18,14,9,0.94)', overflow: 'hidden' },
+  openMedia: { flex: '1.45 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px', justifyContent: 'center' },
+  openNav: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' },
+  openCount: { fontSize: '12.5px', color: DIM },
+  openText: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto' },
+  openTop: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  openFamily: { fontSize: '12px', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' },
+  openTitle: { margin: 0, fontFamily: DISPLAY, fontWeight: 700, fontSize: '28px', lineHeight: 1.1, color: '#f8eed6' },
+  openWhat: { margin: 0, fontSize: '15px', lineHeight: 1.5, color: '#e2d6b8' },
+  keyRow: { display: 'flex', flexWrap: 'wrap', gap: '5px' },
+  openWhere: { fontSize: '12px', fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase', color: '#a8987a' },
+  snipHead: { fontSize: '11.5px', fontWeight: 600, color: DIM, marginBottom: '-4px' },
+  snipFull: { margin: 0, fontFamily: MONO, fontSize: '12px', lineHeight: 1.45, color: '#efe2bf', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,240,210,0.12)', borderRadius: '8px', padding: '10px 12px', overflow: 'auto', maxHeight: '46vh', whiteSpace: 'pre' },
+  docLink: { alignSelf: 'flex-start', fontSize: '13.5px' },
 };

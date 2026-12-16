@@ -1,206 +1,1484 @@
-[
-  {
-    "key": "move_object",
-    "keys": [
-      "move_object"
-    ],
-    "title": "A cat runs off",
-    "what": "move_object sends a sprite along a path: pet the corridor cat and it bolts through the door.",
-    "scenario": "the-harvest",
-    "showcase": "The Harvest",
-    "room": "Containment Corridor",
-    "webm": "/menu/clips/move_object.webm",
-    "mp4": "/menu/clips/move_object.mp4",
-    "poster": "/menu/clips/move_object.webp"
-  },
-  {
-    "key": "open_widget",
-    "keys": [
-      "open_widget",
-      "widget_solved",
-      "puzzle_widgets"
-    ],
-    "title": "A colour lock",
-    "what": "open_widget opens a keypad over the room: Grandpa's round door wants four colours in order.",
-    "scenario": "tilly-and-the-attic-door",
-    "showcase": "Tilly and the Attic Door",
-    "room": "Grandpa's Attic",
-    "webm": "/menu/clips/open_widget.webm",
-    "mp4": "/menu/clips/open_widget.mp4",
-    "poster": "/menu/clips/open_widget.webp"
-  },
-  {
-    "key": "game_over",
-    "keys": [
-      "game_over",
-      "add_score",
-      "win_conditions"
-    ],
-    "title": "Walking out to the win",
-    "what": "traverse walks her out through the door, then game_over shows the win card with its epilogue.",
-    "scenario": "tilly-and-the-attic-door",
-    "showcase": "Tilly and the Attic Door",
-    "room": "Grandpa's Attic",
-    "webm": "/menu/clips/game_over.webm",
-    "mp4": "/menu/clips/game_over.mp4",
-    "poster": "/menu/clips/game_over.webp"
-  },
-  {
-    "key": "camera_zoom",
-    "keys": [
-      "camera_zoom",
-      "visual_cue"
-    ],
-    "title": "The camera leans in",
-    "what": "camera_zoom pushes the picture in on the override button; visual_cue pulses the room red as the alarm starts.",
-    "scenario": "the-harvest",
-    "showcase": "The Harvest",
-    "room": "Security Hub",
-    "webm": "/menu/clips/camera_zoom.webm",
-    "mp4": "/menu/clips/camera_zoom.mp4",
-    "poster": "/menu/clips/camera_zoom.webp"
-  },
-  {
-    "key": "pet",
-    "keys": [
-      "play_pose"
-    ],
-    "title": "A pose for one moment",
-    "what": "play_pose stands a pose in for the hero: she kneels by the cushion and scratches Biscuit's ear, then stands up again.",
-    "scenario": "tilly-and-the-attic-door",
-    "showcase": "Tilly and the Attic Door",
-    "room": "Grandpa's Attic",
-    "webm": "/menu/clips/pet.webm",
-    "mp4": "/menu/clips/pet.mp4",
-    "poster": "/menu/clips/pet.webp"
-  },
-  {
-    "key": "rope",
-    "keys": [
-      "traverse",
-      "line",
-      "along",
-      "passwords"
-    ],
-    "title": "Hand over hand",
-    "what": "traverse carries the hero along a path; with along he climbs an object.line, the grappling line over the pit. Across, the game hands him a password.",
-    "scenario": "the-harvest",
-    "showcase": "The Harvest",
-    "room": "Stasis Hold",
-    "webm": "/menu/clips/rope.webm",
-    "mp4": "/menu/clips/rope.mp4",
-    "poster": "/menu/clips/rope.webp"
-  },
-  {
-    "key": "play_pose",
-    "keys": [
-      "foreground",
-      "play_pose"
-    ],
-    "title": "A climb, drawn in front",
-    "what": "play_pose plays his climb up the drawer wall; view.foreground keeps the rail in front of him.",
-    "scenario": "the-harvest",
-    "showcase": "The Harvest",
-    "room": "Morgue",
-    "webm": "/menu/clips/play_pose.webm",
-    "mp4": "/menu/clips/play_pose.mp4",
-    "poster": "/menu/clips/play_pose.webp"
-  },
-  {
-    "key": "show_dialogue",
-    "keys": [
-      "show_dialogue",
-      "portrait",
-      "speakers"
-    ],
-    "title": "A conversation with choices",
-    "what": "show_dialogue opens the choices; each speaker's portrait comes from setting.speakers.",
-    "scenario": "blackmarsh",
-    "showcase": "Blackmarsh Supermax",
-    "room": "Cell D-14",
-    "webm": "/menu/clips/show_dialogue.webm",
-    "mp4": "/menu/clips/show_dialogue.mp4",
-    "poster": "/menu/clips/show_dialogue.webp"
-  },
-  {
-    "key": "start_hiding",
-    "keys": [
-      "start_hiding",
-      "stop_hiding",
-      "is_hiding",
-      "not_hiding"
-    ],
-    "title": "Lying low",
-    "what": "start_hiding plays him getting into the bunk; the game answers differently while he is hidden.",
-    "scenario": "blackmarsh",
-    "showcase": "Blackmarsh Supermax",
-    "room": "Cell D-14",
-    "webm": "/menu/clips/start_hiding.webm",
-    "mp4": "/menu/clips/start_hiding.mp4",
-    "poster": "/menu/clips/start_hiding.webp"
-  },
-  {
-    "key": "cctv",
-    "keys": [
-      "cctv",
-      "screen_feed",
-      "patrol_near",
-      "patrols"
-    ],
-    "title": "Live camera feeds",
-    "what": "view.cctv shows other rooms live, one camera at a time: flick through the feeds and learn the ship.",
-    "scenario": "the-harvest",
-    "showcase": "The Harvest",
-    "room": "Security Feeds",
-    "webm": "/menu/clips/cctv.webm",
-    "mp4": "/menu/clips/cctv.mp4",
-    "poster": "/menu/clips/cctv.webp"
-  },
-  {
-    "key": "glow",
-    "keys": [
-      "glow",
-      "set_animation"
-    ],
-    "title": "A glow that breathes",
-    "what": "sprite.glow lights an object from inside, pulsing: the override glyph on the lab terminal.",
-    "scenario": "the-harvest",
-    "showcase": "The Harvest",
-    "room": "Lab Terminal — Close-up",
-    "webm": "/menu/clips/glow.webm",
-    "mp4": "/menu/clips/glow.mp4",
-    "poster": "/menu/clips/glow.webp"
-  },
-  {
-    "key": "particles",
-    "keys": [
-      "particles",
-      "ambient_lighting"
-    ],
-    "title": "Dust in the lamplight",
-    "what": "view.particles drifts motes and twinkles over the painting, and ambient_lighting breathes the lamps.",
-    "scenario": "tilly-and-the-attic-door",
-    "showcase": "Tilly and the Attic Door",
-    "room": "Grandpa's Attic",
-    "webm": "/menu/clips/particles.webm",
-    "mp4": "/menu/clips/particles.mp4",
-    "poster": "/menu/clips/particles.webp"
-  },
-  {
-    "key": "message",
-    "keys": [
-      "message",
-      "talk_overlay",
-      "voice",
-      "spoken"
-    ],
-    "title": "Voiced, with moving lips",
-    "what": "message plays the line's recording; a talk_overlay moves her mouth while she speaks.",
-    "scenario": "tilly-and-the-attic-door",
-    "showcase": "Tilly and the Attic Door",
-    "room": "Grandpa's Attic",
-    "webm": "/menu/clips/message.webm",
-    "mp4": "/menu/clips/message.mp4",
-    "poster": "/menu/clips/message.webp"
-  }
-]
+{
+  "families": [
+    {
+      "id": "world",
+      "name": "Rooms and staging"
+    },
+    {
+      "id": "people",
+      "name": "Characters"
+    },
+    {
+      "id": "story",
+      "name": "Words and story"
+    },
+    {
+      "id": "puzzles",
+      "name": "Puzzles"
+    },
+    {
+      "id": "danger",
+      "name": "Danger and time"
+    },
+    {
+      "id": "look",
+      "name": "Light, sound and pictures"
+    },
+    {
+      "id": "help",
+      "name": "Help and play"
+    }
+  ],
+  "tiles": [
+    {
+      "key": "walk",
+      "family": "world",
+      "kind": "clip",
+      "keys": [
+        "walk_area",
+        "depth_scale"
+      ],
+      "title": "Click, and she walks there",
+      "what": "A walk_area is the open floor: click a thing or the floor and the hero finds the way there; depth_scale shrinks her as she walks into the room.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "walkable-areas-click-to-walk",
+      "snippet": {
+        "text": "\"walk_area\": {\n  \"floor\": [[24, 700], [316, 700], [324, 640], … 29 more],\n  \"depth_scale\": { \"far_y\": 440, \"far\": 0.64, \"near_y\": 712, \"near\": 1 }\n}",
+        "note": false,
+        "from": "Tilly and the Attic Door · Grandpa's Attic"
+      },
+      "webm": "/menu/clips/walk.webm",
+      "mp4": "/menu/clips/walk.mp4",
+      "poster": "/menu/clips/walk.webp"
+    },
+    {
+      "key": "exits",
+      "family": "world",
+      "kind": "clip",
+      "keys": [
+        "set_view",
+        "walk_in",
+        "view_is",
+        "not_in_view"
+      ],
+      "title": "Through a door to the next room",
+      "what": "An exit is a Move that runs set_view; he walks to the door, the room changes, and walk_in walks him in from the edge.",
+      "scenario": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "Oda's Workshop",
+      "doc": "views",
+      "snippet": {
+        "text": "{\n  \"verb\": \"move\",\n  \"when\": [],\n  \"then\": [\n    {\n      \"type\": \"set_view\",\n      \"view\": \"warmhouse\",\n      \"at\": { \"x\": 790, \"y\": 605 }\n    }\n  ]\n}",
+        "note": false,
+        "from": "Wren and the Frozen Flame · Oda's Workshop"
+      },
+      "webm": "/menu/clips/exits.webm",
+      "mp4": "/menu/clips/exits.mp4",
+      "poster": "/menu/clips/exits.webp"
+    },
+    {
+      "key": "rope",
+      "family": "world",
+      "kind": "clip",
+      "keys": [
+        "traverse",
+        "line",
+        "along"
+      ],
+      "title": "Hand over hand",
+      "what": "traverse carries the hero along a path; with along he climbs an object.line, the grappling line over the pit.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Stasis Hold",
+      "doc": "notable-effects",
+      "snippet": {
+        "text": "{\n  \"type\": \"traverse\",\n  \"along\": \"gap_grappling_line\",\n  \"seconds\": 4.2,\n  \"sprite_set\": \"rope\",\n  \"grip\": 24,\n  \"get_on\": [[500, 525]],\n  \"get_off\": [[761, 436]],\n  \"at\": { \"x\": 742, \"y\": 486, \"facing\": \"right\" }\n}",
+        "note": false,
+        "from": "The Harvest · Stasis Hold"
+      },
+      "webm": "/menu/clips/rope.webm",
+      "mp4": "/menu/clips/rope.mp4",
+      "poster": "/menu/clips/rope.webp"
+    },
+    {
+      "key": "move_object",
+      "family": "world",
+      "kind": "clip",
+      "keys": [
+        "move_object"
+      ],
+      "title": "A cat runs off",
+      "what": "move_object sends a sprite along a path: pet the corridor cat and it bolts through the door.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Containment Corridor",
+      "doc": "effect-types",
+      "snippet": {
+        "text": "{\n  \"type\": \"move_object\",\n  \"object\": \"black_cat_run\",\n  \"path\": [[752, 632], [812, 690], [870, 760]],\n  \"seconds\": 1.1,\n  \"facing\": \"right\",\n  \"hide_at_end\": true,\n  \"fade_out\": 0.2\n}",
+        "note": false,
+        "from": "The Harvest · Containment Corridor"
+      },
+      "webm": "/menu/clips/move_object.webm",
+      "mp4": "/menu/clips/move_object.mp4",
+      "poster": "/menu/clips/move_object.webp"
+    },
+    {
+      "key": "chain",
+      "family": "world",
+      "kind": "clip",
+      "keys": [
+        "then",
+        "play_pose",
+        "traverse",
+        "move_object"
+      ],
+      "title": "One click, a little scene",
+      "what": "Effects chain with then: he kneels to fill the dish (play_pose), steps back (traverse), and the cat leaps down to it (move_object).",
+      "scenario": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
+      "doc": "notable-effects",
+      "snippet": {
+        "text": "{\n  \"type\": \"play_pose\",\n  \"object\": \"kneel_dish\",\n  \"seconds\": 1.4,\n  \"then\": [\n    { \"type\": \"show_object\", \"object\": \"kipper_in_dish\" },\n    {\n      \"type\": \"traverse\",\n      \"path\": [[215, 700]],\n      \"seconds\": 1.3,\n      \"sprite_set\": \"walk\",\n      \"then\": [\n        { \"type\": \"set_character\", \"facing\": \"right\" },\n        { \"type\": \"hide_object\", \"object\": \"cat\" },\n        { \"type\": \"show_object\", \"object\": \"cat_leap\" },\n        … 1 more\n      ]\n  …",
+        "note": false,
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "webm": "/menu/clips/chain.webm",
+      "mp4": "/menu/clips/chain.mp4",
+      "poster": "/menu/clips/chain.webp"
+    },
+    {
+      "key": "stages",
+      "family": "world",
+      "kind": "clip",
+      "keys": [
+        "visible_when",
+        "object_visible",
+        "object_hidden",
+        "events",
+        "time_after"
+      ],
+      "title": "A threat you watch come closer",
+      "what": "Timed events set a flag per stage; each schooner sprite has visible_when on its stage, so the ship draws nearer in the window.",
+      "scenario": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
+      "doc": "objects",
+      "snippet": {
+        "text": "{\n  \"events\": [\n    {\n      \"id\": \"schooner_1\",\n      \"trigger\": { \"type\": \"all_of\", \"conditions\": [{…}, {…}] },\n      \"one_shot\": true,\n      \"effects\": [{ \"type\": \"set_flag\", \"flag\": \"schooner_1\", \"value\": \"true\" }]\n    }\n  ],\n  \"schooner_light_1\": {\n    \"visible_when\": [\n      { \"type\": \"flag_is\", \"flag\": \"schooner_1\", \"value\": \"true\" },\n      { \"type\": \"flag_not\", \"flag\": \"schooner_2\", \"value\": \"true\" }\n    ]\n  }\n}",
+        "note": false,
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "webm": "/menu/clips/stages.webm",
+      "mp4": "/menu/clips/stages.mp4",
+      "poster": "/menu/clips/stages.webp"
+    },
+    {
+      "key": "camera_zoom",
+      "family": "world",
+      "kind": "clip",
+      "keys": [
+        "camera_zoom",
+        "visual_cue"
+      ],
+      "title": "The camera leans in",
+      "what": "camera_zoom pushes the picture in on the override button; visual_cue pulses the room red as the alarm starts.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Security Hub",
+      "doc": "effect-types",
+      "snippet": {
+        "text": "{\n  \"type\": \"camera_zoom\",\n  \"focus\": [620, 236],\n  \"zoom\": 1.9,\n  \"seconds\": 1.2\n}",
+        "note": false,
+        "from": "The Harvest · Security Hub"
+      },
+      "webm": "/menu/clips/camera_zoom.webm",
+      "mp4": "/menu/clips/camera_zoom.mp4",
+      "poster": "/menu/clips/camera_zoom.webp"
+    },
+    {
+      "key": "drift",
+      "family": "world",
+      "kind": "clip",
+      "keys": [
+        "camera_drift",
+        "enter_fade",
+        "enter_camera"
+      ],
+      "title": "A room that breathes",
+      "what": "camera_drift zooms the whole picture slowly in and back; enter_fade brings the room up out of black the first time.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "The Marsh",
+      "doc": "views",
+      "snippet": {
+        "text": "{ \"camera_drift\": { \"zoom\": 1.03, \"seconds\": 24 }, \"enter_fade\": 2.5 }",
+        "note": false,
+        "from": "Blackmarsh Supermax · The Marsh"
+      },
+      "webm": "/menu/clips/drift.webm",
+      "mp4": "/menu/clips/drift.mp4",
+      "poster": "/menu/clips/drift.webp"
+    },
+    {
+      "key": "closeup_view",
+      "family": "world",
+      "kind": "still",
+      "keys": [
+        "back_label",
+        "show_closeup"
+      ],
+      "title": "Lean in for a closer look",
+      "what": "A close-up is a view of its own with a back_label: the lab terminal fills the screen, and the label takes you back to the room.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Lab Terminal — Close-up",
+      "doc": "views",
+      "snippet": {
+        "text": "{\n  \"id\": \"act1_lab_terminal_closeup\",\n  \"back_label\": \"Processing Lab\",\n  \"background_file\": \"closeups/lab_terminal.webp\"\n}",
+        "note": false,
+        "from": "The Harvest · Lab Terminal — Close-up"
+      },
+      "poster": "/menu/clips/closeup_view.webp"
+    },
+    {
+      "key": "pet",
+      "family": "people",
+      "kind": "clip",
+      "keys": [
+        "play_pose"
+      ],
+      "title": "A pose for one moment",
+      "what": "play_pose stands a pose in for the hero: she kneels by the cushion and scratches Biscuit's ear, then stands up again.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "notable-effects",
+      "snippet": {
+        "text": "{ \"type\": \"play_pose\", \"object\": \"tilly_pet\", \"seconds\": 6 }",
+        "note": false,
+        "from": "Tilly and the Attic Door · Grandpa's Attic"
+      },
+      "webm": "/menu/clips/pet.webm",
+      "mp4": "/menu/clips/pet.mp4",
+      "poster": "/menu/clips/pet.webp"
+    },
+    {
+      "key": "play_pose",
+      "family": "people",
+      "kind": "clip",
+      "keys": [
+        "foreground",
+        "play_pose"
+      ],
+      "title": "A climb, drawn in front",
+      "what": "play_pose plays his climb up the drawer wall step by step; view.foreground keeps the rail in front of him.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Morgue",
+      "doc": "views",
+      "snippet": {
+        "text": "\"foreground\": [\n  {\n    \"polygon\": [[353.7, 163.1], [356.5, 162.2], [359.3, 160.3], … 13 more],\n    \"baseline\": 300\n  }\n]",
+        "note": false,
+        "from": "The Harvest · Morgue"
+      },
+      "webm": "/menu/clips/play_pose.webm",
+      "mp4": "/menu/clips/play_pose.mp4",
+      "poster": "/menu/clips/play_pose.webp"
+    },
+    {
+      "key": "start_hiding",
+      "family": "people",
+      "kind": "clip",
+      "keys": [
+        "start_hiding",
+        "stop_hiding",
+        "is_hiding",
+        "not_hiding"
+      ],
+      "title": "Lying low",
+      "what": "start_hiding plays him getting into the bunk; the game answers differently while he is hidden.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Cell D-14",
+      "doc": "getting-into-and-out-of-a-hiding-pose",
+      "snippet": {
+        "text": "{\n  \"type\": \"start_hiding\",\n  \"object\": \"gus_lie_back\",\n  \"at\": { \"x\": 350, \"y\": 660, \"facing\": \"down\" }\n}",
+        "note": false,
+        "from": "Blackmarsh Supermax · Cell D-14"
+      },
+      "webm": "/menu/clips/start_hiding.webm",
+      "mp4": "/menu/clips/start_hiding.mp4",
+      "poster": "/menu/clips/start_hiding.webp"
+    },
+    {
+      "key": "message",
+      "family": "people",
+      "kind": "clip",
+      "keys": [
+        "message",
+        "voice",
+        "spoken",
+        "lip_sync",
+        "talk"
+      ],
+      "title": "Voiced, with moving lips",
+      "what": "message plays the line's recording; while it plays her idle set swaps to its talk frames, so her mouth moves with the words.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "character-sprite",
+      "snippet": {
+        "text": "\"character\": {\n  \"lip_sync\": \"always\",\n  \"sprite_sets\": {\n    \"idle\": {\n      \"file\": \"sprites/tilly_idle.png\",\n      \"columns\": 16,\n      \"rows\": 1,\n      \"frame_rate\": 2,\n      \"directions\": [\"down\"],\n      \"frame_width\": 307,\n      \"frame_height\": 545,\n      \"scale\": 0.293,\n      \"talk\": \"talk\"\n    },\n    \"talk\": {\n      \"file\": \"sprites/tilly_talk.png\",\n      \"columns\": 4,\n  …",
+        "note": false,
+        "from": "Tilly and the Attic Door"
+      },
+      "webm": "/menu/clips/message.webm",
+      "mp4": "/menu/clips/message.mp4",
+      "poster": "/menu/clips/message.webp"
+    },
+    {
+      "key": "wearable",
+      "family": "people",
+      "kind": "clip",
+      "keys": [
+        "equip_item",
+        "unequip_item",
+        "wearable"
+      ],
+      "title": "Something he wears",
+      "what": "An item with a wearable is drawn on the hero once equipped: the helmet rides his head on every frame of his walk.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Security Hub",
+      "doc": "character-sprite",
+      "snippet": {
+        "text": "\"wearable\": {\n  \"slot\": \"head\",\n  \"sprite_file\": \"sprites/helmet_worn.png\",\n  \"frame_width\": 92,\n  \"frame_height\": 104,\n  \"anchor\": \"head\",\n  \"pivot\": [43.2, 13.5],\n  \"back\": {\n    \"sprite_file\": \"sprites/helmet_worn_back.png\",\n    \"frame_width\": 88,\n    \"frame_height\": 77,\n    \"pivot\": [44, 4.3]\n  }\n}",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "webm": "/menu/clips/wearable.webm",
+      "mp4": "/menu/clips/wearable.mp4",
+      "poster": "/menu/clips/wearable.webp"
+    },
+    {
+      "key": "portraits",
+      "family": "people",
+      "kind": "still",
+      "keys": [
+        "speakers",
+        "portrait",
+        "speaker"
+      ],
+      "title": "Who is speaking",
+      "what": "setting.speakers gives each speaker a portrait once; every line with that speaker shows it beside the words.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Cell D-14",
+      "doc": "portraits",
+      "snippet": {
+        "text": "\"speakers\": {\n  \"Dunleavy\": {\n    \"portrait\": { \"image\": \"portraits/dunleavy.png\", \"name\": \"Officer Dunleavy\" }\n  },\n  \"Kroll\": {\n    \"portrait\": { \"image\": \"portraits/kroll.png\", \"name\": \"Sgt. Kroll\" },\n    \"variants\": [\n      {\n        \"when\": [{…}],\n        \"portrait\": { \"image\": \"portraits/kroll_night.png\", \"name\": \"Sgt. Kroll\" }\n      }\n    ]\n  }\n}",
+        "note": false,
+        "from": "Blackmarsh Supermax"
+      },
+      "poster": "/menu/clips/portraits.webp"
+    },
+    {
+      "key": "look_range",
+      "family": "people",
+      "kind": "demo",
+      "keys": [
+        "look_range",
+        "talk_range",
+        "walk_to"
+      ],
+      "title": "Walk up before you look",
+      "what": "look_range and talk_range: a small detail clicked from across the room walks him into range first, so he never reads a label from the far wall.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Chow Hall",
+      "doc": "walkable-areas-click-to-walk",
+      "snippet": {
+        "text": "{ \"id\": \"shoes_face\", \"look_range\": 180, \"talk_range\": 60 }",
+        "note": false,
+        "from": "Blackmarsh Supermax · Chow Hall"
+      },
+      "demo": "range",
+      "data": {
+        "name": "Shoes",
+        "look": 180,
+        "talk": 60
+      }
+    },
+    {
+      "key": "show_dialogue",
+      "family": "story",
+      "kind": "clip",
+      "keys": [
+        "show_dialogue",
+        "portrait",
+        "speakers"
+      ],
+      "title": "A conversation with choices",
+      "what": "show_dialogue opens the choices; each answer can set flags, and a choice can show only when its condition holds.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Cell D-14",
+      "doc": "effect-types",
+      "snippet": {
+        "text": "{\n  \"type\": \"show_dialogue\",\n  \"prompt\": \"\\\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest…\",\n  \"choices\": [\n    {\n      \"label\": \"Got a pencil?\",\n      \"then\": [{ \"type\": \"sequence\", \"beats\": […], \"in_view\": true }],\n      \"when\": [\n        { \"type\": \"flag_not\", \"flag\": \"pencil_given\", \"value\": \"true\" },\n        { \"type\": \"flag_is\", \"flag\": \"kite_read\", \"value\": \"true\" }\n      ]\n    },\n    {\n      \"label\": \"Your radio died?\",\n      \"then\": [{ \"type\": \"sequence\", \"beats\": […], \"in_view\": true }],\n      \"when\": [\n        { \"type\": \"flag_not\", \"flag\": \"radio_given\", \"value\": \"true\" },\n  …",
+        "note": false,
+        "from": "Blackmarsh Supermax · Cell D-14"
+      },
+      "webm": "/menu/clips/show_dialogue.webm",
+      "mp4": "/menu/clips/show_dialogue.mp4",
+      "poster": "/menu/clips/show_dialogue.webp"
+    },
+    {
+      "key": "sequence",
+      "family": "story",
+      "kind": "demo",
+      "keys": [
+        "sequence",
+        "after_voice",
+        "delay_then"
+      ],
+      "title": "A moment, beat by beat",
+      "what": "sequence stages a moment in beats: each waits for the last line's voice (after_voice) or a set time, so re-recording a line re-times nothing.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "notable-effects",
+      "snippet": {
+        "text": "{\n  \"type\": \"sequence\",\n  \"beats\": [\n    {\n      \"effects\": [\n        {\n          \"type\": \"show_closeup\",\n          \"image\": \"closeups/grandpas_drawing.webp\"\n        },\n        {\n          \"type\": \"message\",\n          \"text\": \"Grandpa drew our round door with four balloons floating over it…\",\n          \"voice\": \"audio/voice/drawing_code.mp3\"\n        }\n      ]\n    },\n    {\n  …",
+        "note": false,
+        "from": "Tilly and the Attic Door · Grandpa's Attic"
+      },
+      "demo": "sequence",
+      "data": {
+        "beats": [
+          {
+            "wait": 0,
+            "after_voice": false,
+            "line": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+            "closeup": true
+          },
+          {
+            "wait": 0.6,
+            "after_voice": true,
+            "line": "I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+            "closeup": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "styles",
+      "family": "story",
+      "kind": "still",
+      "keys": [
+        "style",
+        "telepathic",
+        "radio",
+        "comms"
+      ],
+      "title": "Voices in the head",
+      "what": "message style sets how a line looks: telepathic for a creature in your head, radio and comms for a voice over the air.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Feeding Station",
+      "doc": "effect-types",
+      "snippet": {
+        "text": "{\n  \"type\": \"message\",\n  \"text\": \"No. The light bites. I have counted its teeth.\",\n  \"style\": \"telepathic\",\n  \"voice\": \"audio/voice/keth_light.mp3\"\n}",
+        "note": false,
+        "from": "The Harvest · Feeding Station"
+      },
+      "poster": "/menu/clips/styles.webp"
+    },
+    {
+      "key": "cutscene",
+      "family": "story",
+      "kind": "clip",
+      "keys": [
+        "play_cutscene",
+        "cutscenes"
+      ],
+      "title": "A cinematic between rooms",
+      "what": "play_cutscene plays a named setting.cutscenes cinematic: pictures, camera moves, sounds and lines, then back to play.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Stasis Hold",
+      "doc": "cutscenes-and-a-playable-prologue",
+      "snippet": {
+        "text": "\"abduction\": {\n  \"background\": \"intro/backgrounds/intro_orbit.webp\",\n  \"loop\": \"intro/audio/v2/breath_loop.mp3\",\n  \"sound\": \"intro/audio/v2/stars_out.mp3\",\n  \"sounds\": [\n    { \"file\": \"intro/audio/rumble.mp3\", \"volume\": 0.85, \"delay\": 4.5 },\n    { \"file\": \"intro/audio/rumble_deep.mp3\", \"volume\": 1, \"delay\": 1 },\n    {\n      \"file\": \"intro/audio/radio_squelch.mp3\",\n      \"cue\": \"line:1\",\n      \"volume\": 0.8\n    }\n  ],\n  \"music\": \"intro/audio/radio_rock_out.mp3\",\n  \"music_loop\": false,\n  \"music_volume\": 0.3,\n  \"camera\": {\n  …",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "webm": "/menu/clips/cutscene.webm",
+      "mp4": "/menu/clips/cutscene.mp4",
+      "poster": "/menu/clips/cutscene.webp"
+    },
+    {
+      "key": "prologue",
+      "family": "story",
+      "kind": "clip",
+      "keys": [
+        "prologue",
+        "enter_camera",
+        "wake"
+      ],
+      "title": "A prologue you play",
+      "what": "setting.prologue makes the opening playable: the spacewalk starts on a slow enter_camera pull-back while the stars drift.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "LUMEN-7, High Orbit",
+      "doc": "a-playable-prologue",
+      "snippet": {
+        "text": "{\n  \"prologue\": { \"view\": \"intro_spacewalk\" },\n  \"enter_camera\": {\n    \"focus\": [334, 342],\n    \"zoom\": 2.3,\n    \"seconds\": 12,\n    \"fade_in\": 12,\n    \"hold\": 1.5\n  }\n}",
+        "note": false,
+        "from": "The Harvest · LUMEN-7, High Orbit"
+      },
+      "webm": "/menu/clips/prologue.webm",
+      "mp4": "/menu/clips/prologue.mp4",
+      "poster": "/menu/clips/prologue.webp"
+    },
+    {
+      "key": "fallbacks",
+      "family": "story",
+      "kind": "demo",
+      "keys": [
+        "fallbacks",
+        "fallback",
+        "random_message"
+      ],
+      "title": "Every click gets an answer",
+      "what": "fallbacks are the catch-all lines in the hero's own voice, for anything a builder didn't answer: an object, an item, a room or the whole game.",
+      "scenario": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "the whole game",
+      "doc": "setting--views",
+      "snippet": {
+        "text": "\"fallbacks\": {\n  \"look\": [\"Just the {object}. Nothing new there.\"],\n  \"hand\": [\n    \"I poke the {object}. It doesn't help Cinder.\",\n    \"Fiddling with the {object} won't cure anybody.\"\n  ],\n  \"talk\": [\n    \"The {object} has nothing to say. Unlike me.\",\n    \"I talk to the {object}. It's a good listener.\"\n  ],\n  \"move\": [\"The {object} isn't going anywhere, and neither am I.\"],\n  \"use_item\": [\n    \"The {item} and the {object}? I can't see how.\",\n    \"That won't help Cinder.\"\n  ],\n  \"combine\": [\n    \"The {a} and the {b}? That's not in any recipe I know.\",\n  …",
+        "note": false,
+        "from": "Wren and the Frozen Flame"
+      },
+      "demo": "fallbacks",
+      "data": {
+        "lines": [
+          {
+            "verb": "hand",
+            "line": "I poke the milk crock. It doesn't help Cinder."
+          },
+          {
+            "verb": "talk",
+            "line": "The hearth has nothing to say. Unlike me."
+          },
+          {
+            "verb": "use_item",
+            "line": "The oven mitts and the beehive? I can't see how."
+          },
+          {
+            "verb": "look",
+            "line": "Just the stall plaques. Nothing new there."
+          }
+        ]
+      }
+    },
+    {
+      "key": "journal",
+      "family": "story",
+      "kind": "still",
+      "keys": [
+        "journal"
+      ],
+      "title": "A journal of what mattered",
+      "what": "A message with journal: true is kept: press J and the game's important lines are there to read again.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Stasis Hold",
+      "doc": "journal",
+      "snippet": {
+        "text": "{\n  \"type\": \"message\",\n  \"text\": \"The screen cycles processing schedules. The current harvest: th…\",\n  \"journal\": true,\n  \"voice\": \"audio/voice/lt_screen_schedule.mp3\"\n}",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "poster": "/menu/clips/journal.webp"
+    },
+    {
+      "key": "game_over",
+      "family": "story",
+      "kind": "clip",
+      "keys": [
+        "game_over",
+        "add_score",
+        "win_conditions",
+        "epilogue"
+      ],
+      "title": "Walking out to the win",
+      "what": "traverse walks her out through the door, then game_over shows the win card with its epilogue.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "win--lose-conditions",
+      "snippet": {
+        "text": "{\n  \"type\": \"game_over\",\n  \"result\": \"win\",\n  \"title\": \"Hooray, Tilly!\",\n  \"reason\": \"Cocoa time! Down the twisty stairs I go, with Biscuit right beh…\",\n  \"image\": \"closeups/win_cocoa.webp\",\n  \"voice\": \"audio/voice/win_cocoa.mp3\",\n  \"voice_parts\": true,\n  \"epilogue\": [\n    {\n      \"when\": [{ \"type\": \"flag_is\", \"flag\": \"raisin_eaten\", \"value\": \"true\" }],\n      \"text\": \"I check the cookies first. Chocolate chips, not raisins. Phew!\"\n    },\n    {\n      \"when\": [{ \"type\": \"flag_not\", \"flag\": \"raisin_eaten\", \"value\": \"true\" }],\n      \"text\": \"She gets her own chair, right next to mine.\"\n    },\n  …",
+        "note": false,
+        "from": "Tilly and the Attic Door · Grandpa's Attic"
+      },
+      "webm": "/menu/clips/game_over.webm",
+      "mp4": "/menu/clips/game_over.mp4",
+      "poster": "/menu/clips/game_over.webp"
+    },
+    {
+      "key": "branches",
+      "family": "story",
+      "kind": "demo",
+      "keys": [
+        "conditional_effect",
+        "flag_is",
+        "flag_not",
+        "set_flag",
+        "all_of",
+        "any_of"
+      ],
+      "title": "The game remembers",
+      "what": "set_flag remembers a fact; conditions read it, and conditional_effect does one thing or the other: the same door answers differently tonight.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Yard Cage",
+      "doc": "notable-effects",
+      "snippet": {
+        "text": "{\n  \"type\": \"conditional_effect\",\n  \"when\": [\n    { \"type\": \"flag_is\", \"flag\": \"bribed\", \"value\": \"true\" },\n    { \"type\": \"flag_is\", \"flag\": \"order_sent\", \"value\": \"true\" },\n    { \"type\": \"flag_not\", \"flag\": \"sock_got\", \"value\": \"true\" }\n  ],\n  \"then\": [\n    { \"type\": \"play_sound\", \"sound\": \"padlock_snap\" },\n    {\n      \"type\": \"delay_then\",\n      \"seconds\": 0.6,\n      \"effects\": [{ \"type\": \"play_sound\", \"sound\": \"lighter\" }]\n    },\n    {\n      \"type\": \"delay_then\",\n      \"seconds\": 1.6,\n  …",
+        "note": false,
+        "from": "Blackmarsh Supermax · Yard Cage"
+      },
+      "demo": "branch",
+      "data": {
+        "flags": [
+          "bribed",
+          "order_sent",
+          "not sock_got"
+        ],
+        "yes": "\"Twenty minutes. I smoke slow.\"",
+        "no": "Dunleavy locks the gate behind me and leans on the fence outside, watching."
+      }
+    },
+    {
+      "key": "open_widget",
+      "family": "puzzles",
+      "kind": "clip",
+      "keys": [
+        "open_widget",
+        "widget_solved",
+        "puzzle_widgets"
+      ],
+      "title": "A colour lock",
+      "what": "open_widget opens a keypad over the room: Grandpa's round door wants four colours in order.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "overlay-widgets-implemented-keypad",
+      "snippet": {
+        "text": "\"puzzle_widgets\": {\n  \"id\": \"color_lock\",\n  \"widget_type\": \"keypad\",\n  \"presentation\": \"overlay\",\n  \"config\": {\n    \"title\": \"Puzzle lock\",\n    \"prompt\": \"Copy Grandpa's balloons!\",\n    \"keys\": [\n      {\n        \"value\": \"Red\",\n        \"label\": \"Red\",\n        \"color\": \"#d8474a\",\n        \"sound\": \"audio/sfx/boop_red.mp3\"\n      },\n      {\n        \"value\": \"Orange\",\n        \"label\": \"Orange\",\n  …",
+        "note": false,
+        "from": "Tilly and the Attic Door"
+      },
+      "webm": "/menu/clips/open_widget.webm",
+      "mp4": "/menu/clips/open_widget.mp4",
+      "poster": "/menu/clips/open_widget.webp"
+    },
+    {
+      "key": "rhythm",
+      "family": "puzzles",
+      "kind": "still",
+      "keys": [
+        "rhythm"
+      ],
+      "title": "Answer in time",
+      "what": "A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "The Queen",
+      "doc": "rhythm-widget",
+      "snippet": {
+        "text": "{\n  \"id\": \"v6_queen_audience\",\n  \"widget_type\": \"rhythm\",\n  \"presentation\": \"overlay\",\n  \"config\": {\n    \"title\": \"She Who Breathes For Us\",\n    \"prompt\": \"She breathes a phrase. Answer it: hold for a long breath, tap f…\",\n    \"phrases\": [\"LSL\", \"SLSS\", \"LSSLS\"],\n    \"extra_phrases\": [{ \"when\": [{…}], \"pattern\": \"LLSSLS\" }],\n    \"beat_ms\": 650,\n    \"long_ms\": 300,\n    \"max_errors\": 3,\n    \"slow_after\": 3,\n    \"slow_factor\": 1.5,\n    \"hint_when\": [{ \"type\": \"flag_is\", \"flag\": \"keth_path\", \"value\": \"ally\" }],\n    \"long_sound\": \"breath_long\",\n    \"short_sound\": \"breath_short\"\n  …",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "poster": "/menu/clips/rhythm.webp"
+    },
+    {
+      "key": "combinations",
+      "family": "puzzles",
+      "kind": "demo",
+      "keys": [
+        "combinations",
+        "consumes"
+      ],
+      "title": "Two things make a third",
+      "what": "A combination joins two items into a new one, with its own line and voice; consumes takes the two away.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "the whole game",
+      "doc": "combinations",
+      "snippet": {
+        "text": "{\n  \"items\": [\"restraint_strap\", \"carcass_hook\"],\n  \"result\": \"grappling_line\",\n  \"consumes\": true,\n  \"message\": \"I thread the strap through the hook's eyelet, cinch it and haul…\",\n  \"voice\": \"audio/voice/combo_grappling_line.mp3\"\n}",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "demo": "combine",
+      "data": {
+        "line": "I thread the strap through the hook's eyelet, cinch it and haul with all my weight. It holds: a grappling line."
+      },
+      "icons": [
+        {
+          "id": "restraint_strap",
+          "name": "Restraint Strap",
+          "src": "/scenarios/the-harvest/items/restraint_strap.png"
+        },
+        {
+          "id": "carcass_hook",
+          "name": "Carcass Hook",
+          "src": "/scenarios/the-harvest/items/carcass_hook.png"
+        },
+        {
+          "id": "grappling_line",
+          "name": "Grappling Line",
+          "src": "/scenarios/the-harvest/items/grappling_line.png"
+        }
+      ]
+    },
+    {
+      "key": "items",
+      "family": "puzzles",
+      "kind": "demo",
+      "keys": [
+        "add_item",
+        "remove_item",
+        "has_item",
+        "not_has_item",
+        "item_count",
+        "transform_item",
+        "use_item"
+      ],
+      "title": "Pick it up, use it on something",
+      "what": "add_item puts a thing in the inventory; selecting it and clicking the world runs use_item with that item's id, and has_item gates what follows.",
+      "scenario": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "The Warm House",
+      "doc": "items",
+      "snippet": {
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"smoke_jar\",\n  \"when\": [],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"object\": \"pose_hive_2\",\n          \"seconds\": 1.4,\n          \"sound\": \"audio/buzz.mp3\"\n        },\n        { \"object\": \"pose_hive_3\", \"seconds\": 1.5 },\n        { \"object\": \"pose_hive_4\", \"seconds\": 1.6 }\n      ],\n      \"then\": [\n  …",
+        "note": false,
+        "from": "Wren and the Frozen Flame · The Warm House"
+      },
+      "demo": "items",
+      "data": {
+        "line": "I open the jar under the hive. The smoke curls in, and the buzzing slows to a drowsy hum. I lift out a dripping piece of honeycomb.",
+        "target": "Beehive"
+      },
+      "icons": [
+        {
+          "id": "smoke_jar",
+          "name": "Jar of Smoke",
+          "src": "/scenarios/wren-and-the-frozen-flame/items/smoke_jar.png"
+        },
+        {
+          "id": "mortar",
+          "name": "Mortar and Pestle",
+          "src": "/scenarios/wren-and-the-frozen-flame/items/mortar.png"
+        },
+        {
+          "id": "fire_pepper",
+          "name": "Fire-Pepper",
+          "src": "/scenarios/wren-and-the-frozen-flame/items/fire_pepper.png"
+        },
+        {
+          "id": "honeycomb",
+          "name": "Honeycomb",
+          "src": "/scenarios/wren-and-the-frozen-flame/items/honeycomb.png"
+        }
+      ]
+    },
+    {
+      "key": "show_closeup",
+      "family": "puzzles",
+      "kind": "still",
+      "keys": [
+        "show_closeup",
+        "examine"
+      ],
+      "title": "A clue in close-up",
+      "what": "show_closeup frames a detail picture over the room: examine Grandpa's drawing and the balloons hold the lock's colours.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "effect-types",
+      "snippet": {
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.6, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": false\n    }\n  ]\n}",
+        "note": false,
+        "from": "Tilly and the Attic Door"
+      },
+      "poster": "/menu/clips/show_closeup.webp"
+    },
+    {
+      "key": "score",
+      "family": "puzzles",
+      "kind": "demo",
+      "keys": [
+        "add_score",
+        "max_score",
+        "bonus",
+        "max_bonus"
+      ],
+      "title": "Points and secret bonuses",
+      "what": "add_score awards points once each; bonus points sit outside max_score, and the end card counts them on a line of their own.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "the whole game",
+      "doc": "setting--views",
+      "snippet": {
+        "text": "{\n  \"max_score\": 20,\n  \"score_format\": \"{score} of {max} stars!\",\n  \"max_bonus\": 6,\n  \"bonus_format\": \"Secret giggles: {bonus} of {max_bonus}\"\n}",
+        "note": false,
+        "from": "Tilly and the Attic Door"
+      },
+      "demo": "score",
+      "data": {
+        "max": 20,
+        "bonus": 6,
+        "score_format": "{score} of {max} stars!",
+        "bonus_format": "Secret giggles: {bonus} of {max_bonus}"
+      }
+    },
+    {
+      "key": "states",
+      "family": "puzzles",
+      "kind": "demo",
+      "keys": [
+        "set_state",
+        "object_state",
+        "initial_state"
+      ],
+      "title": "Things that change",
+      "what": "set_state moves an object from state to state (locked, unlocked, open), and object_state lets every later click answer for the state it is in.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "object-states",
+      "snippet": {
+        "text": "{\n  \"id\": \"round_door\",\n  \"initial_state\": \"locked\",\n  \"interactions\": [\n    {\n      \"verb\": \"look\",\n      \"when\": [\n        {\n          \"type\": \"object_state\",\n          \"object\": \"round_door\",\n          \"state\": \"locked\"\n        }\n      ]\n    },\n    { \"verb\": \"look\", \"when\": [] }\n  ]\n}",
+        "note": false,
+        "from": "Tilly and the Attic Door · Grandpa's Attic"
+      },
+      "demo": "states",
+      "data": {
+        "states": [
+          "locked",
+          "unlocked",
+          "open"
+        ]
+      }
+    },
+    {
+      "key": "death",
+      "family": "danger",
+      "kind": "clip",
+      "keys": [
+        "game_over",
+        "allow_undo",
+        "sprite_set"
+      ],
+      "title": "A death, then Undo",
+      "what": "The first try only warns; the second runs traverse with a crouch, a leap and a fall (sprite sets), then game_over shows the card with Undo.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Stasis Hold",
+      "doc": "win--lose-conditions",
+      "snippet": {
+        "text": "{\n  \"type\": \"traverse\",\n  \"path\": [[500, 714], [506, 714]],\n  \"seconds\": 2.9,\n  \"sprite_set\": \"crouch\",\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[506, 572], [535, 520], [575, 484], … 2 more],\n      \"seconds\": 3,\n      \"sprite_set\": \"leap\",\n      \"then\": [\n        {\n          \"type\": \"message\",\n          \"text\": \"Then I'm not.\",\n          \"voice\": \"audio/voice/gap_jump_fall.mp3\"\n        },\n  …",
+        "note": false,
+        "from": "The Harvest · Stasis Hold"
+      },
+      "webm": "/menu/clips/death.webm",
+      "mp4": "/menu/clips/death.mp4",
+      "poster": "/menu/clips/death.webp"
+    },
+    {
+      "key": "patrols",
+      "family": "danger",
+      "kind": "clip",
+      "keys": [
+        "patrols",
+        "patrol_near",
+        "patrol_active",
+        "warn_seconds"
+      ],
+      "title": "A patrol, with a warning",
+      "what": "A patrol sweeps on the game clock; warn_seconds before it comes the warning plays, and patrol_near lets a hiding place or a hint answer it.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Stasis Hold",
+      "doc": "patrols-and-the-game-clock",
+      "snippet": {
+        "text": "{\n  \"id\": \"hunter_patrol\",\n  \"when\": [\n    { \"type\": \"flag_is\", \"flag\": \"curator_glimpsed\", \"value\": \"true\" },\n    { \"type\": \"flag_not\", \"flag\": \"alarm_hunters_out\", \"value\": \"true\" },\n    { \"type\": \"flag_not\", \"flag\": \"curator_on_ledge\", \"value\": \"true\" }\n  ],\n  \"period\": 45,\n  \"warn_seconds\": 9,\n  \"warn_message\": \"A low hum and the tick of jointed legs. Something is coming thi…\",\n  \"sprite\": {\n    \"file\": \"sprites/hunter_drone.png\",\n    \"frame_width\": 237,\n    \"frame_height\": 600,\n    \"columns\": 4,\n    \"rows\": 1,\n    \"frame_rate\": 4,\n  …",
+        "note": false,
+        "from": "The Harvest · Stasis Hold"
+      },
+      "webm": "/menu/clips/patrols.webm",
+      "mp4": "/menu/clips/patrols.mp4",
+      "poster": "/menu/clips/patrols.webp"
+    },
+    {
+      "key": "clock",
+      "family": "danger",
+      "kind": "demo",
+      "keys": [
+        "clock",
+        "time_after",
+        "time_before",
+        "status_line"
+      ],
+      "title": "A clock and a day loop",
+      "what": "The game clock runs while you play; time_after and time_before read it, and a status_line chip tells the player where they are in the day.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "the whole game",
+      "doc": "patrols-and-the-game-clock",
+      "snippet": {
+        "text": "\"status_line\": [\n  {\n    \"when\": [\n      { \"type\": \"flag_is\", \"flag\": \"sock_got\", \"value\": \"true\" },\n      { \"type\": \"flag_is\", \"flag\": \"time\", \"value\": \"morning\" },\n      { \"type\": \"flag_is\", \"flag\": \"sched\", \"value\": \"yard\" },\n      … 5 more\n    ],\n    \"text\": \"Day {flag:day} · Morning · Yard day: Dunleavy's at the door · O…\"\n  },\n  {\n    \"when\": [\n      { \"type\": \"flag_is\", \"flag\": \"sock_got\", \"value\": \"true\" },\n      { \"type\": \"flag_is\", \"flag\": \"time\", \"value\": \"evening\" },\n      { \"type\": \"flag_is\", \"flag\": \"chow_privilege\", \"value\": \"true\" },\n      … 2 more\n    ],\n  …",
+        "note": false,
+        "from": "Blackmarsh Supermax"
+      },
+      "demo": "clock",
+      "data": {
+        "chips": [
+          "Day 3 · Morning · Yard day",
+          "Day 3 · Evening · Chow: knock, 2 left",
+          "Day 3 · Night · Tomorrow: showers"
+        ]
+      }
+    },
+    {
+      "key": "meters",
+      "family": "danger",
+      "kind": "demo",
+      "keys": [
+        "meters",
+        "meter_add",
+        "meter_set",
+        "meter_transfer",
+        "meter_below",
+        "meter_above"
+      ],
+      "title": "Something running out",
+      "what": "A meter drains as you act (breath, light, warmth); warnings speak at set levels, a refill puts it back, and on_empty is the death.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "the whole game",
+      "doc": "meters",
+      "snippet": {
+        "text": "{\n  \"id\": \"breath\",\n  \"label\": \"Breath\",\n  \"max\": 9,\n  \"cost_per_move\": 1,\n  \"active_when\": [{ \"type\": \"flag_is\", \"flag\": \"in_thin_air\", \"value\": \"true\" }],\n  \"color\": \"#9ad0e0\",\n  \"warnings\": [\n    {\n      \"at\": 3,\n      \"message\": \"Your chest is burning. Find air soon: a cold fold, a room with…\",\n      \"sound\": \"cough\"\n    },\n    {\n      \"at\": 1,\n      \"message\": \"Your heart is pounding in your ears. One breath left.\",\n      \"sound\": \"heartbeat\"\n  …",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "demo": "meter",
+      "data": {
+        "label": "Breath",
+        "max": 9,
+        "color": "#9ad0e0",
+        "warnings": [
+          {
+            "at": 3,
+            "line": "Your chest is burning. Find air soon: a cold fold, a room with air, or a breathing duct on its in-breath."
+          },
+          {
+            "at": 1,
+            "line": "Your heart is pounding in your ears. One breath left."
+          }
+        ]
+      }
+    },
+    {
+      "key": "cycles",
+      "family": "danger",
+      "kind": "demo",
+      "keys": [
+        "cycles",
+        "cycle_is",
+        "sync_cycle",
+        "frame_when"
+      ],
+      "title": "A rhythm the room keeps",
+      "what": "A cycle loops through timed phases (a breath in, a breath out); cycle_is lets a duct be safe only on the in-breath, and sprites follow the beat.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "the whole game",
+      "doc": "cycles",
+      "snippet": {
+        "text": "{\n  \"id\": \"v6_gut_breath\",\n  \"phases\": [\n    { \"id\": \"in\", \"seconds\": 4.5, \"sound\": \"lung_in\" },\n    { \"id\": \"out\", \"seconds\": 3.5, \"sound\": \"lung_out\" }\n  ],\n  \"views\": [\"act1_v6_0_5\", \"act1_v6_0_9\", \"act1_v6_3_5\", … 9 more]\n}",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "demo": "cycle",
+      "data": {
+        "phases": [
+          {
+            "id": "in",
+            "seconds": 4.5
+          },
+          {
+            "id": "out",
+            "seconds": 3.5
+          }
+        ]
+      }
+    },
+    {
+      "key": "pursuers",
+      "family": "danger",
+      "kind": "demo",
+      "keys": [
+        "pursuers",
+        "pursuer_near",
+        "pursuer_divert",
+        "pursuer_reset",
+        "sense"
+      ],
+      "title": "Something hunting behind the walls",
+      "what": "A pursuer moves room to room through its zone, closer every turn; sense tells the player how near and which way, and a lure diverts it.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "the whole game",
+      "doc": "pursuers-behind-walls",
+      "snippet": {
+        "text": "{\n  \"id\": \"v6_curator\",\n  \"name\": \"The Curator\",\n  \"when\": [\n    { \"type\": \"flag_is\", \"flag\": \"in_core\", \"value\": \"true\" },\n    { \"type\": \"flag_not\", \"flag\": \"heart_race\", \"value\": \"true\" },\n    { \"type\": \"flag_not\", \"flag\": \"purge_stopped\", \"value\": \"true\" }\n  ],\n  \"zone\": [\"act1_v6_0_12\", \"act1_v6_0_13\", \"act1_v6_0_14\", … 42 more],\n  \"strike_views\": [\"act1_v6_0_12\", \"act1_v6_0_14\", \"act1_v6_1_11\", … 7 more],\n  \"start_distance\": 5,\n  \"reset_distance\": 4,\n  \"strike_seconds\": 6,\n  \"silent_flag\": \"held_breath\",\n  \"hum_sound\": \"curator_hum\",\n  \"hum_message\": \"A low hum, right behind the grate. Something very large has sto…\",\n  \"lost_message\": \"A long grey hand gropes through the grate into an empty duct an…\",\n  …",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "demo": "pursuer",
+      "data": {
+        "name": "The Curator",
+        "start": 5,
+        "hum": "A low hum, right behind the grate. Something very large has stopped on the other side. Leave, or hold your breath, NOW."
+      }
+    },
+    {
+      "key": "checkpoints",
+      "family": "danger",
+      "kind": "demo",
+      "keys": [
+        "set_checkpoint",
+        "clear_checkpoint",
+        "checkpoint_is"
+      ],
+      "title": "Start again from here",
+      "what": "set_checkpoint marks a place to restart from: die deep in the maze and Restart from… puts you at its door, not the beginning.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "the whole game",
+      "doc": "checkpoints",
+      "snippet": {
+        "text": "{\n  \"type\": \"set_checkpoint\",\n  \"id\": \"gut\",\n  \"text\": \"the Warren ledge\",\n  \"no_undo\": true\n}",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "demo": "checkpoint",
+      "data": {
+        "text": "the Warren ledge"
+      }
+    },
+    {
+      "key": "cues",
+      "family": "danger",
+      "kind": "demo",
+      "keys": [
+        "visual_cue",
+        "shake",
+        "red_pulse",
+        "flash",
+        "fade_to_black"
+      ],
+      "title": "Shake, flash, fade",
+      "what": "visual_cue shakes the picture, pulses it red, flashes, flickers, dims, or fades to black and back while time passes.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Cell D-14",
+      "doc": "effect-types",
+      "snippet": {
+        "text": "{\n  \"type\": \"visual_cue\",\n  \"cue\": \"fade_to_black\",\n  \"seconds\": 1.2,\n  \"hold\": 0.8,\n  \"fade_back\": 1.2\n}",
+        "note": false,
+        "from": "Blackmarsh Supermax · Cell D-14"
+      },
+      "demo": "cues",
+      "poster": "/menu/clips/death.webp"
+    },
+    {
+      "key": "particles",
+      "family": "look",
+      "kind": "clip",
+      "keys": [
+        "particles",
+        "ambient_lighting"
+      ],
+      "title": "Dust in the lamplight",
+      "what": "view.particles drifts motes and twinkles over the painting, and ambient_lighting breathes the lamps.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "particles",
+      "snippet": {
+        "text": "\"particles\": [\n  {\n    \"kind\": \"drift\",\n    \"region\": { \"x\": 330, \"y\": 60, \"width\": 240, \"height\": 230 },\n    \"count\": 7,\n    \"angle\": -80,\n    \"spread\": 40,\n    \"speed\": 5,\n    \"sway\": 6,\n    \"period\": [8, 14],\n    \"size\": [1.2, 2.2],\n    \"color\": [255, 214, 150],\n    \"opacity\": 0.3\n  },\n  {\n    \"kind\": \"drift\",\n    \"region\": { \"x\": 770, \"y\": 90, \"width\": 160, \"height\": 200 },\n  …",
+        "note": false,
+        "from": "Tilly and the Attic Door · Grandpa's Attic"
+      },
+      "webm": "/menu/clips/particles.webm",
+      "mp4": "/menu/clips/particles.mp4",
+      "poster": "/menu/clips/particles.webp"
+    },
+    {
+      "key": "lighting",
+      "family": "look",
+      "kind": "clip",
+      "keys": [
+        "lighting_variants",
+        "flash"
+      ],
+      "title": "The light comes on",
+      "what": "He climbs to the lamp; lighting_variants swap the room's lights when lamp_lit is set, a flash cue fires, and the schooner turns away.",
+      "scenario": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
+      "doc": "views",
+      "snippet": {
+        "text": "\"lighting_variants\": [\n  {\n    \"when\": [{ \"type\": \"flag_is\", \"flag\": \"lamp_lit\", \"value\": \"true\" }],\n    \"lighting\": {\n      \"flicker\": false,\n      \"lights\": [\n        {\n          \"x\": 0.197,\n          \"y\": 0.77,\n          \"radius\": 0.16,\n          \"color\": […],\n          \"pulse_speed\": 0.9,\n          \"pulse_amount\": 0.25,\n          \"alpha\": 0.22,\n          \"phase\": 0\n        },\n        {\n  …",
+        "note": false,
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "webm": "/menu/clips/lighting.webm",
+      "mp4": "/menu/clips/lighting.mp4",
+      "poster": "/menu/clips/lighting.webp"
+    },
+    {
+      "key": "glow",
+      "family": "look",
+      "kind": "clip",
+      "keys": [
+        "glow",
+        "set_animation"
+      ],
+      "title": "A glow that breathes",
+      "what": "sprite.glow lights an object from inside, pulsing: the override glyph on the lab terminal.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Lab Terminal — Close-up",
+      "doc": "object-sprites",
+      "snippet": {
+        "text": "\"glow\": {\n  \"color\": [255, 40, 30],\n  \"radius\": 16,\n  \"period\": 1,\n  \"brightness\": 1.8,\n  \"low\": 0.3,\n  \"when\": [\n    { \"type\": \"flag_is\", \"flag\": \"terminal_unlocked\", \"value\": \"true\" },\n    {\n      \"type\": \"flag_not\",\n      \"flag\": \"security_locks_overridden\",\n      \"value\": \"true\"\n    }\n  ]\n}",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "webm": "/menu/clips/glow.webm",
+      "mp4": "/menu/clips/glow.mp4",
+      "poster": "/menu/clips/glow.webp"
+    },
+    {
+      "key": "idle",
+      "family": "look",
+      "kind": "clip",
+      "keys": [
+        "sprite",
+        "sequence",
+        "frame_sounds",
+        "loop"
+      ],
+      "title": "A room that is alive",
+      "what": "Object sprites loop their own frames: steam off the hot spring, a bee at the hive, all placed in the room's JSON.",
+      "scenario": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "The Warm House",
+      "doc": "object-sprites",
+      "snippet": {
+        "text": "\"sprite\": {\n  \"file\": \"sprites/idle/spring_steam.png\",\n  \"frame_width\": 180,\n  \"frame_height\": 70,\n  \"columns\": 12,\n  \"rows\": 1,\n  \"frame_rate\": 6,\n  \"scale\": 1.5,\n  \"pass_through\": true\n}",
+        "note": false,
+        "from": "Wren and the Frozen Flame · The Warm House"
+      },
+      "webm": "/menu/clips/idle.webm",
+      "mp4": "/menu/clips/idle.mp4",
+      "poster": "/menu/clips/idle.webp"
+    },
+    {
+      "key": "cctv",
+      "family": "look",
+      "kind": "clip",
+      "keys": [
+        "cctv",
+        "screen_feed",
+        "patrol_near"
+      ],
+      "title": "Live camera feeds",
+      "what": "view.cctv shows other rooms live, one camera at a time (object.screen_feed puts one inside a painted monitor): flick through the feeds and learn the ship.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Security Feeds",
+      "doc": "security-feeds-viewcctv",
+      "snippet": {
+        "text": "\"cctv\": {\n  \"cameras\": [\n    { \"view\": \"act1_stasis_hold\", \"label\": \"1\" },\n    { \"view\": \"act1_containment_corridor\", \"label\": \"2\" },\n    { \"view\": \"act1_feeding_station\", \"label\": \"3\" }\n  ],\n  \"overlay\": \"sprites/feed_overlay.png\",\n  \"static\": { \"file\": \"sprites/feed_static.png\", \"columns\": 4 },\n  \"camera_flag\": \"cctv_camera\"\n}",
+        "note": false,
+        "from": "The Harvest · Security Feeds"
+      },
+      "webm": "/menu/clips/cctv.webm",
+      "mp4": "/menu/clips/cctv.mp4",
+      "poster": "/menu/clips/cctv.webp"
+    },
+    {
+      "key": "pixel_art",
+      "family": "look",
+      "kind": "still",
+      "keys": [
+        "pixel_art"
+      ],
+      "title": "Real pixel art",
+      "what": "setting.pixel_art draws the game on its own pixel grid (480x270 here), scaled by whole pixels, never blurred.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Chow Hall",
+      "doc": "pixel-art",
+      "snippet": {
+        "text": "\"pixel_art\": { \"width\": 480, \"height\": 270 }",
+        "note": false,
+        "from": "Blackmarsh Supermax"
+      },
+      "poster": "/menu/clips/pixel_art.webp"
+    },
+    {
+      "key": "grain",
+      "family": "look",
+      "kind": "still",
+      "keys": [
+        "sprite_grain",
+        "sprite_filter",
+        "filter"
+      ],
+      "title": "Sprites lit like the room",
+      "what": "sprite_filter tints every sprite to the room's light, and sprite_grain lays the painting's paper grain over flat sprite art.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "setting--views",
+      "snippet": {
+        "text": "{\n  \"sprite_grain\": 0.3,\n  \"filter\": \"brightness(0.88) saturate(0.9) hue-rotate(-6deg)\"\n}",
+        "note": false,
+        "from": "Tilly and the Attic Door"
+      },
+      "poster": "/menu/clips/grain.webp"
+    },
+    {
+      "key": "music",
+      "family": "look",
+      "kind": "demo",
+      "keys": [
+        "music",
+        "music_variants",
+        "ambient_audio",
+        "sounds",
+        "play_sound"
+      ],
+      "title": "Music that follows the story",
+      "what": "Each room has its music and ambient bed; music_variants switch to another piece while a condition holds, the alarm theme while the hunters are out.",
+      "scenario": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "the whole game",
+      "doc": "setting--views",
+      "snippet": {
+        "text": "\"music_variants\": [\n  {\n    \"when\": [\n      { \"type\": \"flag_is\", \"flag\": \"alarm_hunters_out\", \"value\": \"true\" },\n      { \"type\": \"any_of\", \"conditions\": [{…}, {…}, {…}, … 7 more] }\n    ],\n    \"music\": \"audio/music/alarm.mp3\"\n  }\n]",
+        "note": false,
+        "from": "The Harvest"
+      },
+      "demo": "music",
+      "data": {
+        "flag": "alarm_hunters_out",
+        "music": "alarm.mp3",
+        "base": "the_hold.mp3"
+      }
+    },
+    {
+      "key": "hints",
+      "family": "help",
+      "kind": "demo",
+      "keys": [
+        "hints",
+        "view.hints",
+        "nudge"
+      ],
+      "title": "Hints that sharpen",
+      "what": "Each room's hints are a ladder: the last one whose conditions hold is shown, a nudge first and the answer only if asked again.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
+      "doc": "view-hints",
+      "snippet": {
+        "text": "\"hints\": [\n  {\n    \"text\": \"Something shiny is down in the crack. A little key! It's metal.…\",\n    \"when\": [\n      {\n        \"type\": \"object_state\",\n        \"object\": \"floor_crack\",\n        \"state\": \"key_inside\"\n      },\n      { \"type\": \"not_has_item\", \"item\": \"magnet_on_string\" },\n      { \"type\": \"flag_not\", \"flag\": \"crack_seen\", \"value\": \"true\" }\n    ],\n    \"nudge\": \"Something is sparkling down in that crack in the floor... I sho…\",\n    \"voice\": \"audio/voice/floor_crack_1.mp3\",\n    \"nudge_voice\": \"audio/voice/hint_sparkle.mp3\"\n  },\n  {\n  …",
+        "note": false,
+        "from": "Tilly and the Attic Door · Grandpa's Attic"
+      },
+      "demo": "hints",
+      "data": {
+        "hints": [
+          {
+            "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+            "nudge": null,
+            "when": 0
+          },
+          {
+            "text": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
+            "nudge": "Something is sparkling down in that crack in the floor... I should look!",
+            "when": 3
+          },
+          {
+            "text": "The red magnet on the shelf! Magnets pick up metal things... like little keys!",
+            "nudge": "My fingers are too big! I need something long to reach that key with.",
+            "when": 3
+          },
+          {
+            "text": "Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
+            "nudge": "My fingers are too big! I need something long to reach that key with.",
+            "when": 3
+          }
+        ]
+      }
+    },
+    {
+      "key": "first_match",
+      "family": "help",
+      "kind": "demo",
+      "keys": [
+        "interactions",
+        "when"
+      ],
+      "title": "First match wins, last hint wins",
+      "what": "Interactions are read top down and the first whose conditions hold runs; hints are the opposite: the last that holds is shown.",
+      "scenario": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
+      "doc": "interaction-resolution",
+      "snippet": {
+        "text": "[\n  {\n    \"verb\": \"move\",\n    \"when\": [{ \"type\": \"not_has_item\", \"item\": \"lamp_wick\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"No wick, no light. I'm not climbing up there to look at a burnt…\"\n      }\n    ]\n  },\n  {\n    \"verb\": \"move\",\n    \"when\": [{ \"type\": \"not_has_item\", \"item\": \"oil_can_full\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n  …",
+        "note": false,
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "demo": "match",
+      "data": {
+        "rows": [
+          {
+            "when": [
+              "not_has_item lamp_wick"
+            ],
+            "line": "No wick, no light. I'm not climbing up there to look at a burnt stub."
+          },
+          {
+            "when": [
+              "not_has_item oil_can_full"
+            ],
+            "line": "And fill the lamp with what? The can's under the table, empty."
+          },
+          {
+            "when": [
+              "not_has_item dry_matches"
+            ],
+            "line": "Wick and oil, and nothing to light them with. Dry matches first."
+          },
+          {
+            "when": [],
+            "line": "Ninety-one steps, and she's nearer with every one."
+          }
+        ]
+      }
+    },
+    {
+      "key": "verbs",
+      "family": "help",
+      "kind": "demo",
+      "keys": [
+        "verb_nudge",
+        "simple_verbs",
+        "tutorial"
+      ],
+      "title": "Four verbs, one right-click",
+      "what": "Right-click cycles Look, Move, Hand and Talk, each with its own cursor; verb_nudge shows the badge, simple_verbs makes one smart click for young players.",
+      "scenario": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "the whole game",
+      "doc": "interaction-verbs",
+      "snippet": {
+        "text": "{ \"verb_nudge\": false, \"simple_verbs\": true }",
+        "note": false,
+        "from": "Tilly and the Attic Door"
+      },
+      "demo": "verbs"
+    },
+    {
+      "key": "passwords",
+      "family": "help",
+      "kind": "still",
+      "keys": [
+        "passwords",
+        "reveal_when"
+      ],
+      "title": "Codes for a milestone",
+      "what": "setting.passwords: reach a milestone and the game shows a code; type it on the card next time to start right there.",
+      "scenario": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Cell D-14",
+      "doc": "passwords-settingpasswords",
+      "snippet": {
+        "text": "{\n  \"id\": \"met_preacher\",\n  \"title\": \"Day one: the voice in the pipe has a name\",\n  \"code\": \"TIN CUP\",\n  \"from_dev_skip\": 4,\n  \"effects\": [\n    { \"type\": \"add_score\", \"id\": \"bail\", \"points\": 1 },\n    { \"type\": \"add_score\", \"id\": \"met_preacher\", \"points\": 1 }\n  ],\n  \"reveal_when\": [{ \"type\": \"flag_is\", \"flag\": \"met_preacher\", \"value\": \"true\" }]\n}",
+        "note": false,
+        "from": "Blackmarsh Supermax"
+      },
+      "poster": "/menu/clips/passwords.webp"
+    },
+    {
+      "key": "saves",
+      "family": "help",
+      "kind": "still",
+      "keys": [
+        "saves"
+      ],
+      "title": "Save and restore",
+      "what": "setting.saves (on by default): five slots and an autosave on every room change, Restore on a death card, Continue on the adventure's card.",
+      "scenario": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "The Den",
+      "doc": "saved-games-settingsaves",
+      "snippet": {
+        "text": "\"setting\": {\n  \"saves\": true\n}\n\nOn by default: every adventure saves,\nwith nothing to write. false turns it off.",
+        "note": true,
+        "from": "Wren and the Frozen Flame"
+      },
+      "poster": "/menu/clips/saves.webp"
+    },
+    {
+      "key": "coop",
+      "family": "help",
+      "kind": "demo",
+      "keys": [
+        "coop"
+      ],
+      "title": "Play together",
+      "what": "Up to four players share one game: the host's engine decides, every screen follows, and each player's cursor shows its verb and what a click would do.",
+      "scenario": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "the whole game",
+      "doc": null,
+      "snippet": {
+        "text": "Nothing to write: every adventure can be\nplayed together. Invite friends from the\nPlay page; the host picks the adventure\nand Begin starts it on every screen.",
+        "note": true,
+        "from": "Wren and the Frozen Flame"
+      },
+      "demo": "coop",
+      "poster": "/menu/clips/exits.webp"
+    }
+  ]
+}
