@@ -1,7 +1,7 @@
 {
   "file": "sprites/prop_padlock_open.png",
-  "frame_width": 3,
-  "frame_height": 6,
+  "frame_width": 6,
+  "frame_height": 7,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,

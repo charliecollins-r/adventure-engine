@@ -71,54 +71,168 @@ def bob(frames, base, dy_frames=(3, 4, 5, 6)):
     return out
 
 LAMP, GLOW, REFLECT = (255, 214, 120, 255), (200, 140, 70, 255), (120, 92, 58, 255)
-HULL, SAIL, SAIL_LIT, MAST = (28, 26, 40, 255), (112, 118, 134, 255), (150, 152, 160, 255), (40, 36, 48, 255)
+# the schooner drawn as a night silhouette: a black hull with her deck caught in her own lantern's light (the warm
+# rim is what reads against the dark sea), masts a step lighter than the sky, grey sails
+INK = {'H': (16, 14, 22, 255), 'D': (126, 94, 58, 255), 'M': (84, 90, 108, 255), 'S': (128, 132, 148, 255),
+       's': (96, 102, 120, 255), 'L': LAMP, 'G': GLOW, 'R': REFLECT,
+       # the same ship with the beam on her sails (the payoff): the room's lamp-gold, two shades
+       'Y': (236, 206, 132, 255), 'y': (184, 150, 92, 255)}
+
+def draw(rows):
+    """A tiny picture from rows of letters (INK; '.' is clear), one letter a game pixel."""
+    w = max(len(r) for r in rows)
+    b = np.zeros((len(rows), w, 4), np.uint8)
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != '.':
+                b[y, x] = INK[ch]
+    return b
+
+# her hull at stage 2 ("I can see her hull now, and her lantern swinging"): two bare masts, the hull, the lantern
+SHIP_2 = ['...M..M..',
+          '...M..M..',
+          '...M..M..',
+          '...M..M..',
+          'DDDDDDDLG',
+          'HHHHHHHH.',
+          '.HHHHHH..',
+          '......R..']
+# her sails at stage 3 ("I can count her sails now"): fore and main, bow to the left, the lantern on her stern
+SHIP_3 = ['.....M.........',
+          '....SM....M....',
+          '...SsM...SM....',
+          '..SSsM..SsM....',
+          '.SSSsM.SSsM....',
+          'SSSSsMSSSsM....',
+          'SSSSsMSSSsMs...',
+          '.DDDDDDDDDDDDLG',
+          'HHHHHHHHHHHHHH.',
+          '.HHHHHHHHHHHH..',
+          '..HHHHHHHHHH...',
+          '.............R.']
 
 def stage(n):
-    """The schooner nearer: n = 1 a brighter lantern with a glow, 2 her lantern and the dark line of her hull under
-    a mast, 3 the whole ship, hull, two masts and grey sails, her lantern at the stern. Each one row of the sea lower."""
+    """The schooner nearer: n = 1 a brighter lantern with a glow, 2 her lantern over the dark line of her hull and two
+    masts, 3 the whole ship with her sails. Each lower in the window (nearer) and bigger."""
     if n == 1:
         b = np.zeros((7, 5, 4), np.uint8)
         b[2, 2] = LAMP; b[2, 1] = b[2, 3] = b[1, 2] = GLOW; b[3, 2] = REFLECT; b[4, 2] = REFLECT
-    elif n == 2:
-        b = np.zeros((9, 9, 4), np.uint8)
-        b[1:5, 4] = MAST; b[5, 1:8] = HULL; b[6, 2:7] = HULL; b[4, 6] = LAMP; b[4, 7] = GLOW; b[7, 6] = REFLECT
     else:
-        b = np.zeros((14, 15, 4), np.uint8)
-        b[1:10, 5] = MAST; b[3:10, 10] = MAST
-        for r in range(2, 10):                                    # the foresail and mainsail, triangles to the masts
-            w = (r - 1) // 2 + 1
-            b[r, 5 - w:5] = SAIL
-            b[r, 10 - w - 1:10] = SAIL_LIT if r > 4 else SAIL
-        b[10, 1:14] = HULL; b[11, 2:13] = HULL; b[12, 3:12] = HULL
-        b[9, 12] = LAMP; b[9, 13] = GLOW; b[13, 12] = REFLECT
+        b = draw(SHIP_2 if n == 2 else SHIP_3)
     return bob(12, b)
 
-STAGES = {1: (108, 84), 2: (106, 86), 3: (103, 88)}               # top-left of each stage's box, in game pixels
+STAGES = {1: (108, 84), 2: (106, 87), 3: (103, 89)}               # top-left of each stage's box, in game pixels
 
-# the beam: the window's glass (an arch, x 93-128, y 42-101 game pixels) read off the painting; a slanted band of
-# pale gold sweeps across it left to right in 7 frames, then the glass is left dark for 13 (about 3.3 s at 6 fps)
-GLASS = (93, 42, 129, 102)
-def beam(frames=20, sweep=7):
-    lo = np.asarray(sprites.load_rgb(LOW)).astype(float)
+def lit(rows):
+    return [r.replace('S', 'Y').replace('s', 'y') for r in rows]
+
+# the payoff: the beam finds her and she goes about and runs off. Played once (loop false) while move_object carries
+# her left and fades her: lit broadside, turning (her length shortening), stern-on, smaller, her lantern alone.
+AWAY_3 = [lit(SHIP_3), lit(SHIP_3),
+          lit(['....M......',
+               '...YM...M..',
+               '..YyM..YM..',
+               '.YYyM.YyM..',
+               'YYYyMYYyM..',
+               'YYYyMYYyMy.',
+               '.DDDDDDDDLG',
+               'HHHHHHHHHH.',
+               '.HHHHHHHH..',
+               '.........R.']),
+          lit(['...M...',
+               '..YM...',
+               '.YyMY..',
+               'YYyMYy.',
+               'YYyMYy.',
+               '.DDLDD.',
+               '.HHHHH.',
+               '..HHH..',
+               '...R...']),
+          lit(['.M...',
+               'YMY..',
+               'YMy..',
+               'DLD..',
+               'HHH..',
+               '.R...']),
+          ['L.', 'R.']]
+AWAY_2 = [SHIP_2, SHIP_2,
+          ['..M.M..',
+           '..M.M..',
+           'DDDDDLG',
+           'HHHHHH.',
+           '.HHHH..',
+           '.....R.'],
+          ['.M.', '.M.', 'DLD', 'HHH', '.R.'],
+          ['L.', 'R.']]
+
+def away(rows_list, size):
+    """Frames of one size, each picture's bottom-left on the box's bottom-left (her hull stays on the water)."""
+    w, h = size
+    out = []
+    for rows in rows_list:
+        b = draw(rows)
+        f = np.zeros((h, w, 4), np.uint8)
+        f[h - b.shape[0]:, :b.shape[1]] = b
+        out.append(f)
+    return out
+
+# the beam, once the lamp is lit. Seen from the keeper's room at the foot of the tower, the light goes out over our
+# heads and lies on the sea as a narrow pale wedge: its tip on the horizon, widening toward us, sweeping left to right
+# across the sea band of the window (the glass, x 94-128, sea from the horizon at y 86 down to y 101). Inside the wedge
+# the water takes one of three lamp-gold shades by how bright the painting is there, so the crests it crosses flash
+# brightest; the sky gets only a two-pixel lift where the beam meets the haze on the horizon. Palette colours, hard
+# edges, nothing else on the glass changes. 10 frames of sweep, then 10 dark (about 3.3 s at 6 fps).
+GLASS = (94, 80, 129, 102)
+HORIZON = 86
+SHADES = ((60, (80, 82, 68)), (140, (156, 144, 102)), (999, (246, 230, 168)))
+def beam(frames=20, sweep=10):
+    lo = np.asarray(sprites.load_rgb(LOW)).astype(int)
     x0, y0, x1, y1 = GLASS
     crop = lo[y0:y1, x0:x1]
     h, w = crop.shape[:2]
-    yy, xx = np.mgrid[0:h, 0:w]
-    cx, top = (w - 1) / 2, 18                                      # the arch's centre and where it stops curving
-    glass = (yy >= top) | (((xx - cx) / (w / 2)) ** 2 + ((yy - top) / top) ** 2 <= 1)
     lum = crop.mean(2)
     out = []
     for i in range(frames):
         f = np.zeros((h, w, 4), np.uint8)
         if i < sweep:
-            centre = -6 + (w + 12) * i / (sweep - 1) + (yy - h) * 0.25   # leaning: the light comes from above
-            band = (np.abs(xx - centre) <= 3) & glass
-            k = np.where(lum > 120, 0.6, 0.32)                          # the crests catch it most
-            col = crop * (1 - k[..., None]) + np.array([255, 236, 180]) * k[..., None]
-            f[band, :3] = col[band].round().astype(np.uint8)
-            f[band, 3] = 255
+            a = -1 + 2 * i / (sweep - 1)                                   # -1 left .. +1 right
+            far = (w - 1) / 2 + a * (w / 2 + 3)                            # the tip on the horizon swings widest
+            near = (w - 1) / 2 + a * (w / 2 - 6)                           # the near end swings less
+            for y in range(HORIZON - y0, h):
+                t = (y - (HORIZON - y0)) / (h - 1 - (HORIZON - y0))
+                cx, half = far + (near - far) * t, 0.6 + 4.2 * t
+                for x in range(w):
+                    if abs(x - cx) <= half:
+                        col = next(c for lim, c in SHADES if lum[y, x] < lim)
+                        f[y, x] = (*col, 255)
+            for dy, half in ((1, 1.6), (2, 0.6)):                          # the lift on the horizon haze
+                y = HORIZON - y0 - dy
+                for x in range(w):
+                    if abs(x - far) <= half:
+                        f[y, x] = (*np.clip(crop[y, x] + 34, 0, 255), 255)
         out.append(f)
     return out
+
+# the spiral stair's near rail, in front of him while he climbs: its dark iron pixels (the outer handrail, the
+# balusters and the stringer of the lower flight, and the outer rail of the flight above), cut from the painting
+# exactly as painted, so he goes up behind the rail and on the treads. Shown only while he climbs (build_scenario.py).
+RAIL_BOX = (250, 22, 320, 172)                                        # x0, y0, x1, y1 (game px) round the spiral
+RAIL_BANDS = [(298, 72, 319, 158), (250, 22, 265, 96)]                 # the near rails: lower right, upper left
+def rail():
+    lo = np.asarray(sprites.load_rgb(LOW)).astype(int)
+    x0, y0, x1, y1 = RAIL_BOX
+    f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    for bx0, by0, bx1, by1 in RAIL_BANDS:
+        part = lo[by0:by1, bx0:bx1]
+        dark = part.mean(2) < 46
+        sub = f[by0 - y0:by1 - y0, bx0 - x0:bx1 - x0]
+        sub[dark, :3] = part[dark]
+        sub[dark, 3] = 255
+    from scipy import ndimage                                         # no specks: cracks in the wall behind it
+    lab, n = ndimage.label(f[..., 3] > 0, np.ones((3, 3)))
+    sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+    f[np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s < 6])] = 0
+    return [f]
 
 out = {}
 save('stove_fire', 'Stove fire', sprites.pulse(LOW, STOVE_BOX, frames=8, amount=0.3, tint=(255, 170, 90),
@@ -128,7 +242,10 @@ save('lamp_flame', 'Lamp flame', sprites.flicker(LOW, LAMP_BOX, pattern='mmnmmom
 save('schooner_light', 'Schooner lantern', lantern(), LANTERN_AT, 3)
 for n, at in STAGES.items():
     save(f'schooner_light_{n}', 'Schooner', stage(n), at, 3)
-save('beam', 'The beam on the window', beam(), GLASS, 6)
+save('ship_away_3', 'The schooner going about', away(AWAY_3, (15, 12)), STAGES[3], 2)
+save('ship_away_2', 'The schooner going about', away(AWAY_2, (9, 8)), STAGES[2], 2)
+save('beam', 'The beam on the sea', beam(), GLASS, 6)
+save('stair_rail', 'The stair rail', rail(), RAIL_BOX, 0)
 with open(os.path.join(HERE, 'idle_life.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, indent=2)
     f.write('\n')

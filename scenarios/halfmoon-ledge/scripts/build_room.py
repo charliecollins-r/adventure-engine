@@ -21,7 +21,18 @@ Writes backgrounds/ending.webp the same way, on its own grid.
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
-sys.path.insert(0, os.path.normpath(os.path.join(HERE, '../../../tools')))
+def _engine_root():
+    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit,
+    else where it was when this scenario was scaffolded."""
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
 from advkit import pixgrid as P, edits
 
@@ -51,6 +62,31 @@ def notice(img):
     img[92:94, 195:197] = SEAL; img[93, 196] = SEAL_DARK                # the seal
     return img
 low = notice(low)
+
+# Regulation Fifteen, stenciled on the oil butt's head above the tap (the lines say it is): REG over 15, in a worn
+# cream paint laid pixel by pixel on the room's grid (no letters for Gemini to garble; at five pixels a flame symbol
+# reads as a blot, so it is the number alone), a little broken like a real stencil: three pixels worn to the wood.
+PAINT, WORN = (150, 134, 104), (108, 94, 74)
+STENCIL = ['##..###..##',
+           '#.#.#...#..',
+           '##..##..#.#',
+           '#.#.#...#.#',
+           '#.#.###..##',
+           '...........',
+           '...#..###..',
+           '..##..#....',
+           '...#..##...',
+           '...#....#..',
+           '..###.##...']
+WORN_AT = {(4, 0), (0, 4), (7, 6)}
+def stencil(img, x0=232, y0=123):
+    img = img.copy()
+    for dy, row in enumerate(STENCIL):
+        for dx, ch in enumerate(row):
+            if ch == '#':
+                img[y0 + dy, x0 + dx] = WORN if (dx, dy) in WORN_AT else PAINT
+    return img
+low = stencil(low)
 P.save(low, os.path.join(SCN, 'backgrounds/source/room_low.png'))
 P.save(P.upscale(low, 6), os.path.join(SCN, 'backgrounds/room.webp'))
 print(f'wrote backgrounds/room.webp ({GAME[0] * 6}x{GAME[1] * 6}) from a {grid[0]:.3f}-pixel grid')

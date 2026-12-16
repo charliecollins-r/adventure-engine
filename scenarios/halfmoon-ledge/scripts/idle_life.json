@@ -72,7 +72,7 @@
     "sprite": {
       "file": "sprites/idle/schooner_light_2.png",
       "frame_width": 9,
-      "frame_height": 9,
+      "frame_height": 8,
       "columns": 12,
       "rows": 1,
       "frame_rate": 3,
@@ -89,7 +89,7 @@
     "sprite": {
       "file": "sprites/idle/schooner_light_3.png",
       "frame_width": 15,
-      "frame_height": 14,
+      "frame_height": 12,
       "columns": 12,
       "rows": 1,
       "frame_rate": 3,
@@ -98,15 +98,49 @@
     },
     "position": [
       331.5,
-      408.0
+      404.0
+    ]
+  },
+  "ship_away_3": {
+    "name": "The schooner going about",
+    "sprite": {
+      "file": "sprites/idle/ship_away_3.png",
+      "frame_width": 15,
+      "frame_height": 12,
+      "columns": 6,
+      "rows": 1,
+      "frame_rate": 2,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      331.5,
+      404.0
+    ]
+  },
+  "ship_away_2": {
+    "name": "The schooner going about",
+    "sprite": {
+      "file": "sprites/idle/ship_away_2.png",
+      "frame_width": 9,
+      "frame_height": 8,
+      "columns": 5,
+      "rows": 1,
+      "frame_rate": 2,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      331.5,
+      380.0
     ]
   },
   "beam": {
-    "name": "The beam on the window",
+    "name": "The beam on the sea",
     "sprite": {
       "file": "sprites/idle/beam.png",
-      "frame_width": 36,
-      "frame_height": 60,
+      "frame_width": 35,
+      "frame_height": 22,
       "columns": 20,
       "rows": 1,
       "frame_rate": 6,
@@ -114,8 +148,25 @@
       "pass_through": true
     },
     "position": [
-      333.0,
+      334.5,
       408.0
+    ]
+  },
+  "stair_rail": {
+    "name": "The stair rail",
+    "sprite": {
+      "file": "sprites/idle/stair_rail.png",
+      "frame_width": 70,
+      "frame_height": 150,
+      "columns": 1,
+      "rows": 1,
+      "frame_rate": 0,
+      "scale": 3.0,
+      "pass_through": true
+    },
+    "position": [
+      855.0,
+      688.0
     ]
   }
 }

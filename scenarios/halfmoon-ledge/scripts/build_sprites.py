@@ -25,7 +25,18 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
-sys.path.insert(0, os.path.normpath(os.path.join(HERE, '../../../tools')))
+def _engine_root():
+    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit,
+    else where it was when this scenario was scaffolded."""
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
 from PIL import Image
 from advkit import pixgrid as P, sprites as S
@@ -167,7 +178,14 @@ cat_mask = np.sqrt(((cat_rgb - corner) ** 2).sum(2)) > 70
 cat = S.components(cat_mask, 3000, row_height=300)
 assert len(cat) == 5, len(cat)
 k_cat = (cat[0][0][1].stop - cat[0][0][1].start) / 26              # the loaf, tail and all: 26 game pixels across
-loaf_open, loaf_shut, leap, chew, nose = [read(cat_rgb, p, k_cat) for p in cat]
+loaf_open, loaf_shut = [read(cat_rgb, p, k_cat) for p in cat[:2]]
+# stretched out (leaping, crouched at the dish) he is longer than the loaf, tail and all: read on the same grid he came
+# out 46-48 pixels long, a bigger cat than the one on the box. These are read at the step that makes each 34 pixels from
+# nose to tail tip (still one value per cell, never resampled), so the cat on the floor is the cat on the box.
+CAT_LONG = 34
+def long_cat(p):
+    return read(cat_rgb, p, (p[0][1].stop - p[0][1].start) / CAT_LONG)
+leap, chew, nose = [long_cat(p) for p in cat[2:]]
 lc, _, _ = S.cells([loaf_open, S.mirror(loaf_shut)], anchor='feet', pad=0)
 ec, _, _ = S.cells([nose, S.mirror(chew)], anchor='feet', pad=0)
 # a slow loop on the box: eyes open, then shut a long while
@@ -224,10 +242,46 @@ def small(name, cells_wide=None, cells_high=None, rotate=0):
     g = P.grid_of(crop[..., :3], step)
     return fringe(S.crop_to_content(P.cells(crop, g)))
 
+# Drawn here in code, pixel by pixel (read off the icons they came out 3-4 pixels wide and the panel couldn't tell a
+# padlock or a matchbox from a smudge): the matchbox, an 1890s Lucifer box on its side, red and yellow, the white
+# match heads showing at its open end (wet: a shade darker and bluer); and Haskell's brass padlock, shut through the
+# tap's handle, then hanging open with its shackle up and out.
+PIX = {'r': (178, 46, 38), 'R': (120, 28, 26), 'y': (226, 186, 70), 'w': (238, 232, 214), 'k': (24, 20, 30),
+       'b': (196, 152, 64), 'B': (138, 98, 40), 'h': (226, 202, 120), 'g': (110, 112, 120)}
+def pix(rows, wet=False):
+    a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != '.':
+                c = np.array(PIX[ch], float)
+                if wet:
+                    c = c * 0.72 + np.array([0, 6, 26])                # soaked: darker, cooler
+                a[y, x] = (*np.clip(c, 0, 255).astype(np.uint8), 255)
+    return a
+MATCHBOX = ['kkkkkkkk',
+            'kryyyrww',
+            'kryRyrww',
+            'kRRRRRkk']
+PADLOCK = ['.ggg.',
+           'g...g',
+           'kbbbk',
+           'bhbbB',
+           'bbkbB',
+           'kBBBk']
+PADLOCK_OPEN = ['.ggg..',
+                'g...g.',
+                'g.....',
+                'kbbbk.',
+                'bhbbB.',
+                'bbkbB.',
+                'kBBBk.']
+# the oil can, lying on its side under the table where it rolled (the lines say so): the icon's can turned on its side
+# a quarter turn (exact for pixels), spout up
+can = small('oil_can', cells_high=13)
 PROPS = {'prop_scissors': small('wick_scissors', cells_wide=10, rotate=1), 'prop_kipper': small('kipper', cells_wide=9, rotate=1),
-         'prop_oil_can': small('oil_can', cells_high=13), 'prop_padlock': small('padlock', cells_high=5),
-         'prop_padlock_open': small('padlock_open', cells_high=6), 'prop_matches': small('dry_matches', cells_high=6),
-         'prop_wet_matches': small('wet_matches', cells_high=6)}
+         'prop_oil_can': np.rot90(can, -1).copy(), 'prop_padlock': pix(PADLOCK),
+         'prop_padlock_open': pix(PADLOCK_OPEN), 'prop_matches': pix(MATCHBOX),
+         'prop_wet_matches': pix(MATCHBOX, wet=True)}
 for name, img in PROPS.items():
     save([img], name, frame_rate=0)
 
