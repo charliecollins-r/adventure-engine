@@ -50,6 +50,21 @@ class ImageGenTest(unittest.TestCase):
         self.assertEqual(log[0]["usd_est"], 0.039)
         self.assertEqual(log[0]["prompt"], "A room.")
 
+    def test_budget_refuses_before_sending(self):
+        reply = {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": png_b64()}}]}}]}
+        posts = []
+        def post(url, body):
+            posts.append(url)
+            return reply
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "scenario.json"), "w").write("{}")
+            G.generate("A.", os.path.join(d, "sprites", "raw", "a.png"), model="gemini-3.1-flash-image", post=post, budget=0.1)
+            self.assertEqual(G.spent(d), (0.067, 1))
+            with self.assertRaises(G.ImageGenError):
+                G.generate("B.", os.path.join(d, "items", "b.png"), model="gemini-3.1-flash-image", post=post, budget=0.1)
+            G.generate("C.", os.path.join(d, "items", "c.png"), model="gemini-2.5-flash-image", post=post, budget=0.11)
+        self.assertEqual(len(posts), 2)
+
     def test_refusal_raises_with_its_words(self):
         reply = {"candidates": [{"content": {"parts": [{"text": "I can't draw that."}]}, "finishReason": "STOP"}]}
         with self.assertRaises(G.ImageGenError) as e:

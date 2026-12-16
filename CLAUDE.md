@@ -174,7 +174,7 @@ When you contribute to this project, follow these rules:
 | Packages | fflate 0.8.2 | Unzips adventure packages in the browser |
 | Docs in app | marked | Renders the guides in `DocsViewer` |
 | Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | Validator, soft-lock search, build scripts, browser suites |
-| Pictures | Google Gemini (incl. Nano Banana edits) | Made by the owner from the agent's runbook prompts |
+| Pictures | Google Gemini (incl. Nano Banana edits) | Made by the owner from the agent's runbook prompts, or by the agent through the Gemini API (`tools/advkit/imagegen.py`, the owner's key as a network secret; billed per picture, kept small: agent guide → Making the Pictures Yourself) |
 | Voices and sound effects | ElevenLabs (Eleven v4) | Through the ElevenLabs connector; one take per line |
 
 ---
@@ -312,6 +312,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 - **One adventure card, everywhere (owner, Dec 2026)**: every adventure (The Harvest, Tilly, Blackmarsh, community ones, packages) is shown with the same reusable card component, the same size and layout, a rich picture, and no special-casing: the showcase is not bigger and has at most a small badge. No separate list view. Any new place that shows adventures reuses that component.
 - **Priority (Dec 2026): Blackmarsh first.** Drive Blackmarsh to completion and the highest rating it can reach: do every panel improvement that's worth doing without the owner, then hand the owner only what needs them, as an inline runbook.
 - **The Adventure Progress dashboard is the single source of truth for asks and ideas (owner, Dec 2026)**: every art or voice ask, and every idea the owner raises that isn't built right away, goes on the dashboard as an improvement card (owner asks with their pictures uploaded and one copy-ready prompt; ideas titled "Big idea: …"), for every scenario, besides any chat reply.
+- **Spend little on paid generation (owner, Dec 16 2026).** Gemini API pictures cost about $0.04-0.13 each and ElevenLabs credits are scarce: make no test or exploratory pictures, put many things on one sheet, use the cheapest model that does the job, fix small flaws in code, set a budget (`imagegen.py --budget`, `spent`), and voice only what matters most. Ask before a voice batch over about 1,000 credits, and leave the owner's reserve.
 - **Call the people who make adventures "builders"**, never "developers" (developer means engine work: the `?dev` panel, ARCHITECTURE.md).
 - **Never ship a silent game.** Stand-in music (`tools/chiptune.py`) and effects and beds (`tools/sfx.py`) go in as soon as the rooms exist; real recordings replace them file by file.
 - **When a generated picture is wrong, re-prompt; don't repair it in code.** Scripts are for keying, scaling, aligning and placing art. A wrong picture (painted background, cropped figure, extra scenery, numbers painted on, the wrong object) gets a rewritten prompt in its runbook step.

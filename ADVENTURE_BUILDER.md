@@ -2426,7 +2426,7 @@ The Adventure Engine's default look is **1990 VGA pixel art**: rooms, characters
 
 ### Gemini Prompt Formula
 
-For generating backgrounds with Google Gemini (Nano Banana), every prompt should follow this pattern:
+For generating backgrounds with Google Gemini (Nano Banana), every prompt should follow this pattern. Paste the prompts into Gemini yourself, or let your agent make the pictures through the Gemini API with `tools/advkit/imagegen.py` (your own API key, billed per picture: about 4 to 13 US cents each); the agent guide's "Making the Pictures Yourself" covers the setup and how to keep the bill small.
 
 **Opening:**
 ```

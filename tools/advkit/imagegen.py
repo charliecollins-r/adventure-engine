@@ -5,22 +5,56 @@ goes. The API key is never read here: the session's network proxy adds it to req
 secret on the environment, header x-goog-api-key). Run outside such a session, set GEMINI_API_KEY instead.
 
     python3 tools/advkit/imagegen.py models                                   # free: the image models this key can use
-    python3 tools/advkit/imagegen.py make "prompt" out.png [--ref a.png ...] [--aspect 16:9] [--model m] [--dry-run]
+    python3 tools/advkit/imagegen.py make "prompt" out.png [--ref a.png ...] [--aspect 16:9] [--model m] [--budget 2] [--dry-run]
+    python3 tools/advkit/imagegen.py spent scenarios/<id>                     # what the scenario's pictures cost so far
 
     from advkit import imagegen
     imagegen.generate("Repaint ONLY the magenta area ...", "backgrounds/edit_raw/door.png",
                       refs=["backgrounds/attic.webp", "backgrounds/edit_masks/door.png"], aspect="16:9")
 
-Every call is logged (model, prompt, refs, output, an estimated cost) to imagegen-log.jsonl beside the output, so a
-scenario's art spend can be counted. A reply that holds no picture (a refusal, text only) raises ImageGenError with
+Every call is logged (model, prompt, refs, output, its cost) to imagegen-log.jsonl beside the output, so a scenario's art
+spend can be counted (`imagegen.py spent scenarios/<id>`), and `--budget` (or ADVKIT_IMAGE_BUDGET_USD) refuses a call
+that would take the scenario over it. Each picture costs money: the agent guide's "Making the pictures yourself" says
+how to spend little (many things on one sheet, the cheap model for icons and props, no test pictures). A reply that holds no picture (a refusal, text only) raises ImageGenError with
 the model's own words; nothing is retried here, since every call is billed.
 """
 import argparse, base64, io, json, os, sys, time
 
 API = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_MODEL = os.environ.get("ADVKIT_IMAGE_MODEL", "gemini-2.5-flash-image")
-# Rough US$ per output image at about 1K, for the log only (check https://ai.google.dev/pricing): unknown models log None.
-PRICE = {"gemini-2.5-flash-image": 0.039, "gemini-3-pro-image-preview": 0.134}
+# US$ per output picture at the default 1K size (Google's pricing page, Dec 2026; check https://ai.google.dev/pricing).
+# A reference picture costs about $0.0006 more, so it is left out. A model not listed counts as the dearest one.
+PRICE = {"gemini-2.5-flash-image": 0.039, "gemini-3.1-flash-image": 0.067, "gemini-3.1-flash-image-preview": 0.067,
+         "gemini-3-pro-image": 0.134, "gemini-3-pro-image-preview": 0.134}
+LOG = "imagegen-log.jsonl"
+
+
+def price(model):
+    return PRICE.get(model, max(PRICE.values()))
+
+
+def budget_root(out):
+    """The folder a budget counts: the nearest folder above `out` holding a scenario.json, else out's own folder."""
+    d = os.path.dirname(os.path.abspath(out))
+    while True:
+        if os.path.exists(os.path.join(d, "scenario.json")):
+            return d
+        up = os.path.dirname(d)
+        if up == d:
+            return os.path.dirname(os.path.abspath(out))
+        d = up
+
+
+def spent(root):
+    """(US$, pictures) logged under a folder: every imagegen-log.jsonl in it, at today's prices."""
+    usd, n = 0.0, 0
+    for d, _, files in os.walk(root):
+        if LOG in files:
+            for line in open(os.path.join(d, LOG)):
+                if line.strip():
+                    usd += price(json.loads(line)["model"])
+                    n += 1
+    return round(usd, 3), n
 ASPECTS = {"1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"}
 MIME = {".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
@@ -93,10 +127,19 @@ def picture_from(reply):
     raise ImageGenError("no picture in the reply: " + (" ".join(words)[:500] or "empty"))
 
 
-def generate(prompt, out, refs=(), aspect=None, model=None, dry_run=False, log=True, post=_post):
-    """Make one picture and save it at out (PNG, WebP or JPEG by extension). Returns the saved path."""
+def generate(prompt, out, refs=(), aspect=None, model=None, dry_run=False, log=True, post=_post, budget=None):
+    """Make one picture and save it at out (PNG, WebP or JPEG by extension). Returns the saved path.
+    budget: US$ the scenario may spend in all (default ADVKIT_IMAGE_BUDGET_USD); a call that would go over it is
+    refused before anything is sent (spent() over budget_root(out))."""
     model = model or DEFAULT_MODEL
     body = request_body(prompt, refs, aspect)
+    budget = budget if budget is not None else (float(os.environ["ADVKIT_IMAGE_BUDGET_USD"])
+                                                if os.environ.get("ADVKIT_IMAGE_BUDGET_USD") else None)
+    if budget is not None:
+        usd, n = spent(budget_root(out))
+        if usd + price(model) > budget + 1e-9:
+            raise ImageGenError(f"over budget: ${usd:.2f} spent on {n} pictures, this one ${price(model):.3f}, "
+                                f"budget ${budget:.2f}")
     if dry_run:
         print(f"[dry run] {model}: {len(prompt)} characters, {len(refs)} reference(s) -> {out}")
         return None
@@ -110,8 +153,8 @@ def generate(prompt, out, refs=(), aspect=None, model=None, dry_run=False, log=T
     if log:
         entry = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "model": model, "out": out,
                  "refs": list(refs), "aspect": aspect, "size": list(img.size), "seconds": round(time.time() - t0, 1),
-                 "usd_est": PRICE.get(model), "prompt": prompt}
-        with open(os.path.join(os.path.dirname(os.path.abspath(out)), "imagegen-log.jsonl"), "a") as f:
+                 "usd_est": price(model), "prompt": prompt}
+        with open(os.path.join(os.path.dirname(os.path.abspath(out)), LOG), "a") as f:
             f.write(json.dumps(entry) + "\n")
     return out
 
@@ -134,6 +177,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("models", help="list the image models this key can use (free)")
+    sp = sub.add_parser("spent", help="US$ and pictures logged under a folder (a scenario)")
+    sp.add_argument("root")
     mk = sub.add_parser("make", help="make one picture")
     mk.add_argument("prompt", help="the prompt, or @file to read it from a file")
     mk.add_argument("out")
@@ -141,13 +186,18 @@ def main(argv=None):
     mk.add_argument("--aspect")
     mk.add_argument("--model")
     mk.add_argument("--dry-run", action="store_true")
+    mk.add_argument("--budget", type=float, help="US$ the scenario may spend in all (or ADVKIT_IMAGE_BUDGET_USD)")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "models":
             print("\n".join(image_models()) or "(none)")
             return 0
+        if a.cmd == "spent":
+            usd, n = spent(a.root)
+            print(f"${usd:.2f} on {n} pictures")
+            return 0
         prompt = open(a.prompt[1:]).read() if a.prompt.startswith("@") else a.prompt
-        saved = generate(prompt, a.out, a.ref, a.aspect, a.model, a.dry_run)
+        saved = generate(prompt, a.out, a.ref, a.aspect, a.model, a.dry_run, budget=a.budget)
         if saved:
             print(saved)
         return 0

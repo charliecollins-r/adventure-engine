@@ -34,6 +34,8 @@ The single most common rejection in review was a sprite whose fidelity didn't ma
 
 ## Background Prompts
 
+**Who makes the pictures.** A person can paste these prompts into Gemini, or an agent with a Gemini API key can make them itself with `tools/advkit/imagegen.py`. Every API picture is billed, so the agent guide's "Making the Pictures Yourself" sets the rules: many things to one sheet, the cheap model for icons and props, no test pictures, and a budget.
+
 > These are the **painted** templates, for a builder who asks for painted rooms. A pixel-art game (the default) uses [Prompts for a pixel-art game](#prompts-for-a-pixel-art-game).
 
 Generator: Google Gemini image models ("Nano Banana"). Output 16:9, 1920×1080 or 1376×768.
