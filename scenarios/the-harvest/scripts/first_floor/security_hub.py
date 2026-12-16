@@ -8,6 +8,7 @@ nudge comes on the first ask), light() an ambient light. Interactions are first-
 Hints are last-match: the general ones come first.
 """
 from ._kit import *
+from .stasis_hold import TALLY, TALLY_TALK, TALLY_WRONG, ASK_TALLY, TALLY_FILTER, READ_S
 
 # ── the view act1_security_hub ──────────────────────────────────────────────────────────────────────────────────────────
 SECURITY_HUB_LIGHTS = {
@@ -38,6 +39,9 @@ act1_security_hub = {
         "overturned_chair",
         "nav_act1_security_hub_to_act1_containment_corridor",
         "security_black_cat",
+        "tally_hub",
+        "feed_barrier_flicker",
+        "feed_keth_runner",
         "alarm_hunter_security_hub",
     ],
     "background_key": "act1_security_hub",
@@ -97,6 +101,18 @@ act1_security_cctv = {
 # The three big monitors are dark glass until the Curator sighting wakes them (hub_screens_on, set 2.2 s into
 # curator_glimpse in shared.py, with audio/crt_power_on.mp3): each warms up, a line, static, then its room live.
 SCREENS_POWER_ON = {"seconds": 1.4, "static": {"file": "sprites/feed_static.png", "columns": 4}}
+
+# ── the Keth-Vari's escape on the middle monitor ────────────────────────────────────────────────────────────────────
+# The middle monitor shows the Feeding Station at FEED_S of the stage, from its left edge (screen_feed focus 0.34 on a
+# 126.8 x 122.7 box: the picture's left edge sits on the box's), so a point (x, y) of that room is on the screen at
+# (FEED_X + x * FEED_S, FEED_Y + y * FEED_S). Two sprites drawn there in the feed's grade: the barrier's dying flare
+# (scripts/build_feed_escape.py) and the Keth-Vari's own sheet at the feed's size, run from its cage (242, 448) across
+# the room toward the archive door and off the picture's right edge (the feed shows the room to x 744).
+FEED_X, FEED_Y, FEED_S = 556.5, 174.9, 0.1704
+FEED_GRADE = "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)"
+def _on_feed(x, y):
+    return (round(FEED_X + x * FEED_S, 1), round(FEED_Y + y * FEED_S, 1))
+FEED_RUN = [_on_feed(400, 470), _on_feed(720, 440), _on_feed(742, 438)]
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
 
@@ -286,11 +302,15 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
             SEQ(
                 BEAT(M("I press it. A wet click, then heavy thunks across the deck: every lock on this level lets go. Whatever patrols here will notice.", voice=VO("sh_override_press")),
                      ZOOM([620, 236], 1.9, 1.2)),
-                BEAT(IF([F("feeding_station_visited")], [M("On the feed, the barrier on the Keth-Vari's cage goes dark. Long limbs. A blur. Gone.")], [
-                         M("On the middle feed, an energy barrier in a purple-lit room goes dark. Long limbs. A blur. Gone."),
-                     ]),
-                     HIDE("caged_prisoner"), SHOW("prisoner_cage_scratches"), wait=1.6),
-                BEAT(ZOOM([480, 360], 1, 1.4), wait=3.2),
+                # the escape, on the feed: the cage's barrier flares and dies, and a small Keth-Vari bolts across the
+                # screen and out of the picture (FEED_ESCAPE below); the real one leaves its cage in the same beat
+                BEAT(PLAY_ANIM("feed_barrier_flicker"), wait=1.6),
+                BEAT(HIDE("caged_prisoner"), SHOW("prisoner_cage_scratches"), SHOW("feed_keth_runner"),
+                     MOVE_OBJ("feed_keth_runner", FEED_RUN, seconds=1.0, facing="right", hide_at_end=True, fade_out=0.25), wait=0.5),
+                BEAT(IF([F("feeding_station_visited")], [M("Out like a hare from a hedge. It didn't even look back at its cage.")], [
+                         M("Something long-limbed just bolted off that middle screen. I hope I did it a favour."),
+                     ]), wait=1.1),
+                BEAT(ZOOM([480, 360], 1, 1.4), wait=READ_S("Something long-limbed just bolted off that middle screen. I hope I did it a favour.")),   # once his line is read
                 BEAT(IF([INV("act1_security_hub")], [
                     IF([F("promised_freedom")], [M("Kept. Your word, kept. Few ever have. I will not forget the wet one.", style="telepathic", journal=True, voice=VO("keth_kept"))], [
                         IF([F("prisoner_fed")], [M("You fed me, and now you open the door. I will not forget the wet one.", style="telepathic", journal=True, voice=VO("keth_fed_door"))], [
@@ -364,6 +384,7 @@ nav_act1_security_hub_to_act1_containment_corridor = obj("nav_act1_security_hub_
         I("move", [
             IF([F("corridor_visited"), NF("cat_petted")], [SHOW("black_cat"), SF("cat_seen")]),
             SF("corridor_visited"),
+            IF([F("curator_glimpsed")], [SF("tally_in_hub")]),   # a Tally is in the hub when he comes back (never pops in)
             VIEW("act1_containment_corridor", at={"x": 769, "y": 572, "facing": "left"}),
             M("I step back through the translucent panels into the corridor."),
         ]),
@@ -386,6 +407,51 @@ security_black_cat = obj("security_black_cat", "Black Cat",
         I("talk", M("\"Who's a good alien-ship cat?\" It holds my stare and doesn't blink. I've been judged and found adequate.")),
         I("move", M("I try to shoo it off the console. It flattens its ears and stays.")),
     ])
+
+
+feed_barrier_flicker = prop("feed_barrier_flicker", "Cage barrier on the feed", *_on_feed(245, 482),
+    sprite_file("sprites/feed_barrier_flicker.png", columns=5, frame_rate=8, loop=False, scale=0.29, filter=FEED_GRADE, pass_through=True),
+    visible=False, desc="The Keth-Vari's cage barrier on the middle feed, flaring as it dies.", layer="front")   # over the feed (he never reaches that high)
+
+feed_keth_runner = prop("feed_keth_runner", "The Keth-Vari on the feed", *_on_feed(242, 448),
+    sprite_file("sprites/caged_prisoner.png", columns=4, frame_rate=10, sequence=[0, 1, 2], scale=round(0.35 * FEED_S, 4), filter=FEED_GRADE, pass_through=True),
+    visible=False, desc="The Keth-Vari, small on the middle feed, running.", layer="front")
+
+# ── Tally, the third one (stasis_hold.py has the helpers): by the left wall under the jar window, watching the
+# monitors, from his first visit after the Curator glimpse (tally_in_hub, set as he leaves the hub). Gates nothing.
+TALLY_HUB_AT = (112, 556)   # its feet, at the back of the floor's left lobe: he walks in front of it
+TALLY_HUB_CHOICES = [
+    ASK_TALLY("What are you counting now?", TALLY("Drone sweeps since you left your pod: two hundred and six. Things the drone found: none. That column is my favourite.")),
+    ASK_TALLY("Shouldn't you report me?", TALLY("Reporting is not counting. Somebody on this ship does the reporting. I have never met them. I assume there is only one.")),
+    ASK_TALLY("How many locks on this deck?", [SF("tally_locks_counted"), *TALLY("Sixty-four. All shut. I like them shut. Shut ones hold still.")],
+              when=[NF("security_locks_overridden")]),
+    TALLY_WRONG("Sixty-five. You missed one.", "tally_hub", *TALLY_HUB_AT, "hub",
+                "Recounting. Sixty-one, sixty-two, sixty-three, sixty-f. F. F.",
+                "Sixty-four. Please do not touch that red button. I would have to count them all again, open.",
+                when=[F("tally_locks_counted"), NF("security_locks_overridden")]),
+    ASK_TALLY("How many locks now?", TALLY("Sixty-four, open. I counted them as they went. It was the best minute of my life."),
+              when=[F("security_locks_overridden")]),
+]
+
+tally_hub = obj("tally_hub", "Cataloguer",
+    "A cataloguer by the left wall, as close to the monitors as its legs allow.",
+    *TALLY_HUB_AT, 68, 112, walk_to=(150, 600, "left"), visible_when=[F("tally_in_hub")],
+    shadow={"offset_x": 0, "offset_y": 3, "opacity": 0.8, "width": 84, "height": 18},
+    sprite=sprite_file("sprites/cataloguer_robot.png", columns=4, frame_rate=2, scale=0.2, filter="saturate(0.45) hue-rotate(-20deg) brightness(0.84)"),
+    interactions=[
+        I("look", M("Another Tally, parked under the window of jars as close to the monitors as its legs allow. Watching the drone go round, I'd bet."), when=[F("tally_named")]),
+        I("look", M("A cataloguer like the one in the hold, parked under the window of jars as close to the monitors as its legs allow.")),
+        I("talk", TALLY_TALK("hub", "tally_hub", *TALLY_HUB_AT, TALLY_HUB_CHOICES,
+                             met=["You again. The hold's camera has been one short since you left. I have watched it a long time. It stays one short."])),
+        I("hand", [M("I tap one of its jars."), *TALLY("One tap. Noted.")]),
+        I("move", [M("I lean on it. It's heavier than it looks and doesn't budge."), *TALLY("One shove. Noted.")]),
+        I("use_item", [M("I hold up my key card."), *TALLY("One key card, lowest clearance. Out of a drawer of thirty-one. Thirty, now. I saw.")],
+          item="containment_key_card"),
+        I("use_item", [M("I hold up my tag."), *TALLY("Four hundred and twelve. On every list I keep.")], item="specimen_tag"),
+    ], fallbacks={"use_item": [
+        "I hold up the {item}. The cataloguer says \"One,\" and goes back to its monitors.",
+        "The cataloguer counts the {item}. One. It doesn't ask what it's for.",
+    ]})
 
 alarm_hunter_security_hub = obj("alarm_hunter_security_hub", "Hunter Drone",
     "A hunter drone, answering the alarm.",
@@ -413,5 +479,8 @@ OBJECTS = [
     overturned_chair,
     nav_act1_security_hub_to_act1_containment_corridor,
     security_black_cat,
+    tally_hub,
+    feed_barrier_flicker,
+    feed_keth_runner,
     alarm_hunter_security_hub,
 ]
