@@ -278,7 +278,7 @@
         "item": "kipper"
       }
     ],
-    "wait": 2650
+    "wait": 2200
   },
   {
     "name": "cat-landed",
@@ -425,6 +425,144 @@
       "game_over": "lose"
     },
     "dark": true
+  },
+  {
+    "name": "climb-behind-rail",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "matches_prop"
+      },
+      {
+        "type": "hide_object",
+        "object": "matches_spot"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "hide_object",
+        "object": "kipper_prop"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors_prop"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 2300
   },
   {
     "name": "climb-stairs",
@@ -702,7 +840,163 @@
     ],
     "wait": 7900,
     "expect": {
-      "line": "The beam is on the water"
+      "line": "Light spills down the stair"
+    }
+  },
+  {
+    "name": "climax-ship",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "schooner_1",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_2",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_3",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "matches_prop"
+      },
+      {
+        "type": "hide_object",
+        "object": "matches_spot"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "hide_object",
+        "object": "kipper_prop"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors_prop"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 7900,
+    "expect": {
+      "line": "Light spills down the stair"
     }
   },
   {

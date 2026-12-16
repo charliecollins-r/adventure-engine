@@ -18,7 +18,7 @@ OPENING = [
 ]
 
 # the payoffs
-KEY_FOUND = ("Page fourteen, never cut since the day it was printed. And sealed inside it, a brass key. "
+KEY_FOUND = ("Page fourteen. And sealed inside it, a brass key. "
              "Haskell hid the key in the very rule that says where it's kept.")
 CAT_JUMPS = "Eighteen pounds of cat hits the floor like a dropped sea bag."
 

@@ -5,8 +5,9 @@
     python3 scenarios/halfmoon-ledge/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
     python3 scenarios/halfmoon-ledge/scripts/make.py scenario         # scenario.json from scripts/build_scenario.py, and the cover
     python3 scenarios/halfmoon-ledge/scripts/make.py check            # the validator (0 errors expected)
-    python3 scenarios/halfmoon-ledge/scripts/make.py check --strict   # also: scripts/README.md names every script, and the
-                                                             # committed scenario.json matches the script
+    python3 scenarios/halfmoon-ledge/scripts/make.py check --strict   # also: scripts/README.md names every script, the
+                                                             # committed scenario.json matches the script, RUNBOOK.md
+                                                             # matches runbook.json
     python3 scenarios/halfmoon-ledge/scripts/make.py showcase         # the validator's showcase bar and checklist
     python3 scenarios/halfmoon-ledge/scripts/make.py prove            # the soft-lock search to the win (seconds for one room)
     python3 scenarios/halfmoon-ledge/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json
@@ -90,6 +91,9 @@ def check(strict=False):
                     print('  ' + line[:150])
                 sys.exit(1)
             print('\nNo drift: scenario.json matches build_scenario.py.')
+        # RUNBOOK.md against scripts/runbook.json (as Tilly does): exit 1 if the committed runbook has drifted
+        run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--check',
+             'RUNBOOK.md'], SCN)
 
 def showcase(strict=False):
     # the showcase bar as warnings and the Showcase Recipe checklist (pass, fail, by eye); the cover video is filmed
