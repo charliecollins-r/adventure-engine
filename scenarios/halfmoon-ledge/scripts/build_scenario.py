@@ -16,7 +16,9 @@ and a dry match, and the Board's inspector, Haskell, has padlocked the oil. One 
                 the supper plate goes in his dish by the stove, and he jumps down
   the matches   Amos's matches are soaked (the roof leaks on his coat); they dry on the hot stove
 
-Then up the ninety-one steps. One warned death (a match struck at the open oil butt), Undo brings it straight back.
+Then up the ninety-one steps, and the payoff plays in the room: he climbs the spiral out of sight, the beam sweeps
+the window and the schooner's lantern runs off to port, then the card. The schooner shows nearer in the window at each
+of its three remarks. One warned death (a match struck at the oil butt, after a warning), Undo brings it back.
 
 It uses tools/advkit (see tools/advkit/README.md): effects and conditions are UPPER CASE helpers, I() is one
 interaction, obj()/prop()/pocket() build objects and items, write_json() writes the canonical format. Every picture
@@ -109,41 +111,92 @@ tap_locked, tap_open = ST('oil_tap', 'locked'), ST('oil_tap', 'open')
 cat_on_box = NF('cat_fed')
 ALL_THREE = [HAS('lamp_wick'), HAS('oil_can_full'), HAS('dry_matches')]
 
-# ── poses: Amos kneeling, played in his place (play_pose), at the spot he walks to ───────────────────────────────
-DISH_SPOT = (326, 648)       # right of the cat's dish, reaching down-left to it
-TAP_SPOT = (668, 680)        # left of the oil butt, reaching right to its tap
-BOX_SPOT = (596, 668)        # left of the wick box, reaching right into it
-def kneel(id, at, side):
-    return prop(id, 'Amos kneeling', *at, S(f'keeper_kneel_{side}', pass_through=True), visible=False)
+# ── poses: Amos kneeling and reaching, played in his place (play_pose) ─────────────────────────────────────────
+# sprites/keeper_reach_{low,high}_{l,r}.png (build_sprites.py): a stoop, then a kneel with both hands a forearm ahead.
+# keeper.json says where the hands are on the kneel frame (from the sprite's bottom-centre, facing right), so each
+# spot is worked out from the thing he touches: his hands land on the dish's rim, the tap, the wick box's lid.
+REACH = KEEPER['reach']
+def spot(target, kind, facing):
+    """Where he kneels so his hands are at `target` (x, y in 960x720)."""
+    dx, dy = REACH[kind]['hand_dx'], REACH[kind]['hand_dy']
+    return (round(target[0] + (dx if facing == 'left' else -dx)), round(target[1] + dy))
+DISH_HANDS, TAP_HANDS, BOX_HANDS = (292, 598), (712, 575), (622, 545)
+DISH_SPOT = spot(DISH_HANDS, 'low', 'left')      # right of the dish, reaching down-left into it
+TAP_SPOT = spot(TAP_HANDS, 'high', 'left')        # right of the tap, in front of the butt: clear of the box and the cat
+BOX_SPOT = spot(BOX_HANDS, 'high', 'right')       # left of the wick box, reaching to its lid
+STEP_BACK = (476, 676)                            # where he stands back to, so the cat can come down to the dish
+def kneel(id, at, kind, side):
+    return prop(id, 'Amos kneeling', *at, S(f'keeper_reach_{kind}_{side}', pass_through=True), visible=False)
 def KNEEL(id, seconds, then):
     return play_pose(id, seconds, then=then)
 
-# ── the ending: up the stairs, the lamp lit, the light seen from the room, then the card ────────────────────────
-WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp',
+# ── the ending: up the spiral, then the payoff in the room (no fade), then the card ───────────────────────────────
+WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
+               epilogue=[{'when': [F('schooner_3')], 'text': "She came near enough that I heard her bell as she went about."},
+                         {'when': [NF('schooner_3')], 'text': "She never knew how near she came."},
+                         {'text': "Commodore was back on the wick box by midnight."}],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}), **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
-CLIMB = TRAVERSE([(888, 686), (900, 652), (918, 622)], 1.6, 'walk', hide_at_end=True, then=[
-    SEQ(BEAT(SF('lamp_lit'), SCORE('lamp_lit', 3), CUE('fade_to_black', seconds=1.0, hold=3.2, fade_back=1.4),
-             *SFX('stair_climb')),
-        BEAT(*SFX('lamp_lit'), wait=4.4),
-        BEAT(WIN_CARD, wait=4.5), in_view=False)])
+# the schooner's lantern (whichever stage of her approach is showing) runs off to port in the window and fades
+def RUN_OFF():
+    runs = [('schooner_light_3', [(306, 398)]), ('schooner_light_2', [(300, 372)]), ('schooner_light_1', [(296, 356)]),
+            ('schooner_light', [(300, 340)])]
+    eff = [MOVE_OBJ('schooner_light', runs[-1][1], 3.5, hide_at_end=True, fade_out=1.6)]
+    for (oid, path), flag in zip(runs[2::-1], ('schooner_1', 'schooner_2', 'schooner_3')):
+        eff = [IF([F(flag)], [MOVE_OBJ(oid, path, 3.5, hide_at_end=True, fade_out=1.6)], eff)]
+    return eff[0]
+WINDOW_LIT = "The beam is on the water. Out on the swell, her lantern is swinging away to port."
+CLIMAX = SEQ(
+    BEAT(SF('lamp_lit'), SCORE('lamp_lit', 3), *SFX('lamp_lit'), CUE('flash', seconds=0.8, color=[255, 230, 160]),
+         RUN_OFF()),
+    BEAT(SAY(WINDOW_LIT), wait=1.4),
+    after_line(SAY(WINDOW_LIT), WIN_CARD, voices=VOICES, gap=1.6), in_view=False)
+# up the painted spiral: round its outside, behind the column and up through the hatch, where the ceiling (a
+# foreground cut from the painting while he climbs) covers him
+CLIMB_PATH = [(906, 650), (934, 586), (930, 516), (884, 456), (826, 408), (792, 340), (800, 250), (818, 140), (826, 30)]
+CLIMB = TRAVERSE(CLIMB_PATH, 6.0, 'walk', hide_at_end=True, then=[CLIMAX])
 KNEES = SAY("Ninety-one steps. My knees have an opinion about every one of them.")
-ENDING = [SF('climbing'), SEQ(BEAT(KNEES), after_line(KNEES, CLIMB, voices=VOICES, gap=0.2), in_view=False)]
+ENDING = [SF('climbing'), SEQ(BEAT(KNEES, CLIMB, *SFX('stair_climb')), in_view=False)]
 
 def STAIR_TRY():
     """What he says at the foot of the stairs, by what he still lacks (the first missing thing)."""
     return [
-        I('move', SAY("No wick, no light. I'm not climbing ninety-one steps to look at a burnt stub."), [NHAS('lamp_wick')]),
-        I('move', SAY("And fill the lamp with what? The can's still down here, empty or nearly so."), [NHAS('oil_can_full')]),
+        I('move', SAY("No wick, no light. I'm not climbing up there to look at a burnt stub."), [NHAS('lamp_wick')]),
+        I('move', SAY("And fill the lamp with what? The can's under the table, empty."), [NHAS('oil_can_full')]),
         I('move', SAY("Wick and oil, and nothing to light them with. Dry matches first."), [NHAS('dry_matches')]),
         I('move', ENDING),
     ]
 
+# the cat comes down: Amos steps back from the dish, then Commodore leaps from the box to it (move_object) and lands
+# with a thump on the voiced line
+CAT_LEAP = [HIDE('cat'), SHOW('cat_leap'),
+            MOVE_OBJ('cat_leap', [(560, 486), (440, 520), (352, 612)], 1.0, hide_at_end=True, fade_out=0.05,
+                     then=[SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps')])]
+STEP_ASIDE = TRAVERSE([STEP_BACK], 0.8, 'walk', then=[SET_CHAR(facing='left'), *CAT_LEAP])
+
+# Regulation Fifteen: the first match struck near the oil is a warning; the second is the card
+FIRE_WARNING = [SF('fire_warned'),
+                SAY("I have the match half out of the box before I remember. Six feet, Amos. Regulation Fifteen is "
+                    "stenciled right there on the butt. The match is for the lamp, up top.")]
+FIRE_DEATH = DIE("Regulation Fifteen",
+                             "I struck a match to see the oil better. I saw it very well, for about a second. In "
+                             "Portland, Haskell slept on, proved right.", **({'sound': 'audio/boom.mp3'} if have('audio/boom.mp3') else {}))
+# the cat out of the lamplight, on the floor in the stove's shadow, drawn darker than the room's sprites
+CAT_FILTER = 'brightness(0.5) saturate(0.85)'
+# the small things he can take glow faintly, so a player scanning the room sees there's something there
+GLOW = {'color': [255, 214, 150], 'radius': 5, 'period': 3.0, 'brightness': 1.25, 'low': 0.0}
+
 # ── the things in it ─────────────────────────────────────────────────────────────────────────────────────────────
 objects = [
     obj('window', 'Window', 'The window over the sea.', 282, 176, 110, 240, [
+        I('look', SAY(WINDOW_LIT), [F('lamp_lit')]),
+        I('look', SAY("I can count her sails now. She can't see the rock under her, and she can't see me."),
+          [F('schooner_3')]),
+        I('look', SAY("Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past "
+                      "this ledge for twenty years."), [F('schooner_2')]),
+        I('look', SAY("Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge."),
+          [F('schooner_1')]),
         I('look', SAY("She's still coming. A schooner's lantern, past the ledge, holding course for my light. "
-                      "From out there this tower is just a darker piece of the dark."), [NF('lamp_lit')]),
-        I('look', SAY("The beam is on the water. Out on the swell, her lantern is swinging away to port.")),
+                      "From out there this tower is just a darker piece of the dark.")),
         I('hand', SAY("Rain on the glass, cold enough to ache. Opening it won't light anything.")),
         I('talk', SAY("I could shout. She'd hear the sea and nothing else.")),
     ], walk_to=(338, 664, 'up')),
@@ -152,33 +205,34 @@ objects = [
                       "never let me down.")),
         I('hand', SAY("Hot. I knew it was hot. I touched it anyway. Nineteen years and I still check.")),
         U('wet_matches', [REM('wet_matches'), SHOW('matches_wet_prop'), SHOW('matches_spot'), SF('matches_drying'),
-                          SAY("I stand the matchbox on the stove top. Give it a few minutes and they'll strike."),
-                          DELAY(20, [SF('matches_dry'), HIDE('matches_wet_prop'), SHOW('matches_prop'),
+                          SAY("I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."),
+                          DELAY(14, [SF('matches_dry'), HIDE('matches_wet_prop'), SHOW('matches_prop'),
                                      SAY("The matchbox on the stove has stopped steaming.")])]),
         U('kipper', SAY("Warming it would only make Commodore wait longer, and he's waited since six o'clock.")),
         U('lamp_wick', SAY("A wick on a hot stove is a short wick.")),
         U('dry_matches', SAY("They're dry. Back on the stove they'd only light themselves.")),
-    ], walk_to=(262, 680, 'left')),
+    ], walk_to=(200, 692, 'up')),
     obj('matches_spot', 'Matchbox', 'The matchbox drying on the stove.', 190, 440, 36, 34, [
         I('look', SAY("Still steaming. Wet matches only crumble when you strike them."), [NF('matches_dry')]),
         I('look', SAY("Dry. The box is warm, the heads are hard.")),
         I('hand', SAY("Not yet. They're still damp, and a damp match just smears."), [NF('matches_dry')]),
         I('hand', [ADD('dry_matches'), HIDE('matches_prop'), HIDE('matches_spot'), SCORE('matches', 3),
                    SAY("Dry matches. One strike's all I'll need, and I've got a dozen.")]),
-    ], visible=False, walk_to=(262, 680, 'left')),
+    ], visible=False, walk_to=(200, 692, 'up')),
     obj('dish', "Cat's Dish", "Commodore's tin dish.", 252, 588, 70, 40, [
         I('look', SAY("Commodore's dish. Licked clean, then licked again on principle."), [cat_on_box]),
         I('look', SAY("Commodore, eating my supper with his eyes shut. A cat at peace with his crimes.")),
         I('hand', SAY("Empty. He'll want something in it before he takes an interest."), [cat_on_box]),
         I('hand', SAY("Leave him be. A cat over his dinner bites.")),
         U('kipper', [REM('kipper'), SF('cat_fed'), SCORE('cat', 2),
-                     KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish'), *SFX('cat_thump'), HIDE('cat'),
-                                               SHOW('cat_eating'),
-                                               SAY(CAT_JUMPS, 'cat_jumps')])]),
+                     KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish'), STEP_ASIDE])]),
     ], walk_to=(*DISH_SPOT, 'left')),
     obj('table', 'Table', 'The keeper’s table.', 360, 445, 255, 180, [
-        I('look', SAY("My table. Lamp, ledger, ink, supper. Everything a keeper owns that isn't granite.")),
-        I('hand', SAY("Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.")),
+        I('look', SAY("My table. Lamp, letter, ink, the wick scissors, supper. And under it, where it rolled, the "
+                      "oil can.")),
+        I('hand', [SAY("Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew."),
+                   SCORE('b_table', 1, bonus=True)]),
+        I('move', SAY("It's stood in that spot since '74. So has the dent.")),
     ], walk_to=(486, 682, 'up')),
     obj('reading_lamp', 'Reading Lamp', 'The little reading lamp.', 408, 356, 46, 100, [
         I('look', SAY("My reading lamp. Same kerosene as the big light, a thousandth of the flame. The lamp up top "
@@ -188,8 +242,11 @@ objects = [
         U('oil_can_full', SAY("It's full. This one I never let run dry.")),
     ], walk_to=(430, 682, 'up')),
     obj('ledger', 'Letter', 'An unfinished letter to the Lighthouse Board.', 450, 436, 78, 32, [
-        I('look', SAY("My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your "
-                      "Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'.")),
+        I('look', SAY("My letter to the Board. A new paragraph about Haskell is writing itself. I'll leave out how "
+                      "I found the key."), [F('key_found')]),
+        I('look', [SAY("My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your "
+                       "Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'."),
+                   SCORE('b_letter', 1, bonus=True)]),
         I('hand', SAY("I'll finish it in the morning. If there's a morning worth reporting.")),
     ], walk_to=(490, 682, 'up')),
     obj('scissors', 'Wick Scissors', 'The wick scissors.', 360, 430, 44, 26, [
@@ -207,59 +264,64 @@ objects = [
     ], walk_to=(566, 682, 'up')),
     obj('notice', 'Notice', "Inspector Haskell's notice.", 549, 304, 50, 86, [
         I('look', [SAY("'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per "
-                       "Regulation 14, Instructions to Light-Keepers. Keepers will not drink the lamp oil. "
-                       "E. Haskell, Inspector.'"),
+                       "Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per "
+                       "Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'"),
                    SF('read_notice'), SCORE('notice', 2)]),
         I('hand', SAY("He nailed it up himself. It's the only nail in this house he's ever driven.")),
     ], walk_to=(574, 682, 'up')),
     obj('shelf', 'Shelf', 'The bookshelf.', 498, 168, 88, 104, [
-        I('look', SAY("Tide tables, a Bible, the Coast Pilot, and a book about whales I've read eleven times.")),
+        I('look', [SAY("Tide tables, a Bible, the Coast Pilot, and a book about whales I've read eleven times."),
+                   SCORE('b_whales', 1, bonus=True)]),
         I('hand', SAY("Nothing up there is going to fill a lamp.")),
     ], walk_to=(540, 682, 'up')),
     obj('book', 'Green Book', 'Instructions to Light-Keepers.', 586, 172, 50, 96, [
         I('look', SAY("Instructions to Light-Keepers, the Board's own book, green as a seasick passenger."),
           [NF('read_notice')]),
-        I('look', SAY("Instructions to Light-Keepers. Regulation 14 is the one that says where the oil key is kept.")),
-        I('hand', SAY("I take it down and thumb it. The Board sent it uncut, the pages still folded shut at the "
-                      "edges. Nobody's read it, me included. Something flat and hard is sealed in near the front. "
-                      "I put it back.")),
+        I('look', SAY("Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board "
+                      "never cut the pages, so nobody's read it. One fold near the front has been pasted shut.")),
+        I('hand', SAY("I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's "
+                      "read it, me included. But near the front one fold has been slit and pasted shut again, over "
+                      "something flat and hard. Those pages want cutting.")),
         U('wick_scissors', [ADD('oil_key'), SF('key_found'), SCORE('key', 4),
                             SAY(KEY_FOUND, 'key_found')], [NF('key_found')]),
-        U('wick_scissors', SAY("I've had what I wanted from page fourteen. Fifteen is about fire. I can guess what it says.")),
+        U('wick_scissors', SAY("I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut "
+                                  "again. Fifteen is about fire; it's stenciled on the butt.")),
     ], walk_to=(606, 682, 'up')),
-    obj('oil_can_spot', 'Oil Can', 'The empty oil can.', 400, 584, 42, 42, [
-        I('look', SAY("The lamp's oil can, under the table where it rolled. Empty. That's the trouble.")),
-        I('hand', [ADD('oil_can'), HIDE('oil_can_spot'), SAY("The oil can. Light as a promise.")]),
-    ], sprite=S('prop_oil_can'), walk_to=(450, 682, 'left')),
+    obj('oil_can_spot', 'Oil Can', 'The empty oil can.', 420, 624, 42, 52, [
+        I('look', SAY("The lamp's oil can, under the table where it rolled. Empty, and the oil is behind Haskell's "
+                      "padlock.")),
+        I('hand', [ADD('oil_can'), HIDE('oil_can_spot'), SAY("The oil can. It rattles: one dead moth, no oil.")]),
+    ], sprite=S('prop_oil_can', glow=GLOW), walk_to=(450, 682, 'left')),
     obj('wick_box', 'Wick Box', 'The box of spare wicks.', 604, 524, 82, 94, [
         I('look', SAY("The wick box. New wicks in there, a hundred of them. And on top, Commodore."), [cat_on_box]),
         I('look', SAY("The wick box, free of cats for the first time since September.")),
         I('hand', SAY("Not while he's on it. He'd take my thumb for the trouble."), [cat_on_box]),
+        I('move', SAY("Not with a whole tom on the lid."), [cat_on_box]),
         I('hand', [KNEEL('kneel_box', 1.4, [ADD('lamp_wick'), SCORE('wick', 2),
                                              SAY("A new wick, still warm from the cat. Fair trade for a kipper.")])],
           [NHAS('lamp_wick')]),
         I('hand', SAY("One wick will do. The Board counts them.")),
     ], walk_to=(*BOX_SPOT, 'right')),
-    obj('cat', 'Commodore', 'Commodore, the cat.', 645, 530, 87, 60, [
+    obj('cat', 'Commodore', 'Commodore, the cat.', 641, 530, 75, 56, [
         I('look', SAY("Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on "
                       "the wick box, and he knows exactly which box it is.")),
-        I('talk', [*SFX('cat_grumble'), SAY("'Commodore. Shift.' One ear moves. The rest of him declines.")]),
+        I('talk', [*SFX('cat_grumble'), SAY("'Commodore. Shift.' One ear moves. The rest of him declines."),
+                   SCORE('b_cat', 1, bonus=True)]),
         I('hand', [*SFX('cat_grumble'),
-                   SAY("He growls before my hand gets there. Eighteen pounds of sleeping tom, and I need both thumbs "
-                       "to light a lamp.")]),
+                   SAY("He growls before my hand gets there. I need both thumbs to light a lamp.")]),
+        I('move', [*SFX('cat_grumble'), SAY("I put a hand under him to shift him. He becomes heavier. He can do that.")]),
         U('kipper', SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")),
         U('wick_scissors', SAY("I'm desperate, not foolish.")),
     ], sprite=S('cat_loaf'), walk_to=(*BOX_SPOT, 'right'), name_in_line='Commodore'),
     obj('barrel', 'Oil Butt', 'The oil butt.', 676, 444, 156, 184, [
-        I('look', SAY("The oil butt. Forty gallons of kerosene. Regulation Fifteen says no naked flame within six "
-                      "feet of it, and for once Haskell and I agree.")),
-        I('hand', SAY("Full, by the sound of it. The trouble's getting it out.")),
-        U('dry_matches', DIE("Regulation Fifteen",
-                             "I struck a match to see the oil better. I saw it very well, for about a second. Page "
-                             "fifteen: no naked flame within six feet of the oil. Fill the can, then strike the match "
-                             "ninety-one steps up, where it belongs.", **({'sound': 'audio/boom.mp3'} if have('audio/boom.mp3') else {}))),
+        I('look', SAY("The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no "
+                      "naked flame within six feet. For once Haskell and I agree.")),
+        I('hand', SAY("Full, by the sound of it. Getting it out is Haskell's department.")),
+        I('move', SAY("Forty gallons of kerosene doesn't shift for anyone, me included.")),
+        U('dry_matches', FIRE_WARNING, [NF('fire_warned')]),
+        U('dry_matches', FIRE_DEATH),
         U('wet_matches', SAY("Wet matches next to forty gallons of kerosene. Two good reasons not to.")),
-    ], walk_to=(*TAP_SPOT, 'right')),
+    ], walk_to=(*TAP_SPOT, 'left')),
     obj('oil_tap', 'Tap', 'The tap on the oil butt.', 692, 550, 36, 54, [
         I('look', SAY("The tap, with Haskell's padlock through the handle. Board property, Board padlock."), [tap_locked]),
         I('look', SAY("The tap, unlocked. The padlock hangs open on its hasp.")),
@@ -274,11 +336,9 @@ objects = [
                       play_pose('kneel_tap', 2.0, sound='audio/pour.mp3',
                                 then=[ADD('oil_can_full'), SAY("A full can. Enough to burn till sunrise.")])]),
         U('oil_can_full', SAY("It's full. Any more and I'd be carrying it in my boots.")),
-        U('dry_matches', DIE("Regulation Fifteen",
-                             "I struck a match to see the oil better. I saw it very well, for about a second. Page "
-                             "fifteen: no naked flame within six feet of the oil. Fill the can, then strike the match "
-                             "ninety-one steps up, where it belongs.", **({'sound': 'audio/boom.mp3'} if have('audio/boom.mp3') else {}))),
-    ], state='locked', walk_to=(*TAP_SPOT, 'right')),
+        U('dry_matches', FIRE_WARNING, [NF('fire_warned')]),
+        U('dry_matches', FIRE_DEATH),
+    ], state='locked', walk_to=(*TAP_SPOT, 'left')),
     obj('stair', 'Stairs', 'The iron stairs up the tower.', 836, 30, 120, 630, [
         I('look', SAY("Ninety-one iron steps up to the lamp. I've counted them every night for nineteen years. Some "
                       "nights they count back.")),
@@ -287,15 +347,23 @@ objects = [
         U('dry_matches', SAY("Not down here. The match is for the lamp.")),
     ], walk_to=(888, 686, 'up')),
     # what shows and hides: props laid over the painting (no clicks of their own)
-    prop('scissors_prop', 'Wick scissors', 381, 452, S('prop_scissors', pass_through=True)),
+    prop('scissors_prop', 'Wick scissors', 381, 452, S('prop_scissors', pass_through=True, glow=GLOW)),
     prop('kipper_prop', 'Kipper', 570, 458, S('prop_kipper', pass_through=True)),
     prop('kipper_in_dish', 'Kipper in the dish', 286, 612, S('prop_kipper', pass_through=True), visible=False),
     prop('matches_wet_prop', 'Wet matches', 207, 472, S('prop_wet_matches', pass_through=True), visible=False),
-    prop('matches_prop', 'Dry matches', 207, 472, S('prop_matches', pass_through=True), visible=False),
+    prop('matches_prop', 'Dry matches', 207, 472, S('prop_matches', pass_through=True, glow=GLOW), visible=False),
     prop('padlock_prop', 'Padlock', 713, 600, S('prop_padlock', pass_through=True)),
     prop('padlock_open_prop', 'Padlock, open', 713, 602, S('prop_padlock_open', pass_through=True), visible=False),
-    prop('cat_eating', 'Commodore eating', 300, 620, S('cat_eat', pass_through=True, fade_in=0.3), visible=False),
-    kneel('kneel_dish', DISH_SPOT, 'l'), kneel('kneel_tap', TAP_SPOT, 'r'), kneel('kneel_box', BOX_SPOT, 'r'),
+    prop('cat_eating', 'Commodore eating', 352, 612, S('cat_eat', pass_through=True, filter=CAT_FILTER), visible=False),
+    prop('cat_leap', 'Commodore jumping down', 641, 530, S('cat_leap', pass_through=True, filter=CAT_FILTER),
+         visible=False),
+    kneel('kneel_dish', DISH_SPOT, 'low', 'l'), kneel('kneel_tap', TAP_SPOT, 'high', 'l'),
+    kneel('kneel_box', BOX_SPOT, 'high', 'r'),
+    obj('coat_hook', 'Coat Hook', 'An iron nail in the wall: my coat hook.', 186, 248, 46, 26, [
+        I('look', SAY("My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's "
+                      "where the matches got their soaking.")),
+        I('hand', SAY("Nothing on it. Everything that hangs there ends up wet.")),
+    ], walk_to=(220, 690, 'up'), look_range=150),
 ]
 # Small things are looked at from close by: he walks up first (SCENARIO_SCHEMA → Look range).
 for o in objects:
@@ -309,7 +377,7 @@ TRIES = {
         'window': "Hold them out in the rain? They're wet enough already.",
         'reading_lamp': "The little lamp would dry them by Easter. The stove's ten times hotter.",
         'cat': "Commodore doesn't dry things. Commodore doesn't do things.",
-        'stair': "Carry wet matches up ninety-one steps and I'll have wet matches at the top.",
+        'stair': "Wet at the bottom, wet at the top. The stairs don't dry anything.",
         'ledger': "I'll put them in the letter. 'Item: one box of matches, drowned by your roof.'",
         'oil_tap': "Wet matches next to forty gallons of kerosene. Two good reasons not to.",
         'wick_box': "The wicks are dry. I'd like them to stay that way.",
@@ -319,7 +387,7 @@ TRIES = {
         'cat': "Singe the cat? He'd never let me forget it, and he has a long memory.",
         'wick_box': "The wicks are for up top. Lit down here they're just a fire.",
         'ledger': "Burn the letter? Tempting. Then the Board would never know what I think of Haskell.",
-        'notice': "Burning Haskell's notice would be the happiest minute of my year. Later.",
+        'notice': ["Burning Haskell's notice would be the happiest minute of my year. Later.", ('b_notice', 1)],
         'book': "Burn the Board's own book? Page fifteen would have something to say about that.",
         'dish': "Cooking for the cat now? He'd only want it served cold.",
     },
@@ -343,12 +411,14 @@ TRIES = {
     'oil_can': {
         'barrel': "It fills at the tap, not through the bung.",
         'reading_lamp': "An empty can and a full little lamp. I won't rob it; it's all the light I've got.",
-        'stair': "Carry an empty can up ninety-one steps? That's how keepers get a reputation.",
+        'stair': "An empty can up those stairs is just exercise.",
         'stove': "Warming an empty can only gets me a warm empty can.",
         'window': "Catch rainwater for the lamp? Even the Board knows water won't burn.",
     },
     'oil_can_full': {
         'stove': "Kerosene and a hot stove. I'd rather not find out how that goes.",
+        'window': "Pour it out the window and the sea gets a lamp's worth of nothing.",
+        'dish': "Commodore drinks rainwater and grudges. Not kerosene.",
         'barrel': "It's full. The butt can keep the rest.",
         'stair': "Up there is where it goes. With a wick and a match.",
         'cat': "He's had my supper. He's not having the lamp oil.",
@@ -356,17 +426,20 @@ TRIES = {
     },
     'kipper': {
         'plate': "It was there before. He's not fooled by that twice.",
+        'book': "A kipper in the Board's book. Haskell would write a regulation about it.",
+        'oil_tap': "Kipper in kerosene. Even Commodore has standards.",
         'table': "Back on the table, it stays my supper, and he stays on the box.",
-        'wick_box': "Bait the box? He's already on it. That's the trouble.",
+        'wick_box': "Bait the box? He's already on it, and he's not getting up for a smell.",
         'window': "Wave a herring at a schooner? They have their own.",
-        'stair': "He'd follow it up ninety-one steps. I'd rather he followed it to his dish.",
+        'stair': "He'd follow it up. I'd rather he followed it to his dish.",
     },
     'lamp_wick': {
         'reading_lamp': "This one's for the big light. Mine's fine.",
         'cat': "He's done his part. He kept it warm.",
         'stair': "Up there is where it goes, with oil and a match.",
+        'window': "The wick's for the light up top, not for waving at her.",
         'wick_box': "One's enough. Back in the box it lights nothing.",
-        'barrel': "Soak it now and I'll drip kerosene up ninety-one steps.",
+        'barrel': "Soak it now and I'll leave a trail of kerosene the whole way up.",
         'dish': "Commodore would only try to eat that too.",
     },
 }
@@ -376,17 +449,24 @@ for item_id, lines in TRIES.items():
         o = _by_id[oid]
         if any(i['verb'] == 'use_item' and i.get('item') == item_id for i in o['interactions']):
             sys.exit(f'TRIES: {item_id} on {oid} is answered above already')
-        o['interactions'].append(U(item_id, SAY(text)))
+        bonus = None
+        if isinstance(text, list):
+            text, bonus = text
+        o['interactions'].append(U(item_id, [SAY(text), *([SCORE(bonus[0], bonus[1], bonus=True)] if bonus else [])]))
 
 # the things that move (build_idle_life.py): the stove's fire, the reading lamp, the schooner's lantern. The first two
 # are crops of the painting itself, drawn as painted (filter none) and cut square on purpose (edge_ok).
 IDLE_FILE = os.path.join(HERE, 'idle_life.json')
 IDLE_LIFE = json.load(open(IDLE_FILE, encoding='utf-8'))
 objects += [prop(k, v['name'], *v['position'], {**v['sprite'], 'filter': 'none', 'edge_ok': ['left', 'right', 'top', 'bottom']}) for k, v in IDLE_LIFE.items()]
-# the lantern goes away once the light is lit (she has turned off)
+# the schooner nearer at each of her three remarks (one lantern sprite a stage, shown by the event's flag), and the
+# beam on the window glass once the lamp is lit. When the lamp lights, the stage showing runs off (RUN_OFF).
+STAGE_WHEN = {'schooner_light': [NF('schooner_1')], 'schooner_light_1': [F('schooner_1'), NF('schooner_2')],
+              'schooner_light_2': [F('schooner_2'), NF('schooner_3')], 'schooner_light_3': [F('schooner_3')],
+              'beam': [F('lamp_lit')]}
 for o in objects:
-    if o['id'] == 'schooner_light':
-        o['visible_when'] = [NF('lamp_lit')]
+    if o['id'] in STAGE_WHEN:
+        o['visible_when'] = STAGE_WHEN[o['id']]
 
 # Lights that breathe (fractions of the picture): the stove's grate, the reading lamp, the window's storm light.
 # Once the lamp is lit, its beam sweeps past the window every few seconds.
@@ -402,11 +482,12 @@ items = [
     pocket('wet_matches', 'Wet Matches', 'A box of matches, soaked.', 'note',
            SAY("Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.")),
     pocket('dry_matches', 'Dry Matches', 'A box of dry matches.', 'note',
-           SAY("Dry as a sermon, and warm from the stove.")),
+           SAY("Dry, and warm from the stove. Not near the oil, mind: Regulation Fifteen is stenciled on the butt.")),
     pocket('wick_scissors', 'Wick Scissors', 'Scissors for trimming a lamp wick.', 'tool',
-           SAY("Thirty years trimming wicks with these. Tonight they cut paper.")),
+           SAY("Nineteen years trimming wicks with these. Tonight they cut paper.")),
     pocket('oil_key', 'Brass Key', 'The key to the oil butt.', 'key',
-           SAY("A small brass key, stamped H.L.B. for the Board. It has never opened anything for me before tonight.")),
+           SAY("A small brass key, stamped H.L.B. To tell the Board where I found it, I'd have to tell them I "
+               "never cut their book.")),
     pocket('oil_can', 'Oil Can', 'The lamp’s oil can, empty.', 'tool',
            SAY("Empty. It holds a night's burning, give or take a squall.")),
     pocket('oil_can_full', 'Full Oil Can', 'The lamp’s oil can, full of kerosene.', 'tool',
@@ -432,18 +513,37 @@ for it in items:
     del it['icon']
     it['fallback'] = [ITEM_FALLBACK[it['id']]]
 
+# What a player tries with two items in hand: answers only (nothing made, nothing used up)
+COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
+    ('dry_matches', 'lamp_wick', "Light a wick in my fist? The lamp's at the top of the tower."),
+    ('oil_can_full', 'lamp_wick', "Soak it now and I'll drip kerosene up every step. It goes in dry."),
+    ('wick_scissors', 'lamp_wick', "It's new. It wants trimming after it's burned, not before."),
+    ('dry_matches', 'oil_can_full', "A match and a can of kerosene in the same two hands. Regulation Fifteen has a "
+                                    "page on men like that."),
+    ('wet_matches', 'oil_can', "Empty can, wet matches. A full set of nothing."),
+    ('kipper', 'lamp_wick', "Commodore would eat the wick for the smell alone."),
+]]
+
 # ── the opening: dropped into the room (setting.wake), then Amos speaking, each line after the last one's voice ─────
 opening = SEQ(
     BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=2.4),
-    *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.35) for c, t in OPENING[1:]])
+    *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.35) for c, t in OPENING[1:]],
+    BEAT(SAY("The matches first. They're soaked, and they'll want the stove before they want anything."),
+         after_voice=True, wait=0.5))
 
-# The schooner keeps coming while he works: three remarks, a few minutes apart, until the lamp is lit.
-def SCHOONER(id, at, text):
-    return {'id': id, 'trigger': ALL(AFTER(at), NF('climbing')), 'one_shot': True, 'effects': [SAY(text)]}
+# The schooner keeps coming while he works: three remarks a few minutes apart, until he climbs. Each sets its flag,
+# which shows her nearer in the window (STAGE_WHEN). The third names what he still lacks. They are timed lines, so
+# they wait for any line being said; they never fire once he is on the stairs.
+def SCHOONER(id, at, effects):
+    return {'id': id, 'trigger': ALL(AFTER(at), NF('climbing')), 'one_shot': True, 'effects': [SF(id), *effects]}
+CLOSE = "Close enough to hail is close enough to hit."
 events = [
-    SCHOONER('schooner_1', 80, "The schooner's lantern is nearer. She hasn't turned."),
-    SCHOONER('schooner_2', 190, "Closer. I can see her lantern swing as she rolls."),
-    SCHOONER('schooner_3', 320, "Close enough to hail is close enough to hit. Move, Amos."),
+    SCHOONER('schooner_1', 80, [SAY("The schooner's lantern is nearer. She hasn't turned.")]),
+    SCHOONER('schooner_2', 190, [SAY("Closer. I can see her hull now, and her lantern swinging as she rolls.")]),
+    SCHOONER('schooner_3', 320, [IF([NHAS('lamp_wick')], [SAY(f"{CLOSE} And the lamp up top still has no wick. Move, Amos.")],
+                                 [IF([NHAS('oil_can_full')], [SAY("I can see her sails now. The can's still empty, and she's still coming.")],
+                                     [IF([NHAS('dry_matches')], [SAY("Near enough to hit the ledge before I've a dry match to strike.")],
+                                         [SAY("She's right on the ledge's edge. Wick, oil, match: up the stairs, Amos.")])])])]),
 ]
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
@@ -453,22 +553,22 @@ hints = [
     H("I need a new wick, a full can of oil and a dry match, then the stairs.",
       nudge="The light up top wants three things before it'll burn."),
     H("Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
-      [cat_on_box], nudge="Commodore is asleep on the wick box. Only food will move him."),
+      [cat_on_box], nudge="Commodore doesn't move for words. He moves for supper."),
     H("He's off the box. Take a wick.", [F('cat_fed'), NHAS('lamp_wick')],
       nudge="The wick box is free."),
     H("Haskell's notice, under the shelf, says where he keeps the oil key.", [tap_locked, NF('read_notice')],
-      nudge="The oil butt is padlocked. Someone left a notice about that."),
-    H("The green book on the shelf is the Instructions. Its pages were never cut: the wick scissors on the table "
-      "will open page fourteen.", [tap_locked, F('read_notice'), NHAS('oil_key')],
-      nudge="Regulation 14, Instructions to Light-Keepers. That book is on my shelf."),
+      nudge="The oil butt is padlocked. Haskell left word about it somewhere on the wall."),
+    H("The tall green book at the end of the shelf is the Instructions. One fold is pasted shut: the wick scissors "
+      "on the table will open page fourteen.", [tap_locked, F('read_notice'), NHAS('oil_key')],
+      nudge="Haskell's book has never been opened. Something on my table cuts."),
     H("Use the brass key on the padlock on the oil butt's tap.", [HAS('oil_key')],
-      nudge="A brass key, and a brass padlock on the tap."),
+      nudge="A brass key, and a padlock on the tap."),
     H("The empty oil can is under the table. Fill it at the tap.", [tap_open, NHAS('oil_can_full')],
       nudge="The tap's open. Now I need something to fill."),
     H("The matches on the stove are dry. Take them.", [F('matches_dry'), NHAS('dry_matches')],
       nudge="The matchbox on the stove has stopped steaming."),
     H("Set the wet matches on the hot stove to dry.", [HAS('wet_matches')],
-      nudge="My matches are soaked, and the stove is hot."),
+      nudge="Wet matches want heat, and I know what's hot in here."),
     H("Up the stairs. Ninety-one of them.", ALL_THREE, nudge="Wick, oil, match. That's everything."),
 ]
 
@@ -488,15 +588,22 @@ scenario = {
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: one room",
                  "feature: voiced", "cozy"],
         "version": "1.0",
-        "lint": {"locale": "en-US"},
+        "lint": {"locale": "en-US", "voice_pending": {"hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step", "catch-alls": "the catch-alls are subtitles"}},
         "generated_by": "scripts/build_scenario.py",
         "audience": "all",
         "made_by": "an AI agent",
+        "highlight": "Made entirely by AI",
+        "made_note": ("Everything in this game was made by an AI agent. It wrote the story, the puzzles and the code, "
+                      "made every picture through the Gemini API, gave Amos his voice through ElevenLabs, and made the "
+                      "music and sounds in code. No art, writing or voice in it was made by a person. The first "
+                      "picture was made at 15:45 and the playable game was committed at 16:31 on December 16, 2026: "
+                      "about 45 minutes, plus the review rounds since."),
         "made_prompt": ("A super, super small single-room adventure: an old lighthouse keeper on a stormy night on "
                         "the 1890s Maine coast, in 1990 pixel art."),
         "rooms": 1,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent; the voice of Amos by ElevenLabs through the agent; music and sound "
+                    "Gemini through the agent (13 calls, about $0.84); the voice of Amos by ElevenLabs through the agent (seven "
+                    "payoff lines; the other lines are subtitles); music and sound "
                     "made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
@@ -510,23 +617,34 @@ scenario = {
             "look": ["Granite and damp. The Board's finest.", "Nothing there I haven't looked at for nineteen years."],
             "hand": ["That can stay where it is.", "Not tonight. I've a lamp to light."],
             "talk": ["Nineteen years alone on a rock. I've talked to worse, but not tonight."],
-            "move": ["The only way I'm going tonight is up those stairs."],
+            "move": ["That stays where it is. I'm the one who has to move tonight."],
             "use_item": ["The {item} won't help there.", "That's no place for the {item}."],
             "combine": ["Those two have nothing to say to each other."],
             "empty": {"look": ["Granite. The Board's finest."], "hand": ["Nothing there but wall."]},
-            "self": {"look": ["Amos Pell, keeper. Sixty-three, and every year of it in my knees."]},
+            "self": {"look": ["Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed "
+                              "the Mary Pell; when she was sold, her cat came ashore with me."]},
         },
         'max_score': 20,
+        'max_bonus': 5,
+        'bonus_format': "Small mercies found: {bonus} of {max_bonus}",
+        'bonus_none': "Small mercies: none found. There are {max_bonus} in this room.",
+        'verb_nudge': True,
+        'item_tab_pulse': True,
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 2.0},
         'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_room.mp3'} if have('audio/ambient_room.mp3') else {}),
         **({'music': 'audio/music_room.mp3', 'music_volume': 0.25} if have('audio/music_room.mp3') else {}),
+        # the tune stops as he starts up the stairs: the climb and the light are the storm and the lamp alone
+        'music_variants': [{'when': [F('climbing')], 'music': None}],
     },
     'views': [{
         'id': 'room', 'name': "The Keeper's Room", 'background_key': 'room', 'background_file': PAINTING,
         'objects': [o['id'] for o in objects],
-        'character': {'x': 486, 'y': 682, 'facing': 'down', 'sprite_set': 'idle'},
+        'character': {'x': 330, 'y': 688, 'facing': 'down', 'sprite_set': 'idle'},   # left of the table: the letter shows
+        # the ceiling round the stair's hatch, in front of him while he climbs, so he goes up through it
+        'foreground': [{'polygon': [[730, 0], [960, 0], [960, 44], [880, 50], [790, 48], [730, 36]],
+                        'when': [F('climbing')]}],
         'walk_area': walk_area,
         'ambient_lighting': {'flicker': False, 'lights': LIGHTS},
         'sprite_filter': SPRITE_FILTER,
@@ -540,14 +658,14 @@ scenario = {
              'spread': 4, 'speed': 170, 'sway': 0, 'period': [1.0, 1.6], 'size': 1, 'opacity': 0.35,
              'color': [170, 200, 220]},
             # steam off the wet matchbox drying on the stove
-            {'kind': 'drift', 'region': {'x': 192, 'y': 404, 'width': 30, 'height': 60}, 'count': 3, 'angle': -90,
-             'spread': 12, 'speed': 9, 'sway': 3, 'period': [2.5, 4.0], 'size': 2, 'opacity': 0.3,
+            {'kind': 'drift', 'region': {'x': 192, 'y': 400, 'width': 30, 'height': 66}, 'count': 6, 'angle': -90,
+             'spread': 12, 'speed': 12, 'sway': 3, 'period': [2.0, 3.2], 'size': 2, 'opacity': 0.55,
              'color': [220, 220, 230], 'when': [F('matches_drying'), NF('matches_dry')]},
         ],
         'hints': hints,
     }],
     'items': items,
-    'combinations': [],
+    'combinations': COMBOS,
     'objects': objects,
     'character': character,
     'events': events,

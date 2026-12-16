@@ -19,14 +19,20 @@
     ],
     "version": "1.0",
     "lint": {
-      "locale": "en-US"
+      "locale": "en-US",
+      "voice_pending": {
+        "hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step",
+        "catch-alls": "the catch-alls are subtitles"
+      }
     },
     "generated_by": "scripts/build_scenario.py",
     "audience": "all",
     "made_by": "an AI agent",
+    "highlight": "Made entirely by AI",
+    "made_note": "Everything in this game was made by an AI agent. It wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos his voice through ElevenLabs, and made the music and sounds in code. No art, writing or voice in it was made by a person. The first picture was made at 15:45 and the playable game was committed at 16:31 on December 16, 2026: about 45 minutes, plus the review rounds since.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 1,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; the voice of Amos by ElevenLabs through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (13 calls, about $0.84); the voice of Amos by ElevenLabs through the agent (seven payoff lines; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -54,7 +60,7 @@
         "Nineteen years alone on a rock. I've talked to worse, but not tonight."
       ],
       "move": [
-        "The only way I'm going tonight is up those stairs."
+        "That stays where it is. I'm the one who has to move tonight."
       ],
       "use_item": [
         "The {item} won't help there.",
@@ -73,11 +79,16 @@
       },
       "self": {
         "look": [
-          "Amos Pell, keeper. Sixty-three, and every year of it in my knees."
+          "Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed the Mary Pell; when she was sold, her cat came ashore with me."
         ]
       }
     },
     "max_score": 20,
+    "max_bonus": 5,
+    "bonus_format": "Small mercies found: {bonus} of {max_bonus}",
+    "bonus_none": "Small mercies: none found. There are {max_bonus} in this room.",
+    "verb_nudge": true,
+    "item_tab_pulse": true,
     "wake": {
       "hold_seconds": 0.4,
       "fade_seconds": 2.0
@@ -92,7 +103,19 @@
     },
     "ambient_audio": "audio/ambient_room.mp3",
     "music": "audio/music_room.mp3",
-    "music_volume": 0.25
+    "music_volume": 0.25,
+    "music_variants": [
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "climbing",
+            "value": "true"
+          }
+        ],
+        "music": null
+      }
+    ]
   },
   "views": [
     {
@@ -127,19 +150,44 @@
         "padlock_prop",
         "padlock_open_prop",
         "cat_eating",
+        "cat_leap",
         "kneel_dish",
         "kneel_tap",
         "kneel_box",
+        "coat_hook",
         "stove_fire",
         "lamp_flame",
-        "schooner_light"
+        "schooner_light",
+        "schooner_light_1",
+        "schooner_light_2",
+        "schooner_light_3",
+        "beam"
       ],
       "character": {
-        "x": 486,
-        "y": 682,
+        "x": 330,
+        "y": 688,
         "facing": "down",
         "sprite_set": "idle"
       },
+      "foreground": [
+        {
+          "polygon": [
+            [730, 0],
+            [960, 0],
+            [960, 44],
+            [880, 50],
+            [790, 48],
+            [730, 36]
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "climbing",
+              "value": "true"
+            }
+          ]
+        }
+      ],
       "walk_area": {
         "floor": [
           [0, 674],
@@ -330,18 +378,18 @@
           "kind": "drift",
           "region": {
             "x": 192,
-            "y": 404,
+            "y": 400,
             "width": 30,
-            "height": 60
+            "height": 66
           },
-          "count": 3,
+          "count": 6,
           "angle": -90,
           "spread": 12,
-          "speed": 9,
+          "speed": 12,
           "sway": 3,
-          "period": [2.5, 4.0],
+          "period": [2.0, 3.2],
           "size": 2,
-          "opacity": 0.3,
+          "opacity": 0.55,
           "color": [
             220,
             220,
@@ -375,7 +423,7 @@
               "value": "true"
             }
           ],
-          "nudge": "Commodore is asleep on the wick box. Only food will move him."
+          "nudge": "Commodore doesn't move for words. He moves for supper."
         },
         {
           "text": "He's off the box. Take a wick.",
@@ -406,10 +454,10 @@
               "value": "true"
             }
           ],
-          "nudge": "The oil butt is padlocked. Someone left a notice about that."
+          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall."
         },
         {
-          "text": "The green book on the shelf is the Instructions. Its pages were never cut: the wick scissors on the table will open page fourteen.",
+          "text": "The tall green book at the end of the shelf is the Instructions. One fold is pasted shut: the wick scissors on the table will open page fourteen.",
           "when": [
             {
               "type": "object_state",
@@ -426,7 +474,7 @@
               "item": "oil_key"
             }
           ],
-          "nudge": "Regulation 14, Instructions to Light-Keepers. That book is on my shelf."
+          "nudge": "Haskell's book has never been opened. Something on my table cuts."
         },
         {
           "text": "Use the brass key on the padlock on the oil butt's tap.",
@@ -436,7 +484,7 @@
               "item": "oil_key"
             }
           ],
-          "nudge": "A brass key, and a brass padlock on the tap."
+          "nudge": "A brass key, and a padlock on the tap."
         },
         {
           "text": "The empty oil can is under the table. Fill it at the tap.",
@@ -476,7 +524,7 @@
               "item": "wet_matches"
             }
           ],
-          "nudge": "My matches are soaked, and the stove is hot."
+          "nudge": "Wet matches want heat, and I know what's hot in here."
         },
         {
           "text": "Up the stairs. Ninety-one of them.",
@@ -533,7 +581,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dry as a sermon, and warm from the stove."
+              "text": "Dry, and warm from the stove. Not near the oil, mind: Regulation Fifteen is stenciled on the butt."
             }
           ]
         }
@@ -554,7 +602,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Thirty years trimming wicks with these. Tonight they cut paper."
+              "text": "Nineteen years trimming wicks with these. Tonight they cut paper."
             }
           ]
         }
@@ -575,7 +623,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A small brass key, stamped H.L.B. for the Board. It has never opened anything for me before tonight."
+              "text": "A small brass key, stamped H.L.B. To tell the Board where I found it, I'd have to tell them I never cut their book."
             }
           ]
         }
@@ -669,7 +717,62 @@
       ]
     }
   ],
-  "combinations": [],
+  "combinations": [
+    {
+      "items": [
+        "dry_matches",
+        "lamp_wick"
+      ],
+      "result": "dry_matches",
+      "consumes": false,
+      "message": "Light a wick in my fist? The lamp's at the top of the tower."
+    },
+    {
+      "items": [
+        "oil_can_full",
+        "lamp_wick"
+      ],
+      "result": "oil_can_full",
+      "consumes": false,
+      "message": "Soak it now and I'll drip kerosene up every step. It goes in dry."
+    },
+    {
+      "items": [
+        "wick_scissors",
+        "lamp_wick"
+      ],
+      "result": "wick_scissors",
+      "consumes": false,
+      "message": "It's new. It wants trimming after it's burned, not before."
+    },
+    {
+      "items": [
+        "dry_matches",
+        "oil_can_full"
+      ],
+      "result": "dry_matches",
+      "consumes": false,
+      "message": "A match and a can of kerosene in the same two hands. Regulation Fifteen has a page on men like that."
+    },
+    {
+      "items": [
+        "wet_matches",
+        "oil_can"
+      ],
+      "result": "wet_matches",
+      "consumes": false,
+      "message": "Empty can, wet matches. A full set of nothing."
+    },
+    {
+      "items": [
+        "kipper",
+        "lamp_wick"
+      ],
+      "result": "kipper",
+      "consumes": false,
+      "message": "Commodore would eat the wick for the smell alone."
+    }
+  ],
   "objects": [
     {
       "id": "window",
@@ -694,7 +797,7 @@
           "verb": "look",
           "when": [
             {
-              "type": "flag_not",
+              "type": "flag_is",
               "flag": "lamp_lit",
               "value": "true"
             }
@@ -702,7 +805,55 @@
           "then": [
             {
               "type": "message",
-              "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is just a darker piece of the dark."
+              "text": "The beam is on the water. Out on the swell, her lantern is swinging away to port."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_3",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I can count her sails now. She can't see the rock under her, and she can't see me."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_2",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_1",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge."
             }
           ]
         },
@@ -712,7 +863,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The beam is on the water. Out on the swell, her lantern is swinging away to port."
+              "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is just a darker piece of the dark."
             }
           ]
         },
@@ -782,12 +933,34 @@
         },
         {
           "verb": "use_item",
+          "item": "oil_can_full",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pour it out the window and the sea gets a lamp's worth of nothing."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "kipper",
           "when": [],
           "then": [
             {
               "type": "message",
               "text": "Wave a herring at a schooner? They have their own."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lamp_wick",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The wick's for the light up top, not for waving at her."
             }
           ]
         }
@@ -861,11 +1034,11 @@
             },
             {
               "type": "message",
-              "text": "I stand the matchbox on the stove top. Give it a few minutes and they'll strike."
+              "text": "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."
             },
             {
               "type": "delay_then",
-              "seconds": 20,
+              "seconds": 14,
               "effects": [
                 {
                   "type": "set_flag",
@@ -956,9 +1129,9 @@
         }
       ],
       "walk_to": {
-        "x": 262,
-        "y": 680,
-        "facing": "left"
+        "x": 200,
+        "y": 692,
+        "facing": "up"
       }
     },
     {
@@ -1051,9 +1224,9 @@
         }
       ],
       "walk_to": {
-        "x": 262,
-        "y": 680,
-        "facing": "left"
+        "x": 200,
+        "y": 692,
+        "facing": "up"
       },
       "look_range": 150
     },
@@ -1157,21 +1330,53 @@
                   "object": "kipper_in_dish"
                 },
                 {
-                  "type": "play_sound",
-                  "sound": "audio/cat_thump.mp3"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "cat"
-                },
-                {
-                  "type": "show_object",
-                  "object": "cat_eating"
-                },
-                {
-                  "type": "message",
-                  "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
-                  "voice": "audio/voice/cat_jumps.mp3"
+                  "type": "traverse",
+                  "path": [
+                    [476, 676]
+                  ],
+                  "seconds": 0.8,
+                  "sprite_set": "walk",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "facing": "left"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "cat"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "cat_leap"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "cat_leap",
+                      "path": [
+                        [560, 486],
+                        [440, 520],
+                        [352, 612]
+                      ],
+                      "seconds": 1.0,
+                      "hide_at_end": true,
+                      "fade_out": 0.05,
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "cat_eating"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/cat_thump.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
+                          "voice": "audio/voice/cat_jumps.mp3"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -1190,6 +1395,17 @@
         },
         {
           "verb": "use_item",
+          "item": "oil_can_full",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Commodore drinks rainwater and grudges. Not kerosene."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "lamp_wick",
           "when": [],
           "then": [
@@ -1201,8 +1417,8 @@
         }
       ],
       "walk_to": {
-        "x": 326,
-        "y": 648,
+        "x": 362,
+        "y": 678,
         "facing": "left"
       },
       "look_range": 150
@@ -1232,7 +1448,7 @@
           "then": [
             {
               "type": "message",
-              "text": "My table. Lamp, ledger, ink, supper. Everything a keeper owns that isn't granite."
+              "text": "My table. Lamp, letter, ink, the wick scissors, supper. And under it, where it rolled, the oil can."
             }
           ]
         },
@@ -1243,6 +1459,22 @@
             {
               "type": "message",
               "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew."
+            },
+            {
+              "type": "add_score",
+              "id": "b_table",
+              "points": 1,
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's stood in that spot since '74. So has the dent."
             }
           ]
         },
@@ -1408,11 +1640,33 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "key_found",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "My letter to the Board. A new paragraph about Haskell is writing itself. I'll leave out how I found the key."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
               "type": "message",
               "text": "My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'."
+            },
+            {
+              "type": "add_score",
+              "id": "b_letter",
+              "points": 1,
+              "bonus": true
             }
           ]
         },
@@ -1665,7 +1919,7 @@
           "then": [
             {
               "type": "message",
-              "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. Keepers will not drink the lamp oil. E. Haskell, Inspector.'"
+              "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'"
             },
             {
               "type": "set_flag",
@@ -1697,6 +1951,12 @@
             {
               "type": "message",
               "text": "Burning Haskell's notice would be the happiest minute of my year. Later."
+            },
+            {
+              "type": "add_score",
+              "id": "b_notice",
+              "points": 1,
+              "bonus": true
             }
           ]
         },
@@ -1756,6 +2016,12 @@
             {
               "type": "message",
               "text": "Tide tables, a Bible, the Coast Pilot, and a book about whales I've read eleven times."
+            },
+            {
+              "type": "add_score",
+              "id": "b_whales",
+              "points": 1,
+              "bonus": true
             }
           ]
         },
@@ -1817,7 +2083,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Instructions to Light-Keepers. Regulation 14 is the one that says where the oil key is kept."
+              "text": "Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board never cut the pages, so nobody's read it. One fold near the front has been pasted shut."
             }
           ]
         },
@@ -1827,7 +2093,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I take it down and thumb it. The Board sent it uncut, the pages still folded shut at the edges. Nobody's read it, me included. Something flat and hard is sealed in near the front. I put it back."
+              "text": "I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard. Those pages want cutting."
             }
           ]
         },
@@ -1870,7 +2136,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I've had what I wanted from page fourteen. Fifteen is about fire. I can guess what it says."
+              "text": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; it's stenciled on the butt."
             }
           ]
         },
@@ -1895,6 +2161,17 @@
               "text": "It's been in there long enough."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A kipper in the Board's book. Haskell would write a regulation about it."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -1908,12 +2185,12 @@
       "name": "Oil Can",
       "description": "The empty oil can.",
       "position": {
-        "x": 400,
-        "y": 584
+        "x": 420,
+        "y": 624
       },
       "size": {
         "width": 42,
-        "height": 42
+        "height": 52
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -1928,7 +2205,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The lamp's oil can, under the table where it rolled. Empty. That's the trouble."
+              "text": "The lamp's oil can, under the table where it rolled. Empty, and the oil is behind Haskell's padlock."
             }
           ]
         },
@@ -1946,7 +2223,7 @@
             },
             {
               "type": "message",
-              "text": "The oil can. Light as a promise."
+              "text": "The oil can. It rattles: one dead moth, no oil."
             }
           ]
         }
@@ -1958,12 +2235,23 @@
       },
       "sprite": {
         "file": "sprites/prop_oil_can.png",
-        "frame_width": 10,
-        "frame_height": 10,
+        "frame_width": 13,
+        "frame_height": 13,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 3.0
+        "scale": 3.0,
+        "glow": {
+          "color": [
+            255,
+            214,
+            150
+          ],
+          "radius": 5,
+          "period": 3.0,
+          "brightness": 1.25,
+          "low": 0.0
+        }
       },
       "look_range": 150
     },
@@ -2025,6 +2313,22 @@
             {
               "type": "message",
               "text": "Not while he's on it. He'd take my thumb for the trouble."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "cat_fed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with a whole tom on the lid."
             }
           ]
         },
@@ -2109,7 +2413,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Bait the box? He's already on it. That's the trouble."
+              "text": "Bait the box? He's already on it, and he's not getting up for a smell."
             }
           ]
         },
@@ -2126,8 +2430,8 @@
         }
       ],
       "walk_to": {
-        "x": 596,
-        "y": 668,
+        "x": 560,
+        "y": 666,
         "facing": "right"
       }
     },
@@ -2136,12 +2440,12 @@
       "name": "Commodore",
       "description": "Commodore, the cat.",
       "position": {
-        "x": 645,
+        "x": 641,
         "y": 530
       },
       "size": {
-        "width": 87,
-        "height": 60
+        "width": 75,
+        "height": 56
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -2171,6 +2475,12 @@
             {
               "type": "message",
               "text": "'Commodore. Shift.' One ear moves. The rest of him declines."
+            },
+            {
+              "type": "add_score",
+              "id": "b_cat",
+              "points": 1,
+              "bonus": true
             }
           ]
         },
@@ -2184,7 +2494,21 @@
             },
             {
               "type": "message",
-              "text": "He growls before my hand gets there. Eighteen pounds of sleeping tom, and I need both thumbs to light a lamp."
+              "text": "He growls before my hand gets there. I need both thumbs to light a lamp."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/cat_grumble.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I put a hand under him to shift him. He becomes heavier. He can do that."
             }
           ]
         },
@@ -2267,15 +2591,15 @@
         }
       ],
       "walk_to": {
-        "x": 596,
-        "y": 668,
+        "x": 560,
+        "y": 666,
         "facing": "right"
       },
       "sprite": {
         "file": "sprites/cat_loaf.png",
-        "frame_width": 29,
-        "frame_height": 20,
-        "columns": 4,
+        "frame_width": 25,
+        "frame_height": 14,
+        "columns": 2,
         "rows": 1,
         "frame_rate": 2,
         "scale": 3.0,
@@ -2287,12 +2611,8 @@
           1,
           1,
           1,
-          2,
           1,
           1,
-          1,
-          3,
-          3,
           1,
           1,
           0
@@ -2325,7 +2645,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The oil butt. Forty gallons of kerosene. Regulation Fifteen says no naked flame within six feet of it, and for once Haskell and I agree."
+              "text": "The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no naked flame within six feet. For once Haskell and I agree."
             }
           ]
         },
@@ -2335,7 +2655,39 @@
           "then": [
             {
               "type": "message",
-              "text": "Full, by the sound of it. The trouble's getting it out."
+              "text": "Full, by the sound of it. Getting it out is Haskell's department."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Forty gallons of kerosene doesn't shift for anyone, me included."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "dry_matches",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "fire_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "fire_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I have the match half out of the box before I remember. Six feet, Amos. Regulation Fifteen is stenciled right there on the butt. The match is for the lamp, up top."
             }
           ]
         },
@@ -2348,7 +2700,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Regulation Fifteen",
-              "reason": "I struck a match to see the oil better. I saw it very well, for about a second. Page fifteen: no naked flame within six feet of the oil. Fill the can, then strike the match ninety-one steps up, where it belongs.",
+              "reason": "I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
               "sound": "audio/boom.mp3"
             }
           ]
@@ -2404,15 +2756,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Soak it now and I'll drip kerosene up ninety-one steps."
+              "text": "Soak it now and I'll leave a trail of kerosene the whole way up."
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 668,
-        "y": 680,
-        "facing": "right"
+        "x": 774,
+        "y": 696,
+        "facing": "left"
       }
     },
     {
@@ -2598,13 +2950,35 @@
         {
           "verb": "use_item",
           "item": "dry_matches",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "fire_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "fire_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I have the match half out of the box before I remember. Six feet, Amos. Regulation Fifteen is stenciled right there on the butt. The match is for the lamp, up top."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "dry_matches",
           "when": [],
           "then": [
             {
               "type": "game_over",
               "result": "lose",
               "title": "Regulation Fifteen",
-              "reason": "I struck a match to see the oil better. I saw it very well, for about a second. Page fifteen: no naked flame within six feet of the oil. Fill the can, then strike the match ninety-one steps up, where it belongs.",
+              "reason": "I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
               "sound": "audio/boom.mp3"
             }
           ]
@@ -2630,12 +3004,23 @@
               "text": "Scissors against Haskell's padlock. The padlock wins."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kipper in kerosene. Even Commodore has standards."
+            }
+          ]
         }
       ],
       "walk_to": {
-        "x": 668,
-        "y": 680,
-        "facing": "right"
+        "x": 774,
+        "y": 696,
+        "facing": "left"
       },
       "look_range": 150
     },
@@ -2679,7 +3064,7 @@
           "then": [
             {
               "type": "message",
-              "text": "No wick, no light. I'm not climbing ninety-one steps to look at a burnt stub."
+              "text": "No wick, no light. I'm not climbing up there to look at a burnt stub."
             }
           ]
         },
@@ -2694,7 +3079,7 @@
           "then": [
             {
               "type": "message",
-              "text": "And fill the lamp with what? The can's still down here, empty or nearly so."
+              "text": "And fill the lamp with what? The can's under the table, empty."
             }
           ]
         },
@@ -2730,20 +3115,21 @@
                     {
                       "type": "message",
                       "text": "Ninety-one steps. My knees have an opinion about every one of them."
-                    }
-                  ]
-                },
-                {
-                  "wait": 6.1,
-                  "effects": [
+                    },
                     {
                       "type": "traverse",
                       "path": [
-                        [888, 686],
-                        [900, 652],
-                        [918, 622]
+                        [906, 650],
+                        [934, 586],
+                        [930, 516],
+                        [884, 456],
+                        [826, 408],
+                        [792, 340],
+                        [800, 250],
+                        [818, 140],
+                        [826, 30]
                       ],
-                      "seconds": 1.6,
+                      "seconds": 6.0,
                       "sprite_set": "walk",
                       "hide_at_end": true,
                       "then": [
@@ -2763,29 +3149,114 @@
                                   "points": 3
                                 },
                                 {
-                                  "type": "visual_cue",
-                                  "cue": "fade_to_black",
-                                  "seconds": 1.0,
-                                  "hold": 3.2,
-                                  "fade_back": 1.4
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/stair_climb.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 4.4,
-                              "effects": [
-                                {
                                   "type": "play_sound",
                                   "sound": "audio/lamp_lit.mp3"
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "seconds": 0.8,
+                                  "color": [
+                                    255,
+                                    230,
+                                    160
+                                  ]
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "schooner_3",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "schooner_light_3",
+                                      "path": [
+                                        [306, 398]
+                                      ],
+                                      "seconds": 3.5,
+                                      "hide_at_end": true,
+                                      "fade_out": 1.6
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "schooner_2",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "move_object",
+                                          "object": "schooner_light_2",
+                                          "path": [
+                                            [300, 372]
+                                          ],
+                                          "seconds": 3.5,
+                                          "hide_at_end": true,
+                                          "fade_out": 1.6
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "schooner_1",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "schooner_light_1",
+                                              "path": [
+                                                [296, 356]
+                                              ],
+                                              "seconds": 3.5,
+                                              "hide_at_end": true,
+                                              "fade_out": 1.6
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "schooner_light",
+                                              "path": [
+                                                [300, 340]
+                                              ],
+                                              "seconds": 3.5,
+                                              "hide_at_end": true,
+                                              "fade_out": 1.6
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
                             {
-                              "wait": 4.5,
+                              "wait": 1.4,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "The beam is on the water. Out on the swell, her lantern is swinging away to port."
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 8.5,
                               "effects": [
                                 {
                                   "type": "game_over",
@@ -2793,6 +3264,32 @@
                                   "title": "The Light at Halfmoon Ledge",
                                   "reason": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
                                   "image": "backgrounds/ending.webp",
+                                  "celebrate": false,
+                                  "epilogue": [
+                                    {
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "schooner_3",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "She came near enough that I heard her bell as she went about."
+                                    },
+                                    {
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "schooner_3",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "She never knew how near she came."
+                                    },
+                                    {
+                                      "text": "Commodore was back on the wick box by midnight."
+                                    }
+                                  ],
                                   "voice": "audio/voice/win.mp3",
                                   "sound": "audio/win.mp3"
                                 }
@@ -2802,6 +3299,10 @@
                           "in_view": false
                         }
                       ]
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/stair_climb.mp3"
                     }
                   ]
                 }
@@ -2838,7 +3339,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Carry wet matches up ninety-one steps and I'll have wet matches at the top."
+              "text": "Wet at the bottom, wet at the top. The stairs don't dry anything."
             }
           ]
         },
@@ -2860,7 +3361,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Carry an empty can up ninety-one steps? That's how keepers get a reputation."
+              "text": "An empty can up those stairs is just exercise."
             }
           ]
         },
@@ -2882,7 +3383,7 @@
           "then": [
             {
               "type": "message",
-              "text": "He'd follow it up ninety-one steps. I'd rather he followed it to his dish."
+              "text": "He'd follow it up. I'd rather he followed it to his dish."
             }
           ]
         },
@@ -2928,7 +3429,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 3.0,
-        "pass_through": true
+        "pass_through": true,
+        "glow": {
+          "color": [
+            255,
+            214,
+            150
+          ],
+          "radius": 5,
+          "period": 3.0,
+          "brightness": 1.25,
+          "low": 0.0
+        }
       },
       "initial_state": "default",
       "initially_visible": true
@@ -3044,7 +3556,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 3.0,
-        "pass_through": true
+        "pass_through": true,
+        "glow": {
+          "color": [
+            255,
+            214,
+            150
+          ],
+          "radius": 5,
+          "period": 3.0,
+          "brightness": 1.25,
+          "low": 0.0
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -3112,8 +3635,8 @@
       "name": "Commodore eating",
       "description": "Commodore eating.",
       "position": {
-        "x": 300,
-        "y": 620
+        "x": 352,
+        "y": 612
       },
       "size": {
         "width": 10,
@@ -3125,8 +3648,8 @@
       },
       "sprite": {
         "file": "sprites/cat_eat.png",
-        "frame_width": 44,
-        "frame_height": 19,
+        "frame_width": 48,
+        "frame_height": 17,
         "columns": 2,
         "rows": 1,
         "frame_rate": 3,
@@ -3136,22 +3659,22 @@
           0,
           1,
           0,
-          1,
+          0,
           1
         ],
         "pass_through": true,
-        "fade_in": 0.3
+        "filter": "brightness(0.5) saturate(0.85)"
       },
       "initial_state": "default",
       "initially_visible": false
     },
     {
-      "id": "kneel_dish",
-      "name": "Amos kneeling",
-      "description": "Amos kneeling.",
+      "id": "cat_leap",
+      "name": "Commodore jumping down",
+      "description": "Commodore jumping down.",
       "position": {
-        "x": 326,
-        "y": 648
+        "x": 641,
+        "y": 530
       },
       "size": {
         "width": 10,
@@ -3162,9 +3685,39 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_kneel_l.png",
-        "frame_width": 45,
-        "frame_height": 71,
+        "file": "sprites/cat_leap.png",
+        "frame_width": 46,
+        "frame_height": 14,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 3.0,
+        "pass_through": true,
+        "filter": "brightness(0.5) saturate(0.85)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "kneel_dish",
+      "name": "Amos kneeling",
+      "description": "Amos kneeling.",
+      "position": {
+        "x": 362,
+        "y": 678
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_reach_low_l.png",
+        "frame_width": 52,
+        "frame_height": 72,
         "columns": 2,
         "rows": 1,
         "frame_rate": 3,
@@ -3180,8 +3733,8 @@
       "name": "Amos kneeling",
       "description": "Amos kneeling.",
       "position": {
-        "x": 668,
-        "y": 680
+        "x": 774,
+        "y": 696
       },
       "size": {
         "width": 10,
@@ -3192,9 +3745,9 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_kneel_r.png",
-        "frame_width": 45,
-        "frame_height": 71,
+        "file": "sprites/keeper_reach_high_l.png",
+        "frame_width": 46,
+        "frame_height": 72,
         "columns": 2,
         "rows": 1,
         "frame_rate": 3,
@@ -3210,8 +3763,8 @@
       "name": "Amos kneeling",
       "description": "Amos kneeling.",
       "position": {
-        "x": 596,
-        "y": 668
+        "x": 560,
+        "y": 666
       },
       "size": {
         "width": 10,
@@ -3222,9 +3775,9 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_kneel_r.png",
-        "frame_width": 45,
-        "frame_height": 71,
+        "file": "sprites/keeper_reach_high_r.png",
+        "frame_width": 46,
+        "frame_height": 72,
         "columns": 2,
         "rows": 1,
         "frame_rate": 3,
@@ -3234,6 +3787,53 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "coat_hook",
+      "name": "Coat Hook",
+      "description": "An iron nail in the wall: my coat hook.",
+      "position": {
+        "x": 186,
+        "y": 248
+      },
+      "size": {
+        "width": 46,
+        "height": 26
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Coat Hook"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's where the matches got their soaking."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing on it. Everything that hangs there ends up wet."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 220,
+        "y": 690,
+        "facing": "up"
+      },
+      "look_range": 150
     },
     {
       "id": "stove_fire",
@@ -3345,6 +3945,188 @@
       "visible_when": [
         {
           "type": "flag_not",
+          "flag": "schooner_1",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "schooner_light_1",
+      "name": "Schooner",
+      "description": "Schooner.",
+      "position": {
+        "x": 331.5,
+        "y": 364.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/schooner_light_1.png",
+        "frame_width": 5,
+        "frame_height": 7,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 3.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "schooner_1",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "schooner_2",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "schooner_light_2",
+      "name": "Schooner",
+      "description": "Schooner.",
+      "position": {
+        "x": 331.5,
+        "y": 380.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/schooner_light_2.png",
+        "frame_width": 9,
+        "frame_height": 9,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 3.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "schooner_2",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "schooner_3",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "schooner_light_3",
+      "name": "Schooner",
+      "description": "Schooner.",
+      "position": {
+        "x": 331.5,
+        "y": 408.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/schooner_light_3.png",
+        "frame_width": 15,
+        "frame_height": 14,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 3.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "schooner_3",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "beam",
+      "name": "The beam on the window",
+      "description": "The beam on the window.",
+      "position": {
+        "x": 333.0,
+        "y": 408.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/beam.png",
+        "frame_width": 36,
+        "frame_height": 60,
+        "columns": 20,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 3.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
           "flag": "lamp_lit",
           "value": "true"
         }
@@ -3442,6 +4224,11 @@
       "one_shot": true,
       "effects": [
         {
+          "type": "set_flag",
+          "flag": "schooner_1",
+          "value": "true"
+        },
+        {
           "type": "message",
           "text": "The schooner's lantern is nearer. She hasn't turned."
         }
@@ -3466,8 +4253,13 @@
       "one_shot": true,
       "effects": [
         {
+          "type": "set_flag",
+          "flag": "schooner_2",
+          "value": "true"
+        },
+        {
           "type": "message",
-          "text": "Closer. I can see her lantern swing as she rolls."
+          "text": "Closer. I can see her hull now, and her lantern swinging as she rolls."
         }
       ]
     },
@@ -3490,8 +4282,64 @@
       "one_shot": true,
       "effects": [
         {
-          "type": "message",
-          "text": "Close enough to hail is close enough to hit. Move, Amos."
+          "type": "set_flag",
+          "flag": "schooner_3",
+          "value": "true"
+        },
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "lamp_wick"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos."
+            }
+          ],
+          "else": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "not_has_item",
+                  "item": "oil_can_full"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I can see her sails now. The can's still empty, and she's still coming."
+                }
+              ],
+              "else": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "not_has_item",
+                      "item": "dry_matches"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Near enough to hit the ledge before I've a dry match to strike."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "She's right on the ledge's edge. Wick, oil, match: up the stairs, Amos."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
@@ -3552,6 +4400,16 @@
                   "text": "New wick, full can, dry match. Then ninety-one steps.",
                   "voice": "audio/voice/intro_4.mp3",
                   "lock_input": true
+                }
+              ]
+            },
+            {
+              "wait": 0.5,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "The matches first. They're soaked, and they'll want the stove before they want anything."
                 }
               ]
             }

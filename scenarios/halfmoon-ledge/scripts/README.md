@@ -26,10 +26,10 @@ Every script, what it reads and what it writes:
 
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `prompts/*.txt` | | the Gemini prompts, one per picture (`room_320.txt` the room, `window_sky_edit.txt` its one mask edit, `keeper_*.txt` the keeper's sheets, `cat.txt`, `items.txt`, `ending.txt`); `python3 tools/advkit/imagegen.py make @scripts/prompts/<p>.txt <out> --ref ...` |
-| `build_room.py` | `backgrounds/raw/room_b.png`, `backgrounds/edits/window_sky_edit.png` + `window_sky_mask.png`, `backgrounds/raw/ending.png` | `backgrounds/room.webp` (only the masked sky merged from the edit, read on the room's own grid at 320x180, drawn back 6x), `backgrounds/source/room_low.png` (the 320x180 game pixels the other scripts read), `backgrounds/ending.webp` (the win card's picture) |
-| `build_sprites.py` | `sprites/raw/keeper_side.png`, `keeper_front_back.png`, `keeper_kneel.png`, `cat.png`, `items/raw/items.png` | the keeper's idle, walk, talk and kneel sheets (`sprites/keeper_*.png`, a sidecar `.json` beside each, `sprites/keeper.json` with the stride and mouth), Commodore's loaf and eating loops, the props laid in the room (`sprites/prop_*.png`), and the item icons (`items/*.png`) |
-| `build_idle_life.py` | `backgrounds/source/room_low.png` | `sprites/idle/` (the stove's fire, the reading lamp's flicker, the schooner's lantern on the swell) and `idle_life.json`, which `build_scenario.py` lays over the room |
+| `prompts/*.txt` | | the Gemini prompts, one per picture (`room_320.txt` the room, `window_sky_edit.txt` its one mask edit, `keeper_*.txt` the keeper's sheets, `cat_b.txt`, `items.txt`, `ending_b.txt`; `tryout_room.txt` and the superseded `room.txt`, `ending.txt`, `keeper_kneel.txt`, `cat.txt` kept for the record); `prompts/pictures.json` lists every picture with its prompt, references in order, model, aspect and cost; `python3 tools/advkit/imagegen.py make @scripts/prompts/<p>.txt <out> --ref ...` |
+| `build_room.py` | `backgrounds/raw/room_b.png`, `backgrounds/edits/window_sky_edit.png` + `window_sky_mask.png`, `backgrounds/raw/ending_b.png` | `backgrounds/room.webp` (only the masked sky merged from the edit, read on the room's own grid at 320x180, drawn back 6x), `backgrounds/source/room_low.png` (the 320x180 game pixels the other scripts read), `backgrounds/ending.webp` (the win card's picture, the schooner inpainted and turned away from the tower); Haskell's notice printed in code on `room_low` |
+| `build_sprites.py` | `sprites/raw/keeper_side.png`, `keeper_front_back.png`, `keeper_reach.png`, `cat_b.png`, `items/raw/items.png` | the keeper's idle, walk, talk and reach sheets (`sprites/keeper_*.png`, a sidecar `.json` beside each, `sprites/keeper.json` with the stride, mouth and each reach's hand offset), Commodore's loaf, eating and leap, the props laid in the room (`sprites/prop_*.png`), and the item icons (`items/*.png`) |
+| `build_idle_life.py` | `backgrounds/source/room_low.png` | `sprites/idle/` (the stove's fire, the reading lamp's flicker, the schooner's lantern on the swell at each of its three distances, the beam over the window) and `idle_life.json`, which `build_scenario.py` lays over the room |
 | `build_floors.py` | `backgrounds/room.webp` | `backgrounds/floor_masks/room.png` (the floor in magenta, flood-filled from seeds with the furniture boxed out), proved against the traced floor |
 | `lines.py` | | Amos's voiced lines by clip (the opening, the key, the cat, the win), read by `build_scenario.py` and `make_audio.py` |
 | `build_scenario.py` | `lines.py`, the sprites' sidecars, `idle_life.json`, the floor mask, `audio/voice/voices.json` | `scenario.json` (built on `tools/advkit`) |
@@ -38,6 +38,7 @@ Every script, what it reads and what it writes:
 | `voice_takes.json` (read by `tools/advkit/voice.py`) | the raw takes in `audio/voice/source/` | `audio/voice/<clip>.mp3` (trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip), which `build_scenario.py` attaches by text |
 | `runbook.json` (read by `tools/advkit/runbook.py`) | the scenario | `RUNBOOK.md`: what is left for a person (nothing required) |
 | `make.py` | | runs the steps above |
+| `sprites/raw/refs/` | | the try-out picture `keeper_side.png` was drawn against, with its log row |
 | `playthrough/` | `route.json`, `tour.json` | the winning route and the tour of every state, for the shared `tools/playthrough/` harness |
 
 Install: `pip install -r requirements.txt`, plus ffmpeg, Node 20+ and (for `play`) Playwright with Chromium.
