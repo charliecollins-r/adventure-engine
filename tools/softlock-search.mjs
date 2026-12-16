@@ -314,13 +314,14 @@ const isStartSkip = (i) => !(DEV_SKIPS[i]?.effects || []).length;
 // ---- the logic fingerprint (--cache) -----------------------------------------------------------------------------
 // What the search can see of a scenario: conditions, effects, views, objects, items, events, widgets, meters, cycles.
 // Left out, because no move can depend on them (the search never walks, draws or plays a sound): where things are
-// drawn and walked (positions, sizes, floors, sprites' pictures), lighting, particles, music, cards. Words, voices,
+// drawn and walked (positions, sizes, floors, sprites' pictures), lighting, particles, music, cards, the opening
+// cinematic (`setting.intro_scenes`: it plays before the game begins and changes no state). Words, voices,
 // names and sound ids are kept only as "the same as / different from" each other (the engine compares a line's text
 // and voice, e.g. a sequence waits for a voice by id, so two lines becoming one text must still count): rewording a
 // line keeps the fingerprint, making two lines say the same thing changes it. Anything not named here counts.
 const FP_DROP = new Set(['position', 'size', 'walk_to', 'walk_area', 'walk_area_variants', 'depth_scale', 'shadow', 'ambient_lights',
   'lighting_variants', 'particles', 'cctv', 'screen_feed', 'foreground', 'camera_drift', 'enter_camera', 'cover', 'cover_video', 'credits',
-  'footsteps', 'music', 'ambient_audio', 'talk_overlay', 'mouth', 'sounds']);
+  'footsteps', 'music', 'ambient_audio', 'talk_overlay', 'mouth', 'sounds', 'intro_scenes', 'intro_title']);
 const FP_CLASS = new Set(['text', 'voice', 'nudge', 'nudge_voice', 'response', 'name', 'description', 'speaker', 'portrait', 'image',
   'background', 'background_key', 'sound', 'title', 'reason', 'tagline', 'prompt', 'label', 'back_label', 'status_note']);
 /** x with what can't change a move left out (see above); `words`: keep every word as it is. */
