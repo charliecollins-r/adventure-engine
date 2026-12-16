@@ -2522,18 +2522,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 3.0,
-        "glow": {
-          "color": [
-            255,
-            214,
-            150
-          ],
-          "radius": 5,
-          "period": 3.0,
-          "brightness": 1.25,
-          "low": 0.0
-        }
+        "scale": 3.0
       },
       "look_range": 150
     },
@@ -3897,18 +3886,7 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 3.0,
-        "pass_through": true,
-        "glow": {
-          "color": [
-            255,
-            214,
-            150
-          ],
-          "radius": 5,
-          "period": 3.0,
-          "brightness": 1.25,
-          "low": 0.0
-        }
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -4024,18 +4002,7 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 3.0,
-        "pass_through": true,
-        "glow": {
-          "color": [
-            255,
-            214,
-            150
-          ],
-          "radius": 5,
-          "period": 3.0,
-          "brightness": 1.25,
-          "low": 0.0
-        }
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false

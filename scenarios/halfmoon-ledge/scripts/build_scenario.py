@@ -209,8 +209,7 @@ FIRE_DEATH = SEQ(
     BEAT(DIE("Regulation Fifteen",
              "I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell "
              "slept on, proved right."), wait=1.1), in_view=False)
-# the small things he can take glow faintly, so a player scanning the room sees there's something there
-GLOW = {'color': [255, 214, 150], 'radius': 5, 'period': 3.0, 'brightness': 1.25, 'low': 0.0}
+# no glow on things he can take (owner, Dec 16 2026): a pickup reads by its size, its contrast and a Look line
 
 # taking the dry matches off the stove (the matchbox's Hand, or the stove's once they are dry)
 TAKE_MATCHES = [ADD('dry_matches'), SF('matches_taken'), HIDE('matches_prop'), HIDE('matches_spot'), SCORE('matches', 3),
@@ -326,7 +325,7 @@ objects = [
         I('look', SAY("The lamp's oil can, under the table where it rolled. Empty, and the oil is behind Haskell's "
                       "padlock.")),
         I('hand', [ADD('oil_can'), HIDE('oil_can_spot'), SAY("The oil can. It rattles: one dead moth, no oil.")]),
-    ], sprite=S('prop_oil_can', glow=GLOW), walk_to=(450, 682, 'left')),
+    ], sprite=S('prop_oil_can'), walk_to=(450, 682, 'left')),
     obj('wick_box', 'Wick Box', 'The box of spare wicks.', 604, 524, 82, 94, [
         I('look', SAY("The wick box. New wicks in there, a hundred of them. And on top, Commodore."), [cat_on_box]),
         I('look', SAY("The wick box, free of cats for the first time since September.")),
@@ -381,11 +380,11 @@ objects = [
         U('dry_matches', SAY("Not down here. The match is for the lamp.")),
     ], walk_to=(888, 686, 'up')),
     # what shows and hides: props laid over the painting (no clicks of their own)
-    prop('scissors_prop', 'Wick scissors', 381, 452, S('prop_scissors', pass_through=True, glow=GLOW)),
+    prop('scissors_prop', 'Wick scissors', 381, 452, S('prop_scissors', pass_through=True)),
     prop('kipper_prop', 'Kipper', 570, 458, S('prop_kipper', pass_through=True)),
     prop('kipper_in_dish', 'Kipper in the dish', 286, 612, S('prop_kipper', pass_through=True), visible=False),
     prop('matches_wet_prop', 'Wet matches', 207, 472, S('prop_wet_matches', pass_through=True), visible=False),
-    prop('matches_prop', 'Dry matches', 207, 472, S('prop_matches', pass_through=True, glow=GLOW), visible=False),
+    prop('matches_prop', 'Dry matches', 207, 472, S('prop_matches', pass_through=True), visible=False),
     prop('padlock_prop', 'Padlock', 713, 600, S('prop_padlock', pass_through=True)),
     prop('padlock_open_prop', 'Padlock, open', 713, 602, S('prop_padlock_open', pass_through=True), visible=False),
     # one cat: on the floor he is lit like the loaf on the box (the room's sprite_filter) and cut to his size

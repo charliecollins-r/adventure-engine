@@ -66,7 +66,7 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - Hands meet what they touch: a reach or kneel sheet made with a true-size reference, the hand point measured on its frame into the sidecar, the pose placed from the target point (Halfmoon's `spot()`), then a screenshot. [Placing a pose](#the-showcase-recipe-from-one-prompt-to-a-finished-charming-room).
 - Lit like the room, one look per character: every sprite through the room's `sprite_filter`, darker in shadow; a character keeps one palette, size and filter across all its sheets (Halfmoon's eating cat came out brighter and bigger than his loaf).
 - Behind what is in front: a rail, a counter or a hatch the hero passes behind is a `view.foreground` piece, so a climb reads as on the stair, not in front of it.
-- Small pickups readable: big enough to see at play size, a faint `sprite.glow` on takeables in a dark room, and a Look line that says where they are.
+- Small pickups readable: big enough to see at play size, in contrast with what's behind them, and a Look line that says where they are. **Never a `sprite.glow` on a pickup or an item** (owner, Dec 16 2026: it hints too hard that it's an item); glow is for things that give light (a lamp, a fire, a lit button).
 - Subtitles, dialogue and banners stay off the action: `position: "top"`, `subtitle_avoid`; `play.cjs` and `tour.cjs` fail on overlaps.
 
 **Puzzles and fairness**
