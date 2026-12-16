@@ -2078,13 +2078,13 @@ The classic adventures showed who was talking as a framed **talking head** besid
 | `side` | `"left"` (default) or `"right"`: which side of the subtitle or dialogue box it sits on. In full screen the portrait keeps off the hero: it goes to the side away from him when he stands off the middle, and when he is low and would be under it on either side the line goes up with it (`subtitleBand.portraitPlace`); beside a conversation it sits on the box's outer side once the box moves away from him. `side` is the choice when he is clear of both. |
 | `name` | Optional, shown under the picture. |
 
-**One portrait per speaker: `setting.speakers`.** Rather than putting the same `portrait` on every line, name who speaks (`message.speaker`, `show_dialogue.speaker`) and give each speaker their face once. A line with a `speaker` and no `portrait` of its own is framed with the speaker's: the first `variants` entry whose `when` holds, else `portrait`. The talk box then names them by the portrait's `name` (default: the key), so the box and the frame never disagree. A `portrait` on the line itself always wins.
+**One portrait per speaker: `setting.speakers`.** Rather than putting the same `portrait` on every line, name who speaks (`message.speaker`, `show_dialogue.speaker`) and give each speaker their face once. A line with a `speaker` and no `portrait` of its own is framed with the speaker's: the first `variants` entry whose `when` holds, else `portrait`. The frame's caption and the talk box name them by the portrait's own `name`, else the speaker's `name`, else the key, so the box and the frame never disagree; a speaker with a `name` and no portrait (`"boatman": { "name": "The boatman" }`) is named by it in the box and the soft and band subtitles. A `portrait` on the line itself always wins.
 
 ```json
 "setting": { "speakers": {
   "Kroll": { "portrait": { "image": "portraits/kroll.png", "name": "Sgt. Kroll" },
              "variants": [{ "when": [{ "type": "flag_is", "flag": "time", "value": "night" }], "portrait": "portraits/kroll_night.png" }] },
-  "Shoes": { "portrait": "portraits/shoes.png" } } }
+  "Shoes": { "name": "Shoes Malone", "portrait": "portraits/shoes.png" } } }
 { "type": "message", "text": "\"Didn't think so.\"", "speaker": "Kroll" }
 ```
 

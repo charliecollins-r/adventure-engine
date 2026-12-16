@@ -53,6 +53,25 @@ describe('setting.speakers', () => {
     expect(e.getPortrait('"Morning!"')).toMatchObject({ image: 'portraits/shoes.png', name: 'Shoes' });
     expect(e.getDialogue()?.portrait?.image).toBe('portraits/shoes.png');
   });
+  it("captions the portrait with setting.speakers.<id>.name, and names a speaker with no portrait by it", () => {
+    const e = make();
+    const sp = (e as unknown as { scenario: Scenario }).scenario.setting.speakers!;
+    sp.Shoes.name = 'Shoes Malone';
+    sp.boatman = { name: 'The boatman' };
+    e.runEffects([{ type: 'show_object', object: 'face' }]);
+    e.interact('face', 'hand');
+    expect(e.getPortrait('"Morning!"')?.name).toBe('Shoes Malone');
+    expect(e.getSpeaker('"Morning!"')).toBe('Shoes Malone');
+    expect(e.getDialogue()?.portrait?.name).toBe('Shoes Malone');
+    // the portrait's own name still wins (Kroll's frame says "Sgt. Kroll")
+    sp.Kroll.name = 'Kroll';
+    e.interact('door', 'hand');
+    expect(e.getPortrait('"Lights out."')?.name).toBe('Sgt. Kroll');
+    e.runEffects([{ type: 'message', text: '"Hop in."', speaker: 'boatman' }]);
+    expect(e.getPortrait('"Hop in."')).toBeNull();
+    expect(e.getSpeaker('"Hop in."')).toBe('The boatman');
+    expect(e.speakerName('nobody')).toBe('nobody');
+  });
 });
 
 describe('object.visible_with', () => {

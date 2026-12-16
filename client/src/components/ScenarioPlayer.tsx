@@ -3551,7 +3551,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           // the box names who speaks, unless the portrait beside it already says so; the soft and band styles name
           // only someone who isn't the hero (character.name), e.g. Grandpa calling up the stairs
           const said = shownLines.map((m) => engine.getSpeaker(m)).find(Boolean) ?? null;
-          const named = boxSubs ? said : said && said !== scenario.character?.name ? said : null;
+          const hero = scenario.character?.name;
+          const named = boxSubs ? said : said && said !== hero && said !== engine.speakerName(hero) ? said : null;
           const speaker = named && named !== portrait?.name ? named : null; const band = (
           <div data-subtitle-style={subStyle} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null),
             ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * (speaker ? 0.35 : 0.5))}px ${Math.round(fsLine * 0.8)}px ${Math.round(fsLine * 0.5)}px`,

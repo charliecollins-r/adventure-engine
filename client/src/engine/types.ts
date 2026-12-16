@@ -869,6 +869,9 @@ export interface Condition {
 /** A talking head (Sierra style) beside a line or a conversation: a picture of who is speaking. */
 /** setting.speakers: one character's talking head. */
 export interface SpeakerDef {
+  /** The name shown for them: the portrait's caption (unless the portrait names itself) and the talk box's name.
+   *  Default: the speaker id. */
+  name?: string;
   portrait?: string | Portrait;
   /** Other faces for this speaker, by condition (a night face): the first whose `when` holds wins. */
   variants?: { when?: Condition[]; portrait: string | Portrait }[];

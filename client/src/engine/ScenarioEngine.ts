@@ -1117,7 +1117,7 @@ export class ScenarioEngine {
     const own = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : null;
     const theirs = own ? null : this.speakerPortrait(e.speaker);
     if (own ?? theirs) this.linePortraits.set(e.text, (own ?? theirs)!); else this.linePortraits.delete(e.text);
-    const named = theirs ? theirs.name ?? e.speaker : e.speaker;
+    const named = theirs ? theirs.name ?? this.speakerName(e.speaker) : this.speakerName(e.speaker);
     if (named) this.lineSpeakers.set(e.text, named); else this.lineSpeakers.delete(e.text);
     this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
@@ -1129,15 +1129,23 @@ export class ScenarioEngine {
     if (e.voice) { this._pendingSounds.push(e.voice); this.talkVoice = e.voice; }
   }
 
-  /** setting.speakers: a speaker's portrait now (the first variant whose `when` holds, else the default), named by
-   *  the speaker unless the portrait has its own name. Null for no speaker, or one with no portrait. */
+  /** setting.speakers: a speaker's portrait now (the first variant whose `when` holds, else the default), captioned
+   *  with the portrait's own name, else the speaker's `name`, else the speaker id. Null for no speaker, or one with
+   *  no portrait. */
   speakerPortrait(speaker?: string | null): Portrait | null {
     const def = speaker ? this.scenario.setting.speakers?.[speaker] : undefined;
     if (!def) return null;
     const p = def.variants?.find((v) => this.evaluateConditions(v.when))?.portrait ?? def.portrait;
     if (!p) return null;
     const pic = typeof p === 'string' ? { image: p } : p;
-    return { ...pic, name: pic.name ?? speaker! };
+    return { ...pic, name: pic.name ?? this.speakerName(speaker)! };
+  }
+
+  /** The name a speaker is shown by: setting.speakers.<id>.name, else the id itself; undefined for no speaker. */
+  speakerName(speaker?: string | null): string | undefined {
+    if (!speaker) return undefined;
+    const n = this.scenario.setting.speakers?.[speaker]?.name;
+    return typeof n === 'string' && n.trim() ? n : speaker;
   }
 
   /** character.talk_facing: he says his own line facing the camera or side-on instead of with his back to us.
