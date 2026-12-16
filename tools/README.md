@@ -118,6 +118,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 | `day-words.mjs` | Opt-in (`metadata.lint.day_words`): in a day-loop game, a line with "today", "tonight", "Day one" … reachable with no condition (a catch-all, an ungated line) |
 | `said-twice.mjs` | The same line twice on one way through an action (a beat, a pose's `then` or a branch repeating a line already said) |
 | `near-miss.mjs` | Opt-in (`metadata.lint.near_miss`): two items a recipe invites the player to try together (chain siblings, look-alikes) with no `combinations` entry; runs alone too |
+| `meter-empty-view.mjs` | A `set_view` anywhere in a meter's `on_empty` (it moves him to another room wherever he runs out, undoing his way; `metadata.lint.meter_set_view` accepts one) |
 | `item-blurbs.mjs` | Item descriptions (shown on every select) that open with their own name or are under four words; `metadata.lint.item_blurbs` accepts one |
 | `locale.mjs` | One spelling (opt-in, `metadata.lint.locale` `"en-GB"` or `"en-US"`): a word spelt the other side's way (colour/color, grey/gray, centre/center, about 85 one-meaning pairs in every form, -ed, -ing, -er, -ful, -less, in hyphenated compounds; doubled-l verbs, travelled/traveled; -ise verbs warned in en-US, -ize fine in en-GB) in any line, hint, name or description in scope |
 | `item-coverage.mjs` | `--showcase`: things that answer an item only with the generic fallback; runs alone too |

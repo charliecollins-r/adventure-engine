@@ -1740,7 +1740,7 @@ A **meter** is a counter on the HUD with a maximum: breath, a lung-sac, a countd
 | `visible_when` | When the HUD shows it (default: while active) |
 | `style`, `color` | `"pips"` (a dot per point, default) or `"bar"` |
 | `warnings[]` | `{at, message?, sound?}`: given once each time the value drops to `at` or below |
-| `on_empty` | Runs once when the value reaches 0 while active (again only after a refill) |
+| `on_empty` | Runs once when the value reaches 0 while active (again only after a refill). Recover him where he stands (a fade, a line, `meter_set`) or end with `game_over`; a `set_view` here carries him to another room wherever he runs out (the validator warns; `metadata.lint.meter_set_view: {"<meter>": "why"}` accepts one) |
 
 Refill with a view's **`on_enter`** effects (run after every `set_view` into it, after the move's cost): `"on_enter": [ { "type": "meter_set", "meter": "breath", "value": "max" } ]`. The same hook carries any line a view should say on arrival ("A cold draught from the north").
 

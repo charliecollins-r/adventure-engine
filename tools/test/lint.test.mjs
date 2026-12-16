@@ -1497,3 +1497,20 @@ test('the showcase checklist: the winning route and the catch-alls voiced (pass/
   assert.equal(st(rows, /winning route is voiced/).status, 'pass');
   assert.equal(st(rows, /catch-alls are voiced/).status, 'pass');
 });
+
+test('meter set_view: a meter whose on_empty moves him to another room', async () => {
+  const { check } = await import('../lint/meter-empty-view.mjs');
+  const sc = clone(BASE);
+  sc.meters = [
+    { id: 'water', max: 5, on_empty: [{ type: 'visual_cue', cue: 'fade_to_black' }, { type: 'delay_then', seconds: 2, then: [{ type: 'set_view', view: 'crash' }] }] },
+    { id: 'energy', max: 5, on_empty: [{ type: 'message', text: 'I sit down.' }, { type: 'meter_set', meter: 'energy', value: 3 }] },
+  ];
+  const ws = check(sc);
+  assert.equal(ws.length, 1);
+  assert.ok(/meter "water" on_empty moves him to crash/.test(ws[0]), ws[0]);
+  sc.metadata.lint = { meter_set_view: { water: 'a faint carries him home on purpose' } };
+  assert.deepEqual(check(sc), []);
+  const { lint } = await import('../lint/index.mjs');
+  delete sc.metadata.lint;
+  assert.ok(lint(sc).some((w) => w.startsWith('meter set_view:')));
+});

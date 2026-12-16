@@ -78,6 +78,8 @@ export interface Metadata {
      *  sprite farther back (a far ship in a window). Off by default so existing strict checks don't move; accept one
      *  with "hide:<id>" in `stand_spot`. */
     stand_spot_hides?: boolean;
+    /** A meter id → why its on_empty may move him to another room (tools/lint/meter-empty-view.mjs warns otherwise). */
+    meter_set_view?: Record<string, string>;
     /** An animated sprite object id → why a click may hide it with nothing to carry it off (tools/lint/vanish.mjs). */
     vanish?: Record<string, string>;
     /** The words the --showcase words-vs-picture check looks for in Look and entry lines gated on a flag ("dark",
