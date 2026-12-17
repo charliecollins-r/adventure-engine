@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The card's cover: the attic with Tilly on her start spot, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+"""The card's cover: the attic door: a close shot of the round door and its colour lock, with no one in it, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
 so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
@@ -12,7 +12,9 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "attic", "centre": 920, "hero": True}],   # the attic with Tilly on her start spot
+    "panels": [{"view": "attic", "centre": 830, "middle": 560, "zoom": 1.5, "hero": False}],
+    # close on the round attic door and its colour lock, the game's title, no Tilly (owner, Dec 17 2026: the row of
+    # cards read as one template with the same hero standing in every room; each card now has its own subject)
 }
 
 if __name__ == '__main__':

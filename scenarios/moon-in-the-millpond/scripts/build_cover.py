@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The card's cover: the millpond: the Moon in the water and the heron, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+"""The card's cover: the millpond: the fallen Moon in the water and the heron on his post, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
 so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
@@ -25,9 +25,9 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    # the millpond: the Moon in the water and the heron, Tamsin on the tan sand between them (owner, Dec 17 2026: every
-    # other card shows its hero; her spot in the view is off this slice, so the cover names one on the sand)
-    "panels": [{"view": "pond", "centre": 700, "hero": {"at": [400, 684], "facing": "down"}}],
+    "panels": [{"view": "pond", "centre": 730, "hero": False}],
+    # the fallen Moon in the millpond and the heron on his post, no Tamsin (owner, Dec 17 2026: the same-looking hero
+    # in every card made the row one template; the Moon is this card's subject)
 }
 
 if __name__ == '__main__':

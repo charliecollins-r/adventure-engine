@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The card's cover: the crash clearing, Nell beside her Cub, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+"""The card's cover: the crash clearing: the yellow Cub nosed into the jungle, with no one in it, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
 so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
@@ -25,7 +25,9 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "crash", "centre": 700, "hero": True}],   # the crash clearing, Nell beside her Cub
+    "panels": [{"view": "crash", "centre": 560, "hero": False}],
+    # the yellow Cub nosed into the jungle, no Nell: the crash is the hook (owner, Dec 17 2026: every card had the hero
+    # standing front and centre; the row now varies its subject and framing)
 }
 
 if __name__ == '__main__':

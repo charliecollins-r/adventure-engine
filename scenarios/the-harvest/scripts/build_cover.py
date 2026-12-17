@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The card's cover: the Stasis Hold, where the pilot wakes, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+"""The card's cover: the spacewalk the game opens on: the pilot small beside the satellite, Earth below, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
 so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover_collage.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
@@ -12,7 +12,9 @@ SPEC = {
     "still": "covers/cover_collage.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "act1_stasis_hold", "centre": 520, "hero": True}],   # the Stasis Hold, where the pilot wakes, on his start spot
+    "panels": [{"view": "intro_spacewalk", "centre": 930, "hero": {"sprite_set": "eva_tune"}}],
+    # the spacewalk the game opens on: the pilot small against the satellite, Earth below (owner, Dec 17 2026: each
+    # card its own subject and framing; the opening, so nothing is given away)
 }
 
 if __name__ == '__main__':

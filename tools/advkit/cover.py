@@ -67,7 +67,10 @@ def collage(panels, out, size=None, slant=None, bg=(10, 9, 7), quality=92, layou
     layout "card" (the cover the Play page's cards show today, size 686x1384 by default): ONE room, no cuts. A tall
     slice of it, centred on the panel's cx (room pixels), fills the card's top `CARD_ROOM_SHARE` and fades into `bg`
     under the card's title, chips and buttons. A room 1080 tall (room_as_played at zoom 2) is drawn at its own size,
-    so pixel art keeps its grid; panel (room, cx) or (room, cx, cy, zoom) as in "stack" (cy unused)."""
+    so pixel art keeps its grid; panel (room, cx) or (room, cx, cy, zoom) as in "stack". Zoomed in, the slice keeps
+    the room's floor unless cy is given (room pixels, a spec panel's `middle`): then (cx, cy) sits at the slice's middle,
+    so a card can be a close shot of a creature, a door or a window. Keep zoom a whole step of a pixel-art grid
+    (a 480-wide game drawn 1920 wide: 1.25, 1.5, 2; 320 wide: 1.5, 2)."""
     if layout == "card":
         return _card(panels, out, size or CARD_SIZE, bg, quality, nearest)
     if layout == "stack":
@@ -115,7 +118,11 @@ def _card(panels, out, size, bg, quality, nearest):
         raise ValueError(f"the room is {rw} px wide at this zoom, the card {W}: zoom in or make the card narrower")
     scaled = room if (rw, rh) == room.size else room.resize((rw, rh), Image.NEAREST if nearest else Image.LANCZOS)
     x0 = min(rw - W, max(0, round(cx * k - W / 2)))                    # never past the room's sides
-    y0 = rh - band                                                     # zoomed in: keep the floor, crop the ceiling
+    cy = p[2] if len(p) > 2 else None
+    if cy is None:
+        y0 = rh - band                                                 # zoomed in: keep the floor, crop the ceiling
+    else:
+        y0 = min(rh - band, max(0, round(cy * k - band / 2)))          # zoomed in on a subject: (cx, cy) at the middle
     canvas = Image.new('RGB', (W, H), bg)
     canvas.paste(scaled.crop((x0, y0, x0 + W, y0 + band)), (0, 0))
     fade = max(1, round(band * CARD_FADE))

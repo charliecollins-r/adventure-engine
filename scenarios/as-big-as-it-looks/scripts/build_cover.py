@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The card's cover: the lane, Dot on her first morning under the kite in the elm, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+"""The card's cover: the mice's village: Dot towering over it side-on, a mouse at her boots, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
 so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
@@ -25,7 +25,9 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "lane", "centre": 1100, "hero": True}],   # Dot on the lane, the kite in the elm behind her
+    # Dot towering over the mice's village, a mouse at her boots: the size play is the hook (owner, Dec 17 2026: one
+    # template over and over; here the hero is seen side-on and huge, her start spot moved into the slice)
+    "panels": [{"view": "village", "centre": 980, "hero": {"at": [390, 640], "facing": "right"}}],
 }
 
 if __name__ == '__main__':

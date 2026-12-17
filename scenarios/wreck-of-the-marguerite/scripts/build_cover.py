@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The card's cover: the launch at anchor over the wreck, Teo at his pump and Odile at the phonograph, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+"""The card's cover: the descent: Ida in her brass helmet on the shot line, the launch's hull above and the wreck below, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
 so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
@@ -25,7 +25,9 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "launch", "centre": 905, "hero": True}],   # the launch deck: Teo, Odile and Ida in her suit
+    "panels": [{"view": "descent", "centre": 1000, "hero": True}],
+    # Ida in her brass helmet going down the shot line under the launch's hull, the wreck lying on the sand below
+    # (owner, Dec 17 2026: a hero only where the hero is the hook, and then mid-action, not standing on a deck)
 }
 
 if __name__ == '__main__':

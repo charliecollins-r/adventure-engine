@@ -202,6 +202,15 @@ class Loop(unittest.TestCase):
         with self.assertRaises(ValueError):
             cover.collage([(room, 960)] * 2, None, layout="card")
 
+    def test_card_zoomed_on_a_middle(self):
+        room = Image.new("RGB", (1920, 1080), (200, 0, 0))
+        room.paste((0, 0, 200), (0, 0, 1920, 300))                     # a blue band up top: the subject
+        floor = np.asarray(cover.collage([(room, 960, None, 1.5)], None, layout="card")).astype(int)
+        self.assertEqual(tuple(floor[10, 300]), (200, 0, 0))            # no middle: the floor kept, the top cropped
+        top = np.asarray(cover.collage([(room, 960, 200, 1.5)], None, layout="card", nearest=True)).astype(int)
+        self.assertEqual(tuple(top[10, 300]), (0, 0, 200))               # a middle near the top: the band in view
+        self.assertEqual(tuple(top[500, 300]), (200, 0, 0))
+
     def test_card_spec_builds_the_still(self):
         with tempfile.TemporaryDirectory() as d:
             import json
