@@ -224,3 +224,39 @@ class Loop(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PickSizeTest(unittest.TestCase):
+    """pick_size mirrors the engine's pickSize (client/src/engine/sizes.ts): nearest by ratio, exact in pixel art."""
+    SET = {"file": "dot.png", "frame_width": 40, "frame_height": 80, "scale": 2.0,
+           "sizes": [{"size": 0.5, "file": "dot_50.png", "frame_width": 20, "frame_height": 40},
+                     {"size": 2, "file": "dot_200.png", "frame_width": 80, "frame_height": 160}]}
+
+    def test_nearest_by_ratio(self):
+        self.assertEqual(cover.pick_size(self.SET, 0.7, True)["file"], "dot_50.png")   # 0.7 is nearer 0.5 than 1
+        self.assertEqual(cover.pick_size(self.SET, 0.72, True)["file"], "dot.png")
+        big = cover.pick_size(self.SET, 2.0, True)
+        self.assertEqual((big["file"], big["frame_width"], big["frame_height"], big["scale"]), ("dot_200.png", 80, 160, 2.0))
+
+    def test_painted_scales_on_by_what_is_left(self):
+        p = cover.pick_size(self.SET, 1.8, False)
+        self.assertEqual(p["file"], "dot_200.png")
+        self.assertAlmostEqual(p["scale"], 2.0 * 1.8 / 2)
+
+    def test_a_size_without_a_file_scales_the_set(self):
+        s = {**self.SET, "sizes": [{"size": 2}]}
+        self.assertEqual(cover.pick_size(s, 2, True)["scale"], 4.0)
+
+    def test_room_as_played_draws_the_drawn_size(self):
+        with tempfile.TemporaryDirectory() as d:
+            sc = scenario(d, pixel=True, walk=False)
+            solid_sheet(os.path.join(d, "hero_big.png"), [(0, 255, 255)], fw=100, fh=200)
+            sc["character"]["sprite_sets"]["idle"]["sizes"] = [{"size": 2, "file": "hero_big.png", "frame_width": 100, "frame_height": 200}]
+            sc["views"][0]["character"]["scale"] = 2
+            img = np.asarray(cover.room_as_played(sc, "room", hero=True, root=d, zoom=1))
+            cyan = (img[..., 0] < 30) & (img[..., 1] > 220) & (img[..., 2] > 220)
+            yellow = (img[..., 0] > 220) & (img[..., 1] > 220) & (img[..., 2] < 30)
+            self.assertFalse(yellow.any(), "the size-1 sheet scaled up was drawn instead of the drawn size")
+            ys, xs = np.nonzero(cyan)
+            # 100x200 sheet px at the set's own scale 1, exactly (not the 50x100 sheet at 2)
+            self.assertEqual((xs.max() - xs.min() + 1, ys.max() - ys.min() + 1), (100, 200))

@@ -366,6 +366,27 @@ def _lighting_now(view, st):
     return view.get("ambient_lighting")
 
 
+def pick_size(ss, m, pixel_art):
+    """The sheet that draws a sprite set (or object sprite) with `sizes` at size multiplier m, as the engine's
+    pickSize() (client/src/engine/sizes.ts): the nearest size by ratio, the set itself being size 1. Returns the set
+    with that sheet's file, frame size and the scale to draw it at: exactly its own scale in a pixel-art game, scaled
+    on by m / size in a painted one."""
+    k = m if m and m > 0 and math.isfinite(m) else 1
+    best, size, gap = ss, 1, abs(math.log(k))
+    for sz in ss.get("sizes") or []:
+        if not (sz.get("size") or 0) > 0:
+            continue
+        d = abs(math.log(k / sz["size"]))
+        if d < gap - 1e-9:
+            gap, size = d, sz["size"]
+            if sz.get("file"):
+                best = {**ss, "file": sz["file"], "frame_width": sz.get("frame_width", ss["frame_width"]),
+                        "frame_height": sz.get("frame_height", ss["frame_height"]), "scale": sz.get("scale", ss["scale"])}
+            else:
+                best = {**ss, "scale": sz.get("scale", ss["scale"] * sz["size"])}
+    return best if pixel_art else {**best, "scale": best["scale"] * k / size}
+
+
 def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_enter=True, lighting=True, root=None):
     """The view as the player sees it: the painting filling the 960x540 picture, every object sprite that is
     showing in `state` (see play_state; default: as the game starts) at its in-game place, scale, frame and layer,
@@ -462,6 +483,11 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
         fw, fh = ss.get("frame_width", ch.get("frame_width")), ss.get("frame_height", ch.get("frame_height"))
         depth = depth_at(view.get("walk_area"), at[0], at[1]) if layered else 1
         k = ss.get("scale", ch.get("scale", 1)) * place.get("scale", 1) * depth * h.get("scale", 1)
+        if ss.get("sizes"):
+            # drawn sizes: the sheet the engine picks for this size (pickSize), not the size-1 sheet scaled
+            ss = pick_size({**ss, "scale": ss.get("scale", ch.get("scale", 1)), "frame_width": fw, "frame_height": fh},
+                           place.get("scale", 1) * depth * h.get("scale", 1), bool(grid))
+            fw, fh, k = ss["frame_width"], ss["frame_height"], ss["scale"]
         facing = h.get("facing") or place.get("facing") or "down"
         dirs = ss.get("directions") or ["down", "left", "right", "up"]
         row = h.get("row", max(0, dirs.index(facing)) if facing in dirs else 0)
