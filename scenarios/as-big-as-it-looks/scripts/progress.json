@@ -1,5 +1,5 @@
 {
-  "phase": "Done: first-look gate met (8.01)",
+  "phase": "Ready for the owner's second look (8.29)",
   "steps": [
     {
       "name": "Design",
@@ -14,7 +14,7 @@
     {
       "name": "Pictures",
       "state": "done",
-      "note": "11 Gemini calls, all on the 480x270 grid"
+      "note": "12 Gemini calls (one new pose sheet), all on the 480x270 grid"
     },
     {
       "name": "Sprites, floors, sound",
@@ -34,7 +34,7 @@
     {
       "name": "Browser playthrough",
       "state": "done",
-      "note": "play.cjs wins, tour 17 stops, footsteps on plant frames"
+      "note": "play.cjs wins (25 steps), tour 31 stops (7 deaths, every transition), real-mouse letterbox"
     },
     {
       "name": "Card: cover and hover loop",
@@ -42,25 +42,31 @@
       "note": "covers/cover.webp, cover_live.mp4/.webm"
     },
     {
+      "name": "Owner's first play",
+      "state": "done",
+      "note": "letterbox fixed (covered hotspot) + chalk cross; transitions played; 7 warned deaths"
+    },
+    {
       "name": "Panel rounds",
       "state": "done",
-      "note": "7.91, then 8.01 (6 of 9 ready)"
+      "note": "7.91, 8.01; after the owner's play 8.27, 8.29 (7 of 9 ready)"
     }
   ],
   "checks": {
     "validator": "0 errors; --showcase --strict clean",
-    "proof": "85 states, exhaustive, 0 soft-locked",
+    "proof": "945 states, exhaustive, 0 soft-locked",
     "route-check": "wins, 10 of 10",
-    "browser": "play, tour (17), footsteps (4 rooms)"
+    "browser": "play, tour (31), real-mouse letterbox"
   },
   "issues": [
     "No voices yet (owner): subtitles only",
-    "LINE_UP pinch helper lives in the generator, not advkit"
+    "A recorded valley theme (owner)",
+    "Shared: covered-hotspot lint; WARNED/FADE/LINE_UP into advkit"
   ],
   "spend": {
-    "gemini_usd": 0.74,
+    "gemini_usd": 0.8,
     "gemini_cap_usd": 3.0,
-    "gemini_calls": 11,
+    "gemini_calls": 12,
     "voice_credits": 0,
     "voice_cap_credits": 0
   },
@@ -80,6 +86,14 @@
     {
       "round": 2,
       "average": 8.01
+    },
+    {
+      "round": 3,
+      "average": 8.27
+    },
+    {
+      "round": 4,
+      "average": 8.29
     }
   ]
 }
