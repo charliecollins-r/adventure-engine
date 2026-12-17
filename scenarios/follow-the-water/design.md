@@ -101,7 +101,7 @@ lives upstream."
    after that she knows the way); the torch flame leans toward the left passage (air
    moving out), the stream runs that way: left → **river**. (Right: a dead end, she comes back.)
 9. River → a fer-de-lance sleeps at the foot of the driftwood (its Look, Tito's warning; the first reach only
-   warns, the second is a bite): machete on the driftwood raps the heap from the far end and it slides off to the river
+   warns, the second is a bite): machete on the driftwood raps the heap from the near end and it slides off to the river
    (`move_object`). Then torch on the driftwood → **fire**; machete on the cane → **green leaves**; leaves on the fire → **white
    smoke**. The launch rounds the bend and idles mid-river, looking. Mirror on the launch → the flash, the horn, it
    turns in. Card.

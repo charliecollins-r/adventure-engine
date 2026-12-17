@@ -64,8 +64,8 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
 51. [dry, warm, matter-of-fact] Watch the flame.
 52. [dry, warm, matter-of-fact] I should light the driftwood with the torch.
 53. [dry, warm, matter-of-fact] A fire on the open bar would be seen.
-54. [dry, warm, matter-of-fact] The snake first: I'll rap the far end of the heap with the machete, and let it go.
-55. [dry, warm, matter-of-fact] Something's sleeping at the foot of that driftwood.
+54. [dry, warm, matter-of-fact] The snake first: I'll rap the heap with the machete from the near end, and let it go.
+55. [dry, warm, matter-of-fact] Something's sleeping behind that driftwood.
 56. [dry, warm, matter-of-fact] Green cane leaves on the fire will make white smoke. The machete cuts them.
 57. [dry, warm, matter-of-fact] White smoke: green leaves on a hot fire.
 58. [dry, warm, matter-of-fact] I should flash the signal mirror at the launch.
@@ -275,21 +275,21 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
 262. [dry, warm, matter-of-fact] I fill the bamboo. It'll need boiling, same as the other.
 263. [dry, warm, matter-of-fact] Limestone teeth over the mouth, dripping. This whole hill is limestone, hollow as a sponge.
 264. [dry, warm, matter-of-fact] The path back up to the ridge.
-265. [dry, warm, matter-of-fact] A thick brown snake coiled in the shade at the foot of the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire.
+265. [dry, warm, matter-of-fact] A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire.
 266. [dry, warm, matter-of-fact] Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere.
 267. [dry, warm, matter-of-fact] I don't. I get as far as thinking about it, and my hand decides for me.
 268. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.
-269. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.
-270. [dry, warm, matter-of-fact] From the far end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.
+269. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.
+270. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.
 271. [dry, warm, matter-of-fact] Fire in its face might move it, or make it angry. I'd rather it left on its own: a knock from a distance.
 272. [dry, warm, matter-of-fact] I'm not prodding a fer-de-lance with something two feet long.
 273. [dry, warm, matter-of-fact] A flash in its eyes. It doesn't even blink. Snakes can't.
 274. [dry, warm, matter-of-fact] My signal fire, burning high on the open bar.
 275. [dry, warm, matter-of-fact] Termite crumbs under the driftwood, ready for a spark.
-276. [dry, warm, matter-of-fact] Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And at its foot, in the shade, something coiled: a snake.
+276. [dry, warm, matter-of-fact] Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And on the gravel just behind it, by the water, something coiled: a snake.
 277. [dry, warm, matter-of-fact] Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river.
 278. [dry, warm, matter-of-fact] Hot. I keep my distance.
-279. [dry, warm, matter-of-fact] I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.
+279. [dry, warm, matter-of-fact] I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.
 280. [dry, warm, matter-of-fact] It's firewood already. It needs a flame, not a blade.
 281. [dry, warm, matter-of-fact] Dry as old bones. One flame and it'll go up.
 282. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.
@@ -320,11 +320,11 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
 307. [dry, warm, matter-of-fact] A spark, at three hundred yards. Even I'm laughing.
 308. [dry, warm, matter-of-fact] Where the stream and I came out of the hill.
 309. [dry, warm, matter-of-fact] Back up through the dark, the flame leaning behind me now.
-310. [dry, warm, matter-of-fact] My knees go. I sit down where I am and drink the boiled water, all of it. Better. The tube's empty again.
+310. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.
 311. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.
 312. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.
 313. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.
-314. [dry, warm, matter-of-fact] My legs give out and I sit down hard in the leaves. Ten minutes, and I can stand again. I need to eat.
+314. [dry, warm, matter-of-fact] Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I can go on. I need to eat.
 315. [dry, warm, matter-of-fact] ¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where it leans, the air goes, and the air knows the way out.
 316. [dry, warm, matter-of-fact] First things first: the machete behind my seat.
 ```
@@ -601,12 +601,12 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
  {
   "take": "audio/voice/source/nell_rest/the_snake_first_i.mp3",
   "clip": "the_snake_first_i",
-  "text": "The snake first: I'll rap the far end of the heap with the machete, and let it go."
+  "text": "The snake first: I'll rap the heap with the machete from the near end, and let it go."
  },
  {
-  "take": "audio/voice/source/nell_rest/something_s_sleeping_at.mp3",
-  "clip": "something_s_sleeping_at",
-  "text": "Something's sleeping at the foot of that driftwood."
+  "take": "audio/voice/source/nell_rest/something_s_sleeping_behind.mp3",
+  "clip": "something_s_sleeping_behind",
+  "text": "Something's sleeping behind that driftwood."
  },
  {
   "take": "audio/voice/source/nell_rest/green_cane_leaves_on.mp3",
@@ -1656,7 +1656,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
  {
   "take": "audio/voice/source/nell_rest/a_thick_brown_snake.mp3",
   "clip": "a_thick_brown_snake",
-  "text": "A thick brown snake coiled in the shade at the foot of the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire."
+  "text": "A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire."
  },
  {
   "take": "audio/voice/source/nell_rest/shoo_its_tongue_flicks.mp3",
@@ -1676,12 +1676,12 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
  {
   "take": "audio/voice/source/nell_rest/the_barba_amarilla_doesn.mp3",
   "clip": "the_barba_amarilla_doesn",
-  "text": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go."
+  "text": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go."
  },
  {
-  "take": "audio/voice/source/nell_rest/from_the_far_end.mp3",
-  "clip": "from_the_far_end",
-  "text": "From the far end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
+  "take": "audio/voice/source/nell_rest/from_the_near_end.mp3",
+  "clip": "from_the_near_end",
+  "text": "From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
  },
  {
   "take": "audio/voice/source/nell_rest/fire_in_its_face.mp3",
@@ -1711,7 +1711,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
  {
   "take": "audio/voice/source/nell_rest/driftwood_bleached_and_bone.mp3",
   "clip": "driftwood_bleached_and_bone",
-  "text": "Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And at its foot, in the shade, something coiled: a snake."
+  "text": "Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And on the gravel just behind it, by the water, something coiled: a snake."
  },
  {
   "take": "audio/voice/source/nell_rest/driftwood_bleached_and_bone_2.mp3",
@@ -1726,7 +1726,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
  {
   "take": "audio/voice/source/nell_rest/i_reach_for_the.mp3",
   "clip": "i_reach_for_the",
-  "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
  },
  {
   "take": "audio/voice/source/nell_rest/it_s_firewood_already.mp3",
@@ -1879,9 +1879,9 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "Back up through the dark, the flame leaning behind me now."
  },
  {
-  "take": "audio/voice/source/nell_rest/my_knees_go_i.mp3",
-  "clip": "my_knees_go_i",
-  "text": "My knees go. I sit down where I am and drink the boiled water, all of it. Better. The tube's empty again."
+  "take": "audio/voice/source/nell_rest/the_world_tips_and.mp3",
+  "clip": "the_world_tips_and",
+  "text": "The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again."
  },
  {
   "take": "audio/voice/source/nell_rest/my_knees_go_again.mp3",
@@ -1899,9 +1899,9 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig."
  },
  {
-  "take": "audio/voice/source/nell_rest/my_legs_give_out.mp3",
-  "clip": "my_legs_give_out",
-  "text": "My legs give out and I sit down hard in the leaves. Ten minutes, and I can stand again. I need to eat."
+  "take": "audio/voice/source/nell_rest/everything_goes_grey_at.mp3",
+  "clip": "everything_goes_grey_at",
+  "text": "Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I can go on. I need to eat."
  },
  {
   "take": "audio/voice/source/nell_rest/ocote_now_you_smell.mp3",

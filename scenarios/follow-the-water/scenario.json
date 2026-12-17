@@ -34,7 +34,7 @@
       },
       "stand_spot": {
         "far_river": "a view across the valley from the lip of the plateau: she looks, she does not reach",
-        "snake": "she keeps the whole heap between her and the snake: the rap comes from the far end"
+        "snake": "she keeps the whole heap between her and the snake: the rap comes from the near end"
       },
       "voice_pending": {
         "hero": "the opening, the fire, the mirror, the climax and the win are voiced (1,238 credits, the whole budget); her other lines are subtitles",
@@ -1746,7 +1746,7 @@
           "nudge": "A bush pilot never flies without a blade."
         },
         {
-          "text": "The snake first: I'll rap the far end of the heap with the machete, and let it go.",
+          "text": "The snake first: I'll rap the heap with the machete from the near end, and let it go.",
           "when": [
             {
               "type": "flag_not",
@@ -1754,7 +1754,7 @@
               "value": "true"
             }
           ],
-          "nudge": "Something's sleeping at the foot of that driftwood."
+          "nudge": "Something's sleeping behind that driftwood."
         },
         {
           "text": "Green cane leaves on the fire will make white smoke. The machete cuts them.",
@@ -8386,7 +8386,7 @@
     {
       "id": "snake",
       "name": "Snake",
-      "description": "A thick brown snake, coiled at the foot of the driftwood.",
+      "description": "A thick brown snake, coiled on the gravel behind the driftwood.",
       "position": {
         "x": 660,
         "y": 470
@@ -8408,7 +8408,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A thick brown snake coiled in the shade at the foot of the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire."
+              "text": "A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire."
             }
           ]
         },
@@ -8476,7 +8476,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -8527,7 +8527,7 @@
             },
             {
               "type": "message",
-              "text": "From the far end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
+              "text": "From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
             }
           ]
         },
@@ -8679,7 +8679,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And at its foot, in the shade, something coiled: a snake."
+              "text": "Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And on the gravel just behind it, by the water, something coiled: a snake."
             }
           ]
         },
@@ -8731,7 +8731,7 @@
             },
             {
               "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
             }
           ]
         },
@@ -8773,7 +8773,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -8817,7 +8817,7 @@
             },
             {
               "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
             }
           ]
         },
@@ -8855,7 +8855,7 @@
             },
             {
               "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
             }
           ]
         },
@@ -8893,7 +8893,7 @@
             },
             {
               "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
             }
           ]
         },
@@ -8931,7 +8931,7 @@
             },
             {
               "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
             }
           ]
         },
@@ -8969,7 +8969,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -9013,7 +9013,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -9057,7 +9057,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -9101,7 +9101,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -9166,7 +9166,7 @@
             },
             {
               "type": "message",
-              "text": "From the far end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
+              "text": "From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
             }
           ]
         },
@@ -11093,7 +11093,7 @@
             },
             {
               "type": "message",
-              "text": "My knees go. I sit down where I am and drink the boiled water, all of it. Better. The tube's empty again."
+              "text": "The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again."
             }
           ],
           "else": [
@@ -11192,7 +11192,7 @@
         },
         {
           "type": "message",
-          "text": "My legs give out and I sit down hard in the leaves. Ten minutes, and I can stand again. I need to eat."
+          "text": "Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I can go on. I need to eat."
         }
       ]
     }

@@ -701,25 +701,25 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
                   wait=0.6),
              BEAT(WIN_CARD, wait=2.6), in_view=False)]
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
-# reach, a bite on the second. Rapping the heap with the machete from the far end sends it off to the river.
+# reach, a bite on the second. Rapping the heap with the machete from the near end sends it off to the river.
 SNAKE_HERE = NF('snake_gone')
 SNAKE_BITE = DEATH("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
                    "Yellow Chin", "The barba amarilla doesn't move until it does. Never put a hand where a snake can "
-                                  "reach: rap the heap with the machete from the far end, and let it go.")
+                                  "reach: rap the heap with the machete from the near end, and let it go.")
 SNAKE_WARN = [SF('snake_warned'),
-              SAY("I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a "
-                  "fer-de-lance, yellow chin and all. I take my hand back very, very slowly.")]
+              SAY("I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm "
+                  "gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.")]
 SHOO = [SF('snake_gone'), HIDE('snake'), SHOW('snake_slide'), SCORE('snake', 1),
         MOVE_OBJ('snake_slide', [(690, 452), (712, 438)], 2.4, facing='right', hide_at_end=True, fade_out=0.4),
         *SFX('chop'),
-        SAY("From the far end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The "
+        SAY("From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The "
             "snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute "
             "before I breathe.")]
 SNAKE_TRIES = [U(it, SNAKE_WARN, [SNAKE_HERE, NF('snake_warned')]) for it in ('torch', 'tinder', 'lighter', 'green_leaves')] + \
               [U(it, SNAKE_BITE, [SNAKE_HERE]) for it in ('torch', 'tinder', 'lighter', 'green_leaves')]
 river_objs = [
-    obj('snake', 'Snake', 'A thick brown snake, coiled at the foot of the driftwood.', 660, 470, 70, 30, [
-        I('look', SAY("A thick brown snake coiled in the shade at the foot of the driftwood: dark diamonds down its "
+    obj('snake', 'Snake', 'A thick brown snake, coiled on the gravel behind the driftwood.', 660, 470, 70, 30, [
+        I('look', SAY("A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its "
                       "back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in "
                       "Central America, asleep exactly where I need to build a fire.")),
         I('talk', SAY("Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere.")),
@@ -737,8 +737,8 @@ river_objs = [
         I('look', SAY("My signal fire, burning high on the open bar."), [drift_lit]),
         I('look', SAY("Termite crumbs under the driftwood, ready for a spark."), [drift_laid]),
         I('look', SAY("Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, "
-                      "a fire would be seen from the river. And at its foot, in the shade, something coiled: a "
-                      "snake."), [SNAKE_HERE]),
+                      "a fire would be seen from the river. And on the gravel just behind it, by the water, something "
+                      "coiled: a snake."), [SNAKE_HERE]),
         I('look', SAY("Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, "
                       "a fire would be seen from the river.")),
         I('hand', SAY("Hot. I keep my distance."), [drift_lit]),
@@ -985,8 +985,8 @@ meters = [
      # where she fell (it used to carry her back to the crash, from the river too, which read as a bug).
      'on_empty': [IF([HAS('tube_boiled')],
                      [REM('tube_boiled'), ADD('bamboo_tube'), FULL('water'),
-                      SAY("My knees go. I sit down where I am and drink the boiled water, all of it. Better. The "
-                          "tube's empty again.")],
+                      SAY("The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all "
+                          "of it. Better. The tube's empty again.")],
                      [IF([F('collapsed')],
                          [DEATH("My knees go again, and this time the ground comes up and stays.", "Dry Season",
                                 "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before "
@@ -998,8 +998,8 @@ meters = [
     {'id': 'energy', 'label': 'Energy', 'max': 5, 'initial': 4, 'color': '#e6b85a',
      'warnings': [{'at': 1, 'message': "I'm running on nothing. Bananas: food I can name."}],
      'on_empty': [CUE('dim', seconds=1.5), {'type': 'meter_set', 'meter': 'energy', 'amount': 2},
-                  SAY("My legs give out and I sit down hard in the leaves. Ten minutes, and I can stand again. "
-                      "I need to eat.")]},
+                  SAY("Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I "
+                      "can go on. I need to eat.")]},
 ]
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
@@ -1068,8 +1068,8 @@ hints = {
     ],
     'river': [
         H("I should light the driftwood with the torch.", [drift_bare], nudge="A fire on the open bar would be seen."),
-        H("The snake first: I'll rap the far end of the heap with the machete, and let it go.", [SNAKE_HERE],
-          nudge="Something's sleeping at the foot of that driftwood."),
+        H("The snake first: I'll rap the heap with the machete from the near end, and let it go.", [SNAKE_HERE],
+          nudge="Something's sleeping behind that driftwood."),
         H("Green cane leaves on the fire will make white smoke. The machete cuts them.", [drift_lit, NF('smoke')],
           nudge="White smoke: green leaves on a hot fire."),
         H("I should flash the signal mirror at the launch.", [F('launch_here')], nudge="He has to see me, not only the smoke."),
@@ -1184,7 +1184,7 @@ scenario = {
         'lint': {'locale': 'en-US', 'no_portrait': ['boatman'],
                  'pose_fit': {k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel')},
                  'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
-                                'snake': 'she keeps the whole heap between her and the snake: the rap comes from the far end'},
+                                'snake': 'she keeps the whole heap between her and the snake: the rap comes from the near end'},
                  'voice_pending': {'hero': "the opening, the fire, the mirror, the climax and the win are voiced "
                                            "(1,238 credits, the whole budget); her other lines are subtitles",
                                    'tito': "his greeting and six answers are voiced; the rest are subtitles",
