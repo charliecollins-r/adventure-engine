@@ -25,7 +25,13 @@ export interface WorkshopItem {
   progress?: number;
   /** installed, with a newer version on its way */
   needsUpdate?: boolean;
+  /** installed: when Steam last updated this copy (seconds); the same on every machine with the same version */
+  updated?: number;
 }
+
+/** Why a lobby's Workshop pick couldn't be fetched (desktop/workshop.cjs fetchItem). */
+export type WorkshopFetchReason = 'no-steam' | 'bad-item' | 'not-named' | 'too-many' | 'subscribe-failed' | 'failed';
+export type WorkshopFetch = { ok: true; item: WorkshopItem } | { ok: false; reason: WorkshopFetchReason };
 
 export type WorkshopList = { ok: true; items: WorkshopItem[] } | { ok: false; reason: string };
 
@@ -35,6 +41,9 @@ export interface WorkshopBridge {
   workshopUnsubscribe(item: string): Promise<boolean>;
   /** null: the app's Workshop page; an item: its own page. 'overlay': the Steam overlay; 'steam': Steam's own window */
   workshopOpen(item: string | null, how: 'overlay' | 'steam'): Promise<boolean>;
+  /** A lobby guest gets its host's Workshop pick (subscribe, download); only an item the joined lobby names. Absent in
+   * an older app. */
+  workshopFetch?(item: string): Promise<WorkshopFetch>;
 }
 
 /** The desktop app's Workshop bridge, or null (a browser, or an app without it). */
@@ -73,7 +82,7 @@ export function sameItems(a: WorkshopItem[], b: WorkshopItem[]): boolean {
   if (a.length !== b.length) return false;
   return a.every((x, i) => {
     const y = b[i];
-    return x.item === y.item && x.state === y.state && x.title === y.title && x.reason === y.reason && x.progress === y.progress && x.needsUpdate === y.needsUpdate;
+    return x.item === y.item && x.state === y.state && x.title === y.title && x.reason === y.reason && x.progress === y.progress && x.needsUpdate === y.needsUpdate && x.updated === y.updated;
   });
 }
 

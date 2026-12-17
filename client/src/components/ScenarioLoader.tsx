@@ -891,8 +891,9 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
   // Tilly, Follow the Water, Blackmarsh, The Harvest...); a package opened from a file or a fresh stub joins at the end
   const featured = metas[0];
   const others = metas.slice(1);
-  // a lobby with friends shows no Workshop adventures yet: a guest may not have the item (docs/STEAM.md milestone 8)
-  const ordered = (featured ? [featured, ...others] : metas).filter((m) => !(together && isWorkshopId(m.id)));
+  // Workshop adventures too, with friends in: a guest's app gets the host's pick from the Workshop (docs/STEAM.md
+  // milestone 8; coop/useLobby.ts), and Begin waits until everyone has it
+  const ordered = featured ? [featured, ...others] : metas;
   // the ★ Showcase badge only means something beside adventures that aren't (a package, later the Workshop); round 7
   const badges = metas.some((m) => !m.showcase);
   // the Build page's example of a real game made from one sentence: the first adventure that shows its prompt
@@ -1227,7 +1228,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
             <div className="ae-lobby-bottom">
               {together ? (
                 <div className="ae-lobby-together">
-                  <LobbyDock lobby={lobby} pickTitle={metas.find((m) => m.id === lobby.pick)?.title} />
+                  <LobbyDock lobby={lobby} pickTitle={metas.find((m) => m.id === lobby.pick)?.title ?? lobby.pickTitle} />
                   <LobbyChat lobby={lobby} />
                 </div>
               ) : (

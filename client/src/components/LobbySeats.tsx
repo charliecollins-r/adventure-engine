@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { MAX_PLAYERS, PLAYER_COLOURS } from '../coop/protocol';
-import type { LobbyView } from './lobbyView';
+import { seatHaveWords, type LobbyView } from './lobbyView';
 
 /** A player's colour by seat (coop/protocol.ts), and their initial for the avatar. */
 export const seatColour = (slot: number) => PLAYER_COLOURS[((slot % PLAYER_COLOURS.length) + PLAYER_COLOURS.length) % PLAYER_COLOURS.length];
@@ -27,11 +27,17 @@ export function LobbySeats({ lobby }: { lobby: LobbyView }) {
       {seats.map((p) => {
         // alone in a browser the seat has no name to show: it reads "You · Player 1"
         const role = p.host && together ? 'Host' : p.you ? (lobby.role === 'solo' ? 'Player 1' : 'You') : 'Joined';
+        // a guest's seat with the host's pick chosen: whether they have it (Ready, Getting 42%, Can't play it)
+        const have = seatHaveWords(p.have);
         const c = seatColour(p.slot);
+        const state = p.have === undefined ? undefined : p.have === null ? 'checking' : p.have.state;
         return (
-          <div key={`p${p.slot}`} data-seat={p.slot} data-seat-you={p.you ? '' : undefined} role="listitem" className="ae-seat" title={`${p.name} · ${role}`}>
+          <div key={`p${p.slot}`} data-seat={p.slot} data-seat-you={p.you ? '' : undefined} data-seat-have={state} role="listitem" className="ae-seat" title={`${p.name} · ${have ?? role}`}>
             <span className="ae-av ae-seat-av" style={{ background: c, ['--ring' as string]: `${c}80` } as CSSProperties}>{initialOf(p.name)}</span>
-            <span className="ae-seat-text">{p.name}<small>{role}</small></span>
+            <span className="ae-seat-text">{p.name}<small className={state ? `ae-have-${state}` : undefined}>{have ?? role}</small></span>
+            {p.have?.state === 'getting' && typeof p.have.progress === 'number' && (
+              <span className="ae-seat-bar" aria-hidden="true"><span style={{ width: `${Math.round(p.have.progress * 100)}%` }} /></span>
+            )}
           </div>
         );
       })}
@@ -85,6 +91,11 @@ button.ae-seat-empty:hover, button.ae-seat-empty:focus-visible { background: rgb
 .ae-seat-spin { display: block; border-radius: 50%; width: 1.95em; height: 1.95em; background: conic-gradient(var(--c) 0 25%, transparent 0), rgba(255,255,255,0.08);
   -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); mask: radial-gradient(circle, transparent 52%, #000 54%); animation: ae-spin 1.4s linear infinite; }
 .ae-seat-wait { color: #e9dfcc; }
+.ae-seat small.ae-have-ready { color: #9fd89a; }
+.ae-seat small.ae-have-getting, .ae-seat small.ae-have-checking { color: #f2c86b; }
+.ae-seat small.ae-have-failed { color: #f0a08a; }
+.ae-seat-bar { position: absolute; left: 2.9em; right: 0.95em; bottom: 0.05em; height: 0.18em; border-radius: 1em; background: rgba(255,255,255,0.12); overflow: hidden; }
+.ae-seat-bar > span { display: block; height: 100%; background: #f2c86b; transition: width 0.4s ease; }
 @media (max-width: 760px) {
   .ae-seats { gap: 0.3em; padding: 0.3em; }
   .ae-seat { padding: 0.15em; }

@@ -5,8 +5,10 @@
  * no invite (the empty seats say "Desktop app").
  */
 import type { ChatLine } from '../coop/chat';
-import type { LobbyMode } from '../coop/lobby';
-export interface LobbySeat { slot: number; name: string; you: boolean; host: boolean }
+import type { HaveState, HaveWhy, LobbyMode } from '../coop/lobby';
+/** Where a guest is with the host's pick (null: no word yet). */
+export interface SeatHave { state: HaveState; progress?: number; why?: HaveWhy }
+export interface LobbySeat { slot: number; name: string; you: boolean; host: boolean; have?: SeatHave | null }
 
 export interface LobbyView {
   role: 'solo' | 'host' | 'guest';
@@ -24,6 +26,12 @@ export interface LobbyView {
   hostName?: string;
   /** the host's chosen adventure id (host and guests see it) */
   pick: string | null;
+  /** the pick's title as the host sent it (a guest may not have the adventure yet) */
+  pickTitle?: string;
+  /** every guest has the pick, at the host's version (Begin waits for it) */
+  pickReady?: boolean;
+  /** guest: this computer with the host's pick (getting it, ready, or why not) */
+  myHave?: (SeatHave & { scenario: string; detail?: string }) | null;
   /** guests' suggestions */
   suggestions: { slot: number; scenario: string }[];
   /** guest: what I suggested */
@@ -53,4 +61,27 @@ export interface LobbyView {
 /** More than one person in the lobby (or a guest in someone's): the host chooses and begins for everyone. */
 export function lobbyTogether(l?: LobbyView | null): boolean {
   return !!l && (l.role === 'guest' || (l.role === 'host' && l.seats.length > 1));
+}
+
+/** Why a player can't play the host's pick, in a few words after their name ("Bo …"), or for "You …". */
+export function haveWhyWords(why: HaveWhy | undefined, you = false): string {
+  switch (why) {
+    case 'no-steam': return you ? 'need Steam running to get Workshop adventures' : 'needs Steam running to get it';
+    case 'missing': return you ? "don't have it" : "doesn't have it";
+    case 'different': return you ? 'have a different version' : 'has a different version';
+    case 'newer-here': return you ? 'have a newer version (the host’s Steam will update theirs)' : 'has a newer version (your Steam will update yours)';
+    case 'refused': return you ? 'have a copy that can’t be played' : 'has a copy that can’t be played';
+    case 'not-found': return you ? "couldn't get it from Steam" : "couldn't get it from Steam";
+    case 'too-many': return you ? 'have fetched too many Workshop adventures this session (restart the app)' : 'has fetched too many Workshop adventures this session';
+    default: return you ? "couldn't get it" : "couldn't get it";
+  }
+}
+
+/** A seat's short status under the name: Ready, Getting 42%, Can't play it. */
+export function seatHaveWords(h: SeatHave | null | undefined): string | null {
+  if (h === undefined) return null;
+  if (h === null) return 'Checking…';
+  if (h.state === 'ready') return 'Ready';
+  if (h.state === 'getting') return typeof h.progress === 'number' ? `Getting ${Math.floor(h.progress * 100)}%` : 'Getting it…';
+  return 'Can’t play it';
 }

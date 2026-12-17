@@ -1,5 +1,5 @@
 import { MAX_PLAYERS } from '../coop/protocol';
-import type { LobbyView } from './lobbyView';
+import { haveWhyWords, type LobbyView } from './lobbyView';
 import type { LobbyMode } from '../coop/lobby';
 
 /** The two ways to play together, as the host chooses between them (lobby.ts LobbyState.mode). */
@@ -44,8 +44,16 @@ export function LobbyDock({ lobby, pickTitle }: { lobby: LobbyView; pickTitle?: 
           <span><b>{pickTitle ?? 'The game'}</b> <span className="ae-dim">· {host} is playing</span></span>
           <span className="ae-dock-gap" />
           <button type="button" data-lobby-rejoin className="ae-cta" onClick={() => lobby.onRejoin()}>Rejoin the game →</button>
+        </>) : lobby.myHave && lobby.myHave.state !== 'ready' ? (<>
+          {lobby.myHave.state === 'getting' ? (
+            <span data-lobby-have="getting"><b>{pickTitle ?? 'The adventure'}</b> <span className="ae-dim">· getting it from the Workshop{typeof lobby.myHave.progress === 'number' ? ` (${Math.floor(lobby.myHave.progress * 100)}%)` : '…'}</span></span>
+          ) : (
+            <span data-lobby-have="failed" title={lobby.myHave.detail}>You can’t play <b>{pickTitle ?? 'it'}</b>: you {haveWhyWords(lobby.myHave.why, true)}{lobby.myHave.detail ? ` (${lobby.myHave.detail})` : ''}. <span className="ae-dim">Suggest another to {lobby.hostName ?? host}.</span></span>
+          )}
+          <span className="ae-dock-gap" />
+          <span className="ae-dock-count">{n} of {MAX_PLAYERS} seats</span>
         </>) : (<>
-          <span className="ae-dim" data-lobby-waiting>Waiting for {lobby.hostName ?? host} to begin…</span>
+          <span className="ae-dim" data-lobby-waiting>{lobby.pick && pickTitle ? <><b>{pickTitle}</b> · </> : null}Waiting for {lobby.hostName ?? host} to begin…</span>
           <span className="ae-dock-gap" />
           <ModePicker lobby={lobby} />
           <span className="ae-dock-count">{n} of {MAX_PLAYERS} seats</span>
@@ -53,14 +61,21 @@ export function LobbyDock({ lobby, pickTitle }: { lobby: LobbyView; pickTitle?: 
       </div>
     );
   }
+  // who doesn't have the pick yet, or can't play it (Begin waits for everyone)
+  const others = lobby.seats.filter((x) => !x.host);
+  const cant = others.filter((x) => x.have?.state === 'failed');
+  const getting = others.filter((x) => !x.have || x.have.state === 'getting');
+  const waitLine = !lobby.pick || lobby.pickReady !== false ? null
+    : cant.length ? `${cant[0].name} ${haveWhyWords(cant[0].have?.why)}${cant.length > 1 ? `, and ${cant.length - 1} more can’t play it` : ''}`
+    : getting.length ? `waiting for ${getting.map((x) => x.name).join(' and ')} to have it…` : null;
   return (
     <div data-lobby-dock="host" className="ae-glass ae-dock">
       {lobby.pick && pickTitle
-        ? <span><b>{pickTitle}</b> <span className="ae-dim">· {n} players</span></span>
+        ? <span><b>{pickTitle}</b> <span className="ae-dim" data-lobby-pick-wait={waitLine ? (cant.length ? 'failed' : 'getting') : undefined}>· {waitLine ?? `${n} players`}</span></span>
         : <span className="ae-dim">Choose an adventure for everyone</span>}
       <span className="ae-dock-gap" />
       <ModePicker lobby={lobby} />
-      <button type="button" data-lobby-begin className="ae-cta" disabled={!lobby.pick} onClick={() => lobby.onBegin()}>Begin for everyone →</button>
+      <button type="button" data-lobby-begin className="ae-cta" disabled={!lobby.pick || lobby.pickReady === false} onClick={() => lobby.onBegin()}>Begin for everyone →</button>
     </div>
   );
 }

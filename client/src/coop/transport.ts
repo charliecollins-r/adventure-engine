@@ -54,6 +54,9 @@ export interface SteamBridge {
   hostLobby(info?: { scenario?: string; hash?: string }): Promise<{ ok: boolean; lobby?: string; reason?: string }>;
   /** Host only: the adventure the lobby is playing (null: none), so a late joiner knows. */
   setLobbyAdventure(info: { scenario: string; hash: string } | null): Promise<boolean>;
+  /** Host only: the adventure chosen before Begin (null: none), in lobby data: a guest's app fetches a Workshop pick only
+   * when its lobby names it (desktop/steam.cjs lobbyNames). Absent in an older app. */
+  setLobbyPick?(scenario: string | null): Promise<boolean>;
   invite(): Promise<boolean>;
   joinLobby(lobby: string): Promise<{ ok: boolean; host?: string; scenario?: string; hash?: string; reason?: string }>;
   leaveLobby(): Promise<void>;
