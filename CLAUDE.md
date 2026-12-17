@@ -34,7 +34,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
 ├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format
 ├── .gitmessage                   ← Commit message template (git config commit.template .gitmessage)
-├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, the desktop Steam bridge tests, docs lint, the validators, the route checks, the showcases' and Halfmoon Ledge's make.py checks (Halfmoon's proof too), build
+├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, the desktop Steam bridge tests, docs lint, the validators, the route checks, the showcases' and the agent-made games' make.py checks (their proofs too), build
 ├── client/                       ← React 19 + TypeScript + Vite 6: the engine and the player
 │   ├── src/
 │   │   ├── engine/               ← Pure TS, no rendering
@@ -86,11 +86,12 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   └── package.json
 ├── desktop/                      ← The desktop app (docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json), with a strict CSP and every permission denied; steam.cjs + preload.cjs: Steam lobbies and P2P (steamworks.js 0.4.0, test app 480) as window.adventureSteam, members only, a guest trusting only the host it joined, every Steam call bounded (20 s) and no IPC answer ever rejecting; tests: `npm test` (plain Node, fakes for Electron and steamworks.js: steam-unit, steam-lifecycle, steam-lobby, steam-p2p, preload-unit; shared steam-harness.cjs; CI runs it) and `xvfb-run -a npm run smoke` (those plus smoke and bridge in real Electron); scripts/package-win.cjs builds dist-desktop/AdventureEngine-win32-x64.zip (Windows x64, from any OS)
 ├── scenarios/
-│   ├── manifest.json             ← The scenario ids the menu lists (the three showcases, Wren, Halfmoon Ledge, the Millpond and Follow the Water)
+│   ├── manifest.json             ← The scenario ids the menu lists (the three showcases, Wren, Halfmoon Ledge, the Millpond, Follow the Water and As Big as It Looks)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
 │   ├── tilly-and-the-attic-door/ ← Kids' one-room escape
 │   └── blackmarsh/               ← Pixel-art prison break (generator: scripts/build_scenario.py runs scripts/parts/, one file per room; floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
 │   ├── follow-the-water/         ← Nine-screen jungle survival in 480x270 pixel art (generator: scripts/build_scenario.py; art: build_rooms.py, build_sprites.py, build_floors.py)
+│   ├── as-big-as-it-looks/       ← Four-screen size play in 480x270 pixel art (generator: scripts/build_scenario.py; art: build_rooms.py, build_sprites.py (every drawn size), build_floors.py; covers: build_cover.py)
 │       (each: scenario.json, design.md, backgrounds/, sprites/, items/, audio/, covers/, scripts/ with make.py + README.md)
 ├── docs/
 │   ├── SCENARIO_SCHEMA.md        ← THE schema spec: full JSON reference, patterns
@@ -278,7 +279,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 
 ## Scenarios
 
-`scenarios/manifest.json` lists the three showcases, Wren and the Frozen Flame, The Light at Halfmoon Ledge, The Moon Fell in the Millpond and Follow the Water; the menu shows them on the Play an adventure page with one `AdventureCard` each.
+`scenarios/manifest.json` lists the three showcases, Wren and the Frozen Flame, The Light at Halfmoon Ledge, The Moon Fell in the Millpond, Follow the Water and As Big as It Looks; the menu shows them on the Play an adventure page with one `AdventureCard` each.
 
 | Scenario | Folder | What it is | Built by |
 |----------|--------|-----------|----------|
@@ -289,6 +290,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 | The Light at Halfmoon Ledge | `scenarios/halfmoon-ledge/` | Tiny one-room pixel-art puzzle (5-10 min): a lighthouse keeper on the 1890s Maine coast relights the lamp before a schooner hits the ledge; the first scenario whose pictures were all made by the agent itself through the Gemini API (`tools/advkit/imagegen.py`: 13 calls with a try-out and three replaced after round 1, about $0.84, listed in `scripts/prompts/pictures.json`), with 7 voiced payoff lines (383 ElevenLabs credits) (Dec 16 2026) | Generator `scripts/build_scenario.py` |
 | The Moon Fell in the Millpond | `scenarios/moon-in-the-millpond/` | Two-room pixel-art fairy tale (10-20 min): the Moon has fallen into a millpond with the hiccups, a heron claims her as salvage, and Tamsin, the miller's girl, cures her with warm honey, pays his toll in minnows, sneezes the sleeping miller's nightcap off with a heron feather to become a "dreamer", and sings her up (a rhythm widget; the frogs can carry it). Built one-shot and timed by the agent (Dec 16 2026, 50 minutes): 10 Gemini pictures ($0.61), all redrawn the same day at the 480x270 density (10 more, $0.67) with a ten-second animated opening (the Moon tumbling into the pond, `setting.intro_scenes`), five voiced payoff lines (292 ElevenLabs credits), shows a rhythm puzzle, a wearable nightcap with capped pose twins, items that change, and a moon that rises on screen (`move_object` + `camera_zoom`) | Generator `scripts/build_scenario.py` |
 | Follow the Water | `scenarios/follow-the-water/` | Nine-screen jungle survival (20-30 min), pixel art at 480x270: a 1953 mail pilot crashes in the Maya Mountains and follows the water to a river with real survival methods (termite-nest tinder, a green-bamboo pot, a liana hand line, ocote torches, white smoke and a signal mirror); Water and Energy meters that end in a collapse she recovers from, never a death; two people (Don Tito, a boatman) and a thieving capuchin. Every picture made by the agent through the Gemini API (about $1.90 of a $5 cap, `scripts/prompts/pictures.json`), 18 voiced lines (1,238 ElevenLabs credits) (Dec 16 2026) | Generator `scripts/build_scenario.py` |
+| As Big as It Looks | `scenarios/as-big-as-it-looks/` | Four-screen storybook size play (15-25 min), pixel art at 480x270: in the valley of Further everybody is exactly as big as they look, and Dot the new postwoman takes one letter to Mr. Little, a shy giant. She pinches an acorn out of the mice's chimney (huge among them), an apple off a far tree and a letter into a giant's letterbox by forced perspective (the floor's `walk_area.zones` say how big she is where she stands), rows a walnut shell, and whistles a sheep awake; at the end the giant grows as he walks up the lane. The engine feature it needed: sprite-set `sizes` (each size a fresh read of the raw sheet) and floor `zones` (SCENARIO_SCHEMA → Size and perspective). Every picture by the agent through the Gemini API ($0.74 of a $3 cap, 11 calls, `scripts/prompts/pictures.json`); no voices (the owner's call: nothing spent on ElevenLabs; about 6,640 credits to voice it all); panel round 2: 8.01 (Dec 17 2026) | Generator `scripts/build_scenario.py` |
 
 **Retired**: the fourteen older design-era scenarios (no art, old verb mappings, never in the menu) were removed in the v0.1.0 tidy-up; they remain in git history before that release. A reference one-room escape for agents lives in `.claude/skills/scenario-builder/examples/snowbound-observatory/`.
 
@@ -468,6 +470,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - `game_over` reads `reason` (and `title`), not `message`; the validator flags a `game_over` without `reason`.
 - `flag_is`/`flag_not` with no `value` compare against `"true"`.
 - Interactions are first-match; hints are last-match: put unconditional hints FIRST (the validator warns).
+- An event's `trigger` is a condition: `{"type": "condition", ...}` is an unknown type, and an unknown condition evaluates true (As Big as It Looks' climax fired on the first click). An item's `examine` runs only with Look in the player.
 - A Move whose `set_view`/`game_over` sits in `delay_then` or `play_pose.then` still counts as an exit (`isExit()`).
 - Duplicate JSON keys parse silently and the last wins (rule 15); scripts write canonical `json.dumps(indent=2)`.
 - `response` shorthand can't carry a voice: use `message` effects for anything voiced.
@@ -519,6 +522,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Delays apply at once.
   - Events run after every move, as in the game; whether each has fired is part of the state.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
+  - Each floor-zone combination is a place to stand (`STAND` moves); items are examined with Look only, as a player does.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
 - Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Blackmarsh's six segments are exhaustive under `--max 8000000` with a 6 GB heap and `--jobs 2` (Dec 6 2026: the first three 5.85-5.98 M states each, peak 5.37 GB; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked; `--emit-skip` writes route-neutral ones).
 - Two queues beat `--jobs 2` when segments differ in size: one `--milestones` run ending in `--goal skip:N` (the next milestone, so labels and cache keys match the full order) and one starting there, each with its own heap (Blackmarsh's `make.py prove`). Run a proof longer than two hours detached (`nohup … &`): a harness's background limit kills it otherwise. Since Dec 15 2026 the one-way layer tests read the packed state codes directly (no engine reads): the same answers, 18-28% faster.
