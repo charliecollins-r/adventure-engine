@@ -1,5 +1,5 @@
 {
- "phase": "Round 19 (9 personas): 8.13, red; 687 of 845 lines voiced; the hints, a theme and a few pictures are the owner's",
+ "phase": "Dec 17: the first chow forced on every path, the neighbour's cough moved off Shoes; sprites, floors, stands and entrances fixed; the six-segment proof re-running (~3.4 h)",
  "grid": "480x270",
  "steps": [
   {
@@ -25,12 +25,17 @@
   {
    "name": "Forced first chow",
    "state": "done",
-   "note": "Dec 15; 13 new lines wait for a batch"
+   "note": "Dec 17: on every path (13 route variants and the search); same-day approval; 14 lines wait for a batch"
+  },
+  {
+   "name": "Sprites, floors, stands, entrances",
+   "state": "done",
+   "note": "Dec 17: open-gate floor, stands beside doors and guards, walk in through doors"
   },
   {
    "name": "Proof (six milestones)",
-   "state": "todo",
-   "note": "all 6 segments stale since the engine changes: re-run make.py prove (~3.4 h)"
+   "state": "doing",
+   "note": "make.py prove started Dec 17 19:41 UTC (~3.4 h)"
   },
   {
    "name": "Panel rounds 1-19",
@@ -54,8 +59,7 @@
   }
  ],
  "issues": [
-  "Proof stale: 0 of 6 segments current (engine and tool changes since Dec 11)",
-  "Validator --strict: chase_hole is covered by chase_dark's box (new covered-hotspot lint)",
+  "Proof re-running after engine and tool changes (0 of 6 segments current until it ends)",
   "The end marsh is on a coarser pixel grid than the rooms (check-pixel-art)",
   "Hints are second person and silent: the owner picks a voice",
   "Film Director 7.6: no establishing shot of the prison before the cell"
@@ -102,8 +106,9 @@
   "marsh": "/_blob/0c21fc982d0edf7fbc051ee1f2e08293"
  },
  "checks": {
-  "validator": "0 errors, 3 warnings; --strict: 1 unaccepted (covered hotspot in chase_dark) (Dec 17)",
-  "proof": "stale: 0 of 6 segments current (make.py prove, ~3.4 h)",
-  "route-check": "wins in 162 steps, 34 points (Dec 17)"
+  "validator": "0 errors; check --strict green (all warnings accepted) (Dec 17)",
+  "proof": "re-running: make.py prove, started Dec 17 19:41 UTC",
+  "route-check": "wins in 162 steps, 34 points; 13 chow-day variants reach the chow hall (Dec 17)",
+  "floors": "7 rooms: whole-figure ghosts on the floor; stands beside what he uses (Dec 17)"
  }
 }
