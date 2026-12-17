@@ -111,6 +111,8 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - (The Marguerite) Check a Gemini edit's size before cutting it: an edit asked at 1376 wide came back 1344, so compare width and height with the room's and align before merging (`advkit.edits`).
 - (The Marguerite) The ending goes inside the climb's `traverse.then` (with `hide_at_end`), not in the last view's `on_enter`, so the showcase checklist's walk-out row sees him leave.
 - (The Marguerite) Warm things in a cool room keep their own drawn colours: a hue `sprite_filter` turned the copper helmet teal; accept the sprite-light warning with a reason instead.
+- (The Millpond) A sleeping or mumbling NPC whose lines name the solution ("unless he sneezes...", "warm it by the fire") solves the puzzle before the player thinks; let him flavour the world and leave answers to the hint ladder (round 6).
+- (The Millpond) A death needs its moment: the deed's own sound and a jolt (`visual_cue` shake), then the card a beat later, not a card on the click (round 6). The soft-lock search won't list a death whose move changes nothing relevant; prove each with a tour stop (`expect.game_over: "lose"`).
 
 **Honest card**
 - Numbers counted from the scenario and the logs (rooms, voiced lines, pictures and their cost from `imagegen.py spent`), never typed; the design doc, the card and CLAUDE.md say the same.
