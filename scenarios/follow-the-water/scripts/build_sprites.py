@@ -35,6 +35,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose and the rope traverse)
     sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
     sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
+    sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
     sprites/capuchin.png (with the mirror), capuchin_eat.png
     sprites/launch.png, launch_look.png, launch_wave.png
@@ -515,6 +516,30 @@ FROG = [['.kR...Rk.', 'kRRkkkRRk', 'kGGGGGGGk', 'kgGGyGGgk', 'okgGGGgko', 'oo.kk
 FROG_PIX = {'k': OUTLINE, 'R': (226, 44, 30), 'G': (92, 192, 64), 'g': (44, 122, 44), 'y': (232, 212, 92),
             'o': (236, 132, 40)}
 save([pix(FROG[0], FROG_PIX)] * 7 + [pix(FROG[1], FROG_PIX)], 'frog', frame_rate=3)
+
+# ── the fer-de-lance (barba amarilla) under the river driftwood, drawn here pixel by pixel: coiled with its tongue
+# flicking, and stretched out sliding off to the river (move_object) when Nell raps the heap with the machete ─────────
+SNAKE_PIX = {'k': OUTLINE, 'b': (118, 92, 58), 'd': (58, 42, 28), 'T': (172, 142, 96), 'y': (222, 198, 86),
+             'r': (200, 40, 40)}
+COIL = ['...kkk........................',
+        '..kTTTk.......................',
+        '.kTyyTTk......................',
+        '.kbbbbkk......kkkkkkkkk.......',
+        '..kbbk......kkTbdbTbdbTkk.....',
+        '..kbdk....kkbdbTbdbTbdbTbkk...',
+        '...kbk...kbdbTkkkkkkkkkTbdbk..',
+        '...kbdkkkTbdbk.........kbdbTk.',
+        '....kTbdbTbdbTkkkkkkkkkTbdbTk.',
+        '...kbdbTbdbTbdbTbdbTbdbTbdbTbk',
+        '...kkkkkkkkkkkkkkkkkkkkkkkkkkk']
+save([pix(COIL, SNAKE_PIX)] * 9 + [pix(COIL_TONGUE, SNAKE_PIX)] * 2, 'snake', frame_rate=4)
+SLITHER = [['..........kkkk..........kkkk......', '.kk.....kkbdTbkk......kkTbdbkk.kk.',
+            'kbdkkkkbdbk..kbdkkkkkkbdk..kbdkTTk', '.kTbdbTbk......kTbdbTbk.....kbTyyk',
+            '..kkkkkk........kkkkkk.......kkkk.'],
+           ['.......kkkk..........kkkk.....kk..', '....kkTbdbkk......kkbdTbkk..kTTk.',
+            '.kkkbdk..kbdkkkkkkbdbk..kbdkkTyyk', 'kTbdbk......kTbdbTbk......kbdbkk.',
+            '.kkkk........kkkkkk........kkk...']]
+save([pix(f, SNAKE_PIX) for f in SLITHER], 'snake_slide', frame_rate=8)
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,

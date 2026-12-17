@@ -8,7 +8,8 @@ March 1953. Nell Ferris, a mail pilot, has put her Piper Super Cub into the cano
 Nine screens of jungle, left, right or up from the crash: she makes fire, boils water in green bamboo, gets her signal
 mirror back from a capuchin, crosses a gully on a liana hand line, makes a fatwood torch, follows the stream through
 a cave and signals a launch from the gravel bar of the river. Two meters (Water and Energy) wear down as she travels;
-running dry is a collapse she wakes from, never a death. design.md has the plan and the real technique behind each
+running dry is a collapse she wakes from once; the second time it kills. The jungle has fair
+deaths, each warned first (a slick lip, raw water, the gully, dead air, the river, a fer-de-lance, the berries). design.md has the plan and the real technique behind each
 puzzle.
 
 Reads: sprites/*.json (build_sprites.py), backgrounds/floor_masks/*.png (build_floors.py), audio/ (make_audio.py),
@@ -115,6 +116,31 @@ def FULL(meter):
     return {'type': 'meter_set', 'meter': meter, 'value': 'max'}
 
 
+# deaths (owner, Dec 17 2026: King's Quest V danger, fair): each hazard is seen or said first, the first careless try
+# only warns (it sets a flag), the second kills. The card ends with what to do instead. Unvoiced lines.
+DEATH_SOUND = {'sound': 'audio/death.mp3'} if have('audio/death.mp3') else {}
+
+
+def DEATH(line, title, reason, cue='red_pulse', gone=None):
+    """gone=[(x, y), ...]: she walks off along it and out of sight (over the lip, into the gully or the river)."""
+    off = [TRAVERSE(gone, 1.4, 'walk', from_here=True, hide_at_end=True)] if gone else []
+    return SEQ(BEAT(SAY(line), *off, CUE(cue, seconds=1.2)),
+               BEAT(DIE(title, reason, **DEATH_SOUND), wait=max(2.6, round(len(line) / 16, 1))), in_view=False)
+
+
+def WARNED(flag, warn, death, verbs=('hand',), when=()):
+    """The first try warns (sets `flag`), the second dies: one pair of interactions per verb."""
+    out = []
+    for verb in verbs:
+        out += [I(verb, [SF(flag), *warn], [*when, NF(flag)]), I(verb, death, [*when, F(flag)])]
+    return out
+
+
+RAW_DEATH = DEATH("I drink it anyway, cold and sweet, all of it. It tastes of nothing at all.", "Clear as Gin",
+                  "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. "
+                  "Creek water gets boiled: a green bamboo pot, and the fire at the crash.")
+
+
 # Pruitt's lessons (bonus points, setting.max_bonus): five real tricks off the path, each said once
 def LESSON(text, id):
     return [SCORE(id, 1, bonus=True), SAY(text)]
@@ -164,7 +190,10 @@ nell = obj('nell', 'Nell', 'Me.', 0, 0, 1, 1, [
     I('hand', SAY("Nothing broken. I checked twice.")),
     I('talk', SAY("Talking to myself already. Pruitt said that's fine, as long as I keep listening.")),
     U('tube_boiled', DRINK),
-    U('tube_creek', SAY("Not raw. Giardia, leptospirosis, and whatever died upstream. It gets boiled first.")),
+    U('tube_creek', [SF('raw_warned'),
+                     SAY("I've got it to my lips before I stop. Not raw. Giardia, leptospirosis, and whatever died "
+                         "upstream. It gets boiled first.")], [NF('raw_warned')]),
+    U('tube_creek', RAW_DEATH),
     U('bamboo_tube', SAY("It's empty. Creek water first, then a fire.")),
     U('bananas', [REM('bananas'), FULL('energy'),
                   SAY("Small, sweet, a little starchy. Wild bananas: the one thing in here I know is safe to eat.")]),
@@ -253,8 +282,8 @@ creek_objs = [
     obj('creek_water', 'The creek', 'Clear water over stones, running left.', 250, 400, 520, 120, [
         I('look', LESSON("Clear and cold, and full of things I can't see. And leeches in the still water by the "
                          "stones: a pinch of salt or a flame takes them off, never a pull.", 'lesson_leeches')),
-        I('hand', SAY("It's clear and it's cold and I want it badly. Not raw. Pruitt's rule: boil it or go "
-                      "without.")),
+        *WARNED('raw_warned', [SAY("I've cupped a handful before I stop myself and let it run out between my "
+                                   "fingers. Not raw. Pruitt's rule: boil it or go without.")], RAW_DEATH),
         U('bamboo_tube', [REM('bamboo_tube'), ADD('tube_creek'), *SFX('splash'),
                           SAY("I fill the bamboo at the riffle, where the water runs fastest.")]),
         U('tube_creek', SAY("It's full.")),
@@ -299,11 +328,15 @@ falls_objs = [
     obj('waterfall', 'The falls', 'The creek pouring over the edge.', 330, 430, 100, 290, [
         I('look', SAY("The creek goes over in one jump into the spray. There's no way down beside it, just black "
                       "rock and air.")),
-        I('hand', SAY("I'm not going near that lip. The moss on it is wet as soap.")),
+        *WARNED('lip_warned', [SAY("I edge out onto the moss for a look over. My boot slides an inch toward the "
+                                   "drop and I scramble back onto the rock. That moss is wet as soap.")],
+                DEATH("I edge out again for a better look. This time the moss goes first, and I go after it.",
+                      "Follow the Water", "I followed it, all right. Pruitt meant downhill the slow way. The way down "
+                      "is over the ridge, not over the falls.", cue='shake', gone=[(470, 490), (425, 470)])),
         I('move', SAY("Climb down a waterfall? I'm a pilot, not a salmon.")),
         U('liana', SAY("One liana won't reach the bottom. And I'd be swinging in the spray.")),
         U('bamboo_tube', SAY("I'll fill it at the creek, where I don't have to lean over a drop.")),
-    ], look_range=False),
+    ], look_range=False, walk_to=(505, 508, 'left')),
     obj('rainbow', 'Rainbow', 'A rainbow in the spray.', 300, 200, 190, 200, [
         I('look', SAY("A rainbow, put there for nobody. I'll take it.")),
         I('hand', SAY("If only.")),
@@ -450,6 +483,11 @@ TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
     ASK('"A monkey stole my signal mirror."', [SF('asked_monkey'),
         TITO("Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding."),
     ], when=[monkey_has_mirror]),
+    ASK('"What should I watch out for?"', [SF('asked_danger'),
+        TITO("Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. "
+             "Never put your hand where you cannot see. Knock first, with the machete, and let it go."),
+        TITO("And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. "
+             "It is not.")]),
     ASK('"Can you walk me out?"', [
         TITO("My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are "
              "only early.")]),
@@ -509,9 +547,15 @@ trail_objs = [
     obj('gully', 'Gully', 'A steep, muddy gully with a stream at the bottom.', 470, 400, 260, 280, [
         I('look', SAY("Ten feet of red mud, near enough straight down, and a stream at the bottom. I could get "
                       "down it. I'd never get back up.")),
-        I('move', SAY("Slide down the mud? Without a line I'd be at the bottom till the rainy season ends."),
-          [NF('line_tied')]),
-        I('hand', SAY("Slick as soap. Not without a line."), [NF('line_tied')]),
+        *WARNED('gully_warned', [SAY("I sit on the lip with my heels in the mud, and feel it start to go. I grab "
+                                     "the ceiba's root and haul myself back. Without a line I'd be at the bottom "
+                                     "till the rainy season ends.")],
+                DEATH("I sit on the lip and let go. The mud takes me down like a slide, and the stream at the bottom "
+                      "is deeper than it looked.", "Mud Season",
+                      "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a "
+                      "liana round the ceiba first: a hand line, down and across.", cue='shake',
+                      gone=[(520, 500), (575, 560)]),
+                verbs=('move', 'hand'), when=[NF('line_tied')]),
         I('move', CROSS), I('hand', CROSS),
         U('liana', SAY("Tied to what? It needs an anchor at the top. Something rooted.")),
         U('bamboo_tube', SAY("I'll fill it at the creek by the crash. That stream is half mud.")),
@@ -606,12 +650,17 @@ cave_objs = [
         I('look', SAY("A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead "
                       "end."), [HAS('torch')]),
         I('look', SAY("A narrow, dry crack going back into the rock.")),
-        I('move', SAY("I take three steps in. The flame stands up straight and the walls close in. Dead air, dead "
-                      "end. Back out."), [HAS('torch')]),
+        *WARNED('crack_warned', [SAY("I take three steps in. The flame stands up straight and shrinks, and my head "
+                                     "goes light. Dead air, dead end. I back out and breathe.")],
+                DEATH("I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head "
+                      "swims, and the walls lean in to meet me.", "Dead Air",
+                      "The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch "
+                      "leans toward the way out: the stream passage.", cue='dim'),
+                verbs=('move',), when=[HAS('torch')]),
         I('move', SAY("Into a crack in the dark? Not without a light.")),
         I('hand', SAY("Dry rock, cool and still.")),
         U('torch', SAY("The flame stands straight up. No draft: it goes nowhere.")),
-    ], walk_to=(528, 522, 'right'), look_range=12),
+    ], walk_to=(528, 522, 'right')),
     obj('cave_stream', 'The stream', 'The stream running into the cave.', 600, 530, 200, 85, [
         I('look', SAY("My creek, or its cousin, running into the hill. Follow the water.")),
         I('hand', SAY("Cold. Not raw, Nell.")),
@@ -651,13 +700,52 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              BEAT(TRAVERSE([(400, 480), (505, 462)], 2.2, 'walk', from_here=True, hide_at_end=True), after_voice=True,
                   wait=0.6),
              BEAT(WIN_CARD, wait=2.6), in_view=False)]
+# the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
+# reach, a bite on the second. Rapping the heap with the machete from the far end sends it off to the river.
+SNAKE_HERE = NF('snake_gone')
+SNAKE_BITE = DEATH("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
+                   "Yellow Chin", "The barba amarilla doesn't move until it does. Never put a hand where a snake can "
+                                  "reach: rap the heap with the machete from the far end, and let it go.")
+SNAKE_WARN = [SF('snake_warned'),
+              SAY("I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a "
+                  "fer-de-lance, yellow chin and all. I take my hand back very, very slowly.")]
+SHOO = [SF('snake_gone'), HIDE('snake'), SHOW('snake_slide'), SCORE('snake', 1),
+        MOVE_OBJ('snake_slide', [(690, 452), (712, 438)], 2.4, facing='right', hide_at_end=True, fade_out=0.4),
+        *SFX('chop'),
+        SAY("From the far end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The "
+            "snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute "
+            "before I breathe.")]
+SNAKE_TRIES = [U(it, SNAKE_WARN, [SNAKE_HERE, NF('snake_warned')]) for it in ('torch', 'tinder', 'lighter', 'green_leaves')] + \
+              [U(it, SNAKE_BITE, [SNAKE_HERE]) for it in ('torch', 'tinder', 'lighter', 'green_leaves')]
 river_objs = [
+    obj('snake', 'Snake', 'A thick brown snake, coiled at the foot of the driftwood.', 660, 470, 70, 30, [
+        I('look', SAY("A thick brown snake coiled in the shade at the foot of the driftwood: dark diamonds down its "
+                      "back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in "
+                      "Central America, asleep exactly where I need to build a fire.")),
+        I('talk', SAY("Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere.")),
+        *WARNED('snake_warned', [SAY("I don't. I get as far as thinking about it, and my hand decides for me.")],
+                SNAKE_BITE),
+        U('machete', SHOO),
+        U('torch', SAY("Fire in its face might move it, or make it angry. I'd rather it left on its own: a knock "
+                       "from a distance.")),
+        U('bamboo_tube', SAY("I'm not prodding a fer-de-lance with something two feet long.")),
+        U('mirror', SAY("A flash in its eyes. It doesn't even blink. Snakes can't.")),
+    ], walk_to=(365, 555, 'right'), look_range=False, sprite=S('snake', pass_through=False),
+        fallbacks={'use_item': ["Not within striking distance, not with the {item}, not with anything."]}),
+    prop('snake_slide', 'Snake', 660, 470, S('snake_slide', pass_through=True), visible=False),
     obj('driftwood', 'Driftwood', 'A heap of bleached driftwood on the bar.', 420, 415, 220, 170, [
         I('look', SAY("My signal fire, burning high on the open bar."), [drift_lit]),
         I('look', SAY("Termite crumbs under the driftwood, ready for a spark."), [drift_laid]),
         I('look', SAY("Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, "
+                      "a fire would be seen from the river. And at its foot, in the shade, something coiled: a "
+                      "snake."), [SNAKE_HERE]),
+        I('look', SAY("Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, "
                       "a fire would be seen from the river.")),
         I('hand', SAY("Hot. I keep my distance."), [drift_lit]),
+        *WARNED('snake_warned', SNAKE_WARN[1:], SNAKE_BITE, when=[SNAKE_HERE]),
+        *SNAKE_TRIES,
+        U('machete', SHOO, [SNAKE_HERE]),
+        U('machete', SAY("It's firewood already. It needs a flame, not a blade.")),
         I('hand', SAY("Dry as old bones. One flame and it'll go up.")),
         U('torch', [SS('driftwood', 'lit'), REM('torch'), SHOW('signal_fire'), SCORE('signal_fire', 2), *SFX('fire_catch'),
                     SAY("I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.")],
@@ -689,7 +777,14 @@ river_objs = [
         I('look', SAY("The launch, idling out there, the boatman standing, looking at my smoke."),
           [F('launch_here'), NF('flashed')]),
         I('look', SAY("The river. Brown, wide and slow, going north to the sea. People live on rivers.")),
-        I('hand', SAY("Too fast and too deep to swim, and there are crocodiles in these rivers.")),
+        *WARNED('river_warned', [SAY("I step in to my ankles. The gravel shifts under my boots and the current "
+                                     "leans on my shins like a dog. Too fast and too deep to swim, and there are "
+                                     "crocodiles in these rivers. Back on the bar.")],
+                DEATH("I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot "
+                      "faster than it looks from the bar.", "Brown Water",
+                      "The river was always going to the sea, and now so was I. Stay on the bar and let them come "
+                      "to you: fire, smoke, the mirror.", cue='shake', gone=[(470, 468), (500, 440)]),
+                verbs=('move', 'hand')),
         U('mirror', SAY("Nothing out there to aim at but water."), [NF('launch_here')]),
         U('bamboo_tube', SAY("River water's worse than the creek's. My tube's for clear water.")),
     ], look_range=False),
@@ -715,6 +810,8 @@ river_objs = [
     ], walk_to=(190, 530, 'left'), look_range=False, color=NAV_COLOR),
 ]
 for o in river_objs:
+    if o['id'] == 'snake':
+        o['position'] = {'x': 660, 'y': 470}
     if o['id'] in ('launch', 'launch_look'):
         o['position'] = {'x': 220 if o['id'] == 'launch' else 505, 'y': 435}
 
@@ -878,7 +975,7 @@ opening = SEQ(
     *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.4) for c, t in OPENING[1:]],
     BEAT(SAY("First things first: the machete behind my seat."), after_voice=True, wait=0.5))
 
-# ── meters: water and energy (never a death) ─────────────────────────────────────────────────────────────────────
+# ── meters: water (a collapse, then a death on the second) and energy (a collapse) ─────────────────────────────────────────────────────────────────────
 meters = [
     {'id': 'water', 'label': 'Water', 'max': 12, 'initial': 8, 'cost_per_move': 1, 'color': '#5ab4e6',
      'warnings': [{'at': 3, 'message': "My mouth is dry as paper. Water soon: boiled, or the vine at the fig.",
@@ -890,10 +987,14 @@ meters = [
                      [REM('tube_boiled'), ADD('bamboo_tube'), FULL('water'),
                       SAY("My knees go. I sit down where I am and drink the boiled water, all of it. Better. The "
                           "tube's empty again.")],
-                     [CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4),
-                      {'type': 'meter_set', 'meter': 'water', 'amount': 4},
-                      SAY("I came to where I fell, mouth like sand. I'd walked till I dropped. Drink first, then "
-                          "walk: boiled water, or the vine at the fig.")])]},
+                     [IF([F('collapsed')],
+                         [DEATH("My knees go again, and this time the ground comes up and stays.", "Dry Season",
+                                "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before "
+                                "you walk: boiled water in the bamboo, or the vine at the fig.", cue='dim')],
+                         [SF('collapsed'), CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4),
+                          {'type': 'meter_set', 'meter': 'water', 'amount': 4},
+                          SAY("I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I "
+                              "won't get up. Drink first, then walk: boiled water, or the vine at the fig.")])])]},
     {'id': 'energy', 'label': 'Energy', 'max': 5, 'initial': 4, 'color': '#e6b85a',
      'warnings': [{'at': 1, 'message': "I'm running on nothing. Bananas: food I can name."}],
      'on_empty': [CUE('dim', seconds=1.5), {'type': 'meter_set', 'meter': 'energy', 'amount': 2},
@@ -967,6 +1068,8 @@ hints = {
     ],
     'river': [
         H("I should light the driftwood with the torch.", [drift_bare], nudge="A fire on the open bar would be seen."),
+        H("The snake first: I'll rap the far end of the heap with the machete, and let it go.", [SNAKE_HERE],
+          nudge="Something's sleeping at the foot of that driftwood."),
         H("Green cane leaves on the fire will make white smoke. The machete cuts them.", [drift_lit, NF('smoke')],
           nudge="White smoke: green leaves on a hot fire."),
         H("I should flash the signal mirror at the launch.", [F('launch_here')], nudge="He has to see me, not only the smoke."),
@@ -1067,19 +1170,21 @@ scenario = {
         'description': ("March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley "
                         "in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty "
                         "lighter, and an Air Force survival course in her head: water, fire, get found. Nine screens "
-                        "of jungle, a chicle tapper, a thieving capuchin, and a river somewhere downhill."),
+                        "of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty "
+                        "of ways to die on the way to it."),
         'tagline': "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",
-        'difficulty': 'easy',
+        'difficulty': 'medium',
         'estimated_minutes': 25,
-        'difficulty_rating': 4,
+        'difficulty_rating': 5,
         'play_time': '20-30 min',
         'tags': ['theme: jungle survival', 'theme: 1950s aviation', 'style: pixel art', 'feature: survival meters',
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
-                 'feature: camera drift', 'cozy'],
+                 'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
         'lint': {'locale': 'en-US', 'no_portrait': ['boatman'],
                  'pose_fit': {k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel')},
-                 'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach'},
+                 'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
+                                'snake': 'she keeps the whole heap between her and the snake: the rap comes from the far end'},
                  'voice_pending': {'hero': "the opening, the fire, the mirror, the climax and the win are voiced "
                                            "(1,238 credits, the whole budget); her other lines are subtitles",
                                    'tito': "his greeting and six answers are voiced; the rest are subtitles",
@@ -1117,7 +1222,7 @@ scenario = {
                       'hand': ["Leaf litter, wet through."]},
             'self': {'look': ["Nell Ferris, thirty-four, mail pilot. Scraped, sunburned, alive."]},
         },
-        'max_score': 20,
+        'max_score': 21,
         'max_bonus': 5,
         'bonus_format': "Pruitt's lessons remembered: {bonus} of {max_bonus}",
         'bonus_none': "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",

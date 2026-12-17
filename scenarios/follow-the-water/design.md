@@ -1,10 +1,11 @@
 # Follow the Water — design
 
-**Audience:** all (one warned, harmless Sierra death, never on the way to winning). **Art:** low-resolution 1990 VGA
+**Audience:** grown-up adventure players, King's Quest V level (owner, Dec 17 2026): nine fair Sierra deaths, each
+warned or seen first, never on the way to winning; no gore. **Art:** low-resolution 1990 VGA
 pixel art at the 1993 density, `setting.pixel_art` 480x270, sprites at `scale: 2.0` (the owner raised it from 320x180
 on Dec 16 2026: "a bit too janky"), every picture made by the agent through the Gemini API
 (`tools/advkit/imagegen.py`, budget US$5.00 for the whole game). **Spelling:** en-US. **Length:** 20-30 minutes,
-difficulty about 4 of 10: lively, not hard.
+difficulty about 5 of 10: the jungle can kill you, fairly.
 
 ## The owner's brief (condensed)
 
@@ -99,7 +100,9 @@ lives upstream."
 8. Cave → with the torch and boiled water in the bamboo she goes in (the water is asked for the first time only;
    after that she knows the way); the torch flame leans toward the left passage (air
    moving out), the stream runs that way: left → **river**. (Right: a dead end, she comes back.)
-9. River → torch on the driftwood → **fire**; machete on the cane → **green leaves**; leaves on the fire → **white
+9. River → a fer-de-lance sleeps at the foot of the driftwood (its Look, Tito's warning; the first reach only
+   warns, the second is a bite): machete on the driftwood raps the heap from the far end and it slides off to the river
+   (`move_object`). Then torch on the driftwood → **fire**; machete on the cane → **green leaves**; leaves on the fire → **white
    smoke**. The launch rounds the bend and idles mid-river, looking. Mirror on the launch → the flash, the horn, it
    turns in. Card.
 
@@ -110,14 +113,15 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
 - **Water** (max 12, starts at 8: she woke thirsty). `cost_per_move` 1 for every walk to another screen (the canopy
   close-up is free). Warnings at 3 and 1. Refills: drink boiled water (to full, repeatable), the water vine (+4,
   repeatable). On empty: with boiled water on her she sits down and drinks it where she stands; without, **she collapses and
-  comes to where she fell** (Water 4) with a line saying what to do. Never a death, and never moved: until Dec 16 2026 the
+  comes to where she fell** (Water 4) with a line saying what to do; the second time she runs dry without water on
+  her, it kills her (Dry Season). Never moved: until Dec 16 2026 the
   collapse carried her back to the crash, from the river too, which the owner met as a bug on a second cave crossing
   (the route now crosses the cave twice more to keep it fixed). (Tuned on the route: at max 10, starting at 6, a player who walks the whole map
   before the first fire collapsed once; at 12/8 the route needs two vine drinks and never runs dry.)
 - **Energy** (max 5, starts at 4). −1 for the hard deeds: the climb up the fig, each crossing of the gully, splitting the
   ocote. Warning at 1. Refill: eat bananas (to full). On empty: she sits down in the leaves till her legs come back
   (Energy 2). Never a death.
-- Neither meter can doom the game (every refill is repeatable and the collapse always recovers), so the soft-lock search
+- Neither meter can doom the game short of death (every refill is repeatable and the first collapse recovers), so the soft-lock search
   runs **with the meters in its state**, exactly.
 
 ## People
@@ -132,14 +136,28 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
   banana. Out of reach, and it bites.
 - **The boatman** (river): one shouted line from the launch.
 
-## The death (warned)
+## The deaths (warned, King's Quest V style)
 
-The red berries on the ridge. First Hand: she refuses ("Never eat what you can't name"). Second: she eats them →
-"Pretty Berries", reason: wild bananas grew by the creek. Undo.
+The owner's direction (Dec 17 2026): the jungle should make the player a little hesitant, with fair deaths. Each
+hazard is said or seen first, the first careless try only warns (a flag), the second is the card, and the card says
+what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brings her straight back.
+
+| Death | Where | The warning | The second try |
+| --- | --- | --- | --- |
+| Pretty Berries | ridge, the red berries | "never eat what you can't name" | she eats them |
+| Clear as Gin | creek (Hand), or the creek water used on herself | she stops with it at her lips | she drinks it raw |
+| Follow the Water | falls, Hand the lip | her boot slides on the moss | over the falls |
+| Mud Season | trail, the gully without the line | she grabs a root and hauls back | the mud takes her |
+| Dead Air | cave, Move into the crack with the torch | the flame shrinks, her head goes light | she goes in further |
+| Brown Water | river, Hand or Move on the river | the current leans on her shins | she wades in to wave |
+| Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
+| Dry Season | anywhere, Water runs out a second time | two meter warnings, then a collapse she wakes from ("next time I won't get up") | she doesn't |
+
+Don Tito warns about the snake, raw water and the river ("What should I watch out for?").
 
 ## Score
 
-20 points (machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
+21 points (the snake 1, machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
 white smoke 1, the flash 2) and five bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
 the sun, the falls, the vine) as `bonus: true` points.
 

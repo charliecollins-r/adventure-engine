@@ -3,11 +3,11 @@
   "metadata": {
     "id": "follow-the-water",
     "title": "Follow the Water",
-    "description": "March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty lighter, and an Air Force survival course in her head: water, fire, get found. Nine screens of jungle, a chicle tapper, a thieving capuchin, and a river somewhere downhill.",
+    "description": "March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty lighter, and an Air Force survival course in her head: water, fire, get found. Nine screens of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty of ways to die on the way to it.",
     "tagline": "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "estimated_minutes": 25,
-    "difficulty_rating": 4,
+    "difficulty_rating": 5,
     "play_time": "20-30 min",
     "tags": [
       "theme: jungle survival",
@@ -19,7 +19,7 @@
       "feature: dialogue",
       "feature: particles",
       "feature: camera drift",
-      "cozy"
+      "feature: fair deaths"
     ],
     "version": "1.0",
     "lint": {
@@ -33,7 +33,8 @@
         "driftwood_kneel": "she kneels: the frame is cropped to the kneeling figure"
       },
       "stand_spot": {
-        "far_river": "a view across the valley from the lip of the plateau: she looks, she does not reach"
+        "far_river": "a view across the valley from the lip of the plateau: she looks, she does not reach",
+        "snake": "she keeps the whole heap between her and the snake: the rap comes from the far end"
       },
       "voice_pending": {
         "hero": "the opening, the fire, the mirror, the climax and the win are voiced (1,238 credits, the whole budget); her other lines are subtitles",
@@ -111,7 +112,7 @@
         ]
       }
     },
-    "max_score": 20,
+    "max_score": 21,
     "max_bonus": 5,
     "bonus_format": "Pruitt's lessons remembered: {bonus} of {max_bonus}",
     "bonus_none": "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",
@@ -1593,6 +1594,8 @@
       "background_key": "river",
       "background_file": "backgrounds/river.webp",
       "objects": [
+        "snake",
+        "snake_slide",
         "driftwood",
         "signal_fire",
         "cane",
@@ -1741,6 +1744,17 @@
             }
           ],
           "nudge": "A bush pilot never flies without a blade."
+        },
+        {
+          "text": "The snake first: I'll rap the far end of the heap with the machete, and let it go.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "nudge": "Something's sleeping at the foot of that driftwood."
         },
         {
           "text": "Green cane leaves on the fire will make white smoke. The machete cuts them.",
@@ -2311,11 +2325,60 @@
         {
           "verb": "use_item",
           "item": "tube_creek",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "raw_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "raw_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I've got it to my lips before I stop. Not raw. Giardia, leptospirosis, and whatever died upstream. It gets boiled first."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_creek",
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Not raw. Giardia, leptospirosis, and whatever died upstream. It gets boiled first."
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I drink it anyway, cold and sweet, all of it. It tastes of nothing at all."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.6,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Clear as Gin",
+                      "reason": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -3367,11 +3430,65 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "raw_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "raw_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "It's clear and it's cold and I want it badly. Not raw. Pruitt's rule: boil it or go without."
+              "text": "I've cupped a handful before I stop myself and let it run out between my fingers. Not raw. Pruitt's rule: boil it or go without."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "raw_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I drink it anyway, cold and sweet, all of it. It tastes of nothing at all."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.6,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Clear as Gin",
+                      "reason": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -4001,11 +4118,76 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "lip_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "lip_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "I'm not going near that lip. The moss on it is wet as soap."
+              "text": "I edge out onto the moss for a look over. My boot slides an inch toward the drop and I scramble back onto the rock. That moss is wet as soap."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lip_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I edge out again for a better look. This time the moss goes first, and I go after it."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [470, 490],
+                        [425, 470]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.3,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Follow the Water",
+                      "reason": "I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -4042,6 +4224,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 505,
+        "y": 508,
+        "facing": "left"
+      },
       "look_range": false
     },
     {
@@ -5550,6 +5737,26 @@
                   ]
                 },
                 {
+                  "label": "\"What should I watch out for?\"",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "asked_danger",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.",
+                      "speaker": "tito"
+                    },
+                    {
+                      "type": "message",
+                      "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
+                      "speaker": "tito"
+                    }
+                  ]
+                },
+                {
                   "label": "\"Can you walk me out?\"",
                   "then": [
                     {
@@ -5704,6 +5911,26 @@
                       "type": "object_state",
                       "object": "capuchin",
                       "state": "mirror"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What should I watch out for?\"",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "asked_danger",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.",
+                      "speaker": "tito"
+                    },
+                    {
+                      "type": "message",
+                      "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
+                      "speaker": "tito"
                     }
                   ]
                 },
@@ -6289,12 +6516,81 @@
               "type": "flag_not",
               "flag": "line_tied",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "gully_warned",
+              "value": "true"
             }
           ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "gully_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "Slide down the mud? Without a line I'd be at the bottom till the rainy season ends."
+              "text": "I sit on the lip with my heels in the mud, and feel it start to go. I grab the ceiba's root and haul myself back. Without a line I'd be at the bottom till the rainy season ends."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "line_tied",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "gully_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I sit on the lip and let go. The mud takes me down like a slide, and the stream at the bottom is deeper than it looked."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [520, 500],
+                        [575, 560]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 7.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Mud Season",
+                      "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -6305,12 +6601,81 @@
               "type": "flag_not",
               "flag": "line_tied",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "gully_warned",
+              "value": "true"
             }
           ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "gully_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "Slick as soap. Not without a line."
+              "text": "I sit on the lip with my heels in the mud, and feel it start to go. I grab the ceiba's root and haul myself back. Without a line I'd be at the bottom till the rainy season ends."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "line_tied",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "gully_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I sit on the lip and let go. The mud takes me down like a slide, and the stream at the bottom is deeper than it looked."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [520, 500],
+                        [575, 560]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 7.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Mud Season",
+                      "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -7641,17 +8006,27 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [528, 522]
+              ],
+              "from_here": true,
+              "facing": "right",
+              "then": [
                 {
-                  "object": "crack_torch",
-                  "seconds": 2.4
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "crack_torch",
+                      "seconds": 2.4
+                    }
+                  ]
+                },
+                {
+                  "type": "message",
+                  "text": "A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead end."
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead end."
             }
           ]
         },
@@ -7671,12 +8046,69 @@
             {
               "type": "has_item",
               "item": "torch"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crack_warned",
+              "value": "true"
             }
           ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "crack_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "I take three steps in. The flame stands up straight and the walls close in. Dead air, dead end. Back out."
+              "text": "I take three steps in. The flame stands up straight and shrinks, and my head goes light. Dead air, dead end. I back out and breathe."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "torch"
+            },
+            {
+              "type": "flag_is",
+              "flag": "crack_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "dim",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 8.1,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Dead Air",
+                      "reason": "The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -7725,8 +8157,7 @@
         "x": 528,
         "y": 522,
         "facing": "right"
-      },
-      "look_range": 12
+      }
     },
     {
       "id": "cave_stream",
@@ -7953,6 +8384,239 @@
       "initially_visible": true
     },
     {
+      "id": "snake",
+      "name": "Snake",
+      "description": "A thick brown snake, coiled at the foot of the driftwood.",
+      "position": {
+        "x": 660,
+        "y": 470
+      },
+      "size": {
+        "width": 70,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Snake"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A thick brown snake coiled in the shade at the foot of the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "snake_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I don't. I get as far as thinking about it, and my hand decides for me."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "snake_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.5,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Yellow Chin",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "snake_gone",
+              "value": "true"
+            },
+            {
+              "type": "hide_object",
+              "object": "snake"
+            },
+            {
+              "type": "show_object",
+              "object": "snake_slide"
+            },
+            {
+              "type": "add_score",
+              "id": "snake",
+              "points": 1
+            },
+            {
+              "type": "move_object",
+              "object": "snake_slide",
+              "path": [
+                [690, 452],
+                [712, 438]
+              ],
+              "seconds": 2.4,
+              "facing": "right",
+              "hide_at_end": true,
+              "fade_out": 0.4
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/chop.mp3"
+            },
+            {
+              "type": "message",
+              "text": "From the far end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "torch",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Fire in its face might move it, or make it angry. I'd rather it left on its own: a knock from a distance."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'm not prodding a fer-de-lance with something two feet long."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A flash in its eyes. It doesn't even blink. Snakes can't."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 365,
+        "y": 555,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/snake.png",
+        "frame_width": 22,
+        "frame_height": 9,
+        "columns": 11,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "fallbacks": {
+        "use_item": [
+          "Not within striking distance, not with the {item}, not with anything."
+        ]
+      },
+      "look_range": false
+    },
+    {
+      "id": "snake_slide",
+      "name": "Snake",
+      "description": "Snake.",
+      "position": {
+        "x": 660,
+        "y": 470
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/snake_slide.png",
+        "frame_width": 26,
+        "frame_height": 4,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "driftwood",
       "name": "Driftwood",
       "description": "A heap of bleached driftwood on the bar.",
@@ -8005,6 +8669,22 @@
         },
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And at its foot, in the shade, something coiled: a snake."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -8026,6 +8706,478 @@
             {
               "type": "message",
               "text": "Hot. I keep my distance."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "snake_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "snake_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "snake_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.5,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Yellow Chin",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "torch",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "snake_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.6,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "snake_warned",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tinder",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "snake_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.6,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "snake_warned",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lighter",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "snake_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.6,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "snake_warned",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "green_leaves",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "snake_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.6,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "snake_warned",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I reach for the heap and stop with my hand an inch away. Coiled at its foot, in the shade: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "torch",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.5,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Yellow Chin",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tinder",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.5,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Yellow Chin",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lighter",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.5,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Yellow Chin",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "green_leaves",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.5,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Yellow Chin",
+                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the far end, and let it go.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.6,
+                  "sound": "audio/chop.mp3",
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "snake_gone",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "snake"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "snake_slide"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "snake",
+                      "points": 1
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "snake_slide",
+                      "path": [
+                        [690, 452],
+                        [712, 438]
+                      ],
+                      "seconds": 2.4,
+                      "facing": "right",
+                      "hide_at_end": true,
+                      "fade_out": 0.4
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "From the far end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's firewood already. It needs a flame, not a blade."
             }
           ]
         },
@@ -8601,12 +9753,152 @@
           ]
         },
         {
-          "verb": "hand",
-          "when": [],
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "river_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "river_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "Too fast and too deep to swim, and there are crocodiles in these rivers."
+              "text": "I step in to my ankles. The gravel shifts under my boots and the current leans on my shins like a dog. Too fast and too deep to swim, and there are crocodiles in these rivers. Back on the bar."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "river_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot faster than it looks from the bar."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [470, 468],
+                        [500, 440]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 7.8,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Brown Water",
+                      "reason": "The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "river_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "river_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I step in to my ankles. The gravel shifts under my boots and the current leans on my shins like a dog. Too fast and too deep to swim, and there are crocodiles in these rivers. Back on the bar."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "river_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot faster than it looks from the bar."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [470, 468],
+                        [500, 440]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 7.8,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Brown Water",
+                      "reason": "The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -9806,20 +11098,70 @@
           ],
           "else": [
             {
-              "type": "visual_cue",
-              "cue": "fade_to_black",
-              "seconds": 0.8,
-              "hold": 1.6,
-              "fade_back": 1.4
-            },
-            {
-              "type": "meter_set",
-              "meter": "water",
-              "amount": 4
-            },
-            {
-              "type": "message",
-              "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Drink first, then walk: boiled water, or the vine at the fig."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "collapsed",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "My knees go again, and this time the ground comes up and stays."
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "dim",
+                          "seconds": 1.2
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 3.9,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Dry Season",
+                          "reason": "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "collapsed",
+                  "value": "true"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.8,
+                  "hold": 1.6,
+                  "fade_back": 1.4
+                },
+                {
+                  "type": "meter_set",
+                  "meter": "water",
+                  "amount": 4
+                },
+                {
+                  "type": "message",
+                  "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig."
+                }
+              ]
             }
           ]
         }

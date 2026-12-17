@@ -340,7 +340,7 @@
       }
     ],
     "wait_for": "game_over",
-    "wait_for_ms": 15000,
+    "wait_for_ms": 25000,
     "wait": 500,
     "expect": {
       "game_over": "lose"
@@ -371,6 +371,47 @@
     "wait": 1500
   },
   {
+    "name": "river-snake-coiled",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "snake"
+      ]
+    }
+  },
+  {
+    "name": "river-snake-rapped",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "driftwood",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 2600,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "driftwood_kneel"
+    }
+  },
+  {
     "name": "river-signal-fire",
     "effects": [
       {
@@ -385,6 +426,15 @@
       {
         "type": "show_object",
         "object": "signal_fire"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
       }
     ],
     "wait": 1500,
@@ -423,6 +473,15 @@
       {
         "type": "show_object",
         "object": "launch_look"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
       }
     ],
     "wait": 2500,
@@ -465,6 +524,15 @@
       {
         "type": "add_item",
         "item": "mirror"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
       }
     ],
     "steps": [
@@ -479,6 +547,216 @@
     "capture": "on_expect",
     "expect": {
       "pose": "launch_look_mirror"
+    }
+  },
+  {
+    "name": "death-falls-lip",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "falls"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lip_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "waterfall",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Follow the Water"
+    }
+  },
+  {
+    "name": "death-raw-water",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "set_flag",
+        "flag": "raw_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "creek_water",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Clear as Gin"
+    }
+  },
+  {
+    "name": "death-gully-mud",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "trail"
+      },
+      {
+        "type": "set_flag",
+        "flag": "gully_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "gully",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Mud Season"
+    }
+  },
+  {
+    "name": "death-dead-air",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "cave"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crack_warned",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "crack",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Dead Air"
+    }
+  },
+  {
+    "name": "death-river",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_flag",
+        "flag": "river_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "river_water",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Brown Water"
+    }
+  },
+  {
+    "name": "death-snake",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_warned",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "driftwood",
+        "verb": "use_item",
+        "item": "torch"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Yellow Chin"
+    }
+  },
+  {
+    "name": "death-dry-season",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "set_flag",
+        "flag": "collapsed",
+        "value": "true"
+      },
+      {
+        "type": "meter_set",
+        "meter": "water",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fig_to_crash",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Dry Season"
     }
   },
   {
@@ -515,6 +793,15 @@
       {
         "type": "add_item",
         "item": "mirror"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
       }
     ],
     "steps": [

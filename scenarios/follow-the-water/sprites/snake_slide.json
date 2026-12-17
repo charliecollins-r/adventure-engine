@@ -1,0 +1,9 @@
+{
+  "file": "sprites/snake_slide.png",
+  "frame_width": 26,
+  "frame_height": 4,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0
+}

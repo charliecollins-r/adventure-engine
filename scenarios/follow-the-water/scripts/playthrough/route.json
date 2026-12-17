@@ -229,6 +229,15 @@
   },
   {
     "do": "choose",
+    "label": "\"What should I watch out for?\""
+  },
+  {
+    "do": "interact",
+    "obj": "tito",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
     "label": "\"Thank you, Don Tito.\""
   },
   {
@@ -359,6 +368,26 @@
   {
     "do": "note",
     "text": "The river"
+  },
+  {
+    "do": "interact",
+    "obj": "driftwood",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "snake",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "driftwood",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "wait",
+    "ms": 3000
   },
   {
     "do": "interact",
