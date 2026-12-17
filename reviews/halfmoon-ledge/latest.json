@@ -1,187 +1,183 @@
 {
   "scenario": "halfmoon-ledge",
   "title": "The Light at Halfmoon Ledge",
-  "date": "2026-12-16",
-  "commit": "05c320e",
-  "round": 6,
+  "date": "2026-12-17",
+  "commit": "518f0b9",
+  "round": 7,
   "status": "red",
   "bar": "green = all nine personas ready and every score 9 or more",
-  "reviewers": "one reviewer playing each of the nine personas in turn (no sub-agents were available to this run), on a fresh playthrough, tour, intro shots, script dump and audio facts",
-  "average": 8.67,
-  "why": "Second re-review of 05c320e (a fresh playthrough from the menu, opening to win card; no game change since round 5, none was agent-doable in scope): 8.67 again (+0.00), seven of nine ready. With round 5's +0.05 that is two rounds in a row under +0.1, so the loop stops here. Everything left is the owner's (recorded music, more of Amos's voice), a shared docs or tools change, or out of scope for one room.",
+  "reviewers": "one reviewer playing the nine personas in turn on play.cjs (22 steps, win), tour.cjs (29 stops, 0 errors, four death cards) and the script dump; the veteran and designer judged the owner's new direction (fair King's Quest V deaths, a grown-up audience)",
+  "average": 8.74,
+  "why": "Red at 8.74: up 0.07 on round 6, eight of nine ready. The owner's direction is in: four fair deaths (the dry matches near the oil, kerosene on the hot stove, the reading lamp filled again, the window in a gale), each warned first, and a harder cat (he refuses cold herring; warm the kipper on the stove). Left: the owner's recorded music and voices, and a shared engine pose at the hero's spot.",
   "personas": [
     {
       "persona": "critic",
       "score": 8.8,
-      "potential": 9.0,
+      "potential": 9.1,
       "ready": true,
-      "verdict": "Re-review of 05c320e: the payoff now lets the schooner run off into the rain, so the card's closer picture is a fresh beat. Now it has a shape: the opening shows the dark tower and the ship closing in, and the ending answers with the same shot, the lamp lit and the schooner going about under her bell. That bookend is what was missing. The writing is still the best of it. What keeps it under 9: the win card's picture is the shot I watched two seconds earlier, so the card adds words but no new image, and the middle has one long stretch (notice, book, scissors, key) where the ship isn't felt.",
+      "verdict": "Owner direction checked: forty gallons of kerosene and a hot stove now carry real stakes, and the cards are dry Maine humour ('Topped Up', 'Flash Point'). The warm-kipper step adds the one beat of thought the middle lacked.",
       "improvements": [
         {
-          "title": "The middle stretch without the ship",
-          "detail": "Notice, book, scissors, key: four steps where the schooner is not felt; the dusk events carry it, but faintly.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The middle loses the clock.",
-          "where": "build_scenario.py events (schooner stages)",
-          "fix": "Already staged by the window sprites; a stronger cue would need new words or art. Leave.",
+          "title": "Owner ask (optional): voice the warnings and the new death lines",
+          "summary": "The four death cards, the cold-kipper line and the warnings are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "A short Amos batch when credits allow (about 1,200 characters).",
+          "detail": "A short Amos batch when credits allow (about 1,200 characters).",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
           "attach": []
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 8.7,
-      "potential": 9.0,
+      "score": 9.0,
+      "potential": 9.2,
       "ready": true,
-      "verdict": "Nothing unfair, everything clued, the first match near the oil warns, and now the matches visibly steam on the stove with Amos standing clear. A 9 would want one more step of thinking; for a five-to-ten-minute game it's right-sized.",
-      "improvements": [
-        {
-          "title": "One more layer somewhere on the path",
-          "detail": "The chain is linear: each step has one answer. A small either/or (two ways to get the cat off) would add a thought.",
-          "gain": 0.1,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The chain is strictly linear.",
-          "where": "the cat step",
-          "fix": "An optional second way off the box (the kipper in the dish, or warming the dish at the stove), both answered.",
-          "attach": []
-        }
-      ]
-    },
-    {
-      "persona": "casual",
-      "score": 8.8,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "I saw what was wrong at the start and I saw it fixed at the end, big, with the ship turning away. That's the moment I'd tell a friend about. Short and sweet.",
+      "verdict": "Owner direction checked: this is fair King's Quest V danger. Every death is warned first (the matches near the oil, the window, the lamp's full reservoir), the second careless try kills, Undo sits on the card, and no death is needed to learn anything. The cold kipper the cat refuses is the extra layer I asked for last round, clued by the Mary Pell's cook.",
       "improvements": []
     },
     {
-      "persona": "builder",
+      "persona": "casual",
       "score": 8.7,
       "potential": 9.0,
       "ready": true,
-      "verdict": "Clean: one generator writes the intro and the payoff cutscene, build_intro.py makes both pictures from the card's own raw, check --strict and the proof pass, the tour shoots the beam and the outside shot. A builder could copy this shape for any game with a threat outside the room.",
+      "verdict": "I blew myself up once on purpose and laughed. The warning came first, so I didn't feel cheated. The cat sniffing the cold fish and going back to sleep made me look around for the stove: nice.",
       "improvements": [
         {
-          "title": "A tour stop that asserts the cutscene",
-          "detail": "The climax-outside stop is a timed wait with no expect: tour.cjs has no 'cutscene' expect.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The payoff shot isn't asserted.",
-          "where": "scripts/playthrough/tour.json; tools/playthrough/tour.cjs (shared)",
-          "fix": "Ask the tools owner for expect.cutscene; until then the stop's screenshot is read by eye.",
+          "title": "Owner ask (optional): voice the warnings and the new death lines",
+          "summary": "The four death cards, the cold-kipper line and the warnings are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "A short Amos batch when credits allow (about 1,200 characters).",
+          "detail": "A short Amos batch when credits allow (about 1,200 characters).",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
           "attach": []
         }
       ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.8,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "BLAST() and WARNED() keep each death to a few generator lines; the tour has a stop with an expect for every card and the kipper's two states; the proof is still exhaustive (136 states, 0 soft-locked).",
+      "improvements": []
     },
     {
       "persona": "art_sound",
       "score": 8.6,
       "potential": 9.0,
       "ready": true,
-      "verdict": "Re-review: the thunder now jolts the frame, and the ship leaving the beam reads well. The payoff shot is the best frame in the game: lamp lit, a clean dithered beam, the full schooner gold in it, the same fog as the opening. The bell is a good touch. Still: chiptune music under it all, and the thunderclap could hit harder with the picture (a small shake).",
+      "verdict": "The deaths reuse the flash, shake and boom well, and the cards sit on the dimmed room. Still stand-in music; Amos stands through his own death.",
       "improvements": [
         {
           "title": "Owner ask: a recorded room theme and finale cue",
-          "detail": "audio/music_room.mp3 and audio/music_finale.mp3 are chiptune stand-ins from tools/chiptune.py. In a one-room game the music carries most of the mood; a real recording helps more than anything else in the soundtrack.",
-          "gain": 0.3,
-          "effort": "M",
+          "summary": "The room loop and the payoff are stand-ins.",
+          "where": "audio/",
+          "fix": "See owner_asks: the full music prompt.",
+          "detail": "See owner_asks: the full music prompt.",
+          "gain": 0.2,
+          "effort": "L",
           "needs_owner": true,
-          "summary": "The music is a code-made stand-in.",
-          "where": "audio/music_room.mp3 (setting.music), audio/music_finale.mp3 (music_variants on lamp_lit)",
-          "fix": "Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
+          "attach": []
+        },
+        {
+          "title": "Show the death, not only the card",
+          "summary": "The flash, shake and boom land on the room, then the card; Amos stands on through it.",
+          "where": "BLAST() deaths",
+          "fix": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "detail": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
           "attach": []
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 8.4,
-      "potential": 9.0,
-      "ready": false,
-      "verdict": "The cheapest bookend I've seen: one raw picture becomes the card, the opening (turned back an hour) and the payoff (lit, the ship as a sprite), all in code. That should be the guide's default advice for a one-room game. The guide and the footsteps tool still don't say it or handle intros.",
+      "score": 8.5,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "A good template for adding danger to a finished game in an hour: two helpers, a tour stop per card, re-prove. The missing piece any next game hits too is a fall pose at the hero's spot.",
       "improvements": [
         {
-          "title": "Write the bookend pattern into the agent guide",
-          "detail": "The card's raw turned back in time for the opening, lit for a payoff cutscene, the ship cut out as a sprite; the landing scene from the room's own objects.",
-          "gain": 0.3,
-          "effort": "S",
+          "title": "Show the death, not only the card",
+          "summary": "The flash, shake and boom land on the room, then the card; Amos stands on through it.",
+          "where": "BLAST() deaths",
+          "fix": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "detail": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "gain": 0.1,
+          "effort": "M",
           "needs_owner": false,
-          "summary": "The pattern isn't written down.",
-          "where": ".claude/skills/scenario-builder/SKILL.md → The Opening Cinematic (the docs owner)",
-          "fix": "Add the pattern with Halfmoon's build_intro.py as the example.",
-          "attach": []
-        },
-        {
-          "title": "footsteps.cjs should wait for the intro",
-          "detail": "Halfmoon's make.py passes --settle 12000 as a workaround.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "A shared tool trips on openings.",
-          "where": "tools/playthrough/footsteps.cjs (shared)",
-          "fix": "Skip or wait out [data-intro-cinematic].",
           "attach": []
         }
       ]
     },
     {
       "persona": "skeptic",
-      "score": 8.4,
-      "potential": 9.0,
+      "score": 8.5,
+      "potential": 8.9,
       "ready": false,
-      "verdict": "Re-review: the repeated frame is gone. I came looking for the tell and found a deliberate structure: the same tower and sea at both ends, the lamp out and then lit. That's an authored choice. My remaining notes: most lines are subtitles in a game whose card says 'voiced moments' (honest, but the silence shows), the music is obviously generated chiptune, and the card shows the shot I just watched.",
+      "verdict": "The deaths are specific to a lighthouse (kerosene, a reading lamp filled to the brim, a November gale), not bolted-on generic peril. What reads unfinished is still the stand-in music.",
       "improvements": [
         {
-          "title": "Owner ask (optional, needs ElevenLabs credits): voice the warnings and the stair lines",
-          "detail": "Seven of about 200 lines are voiced. The three schooner warnings and the two stair lines are the most-heard silent ones (python3 tools/advkit/voice.py --report scenarios/halfmoon-ledge/scenario.json --payoff lists them). About 600 credits at Amos's voice.",
-          "gain": 0.15,
-          "effort": "S",
+          "title": "Owner ask: a recorded room theme and finale cue",
+          "summary": "The room loop and the payoff are stand-ins.",
+          "where": "audio/",
+          "fix": "See owner_asks: the full music prompt.",
+          "detail": "See owner_asks: the full music prompt.",
+          "gain": 0.2,
+          "effort": "L",
           "needs_owner": true,
-          "summary": "The countdown and the climb are read, not heard.",
-          "where": "events schooner_1..3, stair.move (KNEES)",
-          "fix": "RUNBOOK.md step 1 has the full prompt and every line; record only the lines it lists under the warnings and the climb first. Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs and attaches them by exact text.",
+          "attach": []
+        },
+        {
+          "title": "Owner ask (optional): voice the warnings and the new death lines",
+          "summary": "The four death cards, the cold-kipper line and the warnings are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "A short Amos batch when credits allow (about 1,200 characters).",
+          "detail": "A short Amos batch when credits allow (about 1,200 characters).",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
           "attach": []
         }
       ]
     },
     {
       "persona": "designer",
-      "score": 8.7,
-      "potential": 9.0,
+      "score": 8.9,
+      "potential": 9.2,
       "ready": true,
-      "verdict": "Setup and payoff now match: the opening's promise (ship, dark tower) is paid in the same frame. The three-item goal is motivated, each step answers with a line, a point or a pose, and bonus asides reward poking around. A 9 would want the player's hand in the climax itself (today the climb and lighting are automatic once all three are held).",
-      "improvements": [
-        {
-          "title": "Give the player the last action",
-          "detail": "The climb plays itself; lighting the lamp is not a click.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The climax is automatic.",
-          "where": "STAIR_TRY / ENDING",
-          "fix": "Out of scope for one room: a lamp-room view would be a second room. Leave.",
-          "attach": []
-        }
-      ]
+      "verdict": "Owner direction checked: the danger sits exactly where a careless keeper would make mistakes, every one telegraphed, and the warm kipper turns the cat from a give-item into a small deduction. Difficulty 4 fits a short grown-up puzzle.",
+      "improvements": []
     },
     {
       "persona": "director",
       "score": 8.9,
-      "potential": 9.0,
+      "potential": 9.1,
       "ready": true,
-      "verdict": "Re-review: she leaves the beam and the card cuts closer; the thunder has its hit. Bookended now: fog and a dark tower, a hard cut on thunder to the keeper, and at the end the same frame answered, held while the ship turns and the bell carries over the water. Good rhythm. Small: the card follows on the same frame, and the opening's thunder has no physical hit.",
-      "improvements": []
+      "verdict": "The deaths land as hits (flash, shake, boom) before the card; the kipper's spit and the rumble from the wick box are a nice audio-only beat. A fall would finish it.",
+      "improvements": [
+        {
+          "title": "Show the death, not only the card",
+          "summary": "The flash, shake and boom land on the room, then the card; Amos stands on through it.",
+          "where": "BLAST() deaths",
+          "fix": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "detail": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
     }
   ],
-  "next": [
-    "The owner's recorded music and voices",
-    "The bookend pattern into the agent guide; footsteps.cjs aware of intros; tour.cjs expect.cutscene (shared owners)"
-  ],
+  "next": "Stop the loop: what is left is the owner's (music, voices) or the shared engine (a pose at the hero's spot).",
   "owner_asks": [
     "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
     "Owner ask (optional, needs ElevenLabs credits): voice the warnings and the stair lines: RUNBOOK.md step 1 has the full prompt and every line; record only the lines it lists under the warnings and the climb first. Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs and attaches them by exact text."

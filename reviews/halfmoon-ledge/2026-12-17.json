@@ -1,0 +1,185 @@
+{
+  "scenario": "halfmoon-ledge",
+  "title": "The Light at Halfmoon Ledge",
+  "date": "2026-12-17",
+  "commit": "518f0b9",
+  "round": 7,
+  "status": "red",
+  "bar": "green = all nine personas ready and every score 9 or more",
+  "reviewers": "one reviewer playing the nine personas in turn on play.cjs (22 steps, win), tour.cjs (29 stops, 0 errors, four death cards) and the script dump; the veteran and designer judged the owner's new direction (fair King's Quest V deaths, a grown-up audience)",
+  "average": 8.74,
+  "why": "Red at 8.74: up 0.07 on round 6, eight of nine ready. The owner's direction is in: four fair deaths (the dry matches near the oil, kerosene on the hot stove, the reading lamp filled again, the window in a gale), each warned first, and a harder cat (he refuses cold herring; warm the kipper on the stove). Left: the owner's recorded music and voices, and a shared engine pose at the hero's spot.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.8,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Owner direction checked: forty gallons of kerosene and a hot stove now carry real stakes, and the cards are dry Maine humour ('Topped Up', 'Flash Point'). The warm-kipper step adds the one beat of thought the middle lacked.",
+      "improvements": [
+        {
+          "title": "Owner ask (optional): voice the warnings and the new death lines",
+          "summary": "The four death cards, the cold-kipper line and the warnings are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "A short Amos batch when credits allow (about 1,200 characters).",
+          "detail": "A short Amos batch when credits allow (about 1,200 characters).",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 9.0,
+      "potential": 9.2,
+      "ready": true,
+      "verdict": "Owner direction checked: this is fair King's Quest V danger. Every death is warned first (the matches near the oil, the window, the lamp's full reservoir), the second careless try kills, Undo sits on the card, and no death is needed to learn anything. The cold kipper the cat refuses is the extra layer I asked for last round, clued by the Mary Pell's cook.",
+      "improvements": []
+    },
+    {
+      "persona": "casual",
+      "score": 8.7,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "I blew myself up once on purpose and laughed. The warning came first, so I didn't feel cheated. The cat sniffing the cold fish and going back to sleep made me look around for the stove: nice.",
+      "improvements": [
+        {
+          "title": "Owner ask (optional): voice the warnings and the new death lines",
+          "summary": "The four death cards, the cold-kipper line and the warnings are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "A short Amos batch when credits allow (about 1,200 characters).",
+          "detail": "A short Amos batch when credits allow (about 1,200 characters).",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.8,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "BLAST() and WARNED() keep each death to a few generator lines; the tour has a stop with an expect for every card and the kipper's two states; the proof is still exhaustive (136 states, 0 soft-locked).",
+      "improvements": []
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "The deaths reuse the flash, shake and boom well, and the cards sit on the dimmed room. Still stand-in music; Amos stands through his own death.",
+      "improvements": [
+        {
+          "title": "Owner ask: a recorded room theme and finale cue",
+          "summary": "The room loop and the payoff are stand-ins.",
+          "where": "audio/",
+          "fix": "See owner_asks: the full music prompt.",
+          "detail": "See owner_asks: the full music prompt.",
+          "gain": 0.2,
+          "effort": "L",
+          "needs_owner": true,
+          "attach": []
+        },
+        {
+          "title": "Show the death, not only the card",
+          "summary": "The flash, shake and boom land on the room, then the card; Amos stands on through it.",
+          "where": "BLAST() deaths",
+          "fix": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "detail": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.5,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "A good template for adding danger to a finished game in an hour: two helpers, a tour stop per card, re-prove. The missing piece any next game hits too is a fall pose at the hero's spot.",
+      "improvements": [
+        {
+          "title": "Show the death, not only the card",
+          "summary": "The flash, shake and boom land on the room, then the card; Amos stands on through it.",
+          "where": "BLAST() deaths",
+          "fix": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "detail": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 8.5,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "The deaths are specific to a lighthouse (kerosene, a reading lamp filled to the brim, a November gale), not bolted-on generic peril. What reads unfinished is still the stand-in music.",
+      "improvements": [
+        {
+          "title": "Owner ask: a recorded room theme and finale cue",
+          "summary": "The room loop and the payoff are stand-ins.",
+          "where": "audio/",
+          "fix": "See owner_asks: the full music prompt.",
+          "detail": "See owner_asks: the full music prompt.",
+          "gain": 0.2,
+          "effort": "L",
+          "needs_owner": true,
+          "attach": []
+        },
+        {
+          "title": "Owner ask (optional): voice the warnings and the new death lines",
+          "summary": "The four death cards, the cold-kipper line and the warnings are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "A short Amos batch when credits allow (about 1,200 characters).",
+          "detail": "A short Amos batch when credits allow (about 1,200 characters).",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.9,
+      "potential": 9.2,
+      "ready": true,
+      "verdict": "Owner direction checked: the danger sits exactly where a careless keeper would make mistakes, every one telegraphed, and the warm kipper turns the cat from a give-item into a small deduction. Difficulty 4 fits a short grown-up puzzle.",
+      "improvements": []
+    },
+    {
+      "persona": "director",
+      "score": 8.9,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "The deaths land as hits (flash, shake, boom) before the card; the kipper's spit and the rumble from the wick box are a nice audio-only beat. A fall would finish it.",
+      "improvements": [
+        {
+          "title": "Show the death, not only the card",
+          "summary": "The flash, shake and boom land on the room, then the card; Amos stands on through it.",
+          "where": "BLAST() deaths",
+          "fix": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "detail": "Engine: a pose at the hero's spot (shared ask), then a code-drawn fall from his sheet.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    }
+  ],
+  "next": "Stop the loop: what is left is the owner's (music, voices) or the shared engine (a pose at the hero's spot).",
+  "owner_asks": [
+    "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
+    "Owner ask (optional, needs ElevenLabs credits): voice the warnings and the stair lines: RUNBOOK.md step 1 has the full prompt and every line; record only the lines it lists under the warnings and the climb first. Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs and attaches them by exact text."
+  ]
+}
