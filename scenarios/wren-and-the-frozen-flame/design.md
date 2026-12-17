@@ -83,7 +83,8 @@ first from text with only a pixel-size reference, every other room and sheet dra
 `source/v1/` folders. On Dec 17 2026 the three rooms were made richer (the owner: the painted originals were
 prettier): each pixel room edited with its painted original attached for its little details only (pots, herbs, rugs,
 quilts, copper, ivy, straw, warmer light), the layout and every hotspot kept, the open doors made again on the new
-rooms, and the workshop's hearth repainted cold where the edit had lit it; 6 more calls, about $0.40
+rooms, the workshop's hearth repainted cold where the edit had lit it and a dark teal strip of the warm house's end
+wall repainted as planks; 8 more calls (one discarded), about $0.51
 (`backgrounds/raw/v2/`), drifting motes in the sunbeams of the warm house and the workshop. The hearth fire and the room life (Cinder's frost breath, dust, frost glints, the fireflies, the
 steam, a bee) are drawn by code. `scripts/make.py art` rebuilds everything from the raw pictures and lays it into
 `scenario.json` (`scripts/README.md` lists each script); the story, words and puzzles are the partner's, unchanged.

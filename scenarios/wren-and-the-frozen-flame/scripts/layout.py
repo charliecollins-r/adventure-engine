@@ -30,3 +30,7 @@ FIXES = {
     'workshop_cold_hearth': {'room': 'workshop', 'poly': [(742, 440), (884, 440), (884, 600), (742, 600)],
                              'raw': 'backgrounds/raw/v2/workshop_cold_hearth.png'},
 }
+# the warm house's rich edit left a dark teal strip of wall right of the glass door: repainted as the end wall's
+# honey-brown planks
+FIXES['warmhouse_end_wall'] = {'room': 'warmhouse', 'poly': [(1318, 0), (1376, 0), (1376, 690), (1318, 690)],
+                               'raw': 'backgrounds/raw/v2/warmhouse_end_wall_b.png'}
