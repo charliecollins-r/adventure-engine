@@ -148,8 +148,9 @@ for oid, name in (('cinder_cold', 'cinder_cold'), ('cinder_warm', 'cinder_warm')
     objs[oid]['sprite'] = sheet(name, pass_through=True)
 objs['cinder_cold']['sprite']['filter'] = 'brightness(0.85)'   # her frost-pale hide, dimmed to the barn's light
 
-# props: the mortar on the workshop table, the empty jar on the shelf above it, the mitts inside the cabinet
-PROPS = {'mortar_obj': ('prop_mortar', 342, 158), 'jar_obj': ('prop_jar', 340, 109),
+# props: the mortar on the workshop table, the empty jar on the shelf above it (at its right end, clear of the
+# copper pans hung over it since Dec 17 2026), the mitts inside the cabinet
+PROPS = {'mortar_obj': ('prop_mortar', 342, 158), 'jar_obj': ('prop_jar', 376, 109),
          'shelf_mitts': ('prop_mitts', 200, 167)}
 for oid, (name, gx, gy) in PROPS.items():
     o = objs[oid]
