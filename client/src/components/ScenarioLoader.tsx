@@ -13,7 +13,9 @@ import { LobbyDock, LOBBY_DOCK_CSS } from './LobbyDock';
 import { LobbyChat, LOBBY_CHAT_CSS } from './LobbyChat';
 import { cleanChat, type ChatLine } from '../coop/chat';
 import type { LobbyMode } from '../coop/lobby';
-import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON } from './WorkshopCard';
+import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON, WORKSHOP_NO_STEAM } from './WorkshopCard';
+import { isWorkshopId, useWorkshop, workshopStatus, workshopTitle, type WorkshopItem } from '../workshop';
+import type { CardWorkshop } from './AdventureCard';
 import { hasSave } from '../saves';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -73,6 +75,57 @@ interface ScenarioMeta extends AdventureInfo {
   menuAudio?: string;
   menuVolume?: number;
   loading: boolean;
+}
+
+/** Only a string (an adventure from the Workshop is a stranger's file: a title that is an object would crash the menu). */
+const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+
+/** A card's facts from its scenario.json (the menu reads every listed adventure's), each kept to the type it shows as. */
+function metaFrom(m: ScenarioMeta, data: unknown): ScenarioMeta {
+  const d = (data && typeof data === 'object' ? data : {}) as { metadata?: Record<string, unknown>; setting?: Record<string, unknown>; views?: unknown };
+  const md = d.metadata && typeof d.metadata === 'object' ? d.metadata : {};
+  const st = d.setting && typeof d.setting === 'object' ? d.setting : {};
+  const views = Array.isArray(d.views) ? (d.views as { back_label?: string; id?: string; background_file?: unknown }[]).filter((v) => v && typeof v === 'object') : undefined;
+  const minutes = num(md.estimated_minutes);
+  const stats = Array.isArray(md.made_stats)
+    ? (md.made_stats as { n?: unknown; label?: unknown }[]).filter((x) => x && (typeof x.n === 'string' || typeof x.n === 'number') && typeof x.label === 'string')
+      .map((x) => ({ n: String(x.n), label: x.label as string }))
+    : undefined;
+  const passwords = Array.isArray(st.passwords)
+    ? ((st.passwords as { id?: unknown; title?: unknown; code?: unknown }[]).filter((x) => x && typeof x.id === 'string' && typeof x.title === 'string' && typeof x.code === 'string') as { id: string; title: string; code: string }[])
+    : undefined;
+  return {
+    ...m,
+    title: str(md.title) ?? m.title,
+    description: str(md.description) ?? '',
+    difficulty: str(md.difficulty),
+    estimated_minutes: minutes,
+    audience: str(md.audience),
+    credits: str(md.credits),
+    tagline: str(md.tagline),
+    madeNote: str(md.made_note),
+    madeBy: str(md.made_by),
+    author: str(md.author),
+    madeStats: stats,
+    madeStatsTitle: str(md.made_stats_title),
+    showcase: md.showcase === true,
+    highlight: str(md.highlight),
+    tags: cardTags(md.tags),
+    rooms: num(md.rooms) ?? str(md.rooms) ?? countRooms(views),
+    points: num(st.max_score),
+    madePrompt: str(md.made_prompt),
+    rating: num(md.difficulty_rating),
+    playTime: str(md.play_time) ?? (minutes ? `about ${minutes} min` : undefined),
+    cover: str(md.cover) ?? str(views?.[0]?.background_file),
+    coverVideo: coverVideos(md.cover_video),
+    menuAudio: str(md.menu_audio),
+    menuVolume: num(md.menu_audio_volume),
+    status: str(md.status),
+    statusNote: str(md.status_note),
+    passwords,
+    loading: false,
+  };
 }
 
 /** The line under the title: what this is, for the person deciding what to click. */
@@ -732,43 +785,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
           fetch(`/scenarios/${id}/scenario.json`)
             .then((r) => r.json())
             .then((data) => {
-              setMetas((prev) =>
-                prev.map((m) =>
-                  m.id === id
-                    ? {
-                        ...m,
-                        title: data.metadata?.title ?? m.title,
-                        description: data.metadata?.description ?? '',
-                        difficulty: data.metadata?.difficulty,
-                        estimated_minutes: data.metadata?.estimated_minutes,
-                        audience: data.metadata?.audience,
-                        credits: data.metadata?.credits,
-                        tagline: data.metadata?.tagline,
-                        madeNote: data.metadata?.made_note,
-                        madeBy: data.metadata?.made_by,
-                        author: data.metadata?.author,
-                        madeStats: data.metadata?.made_stats,
-                        madeStatsTitle: data.metadata?.made_stats_title,
-                        showcase: !!data.metadata?.showcase,
-                        highlight: typeof data.metadata?.highlight === 'string' ? data.metadata.highlight : undefined,
-                        tags: cardTags(data.metadata?.tags),
-                        rooms: data.metadata?.rooms ?? countRooms(data.views),
-                        points: typeof data.setting?.max_score === 'number' ? data.setting.max_score : undefined,
-                        madePrompt: data.metadata?.made_prompt,
-                        rating: data.metadata?.difficulty_rating,
-                        playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),
-                        cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
-                        coverVideo: coverVideos(data.metadata?.cover_video),
-                        menuAudio: data.metadata?.menu_audio,
-                        menuVolume: data.metadata?.menu_audio_volume,
-                        status: data.metadata?.status,
-                        statusNote: data.metadata?.status_note,
-                        passwords: Array.isArray(data.setting?.passwords) ? data.setting.passwords : undefined,
-                        loading: false,
-                      }
-                    : m,
-                ),
-              );
+              setMetas((prev) => prev.map((m) => (m.id === id ? metaFrom(m, data) : m)));
             })
             .catch(() => {
               setMetas((prev) =>
@@ -784,6 +801,50 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Steam Workshop adventures (the desktop app only: client/src/workshop.ts). An item that finishes downloading joins
+  // the cards (its scenario.json read like any other); one unsubscribed or refused leaves them.
+  const workshop = useWorkshop(section === 'community');
+  const wsInstalled = workshop.items.filter((x) => x.state === 'installed').map((x) => x.id).join(',');
+  const metasRef = useRef(metas);
+  metasRef.current = metas;
+  useEffect(() => {
+    if (!workshop.ready) return;
+    const want = new Set(wsInstalled ? wsInstalled.split(',') : []);
+    const add = [...want].filter((id) => !metasRef.current.some((m) => m.id === id));
+    setMetas((prev) => {
+      const kept = prev.filter((m) => !isWorkshopId(m.id) || want.has(m.id));
+      const fresh = add.filter((id) => !kept.some((m) => m.id === id))
+        .map((id) => ({ id, title: workshopTitle(workshop.items.find((x) => x.id === id) ?? { item: id.slice(3) }), description: '', loading: true }));
+      return fresh.length || kept.length !== prev.length ? [...kept, ...fresh] : prev;
+    });
+    for (const id of add) {
+      fetch(`/scenarios/${id}/scenario.json`).then((r) => r.json()).then((data) => {
+        setMetas((p) => p.map((m) => (m.id === id ? metaFrom(m, data) : m)));
+      }).catch(() => setMetas((p) => p.map((m) => (m.id === id ? { ...m, loading: false, error: 'Failed to load' } : m))));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workshop.ready, wsInstalled]);
+  const wsItem = (id: string) => workshop.items.find((x) => x.id === id);
+  const unsubscribe = (it: WorkshopItem) => {
+    void workshop.unsubscribe(it.item).then((ok) => showToast(ok ? `Unsubscribed from ${workshopTitle(it)}. Steam removes it when you quit; your saves are kept.` : "Steam didn't unsubscribe it. Try again, or unsubscribe on its Workshop page."));
+  };
+  const cardWorkshop = (it: WorkshopItem): CardWorkshop => ({
+    state: it.state, status: workshopStatus(it), progress: it.progress, reason: it.reason, needsUpdate: it.needsUpdate,
+    onUnsubscribe: () => unsubscribe(it),
+    onOpenPage: () => { void workshop.open(it.item, 'overlay').then((ok) => { if (!ok) void workshop.open(it.item, 'steam'); }); },
+  });
+  const browseWorkshop = () => {
+    if (!workshop.present) { showToast(WORKSHOP_SOON); return; }
+    if (!workshop.ready) { showToast(WORKSHOP_NO_STEAM); return; }
+    void workshop.open(null, 'overlay').then((ok) => {
+      if (ok) showToast('The Workshop is open in the Steam overlay (Shift+Tab). Subscribe to an adventure and it appears here. No overlay? Use "In Steam".');
+      else void workshop.open(null, 'steam').then((ok2) => showToast(ok2 ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM));
+    });
+  };
+  const openWorkshopInSteam = () => { void workshop.open(null, 'steam').then((ok) => showToast(ok ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM)); };
+  // items not playable yet (downloading, queued, refused) get a card too, after the playable ones
+  const wsPending = workshop.items.filter((x) => x.state !== 'installed');
 
   const handleCardClick = async (id: string, opts?: { continue?: boolean }) => {
     if (loadingId) return;
@@ -827,7 +888,8 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
   // Tilly, Follow the Water, Blackmarsh, The Harvest...); a package opened from a file or a fresh stub joins at the end
   const featured = metas[0];
   const others = metas.slice(1);
-  const ordered = featured ? [featured, ...others] : metas;
+  // a lobby with friends shows no Workshop adventures yet: a guest may not have the item (docs/STEAM.md milestone 8)
+  const ordered = (featured ? [featured, ...others] : metas).filter((m) => !(together && isWorkshopId(m.id)));
   // the ★ Showcase badge only means something beside adventures that aren't (a package, later the Workshop); round 7
   const badges = metas.some((m) => !m.showcase);
   // the Build page's example of a real game made from one sentence: the first adventure that shows its prompt
@@ -1135,15 +1197,23 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
             <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
               style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
               <AdventureCarousel show={together && lobby.pick ? ordered.findIndex((m) => m.id === lobby.pick) : undefined}>
-              {ordered.map((m) => (
-                <AdventureCard key={m.id} a={m} badge={badges} busy={!!loadingId} loading={loadingId === m.id}
-                  copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined}
-                  onCode={!together && m.passwords?.length ? () => setCodeFor(m.id) : undefined}
-                  onContinue={!together && !m.loading && !m.error && hasSave(m.id) ? () => continueGame(m.id) : undefined}
-                  {...lobbyCard(m)} />
+              {ordered.map((m) => {
+                const ws = isWorkshopId(m.id) ? wsItem(m.id) : undefined;
+                return (
+                  <AdventureCard key={m.id} a={m} badge={badges} busy={!!loadingId} loading={loadingId === m.id}
+                    copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined}
+                    onCode={!together && m.passwords?.length ? () => setCodeFor(m.id) : undefined}
+                    onContinue={!together && !m.loading && !m.error && hasSave(m.id) ? () => continueGame(m.id) : undefined}
+                    workshop={ws ? cardWorkshop(ws) : undefined}
+                    {...lobbyCard(m)} />
+                );
+              })}
+              {!together && wsPending.map((it) => (
+                <AdventureCard key={it.id} a={{ id: it.id, title: workshopTitle(it), loading: true }} busy onPlay={() => {}} workshop={cardWorkshop(it)} />
               ))}
               </AdventureCarousel>
-              <WorkshopCard short={together} onBrowse={() => showToast(WORKSHOP_SOON)} />
+              <WorkshopCard short={together} mode={!workshop.present ? 'browser' : workshop.ready ? 'ready' : 'no-steam'}
+                count={workshop.items.length} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam} />
             </div>
             <div className="ae-lobby-bottom">
               {together ? (

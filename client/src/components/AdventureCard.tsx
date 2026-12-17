@@ -271,10 +271,28 @@ function TagRow({ tags }: { tags?: string[] }) {
   );
 }
 
+/**
+ * A Steam Workshop adventure's extras on its card (client/src/workshop.ts): a small "Workshop" badge in the Showcase
+ * badge's place, its download shown on the cover while it isn't playable yet, why it can't be played, and in About its
+ * Workshop page and Unsubscribe (asked twice). Everything else is the same card.
+ */
+export interface CardWorkshop {
+  state: 'installed' | 'downloading' | 'queued' | 'invalid';
+  /** the words for a card that isn't playable yet ("Downloading 45%") */
+  status?: string;
+  /** 0..1 while downloading */
+  progress?: number;
+  /** why it can't be played */
+  reason?: string;
+  needsUpdate?: boolean;
+  onUnsubscribe: () => void;
+  onOpenPage: () => void;
+}
+
 /** The button a lobby puts on a card in place of Play (Choose, ✓ Chosen, Suggest …). */
 export interface CardAction { label: string; kind: 'gold' | 'glass'; onClick: () => void; disabled?: boolean }
 
-export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode, onContinue, badge = true, action, selected, tag, haveIt }: {
+export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode, onContinue, badge = true, action, selected, tag, haveIt, workshop }: {
   a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
   /** show the ★ Showcase badge (the menu hides it when every adventure listed is a Showcase one: it would say nothing) */
   badge?: boolean;
@@ -291,8 +309,12 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
   tag?: { slot: number; text: string; colour: string; initial: string };
   /** this computer has the adventure (a guest's lobby): a green chip */
   haveIt?: boolean;
+  /** a Steam Workshop adventure: its badge, download and Unsubscribe */
+  workshop?: CardWorkshop;
 }) {
   const [open, setOpen] = useState(false);
+  const [sure, setSure] = useState(false); // Unsubscribe asks twice
+  useEffect(() => { if (!open) setSure(false); }, [open]);
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -326,7 +348,9 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
     { key: 'time', label: 'Play time', value: a.playTime ?? '—', title: 'How long a first play takes' },
     { key: 'points', label: 'Points', value: a.points ? `${a.points}` : '—', title: a.points ? `${a.points} points to earn` : 'No score' },
   ];
-  const playLabel = loading ? 'Loading…' : a.error ? 'Unavailable' : a.loading ? '…' : onContinue ? '▶ Continue' : '▶ Play';
+  const waiting = workshop && workshop.state !== 'installed';
+  const playLabel = loading ? 'Loading…' : waiting ? (workshop.state === 'invalid' ? 'Unavailable' : 'Downloading…')
+    : a.error ? 'Unavailable' : a.loading ? '…' : onContinue ? '▶ Continue' : '▶ Play';
 
   return (
     <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} data-under-construction={building ? '' : undefined}
@@ -356,8 +380,19 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
               {building && <ConstructionBadge a={a} />}
             </div>
           )}
-          <Badge showcase={a.showcase && badge} highlight={a.highlight} />
+          {workshop ? <span data-card-badge data-card-workshop style={s.wsBadge} title="From the Steam Workshop">Workshop</span>
+            : <Badge showcase={a.showcase && badge} highlight={a.highlight} />}
         </div>
+        {waiting && (
+          <div data-card-download={workshop.state} style={s.wsDownload} role="status" title={workshop.reason || undefined}>
+            <div style={s.wsDownloadText}>{workshop.status}</div>
+            {workshop.state !== 'invalid' && (
+              <div style={s.wsBar} aria-hidden="true">
+                <div data-card-download-bar style={{ ...s.wsBarFill, width: `${Math.round((workshop.progress ?? 0) * 100)}%` }} />
+              </div>
+            )}
+          </div>
+        )}
         <div className="ae-card-cap">
           <h2 className="ae-card-name">{a.title}</h2>
           <div data-card-maker className="ae-card-maker">{makerLine(a)}</div>
@@ -450,6 +485,21 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
             </div>
           )}
           {a.credits && <div data-card-credits style={s.credits}>{a.credits}</div>}
+          {workshop && (
+            <div data-made-workshop style={s.wsPanel}>
+              <div style={s.label}>Steam Workshop</div>
+              {workshop.reason && <div data-workshop-reason style={{ fontSize: '13px', color: '#f0c0a8', lineHeight: 1.45 }}>{workshop.status}: {workshop.reason}.</div>}
+              {workshop.needsUpdate && <div style={{ fontSize: '12.5px', color: DIM }}>A newer version is on its way from Steam.</div>}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                <button data-workshop-page className="ae-ghost" style={{ fontSize: '12px' }} onClick={workshop.onOpenPage} title="Its page in the Steam Workshop: rate it, comment, see its updates">Workshop page</button>
+                <button data-workshop-unsubscribe className="ae-ghost" style={{ fontSize: '12px' }}
+                  onClick={() => { if (sure) { setSure(false); workshop.onUnsubscribe(); } else setSure(true); }}
+                  title="Steam removes it from this computer; your saves for it are kept">
+                  {sure ? 'Sure? Unsubscribe' : 'Unsubscribe'}
+                </button>
+              </div>
+            </div>
+          )}
           {more && <div data-made-more aria-hidden style={s.panelMore}><span style={s.panelMoreHint}>↓ more</span></div>}
         </div>
       )}
@@ -584,6 +634,19 @@ const s: Record<string, CSSProperties> = {
   prompt: { display: 'grid', gap: '6px', justifyItems: 'start', padding: '8px 12px', borderLeft: '2px solid rgba(180,140,255,0.6)', background: 'rgba(180,140,255,0.06)', borderRadius: '0 8px 8px 0' },
   promptText: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '14px', color: '#f0e2bc', lineHeight: 1.4 },
   credits: { fontSize: '11.5px', color: '#9a8e78', lineHeight: 1.55 },
+  // a Workshop adventure: Steam's blue, small, in the Showcase badge's place
+  wsBadge: {
+    fontFamily: UI, fontSize: '0.72em', fontWeight: 700, color: '#cfeaff', background: 'rgba(13,21,32,0.8)', borderRadius: '999px', padding: '0.25em 0.75em',
+    whiteSpace: 'nowrap', flexShrink: 0, boxShadow: '0 0 0 1px rgba(102,192,244,0.55)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+  } as CSSProperties,
+  wsDownload: {
+    position: 'absolute', left: '0.9em', right: '0.9em', top: '42%', zIndex: 2, display: 'grid', gap: '0.45em', padding: '0.6em 0.8em',
+    borderRadius: '0.7em', background: 'rgba(13,21,32,0.82)', boxShadow: '0 0 0 1px rgba(102,192,244,0.4)', fontFamily: UI,
+  } as CSSProperties,
+  wsDownloadText: { fontSize: '0.82em', fontWeight: 600, color: '#cfeaff' },
+  wsBar: { height: '6px', borderRadius: '999px', background: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
+  wsBarFill: { height: '100%', borderRadius: '999px', background: '#66c0f4', transition: 'width 0.6s ease' },
+  wsPanel: { display: 'grid', gap: '6px', paddingTop: '10px', borderTop: '1px solid rgba(102,192,244,0.3)', flexShrink: 0 },
   coverNote: {
     // the tag and its note side by side when they fit, the note under the tag when not; never cut (round 10)
     display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.25em 0.5em', maxWidth: '100%', boxSizing: 'border-box',

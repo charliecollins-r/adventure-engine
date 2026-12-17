@@ -2,7 +2,10 @@
  * Desktop smoke test: launches the real Electron app (xvfb-run on a headless Linux box) and checks that
  *  1. the splash and menu load from app://game with no failed requests,
  *  2. a showcase plays (?play=tilly-and-the-attic-door: the room painting draws),
- *  3. a local adventure folder dropped into the adventures folder is in the menu's manifest and plays.
+ *  3. a local adventure folder dropped into the adventures folder is in the menu's manifest and plays,
+ *  4. the Workshop (a stand-in folder, ADVENTURE_WORKSHOP_FAKE): a good item is listed as ws-<item>, served with its
+ *     id pinned and a sandboxing CSP, shows a card with a Workshop badge, and plays; an item holding a script is
+ *     refused; files of other types are never served.
  * Run: npm run smoke   (exit 1 on a failure)
  */
 const { _electron: electron } = require('playwright');
@@ -21,8 +24,26 @@ function adventuresDir() {
   fs.mkdirSync(path.join(dir, LOCAL_ID));
   fs.copyFileSync(src, path.join(dir, LOCAL_ID, 'scenario.json'));
   fs.mkdirSync(path.join(dir, 'not-an-adventure')); // no scenario.json: must stay out of the menu
+  fs.writeFileSync(path.join(dir, LOCAL_ID, 'page.html'), '<script>alert(1)</script>'); // never served
   return dir;
 }
+
+/** A stand-in Steam Workshop: item 4242 a good adventure, item 6666 one that holds a script. */
+function workshopDir() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'workshop-'));
+  const src = path.join(repo, '.claude/skills/scenario-builder/examples', LOCAL_ID, 'scenario.json');
+  for (const id of ['4242', '6666']) {
+    fs.mkdirSync(path.join(dir, id));
+    const s = JSON.parse(fs.readFileSync(src, 'utf8'));
+    s.metadata.title = id === '4242' ? 'Workshop Observatory' : 'Bad Item';
+    s.metadata.id = 'tilly-and-the-attic-door';
+    s.metadata.showcase = true;
+    fs.writeFileSync(path.join(dir, id, 'scenario.json'), JSON.stringify(s));
+  }
+  fs.writeFileSync(path.join(dir, '6666', 'evil.js'), 'alert(1)');
+  return dir;
+}
+const WORKSHOP = workshopDir();
 
 // One profile folder for this run's launches: a restart must keep localStorage, and no other run may share it.
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'adventure-profile-'));
@@ -31,7 +52,7 @@ async function launch(dir, query) {
   const app = await electron.launch({
     executablePath: require('electron'),
     args: [path.join(__dirname, '..'), '--no-sandbox'],
-    env: { ...process.env, ADVENTURE_DIR: dir, ADVENTURE_QUERY: query || '', ADVENTURE_USER_DATA: userData },
+    env: { ...process.env, ADVENTURE_DIR: dir, ADVENTURE_QUERY: query || '', ADVENTURE_USER_DATA: userData, ADVENTURE_WORKSHOP_FAKE: WORKSHOP, ADVENTURE_STEAM: '0' },
   });
   const page = await app.firstWindow();
   const bad = [];
@@ -99,6 +120,55 @@ async function launch(dir, query) {
     await app.close();
   }
 
+  {
+    const { app, page, bad: seen, settle } = await launch(dir, '');
+    await page.waitForLoadState('load');
+    const manifest = await page.evaluate(() => fetch('/scenarios/manifest.json').then((r) => r.json()));
+    check(manifest.includes('ws-4242') && !manifest.includes('ws-6666'), `the Workshop: the good item is listed, the one with a script is not (${manifest.filter((x) => x.startsWith('ws-')).join(', ')})`);
+    const sj = await page.evaluate(() => fetch('/scenarios/ws-4242/scenario.json').then(async (r) => ({ csp: r.headers.get('content-security-policy'), s: await r.json() })));
+    check(sj.s.metadata.id === 'ws-4242' && !sj.s.metadata.showcase, 'its scenario.json is served with its own id and no showcase flag');
+    check(/sandbox/.test(sj.csp || ''), `under a sandboxing CSP (${sj.csp})`);
+    const statuses = await page.evaluate(() => Promise.all(['/scenarios/ws-6666/scenario.json', '/scenarios/ws-6666/evil.js', '/scenarios/snowbound-observatory/page.html', '/scenarios/ws-4242/..%2F6666%2Fscenario.json']
+      .map((u) => fetch(u).then((r) => r.status))));
+    check(statuses.every((x) => x === 404), `a refused item, a script, a local page and a climb out are never served (${statuses.join(', ')})`);
+    seen.length = 0; // those 404s were asked for
+    const list = await page.evaluate(() => window.adventureSteam.workshopList());
+    check(list.ok && list.items.some((x) => x.id === 'ws-4242' && x.state === 'installed') && list.items.some((x) => x.id === 'ws-6666' && x.state === 'invalid'), `workshopList through the bridge (${JSON.stringify(list.items)})`);
+    // the Play page: the item's card has the Workshop badge
+    await page.mouse.click(400, 300); await page.waitForTimeout(800); await page.mouse.click(400, 300);
+    const door = await page.waitForSelector('[data-door="community"]', { timeout: 10000 }).then(() => true, () => false);
+    if (door) {
+      await page.click('[data-door="community"]');
+      const badge = await page.waitForSelector('[data-adventure-card="ws-4242"] [data-card-workshop]', { timeout: 10000 }).then(() => true, () => false);
+      check(badge, 'the Workshop adventure has a card with a Workshop badge');
+      const refused = await page.$('[data-adventure-card="ws-6666"] [data-card-download="invalid"]');
+      check(!!refused, 'the refused item shows a card saying it can’t be played');
+      check(await page.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card')).catch(() => '') === 'ready', 'the Workshop tile is live');
+      // turn the row to its end, where the Workshop cards are, for the screenshot
+      for (let i = 0; i < 12 && !(await page.$eval('[data-adventure-card="ws-6666"]', (e) => { const r = e.getBoundingClientRect(); return r.right <= innerWidth && r.left >= 0; }).catch(() => true)); i++) {
+        await page.click('[data-carousel-next]').catch(() => {});
+        await page.waitForTimeout(700);
+      }
+      await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-workshop.png') });
+      await page.click('[data-adventure-card="ws-4242"] [data-made-toggle]').catch(() => {});
+      await page.waitForTimeout(300);
+      check(!!(await page.$('[data-adventure-card="ws-4242"] [data-workshop-unsubscribe]')), 'About on a Workshop card offers Unsubscribe');
+      await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-workshop-about.png') });
+    } else check(false, 'the Play door shows');
+    const bad = await settle();
+    check(bad.length === 0, `no failed requests on the Play page${bad.length ? ': ' + bad.slice(0, 5).join('; ') : ''}`);
+    await app.close();
+  }
+
+  {
+    const { app, page } = await launch(dir, 'play=ws-4242&skipIntro');
+    await page.waitForLoadState('load');
+    const started = await page.waitForFunction(() => document.body.innerText.includes('Workshop Observatory') || !!document.querySelector('[data-game-root], canvas'), null, { timeout: 15000 }).then(() => true, () => false);
+    check(started, 'the Workshop adventure plays');
+    await app.close();
+  }
+
+  fs.rmSync(WORKSHOP, { recursive: true, force: true });
   fs.rmSync(dir, { recursive: true, force: true });
   fs.rmSync(userData, { recursive: true, force: true });
   console.log(failed ? `${failed} failed` : 'all good');

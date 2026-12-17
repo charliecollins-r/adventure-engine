@@ -1,18 +1,26 @@
-/** What the Workshop tile's button says until the Workshop is wired in (docs/STEAM.md → Workshop). */
-export const WORKSHOP_SOON = 'Steam Workshop is coming soon: adventures you subscribe to will appear here as cards.';
+/** What the Workshop tile says in a browser, where there is no Steam (docs/STEAM.md → Workshop). */
+export const WORKSHOP_SOON = 'Steam Workshop adventures play in the desktop app: subscribe to one in Steam and it appears here as a card.';
+/** What it says in the desktop app while Steam isn't running. */
+export const WORKSHOP_NO_STEAM = 'Start Steam (signed in), then come back: the Workshop and your subscribed adventures need it.';
 
 /**
- * The Steam Workshop's place in the lobby's row of cards, until it is wired in: a Steam-blue tile the size of an
- * adventure card, a faint grid of thumbnails to come, "Coming soon", and a button that says what is coming (never a
- * dead click). Later, the adventures a player subscribes to appear beside it as ordinary AdventureCards.
+ * The Steam Workshop's place in the lobby's row of cards: a Steam-blue tile the size of an adventure card.
+ *  - In the desktop app with Steam running (`mode` "ready"): Browse the Workshop opens the app's Workshop in the Steam
+ *    overlay, and "Open in Steam" in Steam's own window (for when the overlay doesn't show over the game). The
+ *    adventures subscribed there appear beside it as ordinary AdventureCards with a small Workshop badge.
+ *  - Without Steam ("no-steam") or in a browser ("browser"): the button says why (never a dead click).
  */
-export function WorkshopCard({ onBrowse, short }: { onBrowse: () => void; short?: boolean }) {
+export function WorkshopCard({ onBrowse, onOpenSteam, short, mode = 'browser', count = 0 }: {
+  onBrowse: () => void; onOpenSteam?: () => void; short?: boolean; mode?: 'browser' | 'no-steam' | 'ready'; count?: number;
+}) {
+  const ready = mode === 'ready';
+  const line = ready ? (count ? `${count} subscribed` : 'Subscribe, then play here') : mode === 'no-steam' ? 'Steam is not running' : 'In the desktop app';
   return (
-    <article data-workshop-card className="ae-card ae-ws" aria-label="Steam Workshop, coming soon">
+    <article data-workshop-card={mode} className="ae-card ae-ws" aria-label="Steam Workshop">
       <div className="ae-card-cover ae-ws-cover" onClick={onBrowse}>
         <div className="ae-ws-grid" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <span key={i} />)}</div>
         <div className="ae-card-cap">
-          <div className="ae-ws-soon">Coming soon</div>
+          <div className="ae-ws-soon">{line}</div>
           <h2 className="ae-card-name">Steam Workshop</h2>
           <div className="ae-card-chips"><span className="ae-chip">Made by players</span></div>
         </div>
@@ -21,6 +29,12 @@ export function WorkshopCard({ onBrowse, short }: { onBrowse: () => void; short?
         <button type="button" data-workshop-browse className="ae-ghost" style={{ flex: '1 1 auto', minWidth: 0 }} onClick={onBrowse}>
           {short ? 'Browse' : 'Browse the Workshop'}
         </button>
+        {ready && onOpenSteam && (
+          <button type="button" data-workshop-steam className="ae-ghost" style={{ flex: 'none' }} onClick={onOpenSteam}
+            title="Open the Workshop in Steam's own window (if the overlay doesn't show over the game)">
+            In Steam
+          </button>
+        )}
       </div>
     </article>
   );
