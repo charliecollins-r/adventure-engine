@@ -138,12 +138,12 @@
       "improvements": [
         {
           "title": "Owner ask (optional, needs ElevenLabs credits): voice the warnings and the stair lines",
-          "detail": "Seven of about 200 lines are voiced. The three schooner warnings, the two stair lines and the climax line are the most-heard silent ones (python3 tools/advkit/voice.py --payoff scenarios/halfmoon-ledge/scenario.json lists them). About 600 credits at Amos's voice.",
+          "detail": "Seven of about 200 lines are voiced. The three schooner warnings and the two stair lines are the most-heard silent ones (python3 tools/advkit/voice.py --report scenarios/halfmoon-ledge/scenario.json --payoff lists them). About 600 credits at Amos's voice.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": true,
           "summary": "The countdown and the climb are read, not heard.",
-          "where": "events schooner_1..3, stair.move (KNEES), CLIMAX (LIGHT_FALLS)",
+          "where": "events schooner_1..3, stair.move (KNEES)",
           "fix": "RUNBOOK.md step 1 has the full prompt and every line; record only the lines it lists under the warnings and the climb first. Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs and attaches them by exact text.",
           "attach": []
         }
