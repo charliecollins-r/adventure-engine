@@ -27,7 +27,7 @@ Then the Moon rises out of the pond on screen: the sunk Moon swaps for the whole
 camera follows her, a flash, the stars come back (particles), the finale cue, her goodnight, and the card (the ending
 painting; the epilogue says who sang).
 
-**Danger.** Wading into the pond: the first try warns, the second is the card "Deeper Than It Looks" (Undo).
+**Danger** (owner, Dec 17 2026: King's Quest V tone and danger for grown-up players; only Tilly is a kids' game). Five ways to come to grief, each warned by a Look and by a first careless try, the second try the card (Undo, Restore): wading into the pond ("Deeper Than It Looks"), walking out on the rotten jetty ("Safe as Houses"), climbing the balanced mill wheel ("Round and Round"), crossing Sir Gideon twice, by hand or by telling him you're taking the Moon ("Contempt of Court"), and shaking or tugging Mister Hob awake ("Woken at Midnight": the Moon stays down). Mister Hob's sleep-talk no longer hands out the answers (the sneeze, the hearth); the hint ladder still does.
 
 **Points.** 22, each step once; 5 bonus "small wonders" (singing it yourself, the frog's tune, the notice, the mirror).
 

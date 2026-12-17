@@ -1,0 +1,267 @@
+{
+ "scenario": "moon-in-the-millpond",
+ "title": "The Moon Fell in the Millpond",
+ "date": "2026-12-17",
+ "commit": "376e10f",
+ "round": 6,
+ "status": "red",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn on fresh play (41 steps, win), the tour of every pose with the redrawn Tamsin, and the script of 376e10f",
+ "average": 8.31,
+ "why": "Average 8.31 (4 of 9 ready) on the redrawn Tamsin, judged for the first time on the owner's new bar (Dec 17 2026): King's Quest V tone and danger for grown-up players, only Tilly a kids' game. The redraw lands in every pose; the game is too safe (one death) and the miller's sleep-talk gives away two puzzles.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 8.5,
+   "potential": 8.9,
+   "ready": true,
+   "verdict": "The writing is still the best thing here, and the new Tamsin finally looks like herself. Under the owner's new bar it plays too safe: nothing bites.",
+   "improvements": [
+    {
+     "title": "No danger worth the name",
+     "summary": "One warned death (the pond). Nothing in the world can turn on her: the heron, the wheel, the jetty and the sleeping miller are all safe to poke.",
+     "where": "build_scenario.py",
+     "fix": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob.",
+     "gain": 0.5,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob."
+    },
+    {
+     "title": "Only five voiced lines",
+     "summary": "The Moon, the heron and Hob are silent in most scenes; Tamsin's cast voice sounds about 14, old for a ten-year-old.",
+     "where": "voices",
+     "fix": "Owner's go: recast Tamsin younger and a batch of about 400 credits for the Moon's and the heron's main lines.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "Owner's go: recast Tamsin younger and a batch of about 400 credits for the Moon's and the heron's main lines."
+    }
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 7.8,
+   "potential": 8.7,
+   "ready": false,
+   "verdict": "Charming, but KQ5 it isn't: one pond death and an NPC cast you can poke with impunity. Mister Hob mumbles two of the solutions in his sleep.",
+   "improvements": [
+    {
+     "title": "No danger worth the name",
+     "summary": "One warned death (the pond). Nothing in the world can turn on her: the heron, the wheel, the jetty and the sleeping miller are all safe to poke.",
+     "where": "build_scenario.py",
+     "fix": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob.",
+     "gain": 0.5,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob."
+    },
+    {
+     "title": "The miller's sleep-talk hands out the answers",
+     "summary": "'unless he sneezes...' and 'warm it by the fire, Tam' solve two puzzles before the player thinks; the loaf's and sieve's looks say 'grate it' and 'catch with it'.",
+     "where": "build_scenario.py",
+     "fix": "Sleep-talk that flavours instead of solves; item looks that describe, not instruct. Leave the hint ladder for the stuck.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Sleep-talk that flavours instead of solves; item looks that describe, not instruct. Leave the hint ladder for the stuck."
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 8.5,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "Easy to follow and lovely to look at; she's a new girl now, not Wren. I never felt nervous about clicking.",
+   "improvements": [
+    {
+     "title": "The song panel is small",
+     "summary": "The rhythm overlay sits small in the middle of a big screen.",
+     "where": "RhythmWidget.tsx (shared)",
+     "fix": "Scale the overlay with the stage.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Scale the overlay with the stage."
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.5,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "The redraw slotted in through the same scripts: poses, cap twins and hands from tamsin.json. All schema.",
+   "improvements": [
+    {
+     "title": "The card sells a cosy kids' game",
+     "summary": "'cozy', 'easy', difficulty 4: the owner wants it read as a grown-up fairy tale adventure.",
+     "where": "metadata",
+     "fix": "Tags and difficulty for KQ5 players: drop 'cozy', 'medium', 5 of 10, 'fair deaths'.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Tags and difficulty for KQ5 players: drop 'cozy', 'medium', 5 of 10, 'fair deaths'."
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 8.6,
+   "potential": 8.9,
+   "ready": false,
+   "verdict": "The redraw works in every pose: crouch at the shallows, the reach to the heron and the Moon, the hearth, the catch, the cap on her curls, the win card repainted to match. On the night bank her cardigan reads a shade bright. The music is still a stand-in.",
+   "improvements": [
+    {
+     "title": "Tamsin a shade bright on the night bank",
+     "summary": "The new mustard cardigan glows against the moonlit pond more than the heron or the frog do.",
+     "where": "view.sprite_filter (pond)",
+     "fix": "Dim and cool the pond's sprite filter a touch (and the intro frog's to match).",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Dim and cool the pond's sprite filter a touch (and the intro frog's to match)."
+    },
+    {
+     "title": "A recorded theme",
+     "summary": "The chiptune stand-in carries the mood but not a lullaby's warmth.",
+     "where": "audio/music_pond.mp3",
+     "fix": "A recorded lullaby from the owner: a gentle night lullaby on harp and low flute, 60-90 s, loopable, 3/4 time, for a fairy tale about a girl singing the Moon out of a millpond. Drop the file into audio/ as music_pond.mp3 and say so.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "A recorded lullaby from the owner: a gentle night lullaby on harp and low flute, 60-90 s, loopable, 3/4 time, for a fairy tale about a girl singing the Moon out of a millpond. Drop the file into audio/ as music_pond.mp3 and say so."
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 8.3,
+   "potential": 8.6,
+   "ready": true,
+   "verdict": "A clean redraw: one model sheet attached to every sheet, all on the grid. The shared tool gaps from round 5 remain.",
+   "improvements": [
+    {
+     "title": "The song panel is small",
+     "summary": "The rhythm overlay sits small in the middle of a big screen.",
+     "where": "RhythmWidget.tsx (shared)",
+     "fix": "Scale the overlay with the stage.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Scale the overlay with the stage."
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 8.3,
+   "potential": 8.6,
+   "ready": false,
+   "verdict": "The Wren clone is gone; Tamsin has a look of her own. Still a gentle storybook with no teeth, a silent cast and a badge that sells the method.",
+   "improvements": [
+    {
+     "title": "The badge",
+     "summary": "The card's highlight sells the method rather than the game.",
+     "where": "metadata.highlight",
+     "fix": "Owner's call: keep 'Made entirely by AI', reword it, or drop it.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "Owner's call: keep 'Made entirely by AI', reword it, or drop it."
+    },
+    {
+     "title": "Only five voiced lines",
+     "summary": "The Moon, the heron and Hob are silent in most scenes; Tamsin's cast voice sounds about 14, old for a ten-year-old.",
+     "where": "voices",
+     "fix": "Owner's go: recast Tamsin younger and a batch of about 400 credits for the Moon's and the heron's main lines.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "Owner's go: recast Tamsin younger and a batch of about 400 credits for the Moon's and the heron's main lines."
+    },
+    {
+     "title": "No danger worth the name",
+     "summary": "One warned death (the pond). Nothing in the world can turn on her: the heron, the wheel, the jetty and the sleeping miller are all safe to poke.",
+     "where": "build_scenario.py",
+     "fix": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob.",
+     "gain": 0.5,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob."
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 7.7,
+   "potential": 8.7,
+   "ready": false,
+   "verdict": "Setup and payoff are tight, but there's no risk anywhere and the sleep-talk short-circuits two puzzles. For grown-up players it needs tension and a little more thinking.",
+   "improvements": [
+    {
+     "title": "No danger worth the name",
+     "summary": "One warned death (the pond). Nothing in the world can turn on her: the heron, the wheel, the jetty and the sleeping miller are all safe to poke.",
+     "where": "build_scenario.py",
+     "fix": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob.",
+     "gain": 0.5,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob."
+    },
+    {
+     "title": "The miller's sleep-talk hands out the answers",
+     "summary": "'unless he sneezes...' and 'warm it by the fire, Tam' solve two puzzles before the player thinks; the loaf's and sieve's looks say 'grate it' and 'catch with it'.",
+     "where": "build_scenario.py",
+     "fix": "Sleep-talk that flavours instead of solves; item looks that describe, not instruct. Leave the hint ladder for the stuck.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Sleep-talk that flavours instead of solves; item looks that describe, not instruct. Leave the hint ladder for the stuck."
+    },
+    {
+     "title": "The card sells a cosy kids' game",
+     "summary": "'cozy', 'easy', difficulty 4: the owner wants it read as a grown-up fairy tale adventure.",
+     "where": "metadata",
+     "fix": "Tags and difficulty for KQ5 players: drop 'cozy', 'medium', 5 of 10, 'fair deaths'.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Tags and difficulty for KQ5 players: drop 'cozy', 'medium', 5 of 10, 'fair deaths'."
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.6,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "The new Tamsin carries the frame: dark curls and the red bow read at a glance against the pale Moon. A death or two would give the night a shadow.",
+   "improvements": [
+    {
+     "title": "No danger worth the name",
+     "summary": "One warned death (the pond). Nothing in the world can turn on her: the heron, the wheel, the jetty and the sleeping miller are all safe to poke.",
+     "where": "build_scenario.py",
+     "fix": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob.",
+     "gain": 0.5,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Owner's direction (KQ5): four or five fair, warned deaths: the jetty, the wheel, crossing the heron, waking Mister Hob."
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Five fair, warned deaths (jetty, wheel, heron, Mister Hob, the pond)",
+  "Sleep-talk and item looks that don't solve",
+  "The card for grown-up players",
+  "Tamsin dimmed on the night bank"
+ ],
+ "owner_asks": [
+  "Recast Tamsin's voice younger: the current voice sounds about 14, old for a ten-year-old (no credits spent; a re-record of her three voiced lines, about 150 credits)",
+  "Optional: a recorded lullaby (harp and low flute, 60-90 s, loopable, 3/4; drop in as audio/music_pond.mp3)",
+  "Keep, reword or drop the card's 'Made entirely by AI' highlight",
+  "A voice batch of about 400 credits for the Moon's and the heron's main lines"
+ ]
+}

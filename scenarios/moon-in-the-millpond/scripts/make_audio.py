@@ -177,6 +177,30 @@ sfx.save(hum_note(0.7), os.path.join(A, 'hum_long.mp3'), lufs=-20)
 sfx.save(hum_note(0.25, 330.0), os.path.join(A, 'hum_short.mp3'), lufs=-20)
 sfx.save(rise(), os.path.join(A, 'rise.mp3'), lufs=-18)
 
+
+# the dangers (Dec 17 2026): a groan of old wood as a warning, and each death's own sound
+def creak(secs=1.1, pitch=1.0):
+    """Old wood taking weight: a slow, rough, falling groan."""
+    tt = sfx.t(secs)
+    f = 95 * pitch * (1 + 0.25 * np.sin(2 * np.pi * 1.3 * tt)) * np.linspace(1.15, 0.85, len(tt))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    v = sum(np.sign(np.sin(k * ph)) / k ** 1.5 for k in range(1, 6))
+    grain = 0.5 + 0.5 * (np.sin(2 * np.pi * 31 * tt) > 0)
+    return sfx.norm(sfx.band(v * grain, 120, 2400) * np.sin(np.pi * tt / secs))
+
+
+def then_splash(first, delay, secs):
+    """A sound, then the big splash `delay` seconds in (secs long enough for both: at() wraps)."""
+    return sfx.norm(sfx.at(first, 0.0, secs) + sfx.at(sploosh(2.2), delay, secs, gain=0.9))
+
+
+sfx.save(creak(), os.path.join(A, 'creak.mp3'), lufs=-20)
+sfx.save(then_splash(sfx.norm(creak(0.5, 1.4) + sfx.snap(0.5)), 0.55, 3.0), os.path.join(A, 'planks.mp3'), lufs=-18)
+sfx.save(then_splash(creak(1.6, 0.7), 1.2, 3.6), os.path.join(A, 'wheel_turn.mp3'), lufs=-18)
+sfx.save(then_splash(sfx.knock(times=2, gap=0.09, pitch=1.6), 0.45, 3.0), os.path.join(A, 'heron_strike.mp3'), lufs=-18)
+sfx.save(sfx.norm(sfx.at(snore(1.0), 0.0, 3.0) + sfx.at(sfx.slam(1.8), 1.0, 3.0, gain=0.8)), os.path.join(A, 'roar.mp3'),
+         lufs=-18)
+
 # the chimes (setting.sounds): a pickup, a combine, a point scored, the win, a death
 sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
 sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), os.path.join(A, 'combine.mp3'), lufs=-18)

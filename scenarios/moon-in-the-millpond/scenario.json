@@ -5,10 +5,10 @@
     "title": "The Moon Fell in the Millpond",
     "description": "Midnight at the watermill. Tamsin, the miller's apprentice, goes out for kettle water and finds the Moon sitting in the millpond with the hiccups. A pompous heron claims her as salvage, the miller sleeps holding his nightcap on, and only a dreamer may sing the Moon back into the sky.",
     "tagline": "The Moon has the hiccups, a heron claims her as salvage, and only a dreamer can sing her up.",
-    "difficulty": "easy",
-    "estimated_minutes": 15,
-    "difficulty_rating": 4,
-    "play_time": "10-20 min",
+    "difficulty": "medium",
+    "estimated_minutes": 20,
+    "difficulty_rating": 5,
+    "play_time": "15-25 min",
     "tags": [
       "theme: fairy tale",
       "style: pixel art",
@@ -16,8 +16,8 @@
       "feature: wearable items",
       "feature: items that change",
       "feature: two rooms",
-      "feature: voiced moments",
-      "cozy"
+      "feature: fair deaths",
+      "wry"
     ],
     "version": "1.0",
     "lint": {
@@ -279,7 +279,7 @@
             ],
             "scale": 2.0,
             "frame_rate": 2,
-            "filter": "brightness(0.8) saturate(0.85) hue-rotate(-8deg)",
+            "filter": "brightness(0.72) saturate(0.8) hue-rotate(-10deg)",
             "at": [168, 548]
           },
           {
@@ -495,7 +495,7 @@
           }
         ]
       },
-      "sprite_filter": "brightness(0.8) saturate(0.85) hue-rotate(-8deg)",
+      "sprite_filter": "brightness(0.72) saturate(0.8) hue-rotate(-10deg)",
       "lighting_variants": [
         {
           "when": [
@@ -1193,7 +1193,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Hard as a doorstop. You couldn't cut it. You could grate it, maybe."
+              "text": "Hard as a doorstop. You couldn't cut it with an axe."
             }
           ]
         }
@@ -1247,7 +1247,7 @@
     {
       "id": "sieve",
       "name": "Flour Sieve",
-      "description": "Fine enough to catch a minnow in.",
+      "description": "Fine as cobweb, and shedding flour.",
       "icon_file": "items/sieve.png",
       "examine": [
         {
@@ -1256,7 +1256,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A round sieve, fine as cobweb. It would hold a lot more than flour."
+              "text": "A round sieve, fine as cobweb. Flour goes through it. Not much else does."
             }
           ]
         }
@@ -1277,7 +1277,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A long grey feather, soft at the tip. Sir Gideon's receipt. It would tickle a nose something awful."
+              "text": "A long grey feather, soft as a breath at the tip. Sir Gideon's receipt. I'm to keep it, apparently."
             }
           ]
         }
@@ -2247,7 +2247,13 @@
         },
         {
           "verb": "move",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "wade_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "game_over",
@@ -2573,7 +2579,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it."
+              "text": "Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it, with a beak like a hatpin. The ducks don't argue with him. The ducks are wise."
             }
           ]
         },
@@ -2627,6 +2633,70 @@
                   ]
                 },
                 {
+                  "label": "She's not yours. I'm taking her back.",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "heron_warned",
+                      "value": "true"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/clack.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Madam. That is one. Anything that annoys the bench a second time goes into the pond as salvage. I keep excellent records.",
+                      "speaker": "Sir Gideon"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "heron_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "She's not yours. I'm taking her back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Then the bench rules, madam.",
+                      "speaker": "Sir Gideon"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/heron_strike.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.5
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Contempt of Court",
+                          "reason": "I crossed Sir Gideon twice. He ruled me salvage, flipped me off the bank with one wing and filed me under flotsam. The pond is very deep and very cold, and he has the paperwork."
+                        }
+                      ]
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "heron_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
                   "label": "Never mind.",
                   "then": [
                     {
@@ -2654,16 +2724,60 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "heron_warned",
+              "value": "true"
+            }
+          ],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "heron_warned",
+              "value": "true"
+            },
             {
               "type": "play_sound",
               "sound": "audio/clack.mp3"
             },
             {
               "type": "message",
-              "text": "Hands off the magistrate, madam.",
+              "text": "Madam. That is one. Anything that annoys the bench a second time goes into the pond as salvage. I keep excellent records.",
               "speaker": "Sir Gideon"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "heron_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/heron_strike.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake",
+              "seconds": 0.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Contempt of Court",
+                  "reason": "I crossed Sir Gideon twice. He ruled me salvage, flipped me off the bank with one wing and filed me under flotsam. The pond is very deep and very cold, and he has the paperwork."
+                }
+              ]
             }
           ]
         },
@@ -3297,11 +3411,59 @@
         },
         {
           "verb": "move",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "jetty_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "jetty_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/creak.mp3"
+            },
+            {
               "type": "message",
-              "text": "The planks groan before I'm even on them. I'll stay on the bank."
+              "text": "One clog on the first plank and the whole jetty groans like Mister Hob getting out of a chair. It's rotten soft right through. I step back."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "jetty_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/planks.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake",
+              "seconds": 0.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Safe as Houses",
+                  "reason": "I walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither was I. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down."
+                }
+              ]
             }
           ]
         },
@@ -3311,7 +3473,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Damp, soft, and bouncy where it shouldn't be."
+              "text": "Damp, soft, and bouncy where it shouldn't be. My thumb goes into the plank like it's cake."
             }
           ]
         }
@@ -3411,7 +3573,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The mill wheel, stopped and hung with weed. Mister Hob stops it at night so it doesn't wake him. Nothing wakes him."
+              "text": "The mill wheel, stopped and hung with weed. Mister Hob stops it at night with a wedge, and says never to climb it: it's balanced so fine a heron landing on it would set it going."
             }
           ]
         },
@@ -3421,17 +3583,65 @@
           "then": [
             {
               "type": "message",
-              "text": "It won't budge for me. It's built to be turned by a river."
+              "text": "Slimy, cold, and it gives a little under my hand. It's built to be turned by a river."
             }
           ]
         },
         {
           "verb": "move",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "wheel_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "wheel_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/creak.mp3"
+            },
+            {
               "type": "message",
-              "text": "It won't budge for me. It's built to be turned by a river."
+              "text": "I put a clog on the lowest paddle and the whole wheel shifts an inch under me, groaning. It's only stopped. It isn't tied."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "wheel_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/wheel_turn.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake",
+              "seconds": 0.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Round and Round",
+                  "reason": "I climbed the mill wheel to see over the pond. The wheel saw over it first, carried me once round the top and dropped me in the millrace. Stopped is not the same as tied."
+                }
+              ]
             }
           ]
         },
@@ -4226,7 +4436,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding his hat in a gale."
+              "text": "Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding his hat in a gale. Woken before dawn he's a bear with a sore head, and the bear blames me."
             }
           ]
         },
@@ -4237,8 +4447,8 @@
             {
               "type": "random_message",
               "messages": [
-                "Mmf. Nobody takes Hob's cap. Not while he's got his hands on it... unless he sneezes...",
-                "Honey's set solid again... warm it by the fire, Tam... always by the fire...",
+                "Mmf. Hands off... a man's cap is his castle...",
+                "Honey's gone hard as a hob-nail again... every blessed winter...",
                 "Mind the heron... he'll want his fish... he always wants his fish..."
               ],
               "speaker": "Mister Hob"
@@ -4247,25 +4457,117 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hob_stirred",
+              "value": "true"
+            }
+          ],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "hob_stirred",
+              "value": "true"
+            },
             {
               "type": "play_sound",
               "sound": "audio/snore.mp3"
             },
             {
               "type": "message",
-              "text": "I tug at the nightcap. He holds on tighter, and snores louder."
+              "text": "I tug at the nightcap. He holds on tighter, grunts, and one eye very nearly opens. I let go."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hob_stirred",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/roar.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake",
+              "seconds": 0.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Woken at Midnight",
+                  "reason": "I woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was my doing, and locked me in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since."
+                }
+              ]
             }
           ]
         },
         {
           "verb": "move",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hob_stirred",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "hob_stirred",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/snore.mp3"
+            },
+            {
               "type": "message",
-              "text": "Wake him? Mister Hob, woken at midnight? I'd rather wade the pond."
+              "text": "I put a hand on his shoulder to shake him, and he growls in his sleep like the mill dog. Mister Hob, woken at midnight? I'd rather wade the pond."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hob_stirred",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/roar.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake",
+              "seconds": 0.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Woken at Midnight",
+                  "reason": "I woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was my doing, and locked me in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since."
+                }
+              ]
             }
           ]
         },
@@ -4668,6 +4970,60 @@
             {
               "type": "message",
               "text": "I pat his bald head. He snores on, smacking his lips."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hob_stirred",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "hob_stirred",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Shake him? He's snoring like a happy man with a cold head. Let him."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hob_stirred",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/roar.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake",
+              "seconds": 0.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Woken at Midnight",
+                  "reason": "I woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was my doing, and locked me in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since."
+                }
+              ]
             }
           ]
         },

@@ -559,5 +559,113 @@
       "game_over": "lose",
       "reason": "waded out"
     }
+  },
+  {
+    "name": "jetty-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "jetty_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "jetty",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "jetty anyway"
+    }
+  },
+  {
+    "name": "wheel-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "wheel_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wheel",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "mill wheel"
+    }
+  },
+  {
+    "name": "heron-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "heron_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "heron",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "crossed Sir Gideon"
+    }
+  },
+  {
+    "name": "hob-woken",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "hob_stirred",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "miller",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "woke Mister Hob"
+    }
   }
 ]

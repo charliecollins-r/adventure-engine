@@ -21,7 +21,9 @@ and the inside of the mill, and a chain of small trades:
                 shown. If she loses the tune, the frogs carry it for her.
 
 Then the Moon rises out of the pond on screen, the camera follows her up, the stars come back, and the card.
-One warned death (wading into the pond), Undo brings it back.
+Five warned ways to come to grief, King's Quest V style (owner, Dec 17 2026): wading out, the rotten jetty, the
+mill wheel, poking or crossing the heron twice, and waking Mister Hob. A Look warns of each and the first careless try
+only warns; the second is the card. Undo brings it back.
 
 It uses tools/advkit (see tools/advkit/README.md): effects and conditions are UPPER CASE helpers, I() is one
 interaction, obj()/prop()/pocket() build objects and items, write_json() writes the canonical format. Every picture
@@ -228,6 +230,39 @@ WADE_DEATH = DIE("Deeper Than It Looks",
                  "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll "
                  "keep my clogs for me.", **({'sound': 'audio/sploosh.mp3'} if have('audio/sploosh.mp3') else {}))
 
+
+def STAGED(sound, death):
+    """A death seen before its card: the deed's own sound and a jolt at once, then the card (with the death chime)."""
+    return [*SFX(sound), CUE('shake', seconds=0.5), DELAY(1.2, [death])]
+
+
+# The jetty: the Look warns, the first step only creaks, the second goes through
+JETTY_WARNING = [SF('jetty_warned'), *SFX('creak'),
+                 SAY("One clog on the first plank and the whole jetty groans like Mister Hob getting out of a chair. "
+                     "It's rotten soft right through. I step back.")]
+JETTY_DEATH = DIE("Safe as Houses",
+                  "I walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither was I. "
+                  "Mister Hob will say it was safe as houses. Mister Hob's houses all fell down.")
+# The mill wheel: balanced to turn on a breath; climbing it turns it
+WHEEL_WARNING = [SF('wheel_warned'), *SFX('creak'),
+                 SAY("I put a clog on the lowest paddle and the whole wheel shifts an inch under me, groaning. "
+                     "It's only stopped. It isn't tied.")]
+WHEEL_DEATH = DIE("Round and Round",
+                  "I climbed the mill wheel to see over the pond. The wheel saw over it first, carried me once round "
+                  "the top and dropped me in the millrace. Stopped is not the same as tied.")
+# Sir Gideon: a magistrate with a beak like a hatpin; one warning from the bench, then judgement
+HERON_DEATH = DIE("Contempt of Court",
+                  "I crossed Sir Gideon twice. He ruled me salvage, flipped me off the bank with one wing and filed "
+                  "me under flotsam. The pond is very deep and very cold, and he has the paperwork.")
+HERON_WARNING = [SF('heron_warned'), *SFX('clack'),
+                 HERON("Madam. That is one. Anything that annoys the bench a second time goes into the pond as "
+                       "salvage. I keep excellent records.")]
+# Mister Hob: woken at midnight he's a bear with a sore head, and the Moon stays down
+HOB_WOKEN = DIE("Woken at Midnight",
+                "I woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was my "
+                "doing, and locked me in the flour loft till morning. By morning the Moon had gone down through "
+                "the mud to the other side of the world. The nights have been black ever since.")
+
 # ── the ending: the Moon rises on screen, the camera follows her up, the stars come back, then the card ──────────
 WIN_CARD = WIN('The Moon Fell in the Millpond', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
                epilogue=[{'when': [{'type': 'widget_solved', 'widget': 'rising_song'}],
@@ -329,7 +364,7 @@ pond_objects = [
                       "out of his reach. Not that he'd stoop.")),
         I('hand', SAY("Cold as anything. The minnows dart away from my fingers.")),
         I('move', WADE_WARNING, [NF('wade_warned')]),
-        I('move', WADE_DEATH),
+        I('move', WADE_DEATH, [F('wade_warned')]),
         U('bucket', [POSE('crouch', 'left', 1.4, also=[held('held_bucket', SHALLOWS_HANDS, 'pond')], sound='audio/fill.mp3' if have('audio/fill.mp3') else None,
                           then=[TRANSFORM('bucket', 'water_bucket'), SCORE('water', 1),
                                 SAY("A bucket of pond water, full of moonlight.")])]),
@@ -351,17 +386,20 @@ pond_objects = [
     ], walk_to=(*SHALLOWS_SPOT, 'left'), look_range=False),
     obj('heron', 'Sir Gideon', 'Sir Gideon, the heron on the post.', 494, 420, 70, 170, [
         I('look', SAY("Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in "
-                      "charge of it.")),
+                      "charge of it, with a beak like a hatpin. The ducks don't argue with him. The ducks are wise.")),
         I('talk', DLG("Sir Gideon looks down the whole length of his beak at me.", [
             CH("The Moon has to go back up.", [HERON("Has to, madam? She fell into my pond. Under pond-law, anything "
                                                      "that falls into my pond is my salvage until the toll is paid.")]),
             CH("What's the toll?", [HERON("One fish. Any fish. Payable to the post. I am, as you see, the post."),
                                     SF('toll_known')]),
             CH("Why don't you catch your own fish?", [HERON("Madam. I am a magistrate. I do not catch. I collect.")]),
+            CH("She's not yours. I'm taking her back.", HERON_WARNING, when=[NF('heron_warned')]),
+            CH("She's not yours. I'm taking her back.", [HERON("Then the bench rules, madam."), *STAGED('heron_strike', HERON_DEATH)], when=[F('heron_warned')]),
             CH("Never mind.", [HERON("Good evening.")]),
         ], speaker='Sir Gideon'), [NF('toll_paid')]),
         I('talk', HERON("The account is settled, madam. Good evening.")),
-        I('hand', [*SFX('clack'), HERON("Hands off the magistrate, madam.")]),
+        I('hand', HERON_WARNING, [NF('heron_warned')]),
+        I('hand', STAGED('heron_strike', HERON_DEATH), [F('heron_warned')]),
         U('minnow_bucket', [TRANSFORM('minnow_bucket', 'bucket'), ADD('heron_feather'), SF('toll_paid'),
                             SCORE('toll', 3), *SFX('gulp'),
                             POSE('reach', 'right', 1.2, also=[held('held_minnow_bucket', HERON_HANDS, 'pond')],
@@ -405,18 +443,20 @@ pond_objects = [
     obj('jetty', 'Jetty', 'The jetty.', 336, 436, 124, 180, [
         I('look', SAY("The old jetty. Mister Hob says it's safe as houses. Mister Hob has never been in a house that "
                       "didn't fall down.")),
-        I('move', SAY("The planks groan before I'm even on them. I'll stay on the bank.")),
-        I('hand', SAY("Damp, soft, and bouncy where it shouldn't be.")),
+        I('move', JETTY_WARNING, [NF('jetty_warned')]),
+        I('move', STAGED('planks', JETTY_DEATH), [F('jetty_warned')]),
+        I('hand', SAY("Damp, soft, and bouncy where it shouldn't be. My thumb goes into the plank like it's cake.")),
     ], walk_to=(404, 664, 'up')),
     obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass.', 530, 698, 50, 24, [
         I('look', SAY("Mister Hob's ladle, in the grass where he dropped it tasting the pond last summer. Don't ask.")),
         I('hand', [ADD('ladle'), HIDE('ladle_spot'), SAY("The old ladle. It still smells faintly of pond.")]),
     ], sprite=S('prop_ladle'), walk_to=(590, 700, 'left'), look_range=150),
     obj('wheel', 'Waterwheel', 'The waterwheel.', 560, 240, 145, 310, [
-        I('look', SAY("The mill wheel, stopped and hung with weed. Mister Hob stops it at night so it doesn't wake "
-                      "him. Nothing wakes him.")),
-        I('hand', SAY("It won't budge for me. It's built to be turned by a river.")),
-        I('move', SAY("It won't budge for me. It's built to be turned by a river.")),
+        I('look', SAY("The mill wheel, stopped and hung with weed. Mister Hob stops it at night with a wedge, and "
+                      "says never to climb it: it's balanced so fine a heron landing on it would set it going.")),
+        I('hand', SAY("Slimy, cold, and it gives a little under my hand. It's built to be turned by a river.")),
+        I('move', WHEEL_WARNING, [NF('wheel_warned')]),
+        I('move', STAGED('wheel_turn', WHEEL_DEATH), [F('wheel_warned')]),
     ], walk_to=(620, 640, 'up')),
     obj('mill_door', 'Mill Door', 'The door into the mill.', 795, 350, 80, 170, [
         I('look', SAY("The mill door. Inside, Mister Hob is asleep in his chair by the fire.")),
@@ -449,7 +489,7 @@ def MOON_SPRITE(name, frames, **kw):
 HERON_AT, FROG_AT = (494, 420), (168, 548)              # the heron's and the frog's anchors (pond_objects)
 HERON_INTRO = MOON_SPRITE('heron_preen', [0, 0, 0, 0, 1, 0], frame_rate=2, filter='brightness(0.55) saturate(0.85)')
 FROG_INTRO = MOON_SPRITE('frog', [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0], frame_rate=2,
-                         filter='brightness(0.8) saturate(0.85) hue-rotate(-8deg)')
+                         filter='brightness(0.72) saturate(0.8) hue-rotate(-10deg)')
 
 
 HIC_V = 0.32
@@ -545,13 +585,19 @@ mill_objects = [
     ], walk_to=(300, 636, 'up')),
     obj('miller', 'Mister Hob', 'Mister Hob, asleep.', 282, 490, 130, 150, [
         I('look', SAY("Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding "
-                      "his hat in a gale.")),
-        I('talk', {**RANDOM("Mmf. Nobody takes Hob's cap. Not while he's got his hands on it... unless he sneezes...",
-                            "Honey's set solid again... warm it by the fire, Tam... always by the fire...",
+                      "his hat in a gale. Woken before dawn he's a bear with a sore head, and the bear blames me.")),
+        I('talk', {**RANDOM("Mmf. Hands off... a man's cap is his castle...",
+                            "Honey's gone hard as a hob-nail again... every blessed winter...",
                             "Mind the heron... he'll want his fish... he always wants his fish..."),
                    'speaker': 'Mister Hob'}),
-        I('hand', [*SFX('snore'), SAY("I tug at the nightcap. He holds on tighter, and snores louder.")]),
-        I('move', SAY("Wake him? Mister Hob, woken at midnight? I'd rather wade the pond.")),
+        I('hand', [SF('hob_stirred'), *SFX('snore'),
+                   SAY("I tug at the nightcap. He holds on tighter, grunts, and one eye very nearly opens. I let go.")],
+          [NF('hob_stirred')]),
+        I('hand', STAGED('roar', HOB_WOKEN), [F('hob_stirred')]),
+        I('move', [SF('hob_stirred'), *SFX('snore'),
+                   SAY("I put a hand on his shoulder to shake him, and he growls in his sleep like the mill dog. "
+                       "Mister Hob, woken at midnight? I'd rather wade the pond.")], [NF('hob_stirred')]),
+        I('move', STAGED('roar', HOB_WOKEN), [F('hob_stirred')]),
         U('heron_feather', [play_pose('hob_reach', 1.4, also=[held('held_feather', HOB_HANDS, 'mill')], then=SNEEZE)]),
         U('stale_loaf', SAY("He'd only snore crumbs at me.")),
         U('ladle', SAY("Spoon-feed him in his sleep? He'd sleep through that too.")),
@@ -566,6 +612,9 @@ mill_objects = [
                             "Sing up, Tam... can't hear you... sing up..."),
                    'speaker': 'Mister Hob'}),
         I('hand', [*SFX('snore'), SAY("I pat his bald head. He snores on, smacking his lips.")]),
+        I('move', [SF('hob_stirred'), SAY("Shake him? He's snoring like a happy man with a cold head. Let him.")],
+          [NF('hob_stirred')]),
+        I('move', STAGED('roar', HOB_WOKEN), [F('hob_stirred')]),
         U('nightcap', SAY("I'll give it back in the morning. He won't wake for it now.")),
     ], sprite=S('miller_bare', filter=HOB_LIT), visible=False, walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob',
         look_range=False, talk_range=False),
@@ -681,15 +730,15 @@ items = [
     pocket('minnow_bucket', 'Minnow in a Bucket', 'A minnow, swimming in my bucket.', 'tool',
            SAY("One minnow, swimming in circles, furious. He's the heron's toll.")),
     pocket('stale_loaf', 'Stale Loaf', 'Too hard to eat, too good to waste.', 'note',
-           SAY("Hard as a doorstop. You couldn't cut it. You could grate it, maybe.")),
+           SAY("Hard as a doorstop. You couldn't cut it with an axe.")),
     pocket('grater', 'Nutmeg Grater', 'A little tin grater.', 'tool',
            SAY("For nutmeg at Christmas, and for nothing else the rest of the year.")),
     pocket('breadcrumbs', 'Breadcrumbs', 'A bundle of breadcrumbs.', 'note',
            SAY("A whole loaf of crumbs in my handkerchief. Minnows would come a mile for these.")),
-    pocket('sieve', 'Flour Sieve', 'Fine enough to catch a minnow in.', 'tool',
-           SAY("A round sieve, fine as cobweb. It would hold a lot more than flour.")),
+    pocket('sieve', 'Flour Sieve', 'Fine as cobweb, and shedding flour.', 'tool',
+           SAY("A round sieve, fine as cobweb. Flour goes through it. Not much else does.")),
     pocket('heron_feather', 'Heron Feather', "Sir Gideon's receipt, soft at the tip.", 'note',
-           SAY("A long grey feather, soft at the tip. Sir Gideon's receipt. It would tickle a nose something awful.")),
+           SAY("A long grey feather, soft as a breath at the tip. Sir Gideon's receipt. I'm to keep it, apparently.")),
     {**pocket('nightcap', 'Nightcap', "Whoever wears it looks fast asleep.", 'note',
               SAY("Red and white stripes and a pom-pom, still warm. Whoever wears it looks asleep.")),
      'wearable': NIGHTCAP_WORN},
@@ -811,12 +860,12 @@ scenario = {
                         "salvage, the miller sleeps holding his nightcap on, and only a dreamer may sing the Moon "
                         "back into the sky."),
         "tagline": "The Moon has the hiccups, a heron claims her as salvage, and only a dreamer can sing her up.",
-        "difficulty": "easy",
-        "estimated_minutes": 15,
-        "difficulty_rating": 4,
-        "play_time": "10-20 min",
+        "difficulty": "medium",
+        "estimated_minutes": 20,
+        "difficulty_rating": 5,
+        "play_time": "15-25 min",
         "tags": ["theme: fairy tale", "style: pixel art", "feature: rhythm puzzle", "feature: wearable items",
-                 "feature: items that change", "feature: two rooms", "feature: voiced moments", "cozy"],
+                 "feature: items that change", "feature: two rooms", "feature: fair deaths", "wry"],
         "version": "1.0",
         "lint": {"locale": "en-GB",
                  "voice_pending": {"hero": "only the payoffs are voiced (the opening and the win); the rest are subtitles by choice, to keep the voices under 500 credits",
@@ -897,7 +946,7 @@ scenario = {
          'walk_area': POND_FLOOR,
          **({'ambient_audio': 'audio/ambient_pond.mp3'} if have('audio/ambient_pond.mp3') else {}),
          'ambient_lighting': {'flicker': False, 'lights': POND_LIGHTS},
-         'sprite_filter': 'brightness(0.8) saturate(0.85) hue-rotate(-8deg)',
+         'sprite_filter': 'brightness(0.72) saturate(0.8) hue-rotate(-10deg)',
          'lighting_variants': [{'when': [F('moon_rising')], 'lighting': {'flicker': False, 'lights': MOONLIT}}],
          'particles': PARTICLES_POND,
          'hints': hints_pond},
