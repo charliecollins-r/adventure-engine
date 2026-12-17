@@ -1,0 +1,278 @@
+{
+  "scenario": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-17",
+  "commit": "9c3220c",
+  "round": 5,
+  "status": "red",
+  "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the nine personas in turn, each fresh, on play.cjs, tour.cjs (32 stops, 7 death cards) and intro.cjs screenshots, the script dump and design.md; the veteran and designer judged the owner's new direction (fair King's Quest V deaths, a grown-up audience)",
+  "average": 8.48,
+  "why": "Red at 8.48: up 0.16 on round 4. The owner's direction is in: nine fair deaths (raw water, the falls lip, gully mud, the cave's bad air, the river, a barba amarilla behind the driftwood, and a second dry-out), each warned once first, with witty cards; difficulty raised to 5. What stands between it and 9 is the owner's: the route's voices and a recorded score; and one engine feature (a pose at the hero's spot).",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.5,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "The deaths give the jungle teeth without making it cruel: each card is a short, wry line that teaches the real lesson (boil it, rap the heap, stay off the lip). It now reads like an adventure for grown-ups. Still a silent heroine between the voiced beats.",
+      "improvements": [
+        {
+          "title": "Voice the route",
+          "summary": "Nell's discoveries and her nine death lines are subtitles; only the opening, Tito and the climax speak.",
+          "where": "about 50 unvoiced route and death lines (about 5,500 characters)",
+          "fix": "A voice batch of about 5,500 credits when the owner has budget.",
+          "detail": "A voice batch of about 5,500 credits when the owner has budget.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.8,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Owner direction checked: this is King's Quest V danger done fairly. Every death is seen or told first (Tito names the barba amarilla, the lip and the brown water warn once), the first careless try only warns, Undo is right there, and nothing needs a death to learn. The snake behind the driftwood is a proper Sierra beat: look first, think, then act.",
+      "improvements": [
+        {
+          "title": "The snake reads small",
+          "summary": "The coiled barba amarilla is a 30-pixel shape at the water's edge; players who skip the Look on the driftwood may not spot it.",
+          "where": "sprites/snake.png at the river",
+          "fix": "Draw it a size up, or a short tongue-flick sound the first time she nears the heap.",
+          "detail": "Draw it a size up, or a short tongue-flick sound the first time she nears the heap.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice the route",
+          "summary": "Nell's discoveries and her nine death lines are subtitles; only the opening, Tito and the climax speak.",
+          "where": "about 50 unvoiced route and death lines (about 5,500 characters)",
+          "fix": "A voice batch of about 5,500 credits when the owner has budget.",
+          "detail": "A voice batch of about 5,500 credits when the owner has budget.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.4,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "I died to the river once and laughed at the card. The warnings came before every death, so it never felt unfair; the meters are easier to read now that running dry has a real price.",
+      "improvements": [
+        {
+          "title": "A fall pose for the collapses and deaths",
+          "summary": "When a meter runs dry or she goes over the lip, she stands as the card comes up; a crumple pose would sell it.",
+          "where": "the water and energy collapses, Dry Season, Follow the Water",
+          "fix": "Engine: play_pose at the hero's spot (shared ask), then a code-drawn kneel-to-ground pose from her sheet.",
+          "detail": "Engine: play_pose at the hero's spot (shared ask), then a code-drawn kneel-to-ground pose from her sheet.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice the route",
+          "summary": "Nell's discoveries and her nine death lines are subtitles; only the opening, Tito and the climax speak.",
+          "where": "about 50 unvoiced route and death lines (about 5,500 characters)",
+          "fix": "A voice batch of about 5,500 credits when the owner has budget.",
+          "detail": "A voice batch of about 5,500 credits when the owner has budget.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.6,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "DEATH() and WARNED() in the generator make warn-then-die a two-line declaration; the snake and its slide are drawn in code; route, tour and proof (1.38 M states, 0 soft-locked) all cover the new branch.",
+      "improvements": [
+        {
+          "title": "Hint trail: three hints a step early",
+          "summary": "softlock-search --hint-trail flags three hints shown before their step on the shortest win (the dry fire ring, water to boil, the tied line).",
+          "where": "scripts/build_scenario.py hints at the crash and trail",
+          "fix": "Reorder or gate those three hints on the step before them.",
+          "detail": "Reorder or gate those three hints on the step before them.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.3,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "The snake and its slide away are in the house pixel style and sit on the gravel in the room's light; the death cards use the room behind them. She stands upright on a collapse card, and the music is still the stand-in.",
+      "improvements": [
+        {
+          "title": "A fall pose for the collapses and deaths",
+          "summary": "When a meter runs dry or she goes over the lip, she stands as the card comes up; a crumple pose would sell it.",
+          "where": "the water and energy collapses, Dry Season, Follow the Water",
+          "fix": "Engine: play_pose at the hero's spot (shared ask), then a code-drawn kneel-to-ground pose from her sheet.",
+          "detail": "Engine: play_pose at the hero's spot (shared ask), then a code-drawn kneel-to-ground pose from her sheet.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "A recorded score",
+          "summary": "The jungle and finale loops are code-made stand-ins; the rescue and the death cards need a real cue.",
+          "where": "audio/music_*.mp3, audio/death.mp3",
+          "fix": "A recorded jungle theme, a finale cue and a short death sting (owner).",
+          "detail": "A recorded jungle theme, a finale cue and a short death sting (owner).",
+          "gain": 0.3,
+          "effort": "L",
+          "needs_owner": true
+        },
+        {
+          "title": "The snake reads small",
+          "summary": "The coiled barba amarilla is a 30-pixel shape at the water's edge; players who skip the Look on the driftwood may not spot it.",
+          "where": "sprites/snake.png at the river",
+          "fix": "Draw it a size up, or a short tongue-flick sound the first time she nears the heap.",
+          "detail": "Draw it a size up, or a short tongue-flick sound the first time she nears the heap.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.4,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "An agent could reproduce this from the danger brief: two small helpers and a tour stop per death. The one missing engine piece (a pose at the hero's spot) is what a next game would trip on too.",
+      "improvements": [
+        {
+          "title": "A fall pose for the collapses and deaths",
+          "summary": "When a meter runs dry or she goes over the lip, she stands as the card comes up; a crumple pose would sell it.",
+          "where": "the water and energy collapses, Dry Season, Follow the Water",
+          "fix": "Engine: play_pose at the hero's spot (shared ask), then a code-drawn kneel-to-ground pose from her sheet.",
+          "detail": "Engine: play_pose at the hero's spot (shared ask), then a code-drawn kneel-to-ground pose from her sheet.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Hint trail: three hints a step early",
+          "summary": "softlock-search --hint-trail flags three hints shown before their step on the shortest win (the dry fire ring, water to boil, the tied line).",
+          "where": "scripts/build_scenario.py hints at the crash and trail",
+          "fix": "Reorder or gate those three hints on the step before them.",
+          "detail": "Reorder or gate those three hints on the step before them.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 8.1,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "The deaths are specific and grounded (termite nests, ocote, barba amarilla), not generic 'you died'. What still reads as unfinished: the silent heroine and stand-in music.",
+      "improvements": [
+        {
+          "title": "Voice the route",
+          "summary": "Nell's discoveries and her nine death lines are subtitles; only the opening, Tito and the climax speak.",
+          "where": "about 50 unvoiced route and death lines (about 5,500 characters)",
+          "fix": "A voice batch of about 5,500 credits when the owner has budget.",
+          "detail": "A voice batch of about 5,500 credits when the owner has budget.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "A recorded score",
+          "summary": "The jungle and finale loops are code-made stand-ins; the rescue and the death cards need a real cue.",
+          "where": "audio/music_*.mp3, audio/death.mp3",
+          "fix": "A recorded jungle theme, a finale cue and a short death sting (owner).",
+          "detail": "A recorded jungle theme, a finale cue and a short death sting (owner).",
+          "gain": 0.3,
+          "effort": "L",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.7,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Owner direction checked: the deaths raise the stakes at the right places (water, height, river, snake) and each is set up before it pays off. Making the dry-out kill on the second collapse turns the meters from decoration into a plan. Difficulty 5 is right for KQ5 players.",
+      "improvements": [
+        {
+          "title": "The snake reads small",
+          "summary": "The coiled barba amarilla is a 30-pixel shape at the water's edge; players who skip the Look on the driftwood may not spot it.",
+          "where": "sprites/snake.png at the river",
+          "fix": "Draw it a size up, or a short tongue-flick sound the first time she nears the heap.",
+          "detail": "Draw it a size up, or a short tongue-flick sound the first time she nears the heap.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Hint trail: three hints a step early",
+          "summary": "softlock-search --hint-trail flags three hints shown before their step on the shortest win (the dry fire ring, water to boil, the tied line).",
+          "where": "scripts/build_scenario.py hints at the crash and trail",
+          "fix": "Reorder or gate those three hints on the step before them.",
+          "detail": "Reorder or gate those three hints on the step before them.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.5,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "Each death is staged in the room: she steps off and is gone before the card, a cue lands, then the joke. The snake's slide away after the rap is a small, satisfying beat. A crumple on the collapse would finish it.",
+      "improvements": [
+        {
+          "title": "A fall pose for the collapses and deaths",
+          "summary": "When a meter runs dry or she goes over the lip, she stands as the card comes up; a crumple pose would sell it.",
+          "where": "the water and energy collapses, Dry Season, Follow the Water",
+          "fix": "Engine: play_pose at the hero's spot (shared ask), then a code-drawn kneel-to-ground pose from her sheet.",
+          "detail": "Engine: play_pose at the hero's spot (shared ask), then a code-drawn kneel-to-ground pose from her sheet.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    }
+  ],
+  "next": "Stop the loop: what is left needs the owner (voices, music) or the shared engine (play_pose at the hero). The two small agent items (hint order, snake size) are worth under 0.1.",
+  "owner_asks": [
+    {
+      "title": "Voice the route",
+      "summary": "Nell's discoveries and her nine death lines are subtitles; only the opening, Tito and the climax speak.",
+      "where": "about 50 unvoiced route and death lines (about 5,500 characters)",
+      "fix": "A voice batch of about 5,500 credits when the owner has budget.",
+      "detail": "A voice batch of about 5,500 credits when the owner has budget.",
+      "gain": 0.3,
+      "effort": "M",
+      "needs_owner": true
+    },
+    {
+      "title": "A recorded score",
+      "summary": "The jungle and finale loops are code-made stand-ins; the rescue and the death cards need a real cue.",
+      "where": "audio/music_*.mp3, audio/death.mp3",
+      "fix": "A recorded jungle theme, a finale cue and a short death sting (owner).",
+      "detail": "A recorded jungle theme, a finale cue and a short death sting (owner).",
+      "gain": 0.3,
+      "effort": "L",
+      "needs_owner": true
+    }
+  ]
+}
