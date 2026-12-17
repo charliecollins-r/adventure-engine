@@ -87,6 +87,9 @@
         }
       },
       "locale": "en-US",
+      "covered_hotspot": {
+        "chase_hole": "pitch dark: the whole room answers as chase_dark until the penlight is on; the hole is clicked in the lit chase"
+      },
       "repetition": {
         "allow": [
           "And God said, Let there be light",

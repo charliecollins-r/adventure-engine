@@ -203,6 +203,7 @@ scenario["metadata"]["lint"]["accept"] = {
 }
 # one spelling: American, the setting's (tools/lint/locale.mjs)
 scenario["metadata"]["lint"]["locale"] = "en-US"
+scenario["metadata"]["lint"]["covered_hotspot"] = {"chase_hole": "pitch dark: the whole room answers as chase_dark until the penlight is on; the hole is clicked in the lit chase"}
 # phrases quoted on purpose: the two verses and the kite's words, read again where the player counts them
 # and four sentences said word for word in two voiced lines each: their words can't change without losing the take, so
 # they wait for the next voice batch (the owner's voice ask on the dashboard), then come off this list
