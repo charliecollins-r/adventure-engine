@@ -504,6 +504,12 @@ const obtainable = new Set();
   for (const o of scenario.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) sources.push([it.item, grants(it.then)]);
   for (const it of scenario.items) for (const x of it.examine || []) sources.push([it.id, grants(x.then)]);
   for (const ph of scenario.phases || []) if (ph.id === base0Phase) sources.push([null, grants(ph.on_enter)]);
+  // items given by events, and the starts a run can take (a dev_skip, a password, --then): too generous only costs speed,
+  // too strict prunes a real use_item move and reports false soft-locks (the Purge Core's gifts came from an event)
+  for (const ev of scenario.events || []) sources.push([null, grants(ev.effects)]);
+  for (const d of [].concat(scenario.setting?.dev_skip ?? [])) sources.push([null, grants(d.effects)]);
+  for (const pw of [].concat(scenario.setting?.passwords ?? [])) sources.push([null, grants(pw.effects)]);
+  if (arg('--then', '')) sources.push([null, grants(JSON.parse(arg('--then', '')))]);
   let more = true;
   while (more) {
     more = false;

@@ -88,3 +88,22 @@ test('a repeatable event that kills: deaths are the same either way', () => {
   const { a } = same(sc, '--goal', 'win');
   assert.match(a.out, /☠ .*The alarm\./);
 });
+
+test('an item an event gives can be used: its use_item moves are not pruned as unobtainable', () => {
+  // walking into the hall gives the key (an event); the key opens the chest, which wins
+  const sc = scenario({
+    views: [{ id: 'yard', objects: ['to_hall'] }, { id: 'hall', objects: ['chest'] }],
+    items: ['key'],
+    objects: [door('to_hall', 'hall'), obj('chest', [{ verb: 'use_item', item: 'key', then: [win] }])],
+  });
+  sc.events = [{ id: 'gift', one_shot: true, trigger: { type: 'view_is', view: 'hall' }, effects: [{ type: 'add_item', item: 'key' }] }];
+  const r = run(sc, '--goal', 'win');
+  assert.equal(r.code, 0, `${r.out}\n${r.err}`);
+  assert.match(r.out, /start state can win: YES/);
+  assert.match(r.out, /SOFT-LOCKED states: 0\b/);
+  // the same item given only by the start (a dev_skip shortcut): usable too
+  const sc2 = scenario({ views: [{ id: 'hall', objects: ['chest'] }], items: ['key'], objects: [obj('chest', [{ verb: 'use_item', item: 'key', then: [win] }])],
+    devSkip: [{ label: 'Skip: key', effects: [{ type: 'add_item', item: 'key' }] }] });
+  const r2 = run(sc2, '--goal', 'win', '--from-dev-skip');
+  assert.match(r2.out, /start state can win: YES/, `${r2.out}\n${r2.err}`);
+});
