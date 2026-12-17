@@ -472,17 +472,17 @@ attic_art = [
     # round 21: the door swings: a half-open frame, then open, played once (door_swing.png, build_paint_edits.py),
     # hinged on the ring's LEFT edge, away from its knob (it used to open on its own knob side over the lock panel)
     prop("door_open", "The round door, open", 355.8, 478.1, visible=False,
-         spr=art("door_swing", 308, 225, 2, 5, fade_in=0.1, loop=False), layer="floor"),   # under Tilly in the doorway
+         spr=art("door_swing", 308, 225, 2, 5, fade_in=0.1, loop=False, grain=False), layer="floor"),   # under Tilly in the doorway
     prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 355.8, 478.1,
-         visible=False, spr=art("door_rim_front", 308, 225), layer="front"),
+         visible=False, spr=art("door_rim_front", 308, 225, grain=False), layer="front"),
     prop("magnet_on_shelf", "The magnet on the shelf", 215.6, 274.7, spr=art("magnet_on_shelf", 66, 62)),
     prop("key_glint", "The key glinting in the crack", 388.6, 668.4, spr=art("key_glint", 34, 47), layer="floor"),
-    prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197)),
+    prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197, grain=False)),
     prop("chest_lift", "The toy chest lid popping open", 150.7, 478.1, visible=False,
-         spr=art("chest_lift", 310, 197, 3, 6, loop=False,
+         spr=art("chest_lift", 310, 197, 3, 6, loop=False, grain=False,
                  frame_sounds={"2": "audio/sfx/sparkle.mp3"})),   # the puff of light, on the lid's last frame   # pops open in a puff of light (no fade: no ghosting)
     prop("pepper_gone", "The empty spot where Pepper stands", 631.0, 543.8, visible=False,
-         spr=art("pepper_gone", 347, 295), layer="floor"),
+         spr=art("pepper_gone", 347, 295, grain=False), layer="floor"),
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
     prop("tilly_ride", "Tilly riding Pepper", 631.0, 600.0, visible=False,
          spr=art("tilly_ride", 467, 415, 12, 6, talk_overlay=MOUTHS["tilly_ride"])),
@@ -587,7 +587,7 @@ toy_boat = obj(
 # The order of the objects list is the order of the file (hotspots, then close-up things, then the art).
 # the chest lid with the drawing gone (the owner's repaint, merged by build_lid_lining.py): its numbers are the ones that script prints
 lid_lining = prop("lid_lining", "The chest lid, its drawing taken", 503.9, 443.4, visible=False,
-                  spr=sprite("sprites/lid_lining.png", 576, 360, 1, 1, 0, 0.7031, pass_through=True))
+                  spr=sprite("sprites/lid_lining.png", 576, 360, 1, 1, 0, 0.7031, pass_through=True, grain=False))
 
 objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit_cat, round_window, armchair,
            lantern, wall_lamp, balloon_drawing, teddy_bear, toy_boat, *attic_art, lid_lining]
@@ -973,6 +973,8 @@ setting = {
     "subtitle_scale": 1.2,   # a little bigger for beginner readers (round 6)
     # round 16 (Art and Sound, the skeptic: "a clean cartoon sticker on a gouache room"): paper grain on her and every
     # sprite, inside the outlines and lit like the room (0.35 already reads dirty on her face at 1920)
+    # round 22: not on the pieces cut from the painting itself (the open chest and door, the empty lid, Pepper's empty
+    # spot): they carry the gouache already, and the grain on top read as a stippled patch on the lid's flat blue
     "sprite_grain": 0.3,
     "subtitle_style": "soft",   # outlined words over the room, no dark box (owner: the band covered her); bigger for beginner readers
     "music": "audio/music_attic.mp3",   # the owner's "Attic Door Adventure", looped (make_music.py)

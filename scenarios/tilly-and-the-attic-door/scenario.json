@@ -6837,7 +6837,8 @@
         "scale": 0.6977,
         "pass_through": true,
         "fade_in": 0.1,
-        "loop": false
+        "loop": false,
+        "grain": false
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -6867,7 +6868,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.6977,
-        "pass_through": true
+        "pass_through": true,
+        "grain": false
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -6956,7 +6958,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.6977,
-        "pass_through": true
+        "pass_through": true,
+        "grain": false
       },
       "initial_state": "default",
       "initially_visible": false
@@ -6987,6 +6990,7 @@
         "scale": 0.6977,
         "pass_through": true,
         "loop": false,
+        "grain": false,
         "frame_sounds": {
           "2": "audio/sfx/sparkle.mp3"
         }
@@ -7018,7 +7022,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.6977,
-        "pass_through": true
+        "pass_through": true,
+        "grain": false
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -7559,7 +7564,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.7031,
-        "pass_through": true
+        "pass_through": true,
+        "grain": false
       },
       "initial_state": "default",
       "initially_visible": false
