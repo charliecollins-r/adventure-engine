@@ -86,7 +86,7 @@ instead). Undo is one click on the card.
 |---|---|---|
 | The lane, the brook (Move, no boat) | "Up close it's a river at my size." | Swept Away |
 | The lane, the elm (Hand) | "nobody's climbed down it either" | Further Down |
-| The village, the washing line (Hand) | a very small bell starts ringing | Pinned (the Home Guard) |
+| The village, the washing line (Hand) | a very small bell starts ringing | Pinned (the Home Guard run in from the teapot, the boot and the flowerpot, pins up: `GUARD_RUNS`) |
 | The far side, the awake sheep (Hand) | a hoof the size of a tea tray | Trodden On |
 | The far side, the awake sheep (the whistle again) | she paws the turf | Butted |
 | The far side, off the path (Move on the valley) | "a hundred of me deep" | As Deep as It Looks |

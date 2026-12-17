@@ -616,6 +616,9 @@
         "boot_house",
         "pot_house",
         "laundry",
+        "guard_a",
+        "guard_b",
+        "guard_c",
         "back_to_lane",
         "dot"
       ],
@@ -1819,7 +1822,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 1.6,
                       "effects": [
                         {
                           "type": "game_over",
@@ -2329,7 +2332,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 1.4,
+                  "seconds": 1.8,
                   "effects": [
                     {
                       "type": "game_over",
@@ -3556,12 +3559,53 @@
               "facing": "right"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/sparkle.mp3"
+            },
+            {
+              "type": "show_object",
+              "object": "guard_a"
+            },
+            {
+              "type": "move_object",
+              "object": "guard_a",
+              "path": [
+                [206, 640]
+              ],
+              "seconds": 1.1
+            },
+            {
+              "type": "show_object",
+              "object": "guard_b"
+            },
+            {
+              "type": "move_object",
+              "object": "guard_b",
+              "path": [
+                [330, 600]
+              ],
+              "seconds": 1.1
+            },
+            {
+              "type": "show_object",
+              "object": "guard_c"
+            },
+            {
+              "type": "move_object",
+              "object": "guard_c",
+              "path": [
+                [560, 620],
+                [390, 660]
+              ],
+              "seconds": 1.1
+            },
+            {
               "type": "visual_cue",
               "cue": "red_pulse"
             },
             {
               "type": "delay_then",
-              "seconds": 1.6,
+              "seconds": 2.0,
               "effects": [
                 {
                   "type": "game_over",
@@ -3596,6 +3640,96 @@
       ],
       "look_range": false,
       "name_in_line": "the washing line"
+    },
+    {
+      "id": "guard_a",
+      "name": "Home Guard",
+      "description": "Home Guard.",
+      "position": {
+        "x": 190,
+        "y": 470
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/home_guard.png",
+        "frame_width": 32,
+        "frame_height": 39,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "name_in_line": "the home Guard"
+    },
+    {
+      "id": "guard_b",
+      "name": "Home Guard",
+      "description": "Home Guard.",
+      "position": {
+        "x": 392,
+        "y": 412
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/home_guard.png",
+        "frame_width": 32,
+        "frame_height": 39,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "name_in_line": "the home Guard"
+    },
+    {
+      "id": "guard_c",
+      "name": "Home Guard",
+      "description": "Home Guard.",
+      "position": {
+        "x": 806,
+        "y": 474
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/home_guard.png",
+        "frame_width": 32,
+        "frame_height": 39,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "name_in_line": "the home Guard"
     },
     {
       "id": "back_to_lane",
@@ -3912,7 +4046,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.6,
+              "seconds": 2.0,
               "effects": [
                 {
                   "type": "game_over",
@@ -4087,7 +4221,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 1.2,
+                  "seconds": 1.6,
                   "effects": [
                     {
                       "type": "game_over",
@@ -4281,7 +4415,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 1.2,
+                  "seconds": 1.6,
                   "effects": [
                     {
                       "type": "game_over",
@@ -4922,7 +5056,7 @@
                         },
                         {
                           "type": "delay_then",
-                          "seconds": 1.2,
+                          "seconds": 1.6,
                           "effects": [
                             {
                               "type": "game_over",
@@ -6019,7 +6153,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.8,
+              "seconds": 2.2,
               "effects": [
                 {
                   "type": "game_over",

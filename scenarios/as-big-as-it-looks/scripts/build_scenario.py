@@ -134,13 +134,13 @@ def DEATH(title, reason, then_sound='thud'):
 
 def LAID_OUT(title, reason, at, cue='shake'):
     """She ends up flat on her back where she stands: the thud, the shake, a beat, then the card."""
-    return [SET_CHAR(sprite_set='flat', facing='right'), *SFX('thud'), CUE(cue), DELAY(1.6, [DEATH(title, reason)])]
+    return [SET_CHAR(sprite_set='flat', facing='right'), *SFX('thud'), CUE(cue), DELAY(2.0, [DEATH(title, reason)])]
 
 
 def FALL(path, title, reason, seconds=1.0):
     """Tumbling down `path` (off the bottom of the picture) and out of sight, then the card."""
     return [*SFX('whoosh'), TRAVERSE(path, seconds=seconds, sprite_set='fall', facing='right', hide_at_end=True,
-                                     then=[*SFX('thud'), DELAY(1.2, [DEATH(title, reason)])])]
+                                     then=[*SFX('thud'), DELAY(1.6, [DEATH(title, reason)])])]
 
 
 def CRAWL(path, facing, then=(), seconds=1.4):
@@ -265,7 +265,7 @@ lane_objs = [
             [SAY("Not without a boat. Up close it's a river at my size, and it's going somewhere in a hurry.")],
             [SAY("It's only a brook. From the front of the lane I could have stepped over it."),
              TRAVERSE([(510, 412), (512, 376)], seconds=0.7, sprite_set='panic', facing='right', hide_at_end=True,
-                      then=[*SFX('splash'), DELAY(1.4, [DEATH("Swept Away",
+                      then=[*SFX('splash'), DELAY(1.8, [DEATH("Swept Away",
                             "Up close, the brook was exactly as wide and quick as it looked, and Dot was exactly as "
                             "small. She was last seen going round the bend by the mill, holding her cap on. A boat her "
                             "own size would have been the thing.", 'splash')])])])],
@@ -299,6 +299,9 @@ lane_objs = [
 
 # ── the mouse village (Dot at size 2) ─────────────────────────────────────────────────────────────────────────────
 ACORN_MID = (677, 201)
+# the Under-Hedge Home Guard (the Pinned death): out of the teapot, the boot and the flowerpot, pins up, round her feet
+GUARD_FROM = [('guard_a', (190, 470)), ('guard_b', (392, 412)), ('guard_c', (806, 474))]
+GUARD_RUNS = [('guard_a', [(206, 640)]), ('guard_b', [(330, 600)]), ('guard_c', [(560, 620), (390, 660)])]
 QUILL_AT = (455, 560)               # on the path by the post office, clear of where Dot stands to reach the chimney
 CHIMNEY_SPOT = (*spot_for(ACORN_MID), 'right')
 village_objs = [
@@ -374,11 +377,13 @@ village_objs = [
             [*SFX('sparkle'), SAY("I reach for the stamp, and a very small bell starts ringing somewhere down the "
                                   "street. I put my hand in my pocket.")],
             [SAY("Just the stamp. Nobody misses a stamp."), *SFX('snap'), SET_CHAR(sprite_set='panic', facing='right'),
-             CUE('red_pulse'), DELAY(1.6, [DEATH("Pinned",
+             *SFX('sparkle'), *[x for g, path in GUARD_RUNS for x in (SHOW(g), MOVE_OBJ(g, path, seconds=1.1))],
+             CUE('red_pulse'), DELAY(2.0, [DEATH("Pinned",
                  "The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant "
                  "thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the "
                  "mice, a giant keeps her hands to herself, and to chimneys.", 'thud')])])],
     ], look_range=False),
+    *[prop(g, 'Home Guard', x, y, S('home_guard', pass_through=True), visible=False) for g, (x, y) in GUARD_FROM],
     obj('back_to_lane', 'Back through the hedge', 'The way back out through the hedge.', 0, 620, 140, 100, [
         I('look', SAY("Back out through the hedge, to the lane.")),
         I('move', OUT_OF_VILLAGE()),
@@ -563,7 +568,7 @@ door_objs = [
                                "kettle. I take my hand back, slowly.")],
             [SAY("Just one, for my cap. He can spare one."), *SFX('buzz'), MOVE_OBJ('bee', [(330, 300)], seconds=0.4),
              SET_CHAR(sprite_set='panic', facing='right'),
-             CUE('red_pulse'), DELAY(1.8, [DEATH("Stung",
+             CUE('red_pulse'), DELAY(2.2, [DEATH("Stung",
                  "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a "
                  "long way, very fast, in a very small circle. A giant's flowers are for looking at, from a "
                  "respectful distance.", 'buzz')])])],

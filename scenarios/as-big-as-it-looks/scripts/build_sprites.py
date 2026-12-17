@@ -242,6 +242,30 @@ save([chalk], 'chalk_mark', frame_rate=0)
 LETTER = {'c': (240, 232, 206), 'o': (120, 100, 80), 'r': (200, 40, 40)}
 save([critter(['ooooooo', 'occccco', 'occrcco', 'ooooooo'], LETTER)], 'letter_slip', frame_rate=0)
 
+# the Under-Hedge Home Guard (the Pinned death): Mrs. Quill's still frame recoloured into a guard mouse, a thimble
+# for a helmet, a khaki tunic and a sewing pin carried upright; two frames, the pin bobbing as they march
+def home_guard():
+    q = qc[0].copy()
+    r, g, b, a = [q[..., i].astype(int) for i in range(4)]
+    on = a > 0
+    purple = on & (b > g + 25) & (r > g + 10)
+    pale = on & (r > 170) & (g > 170) & (b > 170)
+    blue = on & (b > r + 30) & (b > 120) & ~purple
+    top = np.zeros_like(on); top[:9] = True
+    q[purple] = (*[118, 128, 72], 255)
+    q[blue & ~top] = (*[150, 150, 96], 255)
+    q[pale & ~top] = (*[188, 180, 132], 255)
+    q[(pale | blue) & top] = (*[176, 180, 188], 255)       # the thimble
+    frames = []
+    for lift in (0, 2):
+        f = q.copy()
+        for y in range(4 - lift, 33 - lift):
+            f[y, 29] = (200, 204, 212, 255)
+        f[2 - lift:4 - lift, 29] = (200, 40, 40, 255)       # the pin's head
+        frames.append(f)
+    return frames
+save(home_guard(), 'home_guard', frame_rate=4)
+
 # ── items ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 ITEMS = ['letter', 'pencil', 'apple', 'acorn', 'acorn_cap', 'walnut_shell', 'walnut_boat', 'badge']
 i_rgb, i_mask = S.keyed('items/raw/items.png')

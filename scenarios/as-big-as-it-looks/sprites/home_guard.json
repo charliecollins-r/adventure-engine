@@ -1,0 +1,9 @@
+{
+  "file": "sprites/home_guard.png",
+  "frame_width": 32,
+  "frame_height": 39,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0
+}
