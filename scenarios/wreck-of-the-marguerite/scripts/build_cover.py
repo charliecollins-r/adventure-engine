@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""The card's cover: the music salon, a mid-game room: Ida, her boots off, swimming over the drowned grand piano
-towards the gramophone, the sun coming down through the open deck, with every sprite that shows as she first sees the
-room (advkit.cover.room_as_played), so it gives away no pickup, no late room and nothing of the ending. One room, no cuts: the "card" layout, a tall slice of the room
-(centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
+"""The card's cover: the bow, an early room: Ida, her boots off, swimming in the open blue water off the liner's
+bow, the shot line beside her, with every sprite that shows as she first sees the room (advkit.cover.room_as_played),
+so it gives away no pickup, no late room and nothing of the ending. Her tan suit and copper helmet sit against open
+water, not wood or brass, so she reads as a diver at card size (the owner: the music salon "bled together").
+One room, no cuts: the "card" layout, a tall slice of the room (centred on `centre`, in the 1920-wide room) at the
+top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
 hover loop (covers/cover_live.mp4/.webm, metadata.cover_video)."""
 import os, sys
@@ -26,10 +28,10 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "music", "centre": 880, "state": {"flags": {"afloat": "true"}},
-                "hero": {"at": [440, 340], "sprite_set": "swim", "facing": "right", "frame": 0, "shadow": False}}],
-    # the owner (Dec 17 2026): the bow or the music salon, and Ida swimming, "a preview image of her swimming", in an
-    # early-to-mid room with no spoilers; a hero only where the hero is the hook, and then mid-action
+    "panels": [{"view": "bow", "centre": 1260, "state": {"flags": {"afloat": "true"}},
+                "hero": {"at": [605, 205], "sprite_set": "swim", "facing": "right", "frame": 0, "shadow": False}}],
+    # the owner (Dec 17 2026): Ida swimming, "a preview image of her swimming", early-to-mid room, no spoilers; then:
+    # the swimmer must not blend into the background (the music salon's piano and wood are her colours), so open water
 }
 
 if __name__ == '__main__':
