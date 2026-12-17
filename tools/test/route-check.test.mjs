@@ -152,3 +152,18 @@ test('route-check: a password that starts on another day than the route has wher
   assert.equal(r.status, 1);
   assert.match(r.stdout, /password "key" starts with day = 3, but the route has day = 2 at step 3, where its code is shown/);
 });
+
+test('route-check: a rhythm step plays the open rhythm widget right (its on_solve), and fails with none open', () => {
+  // the door, handled, opens a song; solving it wins
+  const song = (s) => {
+    s.puzzle_widgets = [{ id: 'song', widget_type: 'rhythm', config: { phrases: ['SLS'] }, on_solve: [{ type: 'game_over', result: 'win', title: 'Sung', reason: 'Free.' }] }];
+    s.objects.find((o) => o.id === 'door').interactions = [{ verb: 'hand', when: [], then: [{ type: 'open_widget', widget: 'song' }] }];
+    return s;
+  };
+  let r = run([{ do: 'interact', obj: 'door', verb: 'hand' }, { do: 'rhythm' }], song);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /wins \("Sung"\)/);
+  r = run([{ do: 'rhythm' }], song);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /no rhythm widget is open/);
+});

@@ -53,6 +53,7 @@ all run), `route-check.mjs` through the engine (`--engine` makes `play.cjs` do t
 | `back` | | the close-up's back button |
 | `keypad` | `keys` | clicks the open keypad's real buttons (`data-key`), logs what the keypad shows after |
 | `closewidget` | `within` (ms, default 5000) | waits for a puzzle widget to open (one may open a few seconds after a line), then closes it as a player does: its Step away button, else Escape. Nothing open is fine; one that stays open is a route error |
+| `rhythm` | `within` (ms, default 5000) | waits for a rhythm widget to open, shows it, then plays it right through the engine (`finishRhythm(true)`: its `on_solve`), logged as solved through the engine, since a route can't clap in time; route-check.mjs solves it the same way. None opening is a route error |
 | `wait` | `ms` (default 3000), optional `text` | stands still (the opening's lines, a pose finishing); logs only new lines |
 | `waitcycle` | `cycle`, `phase`, optional `timeout` (default 20000) | waits for a cycle's phase, as a player watching would |
 | `note` | `text` | a heading in the log and the walkthrough (not a step) |

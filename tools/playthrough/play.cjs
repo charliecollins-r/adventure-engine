@@ -29,6 +29,9 @@
 //   {"do": "closewidget", "within": 5000}                                      close an open puzzle widget the way a player
 //                                                                              does (its Step away button, else Escape);
 //                                                                              waits up to `within` ms for one to open first
+//   {"do": "rhythm", "within": 5000}                                           play the open rhythm widget right: waits for
+//                                                                              it, shows it, then solves it through the engine
+//                                                                              (finishRhythm(true), its on_solve; logged as such)
 // Optional on any step: "wait" (ms at least, default 300; after it the route waits until the game is at rest: common.idle),
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
@@ -256,6 +259,25 @@ async function main(argv) {
       const st = await state();
       log.push(`**${sid}. closes the puzzle widget: ${how}** (in \`${st.view}\`)`);
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
+      log.push('');
+      if (step.shot !== false) await shot(`${sid}.png`);
+      continue;
+    }
+    if (step.do === 'rhythm') {
+      // the widget claps on the beat; a route can't clap in time, so it is shown and then solved through the engine
+      const open = await page.waitForFunction(() => !!window.__engine.getRhythmSetup(), null, { timeout: step.within ?? 5000, polling: 100 })
+        .then(() => true, () => false);
+      if (open) {
+        await page.waitForTimeout(800);
+        if (step.shot !== false) await shot(`${sid}a-rhythm.png`);
+        await page.evaluate(() => { window.__engine.finishRhythm(true); window.__bump && window.__bump(); });
+      } else failures += 1;
+      await page.waitForTimeout(step.wait ?? 1200);
+      const st = await state();
+      log.push(`**${sid}. plays the rhythm widget right** (in \`${st.view}\`; solved through the engine: the route doesn't clap)`);
+      if (!open) log.push('> ROUTE ERROR: no rhythm widget opened');
+      for (const m of fresh(st.messages)) log.push(`> ${m}`);
+      logOver(st);
       log.push('');
       if (step.shot !== false) await shot(`${sid}.png`);
       continue;

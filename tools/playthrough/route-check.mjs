@@ -17,6 +17,8 @@
 //   back       a close-up with a back button.
 //   keypad     a keypad is open: the keys are entered (submitted every solution-length keys, as the widget does).
 //   closewidget  closes an open widget (nothing open is fine).
+//   rhythm     a rhythm widget is open: it is played right (finishRhythm(true), the widget's on_solve), so a route
+//              can pass a song without clapping it.
 //   waitcycle  advances the game clock (up to `timeout` ms, default 20 s) until the cycle is in the phase.
 //   answers    from then on, a dialogue whose prompt starts with a key is answered with that choice.
 //   reach      the last step of a route that proves a part of the game, not the win (The Harvest's first floor, to
@@ -109,7 +111,7 @@ let stepNow = 0;
 if (startPoint?.password) e.startFromPassword(startPoint.password);
 else if (start || !scenario.setting?.prologue) e.beginGame();
 
-const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad']);
+const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad', 'rhythm']);
 const what = (s) => (s.do === 'interact' ? `${s.verb}${s.item ? ` ${s.item} on` : ''} ${s.obj}`
   : s.do === 'combine' ? `combine ${s.a} + ${s.b}` : s.do === 'examine' ? `look at ${s.item}`
   : s.do === 'reach' ? `reach ${s.view ?? ''}` : s.do === 'choose' ? `choose "${s.label ?? s.id}"` : s.do === 'keypad' ? `keypad ${(s.keys || []).join(', ')}` : s.do);
@@ -257,6 +259,10 @@ for (const step of route) {
     }
     case 'closewidget':
       if (e.getActiveWidget()) e.closeWidget();
+      break;
+    case 'rhythm':
+      if (!e.getRhythmSetup()) fail(n, step, 'no rhythm widget is open');
+      else e.finishRhythm(true);
       break;
     case 'waitcycle': {
       const cap = (step.timeout ?? 20000) / 1000;
