@@ -840,6 +840,7 @@
         "hearth_crouch_cap",
         "hob_reach",
         "hob_reach_cap",
+        "nightcap_worn_mill",
         "prop_honey_mill",
         "held_feather_mill",
         "hearth_flames",
@@ -1835,6 +1836,9 @@
                                     }
                                   ],
                                   "text": "The frogs carried the Rising Song for me. They'll never let me forget it."
+                                },
+                                {
+                                  "text": "There was honey on my chin. I never was any good at secrets."
                                 },
                                 {
                                   "text": "Sir Gideon framed his half of the receipt."
@@ -4341,23 +4345,47 @@
                           "path": [
                             [238, 318],
                             [300, 262],
-                            [356, 479]
+                            [320, 399]
                           ],
                           "seconds": 0.7,
-                          "hide_at_end": true,
-                          "fade_out": 0.1
+                          "hide_at_end": true
                         },
                         {
                           "type": "delay_then",
-                          "seconds": 0.7,
+                          "seconds": 0.35,
                           "effects": [
                             {
-                              "type": "add_item",
-                              "item": "nightcap"
-                            },
-                            {
-                              "type": "message",
-                              "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "object": "hob_reach",
+                                  "seconds": 0.35
+                                },
+                                {
+                                  "object": "hob_reach",
+                                  "seconds": 0.6,
+                                  "effects": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "nightcap_worn_mill"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "nightcap_worn_mill"
+                                },
+                                {
+                                  "type": "add_item",
+                                  "item": "nightcap"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                                }
+                              ]
                             }
                           ]
                         }
@@ -4428,23 +4456,47 @@
                           "path": [
                             [238, 318],
                             [300, 262],
-                            [356, 479]
+                            [320, 399]
                           ],
                           "seconds": 0.7,
-                          "hide_at_end": true,
-                          "fade_out": 0.1
+                          "hide_at_end": true
                         },
                         {
                           "type": "delay_then",
-                          "seconds": 0.7,
+                          "seconds": 0.35,
                           "effects": [
                             {
-                              "type": "add_item",
-                              "item": "nightcap"
-                            },
-                            {
-                              "type": "message",
-                              "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "object": "hob_reach",
+                                  "seconds": 0.35
+                                },
+                                {
+                                  "object": "hob_reach",
+                                  "seconds": 0.6,
+                                  "effects": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "nightcap_worn_mill"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "nightcap_worn_mill"
+                                },
+                                {
+                                  "type": "add_item",
+                                  "item": "nightcap"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "Off flies the nightcap, and I catch it. He snores on, bald as an egg."
+                                }
+                              ]
                             }
                           ]
                         }
@@ -5337,6 +5389,36 @@
       "initially_visible": false
     },
     {
+      "id": "nightcap_worn_mill",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 320,
+        "y": 399
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nightcap_worn.png",
+        "frame_width": 27,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
       "id": "prop_honey_mill",
       "name": "Tamsin",
       "description": "Tamsin.",
@@ -5372,7 +5454,7 @@
       "description": "Tamsin.",
       "position": {
         "x": 296,
-        "y": 400
+        "y": 404
       },
       "size": {
         "width": 10,
@@ -5384,8 +5466,8 @@
       },
       "sprite": {
         "file": "sprites/held_feather.png",
-        "frame_width": 18,
-        "frame_height": 12,
+        "frame_width": 22,
+        "frame_height": 15,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5644,6 +5726,9 @@
                         }
                       ],
                       "text": "The frogs carried the Rising Song for me. They'll never let me forget it."
+                    },
+                    {
+                      "text": "There was honey on my chin. I never was any good at secrets."
                     },
                     {
                       "text": "Sir Gideon framed his half of the receipt."

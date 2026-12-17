@@ -1,249 +1,205 @@
 {
-  "scenario": "moon-in-the-millpond",
-  "title": "The Moon Fell in the Millpond",
-  "date": "2026-12-16",
-  "commit": "125dea6",
-  "round": 2,
-  "status": "red",
-  "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
-  "reviewers": "one reviewer playing the nine personas in turn (no sub-agent tool in this session), on fresh play, tour, script and audio material of 125dea6",
-  "average": 8.06,
-  "why": "Average 8.06 (7 of 9 ready). First-look gate met (8.0). Round 1's staging and word fixes landed: the fishing sits under the heron's post, Tamsin clear of Hob at the hearth, the climax framed with the goodnight under a smiling Moon, the heron's black preen frame gone, portraits that follow the moment. Held under 9 by the stand-in music, five voiced lines, the small song panel and its hard-coded fail line (engine), and the card's 'Made entirely by AI' badge.",
-  "personas": [
+ "scenario": "moon-in-the-millpond",
+ "title": "The Moon Fell in the Millpond",
+ "date": "2026-12-16",
+ "commit": "cd4a542",
+ "round": 4,
+ "status": "red",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn on fresh play (41 steps, win), tour (16 stops), catch frames and script of cd4a542",
+ "average": 8.47,
+ "why": "Average 8.47 (7 of 9 ready), up from 8.30. Every round-3 staging fix landed (held props, the cap's flight and catch, Hob's mumbles, the song's lines, the heron's clack, the opening's loudness). Under 9: the stand-in music, five voiced lines and the card badge (the owner's), the small rhythm overlay (shared engine).",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 8.6,
+   "potential": 8.9,
+   "ready": true,
+   "verdict": "Yes. The things the lines name are now in her hands, Hob grumbles about the heron in his sleep, and the Moon coaches the song in her own voice. The fable shows more than it tells.",
+   "improvements": [
     {
-      "persona": "critic",
-      "score": 8.2,
-      "potential": 8.7,
-      "ready": true,
-      "verdict": "Yes: a small, specific fable with a voice of its own (the heron who is 'the post', the loaf that knocks back, Hob's sleep-talk clues). The stakes now make sense and the similes stop repeating; the ending still tells more than it shows.",
-      "improvements": [
-        {
-          "title": "Let the card show one thing it tells",
-          "summary": "'In the morning he wanted to know who had been at his honey' is the card's best line and the picture can't show it.",
-          "where": "win card (voiced; WIN_LINE)",
-          "fix": "Keep the voiced text; an epilogue part could pay off the kettle bucket instead of the receipt joke when the frogs sang.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Keep the voiced text; an epilogue part could pay off the kettle bucket instead of the receipt joke when the frogs sang."
-        },
-        {
-          "title": "A second Hob line after the cap",
-          "summary": "Bare-headed Hob has one sleep line; he was the funniest voice in the mill.",
-          "where": "miller_bare.talk",
-          "fix": "Two or three random mumbles, as before the sneeze.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Two or three random mumbles, as before the sneeze."
-        }
-      ]
-    },
-    {
-      "persona": "veteran",
-      "score": 8.2,
-      "potential": 8.6,
-      "ready": true,
-      "verdict": "Yes: fair and clued, the wade warns first, nothing locks, and the fishing now has its own place under the heron's post. One engine line spoils a fail state.",
-      "improvements": [
-        {
-          "title": "Failing the song shows a Harvest line",
-          "summary": "With the mistakes used up the widget's done line reads 'The guard shoulders you back.'",
-          "where": "client/src/components/RhythmWidget.tsx:119 (engine)",
-          "fix": "Engine: read the done lines from the widget config. Not the scenario's to fix.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Engine: read the done lines from the widget config. Not the scenario's to fix."
-        }
-      ]
-    },
-    {
-      "persona": "casual",
-      "score": 8.1,
-      "potential": 8.5,
-      "ready": true,
-      "verdict": "Yes: I always knew what she needed next and the hints now talk like Tamsin. The song panel is still small and dim.",
-      "improvements": [
-        {
-          "title": "The song panel is tiny",
-          "summary": "A small dark box in the middle of a 1080p screen.",
-          "where": "RhythmWidget (engine)",
-          "fix": "Engine: scale the rhythm overlay. Not the scenario's.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": false,
-          "detail": "Engine: scale the rhythm overlay. Not the scenario's."
-        }
-      ]
-    },
-    {
-      "persona": "builder",
-      "score": 8.2,
-      "potential": 8.6,
-      "ready": true,
-      "verdict": "Yes: a clean generator a builder can read, spots computed from measured hands, portraits per state through speaker variants, and a tour of reachable states.",
-      "improvements": [
-        {
-          "title": "Name the stand-spot reasoning in comments",
-          "summary": "HEARTH/SHALLOWS targets now say why they are where they are; the reach to Hob still overlaps the chair arm by design.",
-          "where": "build_scenario.py",
-          "fix": "Fine as is; a note in scripts/README.md on placing a pose from the hand point would teach it.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Fine as is; a note in scripts/README.md on placing a pose from the hand point would teach it."
-        }
-      ]
-    },
-    {
-      "persona": "art_sound",
-      "score": 7.9,
-      "potential": 8.6,
-      "ready": false,
-      "verdict": "Close: every sprite now sits clear of the others, the heron is a heron, and the faces match their moments. Holding it under 8: the stand-in chiptune and hums, the small dim song panel, and the heron's clack frame shifting his leg.",
-      "improvements": [
-        {
-          "title": "The heron's clack frame moves his leg",
-          "summary": "Frame 5's leg is straight where the others are bent: a tiny hop on the post.",
-          "where": "sprites/heron_preen.png",
-          "fix": "Keep frame 0's legs under the clack frame's head (a paste in build_sprites).",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Keep frame 0's legs under the clack frame's head (a paste in build_sprites)."
-        },
-        {
-          "title": "A recorded theme",
-          "summary": "The lullaby is a stand-in from code.",
-          "where": "audio/music_pond.mp3",
-          "fix": "Owner ask, optional: a recorded lullaby and rise cue.",
-          "gain": 0.4,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt": "A gentle English lullaby for a storybook watermill at midnight: solo celesta and a soft string pad, 3/4 time, 70 bpm, D major, 60 seconds, a seamless loop, quiet and warm, no percussion, no vocals.",
-          "prompt_label": "Prompt (music)",
-          "attach": [
-            {
-              "label": "The pond",
-              "path": "backgrounds/pond.webp",
-              "role": "attach"
-            }
-          ],
-          "result": "Drop the file into this chat; the agent masters it to the music level and installs it as audio/music_pond.mp3.",
-          "detail": "Owner ask, optional: a recorded lullaby and rise cue."
-        }
-      ]
-    },
-    {
-      "persona": "agent",
-      "score": 8.0,
-      "potential": 8.5,
-      "ready": true,
-      "verdict": "Yes: an agent with the guide would get here again; the round's misses (stand spots over sprites, a portrait that contradicts the moment, a tour state no player can hold) are each one line in the checklist.",
-      "improvements": [
-        {
-          "title": "Checklist lines for this round",
-          "summary": "Three first-try misses with no check: a stand spot whose idle figure covers another sprite; a speaker portrait that contradicts the room's face for that state; tour stops that add an item without removing its other forms.",
-          "where": "SKILL.md First-Try Checklist",
-          "fix": "Add the three lines (the coordinator owns the guide).",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Add the three lines (the coordinator owns the guide)."
-        },
-        {
-          "title": "Stand-spot lint over every sprite",
-          "summary": "preview --stands flagged nothing while the hearth spot covered Hob.",
-          "where": "tools/lint stand-spot (tools)",
-          "fix": "Count the idle figure over any visible sprite, not only the one clicked.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "detail": "Count the idle figure over any visible sprite, not only the one clicked."
-        }
-      ]
-    },
-    {
-      "persona": "skeptic",
-      "score": 7.7,
-      "potential": 8.4,
-      "ready": false,
-      "verdict": "Nearly: the words now match the pictures and there is a real point of view in the heron and Hob, but most lines are silent, the music is code, and the card's 'Made entirely by AI' badge invites the dismissal before play.",
-      "improvements": [
-        {
-          "title": "The badge",
-          "summary": "'Made entirely by AI' on the card is the first thing a hostile player reads.",
-          "where": "metadata.highlight",
-          "fix": "Owner's call: drop the highlight or say what was made and how, as the About does.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": true,
-          "prompt": "",
-          "result": "Tell the agent: keep, reword or drop the card's highlight.",
-          "detail": "Owner's call: drop the highlight or say what was made and how, as the About does."
-        },
-        {
-          "title": "Only five voiced lines",
-          "summary": "The Moon and the heron are silent except for one payoff each.",
-          "where": "voice_takes.json",
-          "fix": "A small batch (the Moon's three needs, the heron's toll) when credits allow; out of budget this round.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt": "",
-          "result": "Approve a batch of about 400 credits; the agent records it.",
-          "detail": "A small batch (the Moon's three needs, the heron's toll) when credits allow; out of budget this round."
-        }
-      ]
-    },
-    {
-      "persona": "designer",
-      "score": 8.0,
-      "potential": 8.5,
-      "ready": true,
-      "verdict": "Yes: one conversation sets the three goals, each chain pays off on screen, the fishing now happens where the toll is collected, and the climax lands in frame. The song can still be skipped straight to the frogs.",
-      "improvements": [
-        {
-          "title": "The frogs' shortcut",
-          "summary": "'Let the frogs sing it for me' appears after merely opening the song.",
-          "where": "MOON_TALK",
-          "fix": "Keep for a cozy no-fail game; a bonus for singing it yourself already rewards the try.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Keep for a cozy no-fail game; a bonus for singing it yourself already rewards the try."
-        }
-      ]
-    },
-    {
-      "persona": "director",
-      "score": 8.2,
-      "potential": 8.7,
-      "ready": true,
-      "verdict": "Yes: the establishing shot, the fishing by the post, the sneeze and the rise all read; the goodnight sits under a smiling Moon with Tamsin singing below her. The sneeze could hold a beat longer.",
-      "improvements": [
-        {
-          "title": "Hold the sneeze",
-          "summary": "The cap's flight is told in words a beat after the sneeze frame.",
-          "where": "SNEEZE",
-          "fix": "A move_object for the cap from Hob's head into her hands would show it.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "detail": "A move_object for the cap from Hob's head into her hands would show it."
-        }
-      ]
+     "title": "Let the card show one thing it tells",
+     "summary": "'Who had been at his honey' is the card's best line and nothing on the card shows it.",
+     "where": "WIN_CARD epilogue",
+     "fix": "An epilogue part that pays off the honey jar (unvoiced).",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "An epilogue part that pays off the honey jar (unvoiced)."
     }
-  ],
-  "next": [
-    "Engine: RhythmWidget.tsx:119's hard-coded done lines, and a larger rhythm overlay",
-    "A small voice batch for the Moon and the heron, and a recorded lullaby (owner's budget)",
-    "Show the nightcap's flight (move_object) and give bare-headed Hob more mumbles"
-  ],
-  "owner_asks": [
-    "Optional: a recorded lullaby (art_sound's prompt)",
-    "Keep, reword or drop the card's 'Made entirely by AI' highlight",
-    "A voice batch of about 400 credits for the Moon's and the heron's main lines"
-  ]
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 8.6,
+   "potential": 8.9,
+   "ready": true,
+   "verdict": "Ready. Clean, fair, and now every action reads: the bucket, the sieve, the ladle, the minnow bucket held out to the post.",
+   "improvements": [
+    {
+     "title": "The cap lands in her hands, then nothing",
+     "summary": "The cap's flight ends on a tiny frame with the cap at Hob's face.",
+     "where": "SNEEZE",
+     "fix": "Have her reach for it and hold it a moment clear of his face.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Have her reach for it and hold it a moment clear of his face.",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 8.4,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Yes. Funnier now (the cap pops off!). The song panel is still small.",
+   "improvements": [
+    {
+     "title": "The song panel is tiny",
+     "summary": "The rhythm overlay sits small in the middle of a big screen.",
+     "where": "RhythmWidget.tsx (engine, shared)",
+     "fix": "Scale the overlay with the stage.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Scale the overlay with the stage."
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.5,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Ready. `held()` is a tidy pattern: a prop centred on the sheet's own hand point, shown through play_pose `also`; nothing hand-placed.",
+   "improvements": [
+    {
+     "title": "Make held props an advkit helper",
+     "summary": "Every game with poses will want it.",
+     "where": "tools/advkit/scenario.py (shared)",
+     "fix": "advkit.scenario.held(sprite, hands) from this generator.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "advkit.scenario.held(sprite, hands) from this generator."
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 8.5,
+   "potential": 8.9,
+   "ready": false,
+   "verdict": "Nearly. The heron's clack keeps his body still, the poses hold real things and the opening's hiccups sit on the table. What's left is the music (a chiptune stand-in) and the voices.",
+   "improvements": [
+    {
+     "title": "A recorded theme",
+     "summary": "The chiptune stand-in carries the mood but not a lullaby's warmth.",
+     "where": "audio/music_*.mp3",
+     "fix": "A recorded lullaby from the owner.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "A recorded lullaby from the owner."
+    },
+    {
+     "title": "The feather reads small",
+     "summary": "The feather in her hand at Hob's nose is a few pixels.",
+     "where": "held_feather",
+     "fix": "Read it at 22 game pixels.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Read it at 22 game pixels.",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 8.3,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "Ready. Every round-3 fix landed in the generator; gates green. The opening broke make.py play's footstep count (the shared footsteps.cjs doesn't wait past an intro): worked around with --settle here, worth fixing in the tool.",
+   "improvements": [
+    {
+     "title": "footsteps.cjs and intros",
+     "summary": "With setting.intro_scenes the harness clicks during the cinematic and counts no steps.",
+     "where": "tools/playthrough/footsteps.cjs (shared)",
+     "fix": "Wait for the game to begin (or pass skipIntro).",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Wait for the game to begin (or pass skipIntro)."
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 8.2,
+   "potential": 8.6,
+   "ready": false,
+   "verdict": "Better: fewer tells, more staging, nothing reads as padding. The badge and five voiced lines remain.",
+   "improvements": [
+    {
+     "title": "The badge",
+     "summary": "The highlight sells the method rather than the game.",
+     "where": "metadata.highlight",
+     "fix": "Owner's call: keep, reword or drop.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "Owner's call: keep, reword or drop."
+    },
+    {
+     "title": "Only five voiced lines",
+     "summary": "The Moon and the heron are silent in most scenes.",
+     "where": "voices",
+     "fix": "A small voice batch (owner's budget).",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "A small voice batch (owner's budget)."
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 8.4,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Ready. The engagement curve is right for 10-20 minutes; each payoff now has a visible beat.",
+   "improvements": [
+    {
+     "title": "One more payoff for the honey",
+     "summary": "The honey thread pays off at the Moon, then is forgotten on the card.",
+     "where": "WIN_CARD",
+     "fix": "See the critic's epilogue part.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "See the critic's epilogue part."
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.7,
+   "potential": 9.0,
+   "ready": true,
+   "verdict": "Ready. The sneeze now has its frame, the cap pops up and falls into her reach: a real gag with a beat.",
+   "improvements": []
+  }
+ ],
+ "next": [
+  "Agent: a honey epilogue part on the card",
+  "Shared: a larger rhythm overlay; footsteps.cjs waits past an intro; advkit held()"
+ ],
+ "owner_asks": [
+  "Optional: a recorded lullaby",
+  "Keep, reword or drop the card's 'Made entirely by AI' highlight",
+  "A voice batch of about 400 credits for the Moon's and the heron's main lines"
+ ]
 }

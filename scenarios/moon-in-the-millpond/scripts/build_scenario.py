@@ -234,6 +234,7 @@ WIN_CARD = WIN('The Moon Fell in the Millpond', WIN_LINE, image='backgrounds/end
                           'text': "I sang every note of the Rising Song myself. The frogs say I was flat on the last one."},
                          {'when': [NF('song_solo')],
                           'text': "The frogs carried the Rising Song for me. They'll never let me forget it."},
+                         {'text': "There was honey on my chin. I never was any good at secrets."},
                          {'text': "Sir Gideon framed his half of the receipt."}],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
                **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
@@ -504,16 +505,23 @@ HOB_SPOT = spot(HOB_HANDS, 'reach', 'left')
 MIRROR_SPOT = (692, 600)
 HOB_LIT = 'brightness(0.55) saturate(0.9)'
 CAP_THROWN = (238, 318)                                 # the cap in the sneeze frame, above his head (feet anchor)
-CAP_CAUGHT = (HOB_SPOT[0] - 14, HOB_SPOT[1] - 150)      # at her chest where she stands after the reach
+CAP_H = json.load(open(os.path.join(SCN, 'sprites', 'nightcap_worn.json'), encoding='utf-8'))['frame_height']
+CAP_HELD = (HOB_HANDS[0] + 24, HOB_HANDS[1])           # held by the brim, hanging toward her, clear of his face
+CAP_CAUGHT = (CAP_HELD[0], round(CAP_HELD[1] + CAP_H * UY / 2))     # into her hands as she reaches (feet anchor)
 # no glow on pickups (owner, Dec 16 2026): a pickup reads by its size, contrast and its Look line
 
 SNEEZE = [SF('cap_taken'), SCORE('nightcap', 3), HIDE('miller'), SHOW('miller_sneeze'), *SFX('sneeze'),
           HOB("Ah... ah... AH-CHOO!", portrait={"image": "portraits/miller_sneeze.png", "name": "Mister Hob"}),
-          # the cap flies from where the sneeze frame throws it into her hands (round 3: show the catch, not tell it)
+          # the cap pops up off his head and drops into her hands: she reaches as it falls and holds it a moment
+          # (round 3: show the catch, not tell it)
           DELAY(0.9, [HIDE('miller_sneeze'), SHOW('miller_bare'), SHOW('cap_flight'),
-                      MOVE_OBJ('cap_flight', [CAP_THROWN, (300, 262), CAP_CAUGHT], 0.7, hide_at_end=True, fade_out=0.1),
-                      DELAY(0.7, [ADD('nightcap'),
-                                  SAY("Off flies the nightcap, and I catch it. He snores on, bald as an egg.")])])]
+                      MOVE_OBJ('cap_flight', [CAP_THROWN, (300, 262), CAP_CAUGHT], 0.7, hide_at_end=True),
+                      DELAY(0.35, [play_pose(steps=[pose_step('hob_reach', 0.35),
+                                                    pose_step('hob_reach', 0.6,
+                                                              effects=[SHOW(held('nightcap_worn', CAP_HELD, 'mill'))])],
+                                             then=[HIDE('nightcap_worn_mill'), ADD('nightcap'),
+                                                   SAY("Off flies the nightcap, and I catch it. He snores on, bald as "
+                                                       "an egg.")])])])]
 
 mill_objects = [
     obj('hearth', 'Hearth', 'The hearth.', 0, 225, 202, 375, [

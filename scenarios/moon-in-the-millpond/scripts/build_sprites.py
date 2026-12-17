@@ -319,7 +319,7 @@ PROPS = {'prop_loaf': small('stale_loaf', cells_wide=16), 'prop_grater': small('
          'prop_ladle': small('ladle', cells_wide=21),
          # what she holds while a pose plays (play_pose `also`): the thing the line says she uses, in her hands
          'held_bucket': small('bucket', cells_wide=18), 'held_minnow_bucket': small('minnow_bucket', cells_wide=18),
-         'held_feather': small('heron_feather', cells_wide=18), 'held_ladle': small('honey_ladle', cells_wide=21)}
+         'held_feather': small('heron_feather', cells_wide=22), 'held_ladle': small('honey_ladle', cells_wide=21)}
 for name, img in PROPS.items():
     save([img], name, frame_rate=0)
 # the nightcap as she wears it: the icon's cap, 27 game pixels across, pom-pom to the back of her head
