@@ -39,9 +39,9 @@ const BASE = {
   ],
   objects: [
     obj('door_a', [{ verb: 'move', when: [], then: go('yard') }, { verb: 'hand', when: [], then: go('yard') }]),
-    obj('door_b', [{ verb: 'move', when: [], then: go('cellar') }, { verb: 'hand', when: [], then: go('cellar') }]),
-    obj('door_c', [{ verb: 'move', when: [], then: go('cellar') }, { verb: 'hand', when: [], then: go('cellar') }]),
-    obj('lamp', [{ verb: 'look', when: [], then: [{ type: 'message', text: 'A lamp.' }] }]),
+    obj('door_b', [{ verb: 'move', when: [], then: go('cellar') }, { verb: 'hand', when: [], then: go('cellar') }], { position: { x: 200, y: 100 } }),
+    obj('door_c', [{ verb: 'move', when: [], then: go('cellar') }, { verb: 'hand', when: [], then: go('cellar') }], { position: { x: 300, y: 100 } }),
+    obj('lamp', [{ verb: 'look', when: [], then: [{ type: 'message', text: 'A lamp.' }] }], { position: { x: 400, y: 100 } }),
     obj('gate', [{ verb: 'move', when: [], then: go('hall') }, { verb: 'hand', when: [], then: go('hall') }]),
   ],
 };
@@ -1534,4 +1534,44 @@ test('meter set_view: a meter whose on_empty moves him to another room', async (
   const { lint } = await import('../lint/index.mjs');
   delete sc.metadata.lint;
   assert.ok(lint(sc).some((w) => w.startsWith('meter set_view:')));
+});
+
+test('covered hotspot: a small thing listed before the big thing on it, a nav_ box and a sprite over it', async () => {
+  const { check } = await import('../lint/covered-hotspot.mjs');
+  const say = (t) => [{ verb: 'look', then: [{ type: 'message', text: t }] }];
+  const sc = {
+    metadata: {}, items: [], events: [],
+    views: [{ id: 'doorstep', objects: ['letterbox', 'door', 'knocker', 'nav_back', 'step', 'guard_spot', 'guard', 'flap', 'curtain'] }],
+    objects: [
+      { id: 'letterbox', position: { x: 432, y: 175 }, size: { width: 92, height: 45 }, interactions: say('A slot.') },
+      { id: 'door', position: { x: 300, y: 20 }, size: { width: 360, height: 440 }, interactions: say('A door.') },
+      { id: 'knocker', position: { x: 450, y: 100 }, size: { width: 40, height: 40 }, interactions: say('Brass.') },   // listed after: fine
+      { id: 'step', position: { x: 300, y: 600 }, size: { width: 100, height: 60 }, interactions: say('A step.') },
+      { id: 'nav_back', position: { x: 290, y: 590 }, size: { width: 200, height: 100 }, interactions: [{ verb: 'move', then: [{ type: 'set_view', view: 'lane' }] }] },
+      { id: 'guard_spot', position: { x: 700, y: 300 }, size: { width: 60, height: 200 }, interactions: say('Him.') },
+      { id: 'guard', position: { x: 730, y: 520 }, sprite: { file: 'g.png', frame_width: 40, frame_height: 160, scale: 2 }, interactions: say('Him.') },
+      { id: 'flap', position: { x: 700, y: 100 }, size: { width: 20, height: 20 }, initially_visible: false, interactions: say('A flap.') },
+      { id: 'curtain', position: { x: 680, y: 80 }, size: { width: 60, height: 60 }, interactions: say('Cloth.') },
+    ],
+  };
+  let ws = check(sc);
+  assert.ok(ws.some((w) => /`letterbox` can't be clicked in doorstep: `door` \(listed after it\) covers 100%/.test(w)), ws.join('\n'));
+  assert.ok(ws.some((w) => /`step` .*`nav_back` \(a nav_ box/.test(w)), ws.join('\n'));
+  assert.ok(!ws.some((w) => /`knocker`/.test(w)), 'listed after the door: on top');
+  assert.ok(!ws.some((w) => /`guard_spot`/.test(w)), 'the sprite answers the same: an alias');
+  assert.ok(!ws.some((w) => /`flap`/.test(w)), 'never shown: no show_object');
+  sc.objects[5].interactions = say('The spot he stands on.');
+  ws = check(sc);
+  assert.ok(ws.some((w) => /`guard_spot` .*`guard` \(its sprite is drawn over it\)/.test(w)), ws.join('\n'));
+  sc.objects[6].sprite.pass_through = true;
+  assert.ok(!check(sc).some((w) => /`guard_spot`/.test(w)), 'a pass_through sprite takes no clicks');
+  // the door can go (hide_object): it isn't always there, so no warning
+  sc.objects[1].interactions.push({ verb: 'hand', then: [{ type: 'hide_object', object: 'door' }] });
+  assert.ok(!check(sc).some((w) => /`letterbox`/.test(w)));
+  sc.objects[1].interactions.pop();
+  sc.metadata.lint = { covered_hotspot: { letterbox: 'on purpose' } };
+  assert.ok(!check(sc).some((w) => /`letterbox`/.test(w)));
+  // flap shown by an effect: now it can show, and the curtain (listed after) covers it
+  sc.objects[2].interactions.push({ verb: 'hand', then: [{ type: 'show_object', object: 'flap' }] });
+  assert.ok(check(sc).some((w) => /`flap` .*`curtain`/.test(w)));
 });
