@@ -61,7 +61,7 @@ const H = HOST.toString();
     const p = loadPreload();
     check(Object.keys(p.exposed).join() === 'adventureSteam', 'exactly one global is exposed: adventureSteam');
     const keys = Object.keys(p.api).sort().join(',');
-    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure', `only the SteamBridge functions (${keys})`);
+    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge functions (${keys})`);
     check(Object.values(p.api).every((f) => typeof f === 'function'), 'every member is a function (no ipcRenderer, no objects)');
     check(JSON.stringify(Object.keys(p.on).sort()) === JSON.stringify(['steam:join-request', 'steam:members', 'steam:message']), 'it listens on exactly three event channels');
     check(p.invoked.length === 0 && p.sent.length === 0, 'loading it calls nothing in main');
@@ -288,6 +288,44 @@ const H = HOST.toString();
     check(await p.api.joinLobby(lobbyBig(78).toString()).then((r) => r.ok) === false, 'through the bridge: a lobby Steam never offered is refused');
     check(await p.api.leaveLobby() === undefined, 'through the bridge: leaveLobby() resolves undefined');
     check(await p.api.invite() === false, 'through the bridge: no lobby after leaving');
+  }
+
+  // ---- the Workshop calls: arguments checked, answers reshaped, nothing rejects ----
+  {
+    const p = loadPreload((channel, args) => {
+      if (channel === 'workshop:list') return {
+        ok: true,
+        items: [
+          { item: '123', id: 'ws-123', state: 'installed', title: 'T'.repeat(300), extra: 'dropped', progress: 0.5 },
+          { item: '124', id: 'ws-999', state: 'installed' }, // id not the item's own: dropped
+          { item: '../x', id: 'ws-../x', state: 'installed' }, // bad id: dropped
+          { item: '125', id: 'ws-125', state: 'running' }, // unknown state: dropped
+          { item: '126', id: 'ws-126', state: 'downloading', progress: 7 }, // progress out of range: left off
+          null, 5, 'x',
+          { item: '127', id: 'ws-127', state: 'invalid', reason: 'r'.repeat(500) },
+        ],
+      };
+      if (channel === 'workshop:unsubscribe') return args[0] === '123';
+      if (channel === 'workshop:open') return 'yes'; // not exactly true: false
+      return undefined;
+    });
+    const r = await p.api.workshopList();
+    check(r.ok === true && r.items.length === 3, `workshopList keeps only well-formed items (${JSON.stringify(r.items && r.items.map((x) => x.id))})`);
+    check(r.items[0].title.length === 128 && !('extra' in r.items[0]) && r.items[0].progress === 0.5, 'a title is cut to 128 characters, unknown fields dropped');
+    check(!('progress' in r.items[1]), 'a progress outside 0..1 is left off');
+    check(r.items[2].reason.length === 200, 'a reason is cut to 200 characters');
+    check(await p.api.workshopUnsubscribe('123') === true && await p.api.workshopUnsubscribe('124') === false, 'workshopUnsubscribe answers main’s true/false');
+    p.invoked.length = 0;
+    for (const bad of [undefined, null, 5, '', 'abc', '1'.repeat(21), '-1', ['123']]) check(await p.api.workshopUnsubscribe(bad) === false, `workshopUnsubscribe(${JSON.stringify(bad)}) is refused in the preload`);
+    for (const [a, b] of [['123', 'web'], [5, 'overlay'], ['x', 'steam'], [undefined, 'overlay'], [null, undefined]]) check(await p.api.workshopOpen(a, b) === false, `workshopOpen(${JSON.stringify(a)}, ${JSON.stringify(b)}) is refused in the preload`);
+    check(p.invoked.length === 0, 'no bad Workshop call reaches main');
+    check(await p.api.workshopOpen(null, 'overlay') === false, 'workshopOpen answers false unless main says exactly true');
+    const q = loadPreload(() => { throw new Error('main gone'); });
+    const lr = await q.api.workshopList();
+    check(lr.ok === false && typeof lr.reason === 'string', 'workshopList never rejects (main failed)');
+    check(await q.api.workshopUnsubscribe('1') === false && await q.api.workshopOpen(null, 'steam') === false, 'unsubscribe and open never reject');
+    const z = loadPreload(() => ({ ok: true, items: 'nope' }));
+    check((await z.api.workshopList()).ok === false, 'a list answer without an items array is not ok');
   }
 
   t.done();

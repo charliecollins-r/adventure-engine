@@ -437,7 +437,11 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
     poll = null;
   }
 
-  return { init, listen, offer, pageReset, shutdown, get up() { return !!client; } };
+  return {
+    init, listen, offer, pageReset, shutdown, get up() { return !!client; },
+    /** steamworks.js's client for workshop.cjs (its workshop and overlay namespaces), or null while Steam is down */
+    client: () => client,
+  };
 }
 
 module.exports = {

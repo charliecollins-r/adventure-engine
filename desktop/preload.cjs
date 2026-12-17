@@ -2,7 +2,8 @@
  * The game's Steam bridge: window.adventureSteam, the SteamBridge interface in client/src/coop/transport.ts.
  *
  * Runs sandboxed (it can require only 'electron'). It exposes a handful of functions, never ipcRenderer itself,
- * talks to the main process (steam.cjs) over named channels only, and checks every argument here and again there.
+ * talks to the main process (steam.cjs, workshop.cjs) over named channels only, and checks every argument here and
+ * again there.
  *
  * Every promise it hands the game resolves with the shape SteamBridge promises and never rejects: a call main
  * refused or that failed answers { ok: false, reason } or false (useLobby relies on invite() resolving false to clear
@@ -81,6 +82,30 @@ let askedPending = false;
 
 const NO_STEAM = "Couldn't reach Steam";
 
+// ---- the Workshop (workshop.cjs): the list main answers, kept to the shape the game reads ----
+const ITEM_ID = /^\d{1,20}$/;
+const WS_STATES = new Set(['installed', 'downloading', 'queued', 'invalid']);
+const MAX_ITEMS = 500;
+
+/** One item from main, as a fresh object with only the known fields, or null. */
+function workshopItem(x) {
+  if (!x || typeof x !== 'object' || !isItem(x.item) || x.id !== `ws-${x.item}` || !WS_STATES.has(x.state)) return null;
+  const out = { item: x.item, id: x.id, state: x.state };
+  if (typeof x.title === 'string' && x.title) out.title = x.title.slice(0, 128);
+  if (typeof x.reason === 'string' && x.reason) out.reason = x.reason.slice(0, 200);
+  if (typeof x.progress === 'number' && x.progress >= 0 && x.progress <= 1) out.progress = x.progress;
+  if (x.needsUpdate === true) out.needsUpdate = true;
+  return out;
+}
+const isItem = (v) => typeof v === 'string' && ITEM_ID.test(v);
+
+function workshopList(r) {
+  try {
+    if (!r || typeof r !== 'object' || r.ok !== true || !Array.isArray(r.items)) return { ok: false, reason: text(r && r.reason, NO_STEAM) };
+    return { ok: true, items: r.items.slice(0, MAX_ITEMS).map(workshopItem).filter(Boolean) };
+  } catch { return { ok: false, reason: NO_STEAM }; }
+}
+
 contextBridge.exposeInMainWorld('adventureSteam', {
   available: () => ask('steam:available', null).then(availableAnswer),
   hostLobby: (info) => {
@@ -104,6 +129,14 @@ contextBridge.exposeInMainWorld('adventureSteam', {
   send: (to, data, reliable) => {
     if (!isId(to) || typeof reliable !== 'boolean' || !fits(data)) throw new TypeError('bad message');
     ipcRenderer.send('steam:send', to, data, reliable);
+  },
+  // the Workshop: the subscribed items (installed ones are adventures `ws-<item>` in the manifest), unsubscribe, and
+  // the Workshop page (no item: the app's; an item: its own) in the Steam overlay ('overlay') or in Steam ('steam')
+  workshopList: () => ask('workshop:list', null).then(workshopList),
+  workshopUnsubscribe: (item) => (isItem(item) ? ask('workshop:unsubscribe', false, item).then((r) => r === true) : Promise.resolve(false)),
+  workshopOpen: (item, how) => {
+    if ((item !== null && !isItem(item)) || (how !== 'overlay' && how !== 'steam')) return Promise.resolve(false);
+    return ask('workshop:open', false, item, how).then((r) => r === true);
   },
   onMessage: (cb) => onMessage(cb),
   onMembers: (cb) => onMembers(cb),

@@ -237,7 +237,43 @@ async function settle(p) {
   try { return { ok: true, value: await p }; } catch (error) { return { ok: false, error }; }
 }
 
+/**
+ * A fake steamworks.js `workshop` namespace (0.4.0's client.d.ts) for workshop.cjs. `items` maps an item id string to
+ * { state (EItemState bits), folder, timestamp, sizeOnDisk, download: { current, total }, title }; knobs: listThrows,
+ * stateThrows, installThrows, unsubscribeRejects, unsubscribeHangs, getItemsRejects. It records w.calls.
+ */
+function fakeWorkshop(items = {}, knobs = {}) {
+  const f = { items, knobs, calls: [] };
+  const get = (id) => items[id.toString()];
+  f.workshop = {
+    getSubscribedItems: () => { f.calls.push('list'); if (knobs.listThrows) throw new Error('UGC down'); return Object.keys(items).map((k) => BigInt(k)); },
+    state: (id) => { if (knobs.stateThrows) throw new Error('state failed'); return get(id) ? get(id).state : 0; },
+    installInfo: (id) => {
+      if (knobs.installThrows) throw new Error('install info failed');
+      const it = get(id);
+      return it && it.folder ? { folder: it.folder, sizeOnDisk: BigInt(it.sizeOnDisk || 0), timestamp: it.timestamp || 1 } : null;
+    },
+    downloadInfo: (id) => { const it = get(id); return it && it.download ? { current: BigInt(it.download.current), total: BigInt(it.download.total) } : null; },
+    download: (id, high) => { f.calls.push(`download ${id} ${high}`); return true; },
+    unsubscribe: (id) => {
+      f.calls.push(`unsubscribe ${id}`);
+      if (knobs.unsubscribeHangs) return new Promise(() => {});
+      if (knobs.unsubscribeRejects) return Promise.reject(new Error('unsubscribe failed'));
+      return Promise.resolve();
+    },
+    getItems: (ids) => {
+      f.calls.push(`getItems ${ids.join(',')}`);
+      if (knobs.getItemsRejects) return Promise.reject(new Error('query failed'));
+      return Promise.resolve({ items: ids.map((id) => (get(id) && get(id).title ? { publishedFileId: id, title: get(id).title } : null)), wasCached: false });
+    },
+  };
+  f.overlay = { pages: [], activateToWebPage(url) { if (knobs.overlayThrows) throw new Error('overlay off'); f.overlay.pages.push(url); } };
+  f.client = { workshop: f.workshop, overlay: f.overlay };
+  return f;
+}
+
 module.exports = {
+  fakeWorkshop,
   world, pkt, makeCheck, deferred, tick, settle, fakeLobby, lobbyBig, sid, steamCjs, SteamCallback,
   ME, HOST, GUEST2, GUEST3, GUEST4, STRANGER, realSetInterval,
 };

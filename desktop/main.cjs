@@ -9,7 +9,9 @@
  *   app://game/scenarios/<id>/<path>    → the showcase folder <id>, else the local adventure folder <id>
  *
  * Local adventures are folders holding a scenario.json (the same layout as a package zip, unzipped):
- * ADVENTURE_DIR, else <userData>/adventures. Milestone 4 adds the subscribed Workshop folders the same way.
+ * ADVENTURE_DIR, else <userData>/adventures. Subscribed Steam Workshop items (workshop.cjs) join them as `ws-<item id>`,
+ * once their folder passes the same checks as a package from a stranger. Files from either kind of folder are served
+ * only with a picture, sound, video, font or text type, from inside the folder's real path, and under a sandboxing CSP.
  *
  * Steam (steam.cjs) is optional: lobbies and peer-to-peer messages for co-op, given to the game through preload.cjs
  * as window.adventureSteam. ADVENTURE_STEAM=0 leaves it off.
@@ -18,11 +20,12 @@
  * every app://game response (no remote origins at all), every permission request denied, no <webview>, no navigation
  * away from app://game and no new windows (http(s) links open in the system browser).
  */
-const { app, BrowserWindow, protocol, net, session, shell } = require('electron');
+const { app, BrowserWindow, protocol, net, session, shell, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { createSteam, connectLobbyArg } = require('./steam.cjs');
+const { createWorkshop, fileType, realFileInside } = require('./workshop.cjs');
 
 const repo = path.resolve(__dirname, '..');
 // A packaged app (scripts/package-win.cjs) ships the client build and the showcases as extra resources.
@@ -48,6 +51,7 @@ function inside(root, rel) {
 }
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
+const WORKSHOP_ID = /^ws-\d+$/i; // a Workshop item's adventure id; a local folder can't take one
 
 function showcaseIds() {
   try {
@@ -61,34 +65,51 @@ function localIds() {
   let names = [];
   try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; }
   return names
-    .filter((d) => d.isDirectory() && ID.test(d.name) && fs.existsSync(path.join(dir, d.name, 'scenario.json')))
+    .filter((d) => d.isDirectory() && ID.test(d.name) && !WORKSHOP_ID.test(d.name) && fs.existsSync(path.join(dir, d.name, 'scenario.json')))
     .map((d) => d.name)
     .sort();
 }
 
-/** The manifest the menu reads: showcases first, then local adventures (a local id a showcase uses is skipped). */
+/** The manifest the menu reads: showcases first, then local adventures (a local id a showcase uses is skipped), then
+ *  the Workshop items that passed their check. */
 function manifest() {
   const shown = showcaseIds();
-  return [...shown, ...localIds().filter((id) => !shown.includes(id))];
+  return [...shown, ...localIds().filter((id) => !shown.includes(id)), ...workshop.ids()];
 }
 
-/** Where /scenarios/<id>/<rest> lives on disk, or null. */
+/**
+ * What /scenarios/<id>/<rest> is: { file } for a showcase's file, { file, type, untrusted } for a local adventure's or a
+ * Workshop item's (only the types fileType() names, only inside the folder's real path), { json, untrusted } for a
+ * Workshop item's checked scenario.json, or null.
+ */
 function scenarioFile(id, rest) {
   if (!ID.test(id)) return null;
-  const roots = showcaseIds().includes(id) ? [SHOWCASES] : [adventureDir()];
-  for (const root of roots) {
-    const folder = inside(root, id);
-    const file = folder && inside(folder, rest);
-    if (file && fs.existsSync(file) && fs.statSync(file).isFile()) return file;
+  if (WORKSHOP_ID.test(id)) {
+    const w = workshop.file(id, rest);
+    return w ? { ...w, untrusted: true } : null;
   }
-  return null;
+  if (showcaseIds().includes(id)) {
+    const folder = inside(SHOWCASES, id);
+    const file = folder && inside(folder, rest);
+    return file && fs.existsSync(file) && fs.statSync(file).isFile() ? { file } : null;
+  }
+  const type = fileType(rest);
+  const folder = inside(adventureDir(), id);
+  const file = type && folder && inside(folder, rest);
+  if (!file) return null;
+  let realFolder;
+  try { realFolder = fs.realpathSync(folder); } catch { return null; }
+  const real = realFileInside(realFolder, file);
+  return real ? { file: real, type, untrusted: true } : null;
 }
 
 function resolve(urlPath) {
-  const parts = decodeURIComponent(urlPath).replace(/^\/+/, '');
+  let parts;
+  try { parts = decodeURIComponent(urlPath).replace(/^\/+/, ''); } catch { return {}; } // a bad %-escape
+  if (parts.includes('\0')) return {};
   if (parts === 'scenarios/manifest.json') return { json: manifest() };
   const m = parts.match(/^scenarios\/([^/]+)\/(.+)$/);
-  if (m) return { file: scenarioFile(m[1], m[2]) };
+  if (m) return scenarioFile(m[1], m[2]) || {};
   const file = inside(DIST, parts || 'index.html');
   return { file: file && fs.existsSync(file) && fs.statSync(file).isFile() ? file : null };
 }
@@ -117,9 +138,15 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-function secured(headers) {
+/**
+ * A local adventure's or Workshop item's file is never a page: if anything ever opened one as a document, it would
+ * run nothing and reach nothing (a picture, sound or font is unaffected by a CSP).
+ */
+const FILE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; sandbox";
+
+function secured(headers, csp = CSP) {
   const h = new Headers(headers);
-  h.set('content-security-policy', CSP);
+  h.set('content-security-policy', csp);
   h.set('x-content-type-options', 'nosniff');
   h.set('cross-origin-opener-policy', 'same-origin');
   h.set('referrer-policy', 'no-referrer');
@@ -131,11 +158,16 @@ function serve() {
     const url = new URL(request.url);
     if (url.host !== 'game') return new Response('Not found', { status: 404, headers: secured() });
     const r = resolve(url.pathname);
-    if (r.json) return new Response(JSON.stringify(r.json), { headers: secured({ 'content-type': 'application/json' }) });
+    if (r.json !== undefined) {
+      const body = typeof r.json === 'string' ? r.json : JSON.stringify(r.json);
+      return new Response(body, { headers: secured({ 'content-type': 'application/json' }, r.untrusted ? FILE_CSP : CSP) });
+    }
     if (!r.file) return new Response('Not found', { status: 404, headers: secured() });
     // net.fetch on file:// streams the file and answers Range requests (audio seeking).
     const res = await net.fetch(pathToFileURL(r.file).toString(), { headers: request.headers });
-    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: secured(res.headers) });
+    const headers = secured(res.headers, r.untrusted ? FILE_CSP : CSP);
+    if (r.type) headers.set('content-type', r.type); // never sniffed or guessed for a stranger's file
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   });
 }
 
@@ -151,6 +183,14 @@ function lockDownSession() {
 
 let mainWindow = null;
 const steam = createSteam({ getWindow: () => mainWindow, log: (m) => console.log(m) });
+const workshop = createWorkshop({
+  getClient: () => steam.client(),
+  getWindow: () => mainWindow,
+  // only steam:// links built by workshop.cjs reach here
+  openExternal: (url) => { if (/^steam:\/\/openurl\/https:\/\/steamcommunity\.com\/[^\s]*$/.test(url)) shell.openExternal(url); else throw new Error('not a Workshop link'); },
+  log: (m) => console.log(m),
+  fakeDir: process.env.ADVENTURE_WORKSHOP_FAKE || null,
+});
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -216,6 +256,7 @@ if (steamUp && !app.requestSingleInstanceLock()) {
     fs.mkdirSync(adventureDir(), { recursive: true });
     lockDownSession();
     steam.listen();
+    workshop.listen(ipcMain);
     serve();
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
