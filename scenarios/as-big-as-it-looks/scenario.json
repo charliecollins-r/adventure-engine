@@ -1192,7 +1192,7 @@
         }
       ],
       "fallback": [
-        "The apple's for someone hungry. {Object} isn't."
+        "The apple's for someone hungry, and {object} isn't."
       ]
     },
     {
@@ -1611,7 +1611,8 @@
         "x": 190,
         "y": 690,
         "facing": "left"
-      }
+      },
+      "name_in_line": "the little red door"
     },
     {
       "id": "hedge",
@@ -1736,7 +1737,8 @@
         "scale": 2.0,
         "hit_min": 40
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the kite"
     },
     {
       "id": "elm",
@@ -1911,6 +1913,17 @@
               "text": "The trunk's too smooth to climb, and the branches start way above my cap."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "apple",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Put it back? I'd have to stand at the front of the lane again, and it took me long enough to pick."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -1918,7 +1931,8 @@
         "y": 410,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the apple tree"
     },
     {
       "id": "apple",
@@ -2120,7 +2134,8 @@
         "scale": 2.0,
         "hit_min": 34
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the red apple"
     },
     {
       "id": "brook",
@@ -2491,6 +2506,28 @@
               "text": "The planks sag right into the water. Not for walking on."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pencil",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A pencil makes a good oar and a very bad plank."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "walnut_shell",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The shell's a boat, not a bridge. The water's the thing to put it on."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -2498,7 +2535,8 @@
         "y": 412,
         "facing": "up"
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the broken footbridge"
     },
     {
       "id": "far_house",
@@ -2536,6 +2574,17 @@
             {
               "type": "message",
               "text": "I could cover it with a fingertip from here. Then it's still there when I lift it."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "acorn_cap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Whistling at a house a whole valley away. Nothing over there so much as notices."
             }
           ]
         },
@@ -2687,7 +2736,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "name_in_line": "the butterfly"
     },
     {
       "id": "little_reach",
@@ -2829,7 +2879,8 @@
         "y": 640,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the post office"
     },
     {
       "id": "chimney",
@@ -2990,7 +3041,8 @@
         "y": 622,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the chimney"
     },
     {
       "id": "chimney_clear",
@@ -3019,7 +3071,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "name_in_line": "the chimney"
     },
     {
       "id": "quill",
@@ -3329,6 +3382,17 @@
           ]
         },
         {
+          "verb": "use_item",
+          "item": "apple",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An apple on their doorstep would be a boulder in their garden. They have enough trouble with me."
+            }
+          ]
+        },
+        {
           "verb": "talk",
           "when": [],
           "then": [
@@ -3339,7 +3403,8 @@
           ]
         }
       ],
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the teapot house"
     },
     {
       "id": "boot_house",
@@ -3379,9 +3444,21 @@
               "text": "Leather, and very well polished by the mice."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pencil",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I could write MR. LITTLE on the heel. The mice would only polish it off again."
+            }
+          ]
         }
       ],
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the boot house"
     },
     {
       "id": "pot_house",
@@ -3423,7 +3500,8 @@
           ]
         }
       ],
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the flowerpot house"
     },
     {
       "id": "laundry",
@@ -3516,7 +3594,8 @@
           ]
         }
       ],
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the washing line"
     },
     {
       "id": "back_to_lane",
@@ -3692,7 +3771,8 @@
         "x": 195,
         "y": 640,
         "facing": "left"
-      }
+      },
+      "name_in_line": "the back through the hedge"
     },
     {
       "id": "sheep",
@@ -3807,6 +3887,15 @@
             {
               "type": "play_sound",
               "sound": "audio/baa.mp3"
+            },
+            {
+              "type": "move_object",
+              "object": "sheep_up",
+              "path": [
+                [540, 400]
+              ],
+              "seconds": 0.5,
+              "facing": "left"
             },
             {
               "type": "set_character",
@@ -3962,6 +4051,15 @@
             {
               "type": "message",
               "text": "Just once more, to be sure."
+            },
+            {
+              "type": "move_object",
+              "object": "sheep_up",
+              "path": [
+                [536, 400]
+              ],
+              "seconds": 0.35,
+              "facing": "left"
             },
             {
               "type": "visual_cue",
@@ -4149,6 +4247,15 @@
               "text": "Just once more, to be sure."
             },
             {
+              "type": "move_object",
+              "object": "sheep_up",
+              "path": [
+                [536, 400]
+              ],
+              "seconds": 0.35,
+              "facing": "left"
+            },
+            {
               "type": "visual_cue",
               "cue": "shake"
             },
@@ -4310,6 +4417,27 @@
         },
         {
           "verb": "use_item",
+          "item": "walnut_shell",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sheep_awake",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/baa.mp3"
+            },
+            {
+              "type": "message",
+              "text": "She sniffs the shell. It isn't an apple, and she says so."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "pencil",
           "when": [],
           "then": [
@@ -4325,7 +4453,8 @@
         "y": 404,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the sheep"
     },
     {
       "id": "apple_roll",
@@ -4354,7 +4483,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "name_in_line": "the apple"
     },
     {
       "id": "sheep_asleep",
@@ -4383,7 +4513,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "name_in_line": "the sheep"
     },
     {
       "id": "sheep_up",
@@ -4412,7 +4543,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "name_in_line": "the sheep"
     },
     {
       "id": "sheep_eat",
@@ -4442,7 +4574,8 @@
         "flip": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "name_in_line": "the sheep"
     },
     {
       "id": "butterfly_valley",
@@ -4471,7 +4604,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "name_in_line": "the butterfly"
     },
     {
       "id": "gate",
@@ -4675,6 +4809,17 @@
               "text": "Not from here. The gate first."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "letter",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "From here it's still a whole field away. The gate first."
+            }
+          ]
         }
       ],
       "look_range": false
@@ -4715,6 +4860,17 @@
             {
               "type": "message",
               "text": "Too far below to touch. Or too small. It's hard to say, in Further."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "apple",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Roll it down? It'd be a boulder all the way to the village, and somebody down there would mind."
             }
           ]
         },
@@ -4957,7 +5113,8 @@
         "frame_rate": 0,
         "scale": 2.0,
         "hit_min": 40
-      }
+      },
+      "name_in_line": "the walnut boat"
     },
     {
       "id": "door",
@@ -5103,6 +5260,18 @@
               "position": "top"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "acorn_cap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A knocker doesn't listen. It's the one that does the talking.",
+              "position": "top"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -5110,7 +5279,8 @@
         "y": 525,
         "facing": "up"
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the door knocker"
     },
     {
       "id": "letterbox",
@@ -5528,7 +5698,8 @@
         "y": 525,
         "facing": "up"
       },
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the letterbox"
     },
     {
       "id": "chalk",
@@ -5744,7 +5915,8 @@
         "hit_min": 44
       },
       "layer": "floor",
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the chalk cross"
     },
     {
       "id": "letter_slip",
@@ -5776,7 +5948,8 @@
         ]
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "name_in_line": "the letter"
     },
     {
       "id": "geraniums",
@@ -5828,6 +6001,14 @@
               "sound": "audio/buzz.mp3"
             },
             {
+              "type": "move_object",
+              "object": "bee",
+              "path": [
+                [330, 300]
+              ],
+              "seconds": 0.4
+            },
+            {
               "type": "set_character",
               "sprite_set": "panic",
               "facing": "right"
@@ -5872,7 +6053,13 @@
           ]
         }
       ],
-      "look_range": false
+      "walk_to": {
+        "x": 330,
+        "y": 560,
+        "facing": "left"
+      },
+      "look_range": false,
+      "name_in_line": "the geraniums"
     },
     {
       "id": "scraper",
@@ -5914,9 +6101,22 @@
               "position": "top"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pencil",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Run a pencil along a boot scraper and you get a shorter pencil.",
+              "position": "top"
+            }
+          ]
         }
       ],
-      "look_range": false
+      "look_range": false,
+      "name_in_line": "the boot scraper"
     },
     {
       "id": "bee",
@@ -5945,7 +6145,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "name_in_line": "the bee"
     },
     {
       "id": "butterfly_door",
@@ -5974,7 +6175,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "name_in_line": "the butterfly"
     },
     {
       "id": "door_back",
@@ -6075,7 +6277,8 @@
         "x": 120,
         "y": 690,
         "facing": "left"
-      }
+      },
+      "name_in_line": "the back to the gate"
     }
   ],
   "character": {

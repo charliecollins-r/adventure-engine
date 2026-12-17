@@ -244,6 +244,7 @@ lane_objs = [
         I('look', SAY("A little apple tree in the field. From here it would fit in my hat."), [BIG]),
         I('look', SAY("An apple tree, quite a big one now I'm under it.")),
         I('hand', SAY("The trunk's too smooth to climb, and the branches start way above my cap.")),
+        U('apple', SAY("Put it back? I'd have to stand at the front of the lane again, and it took me long enough to pick.")),
     ], walk_to=(610, 410, 'right'), look_range=False),
     obj('apple', 'Red apple', 'One red apple on the apple tree.', APPLE_AT[0], APPLE_AT[1], 10, 10, [
         I('look', SAY("From back here that apple looks no bigger than a cherry, right beside my hand. Small enough "
@@ -278,11 +279,14 @@ lane_objs = [
     obj('bridge', 'Broken footbridge', 'A plank footbridge, snapped in the middle.', 430, 328, 105, 30, [
         I('look', SAY("The footbridge, snapped in the middle. The council have been seeing to it since the spring.")),
         I('hand', SAY("The planks sag right into the water. Not for walking on.")),
+        U('pencil', SAY("A pencil makes a good oar and a very bad plank.")),
+        U('walnut_shell', SAY("The shell's a boat, not a bridge. The water's the thing to put it on.")),
     ], walk_to=(470, 412, 'up'), look_range=False),
     obj('far_house', 'The Very Far House', "A tiny cottage on the farthest hill.", 745, 205, 75, 55, [
         I('look', SAY("The Very Far House, where Mr. Little lives. They say he's a giant, which is hard to believe when "
                       "his whole house fits behind my thumb.")),
         I('hand', SAY("I could cover it with a fingertip from here. Then it's still there when I lift it.")),
+        U('acorn_cap', SAY("Whistling at a house a whole valley away. Nothing over there so much as notices.")),
         U('letter', SAY("If only. It looks close enough to post from here, but there's a whole valley in the way.")),
     ], look_range=False),
     prop('little_walk', 'Mr. Little', *LITTLE_FRONT, {**S('little_walk', pass_through=True), 'scale_with_depth': True,
@@ -350,12 +354,14 @@ village_objs = [
     obj('teapot_house', 'Teapot house', 'A cottage made from an old teapot.', 105, 290, 165, 180, [
         I('look', SAY("A teapot with a door in it. The spout must be the chimney. Somebody has very good tea.")),
         I('hand', SAY("Warm. Somebody's home.")),
+        U('apple', SAY("An apple on their doorstep would be a boulder in their garden. They have enough trouble with me.")),
         I('talk', SAY("Morning! No post for you today, sorry.")),
     ], look_range=False),
     obj('boot_house', 'Boot house', 'A house made from an old boot.', 330, 255, 125, 150, [
         I('look', SAY("Somebody's old boot, laced up tight and lived in. I'd know that hobnail anywhere: it's the "
                       "size of my thumbnail, so it must be Mr. Little's.")),
         I('hand', SAY("Leather, and very well polished by the mice.")),
+        U('pencil', SAY("I could write MR. LITTLE on the heel. The mice would only polish it off again.")),
     ], look_range=False),
     obj('pot_house', 'Flowerpot house', 'An upturned flowerpot with a door and a window.', 750, 315, 115, 160, [
         I('look', SAY("An upturned flowerpot with a round door. The drainage hole is a skylight.")),
@@ -386,7 +392,8 @@ SHEEP_OFF = (468, 322)
 EDGE = (372, 586)              # the outer (left) edge of the hillside path, over the long slope down to the river
 RILED_WARN = [*SFX('baa'), SAY("She lowers her head and paws the turf, and looks at me down her whole long nose. "
                                "Whistling at her twice would be a very short conversation.")]
-BUTTED = [*SFX('whistle'), *SFX('baa'), SAY("Just once more, to be sure."), CUE('shake'),
+BUTTED = [*SFX('whistle'), *SFX('baa'), SAY("Just once more, to be sure."),
+          MOVE_OBJ('sheep_up', [(536, 400)], seconds=0.35, facing='left'), CUE('shake'),
           *FALL([(512, 404), (470, 452), (430, 740)], "Butted",
                 "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the "
                 "way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, "
@@ -421,7 +428,8 @@ valley_objs = [
         *[I('hand', e, w) for e, w in WARNED('sheep_shoved',
             [SAY("I push. She stamps a hoof the size of a tea tray an inch from my shoe. That was a warning, and "
                  "I know one when I see one.")],
-            [SAY("Shoo! Go on!"), *SFX('baa'), *LAID_OUT("Trodden On",
+            [SAY("Shoo! Go on!"), *SFX('baa'), MOVE_OBJ('sheep_up', [(540, 400)], seconds=0.5, facing='left'),
+             *LAID_OUT("Trodden On",
                 "At Dot's size a sheep is a haystack with opinions, and this one had run out of patience. She settled "
                 "the matter with one hoof. A sheep that's awake wants feeding, not shoving.", None)],
             when=[F('sheep_awake')])],
@@ -438,6 +446,8 @@ valley_objs = [
                     SAY("I roll the apple up the bank. It's a boulder at this size. She trots after it, and the path "
                         "is mine.")], [F('sheep_awake')]),
         U('letter', SAY("She'd eat it.")),
+        U('walnut_shell', [*SFX('baa'), SAY("She sniffs the shell. It isn't an apple, and she says so.")],
+          [F('sheep_awake')]),
         U('pencil', SAY("Poking a sheep with a pencil: nobody's idea of a good morning.")),
     ], sprite=None, walk_to=(512, 404, 'right'), look_range=False),
     prop('apple_roll', 'Apple', *APPLE_ROLL_FROM, S('apple', pass_through=True), visible=False),
@@ -458,11 +468,13 @@ valley_objs = [
         I('look', SAY("The Very Far House. From the lane it was a crumb. From here it's a perfectly normal house for "
                       "a giant.")),
         I('hand', SAY("Not from here. The gate first.")),
+        U('letter', SAY("From here it's still a whole field away. The gate first.")),
     ], look_range=False),
     obj('view', 'The valley', 'The whole valley, spread out below.', 0, 230, 480, 230, [
         I('look', SAY("The whole valley like a quilt: the village, the river, the lane I walked down. From up here "
                       "the village would fit in my satchel. I think I'm the size of a crumb to them.")),
         I('hand', SAY("Too far below to touch. Or too small. It's hard to say, in Further.")),
+        U('apple', SAY("Roll it down? It'd be a boulder all the way to the village, and somebody down there would mind.")),
         *[I('move', e, w, in_place=True) for e, w in WARNED('edge_warned',
             [TRAVERSE([EDGE], from_here=True, facing='left'),
              SAY("Off the path the hill drops away to the river, a hundred of me deep. In Further that's exactly how "
@@ -515,6 +527,7 @@ door_objs = [
     obj('knocker', 'Door knocker', 'An iron ring knocker.', 445, 235, 70, 100, [
         I('look', SAY("An iron ring, the size of a cartwheel. I'd need to be twice this size to lift it.")),
         I('hand', SAY("I can't reach it. And if I could, I couldn't lift it.")),
+        U('acorn_cap', SAY("A knocker doesn't listen. It's the one that does the talking.")),
     ], walk_to=(480, 525, 'up'), look_range=False),
     obj('letterbox', 'Letterbox', 'A brass letterbox, high in the giant door.', 432, 175, 92, 45, [
         I('look', SAY("From back here the letterbox is right in front of my nose. Gran's rule says that's close "
@@ -548,15 +561,17 @@ door_objs = [
         *[I('hand', e, w) for e, w in WARNED('bee_warned',
             [*SFX('buzz'), SAY("I reach for a flower, and the bee working it turns round with a buzz like a "
                                "kettle. I take my hand back, slowly.")],
-            [SAY("Just one, for my cap. He can spare one."), *SFX('buzz'), SET_CHAR(sprite_set='panic', facing='right'),
+            [SAY("Just one, for my cap. He can spare one."), *SFX('buzz'), MOVE_OBJ('bee', [(330, 300)], seconds=0.4),
+             SET_CHAR(sprite_set='panic', facing='right'),
              CUE('red_pulse'), DELAY(1.8, [DEATH("Stung",
                  "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a "
                  "long way, very fast, in a very small circle. A giant's flowers are for looking at, from a "
                  "respectful distance.", 'buzz')])])],
-    ], look_range=False),
+    ], look_range=False, walk_to=(330, 560, 'left')),
     obj('scraper', 'Boot scraper', 'An iron boot scraper.', 710, 365, 115, 195, [
         I('look', SAY("A boot scraper. It's a fence, at my size.")),
         I('hand', SAY("Iron, and muddy. His boots must be the size of rowing boats.")),
+        U('pencil', SAY("Run a pencil along a boot scraper and you get a shorter pencil.")),
     ], look_range=False),
     prop('bee', 'Bee', 232, 330, S('bee', pass_through=True)),
     prop('butterfly_door', 'Butterfly', 845, 300, S('butterfly', pass_through=True, frame_rate=5)),
@@ -610,7 +625,7 @@ items = [
 FALLBACKS = {
     'letter': ["Not for {object}. It's for Mr. Little, and only Mr. Little."],
     'pencil': ["I could write {object} a note. I don't think {object} reads."],
-    'apple': ["The apple's for someone hungry. {Object} isn't."],
+    'apple': ["The apple's for someone hungry, and {object} isn't."],
     'acorn': ["The acorn does nothing for {object}. The cap might do something, off it."],
     'acorn_cap': ["I could whistle at {object}. It wouldn't wake up any more than it is."],
     'walnut_shell': ["Half a walnut shell won't help with {object}. It wants water."],
@@ -745,6 +760,10 @@ for v, bed in (('lane', 'lane'), ('village', 'hedge'), ('valley', 'valley'), ('d
         next(x for x in views if x['id'] == v)['ambient_audio'] = f'audio/ambient_{bed}.mp3'
 
 objects = [dot] + lane_objs + village_objs + valley_objs + door_objs
+# the catch-alls name things mid-sentence ("Not for {object}."): a common noun reads with its article
+for o in objects:
+    if not o['name'].startswith(('The ', 'Mrs. ', 'Mr. ', 'Dot')) and 'name_in_line' not in o:
+        o['name_in_line'] = 'the ' + o['name'][0].lower() + o['name'][1:]
 
 # ── the climax: Mr. Little comes down the lane, growing as he comes, and plucks the kite out of the elm ─────────────
 WALK_SECONDS = 9.0

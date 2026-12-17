@@ -5,11 +5,11 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 ## The lane: the opening, then the letter and the broken bridge
 
 - Look at the **The Very Far House**. *The Very Far House, where Mr. Little lives. They say he's a giant, which is hard to believe when his whole house fits behind my thumb.*
-- Walk to the **The brook**. *Not without a boat. At my size here, I'd need a very small one.*
+- Walk to the **The brook**. *Not without a boat. Up close it's a river at my size, and it's going somewhere in a hurry.*
 
 ## Through the hedge: Dot is a giant among the mice
 
-- Walk to the **Little red door**. *Oh! I'm enormous. Watch your feet, Dot.*
+- Walk to the **Little red door**. *Not through the door: I'd never fit. Under the hedge beside it, on hands and knees.*
 - Talk to the **Mrs. Quill**. *Good morning! Are you all right down there?*
 - Use your hand on the **Chimney**. *From up here it's easy: finger, thumb, and pop. Out comes the acorn.*
 - Combine the **Walnut shell** with the **Pencil**. *I lay the pencil across the shell: an oar. Wider than the boat, but so is everything I own.*
@@ -26,12 +26,12 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 
 - Use the **Acorn cap** on the **Sheep**. *I blow across the acorn cap as hard as I can.*
 - Use the **Apple** on the **Sheep**. *I roll the apple up the bank. It's a boulder at this size. She trots after it, and the path is mine.*
-- Walk to the **The gate**.
+- Walk to the **The gate**. *Somebody's chalked a cross on the flagstones here, with an arrow pointing up at the door.*
 
 ## The giant's door: too small at the step, big enough from the path
 
-- Use the **Letter for Mr. Little** on the **Letterbox**. *I stretch. I hop. The letterbox is still ten of me up the door. From the step it looks it, too.*
-- Use the **Letter for Mr. Little** on the **Letterbox**. *One eye shut, finger and thumb. The letterbox is right there. In it goes.*
+- Use the **Letter for Mr. Little** on the **Letterbox**. *I stretch. I hop. The letterbox is still ten of me up the door. Back at the front of the path somebody's chalked a cross, with an arrow pointing up here.…*
+- Use the **Letter for Mr. Little** on the **Letterbox**. *Back to the chalk cross, then, where the letterbox looks mouse-sized.*
 
 ## Mr. Little comes down the lane
 
