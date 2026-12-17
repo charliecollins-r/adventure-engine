@@ -4,8 +4,9 @@
 // the host leaves the game and both are back in the lobby; the host begins again, the guest leaves the game and
 // rejoins it; finally the guest leaves the lobby and the host sees the seat empty. On the way: the host's mode picker
 // (the guest sees the choice, the started game gets it), the lobby chat both ways, and the in-game chat (T, type,
-// Enter: the other tab sees it; no key typed into it reaches the game). Reads window.__lobby (tabs mode only) and
-// window.__coop.
+// Enter: the other tab sees it; no key typed into it reaches the game), and the guest's cursor set (the Supporter
+// Pack's, ?cursorDemo=owned standing in for Steam) drawn on the host's screen while the host, who doesn't own it, wears
+// the default. Reads window.__lobby (tabs mode only) and window.__coop. LOBBY_SHOTS=<dir> saves a screenshot of that.
 //
 //   node tools/playthrough/lobby.cjs <scenario-id> [--base http://localhost:5173]
 //
@@ -38,6 +39,8 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const room = `l${Date.now().toString(36)}`;
+  // the tabs share one localStorage: both have chosen Moonsilver, but only the guest's tab owns it (?cursorDemo=owned)
+  await ctx.addInitScript(() => { try { localStorage.setItem('ae.cursorSet', 'moonsilver'); } catch { /* none */ } });
   const errors = [];
   const open = async (q, r = room) => {
     const p = await ctx.newPage();
@@ -51,7 +54,7 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
   };
   try {
     const host = await open('host&name=Ann');
-    const guest = await open('join&name=Bo');
+    const guest = await open('join&name=Bo&cursorDemo=owned');
     await step('the guest takes a seat in the host lobby', () => until('two seats', async () => {
       const [h, g] = [await lob(host), await lob(guest)];
       return h && g && h.seats.length === 2 && g.seats.length === 2 && g.role === 'guest' && h.role === 'host';
@@ -127,6 +130,20 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
       await guest.keyboard.press('Enter');
       await until('closed', () => guest.evaluate(() => !document.querySelector('[data-chat-input]')), 3000);
       await until('the line fades away on the host', () => host.evaluate(() => !document.querySelector('[data-chat-line]')), 10000);
+    });
+    await step('the guest\'s cursor set (Supporter Pack) shows on the host\'s screen; the host, not owning it, wears the default', async () => {
+      const box = await guest.evaluate(() => { const r = document.querySelector('[data-game-view], [data-scenario-view]')?.getBoundingClientRect() || document.body.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      for (let i = 0; i < 6; i++) { await guest.mouse.move(box.x + i * 7, box.y + i * 3); await guest.waitForTimeout(90); }
+      await until('the host draws the guest in Moonsilver', () => host.evaluate(() => !!document.querySelector('[data-coop-cursor="1"][data-coop-cursor-set="moonsilver"]')), 8000);
+      for (let i = 0; i < 4; i++) { await host.mouse.move(300 + i * 9, 300); await host.waitForTimeout(90); }
+      await until('the guest draws the host in the default set', () => guest.evaluate(() => !!document.querySelector('[data-coop-cursor="0"][data-coop-cursor-set="classic"]')), 8000);
+      const half = await host.evaluate(() => getComputedStyle(document.querySelector('[data-coop-cursor="1"]')).opacity);
+      if (Number(half) !== 0.5) throw new Error(`the other player's cursor should be at half strength (${half})`);
+      if (process.env.LOBBY_SHOTS) {
+        require('fs').mkdirSync(process.env.LOBBY_SHOTS, { recursive: true });
+        await host.screenshot({ path: require('path').join(process.env.LOBBY_SHOTS, 'host-sees-guest-cursor.png') });
+        await guest.screenshot({ path: require('path').join(process.env.LOBBY_SHOTS, 'guest.png') });
+      }
     });
     await step('a friend who joins during the game is taken straight into it', async () => {
       const late = await open('join&name=Cy');

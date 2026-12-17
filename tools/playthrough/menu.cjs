@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The menu and splash, checked in a real browser: splash → menu → each door → back, the Build tabs, the agent prompt
 // (copy and the full view), the guide reader (desktop and phone), the keyboard (focus stays on the page you can see),
-// the title theme, the lobby (seats, the Workshop tile, ?lobbyDemo's host and guest), no console errors and no sideways
+// the title theme, the lobby (seats, the Workshop tile, ?lobbyDemo's host and guest), the Supporter Pack banner and the
+// Cursors panel (?cursorDemo stands in for Steam), no console errors and no sideways
 // scroll at phone width.
 //
 //   node tools/playthrough/menu.cjs [out-dir] [--base url]     (dev server running; exits 1 on any failure)
@@ -472,6 +473,102 @@ async function lobbyDemo(browser) {
   }
 }
 
+/**
+ * The Supporter Pack (CursorPanel.tsx, cursorChoice.ts): the banner on the Play page in a browser (no store: it says
+ * the pack is in the desktop app), as the desktop app sees it before and after buying (?cursorDemo=locked|owned, the
+ * dev server's stand-in for Steam's answer), the Cursors panel from the foot and from the banner, Wear, the set
+ * remembered and worn in a game, and the page still one screen with the banner on it.
+ */
+async function supporter(browser) {
+  console.log('\nThe Supporter Pack: the banner, the Cursors panel, a set worn in a game');
+  const openPlay = async (page, q) => {
+    await page.goto(`${base}/?menu&framed${q}`);
+    await page.click('[data-door="community"]');
+    await page.waitForSelector('[data-menu-page="community"]');
+    await page.waitForTimeout(700);
+  };
+  const fits = (page) => page.evaluate(() => {
+    const f = document.querySelector('.ae-lobby-frame');
+    const cards = document.querySelector('[data-adventure-grid]')?.getBoundingClientRect();
+    return { scroll: f ? f.scrollHeight - f.clientHeight : -1, cardsBottom: cards ? Math.round(cards.bottom) : -1, h: innerHeight };
+  });
+  const svgCursor = (page) => page.evaluate(() => decodeURIComponent([...document.querySelectorAll('*')].map((e) => getComputedStyle(e).cursor).find((c) => /svg/.test(c)) || ''));
+  for (const [w, h] of [[1440, 900], [1280, 720], [1024, 600], [390, 844]]) {
+    const { ctx, page, errors } = await newPage(browser, w, h);
+    await openPlay(page, '');
+    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')).catch(() => null) === 'browser', `${w}: the Play page shows the Supporter Pack banner, in its browser form`);
+    check(await page.$eval('[data-supporter-get]', (e) => e.disabled && /desktop app/i.test(e.textContent)).catch(() => false), `${w}: in a browser its button says the pack is in the desktop app (no dead click)`);
+    const words = await page.$eval('[data-supporter-banner]', (e) => e.textContent);
+    check(/Support Adventure Engine/.test(words) && /never the play/.test(words) && !/\b(studio|Sierra|LucasArts|Nintendo|PlayStation|Xbox)\b/i.test(words), `${w}: the banner says what it is and that it is cosmetic, with no studio or console names`, words.slice(0, 120));
+    const f = await fits(page);
+    if (w > 760) check(f.scroll <= 0 && f.cardsBottom <= f.h, `${w}x${h}: with the banner the Play page is still one screen`, JSON.stringify(f));
+    check(await overflow(page) <= 0, `${w}: no sideways scroll with the banner`, `${await overflow(page)} px`);
+    await shot(page, `supporter_${w}_browser`);
+    // Preview opens the Cursors panel: every set, the paid one locked
+    await page.click('[data-supporter-cursors]');
+    await page.waitForSelector('[data-cursor-panel]');
+    const sets = await page.$$eval('[data-cursor-set]', (els) => els.map((e) => `${e.getAttribute('data-cursor-set')}${e.hasAttribute('data-owned') ? '' : ' (locked)'}${e.hasAttribute('data-wearing') ? ' (wearing)' : ''}`));
+    check(sets.join() === 'classic (wearing),moonsilver (locked)', `${w}: the Cursors panel lists every set, the Supporter Pack's locked`, sets.join(', '));
+    check(await page.$$eval('[data-cursor-set="moonsilver"] [data-cursor-preview]', (els) => els.length) === 10, `${w}: each set previews its five cursors on a dark and a light strip`);
+    check(!(await page.$('[data-cursor-wear="moonsilver"]')), `${w}: a set not owned can't be worn`);
+    check(/desktop app/i.test(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.textContent)), `${w}: and the panel says where to get it`);
+    await shot(page, `supporter_${w}_panel`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    check(!(await page.$('[data-cursor-panel]')) && await pageOpen(page) === 'community', `${w}: Esc closes the panel and leaves the Play page open`);
+    // ✕ hides the banner for this session; the cards stay
+    await page.click('[data-supporter-hide]');
+    await page.waitForTimeout(200);
+    check(!(await page.$('[data-supporter-banner]')) && (await page.$$('[data-adventure-card]')).length >= 3, `${w}: ✕ hides the banner, the cards stay`);
+    await openPlay(page, '');
+    check(!(await page.$('[data-supporter-banner]')), `${w}: and it stays hidden for this session`);
+    check(!errors.length, `no console errors (supporter, ${w})`, errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+  // the desktop app before buying, then after (the dev server's stand-in for Steam's answer)
+  {
+    const { ctx, page, errors } = await newPage(browser, 1440, 900);
+    await openPlay(page, '&cursorDemo=locked');
+    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')) === 'for-sale' && await page.$eval('[data-supporter-get]', (e) => !e.disabled && /Get the Supporter Pack/.test(e.textContent)),
+      'in the desktop app, not owned: the banner offers Get the Supporter Pack');
+    await shot(page, 'supporter_locked');
+    await openPlay(page, '&cursorDemo=owned');
+    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')) === 'owned' && /Thank you/.test(await page.$eval('[data-supporter-banner]', (e) => e.textContent)),
+      'owned: the banner becomes a small thanks');
+    await shot(page, 'supporter_owned');
+    // the foot's Cursors pill opens the same panel; Wear puts the set on, and it is remembered
+    await page.click('[data-menu-back]');
+    await page.waitForTimeout(500);
+    await page.click('[data-menu-cursors]');
+    await page.waitForSelector('[data-cursor-panel]');
+    await page.click('[data-cursor-wear="moonsilver"]');
+    await page.waitForTimeout(200);
+    check(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.hasAttribute('data-wearing')), 'owned: Wear puts Moonsilver on');
+    check(await page.evaluate(() => localStorage.getItem('ae.cursorSet')) === 'moonsilver', 'the choice is remembered (localStorage)');
+    await shot(page, 'supporter_panel_owned');
+    await page.click('[data-cursor-panel-close]');
+    // in a game: the room's cursor is Moonsilver's (its cool outline), and ☰ → Cursors opens the same panel
+    await page.goto(`${base}/?play=tilly-and-the-attic-door&skipIntro&framed&cursorDemo=owned`);
+    await page.waitForTimeout(3500);
+    check(/0d1018/i.test(await svgCursor(page)), 'in a game the pointer is the worn set (Moonsilver’s cool outline)', (await svgCursor(page)).slice(0, 60));
+    await shot(page, 'supporter_in_game');
+    const open = await page.$('[data-cursors-open]');
+    if (open) {
+      await open.click();
+      await page.waitForSelector('[data-cursor-panel]');
+      check(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.hasAttribute('data-wearing')), 'the game’s Cursors opens the same panel');
+      await page.keyboard.press('Escape');
+    } else check(false, 'the game has a Cursors button');
+    // not owned any more (a refund): the default is worn again, the choice kept
+    await page.goto(`${base}/?play=tilly-and-the-attic-door&skipIntro&framed&cursorDemo=locked`);
+    await page.waitForTimeout(3500);
+    const after = await svgCursor(page);
+    check(!/0d1018/i.test(after) && /e0b440/i.test(after), 'not owned (refunded): the default set is worn again');
+    check(!errors.length, 'no console errors (supporter, desktop stand-in)', errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+}
+
 async function reducedMotion(browser) {
   console.log('\nReduced motion: the splash all at once');
   const { ctx, page, errors } = await newPage(browser, 1280, 800, { reducedMotion: 'reduce' });
@@ -599,6 +696,7 @@ async function reader(browser) {
     await footExtras(browser);
     for (const w of [390, 360]) await phone(browser, w);
     await lobbyDemo(browser);
+    await supporter(browser);
     await reducedMotion(browser);
     await reader(browser);
     await backFromGame(browser);
