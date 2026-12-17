@@ -37,7 +37,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded (`--payoff`: the unvoiced payoff lines to record first); validator: no voice cut off |
 | 9 | The card and the cover | The Showcase Recipe → The card | `validate-scenario --showcase` |
 | 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `route-check.mjs`, `play.cjs`, `tour.cjs` |
-| 11 | The First-Try Checklist read line by line against the game, then the nine-persona panel, three rounds | First-Try Checklist; The Review Panel | 🟢: all ready, every persona 9+ |
+| 11 | The First-Try Checklist read line by line against the game, then the eleven-persona panel, three rounds | First-Try Checklist; The Review Panel | 🟢: all ready, every persona 9+ |
 
 From the first step to the last, keep the builder's **one-page progress dashboard** current (Progress Dashboard, below): it is how the person follows the build without asking.
 
@@ -160,7 +160,7 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 | Keypads | Colour keys (`keys[].color`), the clue a picture to notice | Any |
 | Card | `difficulty_rating` 1 to 3 | Honest |
 
-**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the nine-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel). Keep going until the panel's average is at least 8.0: that is the bar before the owner plays it for the first time (and near 9 before anyone outside their circle does).
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the eleven-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel). Keep going until the panel's average is at least 8.0: that is the bar before the owner plays it for the first time (and near 9 before anyone outside their circle does).
 
 **Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
 
@@ -184,7 +184,7 @@ Building with Adventure Engine should feel like magic: the human brings an idea,
 
 ### The Review Panel: Nine Personas, Three Rounds
 
-Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of nine personas, fix what they find, and do it three times.** Only then report to the human.
+Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of eleven personas, fix what they find, and do it three times.** Only then report to the human.
 
 **The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
 
@@ -199,6 +199,8 @@ Building should feel like a black box: a loose idea goes in, and a finished, del
 | **The AI Skeptic** | A player and critic who distrusts AI-made games, knows this one was made with AI, and is looking for reasons to dismiss it (owner, Dec 10 2026: the showcases "will be judged harshly by anti-AI people"). | The tells: art that doesn't match itself (style drift between rooms or between sprites and paintings, Gemini artifacts, mangled hands, smeared details, mixed pixel grids or palettes, things that don't sit in their space); writing that reads generated (stock phrasing, "a testament to", tidy triplets, over-explained jokes, every line the same rhythm, purple prose, nothing specific); voices that sound like TTS (flat prosody, wrong emphasis, mispronounced names, one delivery for every emotion, loudness jumps); padding (lines that say nothing, rooms with nothing to do); sloppiness a human would have caught (typos, contradictions, a line that says something changed when the picture doesn't); no authored point of view. It also names what feels hand-made, to keep. Its score answers: would I, an AI skeptic, play this to the end and admit it's good? (10: yes, and I'd say so publicly; 5: I'd post it as an example of AI slop.) Each fix names the exact line, sprite, room or clip. Full brief: the review-dashboard skill, "The AI Skeptic persona". |
 | **The Game Designer** | A senior designer of narrative adventures who signs off the player's journey. | Setup and payoff (is every goal, item and action motivated before or as the player does it?), the engagement curve (something new every few minutes: a reveal, a room, a character, a laugh, a reward; no dead stretch over about three minutes), onboarding and the difficulty ramp, the core loop and whether it stays fresh, agency and feedback, and whether the ending pays off what the opening promised. |
 | **The Film Director** | Directs for the screen and reads every room as a shot. | Composition (framing, where the eye goes first, the hero's size and place in frame, depth), the setting established before the story needs it, staging and blocking (where people stand and face as they talk, things told in words that should be shown), rhythm and transitions between rooms, the voices' performances and timing, music and silence as score, and the emotional arc from the first shot to the last. |
+| **The Polish Lead** | The last pair of eyes before a ship, at 200% on every frame. | Every sprite's feet on the painted floor, contact shadows, scale against depth, draw order and occlusion, light and palette match, keying fringes, pixel grid, poses lining up with the walk, every room change played, life on every screen, hotspots not covered, subtitles never over what matters, typos. |
+| **The Streamer** | Plays it live for a chat that just read "made by an AI agent". | The first ten minutes as a show, every flaw chat would clip and mock, whether deaths are fun to die on, whether they'd finish it on stream, and the one-line review. |
 
 Add personas when a scenario needs them (a parent for a kids' game, a horror fan for a horror game), but never drop the Critic or the AI Skeptic.
 

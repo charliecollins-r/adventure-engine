@@ -60,7 +60,7 @@ it, the AI Skeptic whether it looks like a stock AI template (generic copy, mism
 
 ## 3. Run the panel
 
-Nine sub-agents in parallel, each with fresh eyes and only the material above (method: the agent guide,
+Eleven sub-agents in parallel, each with fresh eyes and only the material above (method: the agent guide,
 `.claude/skills/scenario-builder/SKILL.md`, "The Review Panel"):
 
 | Persona | Judges |
@@ -74,6 +74,41 @@ Nine sub-agents in parallel, each with fresh eyes and only the material above (m
 | `skeptic` | An AI Skeptic: a player and critic who distrusts AI-made games and hunts for reasons to dismiss this one (art, writing and voice tells, padding, sloppiness, no point of view), and names what feels hand-made. See "The AI Skeptic persona" below. |
 | `designer` | A professional video game designer: the player's journey as a designed experience. Setup and payoff (is every goal, item and action motivated before or as the player does it), the engagement curve (a new idea, reveal, laugh or reward every few minutes, no dead stretches), onboarding and difficulty ramp, the core loop, player agency and feedback, and whether the end pays off what the start promised. See "The Game Designer persona" below. |
 | `director` | A film director: the game as a piece of screen storytelling. Composition and staging of every shot (framing, where the eye goes, the hero's size and place in frame, depth), the setting established before the action, scene transitions and rhythm, performances and timing of the voices, music and sound as score, and the emotional arc from the first shot to the last. See "The Film Director persona" below. |
+| `polish` | A pixel-polish lead (a QA lead for art and motion) who checks every frame of every screen at 100% and 200%: each sprite's feet on the painted floor (no float, no sinking), contact shadows, scale against depth and the hero, occlusion and draw order (in front of / behind the right things), light and palette match, keying fringes and stray pixels, pixel grid crispness, poses lining up frame to frame with the walk, every transition and room change played, life on every screen (something moving or breathing in each room), hotspots matching the painting, UI and subtitles never covering what matters, typos. See "The Polish Lead persona" below. |
+| `streamer` | A Steam reviewer and streamer playing it live in front of a skeptical chat after reading "made by an AI agent": the first ten minutes as a show, every clip-able flaw the chat would mock, whether they'd keep playing, refund-equivalent moments in a free game, and the one-line review they'd write. See "The Streamer persona" below. |
+
+### The Polish Lead persona
+
+The owner (Dec 17 2026): "make sure that they're seriously considering every little aspect of making sure the sprites
+are lined up perfectly on the background. We have lots of life on every screen... humans are going to be really
+critical of this... as soon as we say made by an AI agent, they're going to be automatically skeptical... make it just
+as good as a human or better." The `polish` persona is the last pair of eyes before a ship: it opens every tour and
+playthrough screenshot at full size and zooms to 200% on every sprite, and lists each flaw as its own improvement with
+the screenshot (`role: "now"`), the exact object or frame, and the fix:
+
+- **Placement:** feet on the painted floor, never floating or sunk; contact shadows under everything that stands;
+  scale right for its depth against the hero and the room's furniture; nothing standing on furniture by mistake.
+- **Draw order and occlusion:** who is in front of whom at every spot the hero can reach; foreground pieces where the
+  painting has depth; no sprite cut by the wrong edge.
+- **Match:** light direction, colour cast and palette like the painting; keying fringes, halos, stray pixels; the
+  pixel grid crisp and on the game's grid.
+- **Motion:** walk cycles that plant, poses that line up with the walk frame they start from, no pops between frames
+  or at the start and end of a pose, every room change played on screen.
+- **Life:** something alive on every screen (idle sprites, particles, light flicker, sound); dead screens named.
+- **Clicks and UI:** hotspots that match what is painted and are not covered by another; subtitles, banners and HUD
+  never over the thing the line is about; typos and doubled words.
+
+`score` answers: "would a picky player find nothing to screenshot and mock?" A 9 means a full pass at 200% found
+nothing a player would notice.
+
+### The Streamer persona
+
+The `streamer` persona plays the game live for a chat that has just read "made by an AI agent" on the card and is
+looking for a reason to laugh. From the playthrough (minute by minute) and the tour it judges: the first ten minutes as
+a show (is there a hook, a laugh, a moment worth clipping for the right reasons), every flaw chat would clip and mock
+(a sprite in a wall, a line that says the wrong thing, a dead click, a soft-lock scare), whether the deaths are fun to
+die on, whether they would finish it on stream, and the one-line Steam review they would post. `score` answers: "would
+I recommend this to my viewers?" Each improvement names the clip-able moment and its fix.
 
 ### The Game Designer persona
 
