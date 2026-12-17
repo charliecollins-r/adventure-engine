@@ -2139,6 +2139,8 @@ What it does: backgrounds, close-ups, object and character sprites, item icons a
 
 Make the art for it: backgrounds a whole multiple of the game size (Blackmarsh's are 480 x 270 drawn 4x into 1920 x 1080), and every sprite at one sprite pixel per game pixel with `scale` = `960 / width` (2 for 480), or at the backgrounds' density with `scale` = `960 / background width` (0.5 for a 1920-wide picture). Generated pixel art already sits on its own grid: read each cell at its centre on that grid, never average it onto a new one (Blackmarsh's `scripts/pixgrid.py`). Any other scale draws pixels of a different size from the room's. See ART_GUIDE → Pixel-Art Games.
 
+One exception: a small character the game grid can't hold (a mouse 40 game pixels tall with glasses and an apron) may be drawn at 2 sheet pixels a game pixel (`scale` halved: 1 in a 480-wide game) and declared in `metadata.lint.fine_sprites` (`{"sprites/quill.png": 2}`), so `tools/check-pixel-art.py` judges its blocks on its own pixel. Use it for one or two supporting characters, never the hero or a room.
+
 ---
 
 ## Size and perspective

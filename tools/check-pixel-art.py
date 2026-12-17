@@ -8,7 +8,9 @@ For a scenario with `setting.pixel_art` ({width, height}: the picture in game pi
     (k = background pixels per game pixel) that are one flat colour (advkit.pixgrid.flat_share) is at least --min;
   - every sprite sheet (object sprites and character sprite sets): its scale lands one sheet pixel block on one game
     pixel (p = (960 / width) / scale must be a whole number), its p x p blocks are flat, and it has no soft
-    (half-transparent) edge pixels (a sheet that is mostly see-through, a light or a shade, is allowed them).
+    (half-transparent) edge pixels (a sheet that is mostly see-through, a light or a shade, is allowed them). A sheet
+    listed in `metadata.lint.fine_sprites` ({file: n}) is drawn n sheet pixels to a game pixel on purpose (a small
+    character the grid can't hold): its blocks are p / n.
   - every sprite frame for a figure cut off at the frame's edge (a warning, not a failure): opaque pixels along a
     frame's top, left or right edge that are not the figure's own dark outline (a sliced arm or head shows its fill
     colours there; a tightly trimmed figure shows its outline). A sprite that touches an edge on purpose (it enters
@@ -64,6 +66,9 @@ def main(argv):
         return 0
     gw, gh = pa["width"], pa["height"]
     unit = 960 / gw
+    # a small character the game grid can't hold, drawn finer on purpose: file -> sheet px per game px (ART_GUIDE ->
+    # Pixel-Art Games); its blocks are judged on its own pixel, not the game's
+    fine = ((s.get("metadata") or {}).get("lint") or {}).get("fine_sprites") or {}
     bad = []
 
     def report(ok, what):
@@ -94,7 +99,7 @@ def main(argv):
             if sp.get("frame_width") and sp.get("frame_height"):
                 frames[sp["file"]] = (sp["frame_width"], sp["frame_height"],
                                       sp.get("frames") or sp.get("columns", 1) * sp.get("rows", 1), set(sp.get("edge_ok") or []),
-                                      max(1, round(unit / sp.get("scale", 1))))
+                                      max(1, round(unit / sp.get("scale", 1) / fine.get(sp["file"], 1))))
     ch = s.get("character") or {}
     for k_, ss in (ch.get("sprite_sets") or {}).items():
         if ss.get("file"):
@@ -102,7 +107,7 @@ def main(argv):
             fw, fh = ss.get("frame_width", ch.get("frame_width")), ss.get("frame_height", ch.get("frame_height"))
             if fw and fh:
                 frames[ss["file"]] = (fw, fh, ss.get("frames") or ss.get("columns", 1) * ss.get("rows", 1), set(ss.get("edge_ok") or []),
-                                      max(1, round(unit / ss.get("scale", ch.get("scale", 1)))))
+                                      max(1, round(unit / ss.get("scale", ch.get("scale", 1)) / fine.get(ss["file"], 1))))
     for file, scales in sorted(sheets.items()):
         full = os.path.join(root, file)
         if not os.path.exists(full):
@@ -114,7 +119,7 @@ def main(argv):
                 report(False, f"{file}: scale {sc} draws a sheet pixel as {unit / p:.2f} units, not whole game pixels "
                               f"({unit:g} / scale must be a whole number)")
                 continue
-            p = round(p)
+            p = max(1, round(p / fine.get(file, 1)))   # a declared fine sheet is judged on its own pixel
             share = P.flat_share(img, p)
             soft = P.soft_alpha(img)
             seen = int((img[..., 3] > 0).sum())
