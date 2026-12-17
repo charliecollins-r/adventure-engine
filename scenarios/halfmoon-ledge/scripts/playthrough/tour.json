@@ -183,10 +183,10 @@
         "item": "oil_key"
       }
     ],
-    "wait": 1000,
     "expect": {
       "pose": "kneel_tap"
-    }
+    },
+    "capture": "on_expect"
   },
   {
     "name": "padlock-open",
