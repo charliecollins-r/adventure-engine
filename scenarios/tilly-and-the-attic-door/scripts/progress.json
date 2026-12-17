@@ -1,5 +1,5 @@
 {
- "phase": "Round 20 (9 personas): 8.62, red; the kids' showcase, fully voiced; what is left is the owner's runbook",
+ "phase": "Round 22 (11 personas): 8.91, red, 3 of 11 ready; the agent's art fixes are in, what is left is the owner's",
  "grid": "painted 1376x768 (gouache)",
  "steps": [
   {
@@ -33,14 +33,14 @@
    "note": "exhaustive, 0 soft-locked; route wins (66 steps)"
   },
   {
-   "name": "Panel rounds 1-20",
+   "name": "Panel rounds 1-22",
    "state": "done",
-   "note": "best 8.76 (round 19); round 20 with nine personas 8.62"
+   "note": "round 21: 8.62; round 22: 8.91 (best)"
   },
   {
    "name": "Owner's runbook: pictures",
    "state": "blocked",
-   "note": "RUNBOOK 1, 2, 4-8: round door, lantern-less close-up, climb, knob, half-open door, chair, lid"
+   "note": "climb, empty lid, win chair, half-open lid, shelf reach with the magnet (the round door, lantern and door swing done by the agent)"
   },
   {
    "name": "Owner's runbook: sound",
@@ -54,18 +54,19 @@
   }
  ],
  "issues": [
-  "The clue drawing's door is arched while the words promise a round one (RUNBOOK 1: the panel's top ask)",
-  "The round door opens on its knob's side (RUNBOOK 5)",
-  "The win painting: Tilly sits on nothing (RUNBOOK 7)",
-  "Grandpa is never on screen at the climax (Game Designer)",
-  "Film Director 7.9: the climax wants a sting and a half-open door"
+  "Real foley and rain are synthesised stand-ins under a fully acted voice track (owner asks 9, 10)",
+  "The 28 catch-alls and the item tip are the only silent text (owner asks 7, 8)",
+  "Grandpa never says the challenge or shows his face (owner asks 0, 1)",
+  "The shelf reach shows empty hands, the magnet already gone (owner ask 3)",
+  "The win painting: Tilly perches on the cat's chair (one agent edit came back unchanged)"
  ],
  "spend": {
-  "gemini_usd": null,
-  "gemini_calls": null,
-  "voice_credits": 4994
+  "gemini_usd": 0.134,
+  "gemini_calls": 2,
+  "voice_credits": 4994,
+  "gemini_cap_usd": 0.5
  },
- "spend_note": "Pictures were made by the owner in the Gemini app (not billed per call here); voices: b5 4,040 + the hint takes 954 credits on record (earlier batches not logged).",
+ "spend_note": "Pictures were made by the owner in the Gemini app, except two agent edits on Dec 17 2026 ($0.134: the clue's round door with no chest lantern, used; the win chair, came back unchanged); voices: b5 4,040 + the hint takes 954 credits on record (earlier batches not logged).",
  "voice_rate": {
   "likely": 0.65,
   "cautious": 2.2,
@@ -85,9 +86,9 @@
  ],
  "other_cost": [
   {
-   "item": "Pictures: RUNBOOK 1, 2, 4-8 and Grandpa at the door",
-   "count": 8,
-   "usd": 0.52,
+   "item": "Pictures: the climb, empty lid, win chair, half-open lid, shelf reach and Grandpa at the door",
+   "count": 6,
+   "usd": 0.39,
    "note": "about $0.065 a Gemini call (range $0.04-0.13)"
   },
   {
