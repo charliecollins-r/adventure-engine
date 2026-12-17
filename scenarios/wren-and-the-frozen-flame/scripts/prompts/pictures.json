@@ -1,6 +1,6 @@
 {
-  "about": "Every picture of the Dec 16 2026 redraw at the 480x270 density, in the order made: prompt, references attached in order, model, aspect, cost and use (the logs are the imagegen-log.jsonl files beside each picture). The partner's original painted set is kept in backgrounds/source/v1/, sprites/source/v1/, items/source/v1/ and covers/source/v1/. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 3",
-  "total_usd_est": 0.87,
+  "about": "Every picture of the Dec 16 2026 redraw at the 480x270 density and the Dec 17 2026 richer rooms (backgrounds/raw/v2/), in the order made: prompt, references attached in order, model, aspect, cost and use (the logs are the imagegen-log.jsonl files beside each picture). The partner's original painted set is kept in backgrounds/source/v1/, sprites/source/v1/, items/source/v1/ and covers/source/v1/. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 3",
+  "total_usd_est": 1.27,
   "pictures": [
     {
       "out": "backgrounds/raw/den.png",
@@ -151,6 +151,77 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "the win picture: Cinder bounding out of the open barn, Wren after her (the den, Wren's identity crop and warm Cinder attached): backgrounds/ending.webp"
+    },
+    {
+      "out": "backgrounds/raw/v2/warmhouse.png",
+      "prompt": "scripts/prompts/warmhouse_rich.txt",
+      "refs": [
+        "backgrounds/raw/warmhouse.png",
+        "backgrounds/source/v1/warmhouse.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the warm house, richer (Dec 17 2026, the owner: the painted original was prettier): an edit of the pixel room with the partner's painting attached for its little details; pots along the wall, a hanging basket, ivy on the rafters, drying herbs, a lantern, pots, a watering can and a soil sack under the table, flowers between the stones, warmer light; the layout and every hotspot kept; on the den's grid"
+    },
+    {
+      "out": "backgrounds/raw/v2/den.png",
+      "prompt": "scripts/prompts/den_rich.txt",
+      "refs": [
+        "backgrounds/raw/den.png",
+        "backgrounds/source/v1/den.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the den, richer the same way: cross braces, sun shafts through the roof, a shelf with a candle and a quilt, rope, harness, basket and lavender on pegs, a hay bale and pitchfork, firewood, straw, a rag rug; on the den's grid"
+    },
+    {
+      "out": "backgrounds/raw/v2/workshop.png",
+      "prompt": "scripts/prompts/workshop_rich.txt",
+      "refs": [
+        "backgrounds/raw/workshop.png",
+        "backgrounds/source/v1/workshop.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the workshop, richer the same way: a high shelf of bottles and jars, more herbs, garlic and chilies, copper pans, books by the lectern, a rug, warm window light; it lit embers under the cauldron, which the words say is cold, so the hearth is repainted below"
+    },
+    {
+      "out": "backgrounds/raw/v2/barn_open.png",
+      "prompt": "scripts/prompts/barn_open_edit.txt",
+      "refs": [
+        "backgrounds/raw/refs/barn_open_masked.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the open barn doors made again on the richer den (the same prompt), so the cut-out matches the room it sits on"
+    },
+    {
+      "out": "backgrounds/raw/v2/cabinet_open.png",
+      "prompt": "scripts/prompts/cabinet_open_edit.txt",
+      "refs": [
+        "backgrounds/raw/refs/cabinet_open_masked.png",
+        "backgrounds/raw/v2/workshop.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the open cabinet made again on the richer workshop (the same prompt)"
+    },
+    {
+      "out": "backgrounds/raw/v2/workshop_cold_hearth.png",
+      "prompt": "scripts/prompts/workshop_cold_hearth_edit.txt",
+      "refs": [
+        "backgrounds/raw/refs/workshop_cold_hearth_masked.png",
+        "backgrounds/raw/v2/workshop.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the workshop's hearth repainted cold (no embers) on a magenta mask; build_rooms.py merges only the masked area in game pixels (scripts/layout.py FIXES)"
     }
   ]
 }

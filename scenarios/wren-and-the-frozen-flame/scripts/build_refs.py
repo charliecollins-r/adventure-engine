@@ -137,9 +137,9 @@ if not os.path.exists(grid):
 # ── the state edits: the room with one area painted magenta (scripts/layout.py EDITS) ──────────────────────────
 import sys
 sys.path.insert(0, HERE)
-from layout import EDITS
-for name, e in EDITS.items():
-    src = os.path.join(SCN, f"backgrounds/raw/{e['room']}.png")
+from layout import EDITS, FIXES, ROOM_RAW
+for name, e in {**EDITS, **FIXES}.items():
+    src = os.path.join(SCN, ROOM_RAW[e['room']])
     if not os.path.exists(src):
         continue
     img = Image.open(src).convert('RGB')

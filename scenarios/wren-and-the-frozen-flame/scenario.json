@@ -604,9 +604,9 @@
             "y": 0.4,
             "radius": 0.13,
             "color": [
-              180,
-              230,
-              200
+              255,
+              222,
+              160
             ],
             "pulse_speed": 0.2,
             "pulse_amount": 0.2,
@@ -818,6 +818,48 @@
             }
           ],
           "nudge": "She wants a walk."
+        }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "count": 7,
+          "angle": 75,
+          "spread": 25,
+          "speed": 5,
+          "sway": 4,
+          "period": [
+            7,
+            12
+          ],
+          "size": [
+            1,
+            2
+          ],
+          "opacity": 0.45,
+          "color": [
+            255,
+            236,
+            180
+          ],
+          "region": [
+            [
+              40,
+              160
+            ],
+            [
+              140,
+              160
+            ],
+            [
+              300,
+              600
+            ],
+            [
+              120,
+              600
+            ]
+          ]
         }
       ]
     },
@@ -1130,7 +1172,49 @@
           "nudge": "She wants a walk."
         }
       ],
-      "ambient_audio": "audio/ambient_warmhouse.mp3"
+      "ambient_audio": "audio/ambient_warmhouse.mp3",
+      "particles": [
+        {
+          "kind": "drift",
+          "count": 12,
+          "angle": 75,
+          "spread": 25,
+          "speed": 5,
+          "sway": 4,
+          "period": [
+            7,
+            12
+          ],
+          "size": [
+            1,
+            2
+          ],
+          "opacity": 0.45,
+          "color": [
+            255,
+            236,
+            180
+          ],
+          "region": [
+            [
+              110,
+              0
+            ],
+            [
+              340,
+              0
+            ],
+            [
+              440,
+              400
+            ],
+            [
+              200,
+              400
+            ]
+          ]
+        }
+      ]
     }
   ],
   "items": [
@@ -3305,7 +3389,7 @@
       "description": "Open Doors.",
       "position": {
         "x": 882.0,
-        "y": 661.3
+        "y": 656.0
       },
       "size": {
         "width": 10,
@@ -3318,7 +3402,7 @@
       "sprite": {
         "file": "sprites/barn_open.png",
         "frame_width": 78,
-        "frame_height": 205,
+        "frame_height": 208,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -4194,7 +4278,7 @@
       "name": "Open Cabinet",
       "description": "Open Cabinet.",
       "position": {
-        "x": 394.0,
+        "x": 393.0,
         "y": 557.3
       },
       "size": {
@@ -4207,8 +4291,8 @@
       },
       "sprite": {
         "file": "sprites/cabinet_open.png",
-        "frame_width": 100,
-        "frame_height": 119,
+        "frame_width": 99,
+        "frame_height": 123,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

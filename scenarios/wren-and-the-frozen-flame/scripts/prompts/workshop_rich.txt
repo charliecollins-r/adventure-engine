@@ -1,0 +1,15 @@
+Edit the FIRST attached picture, a pixel art room from a 1993 VGA point-and-click fantasy adventure game: Master Oda's workshop, a cozy wooden herbalist's room on a storybook dragon farm. Keep it pixel art at exactly the same pixel size: every pixel a clearly visible square block exactly as fine as the blocks in the first attached picture (480 blocks across the width), a limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic.
+
+Keep the composition EXACTLY as it is: the same camera, walls, beams and roof, and every object in exactly the same place, size and shape: the door with small glass panes on the left wall and the little shelf of pots above it, the three bunches of herbs hanging on the back wall, the open book on its wooden lectern, the tall wooden cabinet with black hinges and its four coloured egg knobs (red, green, gold, blue), closed, the grey stone chimney with the black iron cauldron in its hearth, the empty wooden wall shelf on the right of the chimney (keep it EMPTY), the wooden table under it with the small glass jar of glowing fireflies on its right end (keep the rest of the table top EMPTY), and the plain wooden door on the right wall. Keep the open plank floor across the lower part of the picture exactly where it is, flat, clear and walkable: nothing new stands on it.
+
+Change ONLY the detail, the colour and the light, to make the workshop warmer, cozier and full of little details, like the SECOND attached picture (an older painted version of the same room: use it only for its richness and its little details, never for its style or its layout):
+A long wooden shelf high on the back wall above the cabinet, crowded with little glass bottles, stoppered jars of coloured powders, a copper jug and a wooden bowl, catching the light.
+More bunches of drying herbs, garlic and red chili strings hanging from the beam, and a couple of copper pans and a ladle hanging on pegs beside the chimney.
+More colourful jars, bottles and clay pots on the little shelf above the left door, and a few old books stacked at the foot of the lectern against the wall.
+A cozy knotted rag rug in warm red, ochre and green lying flat on the floor in the middle of the room.
+A soft orange glow of embers under the cauldron, warm light spilling out of the hearth onto the floor in front of it, and the fireflies' jar giving a little golden halo on the table.
+The cold blue-teal light by the left window made warm: golden afternoon sunlight through the window panes, warm light pools on the floor, blue-violet and teal only in the deep shadows.
+Richer texture on the planks, knots and wood grain, the stones of the chimney with soot at the hearth's mouth, cobwebs high in the roof corners.
+Warmer, richer, more saturated colour everywhere: deep honey and amber wood, glints of copper and glass, saturated herb greens.
+
+No people, no living creatures, no animals, no insects, no dragons. No text, no letters, numbers or labels anywhere, no UI. 16:9.

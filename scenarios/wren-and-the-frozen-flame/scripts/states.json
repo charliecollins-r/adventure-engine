@@ -3,7 +3,7 @@
     "sprite": {
       "file": "sprites/barn_open.png",
       "frame_width": 78,
-      "frame_height": 205,
+      "frame_height": 208,
       "columns": 1,
       "rows": 1,
       "frame_rate": 0,
@@ -19,20 +19,20 @@
     },
     "position": {
       "x": 882.0,
-      "y": 661.3
+      "y": 656.0
     },
     "box": [
       402,
-      43,
+      38,
       480,
-      248
+      246
     ]
   },
   "cabinet_open": {
     "sprite": {
       "file": "sprites/cabinet_open.png",
-      "frame_width": 100,
-      "frame_height": 119,
+      "frame_width": 99,
+      "frame_height": 123,
       "columns": 1,
       "rows": 1,
       "frame_rate": 0,
@@ -47,13 +47,13 @@
       ]
     },
     "position": {
-      "x": 394.0,
+      "x": 393.0,
       "y": 557.3
     },
     "box": [
       147,
-      90,
-      247,
+      86,
+      246,
       209
     ]
   },

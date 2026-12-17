@@ -80,7 +80,11 @@ heard through her notes (the pinned note, the cabinet note, the Almanac's margin
 Redrawn on Dec 16 2026 as VGA pixel art on a 480x270 grid (`setting.pixel_art`), in the house style: the den drawn
 first from text with only a pixel-size reference, every other room and sheet drawn with it attached, 13 Gemini calls
 (about $0.87, listed in `scripts/prompts/pictures.json`). The partner's first, painted set is kept in the
-`source/v1/` folders. The hearth fire and the room life (Cinder's frost breath, dust, frost glints, the fireflies, the
+`source/v1/` folders. On Dec 17 2026 the three rooms were made richer (the owner: the painted originals were
+prettier): each pixel room edited with its painted original attached for its little details only (pots, herbs, rugs,
+quilts, copper, ivy, straw, warmer light), the layout and every hotspot kept, the open doors made again on the new
+rooms, and the workshop's hearth repainted cold where the edit had lit it; 6 more calls, about $0.40
+(`backgrounds/raw/v2/`), drifting motes in the sunbeams of the warm house and the workshop. The hearth fire and the room life (Cinder's frost breath, dust, frost glints, the fireflies, the
 steam, a bee) are drawn by code. `scripts/make.py art` rebuilds everything from the raw pictures and lays it into
 `scenario.json` (`scripts/README.md` lists each script); the story, words and puzzles are the partner's, unchanged.
 

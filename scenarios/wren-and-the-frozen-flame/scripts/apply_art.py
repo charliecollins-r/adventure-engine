@@ -103,6 +103,14 @@ for vid in ('den', 'workshop', 'warmhouse'):
         light['x'], light['y'] = x, y
 for light, (x, y) in zip(views['den']['lighting_variants'][0]['lighting']['lights'], LIGHT['den_cured']):
     light['x'], light['y'] = x, y
+# the Dec 17 2026 rooms are warmer: the workshop's window lets in golden afternoon light, not a cool green
+views['workshop']['ambient_lighting']['lights'][1]['color'] = [255, 222, 160]
+
+# motes drifting down the sunbeams of the Dec 17 2026 paintings (960x720 units; a little life in still rooms)
+MOTES = dict(kind='drift', count=9, angle=75, spread=25, speed=5, sway=4, period=[7, 12], size=[1, 2],
+             opacity=0.45, color=[255, 236, 180])
+views['warmhouse']['particles'] = [dict(MOTES, region=[[110, 0], [340, 0], [440, 400], [200, 400]], count=12)]
+views['workshop']['particles'] = [dict(MOTES, region=[[40, 160], [140, 160], [300, 600], [120, 600]], count=7)]
 
 # ── hotspots and stand spots (boxes in game pixels; stand spots in units) ────────────────────────────────────────
 HOT = {

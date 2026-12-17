@@ -1,0 +1,15 @@
+Edit the FIRST attached picture, a pixel art room from a 1993 VGA point-and-click fantasy adventure game: Master Oda's warm house, a glasshouse on a storybook dragon farm. Keep it pixel art at exactly the same pixel size: every pixel a clearly visible square block exactly as fine as the blocks in the first attached picture (480 blocks across the width), a limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic.
+
+Keep the composition EXACTLY as it is: the same camera, the same glass walls, rafters and roof panes, the same low grey stone wall, and every object in exactly the same place, size and shape: the white beehive on its stand, the wooden potting table with the tin bee smoker at its left end and its wisp of smoke, the scarlet chili pepper plant in its big terracotta pot, the round turquoise hot spring ringed with grey stones and its little trickle, the ferns at the bottom left, and the wooden door of small glass panes on the right end wall, closed. Keep the open stone floor in the lower middle and lower right exactly where it is, flat, clear and walkable: nothing new stands on it.
+
+Change ONLY the detail, the colour and the light, to make the room lusher, warmer and cozier, like the SECOND attached picture (an older painted version of the same room: use it only for its richness and its little details, never for its style or its layout):
+Many small terracotta pots of herbs, seedlings and trailing plants along the top of the low stone wall, between the plants and the beehive and behind the table, and a few more clustered beside the ferns at the bottom left.
+A hanging basket of trailing ivy on a chain from a rafter, high up between the beehive and the table, above the window line.
+Green vines and ivy creeping along the rafters and the window frames, and climbing over the stone wall.
+Bunches of herbs and dried flowers hanging upside down from the rafter over the right side of the room, and a small brass lantern hanging from a beam.
+Under the potting table, between its legs, a stack of clay pots, a watering can and a sack of soil; on the table's right end a seed tray of tiny green sprouts and a trowel.
+Wisps of white steam curling up from the hot spring.
+Moss and tiny ferns and little white and yellow flowers in the cracks of the stone floor and between the spring's stones; the floor flags a little more irregular and worn, with warm honey and grey-gold tones.
+Warmer, richer, more saturated colour everywhere: golden late-afternoon sunlight pouring through the glass roof from the upper left in soft beams, warm light pools on the floor, deep green leaves with bright yellow-green highlights, warm honey-brown wood, blue-violet and teal in the shadows. Richer shading and texture on the wood grain, the stones and the leaves.
+
+No people, no living creatures, no animals, no insects, no dragons. No text, no letters, numbers or labels anywhere, no UI. 16:9.

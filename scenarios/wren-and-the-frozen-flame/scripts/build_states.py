@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '../../../tools')))
 from advkit import pixgrid as P, sprites as S
-from layout import EDITS
+from layout import EDITS, STATE_RAW
 
 GAME = (480, 270)
 UX, UY = 960 / 480, 720 / 270
@@ -33,6 +33,14 @@ out = {}
 
 def low(room):
     return np.asarray(Image.open(os.path.join(SCN, f'backgrounds/source/{room}_low.png')).convert('RGB')).astype(int)
+
+
+def shift(a, dy, dx):
+    """a moved by (dy, dx) with nothing wrapping round the edges (np.roll would carry the right edge to the left)."""
+    out = np.zeros_like(a)
+    h, w = a.shape[:2]
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = a[max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
+    return out
 
 
 def place(key, rgba, x0, y0, **extra):
@@ -48,7 +56,7 @@ def place(key, rgba, x0, y0, **extra):
 
 for key, e in EDITS.items():
     room = low(e['room'])
-    raw = P.load(os.path.join(SCN, f'backgrounds/raw/{key}.png'))
+    raw = P.load(os.path.join(SCN, STATE_RAW[key]))
     edit = P.fit(P.sample(raw, *P.grid_of(raw)), GAME).astype(int)[..., :3]
     # the mask, in game pixels, grown by GROW
     m = Image.new('L', GAME, 0)
@@ -58,7 +66,7 @@ for key, e in EDITS.items():
     grown = mask.copy()
     for dy in range(-g, g + 1):
         for dx in range(-g, g + 1):
-            grown |= np.roll(np.roll(mask, dy, 0), dx, 1)
+            grown |= shift(mask, dy, dx)
     # line the edit up on the room by the best integer shift, judged outside the mask
     best = None
     for dy in range(-3, 4):
@@ -72,7 +80,7 @@ for key, e in EDITS.items():
     changed = (np.abs(edit - room).max(2) > 36) & grown
     # fill pinholes inside the change and drop specks outside it (3x3 majority, twice)
     for _ in range(2):
-        n = sum(np.roll(np.roll(changed, a, 0), b, 1).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1))
+        n = sum(shift(changed, a, b).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1))
         changed = ((n >= 5) | (changed & (n >= 3))) & grown
     ys, xs = np.nonzero(changed)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1

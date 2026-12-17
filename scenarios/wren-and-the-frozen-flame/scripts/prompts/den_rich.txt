@@ -1,0 +1,14 @@
+Edit the FIRST attached picture, a pixel art room from a 1993 VGA point-and-click fantasy adventure game: the dragon den in an old wooden barn on a storybook dragon farm. Keep it pixel art at exactly the same pixel size: every pixel a clearly visible square block exactly as fine as the blocks in the first attached picture (480 blocks across the width), a limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic.
+
+Keep the composition EXACTLY as it is: the same camera, walls, beams and roof, and every object in exactly the same place, size and shape: the plain wooden door on the left wall with its black hinges, the four wooden plaques with the gold, green, red and blue eggs on the back wall, the straw nest with its frost-grey blanket on the left, the little pile of spoons, buttons and coins on a patch of frost in front of it, the white crock on its three-legged stool, the tall grey stone chimney and hearth with its cold logs, the paper note pinned on the wall beside the chimney, and the big double barn doors on the right wall, closed. Keep the open plank floor across the lower part of the picture exactly where it is, flat, clear and walkable: nothing new stands on it.
+
+Change ONLY the detail, the colour and the light, to make the barn warmer, cozier and full of little stories, like the SECOND attached picture (an older painted version of the same room: use it only for its richness and its little details, never for its style or its layout):
+Diagonal wooden cross braces at the tops of the posts, as in a real timber barn, and thin bright shafts of golden sunlight slanting down from gaps in the roof boards, with dust glinting in them.
+On the back wall between the plaques and the chimney, small cozy things hung on pegs: a coiled rope, a leather harness, a little woven basket, a bunch of dried lavender; a small wooden shelf high on the wall with a candle stub, a tin cup and a folded patchwork quilt.
+In the back corner left of the nest, against the wall, a small golden hay bale with a pitchfork leaning on it; in the corner right of the chimney, a stack of split firewood logs.
+Loose golden straw scattered thickly along the foot of the walls and in the corners, and a few wisps across the planks.
+A faded red and ochre knotted rag rug lying flat on the floor in front of the hearth.
+Richer texture on the planks, knots and wood grain, the stones of the chimney a little warmer with soot at the hearth's mouth, cobwebs high in the roof corners.
+Warmer, richer, more saturated colour everywhere: deep honey and amber wood, golden straw, warm sunlight pools on the floor, blue-violet and teal in the deep shadows.
+
+No people, no living creatures, no animals, no dragons. No text, no letters, numbers or labels anywhere, no UI. 16:9.
