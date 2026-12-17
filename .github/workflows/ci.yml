@@ -99,6 +99,9 @@ jobs:
       - name: Validate Follow the Water
         run: node tools/validate-scenario.mjs scenarios/follow-the-water/scenario.json
 
+      - name: Validate The Wreck of the Marguerite
+        run: node tools/validate-scenario.mjs scenarios/wreck-of-the-marguerite/scenario.json
+
       - name: Validate As Big as It Looks
         run: node tools/validate-scenario.mjs scenarios/as-big-as-it-looks/scenario.json
 
@@ -108,12 +111,13 @@ jobs:
       # The winning routes play.cjs plays in a browser, replayed through the
       # engine in Node: a step a player couldn't take, or no win (or for a
       # part of a game, not reaching its "reach" step), fails.
-      - name: Route check (Tilly, Blackmarsh, Halfmoon Ledge, the Millpond, Follow the Water, As Big as It Looks, The Harvest's first floor)
+      - name: Route check (Tilly, Blackmarsh, Halfmoon Ledge, the Millpond, Follow the Water, the Marguerite, As Big as It Looks, The Harvest's first floor)
         run: |
           node tools/playthrough/route-check.mjs tilly-and-the-attic-door
           node tools/playthrough/route-check.mjs halfmoon-ledge
           node tools/playthrough/route-check.mjs moon-in-the-millpond
           node tools/playthrough/route-check.mjs follow-the-water
+          node tools/playthrough/route-check.mjs wreck-of-the-marguerite
           node tools/playthrough/route-check.mjs as-big-as-it-looks
           node tools/playthrough/route-check.mjs blackmarsh
           node tools/playthrough/route-check.mjs the-harvest   # the first floor, wake-up to the vent (a "reach" step, no win yet)
@@ -148,6 +152,13 @@ jobs:
         run: |
           python scenarios/follow-the-water/scripts/make.py check --strict
           python scenarios/follow-the-water/scripts/make.py prove
+
+      # Eighteen rooms, pictures by the agent: the showcase bar under
+      # --strict, the route, every floor against its mask, pixel art, no
+      # drift, and the proof's cached status (the proof itself is too long
+      # for CI: make.py prove, before a release).
+      - name: The Wreck of the Marguerite check --strict (showcase bar, floors, no drift)
+        run: python scenarios/wreck-of-the-marguerite/scripts/make.py check --strict
 
       # Four screens of size play, pictures by the agent, no voices yet; its
       # whole proof (under a hundred states) runs in a second.
