@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Moon Fell in the Millpond: the floor masks of both rooms, made from their paintings with no human in the loop
+"""The Moon Fell in the Millpond: the floor masks of the four rooms, made from their paintings with no human in the loop
 (CLAUDE.md rule 16).
 
 Each floor is a polygon painted over the painting, kept clear of the space behind
@@ -40,6 +40,13 @@ ROOMS = {
              (496, 614), (960, 614), (960, 720), (0, 720)],
     # the planks, in front of the hearth's slab, the armchair's feet, the millstones' platform, the sacks and the table
     'mill': [(0, 660), (196, 614), (362, 614), (368, 550), (960, 550), (960, 720), (0, 720)],
+    # the bee garden's lawn, in front of the bee bench's feet and the hedge's wall, clear of the foxgloves and the
+    # lavender in the near left corner (they are in front of her: she never walks among them)
+    'garden': [(280, 540), (540, 540), (580, 512), (960, 506), (960, 720), (290, 720), (280, 660)],
+    # the near bank of the race: in front of the mill's wall and the race's stone lip, clear of the ferns in the near
+    # right corner; the footbridge's end is off the floor (she steps onto it only on purpose)
+    'race': [(0, 622), (340, 618), (640, 616), (700, 592), (760, 566), (838, 556), (852, 568), (796, 610),
+             (742, 646), (722, 720), (0, 720)],
 }
 for view, poly in ROOMS.items():
     out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{view}.png')

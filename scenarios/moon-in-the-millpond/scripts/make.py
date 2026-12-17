@@ -44,7 +44,7 @@ def run(cmd, cwd=ROOT):
 # The art scripts, in the order their inputs need (each reads what the ones before it write; scripts/README.md has
 # the table). Every picture starts as a Gemini raw (scripts/prompts/, the raws and their imagegen-log.jsonl in each
 # raw/ folder); these turn the raws into game art on the rooms' 480x270 grid.
-ART = ['build_room.py', 'build_sprites.py', 'build_deaths.py', 'build_idle_life.py', 'build_floors.py']
+ART = ['build_room.py', 'build_sprites.py', 'build_deaths.py', 'build_idle_life.py', 'build_night_life.py', 'build_floors.py']
 
 def art():
     for f in ART:

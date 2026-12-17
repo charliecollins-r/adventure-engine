@@ -3,6 +3,8 @@
 
     backgrounds/raw/refs/pond_blockout.png   the millpond's layout as flat blocks on the 480x270 grid, drawn 4x
     backgrounds/raw/refs/mill_blockout.png   the mill's inside, the same way
+    backgrounds/raw/refs/garden_blockout.png Mister Hob's bee garden, left of the pond (Dec 17 2026)
+    backgrounds/raw/refs/race_blockout.png   the mill race round the back of the mill, right of the pond (Dec 17 2026)
     sprites/raw/refs/walk_guide.png          the walk ask's guide: a two-tone stick figure in four frames, the NEAR
                                              leg light and the FAR leg dark, so each frame says which leg is in front
 
@@ -81,6 +83,42 @@ d.ellipse(F(0.67, 0.33, 0.77, 0.48), fill=(150, 170, 190))     # the round mirro
 d.rectangle(F(0.65, 0.54, 0.80, 0.70), fill=(120, 84, 52))     # the little table
 d.rectangle(F(0.84, 0.24, 0.98, 0.76), fill=(84, 52, 30))      # the door
 save(img, 'backgrounds/raw/refs/mill_blockout.png')
+
+# ── Mister Hob's bee garden, left of the pond (Dec 17 2026: two more screens) ─────────────────────────────────────
+img, d = canvas((22, 20, 58))                                  # the night sky, no moon
+d.rectangle(F(0, 0.26, 1, 0.40), fill=(30, 34, 70))            # paler sky near the hill
+d.polygon([(0.30 * W, 0.46 * H), (0.46 * W, 0.30 * H), (0.70 * W, 0.34 * H), (0.86 * W, 0.44 * H)], fill=(28, 40, 50))  # the hill
+d.rectangle(F(0.42, 0.30, 0.62, 0.42), fill=(54, 50, 62))      # the sleeping village on it
+d.rectangle(F(0.53, 0.20, 0.545, 0.32), fill=(54, 50, 62))     # its church spire
+d.rectangle(F(0, 0.44, 1, 0.68), fill=(34, 56, 40))            # the hedge and the garden behind the path
+d.rectangle(F(0.60, 0.40, 0.74, 0.66), fill=(110, 84, 54))     # the garden gate in the hedge, the lane beyond
+d.rectangle(F(0.00, 0.00, 0.24, 0.72), fill=(40, 34, 30))      # the apple tree
+d.rectangle(F(0.20, 0.27, 0.40, 0.31), fill=(40, 34, 30))      # its low branch, reaching right
+d.rectangle(F(0.30, 0.58, 0.54, 0.68), fill=(104, 72, 44))     # the bee bench
+for x0 in (0.31, 0.385, 0.46):                                 # three straw skeps on it
+    d.ellipse(F(x0, 0.44, x0 + 0.07, 0.62), fill=(176, 140, 70))
+d.rectangle(F(0.80, 0.42, 1.0, 0.66), fill=(60, 70, 96))       # the moonglow over the hedge, toward the pond
+d.rectangle(F(0, 0.68, 1, 1.0), fill=(50, 70, 40))             # the grass, the open floor
+d.polygon([(0.30 * W, H), (0.56 * W, 0.74 * H), (W, 0.72 * H), (W, 0.86 * H), (0.62 * W, H)], fill=(120, 110, 96))  # flagstones off to the right
+d.rectangle(F(0.0, 0.78, 0.13, 1.0), fill=(70, 40, 80))        # foxgloves in the corner
+save(img, 'backgrounds/raw/refs/garden_blockout.png')
+
+# ── the mill race, round the back of the mill, right of the pond ─────────────────────────────────────────────────
+img, d = canvas((22, 20, 58))
+d.polygon([(0.24 * W, 0.42 * H), (0.50 * W, 0.24 * H), (0.80 * W, 0.30 * H), (W, 0.22 * H), (W, 0.52 * H), (0.24 * W, 0.52 * H)],
+          fill=(26, 44, 52))                                   # the wooded hill behind
+d.rectangle(F(0.70, 0.10, 1.0, 0.56), fill=(30, 52, 40))       # the alders on the far bank
+d.rectangle(F(0.00, 0.10, 0.26, 0.72), fill=(92, 86, 96))      # the back of the mill
+d.polygon([(0, 0.02 * H), (0.30 * W, 0.16 * H), (0.30 * W, 0.20 * H), (0, 0.10 * H)], fill=(120, 96, 52))   # its thatch eave
+d.rectangle(F(0.10, 0.40, 0.20, 0.70), fill=(84, 52, 30))      # the back door, shut
+d.rectangle(F(0.26, 0.50, 1.0, 0.56), fill=(80, 76, 84))       # the race's far stone wall
+d.rectangle(F(0.26, 0.56, 1.0, 0.68), fill=(18, 36, 66))       # the race, running toward the mill
+d.rectangle(F(0.82, 0.46, 1.0, 0.58), fill=(170, 190, 210))    # the weir's white water upstream
+d.rectangle(F(0.30, 0.40, 0.40, 0.68), fill=(110, 80, 50))     # the sluice gate and its hand-wheel
+d.rectangle(F(0.58, 0.54, 0.70, 0.60), fill=(130, 100, 64))    # the plank footbridge
+d.rectangle(F(0, 0.68, 1, 1.0), fill=(50, 70, 40))             # the near bank, the open floor
+d.rectangle(F(0.86, 0.80, 1.0, 1.0), fill=(30, 70, 40))        # ferns in the corner
+save(img, 'backgrounds/raw/refs/race_blockout.png')
 
 # ── the walk guide: a stick figure 120 game pixels tall, four frames, near leg light, far leg dark ─────────────
 G = 1.5                                      # drawn on the 480x270 grid: 1.5 times the old 320x180 guide

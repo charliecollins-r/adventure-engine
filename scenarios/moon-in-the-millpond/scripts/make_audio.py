@@ -5,7 +5,7 @@ anywhere:
     python3 scenarios/moon-in-the-millpond/scripts/make_audio.py
 
 Writes audio/*.mp3 mastered to the loudness table (tools/advkit/audio.py TARGETS): effects and chimes about -18 LUFS,
-footsteps -24, the pond and mill beds -21 (played at 0.35: about -30 as heard, under the music), music -22, and a wordless murmur at -16 (voices) in
+footsteps -24, the pond, mill, garden and race beds -21 (played at 0.35: about -30 as heard, under the music), music -22, and a wordless murmur at -16 (voices) in
 audio/voice/standin/ for each of lines.py's voiced lines that has no recording yet. build_scenario.py
 wires each file in as soon as it exists; real recordings replace them (the voices by exact text, voices.json).
 Needs NumPy and ffmpeg.
@@ -235,6 +235,48 @@ mill = sfx.bed(L, [crackle * 0.3, sfx.noise(L, 40, 300, 'brown') * 0.25,
                    *[sfx.at(snore(), s, L, gain=0.35) for s in (6.0, 15.0, 27.0, 38.0)]])
 sfx.save(mill, os.path.join(A, 'ambient_mill.mp3'), lufs=-21, loop=True)
 
+# ── the bee garden and the mill race (Dec 17 2026, two more screens) ───────────────────────────────────────────
+def hoot(secs=1.6):
+    """A tawny owl: 'hoo', a breath, then a long wavering 'hoo-oo-oo'."""
+    out = np.zeros(int(secs * SR))
+    for start, length, f in ((0.0, 0.32, 410.0), (0.62, 0.85, 395.0)):
+        tt = sfx.t(length)
+        fr = f * (1 + 0.03 * np.sin(2 * np.pi * 9 * tt) * (tt > 0.2))
+        v = np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.clip(tt / 0.05, 0, 1) * np.clip((length - tt) / 0.12, 0, 1)
+        out[int(start * SR):int(start * SR) + len(v)] += v
+    return sfx.norm(sfx.band(out + 0.04 * sfx.noise(secs, 300, 900), 250, 1400))
+
+
+def bee_hum(secs=2.6, f=196.0):
+    """The bees in their skeps, woken a little: a low drowsy drone, long, short, short."""
+    tt = sfx.t(secs)
+    gate = np.zeros(len(tt))
+    for start, length in ((0.0, 1.1), (1.3, 0.4), (1.85, 0.4)):
+        gate += np.clip((tt - start) / 0.08, 0, 1) * np.clip((start + length - tt) / 0.12, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f * (1 + 0.01 * np.sin(2 * np.pi * 6 * tt))) / SR
+    v = sum(np.sign(np.sin(k * ph)) / k ** 1.4 for k in range(1, 5)) * (0.7 + 0.3 * np.sin(2 * np.pi * 31 * tt))
+    return sfx.norm(sfx.band(v, 120, 1400) * gate)
+
+
+sfx.save(hoot(), os.path.join(A, 'hoot.mp3'), lufs=-21)
+sfx.save(sfx.norm(sfx.band(sfx.noise(0.45, 300, 2500), 300, 2500) * env_ad(0.45, 0.01, 0.08)
+                  + sfx.at(sfx.band(sfx.noise(0.3, 300, 2500), 300, 2500) * env_ad(0.3, 0.01, 0.06), 0.18, 0.45)),
+         os.path.join(A, 'huff.mp3'), lufs=-22)                     # a hedgehog's huff: two short puffs
+sfx.save(bee_hum(), os.path.join(A, 'bee_hum.mp3'), lufs=-20)
+sfx.save(then_splash(sfx.norm(creak(0.5, 1.6) + sfx.snap(0.5) * 0.5), 0.5, 3.0), os.path.join(A, 'slip.mp3'), lufs=-18)
+
+# the garden bed: crickets in the lawn, the pond's frogs far off over the hedge, an owl now and then, the bees
+# murmuring in their sleep, a breath of wind in the apple tree
+gb = sfx.bed(L, [crickets * 1.2, sfx.distant(sfx.distant(frogs)) * 0.7, sfx.wind(L, 250, 1600) * 0.35,
+                 *[sfx.at(hoot(), s, L, gain=0.22, far=True) for s in (9.0, 31.0)],
+                 sfx.band(sfx.noise(L, 150, 400, 'brown'), 150, 400) * 0.08])
+sfx.save(gb, os.path.join(A, 'ambient_garden.mp3'), lufs=-21, loop=True)
+
+# the race bed: the race running hard past the sluice, the weir's white water, crickets in the far bank's grass
+rush = sfx.running_water(L) * 0.9 + sfx.noise(L, 60, 500, 'brown') * (0.8 + 0.2 * np.sin(2 * np.pi * tt / 6.0)) * 0.6
+rb = sfx.bed(L, [rush, sfx.band(sfx.noise(L, 1500, 9000), 1500, 9000) * 0.12, crickets * 0.6])
+sfx.save(rb, os.path.join(A, 'ambient_race.mp3'), lufs=-21, loop=True)
+
 def murmur(text, seed=0):
     """A stand-in voice: a hummed, wordless murmur with syllables, about as long as the line takes to say, so the
     sequence that waits for it is paced like the real take. Never mistaken for words."""
@@ -283,4 +325,4 @@ finale = {
     ],
 }
 fsecs = chiptune.write(finale, os.path.join(A, 'music_rise.mp3'))
-print(f"wrote audio/: effects, chimes, footsteps, ambient_pond, ambient_mill, music_pond ({secs:.1f} s), music_rise ({fsecs:.1f} s)")
+print(f"wrote audio/: effects, chimes, footsteps, ambient_pond, ambient_mill, ambient_garden, ambient_race, music_pond ({secs:.1f} s), music_rise ({fsecs:.1f} s)")

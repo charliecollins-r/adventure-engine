@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""The Moon Fell in the Millpond: the two rooms, from Gemini's raw pictures to the game's 480x270 grid.
+"""The Moon Fell in the Millpond: the four rooms, from Gemini's raw pictures to the game's 480x270 grid.
 
     backgrounds/raw/pond.png   the millpond at midnight (scripts/prompts/pond.txt: drawn first, from text with
                                only a true 480x270 room attached for its pixel size, backgrounds/raw/refs/grid_480.png,
                                and the code-drawn blockout backgrounds/raw/refs/pond_blockout.png for the layout)
     backgrounds/raw/mill.png   inside the mill (scripts/prompts/mill.txt, the pond attached for its grid, then
                                refs/mill_blockout.png)
+    backgrounds/raw/garden.png Mister Hob's bee garden, left of the pond, and
+    backgrounds/raw/race.png   the mill race round the back of the mill, right of it (Dec 17 2026, the owner: two
+                               screens felt too small): scripts/prompts/garden.txt and race.txt, each with the pond
+                               attached for its grid and palette, then its blockout (refs/garden_blockout.png,
+                               refs/race_blockout.png)
 
 Each is read on its own pixel grid, one value per cell (advkit.pixgrid; never averaged), fitted to 480x270 and drawn
 back 4x with hard pixels: backgrounds/pond.webp, backgrounds/mill.webp, and the 480x270 game pixels in
@@ -70,7 +75,7 @@ def signpost(img):
 
 
 os.makedirs(os.path.join(SCN, 'backgrounds/source'), exist_ok=True)
-for name in ('pond', 'mill'):
+for name in ('pond', 'mill', 'garden', 'race'):
     low, grid = low_of(name)
     if name == 'pond':
         low = signpost(low)

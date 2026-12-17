@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made, at the 480x270 density (owner, Dec 16 2026: the 320x180 set of ten pictures, $0.61, was replaced; its calls stay in the imagegen-log.jsonl files): the prompt, the references attached in order, the model, aspect and cost, and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.2 Tamsin was redrawn on Dec 17 2026 (six pictures, $0.40): her first sheets are in sprites/raw/source/v1/, their prompts in scripts/prompts/v1/.",
-  "total_usd_est": 1.072,
+  "total_usd_est": 1.273,
   "pictures": [
     {
       "out": "backgrounds/raw/pond.png",
@@ -182,6 +182,41 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "the standing reach again, arm UP: the poses sheet's shoulder-high reach put her hands too low for a girl this size to reach the Moon's lip, the heron's beak or Mister Hob's nose from the floor (the validator: walk_to off the floor). It came back as the model sheet with the side figure's arm raised; build_sprites.py reads that middle figure"
+    },
+    {
+      "out": "backgrounds/raw/garden.png",
+      "prompt": "scripts/prompts/garden.txt",
+      "refs": [
+        "backgrounds/raw/pond.png",
+        "backgrounds/raw/refs/garden_blockout.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Mister Hob's bee garden, left of the pond (Dec 17 2026, the owner: two screens felt too small): the pond attached for its grid and palette, then the code-drawn blockout (2.865-px grid)"
+    },
+    {
+      "out": "backgrounds/raw/race.png",
+      "prompt": "scripts/prompts/race.txt",
+      "refs": [
+        "backgrounds/raw/pond.png",
+        "backgrounds/raw/refs/race_blockout.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the mill race round the back of the mill, right of the pond (Dec 17 2026): the pond attached, then its blockout (2.865-px grid)"
+    },
+    {
+      "out": "sprites/raw/owl_hedgehog.png",
+      "prompt": "scripts/prompts/owl_hedgehog.txt",
+      "refs": [
+        "backgrounds/raw/garden.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the owl on the garden's apple branch (open, blinking, shut, looking away) and the hedgehog by the race (sniffing down, up), the garden attached"
     }
   ]
 }
