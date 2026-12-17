@@ -585,12 +585,9 @@ trail_objs = [
 ]
 
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
-BERRY_DEATH = SEQ(
-    BEAT(SAY("I eat a handful. Sweet, then bitter. Then my tongue goes numb."), CUE('red_pulse', seconds=1.2)),
-    BEAT(DIE("Pretty Berries", "I broke Pruitt's first rule of food: never eat what you can't name. There were wild "
-                               "bananas by the creek, and I knew their name.",
-             **({'sound': 'audio/death.mp3'} if have('audio/death.mp3') else {})), wait=3.4),
-    in_view=False)
+BERRY_DEATH = DEATH("I eat a handful. Sweet, then bitter. Then my tongue goes numb.", "Pretty Berries",
+                    "I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by "
+                    "the creek, and I knew their name.", fall=True)
 ridge_objs = [
     obj('stump', 'Burnt stump', 'A charred pine stump, its heart glistening with resin.', 460, 250, 140, 280, [
         I('look', SAY("A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. "

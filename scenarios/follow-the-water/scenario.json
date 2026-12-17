@@ -7275,18 +7275,24 @@
                       "type": "visual_cue",
                       "cue": "red_pulse",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 3.4,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Pretty Berries",
-                      "reason": "I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 3.9
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Pretty Berries",
+                          "reason": "I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
